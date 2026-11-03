@@ -43,10 +43,20 @@ i.cur{display:inline-block;width:2px;height:1.1em;background:var(--lcdink);verti
 .hout{font-family:var(--f-math);white-space:nowrap}
 #cVars{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
 #cVars b{font-size:15px}
+.bxbox{gap:12px}
+.bxhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.bxhead p{color:var(--muted);font-size:14px;max-width:62ch;margin-top:4px}
+.bxurl{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+#bxOpen{text-decoration:none}
+#bxFrame{width:100%;height:max(620px,calc(100vh - 220px));border:1px solid var(--line);border-radius:12px;background:var(--surface);display:block}
 </style>
 <section class="view" id="v-may-tinh" hidden>
-  <div class="vhead"><div><h1>Giả lập máy tính</h1><p>Máy tính khoa học chạy trên lõi tính toán của ToánPad: kết quả hiển thị dạng phân số, căn bậc hai như trong sách; bấm S⇔D để đổi sang số thập phân. Hàm, phép tính và số liệu gửi thẳng sang ToánPad.</p></div></div>
+  <div class="vhead"><div><h1>Giả lập máy tính</h1><p>Máy tính khoa học chạy trên lõi tính toán của ToánPad: kết quả hiển thị dạng phân số, căn bậc hai như trong sách; bấm S⇔D để đổi sang số thập phân. Hàm, phép tính và số liệu gửi thẳng sang ToánPad. Thẻ Máy tính Bitex mở phần mềm giả lập máy tính Bitex.</p></div></div>
   <div class="seg" id="cMode" aria-label="Chế độ máy tính"></div>
+  <div class="card bxbox" id="bxBox" hidden>
+    <div class="bxhead"><div><h3>Máy tính Bitex</h3><p id="bxNote">Phần mềm giả lập máy tính Bitex chạy ở trang riêng, mở trong thẻ mới để dùng đầy đủ màn hình.</p><p class="bxurl">bitex-calculator-beta.netlify.app</p></div><a class="btn pri" id="bxOpen" href="https://bitex-calculator-beta.netlify.app/" target="_blank" rel="noopener">Mở Bitex trong thẻ mới</a></div>
+    <iframe id="bxFrame" title="Máy tính Bitex" loading="lazy" hidden></iframe>
+  </div>
   <div class="calcwrap">
     <div id="calcBody" aria-label="Máy tính">
       <div class="cbrand"><b>PHS-1</b><span>NATURAL DISPLAY</span></div>

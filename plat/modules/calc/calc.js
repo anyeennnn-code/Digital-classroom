@@ -50,7 +50,7 @@ function press(k,sk){ const t=C.shift&&sk?sk:k; const wasShift=C.shift; if(k!=='
     default: insert(t); return; }
   show(); }
 $('#calcBody').addEventListener('click',e=>{ const b=e.target.closest('.ck'); if(!b) return; press(b.dataset.in,b.dataset.sin); });
-document.addEventListener('keydown',e=>{ if(curView!=='may-tinh'||e.ctrlKey||e.metaKey||e.altKey) return; const tg=e.target; if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT')) return;
+document.addEventListener('keydown',e=>{ if(curView!=='may-tinh'||C.mode==='bitex'||e.ctrlKey||e.metaKey||e.altKey) return; const tg=e.target; if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT')) return;
   const m={Enter:'#eq','=':'#eq',Backspace:'#del',Escape:'#ac',ArrowLeft:'#left',ArrowRight:'#right','*':'*','/':'/','+':'+','-':'-','(':'(',')':')','^':'^','.':'.',',':'.','!':'!'};
   let k=m[e.key]; if(!k&&/^[0-9]$/.test(e.key)) k=e.key; if(!k&&/^[ABCDx]$/.test(e.key)) k=e.key; if(!k) return; e.preventDefault(); if(C.mode!=='comp'&&k!=='#eq') return; press(k); });
 
@@ -84,7 +84,12 @@ function eqForm(){ const k=$('#eqK').value, box=$('#eqIn'); const inp=(id,ph,v)=
   else { const n=k==='s2'?2:3, v=n===2?[['1','1','5'],['2','-1','1']]:[['1','1','1','6'],['2','-1','1','3'],['1','2','-1','2']]; let h=''; for(let i=0;i<n;i++){ h+='<div class="row">'; for(let j=0;j<n;j++) h+=inp('m'+i+j,['a','b','c'][j]+(i+1),v[i][j])+'<i>'+['x','y','z'][j]+'</i>'+(j<n-1?' +':''); h+=' ='+inp('m'+i+n,'d'+(i+1),v[i][n])+'</div>'; } box.innerHTML=h; }
   $('#cOut').innerHTML=''; }
 const PANEL={comp:'pComp',table:'pTable',stat:'pStat',eqn:'pEqn'};
-seg($('#cMode'),[['comp','Tính toán'],['table','Bảng giá trị'],['stat','Thống kê'],['eqn','Phương trình']],'comp',k=>{ C.mode=k; Object.keys(PANEL).forEach(m=>{ $('#'+PANEL[m]).hidden=m!==k; }); $('#cOutBox').hidden=k==='comp'; C.target=null; if(k==='eqn'&&!$('#eqIn').children.length) eqForm(); if(k!=='comp') runMode(); show(); });
+/* Bitex: phần mềm giả lập máy tính ở trang riêng. Trên claude.ai (có window.claude) trang không được nhúng trang web khác nên chỉ mở thẻ mới;
+   khi mở dist/ bằng máy chủ riêng thì nhúng thẳng trong khung (nếu trang Bitex cho phép). */
+const BITEX='https://bitex-calculator-beta.netlify.app/', bxEmbed=!window.claude;
+function bitex(on){ $('#bxBox').hidden=!on; $('.calcwrap').hidden=on;
+  if(on&&bxEmbed){ const f=$('#bxFrame'); if(!f.getAttribute('src')) f.src=BITEX; f.hidden=false; $('#bxNote').textContent='Phần mềm giả lập máy tính Bitex chạy ngay trong khung dưới đây. Nếu khung trống, bấm Mở Bitex trong thẻ mới.'; } }
+seg($('#cMode'),[['comp','Tính toán'],['table','Bảng giá trị'],['stat','Thống kê'],['eqn','Phương trình'],['bitex','Máy tính Bitex']],'comp',k=>{ bitex(k==='bitex'); if(k==='bitex'){ C.mode='bitex'; return; } C.mode=k; Object.keys(PANEL).forEach(m=>{ $('#'+PANEL[m]).hidden=m!==k; }); $('#cOutBox').hidden=k==='comp'; C.target=null; if(k==='eqn'&&!$('#eqIn').children.length) eqForm(); if(k!=='comp') runMode(); show(); });
 $('#v-may-tinh').addEventListener('focusin',e=>{ if(e.target.matches('#pTable input, #pStat textarea, #eqIn input')) C.target=e.target; });
 $('#eqK').addEventListener('change',()=>{ eqForm(); runMode(); });
 $$('#pTable input,#pStat textarea').forEach(el=>el.addEventListener('change',runMode));

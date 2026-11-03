@@ -2,7 +2,7 @@
 
 Nền tảng học tập cho giáo viên, học sinh Việt Nam theo Chương trình GDPT 2018. Toàn bộ giao diện, nội dung, thông báo bằng **tiếng Việt**. Người dùng (giáo viên) trao đổi bằng tiếng Việt.
 
-Bản đang chạy: claude.ai artifact `https://claude.ai/artifact/BZEC1GLBMDhzcJxmxRMGnS` (phiên bản 10, ngày 03/11/2026: bản dựng từ mã nguồn đã tách module, gồm các lỗi đã sửa ngày 03/11; phiên bản 9 ngày 02/11/2026 là bản trước khi tách). Ngày 03/11/2026 mã nguồn được tách thành các module độc lập (nội dung, chức năng giữ nguyên bản 9; bản trước khi tách: `_saoluu/ban9_truoc_tach_module_2026-11-03.zip`). Không viết lại từ đầu; mọi thay đổi là chỉnh sửa tăng dần.
+Bản đang chạy: claude.ai artifact `https://claude.ai/artifact/BZEC1GLBMDhzcJxmxRMGnS` (phiên bản 11, ngày 03/11/2026: thêm thẻ Máy tính Bitex; phiên bản 10: bản dựng từ mã nguồn đã tách module, gồm các lỗi đã sửa ngày 03/11; phiên bản 9 ngày 02/11/2026 là bản trước khi tách). Ngày 03/11/2026 mã nguồn được tách thành các module độc lập (nội dung, chức năng giữ nguyên bản 9; bản trước khi tách: `_saoluu/ban9_truoc_tach_module_2026-11-03.zip`). Không viết lại từ đầu; mọi thay đổi là chỉnh sửa tăng dần.
 
 ## Cấu trúc
 
@@ -62,3 +62,4 @@ Kiểm thử cần chạy cho mỗi module ghi ở trường `tests` trong `modu
 - Còn thiếu: Sinh – bàn tiêu hóa, bài tiết, miễn dịch, nuôi cấy mô, PCR; Toán – tọa độ không gian Oxyz; đồ thị hàm số chỉ chỉnh bằng thanh trượt.
 - Một số mẫu STEM cố ý “Chưa đạt” để học sinh cải tiến (phòng học chỉ có quạt, tủ ấp bật – tắt, hộp giữ nhiệt…).
 - Đã sửa 03/11/2026 (lỗi có từ bản 9): kính hiển vi bàn Sinh – Tế bào (`micro()` trong b_bio.js) vẽ khi canvas chưa hiển thị thì bán kính âm, làm đứt khung kết quả → chặn bán kính ≥ 1, và khung bàn dựng lại khung kết quả mỗi lần mở lại phân hệ; lớp `.simbar`/`.simb` (danh sách chọn ở Phiếu học tập, STEM – Dự án mẫu, Video) chưa có CSS → đã thêm vào `shell.html` (dùng chung cho 3 module).
+- Thêm 03/11/2026: thẻ “Máy tính Bitex” trong Giả lập máy tính (calc). Bitex là phần mềm riêng ở `https://bitex-calculator-beta.netlify.app/`. Trên claude.ai (có `window.claude`) trang không được nhúng trang web khác nên chỉ có nút mở thẻ mới; khi mở `dist/` bằng máy chủ riêng thì Bitex được nhúng trong khung `#bxFrame`.
