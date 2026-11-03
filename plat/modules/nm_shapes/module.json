@@ -1,0 +1,22 @@
+{
+    "id": "nm_shapes",
+    "name": "NoteMath – Chữ, hình, đồ thị",
+    "order": 76,
+    "desc": "Phân hệ con 'shapes' của NoteMath.",
+    "view": "notemath",
+    "html": null,
+    "files": [
+        "logic.js",
+        "index.js",
+        "dangky.js"
+    ],
+    "deps": [
+        "core",
+        "notemath",
+        "tinhtoan"
+    ],
+    "tests": [
+        "tests/t_notemath.mjs",
+        "tests/t_notemath.js"
+    ]
+}

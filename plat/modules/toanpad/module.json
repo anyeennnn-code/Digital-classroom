@@ -6,7 +6,8 @@
     "view": "toan",
     "html": "view.html",
     "files": [
-        "toanpad.js"
+        "toanpad.js",
+        "en.js"
     ],
     "deps": [
         "core"

@@ -1,0 +1,20 @@
+{
+    "id": "nm_settings",
+    "name": "NoteMath – Cài đặt NoteMath",
+    "order": 79,
+    "desc": "Phân hệ con 'settings' của NoteMath.",
+    "view": "notemath",
+    "html": null,
+    "files": [
+        "index.js",
+        "dangky.js"
+    ],
+    "deps": [
+        "core",
+        "notemath"
+    ],
+    "tests": [
+        "tests/t_notemath.mjs",
+        "tests/t_notemath.js"
+    ]
+}

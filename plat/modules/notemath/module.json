@@ -1,0 +1,38 @@
+{
+    "id": "notemath",
+    "name": "NoteMath – Lõi sổ ghi chép",
+    "order": 72,
+    "desc": "Lõi NoteMath: bộ nạp mã (nm.js), dịch vụ chung (core/), khởi động và nối với các phân hệ khác (start.js). Phân hệ con ở modules/nm_<id>/.",
+    "view": "notemath",
+    "html": "view.html",
+    "files": [
+        "nm.js",
+        "core/eventBus.js",
+        "core/logger.js",
+        "core/store.js",
+        "core/settings.js",
+        "core/i18n.js",
+        "core/coreDict.js",
+        "core/objects.js",
+        "core/geometry.js",
+        "core/history.js",
+        "core/files.js",
+        "core/registry.js",
+        "core/ui.js",
+        "core/renderers.js",
+        "core/tools.js",
+        "core/keys.js",
+        "core/canvas.js",
+        "core/diagnostics.js",
+        "core/app.js",
+        "start.js",
+        "en.js"
+    ],
+    "deps": [
+        "core"
+    ],
+    "tests": [
+        "tests/t_notemath.mjs",
+        "tests/t_notemath.js"
+    ]
+}

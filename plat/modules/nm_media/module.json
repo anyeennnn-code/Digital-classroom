@@ -1,0 +1,21 @@
+{
+    "id": "nm_media",
+    "name": "NoteMath – Ảnh, xuất tệp",
+    "order": 78,
+    "desc": "Phân hệ con 'media' của NoteMath.",
+    "view": "notemath",
+    "html": null,
+    "files": [
+        "logic.js",
+        "index.js",
+        "dangky.js"
+    ],
+    "deps": [
+        "core",
+        "notemath"
+    ],
+    "tests": [
+        "tests/t_notemath.mjs",
+        "tests/t_notemath.js"
+    ]
+}

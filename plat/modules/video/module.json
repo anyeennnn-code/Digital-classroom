@@ -1,17 +1,18 @@
 {
-    "id":  "video",
-    "name":  "Video, bài mẫu",
-    "order":  80,
-    "desc":  "Bài giảng hình động tự chạy và thư viện video.",
-    "view":  "video",
-    "html":  "view.html",
-    "files":  [
-                  "video.js"
-              ],
-    "deps":  [
-                 "core"
-             ],
-    "tests":  [
-                  "tests/t_ui2.py"
-              ]
+    "id": "video",
+    "name": "Video, bài mẫu",
+    "order": 80,
+    "desc": "Bài giảng hình động tự chạy và thư viện video.",
+    "view": "video",
+    "html": "view.html",
+    "files": [
+        "video.js",
+        "en.js"
+    ],
+    "deps": [
+        "core"
+    ],
+    "tests": [
+        "tests/t_ui2.py"
+    ]
 }

@@ -1,17 +1,18 @@
 {
-    "id":  "ai",
-    "name":  "AI hướng dẫn",
-    "order":  82,
-    "desc":  "Hỏi, kiểm tra lời giải bằng AI (window.AI cho module khác gọi).",
-    "view":  "ai",
-    "html":  "view.html",
-    "files":  [
-                  "ai.js"
-              ],
-    "deps":  [
-                 "core"
-             ],
-    "tests":  [
-                  "tests/t_ui2.py"
-              ]
+    "id": "ai",
+    "name": "AI hướng dẫn",
+    "order": 82,
+    "desc": "Hỏi, kiểm tra lời giải bằng AI (window.AI cho module khác gọi).",
+    "view": "ai",
+    "html": "view.html",
+    "files": [
+        "ai.js",
+        "en.js"
+    ],
+    "deps": [
+        "core"
+    ],
+    "tests": [
+        "tests/t_ui2.py"
+    ]
 }

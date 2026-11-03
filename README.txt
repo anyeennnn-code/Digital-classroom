@@ -1,5 +1,5 @@
 PHÒNG HỌC SỐ – MÃ NGUỒN (tách module ngày 03/11/2026, nội dung đúng bản 9 ngày 02/11/2026)
-Bản đang xuất bản: https://claude.ai/artifact/BZEC1GLBMDhzcJxmxRMGnS (phiên bản 11, ngày 03/11/2026, dựng từ mã nguồn này). Xem thêm CLAUDE.md
+Bản đang xuất bản: https://claude.ai/artifact/BZEC1GLBMDhzcJxmxRMGnS (phiên bản 12, ngày 03/11/2026, dựng từ mã nguồn này). Xem thêm CLAUDE.md
 Bản trước khi tách module: _saoluu/ban9_truoc_tach_module_2026-11-03.zip
 
 CẤU TRÚC
@@ -19,6 +19,9 @@ CÁC MODULE (mỗi module là một khối <script> riêng; module lỗi chỉ l
   stem       tt86.js b_stem.js stem.js stem_shop.js   Thí nghiệm STEM
   toanpad    toanpad.js, src/ (trang.html + 01..09)    Toán học (ToánPad) – sửa ToánPad tại đây, trong src/
   video  calc  ai  sheet                              Video, Máy tính, AI hướng dẫn, Phiếu học tập
+  notemath   nm.js core/*.js start.js                 NoteMath: sổ ghi chép, bảng giảng (gộp từ repo noteMath, sửa tại đây)
+  nm_notebook nm_library nm_pen nm_shapes nm_edit nm_media nm_settings   Phân hệ con của NoteMath
+  Mỗi module có en.js: bản dịch tiếng Anh (nút Tiếng Việt / English ở đầu trang).
 
 DỰNG LẠI (trong thư mục plat)
   python3 build.py          hoặc trên Windows:  powershell -ExecutionPolicy Bypass -File build.ps1

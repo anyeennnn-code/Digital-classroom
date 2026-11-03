@@ -1,21 +1,22 @@
 {
-    "id":  "thinghiem",
-    "name":  "Khung Thí nghiệm ảo",
-    "order":  30,
-    "desc":  "Giao diện bàn thí nghiệm, đối tượng BENCH, BENCHIFY. Các môn và STEM gắn vào đây; lỗi trong hàm của một môn chỉ tạm dừng môn đó.",
-    "view":  "thi-nghiem",
-    "html":  "view.html",
-    "files":  [
-                  "builder.js",
-                  "benchify.js",
-                  "labtabs.js"
-              ],
-    "deps":  [
-                 "core"
-             ],
-    "tests":  [
-                  "tests/t_bench.py",
-                  "tests/t_bench2.py",
-                  "tests/t_ui.py"
-              ]
+    "id": "thinghiem",
+    "name": "Khung Thí nghiệm ảo",
+    "order": 30,
+    "desc": "Giao diện bàn thí nghiệm, đối tượng BENCH, BENCHIFY. Các môn và STEM gắn vào đây; lỗi trong hàm của một môn chỉ tạm dừng môn đó.",
+    "view": "thi-nghiem",
+    "html": "view.html",
+    "files": [
+        "builder.js",
+        "benchify.js",
+        "labtabs.js",
+        "en.js"
+    ],
+    "deps": [
+        "core"
+    ],
+    "tests": [
+        "tests/t_bench.py",
+        "tests/t_bench2.py",
+        "tests/t_ui.py"
+    ]
 }

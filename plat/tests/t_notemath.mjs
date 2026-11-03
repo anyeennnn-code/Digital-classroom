@@ -1,0 +1,258 @@
+// Kiểm thử đơn vị NoteMath (không cần trình duyệt), chạy trong thư mục plat:  node --test tests/t_notemath.mjs
+// Chuyển từ tests/core.test.mjs, logic.test.mjs, modules.test.mjs của repo noteMath cũ. Phần biểu thức và máy tính
+// của noteMath đã bỏ (dùng lõi tính toán và Giả lập máy tính của Phòng Học Số), kiểm thử của chúng nằm ở tests/t_core*.js.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+
+const PLAT = join(dirname(fileURLToPath(import.meta.url)), '..'), MD = join(PLAT, 'modules');
+const NMIDS = ['notebook', 'library', 'pen', 'shapes', 'edit', 'media', 'settings'];
+// nạp mã NoteMath như trang thật: notemath (lõi) rồi từng nm_<id>, theo thứ tự tệp trong module.json
+globalThis.window = globalThis;
+const load = (dir) => { const m = JSON.parse(readFileSync(join(MD, dir, 'module.json'), 'utf8')); for (const f of m.files) { if (f === 'start.js' || f === 'en.js') continue; /* hai tệp này cần trang thật (curView, I18N) */ vm.runInThisContext(readFileSync(join(MD, dir, f), 'utf8'), { filename: dir + '/' + f }); } return m; };
+load('notemath'); const NMMODS = NMIDS.map((id) => load('nm_' + id));
+const req = (id) => globalThis.NM.req(id);
+
+// ===== lõi =====
+// Kiểm tra lõi: cách ly lỗi giữa các module, khôi phục dữ liệu, bật/tắt module & tính năng.
+const { createEventBus } = req('core/eventBus');
+const { createLogger } = req('core/logger');
+const { createStore } = req('core/store');
+const { createSettings, createMemoryStorage } = req('core/settings');
+const { createI18n } = req('core/i18n');
+const { createRegistry, validateModule } = req('core/registry');
+const { normalizeCombo } = req('core/keys');
+
+function makeSystem() {
+  const logger = createLogger({ echo: false });
+  let registry;
+  const bus = createEventBus({ onError: (e, o, w) => registry.reportError(o, e, w) });
+  const settings = createSettings(bus, createMemoryStorage());
+  const i18n = createI18n(() => settings.get('language'));
+  const store = createStore(bus);
+  registry = createRegistry({ bus, store, logger, settings, i18n });
+  return { bus, store, settings, registry, logger };
+}
+
+const mod = (id, init, extra = {}) => ({
+  id, name: id, version: '1.0.0',
+  features: [1, 2, 3, 4, 5].map((n) => ({ id: `f${n}`, name: `F${n}` })),
+  init, ...extra,
+});
+
+test('module khởi tạo lỗi không chặn module khác', async () => {
+  const { registry } = makeSystem();
+  let bInit = false;
+  registry.register(mod('a', () => { throw new Error('hỏng'); }));
+  registry.register(mod('b', () => { bInit = true; }));
+  await registry.initAll();
+  assert.equal(registry.get('a').status, 'failed');
+  assert.equal(registry.get('b').status, 'active');
+  assert.ok(bInit);
+});
+
+test('lỗi trong listener của module A không ảnh hưởng listener của module B', async () => {
+  const { registry, bus } = makeSystem();
+  let got = 0;
+  registry.register(mod('a', (ctx) => ctx.bus.on('ping', () => { throw new Error('boom'); })));
+  registry.register(mod('b', (ctx) => ctx.bus.on('ping', () => { got++; })));
+  await registry.initAll();
+  bus.emit('ping');
+  assert.equal(got, 1);
+  assert.equal(registry.get('a').status, 'degraded');
+  assert.equal(registry.get('a').errorCount, 1);
+  assert.equal(registry.get('b').status, 'active');
+});
+
+test('lỗi dồn dập → module tự cách ly, callback ngừng chạy', async () => {
+  const { registry, bus } = makeSystem();
+  let calls = 0;
+  registry.register(mod('a', (ctx) => ctx.bus.on('ping', () => { calls++; throw new Error('x'); })));
+  await registry.initAll();
+  for (let i = 0; i < 15; i++) bus.emit('ping');
+  assert.equal(registry.get('a').status, 'quarantined');
+  assert.equal(calls, 10);
+  registry.setModuleEnabled('a', true); // bật lại → hết cách ly
+  assert.equal(registry.get('a').status, 'active');
+});
+
+test('mutator ném lỗi → tài liệu được khôi phục nguyên trạng', async () => {
+  const { registry, store } = makeSystem();
+  let ctxA;
+  registry.register(mod('a', (ctx) => { ctxA = ctx; }));
+  await registry.initAll();
+  const before = JSON.stringify(store.getDoc().pages);
+  assert.throws(() => ctxA.store.commitDoc((d) => { d.pages.length = 0; throw new Error('giữa chừng'); }));
+  assert.equal(JSON.stringify(store.getDoc().pages), before);
+});
+
+test('tắt tính năng → lệnh của tính năng đó không chạy; tính năng khác vẫn chạy', async () => {
+  const { registry } = makeSystem();
+  registry.register(mod('a', (ctx) => {
+    ctx.commands.register('one', () => 1, { feature: 'f1' });
+    ctx.commands.register('two', () => 2, { feature: 'f2' });
+  }));
+  await registry.initAll();
+  registry.setFeatureEnabled('a', 'f1', false);
+  assert.equal(registry.commands.execute('a.one'), undefined);
+  assert.equal(registry.commands.execute('a.two'), 2);
+  registry.setFeatureEnabled('a', 'f1', true);
+  assert.equal(registry.commands.execute('a.one'), 1);
+});
+
+test('tắt module → mọi callback của nó dừng, gọi lệnh từ module khác trả undefined', async () => {
+  const { registry, bus } = makeSystem();
+  let hits = 0;
+  registry.register(mod('a', (ctx) => { ctx.bus.on('ping', () => hits++); ctx.commands.register('x', () => 'ok'); }));
+  registry.register(mod('b', () => {}));
+  await registry.initAll();
+  registry.setModuleEnabled('a', false);
+  bus.emit('ping');
+  assert.equal(hits, 0);
+  assert.equal(registry._context('b').commands.execute('a.x'), undefined);
+  registry.setModuleEnabled('a', true);
+  bus.emit('ping');
+  assert.equal(hits, 1);
+});
+
+test('trạng thái tắt module được lưu vào cài đặt', async () => {
+  const { registry, settings } = makeSystem();
+  registry.register(mod('a', () => {}));
+  await registry.initAll();
+  registry.setModuleEnabled('a', false);
+  assert.deepEqual(settings.get('disabledModules'), ['a']);
+});
+
+test('module sai cấu trúc bị từ chối với thông báo rõ ràng', () => {
+  assert.ok(validateModule({}).length > 0);
+  assert.ok(validateModule(mod('Bad Id', () => {})).some((e) => e.includes('id')));
+  assert.equal(validateModule(mod('good', () => {})).length, 0);
+  const { registry } = makeSystem();
+  registry.registerBroken('ghost', new Error('SyntaxError'));
+  assert.equal(registry.get('ghost').status, 'failed');
+});
+
+test('hoàn tác / làm lại', () => {
+  const { store } = makeSystem();
+  store.addObjects([{ id: 'o1', type: 't', x: 0, y: 0, w: 1, h: 1 }]);
+  store.addObjects([{ id: 'o2', type: 't', x: 0, y: 0, w: 1, h: 1 }]);
+  assert.equal(store.currentPage().objects.length, 2);
+  store.undo();
+  assert.equal(store.currentPage().objects.length, 1);
+  store.redo();
+  assert.equal(store.currentPage().objects.length, 2);
+});
+
+test('self-test của module chạy và báo kết quả', async () => {
+  const { registry } = makeSystem();
+  registry.register(mod('a', () => {}, { selfTest: () => [{ name: 'x', pass: true }, { name: 'y', pass: false }] }));
+  await registry.initAll();
+  const r = await registry.runSelfTest('a');
+  assert.equal(r.find((x) => x.name === 'x').pass, true);
+  assert.equal(r.find((x) => x.name === 'y').pass, false);
+});
+
+test('chuẩn hoá tổ hợp phím', () => {
+  assert.equal(normalizeCombo('Shift+Ctrl+S'), 'ctrl+shift+s');
+  assert.equal(normalizeCombo('cmd+z'), 'ctrl+z');
+  assert.equal(normalizeCombo('ctrl+shift++'), 'ctrl+shift++');
+});
+
+// ===== logic từng phân hệ =====
+// Kiểm tra logic thuần của từng module (không cần trình duyệt).
+const { createLibrary, normalizeText } = req('modules/library/logic');
+const { buildPdf, fitInside } = req('modules/media/logic');
+const { resizeBox, mapRect, handleAt } = req('modules/edit/logic');
+const { sampleFunction, niceStep, splitFunctions } = req('modules/shapes/logic');
+const { parseDoc, serializeDoc, movePage } = req('modules/notebook/logic');
+const { createEmptyDoc, normalizeDoc } = req('core/store'); // (createMemoryStorage đã lấy ở trên)
+
+const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} ≉ ${b}`);
+
+test('thư viện: project, lưu, tìm không dấu, chuyển, xóa', () => {
+  const lib = createLibrary(createMemoryStorage());
+  const p = lib.createProject('Lớp 10A1');
+  assert.throws(() => lib.createProject('  '));
+  const doc = { format: 'nrn', id: 'n1', name: 'Đại số – Hàm số bậc hai', pages: [{}], meta: { projectId: p.id } };
+  lib.saveNotebook(doc);
+  lib.saveNotebook({ ...doc, id: 'n2', name: 'Hình học', meta: {} });
+  assert.equal(normalizeText('Đại Số'), 'dai so');
+  assert.equal(lib.list({ query: 'ham so' }).length, 1);
+  assert.equal(lib.list({ projectId: p.id }).length, 1);
+  assert.equal(lib.list({ projectId: 'none' }).length, 1);
+  lib.move('n2', p.id);
+  assert.equal(lib.list({ projectId: p.id }).length, 2);
+  lib.deleteProject(p.id);
+  assert.equal(lib.list({ projectId: 'none' }).length, 2);
+  assert.equal(lib.loadNotebook('n1').meta.projectId, null);
+  lib.remove('n1');
+  assert.equal(lib.has('n1'), false);
+});
+
+test('xuất PDF: cấu trúc file và bảng xref đúng byte offset', () => {
+  const jpeg = new Uint8Array([0xff, 0xd8, 1, 2, 3, 0xff, 0xd9]);
+  const pdf = buildPdf([{ jpeg, width: 10, height: 14 }]);
+  const text = Buffer.from(pdf).toString('latin1');
+  assert.ok(text.startsWith('%PDF-1.4'));
+  assert.ok(text.trimEnd().endsWith('%%EOF'));
+  const xref = Number(/startxref\n(\d+)/.exec(text)[1]);
+  assert.equal(text.slice(xref, xref + 4), 'xref');
+  // offset của object 1 phải trỏ đúng "1 0 obj"
+  const off1 = Number(/xref\n0 \d+\n0000000000 65535 f \n(\d{10})/.exec(text)[1]);
+  assert.equal(text.slice(off1, off1 + 7), '1 0 obj');
+  assert.deepEqual(fitInside(100, 50, 400, 400), { w: 100, h: 50, scale: 1 });
+});
+
+test('chỉnh sửa: tay nắm, đổi cỡ, ánh xạ khung', () => {
+  const b = { x: 10, y: 10, w: 100, h: 100 };
+  assert.equal(handleAt(b, { x: 10, y: 10 }, 3), 'nw');
+  const nb = resizeBox(b, 'ne', { x: 210, y: -90 });
+  assert.deepEqual(nb, { x: 10, y: -90, w: 200, h: 200 });
+  assert.deepEqual(mapRect({ x: 60, y: 60, w: 50, h: 50 }, b, nb), { x: 110, y: 10, w: 100, h: 100 });
+});
+
+test('đồ thị: lấy mẫu, bước trục, tách hàm', () => {
+  assert.equal(sampleFunction((x) => Math.sqrt(x), -1, 1, -1, 1, 100).length, 1);
+  assert.equal(sampleFunction((x) => Math.tan(x), -3, 3, -5, 5, 600).length >= 2, true);
+  assert.equal(niceStep(20), 2);
+  assert.deepEqual(splitFunctions('x^2\n y = 2x; '), ['x^2', '2x']);
+});
+
+test('sổ: lưu/mở file .nrn, đổi thứ tự trang, chuẩn hoá dữ liệu hỏng', () => {
+  const d = createEmptyDoc('A');
+  const back = normalizeDoc(parseDoc(serializeDoc(d)));
+  assert.equal(back.id, d.id);
+  assert.throws(() => parseDoc('không phải json'), /hỏng/);
+  const pages = ['a', 'b'];
+  assert.equal(movePage(pages, 1, 1), -1);
+  const messy = normalizeDoc({ format: 'nrn', pages: [{ objects: [null, { type: 'x', x: 1, y: 1 }, { type: 'y', x: 'bad' }] }] });
+  assert.equal(messy.pages[0].objects.length, 1);
+});
+
+test('NoteMath có 7 phân hệ con, module.json khớp thư mục, đều cần lõi notemath', () => {
+  assert.equal(NMMODS.length, 7);
+  for (const m of NMMODS) { assert.ok(m.deps.includes('notemath') && m.deps.includes('core'), m.id); assert.ok(existsSync(join(MD, m.id))); }
+});
+const { validateModule: vm2 } = req('core/registry');
+for (const id of NMIDS) {
+  test(`[${id}] cấu trúc hợp lệ, đủ tính năng có mô tả, đã đăng ký`, () => {
+    const def = req(`modules/${id}/index`).default;
+    assert.deepEqual(vm2(def), []);
+    assert.equal(def.id, id);
+    assert.ok(def.features.length >= 4, `${id} chỉ có ${def.features.length} tính năng`);
+    for (const f of def.features) assert.ok(f.description, `${id}/${f.id} thiếu mô tả`);
+    assert.ok(globalThis.NM.added.includes(id));
+  });
+  test(`[${id}] không dùng mã của phân hệ con khác`, () => {
+    const dir = join(MD, 'nm_' + id);
+    for (const file of readdirSync(dir).filter((f) => f.endsWith('.js'))) {
+      const src = readFileSync(join(dir, file), 'utf8');
+      for (const [, target] of src.matchAll(/__req\('([^']+)'\)/g)) {
+        assert.ok(target.startsWith('core/') || target.startsWith(`modules/${id}/`), `nm_${id}/${file} dùng "${target}" (vi phạm tính độc lập)`);
+      }
+    }
+  });
+}

@@ -1,24 +1,25 @@
 {
-    "id":  "stem",
-    "name":  "Thí nghiệm STEM",
-    "order":  60,
-    "desc":  "Danh mục Thông tư 86/2026, Xưởng thiết kế 4 bàn (dùng khung bàn của module thinghiem), dự án mẫu.",
-    "view":  "stem",
-    "html":  "view.html",
-    "files":  [
-                  "tt86.js",
-                  "b_stem.js",
-                  "stem.js",
-                  "stem_shop.js"
-              ],
-    "deps":  [
-                 "core",
-                 "thinghiem"
-             ],
-    "tests":  [
-                  "tests/t_stem.py thcs",
-                  "tests/t_stem.py thpt",
-                  "tests/t_stemdyn.py",
-                  "tests/t_stemui.py"
-              ]
+    "id": "stem",
+    "name": "Thí nghiệm STEM",
+    "order": 60,
+    "desc": "Danh mục Thông tư 86/2026, Xưởng thiết kế 4 bàn (dùng khung bàn của module thinghiem), dự án mẫu.",
+    "view": "stem",
+    "html": "view.html",
+    "files": [
+        "tt86.js",
+        "b_stem.js",
+        "stem.js",
+        "stem_shop.js",
+        "en.js"
+    ],
+    "deps": [
+        "core",
+        "thinghiem"
+    ],
+    "tests": [
+        "tests/t_stem.py thcs",
+        "tests/t_stem.py thpt",
+        "tests/t_stemdyn.py",
+        "tests/t_stemui.py"
+    ]
 }

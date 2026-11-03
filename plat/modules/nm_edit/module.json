@@ -1,0 +1,21 @@
+{
+    "id": "nm_edit",
+    "name": "NoteMath – Chỉnh sửa",
+    "order": 77,
+    "desc": "Phân hệ con 'edit' của NoteMath.",
+    "view": "notemath",
+    "html": null,
+    "files": [
+        "logic.js",
+        "index.js",
+        "dangky.js"
+    ],
+    "deps": [
+        "core",
+        "notemath"
+    ],
+    "tests": [
+        "tests/t_notemath.mjs",
+        "tests/t_notemath.js"
+    ]
+}

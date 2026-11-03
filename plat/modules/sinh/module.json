@@ -1,20 +1,21 @@
 {
-    "id":  "sinh",
-    "name":  "Thí nghiệm ảo – Sinh học",
-    "order":  52,
-    "desc":  "Bàn Sinh học.",
-    "view":  "thi-nghiem",
-    "html":  null,
-    "files":  [
-                  "b_bio.js",
-                  "b_bio2.js"
-              ],
-    "deps":  [
-                 "core",
-                 "thinghiem"
-             ],
-    "tests":  [
-                  "tests/t_subj.py sinh",
-                  "tests/t_biodyn.py"
-              ]
+    "id": "sinh",
+    "name": "Thí nghiệm ảo – Sinh học",
+    "order": 52,
+    "desc": "Bàn Sinh học.",
+    "view": "thi-nghiem",
+    "html": null,
+    "files": [
+        "b_bio.js",
+        "b_bio2.js",
+        "en.js"
+    ],
+    "deps": [
+        "core",
+        "thinghiem"
+    ],
+    "tests": [
+        "tests/t_subj.py sinh",
+        "tests/t_biodyn.py"
+    ]
 }

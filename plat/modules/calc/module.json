@@ -1,18 +1,21 @@
 {
-    "id":  "calc",
-    "name":  "Giả lập máy tính",
-    "order":  81,
-    "desc":  "Máy tính khoa học dùng lõi tính toán TPCore.",
-    "view":  "may-tinh",
-    "html":  "view.html",
-    "files":  [
-                  "calc.js"
-              ],
-    "deps":  [
-                 "core",
-                 "tinhtoan"
-             ],
-    "tests":  [
-                  "tests/t_ui2.py"
-              ]
+    "id": "calc",
+    "name": "Giả lập máy tính",
+    "order": 81,
+    "desc": "Máy tính khoa học dùng lõi tính toán TPCore; CALC, SOLVE, phương trình đến bậc 4, thống kê ghép nhóm, hồi quy (logic2.js, chuyển từ NoteMath). Chèn kết quả được vào NoteMath.",
+    "view": "may-tinh",
+    "html": "view.html",
+    "files": [
+        "logic2.js",
+        "calc.js",
+        "en.js"
+    ],
+    "deps": [
+        "core",
+        "tinhtoan"
+    ],
+    "tests": [
+        "tests/t_ui2.py",
+        "tests/t_calc2.js"
+    ]
 }

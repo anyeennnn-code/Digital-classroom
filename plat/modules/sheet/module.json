@@ -1,17 +1,18 @@
 {
-    "id":  "sheet",
-    "name":  "Phiếu học tập",
-    "order":  83,
-    "desc":  "Phiếu 3 phần, chấm tự động, gửi kết quả. Nút “Hỏi AI” chỉ hiện tác dụng khi có module ai.",
-    "view":  "phieu",
-    "html":  "view.html",
-    "files":  [
-                  "sheet.js"
-              ],
-    "deps":  [
-                 "core"
-             ],
-    "tests":  [
-                  "tests/t_ui2.py"
-              ]
+    "id": "sheet",
+    "name": "Phiếu học tập",
+    "order": 83,
+    "desc": "Phiếu 3 phần, chấm tự động, gửi kết quả. Nút “Hỏi AI” chỉ hiện tác dụng khi có module ai.",
+    "view": "phieu",
+    "html": "view.html",
+    "files": [
+        "sheet.js",
+        "en.js"
+    ],
+    "deps": [
+        "core"
+    ],
+    "tests": [
+        "tests/t_ui2.py"
+    ]
 }

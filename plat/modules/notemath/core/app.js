@@ -1,0 +1,80 @@
+NM.def('core/app', function (__req, __exp) {
+/**
+ * Khởi động hệ thống: tạo các dịch vụ lõi, tải từng module (độc lập, lỗi module nào chỉ module đó hỏng),
+ * khởi tạo module, dựng bảng kiểm tra.
+ */
+const { createEventBus } = __req('core/eventBus');
+const { createLogger } = __req('core/logger');
+const { createStore } = __req('core/store');
+const { createSettings, safeLocalStorage } = __req('core/settings');
+const { createI18n } = __req('core/i18n');
+const { createRegistry } = __req('core/registry');
+const { createUI } = __req('core/ui');
+const { createRenderers } = __req('core/renderers');
+const { createTools } = __req('core/tools');
+const { createKeys } = __req('core/keys');
+const { createCanvas } = __req('core/canvas');
+const { setupDiagnostics } = __req('core/diagnostics');
+const { CORE_DICT } = __req('core/coreDict');
+
+async function startApp(root = document, { moduleIds = [], isVisible = () => true } = {}) {
+  const logger = createLogger();
+  let registry = null;
+  const bus = createEventBus({
+    onError: (err, owner, where) => (registry ? registry.reportError(owner, err, where) : logger.child(owner).error(err.message)),
+  });
+  const settings = createSettings(bus, safeLocalStorage());
+  const i18n = createI18n(() => settings.get('language'));
+  i18n.add(CORE_DICT);
+  const store = createStore(bus);
+
+  const isActive = (owner, feature) => (registry ? registry.isActive(owner, feature) : true);
+  const ui = createUI({
+    root, bus, i18n, settings, isActive,
+    moduleName: (id) => (id === 'core' ? 'Hệ thống' : registry?.get(id)?.name ?? id),
+  });
+  const renderers = createRenderers();
+  const tools = createTools({ bus, store, ui });
+  const keys = createKeys();
+  const canvas = createCanvas({
+    canvasEl: root.querySelector('#nm-canvas'), stageEl: root.querySelector('#nm-stage'), store, bus, renderers, tools,
+  });
+
+  registry = createRegistry({ bus, store, logger, settings, i18n, ext: { ui, tools, renderers, keys, canvas } });
+
+  document.addEventListener('keydown', (e) => { if (isVisible()) keys.handle(e); });
+  window.addEventListener('error', (e) => logger.child('window').error(e.message || 'Lỗi không rõ'));
+  window.addEventListener('unhandledrejection', (e) => logger.child('window').error(String(e.reason?.message ?? e.reason)));
+
+  // Tải từng module riêng biệt: một file lỗi cú pháp không chặn các module khác.
+  // Mỗi phân hệ con là một module Phòng Học Số riêng (nm_<id>); module nào lỗi khi tải thì chỉ phân hệ đó "Khởi tạo lỗi".
+  for (const id of moduleIds) {
+    try {
+      if (!NM.added.includes(id)) throw new Error(`Module nm_${id} chưa tải được`);
+      registry.register(NM.req(`modules/${id}/index`).default);
+    } catch (err) {
+      registry.registerBroken(id, err);
+    }
+  }
+  await registry.initAll();
+
+  const coreUI = ui.forModule('core', registry.helpersFor('core'));
+  setupDiagnostics({ ui, coreUI, registry, logger, bus, i18n });
+
+  bus.on('modules:changed', () => { tools.ensureValid(); ui.refresh(); ui.setToolOptions(tools.getActive()); }, 'core');
+  bus.on('settings:changed', ({ key }) => { if (['language', 'hiddenButtons', '*'].includes(key)) { ui.refresh(); ui.setToolOptions(tools.getActive()); } }, 'core');
+  bus.on('tool:activated', ({ id }) => { ui.setActiveTool(id); ui.setToolOptions(tools.getActive()); }, 'core');
+  bus.on('tool:options-refresh', () => ui.setToolOptions(tools.getActive()), 'core');
+
+  tools.setDefault('pen.pen');
+  ui.refresh();
+  tools.ensureValid();
+  canvas.invalidate();
+  logger.child('core').info(`Đã khởi động ${registry.list().length} module`);
+
+  const app = { registry, store, bus, logger, settings, tools, canvas, renderers, keys, ui, i18n };
+  window.NoteRenderer = app; // hỗ trợ gỡ lỗi từ DevTools
+  return app;
+}
+Object.assign(__exp, { startApp });
+});

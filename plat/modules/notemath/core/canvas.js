@@ -1,0 +1,201 @@
+NM.def('core/canvas', function (__req, __exp) {
+/**
+ * Bề mặt vẽ: hiển thị trang hiện tại, chuyển toạ độ màn hình ↔ trang,
+ * phân phối thao tác chuột/bút/cảm ứng tới công cụ đang dùng.
+ * Thu phóng/cuộn cơ bản có sẵn ở lõi (lăn chuột, giữ Space hoặc nút giữa để kéo trang).
+ */
+const { PAGE_W, PAGE_H } = __req('core/objects');
+
+function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools }) {
+  const g = canvasEl.getContext('2d');
+  let dpr = 1, cssW = 0, cssH = 0;
+  let view = { zoom: 0.7, panX: 30, panY: 20 };
+  let raf = 0;
+  let pointer = null;
+  let spaceDown = false;
+  let fitted = false;
+
+  const clampZoom = (z) => Math.min(8, Math.max(0.1, z));
+
+  function invalidate() {
+    if (raf) return;
+    raf = requestAnimationFrame(() => { raf = 0; render(); });
+  }
+
+  function resize() {
+    const r = stageEl.getBoundingClientRect();
+    cssW = r.width; cssH = r.height;
+    dpr = window.devicePixelRatio || 1;
+    canvasEl.width = Math.max(1, Math.round(cssW * dpr));
+    canvasEl.height = Math.max(1, Math.round(cssH * dpr));
+    canvasEl.style.width = cssW + 'px';
+    canvasEl.style.height = cssH + 'px';
+    if (!fitted && cssW > 0) { fitted = true; fitWidth(); }
+    invalidate();
+  }
+
+  function drawPage(x, pageIndex, exporting) {
+    const doc = store.getDoc();
+    const page = doc.pages[pageIndex];
+    if (!page) return;
+    const env = { doc, page, pageIndex, view, exporting, W: PAGE_W, H: PAGE_H };
+    const layers = renderers.layers();
+    x.save();
+    x.fillStyle = '#ffffff';
+    x.fillRect(0, 0, PAGE_W, PAGE_H);
+    x.beginPath();
+    x.rect(0, 0, PAGE_W, PAGE_H);
+    x.clip();
+    for (const L of layers) if (L.order < 0) renderers.drawLayer(x, L, env);
+    for (const o of page.objects) renderers.drawObject(x, o, env);
+    x.restore();
+    if (!exporting) {
+      for (const L of layers) if (L.order >= 0) renderers.drawLayer(x, L, env);
+      const t = tools.getActive();
+      if (t?.drawOverlay) { x.save(); t.drawOverlay(x, env); x.restore(); }
+    }
+  }
+
+  function render() {
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, canvasEl.width, canvasEl.height);
+    const z = view.zoom * dpr;
+    g.setTransform(z, 0, 0, z, view.panX * dpr, view.panY * dpr);
+    g.save();
+    g.shadowColor = 'rgba(0,0,0,0.22)';
+    g.shadowBlur = 16 * dpr;
+    g.shadowOffsetY = 3 * dpr;
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, PAGE_W, PAGE_H);
+    g.restore();
+    drawPage(g, store.currentPageIndex(), false);
+  }
+
+  /** Vẽ một trang ra canvas riêng (xuất PNG/PDF, ảnh nhỏ). Không gồm lớp phủ công cụ. */
+  function renderPage(index, scale = 1) {
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(PAGE_W * scale));
+    c.height = Math.max(1, Math.round(PAGE_H * scale));
+    const x = c.getContext('2d');
+    x.scale(scale, scale);
+    drawPage(x, index, true);
+    return c;
+  }
+
+  function screenToPage(clientX, clientY) {
+    const r = canvasEl.getBoundingClientRect();
+    return { x: (clientX - r.left - view.panX) / view.zoom, y: (clientY - r.top - view.panY) / view.zoom };
+  }
+
+  function setView(v) {
+    view = { ...view, ...v };
+    view.zoom = clampZoom(view.zoom);
+    invalidate();
+    bus.emit('view:changed', { ...view });
+  }
+
+  /** Phóng theo hệ số f quanh điểm (sx, sy) tính theo pixel trong khung vẽ. */
+  function zoomAt(f, sx = cssW / 2, sy = cssH / 2) {
+    const nz = clampZoom(view.zoom * f);
+    const px = (sx - view.panX) / view.zoom, py = (sy - view.panY) / view.zoom;
+    setView({ zoom: nz, panX: sx - px * nz, panY: sy - py * nz });
+  }
+
+  function fitWidth() {
+    const w = cssW || stageEl.clientWidth || 800;
+    const zoom = clampZoom(Math.min((w - 48) / PAGE_W, 1.5));
+    setView({ zoom, panX: (w - PAGE_W * zoom) / 2, panY: 24 });
+  }
+
+  function viewCenter() {
+    const r = canvasEl.getBoundingClientRect();
+    const p = screenToPage(r.left + cssW / 2, r.top + cssH / 2);
+    return { x: Math.min(PAGE_W - 50, Math.max(50, p.x)), y: Math.min(PAGE_H - 50, Math.max(50, p.y)) };
+  }
+
+  function updateCursor() {
+    if (pointer?.mode === 'pan') canvasEl.style.cursor = 'grabbing';
+    else if (spaceDown) canvasEl.style.cursor = 'grab';
+    else canvasEl.style.cursor = tools.getActive()?.cursor || 'default';
+  }
+
+  // ---------- thao tác ----------
+  const pt = (e) => screenToPage(e.clientX, e.clientY);
+
+  canvasEl.addEventListener('pointerdown', (e) => {
+    if (pointer) return;
+    canvasEl.setPointerCapture?.(e.pointerId);
+    if (e.button === 1 || spaceDown) {
+      pointer = { id: e.pointerId, mode: 'pan', sx: e.clientX, sy: e.clientY, px: view.panX, py: view.panY };
+      updateCursor();
+      e.preventDefault();
+      return;
+    }
+    if (e.button !== 0) return;
+    const t = tools.getActive();
+    if (!t) return;
+    pointer = { id: e.pointerId, mode: 'tool', tool: t };
+    t.onDown?.(pt(e), e);
+    invalidate();
+  });
+
+  canvasEl.addEventListener('pointermove', (e) => {
+    if (!pointer) { tools.getActive()?.onHover?.(pt(e), e); return; }
+    if (e.pointerId !== pointer.id) return;
+    if (pointer.mode === 'pan') {
+      setView({ panX: pointer.px + e.clientX - pointer.sx, panY: pointer.py + e.clientY - pointer.sy });
+      return;
+    }
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    for (const ce of evs.length ? evs : [e]) pointer.tool.onMove?.(pt(ce), ce);
+    invalidate();
+  });
+
+  const end = (e) => {
+    if (!pointer || e.pointerId !== pointer.id) return;
+    const p = pointer;
+    pointer = null;
+    if (p.mode === 'tool') p.tool.onUp?.(pt(e), e);
+    updateCursor();
+    invalidate();
+  };
+  canvasEl.addEventListener('pointerup', end);
+  canvasEl.addEventListener('pointercancel', end);
+  canvasEl.addEventListener('dblclick', (e) => tools.getActive()?.onDoubleClick?.(pt(e), e));
+  canvasEl.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  canvasEl.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const r = canvasEl.getBoundingClientRect();
+    const evt = { event: e, point: pt(e), screen: { x: e.clientX - r.left, y: e.clientY - r.top }, handled: false };
+    bus.emit('canvas:wheel', evt, 'core');
+    if (!evt.handled) {
+      setView({ panX: view.panX - (e.shiftKey ? e.deltaY : e.deltaX), panY: view.panY - (e.shiftKey ? 0 : e.deltaY) });
+    }
+  }, { passive: false });
+
+  const editable = (el) => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && !editable(e.target) && !spaceDown) { spaceDown = true; updateCursor(); }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'Space') { spaceDown = false; updateCursor(); }
+  });
+
+  new ResizeObserver(resize).observe(stageEl);
+  bus.on('doc:changed', invalidate, 'core');
+  bus.on('ui:changed', invalidate, 'core');
+  bus.on('modules:changed', invalidate, 'core');
+  bus.on('tool:activated', () => { updateCursor(); invalidate(); }, 'core');
+
+  const api = {
+    invalidate, render, renderPage, screenToPage, setView, zoomAt, fitWidth, viewCenter, resize,
+    getView: () => ({ ...view }),
+    element: canvasEl,
+    PAGE_W, PAGE_H,
+  };
+  api.forModule = () => api;
+  return api;
+}
+Object.assign(__exp, { createCanvas });
+});

@@ -1,0 +1,20 @@
+{
+    "id": "nm_pen",
+    "name": "NoteMath – Viết, vẽ tay",
+    "order": 75,
+    "desc": "Phân hệ con 'pen' của NoteMath.",
+    "view": "notemath",
+    "html": null,
+    "files": [
+        "index.js",
+        "dangky.js"
+    ],
+    "deps": [
+        "core",
+        "notemath"
+    ],
+    "tests": [
+        "tests/t_notemath.mjs",
+        "tests/t_notemath.js"
+    ]
+}

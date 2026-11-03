@@ -13,6 +13,8 @@ Mỗi thư mục con là một module độc lập: có mã, giao diện, khai b
 | 50–53 | `ly` `hoa` `sinh` `toan` | Bàn thí nghiệm từng môn | thi-nghiem | core, thinghiem |
 | 60 | `stem` | Thí nghiệm STEM | stem | core, thinghiem |
 | 70 | `toanpad` | Toán học (ToánPad) | toan | core |
+| 72 | `notemath` | NoteMath – lõi sổ ghi chép (`NM`, `NOTEMATH`) | notemath | core |
+| 73–79 | `nm_notebook` `nm_library` `nm_pen` `nm_shapes` `nm_edit` `nm_media` `nm_settings` | Phân hệ con của NoteMath | notemath | core, notemath (nm_shapes cần thêm tinhtoan) |
 | 80–83 | `video` `calc` `ai` `sheet` | Video, Máy tính, AI, Phiếu học tập | video, may-tinh, ai, phieu | core (calc cần thêm tinhtoan) |
 
 Ảnh hưởng khi một module lỗi:
@@ -23,6 +25,7 @@ Mỗi thư mục con là một module độc lập: có mã, giao diện, khai b
 - `mophong` lỗi → thư viện Bài thí nghiệm chỉ còn bài lắp trên bàn.
 - Một môn (`ly`, `hoa`, `sinh`, `toan`) lỗi → môn đó biến mất khỏi danh sách môn, các môn khác và STEM vẫn chạy.
 - `toanpad` lỗi → nút “Gửi sang ToánPad” ở module khác chỉ hiện thông báo.
+- `notemath` lỗi → cả 7 phân hệ con NoteMath tạm dừng, có thông báo; các phân hệ khác vẫn chạy. Một `nm_<id>` lỗi → NoteMath vẫn mở, chỉ phân hệ con đó "Khởi tạo lỗi" (xem nút Kiểm tra module trong NoteMath).
 - `ai` lỗi → nút “Hỏi AI vì sao sai” ở Phiếu không làm gì, Phiếu vẫn chấm điểm.
 
 ## Khai báo `module.json`
@@ -65,3 +68,7 @@ Bộ dựng kiểm tra: id trùng tên thư mục, đủ tệp, phụ thuộc t�
 1. Tạo thư mục `modules/<id>/` với `module.json`, mã `.js`, và `view.html` nếu có phân hệ riêng (`<section class="view" id="v-<hash>" hidden>…</section>`).
 2. Nếu là phân hệ mới: thêm `<hash>` vào `VIEWS` trong `core/app.js` và một liên kết `data-v="<hash>"` trong thanh phân hệ ở `shell.html`; đăng ký `ONSHOW['<hash>']`, `ONHIDE['<hash>']` trong mã của module.
 3. Dựng lại. Không cần sửa `build.py`.
+
+## Bản dịch tiếng Anh
+
+Mỗi module có thể có `en.js` (ghi trong `files` của `module.json`): `I18N.add({'Câu tiếng Việt': 'English'})`. Khóa là câu tiếng Việt đúng như hiện trên giao diện (khoảng trắng thừa bỏ qua). Thêm chữ mới vào giao diện thì thêm luôn bản dịch vào `en.js` của module đó.

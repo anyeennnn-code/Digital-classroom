@@ -1,0 +1,21 @@
+{
+    "id": "nm_notebook",
+    "name": "NoteMath – Sổ và trang",
+    "order": 73,
+    "desc": "Phân hệ con 'notebook' của NoteMath.",
+    "view": "notemath",
+    "html": null,
+    "files": [
+        "logic.js",
+        "index.js",
+        "dangky.js"
+    ],
+    "deps": [
+        "core",
+        "notemath"
+    ],
+    "tests": [
+        "tests/t_notemath.mjs",
+        "tests/t_notemath.js"
+    ]
+}

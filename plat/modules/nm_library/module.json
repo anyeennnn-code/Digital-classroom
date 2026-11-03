@@ -1,0 +1,21 @@
+{
+    "id": "nm_library",
+    "name": "NoteMath – Thư viện sổ",
+    "order": 74,
+    "desc": "Phân hệ con 'library' của NoteMath.",
+    "view": "notemath",
+    "html": null,
+    "files": [
+        "logic.js",
+        "index.js",
+        "dangky.js"
+    ],
+    "deps": [
+        "core",
+        "notemath"
+    ],
+    "tests": [
+        "tests/t_notemath.mjs",
+        "tests/t_notemath.js"
+    ]
+}

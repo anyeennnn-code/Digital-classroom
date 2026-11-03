@@ -73,8 +73,15 @@ i.cur{display:inline-block;width:2px;height:1.1em;background:var(--lcdink);verti
       <div class="card" id="pComp">
         <h3>Tính toán</h3>
         <p class="hint">Bấm phím hoặc gõ từ bàn phím máy tính (Enter là =, Backspace là DEL, Esc là AC). STO rồi bấm A, B, x… để lưu kết quả vào biến; SHIFT để dùng chức năng ghi màu vàng.</p>
-        <div class="row"><button class="btn" id="cSendTP">Mở phép tính đang nhập trong ToánPad</button></div>
+        <div class="row"><button class="btn" id="cSendTP">Mở phép tính đang nhập trong ToánPad</button><button class="btn" id="cNM2" data-nm hidden>Chèn kết quả vào NoteMath</button></div>
         <h3>Biến nhớ</h3><div class="kv" id="cVars"></div>
+      </div>
+      <div class="card" id="pSolve" hidden>
+        <h3>CALC và SOLVE</h3>
+        <p class="hint">CALC tính biểu thức tại một giá trị của x. SOLVE tìm một nghiệm của phương trình một ẩn bất kỳ, bắt đầu từ giá trị đoán; viết phương trình có dấu =, không có dấu = thì hiểu là biểu thức = 0.</p>
+        <div class="row"><label class="lab" for="svE" style="min-width:42px">Biểu thức</label><input type="text" id="svE" value="x^3 - 2x - 5" style="flex:1" autocomplete="off" spellcheck="false"></div>
+        <div class="row"><label class="lab" for="svX"><i>x</i> =</label><input type="text" id="svX" class="num" value="2"><button class="btn" id="svCalc">CALC</button>
+          <label class="lab" for="svG" style="margin-left:8px">Giá trị đoán</label><input type="text" id="svG" class="num" value="1"><button class="btn pri" id="svSolve">SOLVE</button></div>
       </div>
       <div class="card" id="pTable" hidden>
         <h3>Bảng giá trị</h3>
@@ -84,19 +91,33 @@ i.cur{display:inline-block;width:2px;height:1.1em;background:var(--lcdink);verti
         <div class="row"><button class="btn" id="tbTP">Vẽ f(x) trong ToánPad</button></div>
       </div>
       <div class="card" id="pStat" hidden>
-        <h3>Thống kê một biến</h3>
+        <h3>Thống kê</h3>
+        <div class="row"><label class="lab" for="stK">Loại số liệu</label><select id="stK"><option value="one">Một biến (có tần số)</option><option value="grp">Mẫu số liệu ghép nhóm</option><option value="reg">Hai biến: hồi quy tuyến tính</option></select></div>
+        <div id="stOne" class="view" style="gap:8px">
         <label class="lab" for="stX">Giá trị (cách nhau bởi dấu cách hoặc dấu ;)</label><textarea id="stX" rows="2">5 6 7 8 9 10</textarea>
         <label class="lab" for="stF">Tần số (để trống nếu mỗi giá trị xuất hiện một lần)</label><textarea id="stF" rows="2">2 5 9 8 4 2</textarea>
         <div class="row"><button class="btn" id="stTP">Tính trung bình trong ToánPad</button></div>
+        </div>
+        <div id="stGrp" class="view" style="gap:8px" hidden>
+        <label class="lab" for="stG">Mỗi dòng một nhóm [a; b) và tần số: a b tần số</label><textarea id="stG" rows="5">40 50 4
+50 60 9
+60 70 15
+70 80 8
+80 90 4</textarea>
+        </div>
+        <div id="stReg" class="view" style="gap:8px" hidden>
+        <label class="lab" for="stRX">Giá trị x</label><textarea id="stRX" rows="2">1 2 3 4 5 6</textarea>
+        <label class="lab" for="stRY">Giá trị y tương ứng</label><textarea id="stRY" rows="2">2,1 3,9 6,2 7,8 10,1 12,2</textarea>
+        </div>
       </div>
       <div class="card" id="pEqn" hidden>
         <h3>Phương trình và hệ phương trình</h3>
-        <div class="row"><label class="lab" for="eqK">Dạng</label><select id="eqK"><option value="p2">ax² + bx + c = 0</option><option value="p3">ax³ + bx² + cx + d = 0</option><option value="s2">Hệ 2 phương trình bậc nhất 2 ẩn</option><option value="s3">Hệ 3 phương trình bậc nhất 3 ẩn</option></select></div>
+        <div class="row"><label class="lab" for="eqK">Dạng</label><select id="eqK"><option value="p2">ax² + bx + c = 0</option><option value="p3">ax³ + bx² + cx + d = 0</option><option value="p4">ax⁴ + bx³ + cx² + dx + e = 0</option><option value="s2">Hệ 2 phương trình bậc nhất 2 ẩn</option><option value="s3">Hệ 3 phương trình bậc nhất 3 ẩn</option></select></div>
         <div id="eqIn" class="view" style="gap:8px"></div>
         <p class="hint">Hệ số nhập được phân số hoặc căn, ví dụ 1/2, sqrt(3).</p>
         <div class="row"><button class="btn" id="eqTP">Vẽ đồ thị trong ToánPad</button></div>
       </div>
-      <div class="card" id="cOutBox" hidden><div class="row" style="justify-content:space-between"><h3>Kết quả</h3><button class="btn sm pri" id="cRun">Tính (=)</button></div><div id="cOut"></div></div>
+      <div class="card" id="cOutBox" hidden><div class="row" style="justify-content:space-between"><h3>Kết quả</h3><div class="row"><button class="btn sm" id="cNM" data-nm hidden>Chèn vào NoteMath</button><button class="btn sm pri" id="cRun">Tính (=)</button></div></div><div id="cOut"></div></div>
       <div class="card"><div class="row" style="justify-content:space-between"><h3>Lịch sử</h3><button class="btn sm" id="cHClr">Xóa lịch sử</button></div><ul id="cHist"></ul></div>
     </div>
   </div>
