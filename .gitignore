@@ -1,0 +1,22 @@
+# Tệp sinh ra khi dựng (python3 build.py / build.ps1) — dựng lại được bất cứ lúc nào
+plat/dist/
+
+# Bản sao lưu nén trước khi tách module (lịch sử git thay cho bản này)
+_saoluu/
+
+# Ảnh chụp, tệp tạm do kịch bản kiểm thử tạo ra
+plat/s_*.png
+plat/z_*.png
+plat/zz.png
+plat/tests/s_*.png
+plat/tests/z_*.png
+plat/tests/zz.png
+plat/tt86_danhmuc.md
+__pycache__/
+*.pyc
+
+# Tệp hệ điều hành, trình soạn thảo
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
