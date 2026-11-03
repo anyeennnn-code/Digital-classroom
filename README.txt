@@ -1,5 +1,5 @@
 PHÒNG HỌC SỐ – MÃ NGUỒN (tách module ngày 03/11/2026, nội dung đúng bản 9 ngày 02/11/2026)
-Bản đang xuất bản: https://claude.ai/artifact/BZEC1GLBMDhzcJxmxRMGnS (phiên bản 9). Xem thêm CLAUDE.md
+Bản đang xuất bản: https://claude.ai/artifact/BZEC1GLBMDhzcJxmxRMGnS (phiên bản 10, ngày 03/11/2026, dựng từ mã nguồn này). Xem thêm CLAUDE.md
 Bản trước khi tách module: _saoluu/ban9_truoc_tach_module_2026-11-03.zip
 
 CẤU TRÚC
