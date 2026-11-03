@@ -1,0 +1,73 @@
+/* ===== Khung nền tảng: tiện ích chung, điều hướng, biểu đồ, kết nối ToánPad ===== */
+const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function vn(v,d){ if(typeof v!=='number'||!isFinite(v)) return '—'; let r=+v.toFixed(d==null?2:d); if(Object.is(r,-0)) r=0; return String(r).replace('.',',').replace('-','−'); }
+const lc=s=>{ s=String(s); const w=s.split(/\s/)[0], r=w.slice(1); return w&&w[0]!==w[0].toLowerCase()&&r===r.toLowerCase()&&!/[0-9₀-₉]/.test(w)?s.charAt(0).toLowerCase()+s.slice(1):s; };
+const numIn=s=>{ const v=parseFloat(String(s).replace(',','.').replace('−','-')); return isFinite(v)?v:NaN; };
+const store={ get(k,d){ try{ const v=localStorage.getItem('phs.'+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem('phs.'+k,JSON.stringify(v)); }catch(e){} } };
+const cap=name=>(window.claude&&window.claude.use)?window.claude.use(name).catch(()=>null):Promise.resolve(null);
+
+/* ----- sổ lỗi theo module: mỗi module ghi lỗi riêng, lỗi của module này không dừng module khác.
+   PHS.err(module, lỗi, nơi xảy ra) ghi lỗi; PHS.guard(module, hàm, nơi) bọc một hàm; PHS.status() in bảng tình trạng (gõ trong Console). ----- */
+const PHS=(function(){ const E={}, seen={};
+  function err(mod,e,where){ const k=mod+'|'+(where||''); seen[k]=(seen[k]||0)+1; const L=E[mod]=E[mod]||[]; L.push({at:Date.now(),where:where||'',msg:String(e&&e.message||e)}); if(L.length>50) L.shift();
+    if(seen[k]<=3) console.error('[module '+mod+(where?' · '+where:'')+']',e); }
+  function guard(mod,fn,where){ return function(){ try{ return fn.apply(this,arguments); }catch(e){ err(mod,e,where); } }; }
+  function status(){ const M=window.__MODS||[], rows=M.map(m=>({module:m[0],ten:m[1],phan_he:m[2]||'',tai:window.__MOD&&window.__MOD[m[0]]?'đã tải':(window.__DEPFAIL&&window.__DEPFAIL[m[0]]?'chờ '+window.__DEPFAIL[m[0]]:'LỖI'),loi_luc_chay:(E[m[0]]||[]).length}));
+    Object.keys(E).filter(k=>!M.some(m=>m[0]===k)).forEach(k=>rows.push({module:k,ten:'',phan_he:'',tai:'',loi_luc_chay:E[k].length})); if(console.table) console.table(rows); return rows; }
+  return {err:err,guard:guard,status:status,errors:m=>m?(E[m]||[]):E}; })();
+
+/* ----- điều hướng theo #hash ----- */
+const VIEWS=['thi-nghiem','stem','toan','video','may-tinh','ai','phieu'], ONSHOW={}, ONHIDE={};
+let curView='';
+function route(){ let h=(location.hash||'').slice(1); if(VIEWS.indexOf(h)<0) h=VIEWS[0];
+  if(h===curView) return; if(curView&&ONHIDE[curView]) try{ ONHIDE[curView](); }catch(e){ PHS.err(curView,e,'rời phân hệ'); }
+  curView=h; VIEWS.forEach(v=>{ const el=$('#v-'+v); if(el) el.hidden=v!==h; });
+  $$('#side a').forEach(a=>{ if(a.dataset.v===h) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  if(ONSHOW[h]) try{ const r=ONSHOW[h](); if(r&&r.catch) r.catch(e=>PHS.err(h,e,'mở phân hệ')); }catch(e){ PHS.err(h,e,'mở phân hệ'); }
+  window.scrollTo(0,0); }
+window.addEventListener('hashchange',route);
+
+/* ----- phân đoạn (seg) dùng chung ----- */
+function seg(box,items,cur,onPick){ box.setAttribute('role','tablist'); box.innerHTML=items.map(it=>'<button type="button" role="tab" data-k="'+it[0]+'" aria-selected="'+(it[0]===cur)+'">'+esc(it[1])+'</button>').join('');
+  box.onclick=e=>{ const b=e.target.closest('[data-k]'); if(!b) return; $$('button',box).forEach(x=>x.setAttribute('aria-selected',String(x===b))); onPick(b.dataset.k); }; }
+
+/* ----- canvas sắc nét theo mật độ điểm ảnh ----- */
+function fitCanvas(cv,h){ const r=cv.getBoundingClientRect(), d=window.devicePixelRatio||1, W=Math.max(10,r.width), H=h||r.height||W*0.6; if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){ cv.width=Math.round(W*d); cv.height=Math.round(H*d); } const c=cv.getContext('2d'); c.setTransform(d,0,0,d,0,0); return {c:c,W:W,H:H}; }
+function nice(raw){ const p=Math.pow(10,Math.floor(Math.log10(raw))), m=raw/p; return (m<=1?1:m<=2?2:m<=5?5:10)*p; }
+/* drawChart: series = [{pts:[[x,y]], color, type:'line'|'dot'|'bar', w, dash}] */
+function drawChart(cv,o){ const f=fitCanvas(cv), c=f.c, W=f.W, H=f.H, ink=css('--ink'), mut=css('--muted'), ln=css('--line');
+  c.clearRect(0,0,W,H); const L=46, R=12, T=12, B=34; let {x0,x1,y0,y1}=o;
+  if(y0===undefined||y1===undefined){ let lo=1e300, hi=-1e300; o.series.forEach(s=>s.pts.forEach(p=>{ if(isFinite(p[1])){ lo=Math.min(lo,p[1]); hi=Math.max(hi,p[1]); } })); if(lo>hi){ lo=0; hi=1; } if(o.zero!==false){ lo=Math.min(lo,0); } if(hi-lo<1e-9){ hi+=1; lo-=o.zero===false?1:0; } const pad=(hi-lo)*(o.legend?0.16:0.08); y0=y0===undefined?lo-(o.zero!==false&&lo===0?0:pad):y0; y1=y1===undefined?hi+pad:y1; }
+  const X=x=>L+(x-x0)/(x1-x0)*(W-L-R), Y=y=>H-B-(y-y0)/(y1-y0)*(H-T-B);
+  c.font='12px '+css('--f-body'); c.lineWidth=1; c.strokeStyle=ln; c.fillStyle=mut;
+  const sy=nice((y1-y0)/5), sx=o.xstep||nice((x1-x0)/Math.max(3,Math.floor((W-L)/70)));
+  c.textAlign='right'; c.textBaseline='middle';
+  for(let v=Math.ceil(y0/sy)*sy; v<=y1+1e-9; v+=sy){ const yy=Math.round(Y(v))+.5; c.beginPath(); c.moveTo(L,yy); c.lineTo(W-R,yy); c.stroke(); c.fillText(vn(+v.toPrecision(10),4),L-6,yy); }
+  c.textAlign='center'; c.textBaseline='top';
+  if(!o.cats) for(let v=Math.ceil(x0/sx)*sx; v<=x1+1e-9; v+=sx){ const xx=X(v); c.fillText(vn(+v.toPrecision(10),4),xx,H-B+6); }
+  else o.cats.forEach((t,i)=>c.fillText(t,X(i),H-B+6));
+  c.strokeStyle=ink; c.lineWidth=1.2; c.beginPath(); c.moveTo(L,T); c.lineTo(L,H-B); c.lineTo(W-R,H-B); c.stroke();
+  if(o.xlab){ c.textAlign='right'; c.textBaseline='bottom'; c.fillStyle=mut; c.fillText(o.xlab,W-R,H-B-4); }
+  if(o.ylab){ c.textAlign='left'; c.textBaseline='top'; c.fillStyle=mut; c.fillText(o.ylab,L+6,T); }
+  c.save(); c.beginPath(); c.rect(L,T-2,W-L-R,H-T-B+4); c.clip();
+  o.series.forEach(s=>{ const col=s.color||css('--c1'); c.strokeStyle=col; c.fillStyle=col; c.lineWidth=s.w||2; c.setLineDash(s.dash?[6,4]:[]);
+    if(s.type==='bar'){ const bw=s.bw||(W-L-R)/(x1-x0)*0.6; s.pts.forEach(p=>{ const xx=X(p[0])+(s.off||0)*bw, yy=Y(p[1]); c.globalAlpha=s.alpha||.85; c.fillRect(xx-bw/2,yy,bw,Y(Math.max(y0,0))-yy); c.globalAlpha=1; }); }
+    else if(s.type==='dot'){ s.pts.forEach(p=>{ c.beginPath(); c.arc(X(p[0]),Y(p[1]),s.r||3.5,0,7); c.fill(); }); }
+    else { c.beginPath(); let pen=false; s.pts.forEach(p=>{ if(!isFinite(p[1])){ pen=false; return; } if(pen) c.lineTo(X(p[0]),Y(p[1])); else c.moveTo(X(p[0]),Y(p[1])); pen=true; }); c.stroke(); }
+    c.setLineDash([]); });
+  (o.marks||[]).forEach(m=>{ c.fillStyle=m.color||ink; c.beginPath(); c.arc(X(m.x),Y(m.y),4.5,0,7); c.fill(); if(m.t){ c.font='12px '+css('--f-body'); c.textAlign='left'; c.textBaseline='bottom'; c.fillText(m.t,X(m.x)+7,Y(m.y)-4); } });
+  (o.vlines||[]).forEach(m=>{ c.strokeStyle=m.color||mut; c.setLineDash([4,4]); c.lineWidth=1.2; c.beginPath(); c.moveTo(X(m.x),T); c.lineTo(X(m.x),H-B); c.stroke(); c.setLineDash([]); if(m.t){ c.fillStyle=m.color||mut; c.textAlign='left'; c.textBaseline='top'; c.fillText(m.t,X(m.x)+5,T+2); } });
+  c.restore();
+  if(o.legend){ c.font='12px '+css('--f-body'); const tw=o.legend.reduce((a,g)=>a+c.measureText(g[0]).width+38,0); let lx=Math.max(L+60,W-R-tw); c.textAlign='left'; c.textBaseline='middle'; o.legend.forEach(g=>{ c.fillStyle=g[1]; c.fillRect(lx,T+5,14,3); c.fillStyle=ink; c.fillText(g[0],lx+19,T+6); lx+=c.measureText(g[0]).width+38; }); }
+  return {X:X,Y:Y}; }
+/* vòng lặp hoạt hình chỉ chạy khi phân hệ đang mở; lỗi trong một khung hình được ghi lại, lỗi 3 lần liền thì dừng riêng vòng lặp đó */
+function loop(fn,mod){ let id=0, last=0, on=false, bad=0; const step=t=>{ if(!on) return; const dt=last?Math.min(0.05,(t-last)/1000):0; last=t;
+    try{ fn(dt); bad=0; }catch(e){ PHS.err(mod||curView||'vòng lặp',e,'vòng lặp hoạt hình'); if(++bad>=3){ on=false; return; } } id=requestAnimationFrame(step); };
+  return { start(){ if(on) return; on=true; last=0; bad=0; id=requestAnimationFrame(step); }, stop(){ on=false; cancelAnimationFrame(id); }, get on(){ return on; } }; }
+
+/* ----- gửi lệnh sang ToánPad: module toanpad đăng ký window.TOANPAD; thiếu module đó thì chỉ báo, không lỗi ----- */
+function toToanPad(msg){ if(window.TOANPAD) window.TOANPAD.send(msg); else toast('Phân hệ ToánPad đang tạm dừng nên chưa gửi được.'); }
+/* toast nhỏ */
+function toast(t){ let el=$('#toast'); if(!el){ el=document.createElement('div'); el.id='toast'; el.setAttribute('role','status'); el.style.cssText='position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;z-index:50;box-shadow:var(--shadow);transition:opacity .25s;max-width:calc(100% - 32px)'; document.body.appendChild(el); } el.textContent=t; el.style.opacity='1'; clearTimeout(el._t); el._t=setTimeout(()=>{ el.style.opacity='0'; },2600); }

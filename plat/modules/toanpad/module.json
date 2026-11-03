@@ -1,0 +1,17 @@
+{
+    "id":  "toanpad",
+    "name":  "Toán học (ToánPad)",
+    "order":  70,
+    "desc":  "Khung nhúng toanpad.html (tệp gốc toanpad.html trong thư mục này). Module khác gửi lệnh qua toToanPad(); thiếu module này thì chỉ hiện thông báo.",
+    "view":  "toan",
+    "html":  "view.html",
+    "files":  [
+                  "toanpad.js"
+              ],
+    "deps":  [
+                 "core"
+             ],
+    "tests":  [
+                  "tests/t_ui.py"
+              ]
+}

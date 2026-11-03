@@ -1,0 +1,34 @@
+<style>
+.q{padding:12px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.q:first-of-type{border-top:0}
+.q p{font-family:var(--f-math);font-size:15.5px;line-height:1.55}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px}
+.opt{display:flex;gap:8px;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-family:var(--f-math)}
+.opt:hover{border-color:var(--accent)}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.opt input,.tf input{accent-color:var(--accent)}
+.opt.right{border-color:var(--good);background:var(--good-soft)} .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+table.tf td{font-family:var(--f-math);font-size:15px}
+table.tf td:not(:first-child){white-space:nowrap;width:1%;font-family:var(--f-body);font-size:13.5px}
+table.tf tr.right td:first-child{color:var(--good)} table.tf tr.wrong td:first-child{color:var(--bad)}
+.fb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.fb:empty{display:none}
+.score{display:flex;align-items:baseline;gap:8px}
+.score b{font-family:var(--f-display);font-size:44px;color:var(--accent)}
+.score span{color:var(--muted)}
+#shName{width:200px}
+</style>
+<section class="view" id="v-phieu" hidden>
+  <div class="vhead"><div><h1>Phiếu học tập</h1><p>Phiếu theo cấu trúc đề thi từ năm 2025: trắc nghiệm nhiều phương án, đúng/sai và trả lời ngắn. Nộp bài để được chấm ngay, xem giải thích và hỏi AI về câu làm sai.</p></div></div>
+  <div class="simbar" id="shPick"></div>
+  <div id="shBody" class="view"></div>
+  <div class="card" id="shTeach" hidden>
+    <h3>Dành cho giáo viên</h3>
+    <div id="gnBox" class="view" style="gap:8px" hidden>
+      <p class="hint">Soạn thêm phiếu bằng AI. Phiếu mới hiện cho mọi người mở trang; hãy đọc lại đáp án trước khi giao cho học sinh.</p>
+      <div class="row"><input type="text" id="gnT" placeholder="Chủ đề, ví dụ: Cấp số cộng" style="flex:1" aria-label="Chủ đề phiếu"><select id="gnG" aria-label="Lớp, môn"><option>Toán 10</option><option>Toán 11</option><option selected>Toán 12</option><option>Vật lý 10</option><option>Vật lý 11</option><option>Hóa học 10</option><option>Hóa học 11</option><option>Sinh học 12</option></select><button class="btn pri" id="gnGo">Soạn phiếu</button></div>
+      <p class="msg" id="gnMsg" aria-live="polite"></p>
+    </div>
+    <div id="shClassBox" hidden><h3>Kết quả của lớp</h3><div class="tbl"><table class="t" id="shClass"></table></div></div>
+  </div>
+</section>

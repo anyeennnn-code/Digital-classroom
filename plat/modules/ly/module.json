@@ -1,0 +1,24 @@
+{
+    "id":  "ly",
+    "name":  "Thí nghiệm ảo – Vật lý",
+    "order":  50,
+    "desc":  "Bàn Vật lý: mạch điện, quang, cơ, sóng, trường, nhiệt, hạt nhân, tia sáng, tĩnh học.",
+    "view":  "thi-nghiem",
+    "html":  null,
+    "files":  [
+                  "b_phys.js",
+                  "b_phys2.js",
+                  "b_phys3.js",
+                  "b_phys4.js",
+                  "b_phys5.js"
+              ],
+    "deps":  [
+                 "core",
+                 "thinghiem"
+             ],
+    "tests":  [
+                  "tests/t_subj.py ly",
+                  "tests/t_phys.py",
+                  "tests/t_phys2.py"
+              ]
+}

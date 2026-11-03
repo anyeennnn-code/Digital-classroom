@@ -1,0 +1,40 @@
+<style>
+.aisteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.aisteps li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:9px;background:var(--bg);border-left:3px solid var(--line)}
+.aisteps li.good{border-left-color:var(--good)} .aisteps li.bad{border-left-color:var(--bad);background:var(--bad-soft)} .aisteps li.warm{border-left-color:var(--warn)}
+.aisteps .mk{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--surface)}
+.aisteps li.good .mk{color:var(--good)} .aisteps li.bad .mk{color:var(--bad)} .aisteps li.warm .mk{color:var(--warn)}
+.aisteps .sc{font-family:var(--f-math);font-size:15.5px;white-space:pre-wrap}
+.callout{border-radius:10px;padding:10px 12px;background:var(--accent-soft);display:flex;flex-direction:column;gap:3px}
+.callout.bad{background:var(--bad-soft)} .callout.good{background:var(--good-soft)}
+.callout b{font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+#aiChat{display:flex;flex-direction:column;gap:8px;max-height:460px;min-height:220px;overflow:auto;padding:4px}
+.bub{max-width:88%;padding:9px 13px;border-radius:14px;line-height:1.55;font-size:14.5px}
+.bub p{margin:0 0 4px} .bub ul{margin:4px 0;padding-left:20px}
+.bub.me{align-self:flex-end;background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:4px}
+.bub.ai{align-self:flex-start;background:var(--bg);border-bottom-left-radius:4px}
+.bub.ai:empty::after{content:"Đang trả lời…";color:var(--muted)}
+#aiDe,#aiGiai{width:100%;font-family:var(--f-math);font-size:15px}
+</style>
+<section class="view" id="v-ai" hidden>
+  <div class="vhead"><div><h1>AI hướng dẫn, kiểm tra lỗi</h1><p>Dán đề bài và lời giải: AI chỉ ra bước sai đầu tiên, giải thích vì sao và gợi ý để em tự sửa. Chế độ Gợi ý từng bước hỏi lại thay vì giải hộ.</p></div><div id="aiState"></div></div>
+  <div class="seg" id="aiMode" aria-label="Cách dùng AI"></div>
+  <div class="grid2 wide" id="aiCheck">
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h3>Bài làm</h3><button class="btn sm" id="aiEx">Nạp bài làm mẫu</button></div>
+      <div class="row"><label class="lab" for="aiSubj">Môn</label><select id="aiSubj"><option>Toán</option><option>Vật lý</option><option>Hóa học</option><option>Sinh học</option></select></div>
+      <label class="lab" for="aiDe">Đề bài</label><textarea id="aiDe" rows="3"></textarea>
+      <label class="lab" for="aiGiai">Lời giải của em, mỗi bước một dòng</label><textarea id="aiGiai" rows="6"></textarea>
+      <div class="row" id="aiImgRow" hidden><label class="lab" for="aiImg">Hoặc chụp ảnh bài làm</label><input type="file" id="aiImg" accept="image/*"><span class="hint" id="aiImgN"></span></div>
+      <label class="row lab" style="gap:6px"><input type="checkbox" id="aiAns"> Cho xem đáp số đúng</label>
+      <div class="row"><button class="btn pri" id="aiGo" data-ai-go>Kiểm tra</button><button class="btn" id="aiStop" hidden>Dừng</button></div>
+    </div>
+    <div class="card"><h3>Nhận xét</h3><div id="aiOut" class="view" style="gap:10px" aria-live="polite"></div></div>
+  </div>
+  <div class="card" id="aiTalk" hidden>
+    <div class="row" style="justify-content:space-between"><h3 id="aiTalkT">Gợi ý từng bước</h3><button class="btn sm" id="aiNew">Cuộc trò chuyện mới</button></div>
+    <div id="aiChat" aria-live="polite"></div>
+    <div class="row"><textarea id="aiMsg" rows="2" style="flex:1" aria-label="Tin nhắn cho AI"></textarea><button class="btn pri" id="aiSend" data-ai-go>Gửi</button></div>
+  </div>
+  <p class="hint">AI có thể nhầm. Hãy đối chiếu với sách giáo khoa hoặc hỏi thầy cô khi chưa chắc chắn.</p>
+</section>

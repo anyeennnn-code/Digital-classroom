@@ -1,0 +1,67 @@
+# Các module của Phòng Học Số
+
+Mỗi thư mục con là một module độc lập: có mã, giao diện, khai báo riêng. Khi vận hành, `build.py` (hoặc `build.ps1`) ghép tất cả thành một trang duy nhất, nhưng mỗi module là một khối `<script>` riêng nên **lỗi của module này không làm dừng module khác**.
+
+## Danh sách và phụ thuộc
+
+| Thứ tự | Module | Tên | Phân hệ (`#hash`) | Cần |
+|---|---|---|---|---|
+| 10 | `core` | Lõi nền tảng | — | — |
+| 20 | `tinhtoan` | Lõi tính toán (ToánPad) | — | core |
+| 30 | `thinghiem` | Khung Thí nghiệm ảo (bàn thí nghiệm `BENCH`) | thi-nghiem | core |
+| 40 | `mophong` | Mô phỏng hoàn chỉnh (`LAB`) | thi-nghiem | core |
+| 50–53 | `ly` `hoa` `sinh` `toan` | Bàn thí nghiệm từng môn | thi-nghiem | core, thinghiem |
+| 60 | `stem` | Thí nghiệm STEM | stem | core, thinghiem |
+| 70 | `toanpad` | Toán học (ToánPad) | toan | core |
+| 80–83 | `video` `calc` `ai` `sheet` | Video, Máy tính, AI, Phiếu học tập | video, may-tinh, ai, phieu | core (calc cần thêm tinhtoan) |
+
+Ảnh hưởng khi một module lỗi:
+
+- `core` lỗi → cả trang dừng (vì vậy `core` chỉ giữ tiện ích chung, không chứa nội dung môn học).
+- `thinghiem` lỗi → 4 môn và STEM tạm dừng, có thông báo rõ lý do; Video, Máy tính, AI, Phiếu, ToánPad vẫn chạy.
+- `tinhtoan` lỗi → chỉ Giả lập máy tính tạm dừng.
+- `mophong` lỗi → thư viện Bài thí nghiệm chỉ còn bài lắp trên bàn.
+- Một môn (`ly`, `hoa`, `sinh`, `toan`) lỗi → môn đó biến mất khỏi danh sách môn, các môn khác và STEM vẫn chạy.
+- `toanpad` lỗi → nút “Gửi sang ToánPad” ở module khác chỉ hiện thông báo.
+- `ai` lỗi → nút “Hỏi AI vì sao sai” ở Phiếu không làm gì, Phiếu vẫn chấm điểm.
+
+## Khai báo `module.json`
+
+```json
+{
+  "id": "ly",                      // trùng tên thư mục
+  "name": "Thí nghiệm ảo – Vật lý",// tên hiện trong thông báo lỗi
+  "order": 50,                     // thứ tự nạp; phải lớn hơn order của mọi module trong deps
+  "desc": "…",
+  "view": "thi-nghiem",            // phân hệ hiện thông báo khi module lỗi (null nếu là thư viện)
+  "html": null,                    // tệp giao diện của module (thường là "view.html"), null nếu không có
+  "files": ["b_phys.js", "…"],     // các tệp mã, theo thứ tự nạp
+  "deps": ["core", "thinghiem"],   // module cần có trước; thiếu thì module này dừng hẳn, không chạy nửa chừng
+  "tests": ["tests/t_subj.py ly"]  // kiểm thử cần chạy khi sửa module này
+}
+```
+
+Bộ dựng kiểm tra: id trùng tên thư mục, đủ tệp, phụ thuộc tồn tại và được nạp trước. Sai thì dừng và báo rõ.
+
+## Quy tắc để module thật sự độc lập
+
+1. **Mã bọc trong `(function(){ … })();`**, không khai báo biến toàn cục. Chỉ mở ra ngoài đúng một đối tượng `window.TÊN` (ví dụ `window.PHYS`, `window.LAB`, `window.AI`, `window.TOANPAD`).
+2. **Gọi sang module khác luôn kiểm tra trước**: `if(window.AI) window.AI.explain(…)`, `if(window.LAB) …`. Không giả định module khác có mặt, trừ các module ghi trong `deps`.
+3. **Chỉ được gọi trực tiếp vào module có trong `deps`.** Cần thêm phụ thuộc thì khai báo vào `module.json`.
+4. **Lỗi lúc chạy**: dùng `PHS.err('id', lỗi, 'nơi xảy ra')` để ghi; `PHS.guard('id', hàm)` để bọc hàm xử lý sự kiện. `loop(fn, 'id')` tự bắt lỗi trong vòng lặp hoạt hình (lỗi 3 khung hình liền thì chỉ dừng vòng lặp đó).
+5. **Bàn thí nghiệm**: mọi hàm của một môn (`sim`, `tick`, `panel`, `init`, mẫu, `drop`, `tap`…) được khung `thinghiem` gọi qua lớp bảo vệ. Hàm lỗi → môn đó hiện thông báo, phần lỗi tạm dừng; mở lại mẫu thì được thử lại. Bài đã lưu có thiết bị không còn tồn tại thì thiết bị đó được bỏ qua.
+6. **Lưu trữ**: khóa `store` đặt tiền tố theo module (`bench.*`, `stem.*`, `sheet.*`, `lab.*`, `calc.*`, `videos.*`) để không ghi đè dữ liệu của nhau.
+7. **CSS**: CSS riêng để trong `view.html` của module; token màu và lớp dùng chung (`.btn`, `.card`, `.seg`…) ở `shell.html`.
+
+## Theo dõi, kiểm tra, sửa lỗi một module
+
+- Xem tình trạng khi trang đang chạy: mở Console, gõ `PHS.status()` → bảng module: đã tải / lỗi / chờ module nền, số lỗi lúc chạy. `PHS.errors('sinh')` xem chi tiết lỗi của một module.
+- Dựng riêng một module để sửa: `python3 build.py --only ly` (hoặc `powershell -File build.ps1 -Only ly`) → `dist/m_ly.html` chỉ gồm `core`, `thinghiem`, `ly`. `--only all` dựng cho mọi module.
+- Thử cô lập: `python3 build.py --iso` rồi `python3 tests/t_iso.py` (mỗi trang `w_<id>.html` có đúng một module bị chèn lỗi).
+- Sửa xong một module: chạy các kiểm thử trong `tests` của `module.json` đó + vòng nhanh các module khác. Sửa `core` hoặc `thinghiem`: chạy tất cả.
+
+## Thêm một module mới
+
+1. Tạo thư mục `modules/<id>/` với `module.json`, mã `.js`, và `view.html` nếu có phân hệ riêng (`<section class="view" id="v-<hash>" hidden>…</section>`).
+2. Nếu là phân hệ mới: thêm `<hash>` vào `VIEWS` trong `core/app.js` và một liên kết `data-v="<hash>"` trong thanh phân hệ ở `shell.html`; đăng ký `ONSHOW['<hash>']`, `ONHIDE['<hash>']` trong mã của module.
+3. Dựng lại. Không cần sửa `build.py`.

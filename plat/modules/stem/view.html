@@ -1,0 +1,45 @@
+<style>
+.steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;counter-reset:st}
+.steps li label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:6px 8px;border-radius:8px}
+.steps li label:hover{background:var(--bg)}
+.steps input{margin-top:4px;accent-color:var(--accent);width:16px;height:16px;flex:none}
+.steps span{font-size:14px;line-height:1.45}
+.steps input:checked+span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.prog{height:6px;border-radius:99px;background:var(--bg);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--good);transition:width .25s}
+.mat,.qs{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+table.edit input.cell{width:100%;min-width:70px;padding:5px 7px;min-height:32px;font-variant-numeric:tabular-nums}
+table.edit td{padding:4px 6px}
+td.pred{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stemtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.ttdoc{display:flex;flex-direction:column;gap:14px}
+.ttsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.ttsum button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.ttsum button:hover{border-color:var(--accent)}
+.ttsum button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ttsum b{font-size:24px;font-family:var(--f-display);color:var(--accent)}
+.ttsum span{font-size:13px;color:var(--muted);line-height:1.35}
+.ttgrp{display:flex;flex-direction:column;gap:10px}
+.ttgrp>h2{font-size:17px;margin:6px 0 0;text-wrap:balance}
+.ttlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:10px}
+.ttdev{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.ttdev h3{margin:0;font-size:15px;line-height:1.35;display:flex;gap:8px;align-items:baseline}
+.ttdev h3 i{font-style:normal;font-family:var(--f-mono);font-size:12px;color:var(--muted);flex:none}
+.ttdev p{margin:0;font-size:13.5px;line-height:1.5}
+.ttdev details summary{cursor:pointer;font-size:13px;color:var(--accent)}
+.ttdev details p{margin-top:6px;color:var(--ink)}
+.tttags{display:flex;flex-wrap:wrap;gap:4px}
+.tttags span{font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.tttags span.min{color:var(--accent);border-color:var(--accent)}
+.ttsim{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.ttsim em{font-style:normal;font-size:12px;color:var(--muted)}
+.ttsim span{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--accent-soft);color:var(--ink)}
+.ttnote{font-size:13px;color:var(--muted);line-height:1.5;margin:0}
+</style>
+<section class="view" id="v-stem" hidden>
+  <div class="vhead labhead"><div><h1>Thí nghiệm STEM</h1><p>Lắp và chạy thử sản phẩm trong Xưởng thiết kế trước khi làm thật. Thiết bị được xếp theo danh mục khung của Thông tư 86/2026/TT-BGDĐT cho từng cấp học.</p></div><div class="seg" id="stemLv" aria-label="Cấp học"></div></div>
+  <div class="seg benchseg" id="stemTab" aria-label="Nội dung phân hệ STEM"></div>
+  <div id="stemShop" class="view" style="gap:10px"></div>
+  <div id="stemCat" class="view" hidden></div>
+  <div id="stemProj" class="view" hidden><div class="simbar" id="stemPick"></div><div id="stemBody" class="view"></div></div>
+</section>

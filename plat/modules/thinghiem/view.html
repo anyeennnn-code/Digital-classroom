@@ -1,0 +1,81 @@
+<style>
+/* bàn thí nghiệm tự xây dựng */
+.bwrap{display:grid;grid-template-columns:260px minmax(0,1fr) 300px;gap:12px;align-items:start}
+@media (max-width:1599px){ .bwrap{grid-template-columns:250px minmax(0,1fr)} .bwrap>.bside{grid-column:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start} }
+@media (max-width:1100px){ .bwrap>.bside{grid-column:1 / -1} }
+@media (max-width:760px){ .bwrap{grid-template-columns:minmax(0,1fr)} .bwrap>.bside{grid-template-columns:minmax(0,1fr)} .bwrap>.bcatbox{order:-1;max-height:55vh} }
+.bcatbox{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 120px);overflow:auto;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
+@media (max-width:760px){ .bcatbox{position:static} }
+.bcat summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:13px;color:var(--ink);padding:6px 4px;cursor:pointer;text-transform:uppercase;letter-spacing:.05em}
+.bcat summary::-webkit-details-marker{display:none}
+.bcat summary span{font-weight:500;color:var(--muted);font-size:12px}
+.bcat summary::before{content:"▸";margin-right:6px;color:var(--muted);transition:transform .15s}
+.bcat[open] summary::before{transform:rotate(90deg)}
+.bcat summary{justify-content:flex-start} .bcat summary span{margin-left:auto}
+.bitems{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-bottom:6px}
+@media (max-width:760px){ .bitems{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))} }
+.bitem{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border:1px solid var(--line);border-radius:9px;background:var(--bg);cursor:grab;font-size:12px;line-height:1.25;text-align:center;touch-action:none;user-select:none}
+.bitem:hover{border-color:var(--accent);background:var(--surface)}
+.bitem.subst{border-style:dashed}
+.bghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-60%);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;display:flex;align-items:center;gap:6px;font-size:13px;box-shadow:var(--shadow);opacity:.9}
+.bghost.ok{border-color:var(--accent)}
+#bdCv{width:100%;aspect-ratio:5/3;display:block;border-radius:12px;border:1px solid var(--line);touch-action:none;max-width:100%}
+.bside{display:flex;flex-direction:column;gap:12px}
+.blog{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:260px;overflow:auto;font-size:13.5px}
+.blog li{padding:6px 9px;border-radius:8px;background:var(--bg);line-height:1.45}
+.blog li.good{background:var(--good-soft)} .blog li.bad{background:var(--bad-soft)} .blog li.warm{background:var(--warm)}
+.eqn{font-family:var(--f-math)}
+.bhelp{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px}
+
+.labhead{align-items:flex-end}
+.benchseg{align-self:flex-start;max-width:100%}
+.bsim{grid-column:2 / -1;gap:12px}
+@media (max-width:760px){ .bsim{grid-column:1 / -1} }
+.btool{justify-content:space-between;align-items:center;gap:10px}
+.bcur{display:flex;flex-direction:column;gap:1px;min-width:0}
+.bcur .eyebrow{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.bcur b{font-size:17px;font-weight:600;line-height:1.3}
+.bcur .eyebrow.sim{color:var(--accent)}
+#bdLeft{width:100%} #bdLeft button{flex:1 1 0;padding:7px 6px}
+#bdQ{width:100%}
+.lgrp summary{list-style:none;display:flex;align-items:center;gap:6px;font-weight:600;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);padding:7px 4px;cursor:pointer}
+.lgrp summary::-webkit-details-marker{display:none}
+.lgrp summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+.lgrp[open] summary::before{transform:rotate(90deg)}
+.lgrp summary span{margin-left:auto;font-weight:500;color:var(--muted);font-size:12px;letter-spacing:0}
+.lgrp.cur summary{color:var(--accent)}
+.llist{display:flex;flex-direction:column;gap:4px;padding:0 0 8px}
+.litem{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);cursor:pointer;font-size:13.5px;line-height:1.35;color:var(--ink)}
+.litem:hover{border-color:var(--accent);background:var(--surface)}
+.litem[aria-current="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.litem small{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted)}
+.litem small::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--line);flex:none}
+.litem.k-bench small::before{background:var(--c2)}
+.litem.k-sim small::before{background:var(--accent)}
+.litem.k-saved small::before{background:var(--c3)}
+.lnote{font-size:12.5px;color:var(--muted);line-height:1.5;padding:4px 2px}
+.lnote button{border:0;background:none;color:var(--accent);font:inherit;padding:0;cursor:pointer;text-decoration:underline}
+</style>
+<section class="view" id="v-thi-nghiem" hidden>
+  <div class="vhead labhead"><div><h1>Thí nghiệm ảo</h1><p>Chọn một bài trong thư viện để làm ngay, hoặc mở danh mục thiết bị để tự lắp thí nghiệm của riêng mình. Bài lắp trên bàn có thể chỉnh, thêm, bớt thiết bị tùy ý.</p></div><div class="seg" id="bdSubj" aria-label="Môn học"></div></div>
+  <div class="seg benchseg" id="bdBench" aria-label="Loại bàn" hidden></div>
+  <div class="bwrap" id="bdWrap">
+    <aside class="bcatbox" aria-label="Thư viện và danh mục">
+      <div class="seg" id="bdLeft" aria-label="Thư viện hoặc thiết bị"></div>
+      <input type="text" id="bdQ" placeholder="Tìm bài thí nghiệm…" aria-label="Tìm kiếm">
+      <div id="bdLib"></div>
+      <div id="bdCat" hidden></div>
+    </aside>
+    <div class="view" id="bdMain" style="gap:10px">
+      <div class="row btool"><div class="bcur"><span class="eyebrow" id="bdKind">Bàn thí nghiệm</span><b id="bdTitle">Thí nghiệm tự lắp</b></div><div class="row"><input type="text" id="bdName" placeholder="Tên để lưu" aria-label="Tên thí nghiệm" style="width:170px"><button class="btn sm" id="bdSave">Lưu</button><button class="btn sm" id="bdClear">Xóa bàn</button></div></div>
+      <canvas id="bdCv" aria-label="Bàn thí nghiệm"></canvas>
+      <div class="bhelp"><span>Kéo thiết bị từ tab Thiết bị vào bàn, hoặc bấm tên thiết bị.</span><span>Kéo trên bàn để di chuyển.</span><span>Phím Delete để xóa, R để xoay.</span></div>
+    </div>
+    <div class="bside" id="bdSide"><div class="card" id="bdProps"></div><div class="card" id="bdOut"></div></div>
+    <div class="view bsim" id="bdSim" hidden>
+      <div class="row btool"><div class="bcur"><span class="eyebrow sim">Mô phỏng hoàn chỉnh</span><b id="bdSimTitle"></b></div><button class="btn sm" id="bdBack">Về bàn thí nghiệm</button></div>
+      <p class="hint" id="bdSimDesc" style="margin:0"></p>
+      <div id="simHost" class="view"></div>
+    </div>
+  </div>
+</section>

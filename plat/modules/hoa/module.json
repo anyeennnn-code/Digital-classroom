@@ -1,0 +1,20 @@
+{
+    "id":  "hoa",
+    "name":  "Thí nghiệm ảo – Hóa học",
+    "order":  51,
+    "desc":  "Bàn Hóa học.",
+    "view":  "thi-nghiem",
+    "html":  null,
+    "files":  [
+                  "b_chem.js",
+                  "b_chem2.js"
+              ],
+    "deps":  [
+                 "core",
+                 "thinghiem"
+             ],
+    "tests":  [
+                  "tests/t_subj.py hoa",
+                  "tests/t_chemdyn.py"
+              ]
+}

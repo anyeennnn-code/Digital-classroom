@@ -1,0 +1,18 @@
+{
+    "id":  "calc",
+    "name":  "Giả lập máy tính",
+    "order":  81,
+    "desc":  "Máy tính khoa học dùng lõi tính toán TPCore.",
+    "view":  "may-tinh",
+    "html":  "view.html",
+    "files":  [
+                  "calc.js"
+              ],
+    "deps":  [
+                 "core",
+                 "tinhtoan"
+             ],
+    "tests":  [
+                  "tests/t_ui2.py"
+              ]
+}

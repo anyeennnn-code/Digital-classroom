@@ -1,0 +1,17 @@
+{
+    "id":  "mophong",
+    "name":  "Thí nghiệm ảo – Mô phỏng hoàn chỉnh",
+    "order":  40,
+    "desc":  "8 mô phỏng hoàn chỉnh (window.LAB) hiện trong thư viện Bài thí nghiệm. Thiếu module này thì thư viện chỉ còn bài lắp trên bàn.",
+    "view":  "thi-nghiem",
+    "html":  null,
+    "files":  [
+                  "lab.js"
+              ],
+    "deps":  [
+                 "core"
+             ],
+    "tests":  [
+                  "tests/t_dbg.py"
+              ]
+}

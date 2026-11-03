@@ -1,0 +1,17 @@
+{
+    "id":  "core",
+    "name":  "Lõi nền tảng",
+    "order":  10,
+    "desc":  "Tiện ích chung ($, esc, vn, store, seg, drawChart, toast, loop), điều hướng #hash, sổ lỗi theo module PHS. Chỉ chứa thứ mọi module đều cần; không chứa nội dung môn học.",
+    "view":  null,
+    "html":  null,
+    "files":  [
+                  "app.js"
+              ],
+    "deps":  [
+
+             ],
+    "tests":  [
+                  "tests/t_ui3.py"
+              ]
+}

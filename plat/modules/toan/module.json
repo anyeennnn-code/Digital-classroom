@@ -1,0 +1,20 @@
+{
+    "id":  "toan",
+    "name":  "Thí nghiệm ảo – Toán",
+    "order":  53,
+    "desc":  "Bàn Toán: xác suất, thống kê, hình học, hàm số, tài chính – tối ưu – đồ thị.",
+    "view":  "thi-nghiem",
+    "html":  null,
+    "files":  [
+                  "b_math.js",
+                  "b_math2.js"
+              ],
+    "deps":  [
+                 "core",
+                 "thinghiem"
+             ],
+    "tests":  [
+                  "tests/t_subj.py toan",
+                  "tests/t_mathdyn.py"
+              ]
+}
