@@ -10,7 +10,7 @@ async def main():
         await pg.goto('file://'+D+'/w.html'); await pg.wait_for_timeout(500)
         go=lambda h: pg.evaluate(f"location.hash='{h}'")
         # STEM
-        await go('stem'); await pg.wait_for_timeout(500)
+        await go('stem'); await pg.wait_for_timeout(500); await pg.click('#stemTab [data-k=proj]'); await pg.wait_for_timeout(300)
         for k in ['box','rocket','fruit']:
             await pg.click(f'#stemPick [data-pj={k}]'); await pg.wait_for_timeout(300)
             root=f'#stemBody>[data-pb={k}]'
