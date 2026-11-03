@@ -4,6 +4,8 @@ const SETTINGS_DEFAULTS = Object.freeze({
   language: 'vi',
   theme: 'system',
   autosave: false,
+  touchMode: 'auto',
+  penPressure: true,
   subject: 'all',
   hiddenButtons: [],
   disabledModules: [],

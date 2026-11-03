@@ -19,8 +19,25 @@ const EN = {
   'Bút laser: chỉ trỏ, nét tự mờ và không lưu vào sổ': 'Laser: pointing only, fades out and is not saved',
 };
 
-function drawPoints(g, p, s) {
+/** Nét có lực nhấn: vẽ từng đoạn với độ dày thay đổi theo lực bút. */
+function drawPressure(g, p, pr, s) {
+  g.save();
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  g.strokeStyle = s.color;
+  g.globalAlpha = s.opacity ?? 1;
+  if (s.composite) g.globalCompositeOperation = s.composite;
+  for (let i = 0; i + 3 < p.length; i += 2) {
+    const k = i / 2;
+    g.lineWidth = s.width * (0.35 + 1.3 * ((pr[k] + (pr[k + 1] ?? pr[k])) / 2));
+    g.beginPath(); g.moveTo(p[i], p[i + 1]); g.lineTo(p[i + 2], p[i + 3]); g.stroke();
+  }
+  g.restore();
+}
+
+function drawPoints(g, p, s, pr = null) {
   if (!p || p.length < 2) return;
+  if (pr && pr.length * 2 === p.length && p.length >= 4 && !s.dash) return drawPressure(g, p, pr, s);
   g.save();
   g.lineCap = s.dash ? 'butt' : 'round';
   g.lineJoin = 'round';
@@ -46,10 +63,10 @@ function drawPoints(g, p, s) {
 __exp.default = {
   id: 'pen',
   name: 'Viết & vẽ tay',
-  version: '1.0.0',
+  version: '1.1.0',
   description: 'Bút viết, bút dạ quang, nét đứt, bút laser và tẩy.',
   features: [
-    { id: 'pen', name: 'Bút viết', description: '5 chấm màu + màu tự chọn, 3 cỡ nét, nét làm mượt, giữ Shift để kẻ thẳng (phím P).' },
+    { id: 'pen', name: 'Bút viết', description: '5 chấm màu + màu tự chọn, 3 cỡ nét, nét làm mượt, nét đậm/nhạt theo lực bút cảm ứng, giữ Shift để kẻ thẳng (phím P).' },
     { id: 'highlighter', name: 'Bút dạ quang', description: '3 màu vàng, xanh lá, xanh ngọc; nét trong suốt không che chữ (phím K).' },
     { id: 'dashed', name: 'Nét đứt', description: 'Vẽ nét đứt: gạch, chấm, gạch chấm (phím D).' },
     { id: 'laser', name: 'Bút laser', description: 'Trỏ khi giảng bài, nét tự mờ dần, không lưu vào sổ (phím L).' },
@@ -68,7 +85,7 @@ __exp.default = {
     });
 
     ctx.renderers.registerType('stroke', {
-      draw: (g, o) => drawPoints(g, o.data.points, o.style),
+      draw: (g, o) => drawPoints(g, o.data.points, o.style, o.data.pressure),
       hitTest: (o, lp, r) => distToPolyline(o.data.points, lp.x, lp.y) <= r + o.style.width / 2,
     });
 
@@ -88,25 +105,31 @@ __exp.default = {
     /** Công cụ vẽ tự do dùng chung cho bút / dạ quang / nét đứt. */
     function freehand(feature, styleFn, kind) {
       let pts = null;
+      let pr = null; // lực nhấn từng điểm (chỉ khi dùng bút cảm ứng)
       let straight = false;
+      const usePressure = (e) => kind === 'pen' && e.pointerType === 'pen' && ctx.settings.get('penPressure') !== false;
       return {
-        onDown(p, e) { pts = [p.x, p.y]; straight = !!e.shiftKey; },
+        onDown(p, e) { pts = [p.x, p.y]; straight = !!e.shiftKey; pr = usePressure(e) ? [e.pressure || 0.5] : null; },
         onMove(p, e) {
           if (!pts) return;
-          if (e.shiftKey || straight) { straight = true; pts = [pts[0], pts[1], p.x, p.y]; return; }
+          if (e.shiftKey || straight) { straight = true; pr = null; pts = [pts[0], pts[1], p.x, p.y]; return; }
           const n = pts.length;
           if (Math.hypot(p.x - pts[n - 2], p.y - pts[n - 1]) < 0.7) return;
           pts.push(p.x, p.y);
+          if (pr) pr.push(e.pressure || pr[pr.length - 1]);
         },
         onUp() {
           if (!pts) return;
           let p = pts;
-          pts = null;
-          if (p.length === 2) p = [p[0], p[1], p[0] + 0.5, p[1] + 0.5];
-          const obj = objectFromPoints('stroke', straight ? p : simplifyPoints(p, 0.6), styleFn(), { kind });
+          const pressure = pr;
+          pts = null; pr = null;
+          if (p.length === 2) { p = [p[0], p[1], p[0] + 0.5, p[1] + 0.5]; pressure?.push(pressure[0]); }
+          const points = straight || pressure ? p : simplifyPoints(p, 0.6);
+          const obj = objectFromPoints('stroke', points, styleFn(), pressure ? { kind, pressure } : { kind });
           store.addObjects([obj], { label: kind });
         },
-        drawOverlay(g) { if (pts) drawPoints(g, pts, styleFn()); },
+        onCancel() { pts = null; pr = null; },
+        drawOverlay(g) { if (pts) drawPoints(g, pts, styleFn(), pr); },
       };
     }
 
@@ -211,6 +234,7 @@ __exp.default = {
       onMove(p) { cursor = p; if (pending) collect(p); },
       onHover(p) { cursor = p; ctx.canvas.invalidate(); },
       onUp() { if (pending?.size) store.removeObjects([...pending], { label: 'Tẩy' }); pending = null; },
+      onCancel() { pending = null; },
       onDeactivate() { cursor = null; },
       drawOverlay(g, env) {
         if (pending) {

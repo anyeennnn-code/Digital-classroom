@@ -6,7 +6,7 @@ NM.def('core/canvas', function (__req, __exp) {
  */
 const { PAGE_W, PAGE_H } = __req('core/objects');
 
-function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools }) {
+function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools, settings }) {
   const g = canvasEl.getContext('2d');
   let dpr = 1, cssW = 0, cssH = 0;
   let view = { zoom: 0.7, panX: 30, panY: 20 };
@@ -122,11 +122,54 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools }) {
   // ---------- thao tác ----------
   const pt = (e) => screenToPage(e.clientX, e.clientY);
 
+  // ---------- cảm ứng & bút (iPad, Android, màn hình cảm ứng) ----------
+  // touchMode: 'auto' (mặc định: chưa thấy bút → ngón tay vẽ; đã dùng bút → ngón tay chỉ cuộn = chống chạm lòng bàn tay)
+  //            'draw' (ngón tay luôn vẽ) · 'scroll' (ngón tay luôn cuộn / thu phóng)
+  const touches = new Map(); // pointerId → {x, y}
+  let penSeen = false;
+  let pinch = null;
+  const touchScrolls = () => {
+    const m = settings?.get('touchMode') || 'auto';
+    return m === 'scroll' || (m === 'auto' && penSeen);
+  };
+  const rel = (x, y) => { const r = canvasEl.getBoundingClientRect(); return { x: x - r.left, y: y - r.top }; };
+
+  function startPinch() {
+    const [a, b] = [...touches.values()];
+    const m = rel((a.x + b.x) / 2, (a.y + b.y) / 2);
+    pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, page: { x: (m.x - view.panX) / view.zoom, y: (m.y - view.panY) / view.zoom }, z0: view.zoom };
+  }
+  function updatePinch() {
+    if (!pinch || touches.size < 2) return;
+    const [a, b] = [...touches.values()];
+    const m = rel((a.x + b.x) / 2, (a.y + b.y) / 2);
+    const zoom = clampZoom(pinch.z0 * (Math.hypot(a.x - b.x, a.y - b.y) / pinch.d0));
+    setView({ zoom, panX: m.x - pinch.page.x * zoom, panY: m.y - pinch.page.y * zoom });
+  }
+  function cancelTool(e) {
+    if (pointer?.mode === 'tool') pointer.tool.onCancel?.(pt(e), e);
+    pointer = null;
+  }
+
   canvasEl.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'pen') penSeen = true;
+    if (e.pointerType === 'touch') {
+      if (pointer?.type === 'pen') return; // đang viết bằng bút → bỏ qua lòng bàn tay
+      touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (touches.size === 2) { cancelTool(e); startPinch(); pointer = { mode: 'pinch' }; invalidate(); return; }
+      if (touches.size > 2 || pointer) return;
+      if (touchScrolls()) {
+        pointer = { id: e.pointerId, type: 'touch', mode: 'pan', sx: e.clientX, sy: e.clientY, px: view.panX, py: view.panY };
+        return;
+      }
+    } else if (pointer?.type === 'touch') {
+      cancelTool(e); // bút chạm màn hình khi lòng bàn tay đang "vẽ" → huỷ nét của lòng bàn tay
+      touches.clear();
+    }
     if (pointer) return;
-    canvasEl.setPointerCapture?.(e.pointerId);
+    try { canvasEl.setPointerCapture?.(e.pointerId); } catch { /* con trỏ không hỗ trợ capture */ }
     if (e.button === 1 || spaceDown) {
-      pointer = { id: e.pointerId, mode: 'pan', sx: e.clientX, sy: e.clientY, px: view.panX, py: view.panY };
+      pointer = { id: e.pointerId, type: e.pointerType, mode: 'pan', sx: e.clientX, sy: e.clientY, px: view.panX, py: view.panY };
       updateCursor();
       e.preventDefault();
       return;
@@ -134,12 +177,16 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools }) {
     if (e.button !== 0) return;
     const t = tools.getActive();
     if (!t) return;
-    pointer = { id: e.pointerId, mode: 'tool', tool: t };
+    pointer = { id: e.pointerId, type: e.pointerType, mode: 'tool', tool: t };
     t.onDown?.(pt(e), e);
     invalidate();
   });
 
   canvasEl.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch' && touches.has(e.pointerId)) {
+      touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointer?.mode === 'pinch') { updatePinch(); return; }
+    }
     if (!pointer) { tools.getActive()?.onHover?.(pt(e), e); return; }
     if (e.pointerId !== pointer.id) return;
     if (pointer.mode === 'pan') {
@@ -152,10 +199,18 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools }) {
   });
 
   const end = (e) => {
+    if (e.pointerType === 'touch') touches.delete(e.pointerId);
+    if (pointer?.mode === 'pinch') {
+      if (touches.size < 2) { pinch = null; pointer = null; }
+      return;
+    }
     if (!pointer || e.pointerId !== pointer.id) return;
     const p = pointer;
     pointer = null;
-    if (p.mode === 'tool') p.tool.onUp?.(pt(e), e);
+    if (p.mode === 'tool') {
+      if (e.type === 'pointercancel') p.tool.onCancel?.(pt(e), e);
+      else p.tool.onUp?.(pt(e), e);
+    }
     updateCursor();
     invalidate();
   };
@@ -191,6 +246,7 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools }) {
   const api = {
     invalidate, render, renderPage, screenToPage, setView, zoomAt, fitWidth, viewCenter, resize,
     getView: () => ({ ...view }),
+    penSeen: () => penSeen,
     element: canvasEl,
     PAGE_W, PAGE_H,
   };

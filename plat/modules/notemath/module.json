@@ -9,6 +9,7 @@
         "nm.js",
         "core/eventBus.js",
         "core/logger.js",
+        "core/kv.js",
         "core/store.js",
         "core/settings.js",
         "core/i18n.js",

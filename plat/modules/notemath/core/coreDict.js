@@ -3,6 +3,7 @@ NM.def('core/coreDict', function (__req, __exp) {
 const CORE_DICT = {
   en: {
     'Hệ thống': 'System',
+    '📴 Đang ngoại tuyến — vẫn dùng bình thường': '📴 Offline — everything still works',
     'Kiểm tra module': 'Module health',
     'Đóng': 'Close',
     'Hủy': 'Cancel',

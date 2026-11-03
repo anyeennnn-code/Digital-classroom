@@ -1,9 +1,12 @@
 // Kiểm thử NoteMath trên trình duyệt thật (chạy trong thư mục plat, sau python3 build.py):  node tests/t_notemath.js
-// Mở phân hệ NoteMath của Phòng Học Số, chạy self-test mọi phân hệ con, thao tác từng phân hệ, kiểm tra cách ly khi tắt module.
-// (Chuyển từ tests/e2e/smoke.mjs của repo noteMath cũ.)
+// Mở phân hệ NoteMath của Phòng Học Số, chạy self-test mọi phân hệ con, thao tác từng phân hệ, bút cảm ứng, hoàn tác sổ lớn,
+// thư viện IndexedDB, cách ly khi tắt module, English, giao diện tối, 400 px. (Chuyển từ tests/e2e/smoke.mjs của repo noteMath cũ;
+// bỏ phần máy tính riêng và phần dùng ngoại tuyến bằng service worker.)
 const { chromium } = require('playwright');
-const path = require('path'), fs = require('fs');
+const path = require('path'), fs = require('fs'), os = require('os');
 const D = path.resolve('dist'), shots = process.env.SHOTS_DIR || path.resolve('.');
+const PNG = path.join(os.tmpdir(), 'nm_test_' + process.pid + '.png');
+fs.writeFileSync(PNG, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAIklEQVR42mNk+M9Qz0AEYBxVSF+FjP8ZGBgYRhXSWSEjAwMAmXwH8UCBk7YAAAAASUVORK5CYII=', 'base64'));
 (async () => {
 const results = [];
 const check = (name, pass, detail = '') => { results.push({ name, pass, detail }); console.log(`${pass ? '✔' : '✘'} ${name}${detail && !pass ? ' — ' + detail : ''}`); };
@@ -16,9 +19,9 @@ try {
   page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('giả lập') && !m.text().includes('net::')) errors.push(m.text()); });
   await page.route('**/*', (r) => (r.request().url().startsWith('file') ? r.continue() : r.abort()));
   await page.goto('file://' + D + '/index.html#notemath');
-  await page.waitForFunction(() => window.NoteRenderer?.registry);
+  await page.waitForFunction(() => window.NoteMath?.registry);
 
-  const mods = await page.evaluate(() => window.NoteRenderer.registry.list().map((m) => [m.id, m.status, m.features.length]));
+  const mods = await page.evaluate(() => window.NoteMath.registry.list().map((m) => [m.id, m.status, m.features.length]));
   check('7 phân hệ con đều hoạt động', mods.length === 7 && mods.every(([, s]) => s === 'active'), JSON.stringify(mods));
   check('mỗi phân hệ con có tính năng', mods.every(([, , n]) => n >= 4));
   const phs = await page.evaluate(() => (window.__BAD || []).join());
@@ -26,8 +29,8 @@ try {
 
   const tests = await page.evaluate(async () => {
     const out = [];
-    for (const m of window.NoteRenderer.registry.list()) {
-      const r = await window.NoteRenderer.registry.runSelfTest(m.id);
+    for (const m of window.NoteMath.registry.list()) {
+      const r = await window.NoteMath.registry.runSelfTest(m.id);
       out.push(...r.filter((x) => !x.pass).map((x) => `${m.id}: ${x.name} ${x.detail}`));
     }
     return out;
@@ -41,7 +44,7 @@ try {
     for (const [x, y] of pts.slice(1)) await page.mouse.move(box.x + x, box.y + y, { steps: 4 });
     await page.mouse.up();
   };
-  const count = () => page.evaluate(() => window.NoteRenderer.store.currentPage().objects.map((o) => o.type));
+  const count = () => page.evaluate(() => window.NoteMath.store.currentPage().objects.map((o) => o.type));
 
   // Bút
   await page.keyboard.press('p');
@@ -58,7 +61,7 @@ try {
   await page.mouse.click(box.x + 250, box.y + 620);
   await page.locator('dialog input[name=expr]').fill('x^2-2x-3; 2x+1');
   await page.locator('dialog button[value=ok]').click();
-  await page.waitForFunction(() => window.NoteRenderer.store.currentPage().objects.some((o) => o.type === 'graph'), null, { timeout: 2000 }).catch(() => {});
+  await page.waitForFunction(() => window.NoteMath.store.currentPage().objects.some((o) => o.type === 'graph'), null, { timeout: 2000 }).catch(() => {});
   check('Đồ thị: thêm được đồ thị 2 hàm', (await count()).includes('graph'));
 
   // Chữ
@@ -71,12 +74,12 @@ try {
 
   // Chọn & di chuyển & hoàn tác
   await page.keyboard.press('v');
-  const before = await page.evaluate(() => { const o = window.NoteRenderer.store.currentPage().objects.find((x) => x.type === 'shape'); return { x: o.x, y: o.y }; });
+  const before = await page.evaluate(() => { const o = window.NoteMath.store.currentPage().objects.find((x) => x.type === 'shape'); return { x: o.x, y: o.y }; });
   await draw([[625, 290], [725, 350]]);
-  const after = await page.evaluate(() => { const o = window.NoteRenderer.store.currentPage().objects.find((x) => x.type === 'shape'); return { x: o.x, y: o.y }; });
+  const after = await page.evaluate(() => { const o = window.NoteMath.store.currentPage().objects.find((x) => x.type === 'shape'); return { x: o.x, y: o.y }; });
   check('Chọn: kéo di chuyển được hình', after.x !== before.x, JSON.stringify({ before, after }));
   await page.keyboard.press('Control+z');
-  const undone = await page.evaluate(() => { const o = window.NoteRenderer.store.currentPage().objects.find((x) => x.type === 'shape'); return { x: o.x, y: o.y }; });
+  const undone = await page.evaluate(() => { const o = window.NoteMath.store.currentPage().objects.find((x) => x.type === 'shape'); return { x: o.x, y: o.y }; });
   check('Hoàn tác: hình về vị trí cũ', Math.abs(undone.x - before.x) < 0.01);
 
   // Sao chép / dán
@@ -88,13 +91,28 @@ try {
   // Tô màu
   await page.click('[data-id="shapes.fill"]');
   await page.mouse.click(box.x + 625, box.y + 300);
-  const filled = await page.evaluate(() => window.NoteRenderer.store.currentPage().objects.some((o) => o.type === 'shape' && o.style.fill));
+  const filled = await page.evaluate(() => window.NoteMath.store.currentPage().objects.some((o) => o.type === 'shape' && o.style.fill));
   check('Tô màu: hình được tô', filled);
 
   // Sticker
   await page.click('[data-id="media.sticker"]');
   await page.mouse.click(box.x + 800, box.y + 150);
   check('Sticker: dán được', (await count()).includes('sticker'));
+
+  // Ảnh (kho tài sản)
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('[data-id="media.image"]')]);
+  await chooser.setFiles(PNG);
+  await page.waitForFunction(() => window.NoteMath.store.currentPage().objects.some((o) => o.type === 'image'), null, { timeout: 3000 }).catch(() => {});
+  const img = await page.evaluate(() => {
+    const { store } = window.NoteMath;
+    const o = store.currentPage().objects.find((x) => x.type === 'image');
+    if (!o) return null;
+    const ok1 = !!store.getAsset(o.data.assetId) && !o.data.src;
+    store.undo(); const gone = !store.currentPage().objects.some((x) => x.type === 'image');
+    store.redo(); const back = store.currentPage().objects.some((x) => x.type === 'image');
+    return ok1 && gone && back;
+  });
+  check('Ảnh: chèn được, lưu trong kho tài sản, hoàn tác/làm lại đúng', img === true);
 
   // Máy tính: nút trên thanh công cụ mở Giả lập máy tính của Phòng Học Số; kết quả chèn lại vào trang
   await page.click('[data-id="core.calc"]');
@@ -103,13 +121,13 @@ try {
   await page.waitForTimeout(300);
   await page.evaluate(() => window.NOTEMATH.insertText('sin(30) + 2^3 = 8,5'));
   await page.waitForTimeout(300);
-  const ins = await page.evaluate(() => window.NoteRenderer.store.currentPage().objects.filter((o) => o.type === 'text').map((o) => o.data && o.data.text));
+  const ins = await page.evaluate(() => window.NoteMath.store.currentPage().objects.filter((o) => o.type === 'text').map((o) => o.data && o.data.text));
   check('Máy tính: chèn được kết quả vào trang', ins.some((x) => String(x).includes('8,5')), JSON.stringify(ins));
   await page.screenshot({ path: `${shots}/s_nm_1.png` });
 
   // Trang + giấy
   await page.click('[data-id="notebook.add-page"]');
-  const pages = await page.evaluate(() => window.NoteRenderer.store.getDoc().pages.length);
+  const pages = await page.evaluate(() => window.NoteMath.store.getDoc().pages.length);
   check('Trang: thêm trang', pages === 2);
   await page.keyboard.press('PageUp');
 
@@ -128,52 +146,115 @@ try {
   check('Xuất PDF: tải file .pdf', dl.suggestedFilename() === 'Hinh hoc 10 - Chuong 1.pdf', dl.suggestedFilename());
 
   // === Cách ly: tắt module Bút ===
-  await page.evaluate(() => window.NoteRenderer.registry.setModuleEnabled('pen', false));
+  await page.evaluate(() => window.NoteMath.registry.setModuleEnabled('pen', false));
   const penHidden = await page.locator('.tb-group[data-module="pen"]').isHidden();
   check('Tắt module Bút: nhóm nút Bút bị ẩn', penHidden);
-  const toolAfter = await page.evaluate(() => window.NoteRenderer.tools.getActive()?.id);
+  const toolAfter = await page.evaluate(() => window.NoteMath.tools.getActive()?.id);
   check('Tắt module Bút: công cụ khác vẫn dùng được', !!toolAfter && !toolAfter.startsWith('pen.'), toolAfter);
   await page.click('[data-id="shapes.shape"]');
   await draw([[300, 700], [400, 800]]);
   check('Tắt module Bút: module Hình vẫn vẽ được', (await count()).filter((t) => t === 'shape').length === 3);
   await page.click('[data-id="core.diagnostics"]');
   await page.screenshot({ path: `${shots}/s_nm_3.png` });
-  await page.evaluate(() => window.NoteRenderer.registry.setModuleEnabled('pen', true));
+  await page.evaluate(() => window.NoteMath.registry.setModuleEnabled('pen', true));
   check('Bật lại module Bút: nhóm nút hiện lại', await page.locator('.tb-group[data-module="pen"]').isVisible());
 
   // === Cách ly: tắt 1 tính năng ===
-  await page.evaluate(() => window.NoteRenderer.registry.setFeatureEnabled('shapes', 'graph', false));
+  await page.evaluate(() => window.NoteMath.registry.setFeatureEnabled('shapes', 'graph', false));
   check('Tắt tính năng Đồ thị: chỉ nút Đồ thị ẩn', (await page.locator('[data-id="shapes.graph"]').isHidden()) && (await page.locator('[data-id="shapes.shape"]').isVisible()));
-  await page.evaluate(() => window.NoteRenderer.registry.setFeatureEnabled('shapes', 'graph', true));
+  await page.evaluate(() => window.NoteMath.registry.setFeatureEnabled('shapes', 'graph', true));
 
   // === Cách ly: module ném lỗi khi vẽ ===
   const health = await page.evaluate(() => {
-    const { registry } = window.NoteRenderer;
+    const { registry } = window.NoteMath;
     const g = registry.guard('media', () => { throw new Error('giả lập'); }, 'test');
     g();
     return registry.list().map((m) => [m.id, m.status]);
   });
   check('Lỗi ở module Ảnh chỉ đánh dấu module Ảnh', health.filter(([, s]) => s !== 'active').map(([id]) => id).join() === 'media', JSON.stringify(health));
-  await page.evaluate(() => window.NoteRenderer.registry.clearErrors('media'));
+  await page.evaluate(() => window.NoteMath.registry.clearErrors('media'));
 
   // Giao diện tối + tiếng Anh
-  await page.evaluate(() => { window.NoteRenderer.settings.set('theme', 'dark'); window.NoteRenderer.settings.set('language', 'en'); });
+  await page.evaluate(() => { window.NoteMath.settings.set('theme', 'dark'); window.NoteMath.settings.set('language', 'en'); });
   await page.keyboard.press('Escape');
   await page.click('[data-id="settings.settings"]');
   await page.screenshot({ path: `${shots}/s_nm_4.png` });
   const title = await page.locator('[data-id="pen.pen"]').getAttribute('title');
   check('Đổi ngôn ngữ sang English', title?.startsWith('Pen'), title);
+  check('NoteMath đổi ngôn ngữ thì cả trang đổi theo', (await page.evaluate(() => document.querySelector('#side a[data-v=stem]').textContent.trim())) === 'STEM lab');
   check('Giao diện tối áp dụng cho cả trang', (await page.evaluate(() => document.documentElement.dataset.theme)) === 'dark');
-  await page.evaluate(() => { window.NoteRenderer.settings.set('theme', 'system'); window.NoteRenderer.settings.set('language', 'vi'); });
-  const sw = await page.evaluate(() => { document.documentElement.style.width = ''; return document.documentElement.scrollWidth; });
+  await page.evaluate(() => { window.NoteMath.settings.set('theme', 'system'); });
+
+  // === Bút cảm ứng & cảm ứng ngón tay ===
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => { window.NoteMath.settings.set('language', 'vi'); window.NoteMath.tools.activate('pen.pen'); });
+  const fire = (type, o) => page.evaluate(([type, o]) => {
+    const c = document.querySelector('#nm-canvas');
+    c.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, isPrimary: true, button: 0, buttons: type === 'pointerup' ? 0 : 1, ...o }));
+  }, [type, o]);
+  const bx = box.x, by = box.y;
+  await fire('pointerdown', { pointerId: 11, pointerType: 'pen', clientX: bx + 300, clientY: by + 500, pressure: 0.2 });
+  for (let i = 1; i <= 10; i++) await fire('pointermove', { pointerId: 11, pointerType: 'pen', clientX: bx + 300 + i * 12, clientY: by + 500 + i * 3, pressure: 0.2 + i * 0.07 });
+  await fire('pointerup', { pointerId: 11, pointerType: 'pen', clientX: bx + 420, clientY: by + 530, pressure: 0 });
+  const pr = await page.evaluate(() => window.NoteMath.store.currentPage().objects.filter((o) => o.data?.pressure).length);
+  check('Bút cảm ứng: nét ghi lực nhấn', pr === 1);
+
+  const strokesBefore = (await count()).filter((x) => x === 'stroke').length;
+  const v0 = await page.evaluate(() => window.NoteMath.canvas.getView());
+  await fire('pointerdown', { pointerId: 21, pointerType: 'touch', clientX: bx + 500, clientY: by + 400 });
+  await fire('pointermove', { pointerId: 21, pointerType: 'touch', clientX: bx + 560, clientY: by + 460 });
+  await fire('pointerup', { pointerId: 21, pointerType: 'touch', clientX: bx + 560, clientY: by + 460 });
+  const v1 = await page.evaluate(() => window.NoteMath.canvas.getView());
+  check('Chống chạm lòng bàn tay: đã dùng bút thì ngón tay cuộn, không vẽ',
+    (await count()).filter((x) => x === 'stroke').length === strokesBefore && Math.round(v1.panX - v0.panX) === 60);
+
+  await fire('pointerdown', { pointerId: 31, pointerType: 'touch', clientX: bx + 400, clientY: by + 400 });
+  await fire('pointerdown', { pointerId: 32, pointerType: 'touch', clientX: bx + 500, clientY: by + 400 });
+  await fire('pointermove', { pointerId: 31, pointerType: 'touch', clientX: bx + 350, clientY: by + 400 });
+  await fire('pointermove', { pointerId: 32, pointerType: 'touch', clientX: bx + 550, clientY: by + 400 });
+  await fire('pointerup', { pointerId: 31, pointerType: 'touch', clientX: bx + 350, clientY: by + 400 });
+  await fire('pointerup', { pointerId: 32, pointerType: 'touch', clientX: bx + 550, clientY: by + 400 });
+  const v2 = await page.evaluate(() => window.NoteMath.canvas.getView());
+  check('Hai ngón tay: thu phóng (gấp 2 lần)', Math.abs(v2.zoom / v1.zoom - 2) < 0.01, `${v1.zoom} → ${v2.zoom}`);
+
+  // === Hoàn tác với sổ lớn ===
+  const undoMs = await page.evaluate(() => {
+    const { store } = window.NoteMath;
+    store.commitDoc((d) => {
+      for (let k = 0; k < 30; k++) {
+        const pts = Array.from({ length: 200 }, (_, i) => i);
+        d.pages.push({ id: 'big' + k, background: null, objects: Array.from({ length: 150 }, (_, i) => ({ id: `b${k}_${i}`, type: 'stroke', x: 10, y: 10, w: 50, h: 50, w0: 50, h0: 50, style: { color: '#000', width: 2 }, data: { points: pts } })) });
+      }
+    }, { pages: [] });
+    const t0 = performance.now();
+    for (let i = 0; i < 20; i++) store.addObjects([{ id: 'u' + i, type: 'stroke', x: 0, y: 0, w: 1, h: 1, w0: 1, h0: 1, style: {}, data: { points: [0, 0, 1, 1] } }]);
+    for (let i = 0; i < 20; i++) store.undo();
+    store.undo(); // bỏ 30 trang lớn
+    return (performance.now() - t0) / 41;
+  });
+  check('Hoàn tác nhanh với sổ 32 trang × 150 nét (< 30 ms/thao tác)', undoMs < 30, `${undoMs.toFixed(1)} ms`);
+
+  // === IndexedDB: sổ trong thư viện còn sau khi tải lại trang ===
+  await page.reload();
+  await page.waitForFunction(() => window.NoteMath?.registry);
+  const libAfter = await page.evaluate(async () => {
+    const ctx = window.NoteMath.registry._context('library');
+    const lib = await ctx.state.libReady;
+    return { kind: lib.kind, n: (await lib.list()).length };
+  });
+  check('Thư viện lưu bằng IndexedDB và còn sau khi tải lại', libAfter.kind === 'indexeddb' && libAfter.n === 1, JSON.stringify(libAfter));
+
+  // === Rộng 400 px ===
   await page.setViewportSize({ width: 400, height: 860 }); await page.waitForTimeout(300);
   const sw4 = await page.evaluate(() => document.documentElement.scrollWidth);
   await page.screenshot({ path: `${shots}/s_nm_m.png` });
   check('Rộng 400 px: trang không cuộn ngang', sw4 <= 400, String(sw4));
+  await page.evaluate(() => window.I18N && window.I18N.set('vi'));
 
   check('Không có lỗi JavaScript trên trang', errors.length === 0, errors.join(' | '));
 } finally {
   await browser.close();
+  try { fs.unlinkSync(PNG); } catch (e) { /* */ }
 }
 const failed = results.filter((r) => !r.pass);
 console.log(`\n${results.length - failed.length}/${results.length} kiểm tra đạt`);

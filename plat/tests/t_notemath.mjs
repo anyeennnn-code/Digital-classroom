@@ -161,35 +161,129 @@ test('chuẩn hoá tổ hợp phím', () => {
   assert.equal(normalizeCombo('ctrl+shift++'), 'ctrl+shift++');
 });
 
+// ---------- Hoàn tác sao-chép-khi-ghi & kho tài sản ----------
+const { normalizeDoc, createPage } = req('core/store');
+
+function bigStore(pages = 40, perPage = 150) {
+  const { store } = makeSystem();
+  store.commitDoc((d) => {
+    d.pages = Array.from({ length: pages }, () => {
+      const p = createPage();
+      for (let i = 0; i < perPage; i++) p.objects.push({ id: `o${i}`, type: 'stroke', x: i, y: i, w: 10, h: 10, data: { points: Array.from({ length: 200 }, (_, k) => k) } });
+      return p;
+    });
+  }, { pages: [] });
+  return store;
+}
+
+test('sửa 1 trang chỉ sao chép trang đó; các trang khác dùng chung (không tốn bộ nhớ)', () => {
+  const store = bigStore();
+  const before = store.getDoc().pages.slice();
+  store.addObjects([{ id: 'n', type: 't', x: 0, y: 0, w: 1, h: 1 }]);
+  const after = store.getDoc().pages;
+  assert.notEqual(after[0], before[0]);               // trang hiện tại: bản sao mới
+  for (let i = 1; i < after.length; i++) assert.equal(after[i], before[i]); // trang khác: dùng chung
+  store.undo();
+  assert.equal(store.currentPage().objects.length, 150);
+  store.redo();
+  assert.equal(store.currentPage().objects.length, 151);
+});
+
+test('hoàn tác nhanh với sổ lớn (40 trang × 150 nét)', () => {
+  const store = bigStore();
+  const t0 = performance.now();
+  for (let i = 0; i < 50; i++) store.addObjects([{ id: `n${i}`, type: 't', x: 0, y: 0, w: 1, h: 1 }]);
+  for (let i = 0; i < 50; i++) store.undo();
+  const ms = (performance.now() - t0) / 100;
+  assert.equal(store.currentPage().objects.length, 150);
+  assert.ok(ms < 40, `trung bình ${ms.toFixed(1)}ms mỗi thao tác`);
+});
+
+test('sửa nhầm trang ngoài phạm vi bị chặn và dữ liệu được khôi phục', () => {
+  const store = bigStore(3, 2);
+  store.addObjects([{ id: 'x', type: 't', x: 0, y: 0, w: 1, h: 1 }]); // đóng băng các trang trong lịch sử
+  const snap = JSON.stringify(store.getDoc().pages);
+  assert.throws(() => store.commitDoc((d) => { d.pages[2].objects.push({}); }), /ngoài phạm vi/);
+  assert.equal(JSON.stringify(store.getDoc().pages), snap);
+  assert.ok(store.commitDoc((d) => { d.pages[2].objects.push({ id: 'y', type: 't', x: 0, y: 0, w: 1, h: 1 }); }, { pages: [2] }));
+  assert.equal(store.getDoc().pages[2].objects.length, 3);
+});
+
+test('ảnh nằm trong kho tài sản, không bị sao chép khi hoàn tác; xuất file bỏ ảnh thừa', () => {
+  const { store } = makeSystem();
+  const big = 'data:image/png;base64,' + 'A'.repeat(200000);
+  const id = store.addAsset(big);
+  assert.equal(store.addAsset(big), id); // cùng ảnh → cùng id
+  store.addObjects([{ id: 'img', type: 'image', x: 0, y: 0, w: 1, h: 1, data: { assetId: id } }]);
+  store.addAsset('data:image/png;base64,THUA');
+  const out = store.exportDoc();
+  assert.deepEqual(Object.keys(out.assets), [id]);
+  store.undo();
+  assert.equal(store.getAsset(id), big); // kho tài sản giữ nguyên sau hoàn tác
+});
+
+test('mở sổ định dạng cũ (.nrn, ảnh nhúng) tự nâng cấp sang kho tài sản', () => {
+  const d = normalizeDoc({ format: 'nrn', pages: [{ background: { src: 'data:image/png;base64,BG' }, objects: [{ type: 'image', x: 0, y: 0, w: 1, h: 1, data: { src: 'data:image/png;base64,IM' } }] }] });
+  assert.equal(d.format, 'nmath');
+  const bg = d.pages[0].background.assetId, im = d.pages[0].objects[0].data.assetId;
+  assert.equal(d.assets[bg], 'data:image/png;base64,BG');
+  assert.equal(d.assets[im], 'data:image/png;base64,IM');
+  assert.equal(d.pages[0].objects[0].data.src, undefined);
+});
+
+test('kho khoá–giá trị bộ nhớ: lưu bản sao độc lập, liệt kê theo tiền tố', async () => {
+  const { createMemoryKV } = req('core/kv');
+  const kv = createMemoryKV();
+  const v = { a: [1] };
+  await kv.set('lib.x', v);
+  v.a.push(2);
+  assert.deepEqual(await kv.get('lib.x'), { a: [1] });
+  await kv.set('other', 1);
+  assert.deepEqual(await kv.keys('lib.'), ['lib.x']);
+});
+
 // ===== logic từng phân hệ =====
 // Kiểm tra logic thuần của từng module (không cần trình duyệt).
+
+const { createMemoryKV } = req('core/kv');
 const { createLibrary, normalizeText } = req('modules/library/logic');
 const { buildPdf, fitInside } = req('modules/media/logic');
 const { resizeBox, mapRect, handleAt } = req('modules/edit/logic');
 const { sampleFunction, niceStep, splitFunctions } = req('modules/shapes/logic');
 const { parseDoc, serializeDoc, movePage } = req('modules/notebook/logic');
-const { createEmptyDoc, normalizeDoc } = req('core/store'); // (createMemoryStorage đã lấy ở trên)
+const { createEmptyDoc } = req('core/store');
 
 const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} ≉ ${b}`);
 
-test('thư viện: project, lưu, tìm không dấu, chuyển, xóa', () => {
-  const lib = createLibrary(createMemoryStorage());
-  const p = lib.createProject('Lớp 10A1');
-  assert.throws(() => lib.createProject('  '));
-  const doc = { format: 'nrn', id: 'n1', name: 'Đại số – Hàm số bậc hai', pages: [{}], meta: { projectId: p.id } };
-  lib.saveNotebook(doc);
-  lib.saveNotebook({ ...doc, id: 'n2', name: 'Hình học', meta: {} });
+test('thư viện: project, lưu, tìm không dấu, chuyển, xóa (kho bất đồng bộ)', async () => {
+  const lib = createLibrary(createMemoryKV());
+  const p = await lib.createProject('Lớp 10A1');
+  await assert.rejects(() => lib.createProject('  '));
+  const doc = { format: 'nmath', id: 'n1', name: 'Đại số – Hàm số bậc hai', pages: [{}], meta: { projectId: p.id } };
+  await Promise.all([lib.saveNotebook(doc), lib.saveNotebook({ ...doc, id: 'n2', name: 'Hình học', meta: {} })]);
   assert.equal(normalizeText('Đại Số'), 'dai so');
-  assert.equal(lib.list({ query: 'ham so' }).length, 1);
-  assert.equal(lib.list({ projectId: p.id }).length, 1);
-  assert.equal(lib.list({ projectId: 'none' }).length, 1);
-  lib.move('n2', p.id);
-  assert.equal(lib.list({ projectId: p.id }).length, 2);
-  lib.deleteProject(p.id);
-  assert.equal(lib.list({ projectId: 'none' }).length, 2);
-  assert.equal(lib.loadNotebook('n1').meta.projectId, null);
-  lib.remove('n1');
-  assert.equal(lib.has('n1'), false);
+  assert.equal((await lib.list({ query: 'ham so' })).length, 1);
+  assert.equal((await lib.list({ projectId: p.id })).length, 1);
+  assert.equal((await lib.list({ projectId: 'none' })).length, 1);
+  await lib.move('n2', p.id);
+  assert.equal((await lib.list({ projectId: p.id })).length, 2);
+  await lib.deleteProject(p.id);
+  assert.equal((await lib.list({ projectId: 'none' })).length, 2);
+  assert.equal((await lib.loadNotebook('n1')).meta.projectId, null);
+  await lib.remove('n1');
+  assert.equal(await lib.has('n1'), false);
+});
+
+test('thư viện: chuyển dữ liệu cũ từ localStorage sang kho mới', async () => {
+  const ls = createMemoryStorage();
+  ls.setItem('nr.lib.index', JSON.stringify({ projects: [{ id: 'p1', name: 'Cũ' }], notebooks: [{ id: 'a', name: 'Sổ cũ', updated: 1, pages: 1 }] }));
+  ls.setItem('nr.lib.doc.a', JSON.stringify({ format: 'nrn', id: 'a', name: 'Sổ cũ', pages: [{ objects: [] }] }));
+  const lib = createLibrary(createMemoryKV());
+  assert.equal(await lib.migrateFromLocalStorage(ls), 1);
+  assert.equal((await lib.loadNotebook('a')).name, 'Sổ cũ');
+  assert.equal((await lib.projects()).length, 1);
+  assert.equal(ls.getItem('nr.lib.index'), null);
+  assert.equal(await lib.migrateFromLocalStorage(ls), 0); // chạy lại an toàn
 });
 
 test('xuất PDF: cấu trúc file và bảng xref đúng byte offset', () => {
@@ -221,14 +315,14 @@ test('đồ thị: lấy mẫu, bước trục, tách hàm', () => {
   assert.deepEqual(splitFunctions('x^2\n y = 2x; '), ['x^2', '2x']);
 });
 
-test('sổ: lưu/mở file .nrn, đổi thứ tự trang, chuẩn hoá dữ liệu hỏng', () => {
+test('sổ: lưu/mở file .nmath, đổi thứ tự trang, chuẩn hoá dữ liệu hỏng', () => {
   const d = createEmptyDoc('A');
   const back = normalizeDoc(parseDoc(serializeDoc(d)));
   assert.equal(back.id, d.id);
   assert.throws(() => parseDoc('không phải json'), /hỏng/);
   const pages = ['a', 'b'];
   assert.equal(movePage(pages, 1, 1), -1);
-  const messy = normalizeDoc({ format: 'nrn', pages: [{ objects: [null, { type: 'x', x: 1, y: 1 }, { type: 'y', x: 'bad' }] }] });
+  const messy = normalizeDoc({ format: 'nmath', pages: [{ objects: [null, { type: 'x', x: 1, y: 1 }, { type: 'y', x: 'bad' }] }] });
   assert.equal(messy.pages[0].objects.length, 1);
 });
 

@@ -10,10 +10,10 @@ function asciiFileName(name) {
 
 function downloadBlob(blob, filename) {
   // Trên claude.ai trang không được tự tải tệp xuống: nhờ khả năng "downloads" của trang (người xem bấm đồng ý để lưu).
-  // Tệp sổ .nrn được lưu với đuôi .nrn.json vì claude.ai chỉ cho lưu một số loại tệp; mở lại vẫn được.
+  // Tệp sổ (.nmath, .nrn) được lưu thêm đuôi .json vì claude.ai chỉ cho lưu một số loại tệp; mở lại vẫn được.
   if (globalThis.claude && typeof globalThis.claude.use === 'function') {
     let name = asciiFileName(filename);
-    if (/\.nrn$/i.test(name)) name += '.json';
+    if (/\.(nrn|nmath)$/i.test(name)) name += '.json';
     const say = (m) => (typeof toast === 'function' ? toast(m) : console.warn(m));
     return globalThis.claude.use('downloads').then((d) => {
       if (!d) { say('Trang đang mở ở nơi không cho lưu tệp. Hãy mở Phòng Học Số trên claude.ai hoặc bằng máy chủ riêng.'); return; }

@@ -109,6 +109,7 @@ __exp.default = {
         drag = null;
         ctx.tools.refreshOptions();
       },
+      onCancel() { drag = null; },
       onHover(p) {
         const box = selectionBox(selected());
         const hd = canTransform() && handleAt(box, p, 8 / zoom());

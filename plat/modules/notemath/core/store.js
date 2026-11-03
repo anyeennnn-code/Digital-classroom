@@ -1,14 +1,24 @@
 NM.def('core/store', function (__req, __exp) {
 /**
  * Kho dữ liệu trung tâm: tài liệu (sổ) + trạng thái giao diện.
+ *
  * Mọi thay đổi tài liệu đi qua commitDoc(): nếu hàm thay đổi của module ném lỗi,
  * tài liệu được KHÔI PHỤC nguyên trạng → lỗi một module không làm hỏng dữ liệu chung.
+ *
+ * Hoàn tác "sao chép khi ghi" (copy-on-write):
+ *  - Mỗi lần sửa chỉ sao chép các trang được sửa (mặc định: trang hiện tại).
+ *    Các trang khác được DÙNG CHUNG giữa lịch sử và tài liệu, và bị đóng băng (Object.freeze)
+ *    để không ai sửa nhầm. Sửa trang khác thì khai báo opts.pages = [i, ...] hoặc 'all'.
+ *  - Ảnh lớn nằm trong kho tài sản doc.assets (id → dataURL), đối tượng chỉ giữ data.assetId.
+ *    Kho này chỉ thêm, không sửa, nên không bao giờ phải sao chép khi hoàn tác.
  */
 const { createHistory } = __req('core/history');
 const { uid } = __req('core/objects');
 
 const DEFAULT_NAME = 'Sổ chưa đặt tên';
 const DEFAULT_PAPER = { type: 'grid', color: '#cfdbe9' };
+const DOC_FORMAT = 'nmath';
+const DOC_FORMATS = ['nmath', 'nrn']; // 'nrn' = định dạng cũ, vẫn mở được
 
 function createPage() {
   return { id: uid('pg'), objects: [], background: null };
@@ -17,41 +27,87 @@ function createPage() {
 function createEmptyDoc(name = DEFAULT_NAME) {
   const now = Date.now();
   return {
-    format: 'nrn',
-    version: 1,
+    format: DOC_FORMAT,
+    version: 2,
     id: uid('nb'),
     name,
     paper: { ...DEFAULT_PAPER },
     pages: [createPage()],
+    assets: {},
     meta: { created: now, updated: now, projectId: null, lastPage: 0 },
   };
 }
 
-/** Kiểm tra + chuẩn hoá tài liệu đọc từ file/thư viện. */
+/** Thêm tài sản (ảnh) vào doc, trả về id. Cùng nội dung → dùng lại id cũ. */
+function putAsset(doc, dataURL) {
+  doc.assets ||= {};
+  for (const [id, v] of Object.entries(doc.assets)) if (v === dataURL) return id;
+  const id = uid('as');
+  doc.assets[id] = dataURL;
+  return id;
+}
+
+/** Danh sách id tài sản đang được dùng (data.assetId của đối tượng, background.assetId của trang). */
+function usedAssetIds(doc) {
+  const used = new Set();
+  for (const p of doc.pages) {
+    if (p.background?.assetId) used.add(p.background.assetId);
+    for (const o of p.objects) if (o.data?.assetId) used.add(o.data.assetId);
+  }
+  return used;
+}
+
+/** Kiểm tra + chuẩn hoá tài liệu đọc từ file/thư viện (tự nâng cấp định dạng cũ). */
 function normalizeDoc(d) {
   if (!d || typeof d !== 'object') throw new Error('Dữ liệu sổ không hợp lệ');
-  if (d.format !== 'nrn') throw new Error('Không phải file sổ NoteMath (.nrn)');
+  if (!DOC_FORMATS.includes(d.format)) throw new Error('Không phải file sổ NoteMath (.nmath)');
   if (!Array.isArray(d.pages) || !d.pages.length) throw new Error('Sổ không có trang nào');
   const doc = structuredClone(d);
+  doc.format = DOC_FORMAT;
+  doc.version = 2;
   doc.id ||= uid('nb');
   doc.name ||= DEFAULT_NAME;
-  doc.version ||= 1;
   doc.paper = { ...DEFAULT_PAPER, ...(doc.paper || {}) };
+  doc.assets = doc.assets && typeof doc.assets === 'object' ? { ...doc.assets } : {};
   doc.meta = { created: Date.now(), updated: Date.now(), projectId: null, lastPage: 0, ...(doc.meta || {}) };
-  doc.pages = doc.pages.map((p) => ({
-    id: p?.id || uid('pg'),
-    background: p?.background ?? null,
-    objects: Array.isArray(p?.objects)
-      ? p.objects.filter((o) => o && typeof o.type === 'string' && Number.isFinite(o.x) && Number.isFinite(o.y))
-      : [],
-  }));
+  doc.pages = doc.pages.map((p) => {
+    const page = {
+      id: p?.id || uid('pg'),
+      background: p?.background ?? null,
+      objects: Array.isArray(p?.objects)
+        ? p.objects.filter((o) => o && typeof o.type === 'string' && Number.isFinite(o.x) && Number.isFinite(o.y))
+        : [],
+    };
+    // nâng cấp v1: ảnh nhúng trực tiếp → kho tài sản
+    if (page.background?.src) page.background = { assetId: putAsset(doc, page.background.src) };
+    for (const o of page.objects) {
+      if (typeof o.data?.src === 'string' && o.data.src.startsWith('data:')) {
+        o.data.assetId = putAsset(doc, o.data.src);
+        delete o.data.src;
+      }
+    }
+    return page;
+  });
   return doc;
+}
+
+function deepFreeze(o) {
+  if (o === null || typeof o !== 'object' || Object.isFrozen(o)) return o;
+  Object.freeze(o);
+  for (const k of Object.keys(o)) deepFreeze(o[k]);
+  return o;
+}
+
+/** Ảnh chụp nhẹ: chỉ sao chép phần "vỏ" của tài liệu; các trang dùng chung và bị đóng băng. */
+function snapshot(doc) {
+  for (const p of doc.pages) deepFreeze(p);
+  return { ...doc, paper: { ...doc.paper }, meta: { ...doc.meta }, pages: doc.pages.slice() };
 }
 
 function createStore(bus) {
   let doc = createEmptyDoc();
   const ui = { currentPage: 0, activeTool: null, dirty: false };
-  const history = createHistory({ limit: 100 });
+  const history = createHistory({ limit: 200 });
 
   const clamp = () => {
     ui.currentPage = Math.max(0, Math.min(ui.currentPage, doc.pages.length - 1));
@@ -67,20 +123,31 @@ function createStore(bus) {
      * Thay đổi tài liệu.
      * @param mutator (doc) => void | false  — trả false để huỷ thay đổi
      * @param opts.history  ghi vào lịch sử hoàn tác (mặc định true)
-     * @param opts.rollback chụp ảnh để khôi phục khi lỗi (mặc định true)
+     * @param opts.rollback khôi phục khi lỗi (mặc định true)
+     * @param opts.pages    chỉ số các trang sẽ sửa nội dung (mặc định [trang hiện tại]); 'all' = mọi trang
      */
-    commitDoc(mutator, { label = 'Chỉnh sửa', source = 'core', history: useHistory = true, rollback = true } = {}) {
+    commitDoc(mutator, { label = 'Chỉnh sửa', source = 'core', history: useHistory = true, rollback = true, pages } = {}) {
       clamp();
-      const before = useHistory || rollback ? structuredClone(doc) : null;
+      const needSnap = useHistory || rollback;
+      const before = needSnap ? snapshot(doc) : null;
+      const targets = pages === 'all' ? doc.pages.map((_, i) => i) : (pages ?? [ui.currentPage]);
+      for (const i of targets) {
+        const p = doc.pages[i];
+        if (p && (needSnap || Object.isFrozen(p))) doc.pages[i] = structuredClone(p);
+      }
+      if (needSnap) { doc.meta = { ...doc.meta }; doc.paper = { ...doc.paper }; }
       let result;
       try {
         result = mutator(doc);
       } catch (err) {
-        if (before) doc = before;
+        if (before) doc = { ...before, pages: before.pages.slice() };
+        if (err instanceof TypeError && /read only|read-only|not extensible|frozen/i.test(err.message)) {
+          throw new Error(`Sửa trang ngoài phạm vi đã khai báo (thêm opts.pages khi gọi commitDoc): ${err.message}`);
+        }
         throw err;
       }
       if (result === false) {
-        if (before) doc = before;
+        if (before) doc = { ...before, pages: before.pages.slice() };
         return false;
       }
       if (useHistory) history.push(before);
@@ -101,26 +168,33 @@ function createStore(bus) {
       bus.emit('ui:changed', { patch: { currentPage: ui.currentPage }, source });
     },
 
+    /** Bản sao để lưu/xuất: bỏ các tài sản không còn dùng. */
+    exportDoc() {
+      const used = usedAssetIds(doc);
+      const assets = Object.fromEntries(Object.entries(doc.assets || {}).filter(([id]) => used.has(id)));
+      return { ...doc, assets };
+    },
+
     setUI(patch, source = 'core') {
       Object.assign(ui, patch);
       clamp();
-      if ('currentPage' in patch) doc.meta.lastPage = ui.currentPage;
+      if ('currentPage' in patch && doc.meta.lastPage !== ui.currentPage) doc.meta = { ...doc.meta, lastPage: ui.currentPage };
       bus.emit('ui:changed', { patch, source });
     },
 
     undo() {
-      const prev = history.undo(structuredClone(doc));
+      const prev = history.undo(snapshot(doc));
       if (!prev) return false;
-      doc = prev;
+      doc = { ...prev, pages: prev.pages.slice(), assets: doc.assets }; // kho tài sản chỉ thêm → giữ bản mới nhất
       ui.dirty = true;
       clamp();
       bus.emit('doc:changed', { label: 'Hoàn tác', source: 'history' });
       return true;
     },
     redo() {
-      const next = history.redo(structuredClone(doc));
+      const next = history.redo(snapshot(doc));
       if (!next) return false;
-      doc = next;
+      doc = { ...next, pages: next.pages.slice(), assets: doc.assets };
       ui.dirty = true;
       clamp();
       bus.emit('doc:changed', { label: 'Làm lại', source: 'history' });
@@ -128,10 +202,15 @@ function createStore(bus) {
     },
     canUndo: () => history.canUndo(),
     canRedo: () => history.canRedo(),
+    historySize: () => history.size(),
     markSaved() {
       ui.dirty = false;
       bus.emit('ui:changed', { patch: { dirty: false } });
     },
+
+    // --- tài sản (ảnh) ---
+    addAsset: (dataURL) => putAsset(doc, dataURL),
+    getAsset: (id) => doc.assets?.[id] ?? null,
 
     // --- tiện ích thao tác đối tượng trên trang hiện tại ---
     addObjects(objs, opts = {}) {
@@ -162,5 +241,5 @@ function createStore(bus) {
   };
   return store;
 }
-Object.assign(__exp, { DEFAULT_NAME, DEFAULT_PAPER, createPage, createEmptyDoc, normalizeDoc, createStore });
+Object.assign(__exp, { DEFAULT_NAME, DEFAULT_PAPER, DOC_FORMAT, DOC_FORMATS, createPage, createEmptyDoc, putAsset, usedAssetIds, normalizeDoc, createStore });
 });

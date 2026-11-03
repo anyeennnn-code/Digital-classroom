@@ -4,7 +4,7 @@ NM.def('modules/media/index', function (__req, __exp) {
  * Chèn ảnh (chọn file / dán / kéo thả), sticker, ảnh làm nền trang (tài liệu để viết lên), xuất PNG, xuất PDF.
  */
 const { makeObject } = __req('core/objects');
-const { createPage } = __req('core/store');
+const { createPage, putAsset } = __req('core/store');
 const { downloadBlob, pickFiles, readAsDataURL, loadImage } = __req('core/files');
 const { STICKERS, fitInside, dataURLToBytes, buildPdf } = __req('modules/media/logic');
 
@@ -67,8 +67,10 @@ __exp.default = {
 
     // ===== F1. Chèn ảnh =====
     ctx.renderers.registerType('image', {
-      draw(g, o) {
-        const im = getImage(o.data.src);
+      draw(g, o, env) {
+        const src = env.doc.assets?.[o.data.assetId];
+        if (!src) { g.fillStyle = '#eee'; g.fillRect(0, 0, o.w0, o.h0); return; }
+        const im = getImage(src);
         if (im.complete && im.naturalWidth) {
           g.globalAlpha = o.style.opacity ?? 1;
           g.drawImage(im, 0, 0, o.w0, o.h0);
@@ -83,7 +85,7 @@ __exp.default = {
       for (const [i, f] of imgs.entries()) {
         const im = await prepare(f);
         const fit = fitInside(im.w, im.h, 600, 600);
-        objs.push(makeObject('image', { x: c.x - fit.w / 2 + i * 24, y: c.y - fit.h / 2 + i * 24, w: fit.w, h: fit.h, data: { src: im.src, name: f.name }, style: { color: '#000', width: 0 } }));
+        objs.push(makeObject('image', { x: c.x - fit.w / 2 + i * 24, y: c.y - fit.h / 2 + i * 24, w: fit.w, h: fit.h, data: { assetId: store.addAsset(im.src), name: f.name }, style: { color: '#000', width: 0 } }));
       }
       store.addObjects(objs, { label: 'Chèn ảnh' });
       ui.toast(t('Đã chèn {n} ảnh', { n: objs.length }), 'success');
@@ -140,8 +142,9 @@ __exp.default = {
       id: 'background', order: -50, feature: 'background',
       draw(g, env) {
         const bg = env.page.background;
-        if (!bg?.src) return;
-        const im = getImage(bg.src);
+        const src = bg?.assetId && env.doc.assets?.[bg.assetId];
+        if (!src) return;
+        const im = getImage(src);
         if (!im.complete || !im.naturalWidth) return;
         const s = Math.min(env.W / im.naturalWidth, env.H / im.naturalHeight); // phóng vừa trang
         const w = im.naturalWidth * s, hgt = im.naturalHeight * s;
@@ -158,9 +161,10 @@ __exp.default = {
         let idx = start;
         bgs.forEach((src, k) => {
           const cur = d.pages[idx];
-          if (k === 0 && !cur.background && !cur.objects.length) { cur.background = { src }; return; }
+          const assetId = putAsset(d, src);
+          if (k === 0 && !cur.background && !cur.objects.length) { cur.background = { assetId }; return; }
           const pg = createPage();
-          pg.background = { src };
+          pg.background = { assetId };
           d.pages.splice(++idx, 0, pg);
         });
       }, { label: 'Nhập tài liệu' });

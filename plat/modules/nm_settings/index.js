@@ -11,6 +11,10 @@ const EN = {
   'Môn dạy': 'Subject', 'Tất cả công cụ': 'All tools', 'Toán': 'Math', 'Vật lí / Hóa học': 'Physics / Chemistry',
   'Ngữ văn / Xã hội': 'Literature / Social', 'Tối giản': 'Minimal', 'Hiện / ẩn từng nút:': 'Show / hide each button:',
   'Khôi phục mặc định': 'Reset to defaults', 'Khôi phục mọi cài đặt về mặc định?': 'Reset all settings to defaults?',
+  'Bút cảm ứng & ngón tay': 'Stylus & touch', 'Ngón tay trên trang': 'Finger on the page',
+  'Tự động (có bút thì ngón tay cuộn)': 'Auto (finger scrolls once a stylus is used)', 'Ngón tay vẽ': 'Finger draws', 'Ngón tay cuộn / thu phóng': 'Finger scrolls / zooms',
+  'Nét đậm nhạt theo lực nhấn bút': 'Pressure-sensitive stroke width', 'Hai ngón tay luôn dùng để thu phóng và kéo trang.': 'Two fingers always pinch-zoom and pan.',
+  '☝ Ngón tay: vẽ': '☝ Finger: draw', '☝ Ngón tay: cuộn': '☝ Finger: scroll', '☝ Ngón tay: tự động': '☝ Finger: auto', 'Bấm để đổi chế độ ngón tay': 'Tap to change finger mode',
   'Tổ hợp': 'Keys', 'Chức năng': 'Action', 'Module': 'Module',
 };
 
@@ -24,6 +28,8 @@ const SUBJECT_PRESETS = {
     'shapes.line', 'shapes.shape', 'shapes.graph', 'shapes.fill', 'media.sticker', 'media.background', 'media.remove-bg', 'media.png', 'calculator.calc'],
 };
 
+const TOUCH_MODES = [['auto', 'Tự động (có bút thì ngón tay cuộn)'], ['draw', 'Ngón tay vẽ'], ['scroll', 'Ngón tay cuộn / thu phóng']];
+
 const fmtCombo = (c) => {
   const parts = c.endsWith('++') ? [...c.slice(0, -2).split('+'), '+'] : c.split('+');
   return parts.filter(Boolean).map((k) => (k.length === 1 ? k.toUpperCase() : k[0].toUpperCase() + k.slice(1))).join(' + ');
@@ -32,14 +38,15 @@ const fmtCombo = (c) => {
 __exp.default = {
   id: 'settings',
   name: 'Cài đặt',
-  version: '1.0.0',
-  description: 'Tự động lưu, ngôn ngữ, giao diện sáng/tối, môn dạy & tùy biến thanh công cụ, bảng phím tắt.',
+  version: '1.1.0',
+  description: 'Tự động lưu, ngôn ngữ, giao diện sáng/tối, môn dạy & tùy biến thanh công cụ, bảng phím tắt, bút cảm ứng & ngón tay.',
   features: [
     { id: 'autosave', name: 'Tự động lưu', description: 'Bật/tắt tự động lưu sổ vào thư viện khi đang viết.' },
     { id: 'language', name: 'Ngôn ngữ', description: 'Tiếng Việt / English cho toàn bộ giao diện.' },
     { id: 'theme', name: 'Giao diện sáng / tối', description: 'Sáng, tối hoặc theo hệ thống.' },
     { id: 'toolbar', name: 'Môn dạy & thanh công cụ', description: 'Chọn môn dạy để gợi ý bộ công cụ; ẩn/hiện từng nút trên thanh.' },
     { id: 'shortcuts', name: 'Bảng phím tắt', description: 'Danh sách mọi phím tắt đang hoạt động của các module.' },
+    { id: 'input', name: 'Bút cảm ứng & ngón tay', description: 'Ngón tay vẽ hay cuộn trang, chống chạm lòng bàn tay, nét theo lực nhấn bút (iPad, Android, màn hình cảm ứng).' },
   ],
 
   init(ctx) {
@@ -118,6 +125,17 @@ __exp.default = {
         parts.push(section('Môn dạy & thanh công cụ', h('label', { class: 'field' }, h('span', { text: t('Môn dạy') }), subj),
           h('div', { class: 'opt-label', text: t('Hiện / ẩn từng nút:') }), list));
       }
+      // ===== F6. Bút cảm ứng & ngón tay =====
+      if (ctx.isFeatureEnabled('input')) {
+        const mode = h('select', { class: 'input', onchange: (e) => settings.set('touchMode', e.target.value) },
+          TOUCH_MODES.map(([v, l]) => h('option', { value: v, text: t(l) })));
+        mode.value = settings.get('touchMode') || 'auto';
+        parts.push(section('Bút cảm ứng & ngón tay',
+          h('label', { class: 'field' }, h('span', { text: t('Ngón tay trên trang') }), mode),
+          h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: settings.get('penPressure') !== false, onchange: (e) => settings.set('penPressure', e.target.checked) }),
+            h('span', { text: t('Nét đậm nhạt theo lực nhấn bút') })),
+          h('small', { class: 'hint', text: t('Hai ngón tay luôn dùng để thu phóng và kéo trang.') })));
+      }
       // ===== F5. Bảng phím tắt =====
       if (ctx.isFeatureEnabled('shortcuts')) {
         const keys = ctx.keys.list().sort((a, b) => a.owner.localeCompare(b.owner));
@@ -131,6 +149,19 @@ __exp.default = {
       bodyEl.replaceChildren(...parts);
     }
     ctx.commands.register('open', () => panel.open());
+
+    // Nút nhanh "Ngón tay vẽ / cuộn" trên thanh trạng thái — chỉ hiện trên thiết bị cảm ứng
+    const isTouch = (navigator.maxTouchPoints || 0) > 0;
+    const fingerStatus = () => {
+      const m = settings.get('touchMode') || 'auto';
+      ui.setStatus('finger', {
+        text: isTouch ? { draw: '☝ Ngón tay: vẽ', scroll: '☝ Ngón tay: cuộn', auto: '☝ Ngón tay: tự động' }[m] : '',
+        title: 'Bấm để đổi chế độ ngón tay', feature: 'input',
+        onClick: () => settings.set('touchMode', { auto: 'draw', draw: 'scroll', scroll: 'auto' }[m]),
+      });
+    };
+    ctx.bus.on('settings:changed', ({ key }) => { if (key === 'touchMode' || key === '*') fingerStatus(); });
+    fingerStatus();
   },
 
   selfTest(ctx) {
@@ -140,6 +171,7 @@ __exp.default = {
       { name: 'Giao diện đã áp dụng', pass: (settings => { const v = settings.get('theme') || 'system'; return v === 'system' || document.documentElement.dataset.theme === v; })(ctx.settings) },
       { name: 'Có bộ công cụ theo môn', pass: Object.keys(SUBJECT_PRESETS).length === 5 },
       { name: 'Liệt kê được phím tắt', pass: Array.isArray(keys) },
+      { name: 'Có 3 chế độ ngón tay', pass: TOUCH_MODES.length === 3 },
       { name: 'Định dạng tổ hợp phím', pass: fmtCombo('ctrl+shift+s') === 'Ctrl + Shift + S' && fmtCombo('ctrl+shift++') === 'Ctrl + Shift + +' },
     ];
   },

@@ -166,6 +166,10 @@ function createRegistry({ bus, store, logger, settings, i18n, ext = {} }) {
         updateObjects: (ids, fn, o = {}) => store.updateObjects(ids, fn, { ...o, source: id }),
         removeObjects: (ids, o = {}) => store.removeObjects(ids, { ...o, source: id }),
         findObject: (oid) => store.findObject(oid),
+        addAsset: (dataURL) => store.addAsset(dataURL),
+        getAsset: (aid) => store.getAsset(aid),
+        exportDoc: () => store.exportDoc(),
+        historySize: () => store.historySize(),
       },
       settings: {
         get: (k) => settings.get(k),

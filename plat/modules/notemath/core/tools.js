@@ -3,7 +3,7 @@ NM.def('core/tools', function (__req, __exp) {
  * Quản lý công cụ thao tác trên trang (bút, tẩy, chọn, hình...).
  * Mỗi công cụ thuộc 1 module + 1 tính năng; khi bị tắt, công cụ tự ẩn và hệ thống chuyển về công cụ mặc định.
  */
-const HANDLERS = ['onDown', 'onMove', 'onUp', 'onHover', 'onDoubleClick', 'drawOverlay', 'renderOptions', 'onActivate', 'onDeactivate'];
+const HANDLERS = ['onDown', 'onMove', 'onUp', 'onHover', 'onDoubleClick', 'drawOverlay', 'renderOptions', 'onActivate', 'onDeactivate', 'onCancel'];
 
 function createTools({ bus, store, ui }) {
   const tools = new Map();

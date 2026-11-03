@@ -1,4 +1,6 @@
 NM.def('modules/notebook/logic', function (__req, __exp) {
+const { DOC_FORMATS } = __req('core/store');
+
 /** Logic thuần của module Sổ & trang (không phụ thuộc DOM → test được bằng Node). */
 
 const PAPER_TYPES = [
@@ -24,7 +26,7 @@ function serializeDoc(doc) {
 function parseDoc(text) {
   let d;
   try { d = JSON.parse(text); } catch { throw new Error('File bị hỏng hoặc không đúng định dạng'); }
-  if (d?.format !== 'nrn') throw new Error('Đây không phải file sổ .nrn');
+  if (!DOC_FORMATS.includes(d?.format)) throw new Error('Đây không phải file sổ NoteMath (.nmath)');
   if (!Array.isArray(d.pages) || !d.pages.length) throw new Error('File sổ không có trang nào');
   return d;
 }

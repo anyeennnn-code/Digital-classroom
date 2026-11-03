@@ -13,7 +13,7 @@ const EN = {
   'Sổ mới': 'New notebook', 'Đã tạo sổ mới': 'New notebook created',
   'Bỏ các thay đổi chưa lưu?': 'Discard unsaved changes?',
   'Đổi tên sổ': 'Rename notebook', 'Tên sổ': 'Notebook name', 'Bấm để đổi tên sổ': 'Click to rename',
-  'Mở file .nrn': 'Open .nrn file', 'Lưu ra file .nrn': 'Save as .nrn file', 'Đã lưu "{name}"': 'Saved "{name}"',
+  'Mở file .nmath': 'Open .nmath file', 'Lưu ra file .nmath': 'Save as .nmath file', 'Đã lưu "{name}"': 'Saved "{name}"',
   'Đã mở "{name}"': 'Opened "{name}"',
   'Danh sách trang': 'Page list', 'Trang': 'Pages', 'Thêm trang': 'Add page', 'Nhân bản trang': 'Duplicate page',
   'Xóa trang': 'Delete page', 'Lên': 'Up', 'Xuống': 'Down', 'Trang {i} / {n}': 'Page {i} / {n}',
@@ -28,10 +28,10 @@ __exp.default = {
   id: 'notebook',
   name: 'Sổ & trang',
   version: '1.0.0',
-  description: 'Tạo sổ, lưu/mở file .nrn, quản lý trang, chọn giấy, thu phóng & di chuyển.',
+  description: 'Tạo sổ, lưu/mở file .nmath, quản lý trang, chọn giấy, thu phóng & di chuyển.',
   features: [
     { id: 'notebook', name: 'Tạo sổ & đặt tên', description: 'Tạo sổ mới, đổi tên sổ, dấu • khi có thay đổi chưa lưu.' },
-    { id: 'file', name: 'Lưu / mở file .nrn', description: 'Lưu sổ ra file .nrn (Ctrl+Shift+S), mở file (Ctrl+O), cảnh báo khi đóng tab chưa lưu.' },
+    { id: 'file', name: 'Lưu / mở file .nmath', description: 'Lưu sổ ra file .nmath (Ctrl+Shift+S), mở file (Ctrl+O), cảnh báo khi đóng tab chưa lưu.' },
     { id: 'pages', name: 'Quản lý trang', description: 'Thêm, nhân bản, xóa, đổi thứ tự trang; cột ảnh nhỏ; PageUp/PageDown.' },
     { id: 'paper', name: 'Chọn giấy', description: 'Giấy trắng, kẻ ô, kẻ dòng, chấm, ô ly, kẻ li; chọn màu đường kẻ.' },
     { id: 'view', name: 'Thu phóng & di chuyển', description: 'Phóng to/thu nhỏ, vừa khổ, Ctrl+lăn chuột, công cụ Bàn tay (H).' },
@@ -54,7 +54,7 @@ __exp.default = {
     async function rename() {
       const v = await ui.dialog({ title: 'Đổi tên sổ', fields: [{ name: 'name', label: 'Tên sổ', value: store.getDoc().name }] });
       if (!v || !v.name.trim()) return;
-      store.commitDoc((d) => { d.name = v.name.trim(); }, { label: 'Đổi tên sổ' });
+      store.commitDoc((d) => { d.name = v.name.trim(); }, { label: 'Đổi tên sổ', pages: [] });
     }
     ui.addButton({ id: 'new', icon: '📄', label: 'Sổ mới', feature: 'notebook', shortcut: 'Ctrl+Alt+N', onClick: newNotebook });
     ctx.keys.register('ctrl+alt+n', newNotebook, { feature: 'notebook', description: 'Sổ mới' });
@@ -70,16 +70,16 @@ __exp.default = {
     ctx.bus.on('ui:changed', updateTitle, { feature: 'notebook' });
     updateTitle();
 
-    // ===== F2. Lưu / mở file .nrn =====
+    // ===== F2. Lưu / mở file .nmath =====
     function saveFile() {
-      const d = store.getDoc();
-      downloadBlob(new Blob([serializeDoc(d)], { type: 'application/json' }), safeFileName(d.name) + '.nrn');
+      const d = store.exportDoc();
+      downloadBlob(new Blob([serializeDoc(d)], { type: 'application/json' }), safeFileName(d.name) + '.nmath');
       store.markSaved();
       ui.toast(t('Đã lưu "{name}"', { name: d.name }), 'success');
     }
     async function openFile() {
       if (!(await confirmDiscard())) return;
-      const [file] = await pickFiles({ accept: '.nrn,.json,application/json' });
+      const [file] = await pickFiles({ accept: '.nmath,.nrn,.json,application/json' });
       if (!file) return;
       try {
         const doc = parseDoc(await readAsText(file));
@@ -90,10 +90,10 @@ __exp.default = {
         ui.toast(err.message, 'error');
       }
     }
-    ui.addButton({ id: 'open', icon: '📂', label: 'Mở file .nrn', feature: 'file', shortcut: 'Ctrl+O', onClick: openFile });
-    ui.addButton({ id: 'save-file', icon: '⬇️', label: 'Lưu ra file .nrn', feature: 'file', shortcut: 'Ctrl+Shift+S', onClick: saveFile });
-    ctx.keys.register('ctrl+o', openFile, { feature: 'file', description: 'Mở file .nrn' });
-    ctx.keys.register('ctrl+shift+s', saveFile, { feature: 'file', description: 'Lưu ra file .nrn' });
+    ui.addButton({ id: 'open', icon: '📂', label: 'Mở file .nmath', feature: 'file', shortcut: 'Ctrl+O', onClick: openFile });
+    ui.addButton({ id: 'save-file', icon: '⬇️', label: 'Lưu ra file .nmath', feature: 'file', shortcut: 'Ctrl+Shift+S', onClick: saveFile });
+    ctx.keys.register('ctrl+o', openFile, { feature: 'file', description: 'Mở file .nmath' });
+    ctx.keys.register('ctrl+shift+s', saveFile, { feature: 'file', description: 'Lưu ra file .nmath' });
     // Ctrl+S dự phòng: chỉ chạy khi module Thư viện (ưu tiên cao hơn) bị tắt
     ctx.keys.register('ctrl+s', saveFile, { feature: 'file', priority: -10, description: 'Lưu ra file (khi Thư viện tắt)' });
     ctx.commands.register('saveFile', saveFile, { feature: 'file' });
@@ -105,7 +105,7 @@ __exp.default = {
     const goto = (i) => store.setUI({ currentPage: Math.max(0, Math.min(store.getDoc().pages.length - 1, i)) });
     function addPage() {
       const i = store.currentPageIndex();
-      store.commitDoc((d) => { d.pages.splice(i + 1, 0, createPage()); }, { label: 'Thêm trang' });
+      store.commitDoc((d) => { d.pages.splice(i + 1, 0, createPage()); }, { label: 'Thêm trang', pages: [] });
       goto(i + 1);
     }
     function duplicatePage() {
@@ -123,12 +123,12 @@ __exp.default = {
       const d = store.getDoc();
       if (d.pages.length <= 1) { ui.toast('Sổ phải có ít nhất 1 trang', 'warn'); return; }
       if (d.pages[i].objects.length && !(await ui.confirm(t('Xóa trang {i} và mọi nội dung trên đó?', { i: i + 1 })))) return;
-      store.commitDoc((doc) => { doc.pages.splice(i, 1); }, { label: 'Xóa trang' });
+      store.commitDoc((doc) => { doc.pages.splice(i, 1); }, { label: 'Xóa trang', pages: [] });
       goto(Math.min(i, store.getDoc().pages.length - 1));
     }
     function move(dir) {
       let j = -1;
-      store.commitDoc((d) => { j = movePage(d.pages, store.currentPageIndex(), dir); if (j < 0) return false; }, { label: 'Đổi thứ tự trang' });
+      store.commitDoc((d) => { j = movePage(d.pages, store.currentPageIndex(), dir); if (j < 0) return false; }, { label: 'Đổi thứ tự trang', pages: [] });
       if (j >= 0) goto(j);
     }
 
@@ -193,7 +193,7 @@ __exp.default = {
           { name: 'color', label: 'Màu đường kẻ', type: 'select', value: p.color, options: PAPER_COLORS },
         ],
       });
-      if (v) store.commitDoc((d) => { d.paper = { ...d.paper, type: v.type, color: v.color }; }, { label: 'Đổi giấy' });
+      if (v) store.commitDoc((d) => { d.paper = { ...d.paper, type: v.type, color: v.color }; }, { label: 'Đổi giấy', pages: [] });
     }
     ui.addButton({ id: 'paper', icon: '▦', label: 'Chọn giấy', feature: 'paper', onClick: choosePaper });
     ctx.commands.register('setPaper', (type, color) => store.commitDoc((d) => { d.paper = { ...d.paper, type, ...(color ? { color } : {}) }; }, { label: 'Đổi giấy' }), { feature: 'paper' });
@@ -236,7 +236,7 @@ __exp.default = {
     const j = movePage(pages, 0, 1);
     return [
       { name: 'Lưu rồi mở lại sổ giữ nguyên nội dung', pass: back.name === 'Kiểm tra' && back.pages[0].objects.length === 1 },
-      { name: 'Từ chối file không phải .nrn', pass: badFile },
+      { name: 'Từ chối file không phải .nmath', pass: badFile },
       { name: 'Đổi thứ tự trang', pass: j === 1 && pages.join() === '2,1,3' },
       { name: 'Có 6 loại giấy', pass: PAPER_TYPES.length === 6 },
       { name: 'Sổ hiện tại hợp lệ', pass: ctx.store.getDoc().pages.length > 0 },

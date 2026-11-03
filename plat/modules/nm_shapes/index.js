@@ -253,6 +253,7 @@ __exp.default = {
     ctx.tools.register({
       id: 'line', icon: '↗', label: 'Đường kẻ & mũi tên', feature: 'line',
       onDown(p) { lineDrag = { a: p, b: p }; },
+      onCancel() { lineDrag = null; },
       onMove(p, e) { if (lineDrag) lineDrag.b = e.shiftKey ? snapAngle(lineDrag.a.x, lineDrag.a.y, p.x, p.y) : p; },
       onUp() {
         if (!lineDrag) return;
@@ -287,6 +288,7 @@ __exp.default = {
     ctx.tools.register({
       id: 'shape', icon: '△', label: 'Hình có sẵn', feature: 'shape', shortcut: 'S',
       onDown(p) { shapeDrag = { a: p, b: p, square: false }; },
+      onCancel() { shapeDrag = null; },
       onMove(p, e) { if (shapeDrag) { shapeDrag.b = p; shapeDrag.square = e.shiftKey; } },
       onUp() {
         if (!shapeDrag) return;

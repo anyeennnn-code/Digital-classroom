@@ -37,7 +37,7 @@ async function startApp(root = document, { moduleIds = [], isVisible = () => tru
   const tools = createTools({ bus, store, ui });
   const keys = createKeys();
   const canvas = createCanvas({
-    canvasEl: root.querySelector('#nm-canvas'), stageEl: root.querySelector('#nm-stage'), store, bus, renderers, tools,
+    canvasEl: root.querySelector('#nm-canvas'), stageEl: root.querySelector('#nm-stage'), store, bus, renderers, tools, settings,
   });
 
   registry = createRegistry({ bus, store, logger, settings, i18n, ext: { ui, tools, renderers, keys, canvas } });
@@ -61,6 +61,12 @@ async function startApp(root = document, { moduleIds = [], isVisible = () => tru
   const coreUI = ui.forModule('core', registry.helpersFor('core'));
   setupDiagnostics({ ui, coreUI, registry, logger, bus, i18n });
 
+  // Báo trạng thái mạng: app vẫn dùng được khi ngoại tuyến (nhờ service worker + IndexedDB)
+  const net = () => coreUI.setStatus('network', { text: navigator.onLine === false ? '📴 Đang ngoại tuyến — vẫn dùng bình thường' : '' });
+  window.addEventListener('online', net);
+  window.addEventListener('offline', net);
+  net();
+
   bus.on('modules:changed', () => { tools.ensureValid(); ui.refresh(); ui.setToolOptions(tools.getActive()); }, 'core');
   bus.on('settings:changed', ({ key }) => { if (['language', 'hiddenButtons', '*'].includes(key)) { ui.refresh(); ui.setToolOptions(tools.getActive()); } }, 'core');
   bus.on('tool:activated', ({ id }) => { ui.setActiveTool(id); ui.setToolOptions(tools.getActive()); }, 'core');
@@ -73,7 +79,8 @@ async function startApp(root = document, { moduleIds = [], isVisible = () => tru
   logger.child('core').info(`Đã khởi động ${registry.list().length} module`);
 
   const app = { registry, store, bus, logger, settings, tools, canvas, renderers, keys, ui, i18n };
-  window.NoteRenderer = app; // hỗ trợ gỡ lỗi từ DevTools
+  window.NoteMath = app; // hỗ trợ gỡ lỗi từ DevTools
+  window.NoteRenderer = app; // tên cũ, giữ cho kịch bản kiểm thử
   return app;
 }
 Object.assign(__exp, { startApp });
