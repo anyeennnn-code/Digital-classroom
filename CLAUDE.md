@@ -2,7 +2,7 @@
 
 Nền tảng học tập cho giáo viên, học sinh Việt Nam theo Chương trình GDPT 2018. Toàn bộ giao diện, nội dung, thông báo bằng **tiếng Việt**. Người dùng (giáo viên) trao đổi bằng tiếng Việt.
 
-Bản đang chạy: claude.ai artifact `https://claude.ai/artifact/BZEC1GLBMDhzcJxmxRMGnS` (phiên bản 9, ngày 02/11/2026). Ngày 03/11/2026 mã nguồn được tách thành các module độc lập (nội dung, chức năng giữ nguyên bản 9; bản trước khi tách: `_saoluu/ban9_truoc_tach_module_2026-11-03.zip`). Không viết lại từ đầu; mọi thay đổi là chỉnh sửa tăng dần.
+Bản đang chạy: claude.ai artifact `https://claude.ai/artifact/BZEC1GLBMDhzcJxmxRMGnS` (phiên bản 10, ngày 03/11/2026: bản dựng từ mã nguồn đã tách module, gồm các lỗi đã sửa ngày 03/11; phiên bản 9 ngày 02/11/2026 là bản trước khi tách). Ngày 03/11/2026 mã nguồn được tách thành các module độc lập (nội dung, chức năng giữ nguyên bản 9; bản trước khi tách: `_saoluu/ban9_truoc_tach_module_2026-11-03.zip`). Không viết lại từ đầu; mọi thay đổi là chỉnh sửa tăng dần.
 
 ## Cấu trúc
 
