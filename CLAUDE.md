@@ -10,14 +10,15 @@ Bản đang chạy: claude.ai artifact `https://claude.ai/artifact/BZEC1GLBMDhzc
 - `plat/modules/<id>/` — **mỗi module một thư mục**: `module.json` (khai báo), mã `.js`, `view.html` (giao diện, nếu có). Hợp đồng module, quy tắc độc lập, cách thêm module: xem `plat/modules/README.md`.
 - `plat/build.py` — đọc mọi `module.json`, kiểm tra phụ thuộc, ghép thành `plat/dist/index.html` + `dist/toanpad.html` + `dist/w.html` (bản bọc để kiểm thử). `plat/build.ps1` là bản PowerShell cho Windows chưa có Python — **hai tệp phải cho cùng kết quả** (build.ps1 lấy đoạn mã thông báo lỗi `POST` trực tiếp từ build.py).
 - `plat/tests/` — kịch bản kiểm thử; `plat/tools/gen_doc.js` — sinh danh mục TT86 dạng Markdown; `plat/_luu_tru/` — mã cũ không còn dùng (builder_lib.js là bản trùng của một phần builder.js).
-- ToánPad: `plat/modules/toanpad/toanpad.html` là bản gốc để sửa (một tệp độc lập); `src_thamkhao/` chỉ để tham khảo.
+- ToánPad: sửa **ngay trong repo này**, ở `plat/modules/toanpad/src/` (không còn bản riêng nào khác). `trang.html` là giao diện và CSS (chỗ `<!--MA_TOANPAD-->` là nơi chèn mã), các tệp `.js` theo thẻ: `01_loi_tinh_toan.js` (lõi biểu thức, lệnh), `02_the_tinh_toan.js`, `03_do_thi.js`, `04_hinh_hoc.js`, `05_hinh_khong_gian.js`, `06_truc_so.js`, `07_day_so.js`, `08_thong_ke.js`, `09_khoi_dong.js`. Thứ tự ghép ghi ở `toanpad/module.json` (mục `toanpad.nguon`); các tệp nối tiếp nhau thành một hàm `(function(){ … })();` nên tệp giữa không tự đứng riêng được. Build ghép thành `dist/toanpad.html`.
+- Lõi tính toán của Giả lập máy tính (module `tinhtoan`) **không có bản sao**: nó lấy thẳng `toanpad/src/01_loi_tinh_toan.js` rồi thêm `tinhtoan/xuat.js` (mở `window.TPCore`); mục `thay` trong `tinhtoan/module.json` đổi tên lớp `.tab`/`.pane` khi ghép. Sửa lõi ToánPad là máy tính cũng được cập nhật → sửa `01_loi_tinh_toan.js` thì chạy `node tests/t_core*.js` (đọc `dist/tpcore.js` do build sinh ra) và kiểm tra cả Máy tính lẫn ToánPad.
 
 ## Module
 
 | Module | Tệp | Cần | Ghi chú |
 |---|---|---|---|
 | core | app.js | — | Tiện ích chung, điều hướng, sổ lỗi `PHS`. Lỗi ở đây làm hỏng toàn bộ → sửa xong phải chạy **mọi** kiểm thử |
-| tinhtoan | tpcore.js | core | Lõi tính toán `TPCore` (Máy tính dùng) |
+| tinhtoan | ../toanpad/src/01_loi_tinh_toan.js, xuat.js | core | Lõi tính toán `TPCore` (Máy tính dùng), lấy thẳng từ lõi ToánPad |
 | thinghiem | builder.js benchify.js labtabs.js, view.html | core | Khung bàn thí nghiệm `BENCH` cho 4 môn và STEM. Sửa xong chạy kiểm thử 4 môn + STEM |
 | mophong | lab.js | core | 8 mô phỏng hoàn chỉnh `LAB` (tùy chọn cho thinghiem) |
 | ly | b_phys*.js | core, thinghiem | Vật lý |
@@ -25,7 +26,7 @@ Bản đang chạy: claude.ai artifact `https://claude.ai/artifact/BZEC1GLBMDhzc
 | sinh | b_bio.js b_bio2.js | core, thinghiem | Sinh học |
 | toan | b_math.js b_math2.js | core, thinghiem | Toán (bàn thí nghiệm) |
 | stem | tt86.js b_stem.js stem.js stem_shop.js, view.html | core, thinghiem | Danh mục Thông tư 86/2026, Xưởng thiết kế 4 bàn, dự án mẫu |
-| toanpad | toanpad.js, view.html, toanpad.html | core | Khung nhúng ToánPad; module khác gửi lệnh qua `toToanPad()` |
+| toanpad | toanpad.js, view.html, src/ (trang.html + 01…09 .js) | core | Khung nhúng ToánPad; module khác gửi lệnh qua `toToanPad()` |
 | video, calc, ai, sheet | video.js calc.js ai.js sheet.js, view.html | core (calc: + tinhtoan) | Các phân hệ độc lập |
 
 Mỗi module là một khối `<script>` riêng, kết thúc bằng `window.__MOD[id]=1`. Thiếu module nền (`deps`) thì module dừng hẳn và ghi lý do vào `window.__DEPFAIL[id]`; khối cuối hiện thông báo trong đúng phân hệ (“… tạm dừng vì … đang gặp lỗi”). Lỗi lúc chạy trong hàm của một môn chỉ tạm dừng môn đó (xem `run()`/`fault()` trong builder.js).
@@ -63,3 +64,4 @@ Kiểm thử cần chạy cho mỗi module ghi ở trường `tests` trong `modu
 - Một số mẫu STEM cố ý “Chưa đạt” để học sinh cải tiến (phòng học chỉ có quạt, tủ ấp bật – tắt, hộp giữ nhiệt…).
 - Đã sửa 03/11/2026 (lỗi có từ bản 9): kính hiển vi bàn Sinh – Tế bào (`micro()` trong b_bio.js) vẽ khi canvas chưa hiển thị thì bán kính âm, làm đứt khung kết quả → chặn bán kính ≥ 1, và khung bàn dựng lại khung kết quả mỗi lần mở lại phân hệ; lớp `.simbar`/`.simb` (danh sách chọn ở Phiếu học tập, STEM – Dự án mẫu, Video) chưa có CSS → đã thêm vào `shell.html` (dùng chung cho 3 module).
 - Thêm 03/11/2026: thẻ “Máy tính Bitex” trong Giả lập máy tính (calc). Bitex là phần mềm riêng ở `https://bitex-calculator-beta.netlify.app/`. Trên claude.ai (có `window.claude`) trang không được nhúng trang web khác nên chỉ có nút mở thẻ mới; khi mở `dist/` bằng máy chủ riêng thì Bitex được nhúng trong khung `#bxFrame`.
+- Đổi 03/11/2026: ToánPad thôi là một tệp riêng `toanpad.html` 390 KB (cùng bản tham khảo `src_thamkhao/` đã cũ) và bản sao lõi `tinhtoan/tpcore.js`; nay chỉ còn một nguồn ở `toanpad/src/`. Kết quả dựng `dist/toanpad.html` giống hệt từng byte bản trước; `dist/index.html` chỉ khác chú thích. Chưa chạy thử được `build.ps1` (máy dựng không có PowerShell). `tests/t_ui.py`, `tests/t_ui2.py` đã cũ (tìm `#labTabs [data-lt=mau]`, `#stemPick [data-pj=box]` không còn trong giao diện), hỏng cả trước khi đổi.

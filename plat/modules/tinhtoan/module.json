@@ -1,20 +1,31 @@
 {
-    "id":  "tinhtoan",
-    "name":  "Lõi tính toán (ToánPad)",
-    "order":  20,
-    "desc":  "Bộ phân tích, tính toán ký hiệu window.TPCore. Hiện dùng cho Giả lập máy tính.",
-    "view":  null,
-    "html":  null,
-    "files":  [
-                  "tpcore.js"
-              ],
-    "deps":  [
-                 "core"
-             ],
-    "tests":  [
-                  "tests/t_core.js",
-                  "tests/t_core2.js",
-                  "tests/t_core3.js",
-                  "tests/t_core4.js"
-              ]
+    "id": "tinhtoan",
+    "name": "Lõi tính toán (ToánPad)",
+    "order": 20,
+    "desc": "Lõi tính toán window.TPCore cho Giả lập máy tính. Không có bản sao riêng: lấy thẳng tệp lõi của ToánPad (toanpad/src/01_loi_tinh_toan.js), sửa ToánPad là máy tính cũng được cập nhật.",
+    "view": null,
+    "html": null,
+    "files": [
+        "../toanpad/src/01_loi_tinh_toan.js",
+        "xuat.js"
+    ],
+    "deps": [
+        "core"
+    ],
+    "tests": [
+        "tests/t_core.js",
+        "tests/t_core2.js",
+        "tests/t_core3.js",
+        "tests/t_core4.js"
+    ],
+    "thay": [
+        [
+            "'.tab'",
+            "'.__tp_tab'"
+        ],
+        [
+            "'.pane'",
+            "'.__tp_pane'"
+        ]
+    ]
 }

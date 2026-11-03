@@ -1,3 +1,4 @@
+
 (function(){
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
@@ -9,11 +10,11 @@ const hasLib=n=>typeof window[n]!=='undefined';
 /* ---------- Thẻ ---------- */
 const INIT={}, inited={};
 function show(id){
-  $$('.__tp_tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===id)));
-  $$('.__tp_pane').forEach(p=>{p.hidden=p.id!=='pane-'+id});
+  $$('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===id)));
+  $$('.pane').forEach(p=>{p.hidden=p.id!=='pane-'+id});
   if(!inited[id]){ inited[id]=true; try{ INIT[id]&&INIT[id](); }catch(e){ console.error(e); } }
 }
-$$('.__tp_tab').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+$$('.tab').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
 
 /* ---------- Tiện ích ---------- */
 function prep(s){ return String(s).trim(); }
@@ -971,7 +972,3 @@ R(G11,'f(x):=','f(x) := biểu thức','Đặt tên hàm số, sau đó dùng f(
 R(G11,'a:=','a := giá trị','Gán giá trị cho một tên','a:=5');
 ['svariance:sVariance','sstdev:sStdev'].forEach(z=>{ const p=z.split(':'); CMDLAB[p[0]]=p[1]; });
 CANON['sumlist']='sumlist'; CANON['prodlist']='prodlist';
-
-window.TPCore={parse:parse,ev:ev,toF:toF,valAST:valAST,ML:ML,mml:mml,MATH:MATH,mlFloat:mlFloat,isQ:isQ,qnum:qnum,defs:defs,polyOf:polyOf,puni:puni,polyRoots:polyRoots,compileF:compileF,fmt:fmt,
-  setDeg:function(v){ angDeg=!!v; }, getDeg:function(){ return angDeg; }, FNI:FNI, REG:typeof REG!=='undefined'?REG:null};
-})();

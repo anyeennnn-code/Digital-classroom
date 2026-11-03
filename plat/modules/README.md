@@ -19,7 +19,7 @@ Mỗi thư mục con là một module độc lập: có mã, giao diện, khai b
 
 - `core` lỗi → cả trang dừng (vì vậy `core` chỉ giữ tiện ích chung, không chứa nội dung môn học).
 - `thinghiem` lỗi → 4 môn và STEM tạm dừng, có thông báo rõ lý do; Video, Máy tính, AI, Phiếu, ToánPad vẫn chạy.
-- `tinhtoan` lỗi → chỉ Giả lập máy tính tạm dừng.
+- `tinhtoan` lỗi → chỉ Giả lập máy tính tạm dừng. (`tinhtoan` lấy lõi từ `toanpad/src/01_loi_tinh_toan.js`: lỗi trong tệp đó ảnh hưởng cả Máy tính lẫn ToánPad.)
 - `mophong` lỗi → thư viện Bài thí nghiệm chỉ còn bài lắp trên bàn.
 - Một môn (`ly`, `hoa`, `sinh`, `toan`) lỗi → môn đó biến mất khỏi danh sách môn, các môn khác và STEM vẫn chạy.
 - `toanpad` lỗi → nút “Gửi sang ToánPad” ở module khác chỉ hiện thông báo.

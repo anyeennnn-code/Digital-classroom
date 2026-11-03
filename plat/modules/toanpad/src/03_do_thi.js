@@ -4,17 +4,105 @@ let funcs=[{expr:'x^3-3x+1'},{expr:'x+1'}], marks=[], pl=null, pins=[], spts=[],
 const gpar={}, gset={grid:true,axes:true,nums:true,pi:false,trace:true,spec:true,ineq:'sgk'};
 const an={fi:0,tab:'pts',show:{zero:true,yint:true,ext:true,infl:false,inter:true},x0:1,yq:0,a:0,b:2,g:-1,tan:true,norm:false,asym:true,shade:true,rs:'none',rn:8,tA:-3,tB:3,tS:1,tf:{d1:false,d2:false,inv:false,absf:false,fabs:false,neg:false,mir:false}};
 const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-//@@OLD:board
-//@@OLD:nd1
-//@@OLD:nd2
-//@@OLD:uniq
-//@@OLD:simpson
-//@@OLD:study
-//@@OLD:lin
-//@@OLD:bbt
-//@@OLD:boundaryFn
-//@@OLD:hatchPath
-//@@OLD:regionPath
+function board(id,bb,extra){
+  return JXG.JSXGraph.initBoard(id,Object.assign({boundingbox:bb,axis:true,showCopyright:false,showNavigation:true,
+    pan:{enabled:true,needShift:false,needTwoFingers:false},zoom:{wheel:true,needShift:false,pinch:true},
+    defaultAxes:{x:{strokeColor:AX,ticks:{strokeColor:AX}},y:{strokeColor:AX,ticks:{strokeColor:AX}}}},extra||{}));
+}
+function nd1(f,x){ const h=1e-4*Math.max(1,Math.abs(x)); return (f(x+h)-f(x-h))/(2*h); }
+function nd2(f,x){ const h=1e-3*Math.max(1,Math.abs(x)); return (f(x+h)-2*f(x)+f(x-h))/(h*h); }
+function uniq(arr,eps){ const o=[]; arr.slice().sort((p,q)=>p-q).forEach(v=>{ if(!o.length||Math.abs(v-o[o.length-1])>eps) o.push(v); }); return o; }
+function simpson(g,a,b){ const n=2000,h=(b-a)/n; let t=g(a)+g(b); for(let i=1;i<n;i++) t+=g(a+i*h)*(i%2?4:2); return t*h/3; }
+function study(f,a,b){
+  const n=1200, eps=(b-a)*1e-6, xs=[], ys=[], fin=v=>typeof v==='number'&&isFinite(v);
+  for(let i=0;i<=n;i++){ const x=a+(b-a)*i/n; xs.push(x); ys.push(f(x)); }
+  const edge=(xf,xn)=>{ let lo=xf,hi=xn; for(let k=0;k<50;k++){ const m=(lo+hi)/2; if(fin(f(m))) lo=m; else hi=m; } return lo; };
+  const dom=[], edges=[]; let st=null;
+  for(let i=0;i<=n;i++){
+    if(fin(ys[i])){ if(st===null){ st=i?edge(xs[i],xs[i-1]):a; if(i) edges.push(st); } }
+    else if(st!==null){ const e=edge(xs[i-1],xs[i]); edges.push(e); dom.push([st,e]); st=null; }
+  }
+  if(st!==null) dom.push([st,b]);
+  const va=[], jumps=[];
+  for(let i=1;i<=n;i++){ const p=ys[i-1], q=ys[i];
+    if(fin(p)&&fin(q)&&p*q<0){ let lo=xs[i-1],hi=xs[i],fl=p; for(let k=0;k<60;k++){ const m=(lo+hi)/2,fm=f(m); if(!fin(fm)){ lo=hi=m; break; } if(fl*fm<=0) hi=m; else { lo=m; fl=fm; } }
+      const r=(lo+hi)/2, v=f(r);
+      if(!(fin(v)&&Math.abs(v)<1e-6)){ const big=Math.max(Math.abs(f(r-1e-7))||0,Math.abs(f(r+1e-7))||0); if(!fin(v)||big>1e4) va.push(r); else jumps.push(r); } } }
+  for(let i=1;i<n;i++){ const y=Math.abs(ys[i]);
+    if(fin(y)&&y>50&&fin(ys[i-1])&&fin(ys[i+1])&&y>=Math.abs(ys[i-1])&&y>=Math.abs(ys[i+1])){
+      let lo=xs[i-1],hi=xs[i+1]; for(let k=0;k<80;k++){ const m1=lo+(hi-lo)/3,m2=hi-(hi-lo)/3,v1=Math.abs(f(m1)),v2=Math.abs(f(m2)); if(!fin(v1)){ lo=hi=m1; break; } if(!fin(v2)){ lo=hi=m2; break; } if(v1<v2) lo=m1; else hi=m2; }
+      const r=(lo+hi)/2, v=Math.abs(f(r)); if(!fin(v)||v>1e8) va.push(r); } }
+  edges.forEach(e=>{ if(e-a<eps||b-e<eps) return; const dir=fin(f(e-1e-3))?-1:1, v=[1e-3,1e-6,1e-9].map(t=>Math.abs(f(e+dir*t))); if(v.every(fin)&&v[2]>v[1]&&v[1]>v[0]&&v[2]>15) va.push(e); });
+  const vaU=uniq(va,(b-a)*1e-4), nearVA=x=>vaU.some(v=>Math.abs(v-x)<(b-a)*1e-4);
+  const inner=uniq(edges.filter(e=>e-a>eps&&b-e>eps&&!nearVA(e)),(b-a)*1e-4);
+  const zeros=roots(f,a,b).filter(x=>!nearVA(x));
+  const d=x=>nd1(f,x), dl=(b-a)*1e-3, ext=[], infl=[];
+  roots(d,a,b,1e-5).forEach(x=>{ const l=d(x-dl), r=d(x+dl), y=f(x); if(!fin(l)||!fin(r)||!fin(y)||nearVA(x)) return; if(l>0&&r<0) ext.push({x:x,y:y,k:'max'}); else if(l<0&&r>0) ext.push({x:x,y:y,k:'min'}); });
+  roots(x=>nd2(f,x),a,b,1e-3).forEach(x=>{ const l=nd2(f,x-10*dl), r=nd2(f,x+10*dl), y=f(x); if(fin(l)&&fin(r)&&fin(y)&&l*r<0&&Math.abs(l)>1e-6&&Math.abs(r)>1e-6&&!nearVA(x)) infl.push({x:x,y:y}); });
+  const pieces=(pts,g,thr)=>{ const cut=uniq([a,b].concat(inner,vaU,jumps,pts),eps*10), out=[]; for(let i=1;i<cut.length;i++){ const p=cut[i-1],q=cut[i],m=(p+q)/2; if(!fin(f(m))) continue; const v=g(m); out.push({lo:p,hi:q,s:!fin(v)||Math.abs(v)<thr?0:Math.sign(v)}); } return out; };
+  const mono=pieces(ext.map(e=>e.x),d,1e-9), conv=pieces(infl.map(e=>e.x),x=>nd2(f,x),1e-6);
+  const oa=[];
+  [1,-1].forEach(sg=>{ const X1=sg*1e5, X2=sg*1e6, v=[f(X1),f(2*X1),f(X2),f(2*X2)]; if(!v.every(fin)) return;
+    const m1=(v[1]-v[0])/X1, m2=(v[3]-v[2])/X2; if(Math.abs(m1-m2)>1e-6*(1+Math.abs(m2))) return;
+    const m=Math.abs(m2)<1e-9?0:Math.round(m2*1e6)/1e6, c1=v[0]-m*X1, c2=v[2]-m*X2; if(Math.abs(c1-c2)>1e-3*(1+Math.abs(c2))) return;
+    const c=Math.round(c2*1e4)/1e4; if([0.37,1.91,-2.3].every(t=>{ const w=f(t); return fin(w)&&Math.abs(w-(m*t+c))<1e-7; })) return;
+    const w20=f(sg*20); if(fin(w20)&&Math.abs(w20-(m*sg*20+c))<1e-12) return;
+    oa.push({sg:sg,m:m,c:c===0?0:c}); });
+  let hi=null, lo=null;
+  if(!vaU.length){ xs.forEach((x,i)=>{ const y=ys[i]; if(!fin(y)) return; if(!hi||y>hi.y) hi={x:x,y:y}; if(!lo||y<lo.y) lo={x:x,y:y}; }); ext.forEach(e=>{ if(hi&&e.y>hi.y) hi={x:e.x,y:e.y}; if(lo&&e.y<lo.y) lo={x:e.x,y:e.y}; }); }
+  return {a:a,b:b,dom:dom,inner:inner,va:vaU,jumps:jumps,zeros:zeros,ext:ext,infl:infl,mono:mono,conv:conv,oa:oa,hi:hi,lo:lo};
+}
+function lin(k,c){ k=+k.toFixed(4); c=+c.toFixed(4); if(k===0) return '<i>y</i> = '+fmt(c,4); return '<i>y</i> = '+(k===1?'':k===-1?'−':fmt(k,4))+'<i>x</i>'+(c===0?'':(c<0?' − '+fmt(-c,4):' + '+fmt(c,4))); }
+function bbt(fn,st){
+  const a=st.a,b=st.b, tol=(b-a)*1e-4, near=(arr,x)=>arr.some(v=>Math.abs(v-x)<tol);
+  const xs=uniq([a,b].concat(st.ext.map(e=>e.x),st.va,st.inner,st.jumps),tol), d=x=>nd1(fn,x);
+  if(xs.length>14) return '<span class="hint">Hàm số đổi chiều quá nhiều lần trong vùng xem. Hãy phóng to để xem bảng biến thiên.</span>';
+  let r1='<tr><th>x</th>', r2='<tr><th>f′(x)</th>', r3='<tr><th>f(x)</th>';
+  xs.forEach((x,i)=>{
+    const isVA=near(st.va,x), isE=st.ext.some(e=>Math.abs(e.x-x)<tol), isB=near(st.inner,x)||near(st.jumps,x), y=fn(x);
+    r1+='<td>'+fmt(x,2)+'</td>'; r2+='<td>'+(isVA||isB?'‖':isE?'0':'')+'</td>';
+    if(isVA){ const l=fn(x-tol*.01), r=fn(x+tol*.01), s=v=>isFinite(v)?(v>0?'+∞':'−∞'):''; r3+='<td>'+s(l)+' ‖ '+s(r)+'</td>'; }
+    else r3+='<td>'+(isFinite(y)?fmt(y,2):'')+'</td>';
+    if(i<xs.length-1){ const m=(x+xs[i+1])/2, ok=isFinite(fn(m)), sg=ok?d(m):NaN, z=Math.abs(sg)<1e-9;
+      r1+='<td></td>'; r2+='<td'+(ok?'':' class="na"')+'>'+(ok?(z?'0':sg>0?'+':'−'):'')+'</td>'; r3+='<td class="'+(ok?'ar':'na')+'">'+(ok?(z?'→':sg>0?'↗':'↘'):'')+'</td>'; }
+  });
+  return '<div class="tbl"><table class="bbt"><tbody>'+r1+'</tr>'+r2+'</tr>'+r3+'</tr></tbody></table></div>';
+}
+function boundaryFn(q){
+  if(!q.hasY) return null;
+  const ok=[-1.3,0.7,2.1].every(x=>{ const a=q.F(x,0), b=q.F(x,1), c=q.F(x,2); return isFinite(a)&&isFinite(b)&&isFinite(c)&&Math.abs(c-2*b+a)<1e-9&&Math.abs(b-a)>1e-12; });
+  return ok?(x=>{ const a=q.F(x,0), B=q.F(x,1)-a; return B?-a/B:NaN; }):null;
+}
+function hatchPath(test,bb,dir,nLines,steps){
+  const x0=bb[0], y1=bb[1], x1=bb[2], y0=bb[3], W=x1-x0, H=y1-y0, k=4/3, X=[], Y=[];
+  const at=(c,u)=>{ const v=dir>0?c+k*u:c+k*(1-u); return [x0+u*W,y0+v*H,v]; };
+  const bad=(c,u)=>{ const q=at(c,u); return q[2]>=0&&q[2]<=1&&!test(q[0],q[1]); };
+  const edge=(c,ut,uf)=>{ let lo=ut, hi=uf; for(let n=0;n<16;n++){ const m=(lo+hi)/2; if(bad(c,m)) lo=m; else hi=m; } return lo; };
+  for(let L=0;L<=nLines;L++){
+    const c=-k+(1+k)*L/nLines; let st=null, prev=false;
+    for(let n=0;n<=steps;n++){
+      const u=n/steps, t=bad(c,u);
+      if(t&&!prev) st=n?edge(c,u,u-1/steps):0;
+      if((!t||n===steps)&&st!==null&&(prev||t)){ const en=t?1:edge(c,u-1/steps,u), a=at(c,st), b=at(c,en); X.push(a[0],b[0],NaN); Y.push(a[1],b[1],NaN); st=null; }
+      prev=t;
+    }
+  }
+  return [X,Y];
+}
+function regionPath(test,bb,nx,ny){
+  const x0=bb[0], y1=bb[1], x1=bb[2], y0=bb[3], X=[], Y=[], dx=(x1-x0)/nx, dy=(y1-y0)/ny;
+  const edge=(xm,yt,yf)=>{ let lo=yt, hi=yf; for(let k=0;k<18;k++){ const m=(lo+hi)/2; if(test(xm,m)) lo=m; else hi=m; } return lo; };
+  for(let i=0;i<nx;i++){
+    const xa=x0+i*dx, xb=xa+dx, xm=xa+dx/2; let st=null, prev=false;
+    for(let k=0;k<=ny;k++){
+      const y=y0+k*dy, t=test(xm,y);
+      if(t&&!prev) st=k?edge(xm,y,y-dy):y0;
+      if((!t||k===ny)&&st!==null&&(prev||t)){ const en=t?y1:edge(xm,y-dy,y); X.push(xa,xb,xb,xa,xa,NaN); Y.push(st,st,en,en,st,NaN); st=null; }
+      prev=t;
+    }
+  }
+  return [X,Y];
+}
 const P2=(x,y)=>'('+fmt(x,3)+' ; '+fmt(y,3)+')';
 const IV=(p,q)=>'('+fmt(p,3)+' ; '+fmt(q,3)+')';
 /* ----- bảng vẽ tự viết (canvas) ----- */
@@ -148,7 +236,7 @@ function gClassify(f,i){
   s=s.replace(/θ/g,'theta').replace(/\b(f[1-8])\s*'\s*\(/g,'d$1(');
   let condSrc=null;
   if((m=s.match(/^(.*\S)\s*\{([^{}]*[<>][^{}]*)\}\s*$/))){ s=m[1]; condSrc=m[2]; }
-  else if((m=s.match(/^(.*[^|\s])\s*\|\s*([^|]*[<>][^|]*)$/))){ s=m[1]; condSrc=m[2]; }
+  else if((m=s.match(/^(.*[^|\s])\s*\|\s*([^|]*[<>][^|]*)$/))&&(m[1].split('|').length-1)%2===0&&/^\s*[-\w(.]/.test(m[2])){ s=m[1]; condSrc=m[2]; }
   const condAst=condSrc?parse(condSrc,POPT):null; f.cond=condAst?gCond(condAst):null;
   const tRange=()=>{ let t0=0, t1=angDeg?360:2*Math.PI; if(condAst&&condAst.t==='r'&&condAst.op==='and'){ try{ t0=toF(ev(condAst.l.l,{})); t1=toF(ev(condAst.r.r,{})); f.cond=null; }catch(e){} } return [t0,t1]; };
   let name=null; if((m=s.match(/^([A-Z][0-9]?)\s*=\s*(\(.*\))$/))){ name=m[1]; s=m[2]; }

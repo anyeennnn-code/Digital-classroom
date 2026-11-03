@@ -12,12 +12,12 @@ CẤU TRÚC
 
 CÁC MODULE (mỗi module là một khối <script> riêng; module lỗi chỉ làm tắt chính nó và các module ghi nó trong "deps")
   core       app.js                                   Lõi nền tảng (lỗi ở đây ảnh hưởng toàn bộ)
-  tinhtoan   tpcore.js                                Lõi tính toán (Máy tính dùng)
+  tinhtoan   xuat.js (+ lõi ToánPad)                  Lõi tính toán (Máy tính dùng), lấy thẳng từ toanpad/src
   thinghiem  builder.js benchify.js labtabs.js        Khung Thí nghiệm ảo (4 môn và STEM dùng)
   mophong    lab.js                                   8 mô phỏng hoàn chỉnh
   ly hoa sinh toan                                    Bàn thí nghiệm từng môn
   stem       tt86.js b_stem.js stem.js stem_shop.js   Thí nghiệm STEM
-  toanpad    toanpad.js toanpad.html                  Toán học (ToánPad)
+  toanpad    toanpad.js, src/ (trang.html + 01..09)    Toán học (ToánPad) – sửa ToánPad tại đây, trong src/
   video  calc  ai  sheet                              Video, Máy tính, AI hướng dẫn, Phiếu học tập
 
 DỰNG LẠI (trong thư mục plat)

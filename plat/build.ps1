@@ -1,5 +1,5 @@
 ﻿# Bản PowerShell của build.py (dùng trên Windows khi chưa cài Python). Hai tệp phải cho cùng kết quả; sửa một tệp thì sửa cả tệp kia.
-#   powershell -File build.ps1                 dist/index.html, dist/toanpad.html, dist/w.html
+#   powershell -File build.ps1                 dist/index.html, dist/toanpad.html (ghép từ modules/toanpad/src/), dist/w.html, dist/tpcore.js
 #   powershell -File build.ps1 -Only ly        thêm dist/m_ly.html (chỉ module ly và các module nó cần)
 #   powershell -File build.ps1 -Only all       m_<id>.html cho mọi module
 #   powershell -File build.ps1 -Iso            thêm dist/w_<id>.html (module <id> bị chèn lỗi) cho tests/t_iso.py
@@ -24,7 +24,7 @@ foreach($d in Get-ChildItem modules -Directory | Sort-Object Name){
 $mods=@($mods | Sort-Object @{e={[int]$_.order}},@{e={$_.id}})
 $ids=@($mods | % { $_.id }); $errs=@()
 foreach($m in $mods){
-  $fs=@($m.files); if($m.html){ $fs+=$m.html }
+  $fs=@($m.files); if($m.html){ $fs+=$m.html }; if($m.toanpad){ $fs+=$m.toanpad.trang; $fs+=@($m.toanpad.nguon) }
   foreach($f in $fs){ if(-not (Test-Path (Join-Path $m.dir $f))){ $errs+="$($m.id): thiếu tệp $f" } }
   foreach($dep in @($m.deps)){ $i=[array]::IndexOf($ids,$dep); if($i -lt 0){ $errs+="$($m.id): phụ thuộc module không tồn tại `"$dep`"" } elseif($i -gt [array]::IndexOf($ids,$m.id)){ $errs+="$($m.id): phụ thuộc `"$dep`" nhưng `"$dep`" nạp sau (tăng order của $($m.id))" } } }
 if($errs.Count){ throw ("Lỗi khai báo module:`n  "+($errs -join "`n  ")) }
@@ -34,8 +34,11 @@ function Closure($want){ $need=@{}; $by=@{}; $mods | % { $by[$_.id]=$_ }
   while($stack.Count){ $k=$stack.Pop(); if($need[$k]){ continue }; $need[$k]=1; @($by[$k].deps) | % { $stack.Push($_) } }
   @($mods | ? { $need[$_.id] }) }
 
+# đọc một tệp mã của module; "thay" trong module.json: các cặp [chuỗi cũ, chuỗi mới] đổi khi ghép (giống code() trong build.py)
+function Code($m,$f){ $s=ReadU (Join-Path $m.dir $f); if($m.thay){ foreach($r in @($m.thay)){ $s=$s.Replace([string]$r[0],[string]$r[1]) } }; $s }
+
 function Script($m,$broken){
-  $js=''; foreach($f in $m.files){ $js+="`n/* ---- $($m.id)/$f ---- */`n"+(ReadU (Join-Path $m.dir $f)) }
+  $js=''; foreach($f in $m.files){ $js+="`n/* ---- $($m.id)/$f ---- */`n"+(Code $m $f) }
   if($broken){ $js+="`n@@ lỗi thử nghiệm @@`n" }
   $g=Q $m.id; $deps=@($m.deps); $chk=''
   if($deps.Count){ $arr='['+(($deps | % { Q $_ }) -join ',')+']'
@@ -55,10 +58,13 @@ function Wrap($h){ '<!doctype html><html lang="vi"><head><meta charset="utf-8"><
 New-Item -ItemType Directory -Force dist | Out-Null
 $out=Page $mods $Break
 WriteU 'dist\index.html' $out; WriteU 'dist\w.html' (Wrap $out)
-$all="`"use strict`";`n"; foreach($m in $mods){ foreach($f in $m.files){ $all+=ReadU (Join-Path $m.dir $f) } }; WriteU 'dist\_all.js' $all
+$all="`"use strict`";`n"; foreach($m in $mods){ foreach($f in $m.files){ $all+=Code $m $f } }; WriteU 'dist\_all.js' $all
+$tc=''; foreach($m in $mods){ if($m.id -eq 'tinhtoan'){ foreach($f in $m.files){ $tc+=Code $m $f } } }; WriteU 'dist\tpcore.js' $tc
 WriteU 'dist\modules.json' ((@($mods | % { [ordered]@{id=$_.id;name=$_.name;order=$_.order;view=$_.view;deps=@($_.deps);files=@($_.files);tests=@($_.tests)} })) | ConvertTo-Json -Depth 4)
 # ToánPad chạy bên trong nền tảng: nhận lệnh từ các phân hệ khác (giống build.py)
-$tp=ReadU 'modules\toanpad\toanpad.html'
+# ToánPad: ghép src/trang.html với các tệp .js trong src/ (thứ tự theo module.json)
+$tpm=$mods | ? { $_.id -eq 'toanpad' }; $tjs=''; foreach($f in @($tpm.toanpad.nguon)){ $tjs+=ReadU (Join-Path $tpm.dir $f) }
+$tp=(ReadU (Join-Path $tpm.dir $tpm.toanpad.trang)).Replace('<!--MA_TOANPAD-->','<script>'+$tjs+'</script>')
 $hook=@'
 
 window.addEventListener('message',e=>{ const d=e.data; if(!d||typeof d!=='object'||!d.toanpad) return;

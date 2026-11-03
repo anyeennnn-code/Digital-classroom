@@ -1,6 +1,6 @@
 """Dựng Phòng Học Số từ các module trong plat/modules/<id>/ (mỗi module có module.json).
 
-  python3 build.py                 dist/index.html, dist/toanpad.html, dist/w.html (bản bọc để kiểm thử)
+  python3 build.py                 dist/index.html, dist/toanpad.html (ghép từ modules/toanpad/src/), dist/w.html (bản bọc để kiểm thử), dist/tpcore.js (cho tests/t_core*.js)
   python3 build.py --only ly       thêm dist/m_ly.html: chỉ gồm module ly và các module nó phụ thuộc (để sửa lỗi riêng)
   python3 build.py --only all      dựng m_<id>.html cho mọi module
   python3 build.py --iso           thêm dist/w_<id>.html: bản có module <id> bị chèn lỗi cú pháp (cho tests/t_iso.py)
@@ -21,7 +21,7 @@ def load_modules():
     mods.sort(key=lambda m:(m['order'],m['id']))
     ids=[m['id'] for m in mods]; pos={k:i for i,k in enumerate(ids)}; errs=[]
     for m in mods:
-        for f in m['files']+([m['html']] if m.get('html') else []):
+        for f in m['files']+([m['html']] if m.get('html') else [])+([m['toanpad']['trang']]+m['toanpad']['nguon'] if m.get('toanpad') else []):
             if not os.path.isfile(os.path.join(m['dir'],f)): errs.append(f'{m["id"]}: thiếu tệp {f}')
         for dep in m['deps']:
             if dep not in pos: errs.append(f'{m["id"]}: phụ thuộc module không tồn tại "{dep}"')
@@ -37,8 +37,20 @@ def closure(mods,ids):
     for k in ids: add(k)
     return [m for m in mods if m['id'] in need]
 
+def code(m,f):
+    # đọc một tệp mã của module; "thay" trong module.json: các cặp [chuỗi cũ, chuỗi mới] đổi khi ghép (tinhtoan đổi tên lớp của ToánPad)
+    s=open(os.path.join(m['dir'],f),encoding='utf-8').read()
+    for a,b in m.get('thay',[]): s=s.replace(a,b)
+    return s
+
+def toanpad(mods):
+    # ToánPad: ghép src/trang.html với các tệp .js trong src/ (thứ tự theo module.json) thành một trang
+    m=next(x for x in mods if x['id']=='toanpad'); t=m['toanpad']
+    js=''.join(open(os.path.join(m['dir'],f),encoding='utf-8').read() for f in t['nguon'])
+    return open(os.path.join(m['dir'],t['trang']),encoding='utf-8').read().replace('<!--MA_TOANPAD-->','<script>'+js+'</script>')
+
 def script(m,broken):
-    js=''.join('\n/* ---- '+m['id']+'/'+f+' ---- */\n'+open(os.path.join(m['dir'],f),encoding='utf-8').read() for f in m['files'])
+    js=''.join('\n/* ---- '+m['id']+'/'+f+' ---- */\n'+code(m,f) for f in m['files'])
     if broken: js+='\n@@ lỗi thử nghiệm @@\n'
     g=repr(m['id']); deps=m['deps']
     # thiếu module nền thì dừng hẳn module này (không chạy nửa chừng), ghi lý do để báo đúng chỗ
@@ -76,10 +88,11 @@ def main():
     out=page(mods,os.environ.get('BREAK',''))
     open('dist/index.html','w',encoding='utf-8').write(out)
     open('dist/w.html','w',encoding='utf-8').write(wrap(out))
-    open('dist/_all.js','w',encoding='utf-8').write('"use strict";\n'+''.join(open(os.path.join(m['dir'],f),encoding='utf-8').read() for m in mods for f in m['files']))
+    open('dist/_all.js','w',encoding='utf-8').write('"use strict";\n'+''.join(code(m,f) for m in mods for f in m['files']))
+    open('dist/tpcore.js','w',encoding='utf-8').write(''.join(code(m,f) for m in mods if m['id']=='tinhtoan' for f in m['files']))
     open('dist/modules.json','w',encoding='utf-8').write(json.dumps([{k:m[k] for k in ('id','name','order','view','deps','files','tests')} for m in mods],ensure_ascii=False,indent=1))
     # ToánPad chạy bên trong nền tảng: nhận lệnh từ các phân hệ khác
-    tp=open(os.path.join(MD,'toanpad','toanpad.html'),encoding='utf-8').read()
+    tp=toanpad(mods)
     hook="""
 window.addEventListener('message',e=>{ const d=e.data; if(!d||typeof d!=='object'||!d.toanpad) return;
   try{ if(d.toanpad==='graph'){ show('graph'); addFunc(String(d.expr)); }

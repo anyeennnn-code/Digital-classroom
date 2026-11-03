@@ -519,7 +519,7 @@ function runCmd(raw){
 function renderDefs(){
   const box=$('#defs'); box.innerHTML='';
   const row=(h,del)=>{ const r=document.createElement('div'); r.className='item'; r.innerHTML='<span class="t">'+h+'</span><button class="x" aria-label="Xóa định nghĩa">×</button>'; r.querySelector('.x').addEventListener('click',()=>{ del(); renderDefs(); }); box.appendChild(r); };
-  Object.keys(defs.f).forEach(k=>row(MATH(mrow(mi(k),AF,mpar(defs.f[k].params.map(mi).join(mo(','))),mo('='),mml(defs.f[k].body))),()=>{ delete defs.f[k]; }));
+  Object.keys(defs.f).forEach(k=>{ if(defs.f[k].auto) return; row(MATH(mrow(mi(k),AF,mpar(defs.f[k].params.map(mi).join(mo(','))),mo('='),mml(defs.f[k].body))),()=>{ delete defs.f[k]; }); });
   Object.keys(defs.v).forEach(k=>{ let h; try{ h=MATH(mrow(mlId(k),mo('='),mml(valAST(defs.v[k])))); }catch(e){ h=esc(k); } row(h,()=>{ delete defs.v[k]; }); });
   if(!box.children.length) box.innerHTML='<span class="hint">Chưa có. Gõ f(x):=x^2+1 hoặc a:=5 để định nghĩa.</span>';
 }
@@ -531,7 +531,7 @@ function acHide(){ acItems=[]; acIdx=-1; acDrop=false; const b=$('#casAc'); b.hi
 function acPaint(){ $$('#casAc button').forEach((b,k)=>{ b.setAttribute('aria-selected',String(k===acIdx)); if(k===acIdx&&b.scrollIntoView) b.scrollIntoView({block:'nearest'}); }); }
 function acUpdate(kb){
   const t=acToken(); if(!t){ acHide(); return; }
-  const w=t.w.toLowerCase(), all=ACL.concat(Object.keys(defs.f).map(k=>[k,k+'('+defs.f[k].params.join(', ')+')','Hàm bạn đã định nghĩa']));
+  const w=t.w.toLowerCase(), all=ACL.concat(Object.keys(defs.f).filter(k=>!defs.f[k].auto).map(k=>[k,k+'('+defs.f[k].params.join(', ')+')','Hàm bạn đã định nghĩa']));
   acItems=all.filter(c=>c[0].toLowerCase().indexOf(w)===0).slice(0,40); acIdx=-1;
   const box=$('#casAc'); if(!acItems.length){ acHide(); return; }
   if(kb){ acDrop=false; box.hidden=true; box.innerHTML=''; const seen=new Set(); $('#casChips').innerHTML=acItems.map((c,k)=>{ if(seen.has(c[0])) return ''; seen.add(c[0]); return '<button type="button" data-k="'+k+'" title="'+esc(c[1]+': '+c[2])+'">'+esc(c[0])+'(</button>'; }).join(''); return; }
@@ -550,3 +550,90 @@ function synHint(){
   const fn=defs.f[name], key=name?fnName(name):null;
   $('#casSyn').textContent=fn?name+'('+fn.params.join(', ')+') := '+(fn.src||''):key&&SYN[key]?'Cú pháp: '+SYN[key]:'';
 }
+/* Bàn phím: mỗi phím là [nhãn, chuỗi chèn, lớp, chú thích] */
+const K=(lab,ins,cls,tip)=>({lab:lab,ins:ins===undefined?lab:ins,cls:cls||'',tip:tip||''});
+const KB=[
+ {name:'123',sec:[{cols:6,keys:[
+   K('7'),K('8'),K('9'),K('÷','/','o','Chia'),K('('),K(')'),
+   K('4'),K('5'),K('6'),K('×','*','o','Nhân'),K('xʸ','^','o','Lũy thừa'),K('x²','^2','o','Bình phương'),
+   K('1'),K('2'),K('3'),K('−','-','o','Trừ'),K('√','sqrt(','o','Căn bậc hai'),K('π','pi','','Số pi'),
+   K('0'),K('.','.','','Dấu thập phân'),K(',',',','','Ngăn cách đối số'),K('+','+','o','Cộng'),K('=','=','o'),K('x','x','l')]}]},
+ {name:'Hàm',sec:[{cols:6,keys:[
+   K('sin','sin(','w'),K('cos','cos(','w'),K('tan','tan(','w'),K('sin⁻¹','asin(','w','arcsin'),K('cos⁻¹','acos(','w','arccos'),K('tan⁻¹','atan(','w','arctan'),
+   K('ln','ln(','w','Lôgarit tự nhiên'),K('log','log(','w','Lôgarit thập phân'),K('eˣ','e^(','','Hàm mũ cơ số e'),K('10ˣ','10^(','','Lũy thừa của 10'),K('|x|','abs(','','Giá trị tuyệt đối'),K('n!','!','','Giai thừa'),
+   K('x²','^2'),K('x³','^3'),K('x⁻¹','^(-1)','','Nghịch đảo'),K('√','sqrt(','','Căn bậc hai'),K('ⁿ√','^(1/','','Căn bậc n: gõ tiếp n rồi đóng ngoặc'),K('e','e','l','Số e'),
+   K('nCr','nCr(','w','Số tổ hợp'),K('nPr','nPr(','w','Số chỉnh hợp'),K('gcd','gcd(','w','Ước chung lớn nhất'),K('lcm','lcm(','w','Bội chung nhỏ nhất'),K('mod','mod(','w','Số dư'),K('∞','inf','','Vô cực')]}]},
+ {name:'abc',sec:[{cols:6,keys:'abcdefghijklmnopqrstuvwxyz'.split('').map(c=>K(c,c,'l')).concat([K('('),K(')'),K(','),K(':=',':=','w','Định nghĩa')])}]},
+ {name:'Lệnh',sec:[
+   {cols:3,keys:['solve','factor','expand','simplify','subst','approx','diff','integral','lim','sum','product'].map(c=>K(c,c+'(','w')).concat([K(':=',':=','w','Định nghĩa hàm hoặc gán giá trị')])},
+   {cols:6,keys:[K('<','<','o'),K('>','>','o'),K('≤','<=','o'),K('≥','>=','o'),K('=','=','o'),K(',',','),K('{'),K('}'),K('('),K(')'),K('∞','inf','','Vô cực'),K('x','x','l')]}]}
+];
+let kbTab=0;
+function kbIns(text){
+  const i=$('#casIn'), a=i.selectionStart==null?i.value.length:i.selectionStart, z=i.selectionEnd==null?a:i.selectionEnd;
+  i.value=i.value.slice(0,a)+text+i.value.slice(z); const pos=a+text.length; i.focus(); i.setSelectionRange(pos,pos); acUpdate(true); synHint();
+}
+function kbAct(act){
+  const i=$('#casIn'); let a=i.selectionStart==null?i.value.length:i.selectionStart, z=i.selectionEnd==null?a:i.selectionEnd;
+  if(act==='exe'){ acHide(); runCmd(i.value); return; }
+  if(act==='clear'){ i.value=''; a=0; }
+  if(act==='bs'){ if(a===z&&a>0) a--; i.value=i.value.slice(0,a)+i.value.slice(z); }
+  if(act==='left') a=Math.max(0,a-1);
+  if(act==='right') a=Math.min(i.value.length,z+1);
+  i.focus(); i.setSelectionRange(a,a); acUpdate(true); synHint();
+}
+function kbRender(){
+  const box=$('#keys'); box.innerHTML='';
+  const tabs=document.createElement('div'); tabs.className='kbtabs'; tabs.setAttribute('role','tablist'); tabs.setAttribute('aria-label','Nhóm phím');
+  KB.forEach((t,k)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=t.name; b.setAttribute('role','tab'); b.setAttribute('aria-selected',String(k===kbTab)); b.addEventListener('click',()=>{ kbTab=k; kbRender(); }); tabs.appendChild(b); });
+  box.appendChild(tabs);
+  KB[kbTab].sec.forEach(sc=>{
+    const g=document.createElement('div'); g.className='kbgrid'; g.style.gridTemplateColumns='repeat('+sc.cols+',minmax(0,1fr))';
+    sc.keys.forEach(k=>{ const b=document.createElement('button'); b.type='button'; b.textContent=k.lab; if(k.cls) b.className=k.cls; if(k.tip){ b.title=k.tip; b.setAttribute('aria-label',k.tip); } b.addEventListener('click',()=>kbIns(k.ins)); g.appendChild(b); });
+    box.appendChild(g);
+  });
+  const g=document.createElement('div'); g.className='kbgrid'; g.style.gridTemplateColumns='repeat(4,minmax(0,1fr)) minmax(0,2fr)';
+  [['Xóa hết','clear','act'],['←','left','act','Sang trái'],['→','right','act','Sang phải'],['⌫','bs','act','Xóa lùi'],['Thực hiện','exe','exe']].forEach(k=>{
+    const b=document.createElement('button'); b.type='button'; b.textContent=k[0]; b.className=k[2]; if(k[3]){ b.title=k[3]; b.setAttribute('aria-label',k[3]); } b.addEventListener('click',()=>kbAct(k[1])); g.appendChild(b); });
+  box.appendChild(g);
+}
+$('#keys').addEventListener('pointerdown',e=>{ if(e.target.closest&&e.target.closest('button')) e.preventDefault(); });
+kbRender();
+$('#casChips').addEventListener('pointerdown',e=>{ const b=e.target.closest?e.target.closest('button'):null; if(b){ e.preventDefault(); acPick(+b.dataset.k); } });
+/* ----- danh mục, đơn vị góc, sự kiện ----- */
+function renderCatalog(q){
+  const box=$('#catalog'); box.innerHTML=''; q=(q||'').trim().toLowerCase();
+  const rowsOf=list=>{ const c=document.createElement('div'); c.className='cat';
+    list.forEach(r=>{ const d=document.createElement('div'); d.innerHTML='<code>'+esc(r.syn)+'</code><span class="d">'+esc(r.d)+'</span>';
+      const b=document.createElement('button'); b.className='btn key'; b.textContent='Thử'; b.title=r.ex; b.addEventListener('click',()=>{ $('#casIn').value=r.ex; synHint(); runCmd(r.ex); });
+      c.appendChild(d); c.appendChild(b); }); return c; };
+  if(q){ const hits=REG.filter(r=>(r.name+' '+r.syn+' '+r.d+' '+r.al+' '+r.g).toLowerCase().indexOf(q)>=0); if(!hits.length){ box.innerHTML='<span class="hint">Không có lệnh nào khớp với "'+esc(q)+'".</span>'; return; } box.appendChild(rowsOf(hits)); return; }
+  const groups=[]; REG.forEach(r=>{ let g=groups.find(z=>z.g===r.g); if(!g){ g={g:r.g,l:[]}; groups.push(g); } g.l.push(r); });
+  groups.forEach((g,i)=>{ const det=document.createElement('details'); det.className='catg'; if(!i) det.open=true; const h=document.createElement('summary'); h.textContent=g.g+' ('+g.l.length+')'; det.appendChild(h); det.appendChild(rowsOf(g.l)); box.appendChild(det); });
+}
+$('#catN').textContent=String(new Set(REG.map(r=>r.name.toLowerCase())).size);
+$('#catQ').addEventListener('input',e=>renderCatalog(e.target.value));
+renderCatalog('');
+$$('[data-ang]').forEach(b=>b.addEventListener('click',()=>{ angDeg=b.dataset.ang==='deg'; $$('[data-ang]').forEach(x=>x.setAttribute('aria-selected',String(x===b))); if(inited.graph){ try{ redraw(); }catch(e){} } }));
+$('#casIn').addEventListener('input',()=>{ acUpdate(); synHint(); });
+$('#casIn').addEventListener('click',()=>{ synHint(); });
+$('#casIn').addEventListener('keyup',e=>{ if(e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='Home'||e.key==='End'){ acUpdate(); synHint(); } });
+$('#casIn').addEventListener('keydown',e=>{
+  const open=acDrop&&acItems.length>0;
+  if(open&&(e.key==='ArrowDown'||e.key==='ArrowUp')){ e.preventDefault(); const n=acItems.length; acIdx=e.key==='ArrowDown'?(acIdx+1)%n:(acIdx<=0?n-1:acIdx-1); acPaint(); return; }
+  if(open&&e.key==='Tab'){ e.preventDefault(); acPick(acIdx<0?0:acIdx); return; }
+  if(open&&e.key==='Escape'){ acHide(); return; }
+  if(e.key==='Enter'){ if(open&&acIdx>=0){ e.preventDefault(); acPick(acIdx); return; } acHide(); runCmd($('#casIn').value); }
+});
+$('#casIn').addEventListener('blur',()=>{ setTimeout(acHide,180); });
+$('#casAc').addEventListener('pointerdown',e=>{ const b=e.target.closest?e.target.closest('button'):null; if(b){ e.preventDefault(); acPick(+b.dataset.k); } });
+$('#casGo').addEventListener('click',()=>{ acHide(); runCmd($('#casIn').value); });
+$('#casClear').addEventListener('click',()=>{ $('#hist').innerHTML=''; });
+INIT.cas=function(){
+  renderDefs(); synHint();
+  runCmd('integral(x^2, x, 0, 3)');
+  runCmd('diff(x^2*sin(x), x)');
+  runCmd('factor(x^3-6x^2+11x-6)');
+  runCmd('solve(2x^2+3x-4=0, x)');
+};
+

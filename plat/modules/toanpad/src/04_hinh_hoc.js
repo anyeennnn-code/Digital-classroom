@@ -537,5 +537,5 @@ INIT.geo=function(){
   if(!ok){ SAMPLES.euler(); recalc(); S.undo=[]; }
   P.draw(); if(P.W) fit(); refresh();
 };
-window.__geo={S:S,run:s=>{ const r=runGeo(s); recalc(); refresh(); return r; },O:O,recalc:recalc,P:()=>P,load:loadSample};
 })();
+

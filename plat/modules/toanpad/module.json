@@ -1,17 +1,35 @@
 {
-    "id":  "toanpad",
-    "name":  "Toán học (ToánPad)",
-    "order":  70,
-    "desc":  "Khung nhúng toanpad.html (tệp gốc toanpad.html trong thư mục này). Module khác gửi lệnh qua toToanPad(); thiếu module này thì chỉ hiện thông báo.",
-    "view":  "toan",
-    "html":  "view.html",
-    "files":  [
-                  "toanpad.js"
-              ],
-    "deps":  [
-                 "core"
-             ],
-    "tests":  [
-                  "tests/t_ui.py"
-              ]
+    "id": "toanpad",
+    "name": "Toán học (ToánPad)",
+    "order": 70,
+    "desc": "ToánPad (Toán học). Mã nguồn ở src/: trang.html (giao diện, CSS) và các tệp .js theo thẻ; build ghép thành dist/toanpad.html. 01_loi_tinh_toan.js dùng chung với Giả lập máy tính (module tinhtoan). Module khác gửi lệnh qua toToanPad().",
+    "view": "toan",
+    "html": "view.html",
+    "files": [
+        "toanpad.js"
+    ],
+    "deps": [
+        "core"
+    ],
+    "tests": [
+        "tests/t_ui.py",
+        "tests/t_core.js",
+        "tests/t_core2.js",
+        "tests/t_core3.js",
+        "tests/t_core4.js"
+    ],
+    "toanpad": {
+        "trang": "src/trang.html",
+        "nguon": [
+            "src/01_loi_tinh_toan.js",
+            "src/02_the_tinh_toan.js",
+            "src/03_do_thi.js",
+            "src/04_hinh_hoc.js",
+            "src/05_hinh_khong_gian.js",
+            "src/06_truc_so.js",
+            "src/07_day_so.js",
+            "src/08_thong_ke.js",
+            "src/09_khoi_dong.js"
+        ]
+    }
 }
