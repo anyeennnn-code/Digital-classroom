@@ -1,0 +1,21 @@
+{
+    "id": "nm_ruler",
+    "name": "NoteMath – Thước, compa",
+    "order": 78,
+    "desc": "Phân hệ con 'ruler' của NoteMath: thước kẻ, ê-ke, thước đo độ, thước tròn, thước parabol, compa.",
+    "view": "notemath",
+    "html": null,
+    "files": [
+        "logic.js",
+        "index.js",
+        "dangky.js"
+    ],
+    "deps": [
+        "core",
+        "notemath"
+    ],
+    "tests": [
+        "tests/t_notemath.mjs",
+        "tests/t_notemath_gd5.js"
+    ]
+}

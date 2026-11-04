@@ -108,7 +108,10 @@ Lý do: giáo viên dùng NoteMath chủ yếu để viết; đây là khác bi�
 | Căn dòng chữ viết tay theo dòng kẻ | 31 | nm_edit | M |
 | Chọn bằng khoanh vùng tự do | 28 | nm_edit | S |
 
-### Giai đoạn 5 – Nội dung bài giảng trên trang
+### Giai đoạn 5 – Nội dung bài giảng trên trang — ĐÃ XONG (phiên bản 17, 04/11/2026)
+Đã làm: phân hệ con `nm_formula` (bảng 10 nhóm ký hiệu, tìm không dấu, ô soạn LaTeX xem trước ngay, phương trình hóa học \ce{…}; MathJax 3.2.2 `tex-svg-full.js` tải từ cdnjs khi dùng lần đầu, công thức lưu kèm SVG; không mạng thì hiện dạng chữ), bảng trong trang, đường gấp khúc / cong / cung / ngoặc vuông / ngoặc nhọn, mũi tên dính khung (kéo khung thì mũi tên đi theo), khung chú thích, tô vùng kín bao bởi nét (báo khi vùng chưa kín), phân hệ con `nm_ruler` (thước kẻ, ê-ke, thước đo độ, thước tròn, thước parabol, compa; nét bút bám mép; không in ra khi xuất). Thanh tuỳ chọn công cụ giữ một hàng để trang không nhảy. Chưa làm: ô soạn công thức trực quan kiểu WYSIWYG (hiện là ô LaTeX + bảng ký hiệu + xem trước). Kiểm thử: `tests/t_notemath_gd5.js` (đặt `MATHJAX_FILE` để kiểm cả MathJax).
+
+#### Kế hoạch ban đầu
 | Việc | Mục | Phân hệ con | Cỡ |
 |---|---|---|---|
 | Công thức toán: bảng ký hiệu, ô soạn trực quan, gõ LaTeX; hiển thị bằng MathJax (tải từ cdnjs, xuất SVG vì claude.ai không cho tải CSS ngoài) | 25 | phân hệ con mới `nm_formula` | L |

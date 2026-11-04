@@ -85,5 +85,75 @@ const GRAPH_COLORS = ['#d62828', '#1f6feb', '#2a9d3f', '#7b2cbf', '#e8590c'];
 function splitFunctions(src) {
   return String(src || '').split(/[;\n]/).map((s) => s.replace(/^\s*(y|f\s*\(\s*x\s*\))\s*=\s*/i, '').trim()).filter(Boolean);
 }
-Object.assign(__exp, { SHAPE_KINDS, shapeVertices, niceStep, sampleFunction, GRAPH_COLORS, splitFunctions });
+// ===================== Giai đoạn 5 =====================
+/** Các kiểu đường (mục 20). box: true → vẽ trong khung kéo (ngoặc); còn lại vẽ từ điểm đầu tới điểm cuối. */
+const LINE_KINDS = [
+  { value: 'line', label: 'Đoạn thẳng', icon: '—' }, { value: 'arrow', label: 'Mũi tên', icon: '→' }, { value: 'double', label: 'Mũi tên 2 đầu', icon: '↔' },
+  { value: 'elbow', label: 'Mũi tên gấp khúc', icon: '↳' }, { value: 'curve', label: 'Mũi tên cong', icon: '⤻' }, { value: 'arc', label: 'Cung', icon: '◠' },
+  { value: 'brackets', label: 'Cặp ngoặc vuông', icon: '[ ]', box: true }, { value: 'braces', label: 'Cặp ngoặc nhọn', icon: '{ }', box: true },
+  { value: 'lbrace', label: 'Ngoặc nhọn trái', icon: '{', box: true }, { value: 'rbrace', label: 'Ngoặc nhọn phải', icon: '}', box: true },
+  { value: 'callout', label: 'Khung chú thích', icon: '▭→' },
+];
+/** Dãy điểm của đường (toạ độ cục bộ) để vẽ và để bấm trúng. path: 'straight' | 'elbow' | 'curve' | 'arc'. */
+function linePath(d, n = 40) {
+  const { x1, y1, x2, y2 } = d;
+  if (d.path === 'elbow') return [x1, y1, x2, y1, x2, y2];
+  if (d.path === 'curve' || d.path === 'arc') {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
+    const out = [];
+    if (d.path === 'curve') {
+      const cx = mx - (dy / L) * L * 0.3, cy = my + (dx / L) * L * 0.3;
+      for (let i = 0; i <= n; i++) { const t = i / n; out.push((1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * cx + t * t * x2, (1 - t) * (1 - t) * y1 + 2 * (1 - t) * t * cy + t * t * y2); }
+    } else {
+      const a0 = Math.atan2(y1 - my, x1 - mx), r = L / 2;
+      for (let i = 0; i <= n; i++) { const a = a0 - (Math.PI * i) / n; out.push(mx + r * Math.cos(a), my + r * Math.sin(a)); }
+    }
+    return out;
+  }
+  return [x1, y1, x2, y2];
+}
+/** Điểm trên mép khung r (x, y, w, h) theo hướng từ tâm khung tới điểm (tx, ty): dùng cho mũi tên dính khung. */
+function edgePoint(r, tx, ty, gap = 4) {
+  const cx = r.x + r.w / 2, cy = r.y + r.h / 2, dx = tx - cx, dy = ty - cy;
+  if (!dx && !dy) return { x: cx, y: cy };
+  const k = Math.min((r.w / 2 + gap) / Math.abs(dx || 1e-9), (r.h / 2 + gap) / Math.abs(dy || 1e-9));
+  return { x: cx + dx * Math.min(k, 1), y: cy + dy * Math.min(k, 1) };
+}
+
+/** Bảng (mục 19): chữ "a | b | c" mỗi dòng một hàng → mảng ô; số cột = hàng dài nhất. */
+function parseTable(text) {
+  const rows = String(text || '').split('\n').map((r) => r.split('|').map((c) => c.trim()));
+  while (rows.length > 1 && rows[rows.length - 1].every((c) => !c)) rows.pop();
+  const cols = Math.max(1, ...rows.map((r) => r.length));
+  return rows.map((r) => Array.from({ length: cols }, (_, i) => r[i] ?? ''));
+}
+const tableText = (cells) => cells.map((r) => r.join(' | ')).join('\n');
+function emptyTable(rows, cols) { return Array.from({ length: Math.max(1, rows) }, () => Array.from({ length: Math.max(1, cols) }, () => '')); }
+
+/**
+ * Tô vùng kín (mục 26): loang từ (sx, sy) trên ảnh RGBA (w × h) qua các điểm ảnh "trống" (gần trắng).
+ * Trả về { mask (Uint8Array, 1 = thuộc vùng), x0, y0, x1, y1, area } hoặc { open: true } nếu vùng chạm mép trang (chưa khép kín).
+ */
+function floodRegion(px, w, h, sx, sy, { tol = 40, maxArea = Infinity } = {}) {
+  sx = Math.round(sx); sy = Math.round(sy);
+  if (sx < 0 || sy < 0 || sx >= w || sy >= h) return { open: true };
+  const empty = (i) => px[i * 4 + 3] < 20 || (px[i * 4] > 255 - tol && px[i * 4 + 1] > 255 - tol && px[i * 4 + 2] > 255 - tol);
+  const start = sy * w + sx;
+  if (!empty(start)) return null;
+  const mask = new Uint8Array(w * h);
+  const stack = [start];
+  let x0 = sx, x1 = sx, y0 = sy, y1 = sy, area = 0;
+  mask[start] = 1;
+  while (stack.length) {
+    const i = stack.pop(), x = i % w, y = (i - x) / w;
+    if (x === 0 || y === 0 || x === w - 1 || y === h - 1) return { open: true };
+    area++;
+    if (area > maxArea) return { open: true };
+    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    for (const j of [i - 1, i + 1, i - w, i + w]) if (!mask[j] && empty(j)) { mask[j] = 1; stack.push(j); }
+  }
+  return { mask, x0, y0, x1, y1, area };
+}
+
+Object.assign(__exp, { SHAPE_KINDS, shapeVertices, niceStep, sampleFunction, GRAPH_COLORS, splitFunctions, LINE_KINDS, linePath, edgePoint, parseTable, tableText, emptyTable, floodRegion });
 });

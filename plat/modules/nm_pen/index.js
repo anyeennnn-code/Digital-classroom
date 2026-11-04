@@ -155,10 +155,13 @@ __exp.default = {
           straight = true; pr = null; pts = [pts[0], pts[1], pts[pts.length - 2], pts[pts.length - 1]]; ctx.canvas.invalidate();
         }, 500);
       };
+      // nét sát mép thước / ê-ke / thước đo độ… bám theo mép (lệnh mềm của phân hệ Thước – compa; không có thì bỏ qua)
+      const snapP = (p) => (kind === 'highlighter' ? p : ctx.commands.execute('ruler.snap', p) || p);
       return {
-        onDown(p, e) { pts = [p.x, p.y]; straight = !!e.shiftKey; pr = usePressure(e) ? [e.pressure || 0.5] : null; armHold(); },
-        onMove(p, e) {
+        onDown(p0, e) { const p = snapP(p0); pts = [p.x, p.y]; straight = !!e.shiftKey; pr = usePressure(e) ? [e.pressure || 0.5] : null; armHold(); },
+        onMove(p0, e) {
           if (!pts) return;
+          const p = snapP(p0);
           if (e.shiftKey || straight) { straight = true; pr = null; pts = [pts[0], pts[1], p.x, p.y]; return; }
           const n = pts.length;
           if (Math.hypot(p.x - pts[n - 2], p.y - pts[n - 1]) < 0.7) return;

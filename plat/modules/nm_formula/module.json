@@ -1,0 +1,21 @@
+{
+    "id": "nm_formula",
+    "name": "NoteMath – Công thức",
+    "order": 78,
+    "desc": "Phân hệ con 'formula' của NoteMath: công thức toán, phương trình hóa học (MathJax từ cdnjs).",
+    "view": "notemath",
+    "html": null,
+    "files": [
+        "logic.js",
+        "index.js",
+        "dangky.js"
+    ],
+    "deps": [
+        "core",
+        "notemath"
+    ],
+    "tests": [
+        "tests/t_notemath.mjs",
+        "tests/t_notemath_gd5.js"
+    ]
+}

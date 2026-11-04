@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 const PLAT = join(dirname(fileURLToPath(import.meta.url)), '..'), MD = join(PLAT, 'modules');
-const NMIDS = ['notebook', 'library', 'pen', 'shapes', 'edit', 'media', 'settings'];
+const NMIDS = ['notebook', 'library', 'pen', 'shapes', 'formula', 'ruler', 'edit', 'media', 'settings'];
 // nạp mã NoteMath như trang thật: notemath (lõi) rồi từng nm_<id>, theo thứ tự tệp trong module.json
 globalThis.window = globalThis;
 const load = (dir) => { const m = JSON.parse(readFileSync(join(MD, dir, 'module.json'), 'utf8')); for (const f of m.files) { if (f === 'start.js' || f === 'en.js') continue; /* hai tệp này cần trang thật (curView, I18N) */ vm.runInThisContext(readFileSync(join(MD, dir, f), 'utf8'), { filename: dir + '/' + f }); } return m; };
@@ -421,8 +421,8 @@ test('chỉnh sửa: khoanh vùng tự do, gộp nét thành từ, căn đáy t�
   assert.equal(L.snapToLine(125, { step: 36, from: 90 }), 1); assert.equal(L.snapToLine(130, { step: 36, from: 90 }), -4);
 });
 
-test('NoteMath có 7 phân hệ con, module.json khớp thư mục, đều cần lõi notemath', () => {
-  assert.equal(NMMODS.length, 7);
+test('NoteMath có 9 phân hệ con, module.json khớp thư mục, đều cần lõi notemath', () => {
+  assert.equal(NMMODS.length, 9);
   for (const m of NMMODS) { assert.ok(m.deps.includes('notemath') && m.deps.includes('core'), m.id); assert.ok(existsSync(join(MD, m.id))); }
 });
 const { validateModule: vm2 } = req('core/registry');

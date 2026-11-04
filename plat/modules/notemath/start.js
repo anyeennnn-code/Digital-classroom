@@ -1,6 +1,6 @@
 /* ===== NoteMath: khởi động khi mở phân hệ lần đầu, nối với các phân hệ khác của Phòng Học Số ===== */
 (function(){
-const IDS=['notebook','library','pen','shapes','edit','media','settings'];   // phân hệ con, theo thứ tự nhóm nút trên thanh công cụ
+const IDS=['notebook','library','pen','shapes','formula','ruler','edit','media','settings'];   // phân hệ con, theo thứ tự nhóm nút trên thanh công cụ
 let app=null, starting=null;
 function start(){
   if(starting) return starting;

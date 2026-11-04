@@ -35,7 +35,7 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools, setting
     invalidate();
   }
 
-  function drawPage(x, pageIndex, exporting) {
+  function drawPage(x, pageIndex, exporting, opts = {}) {
     const doc = store.getDoc();
     const page = doc.pages[pageIndex];
     if (!page) return;
@@ -48,8 +48,8 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools, setting
     x.beginPath();
     x.rect(0, 0, W, H);
     x.clip();
-    for (const L of layers) if (L.order < 0) renderers.drawLayer(x, L, env);
-    for (const o of page.objects) renderers.drawObject(x, o, env);
+    if (!opts.noLayers) for (const L of layers) if (L.order < 0) renderers.drawLayer(x, L, env);
+    for (const o of page.objects) if (!opts.skip || !opts.skip(o)) renderers.drawObject(x, o, env);
     x.restore();
     if (!exporting) {
       for (const L of layers) if (L.order >= 0) renderers.drawLayer(x, L, env);
@@ -75,14 +75,15 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools, setting
   }
 
   /** Vẽ một trang ra canvas riêng (xuất PNG/PDF, ảnh nhỏ). Không gồm lớp phủ công cụ. */
-  function renderPage(index, scale = 1) {
+  /** opts.noLayers: bỏ lớp nền (giấy, ảnh nền); opts.skip(o): bỏ đối tượng (dùng khi tô vùng kín). */
+  function renderPage(index, scale = 1, opts = {}) {
     const c = document.createElement('canvas');
     const D = dims(store.getDoc());
     c.width = Math.max(1, Math.round(D.W * scale));
     c.height = Math.max(1, Math.round(D.H * scale));
     const x = c.getContext('2d');
     x.scale(scale, scale);
-    drawPage(x, index, true);
+    drawPage(x, index, true, opts);
     return c;
   }
 
@@ -127,6 +128,21 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools, setting
 
   // ---------- thao tác ----------
   const pt = (e) => screenToPage(e.clientX, e.clientY);
+  // "Tay cầm" của module (vd. thước, compa nằm trên trang): bấm trúng thì tay cầm nhận thao tác thay cho công cụ đang dùng.
+  // g.hit(p, e) → { onDown?, onMove, onUp, onCancel? } | null ; g.cursor(p) → kiểu con trỏ khi rê qua | null.
+  const grabbers = [];
+  function grabAt(p, e) {
+    for (let i = grabbers.length - 1; i >= 0; i--) {
+      try { const hd = grabbers[i].hit(p, e); if (hd) return hd; } catch (err) { console.error(err); }
+    }
+    return null;
+  }
+  function grabCursor(p) {
+    for (let i = grabbers.length - 1; i >= 0; i--) {
+      try { const c = grabbers[i].cursor?.(p); if (c) return c; } catch (err) { console.error(err); }
+    }
+    return null;
+  }
 
   // ---------- cảm ứng & bút (iPad, Android, màn hình cảm ứng) ----------
   // touchMode: 'auto' (mặc định: chưa thấy bút → ngón tay vẽ; đã dùng bút → ngón tay chỉ cuộn = chống chạm lòng bàn tay)
@@ -181,6 +197,8 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools, setting
       return;
     }
     if (e.button !== 0) return;
+    const grab = grabAt(pt(e), e);
+    if (grab) { pointer = { id: e.pointerId, type: e.pointerType, mode: 'tool', tool: grab }; grab.onDown?.(pt(e), e); invalidate(); return; }
     const t = tools.getActive();
     if (!t) return;
     pointer = { id: e.pointerId, type: e.pointerType, mode: 'tool', tool: t };
@@ -193,7 +211,12 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools, setting
       touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pointer?.mode === 'pinch') { updatePinch(); return; }
     }
-    if (!pointer) { tools.getActive()?.onHover?.(pt(e), e); return; }
+    if (!pointer) {
+      const gc = grabbers.length ? grabCursor(pt(e)) : null;
+      if (gc) { canvasEl.style.cursor = gc; return; }
+      if (grabbers.length) updateCursor();
+      tools.getActive()?.onHover?.(pt(e), e); return;
+    }
     if (e.pointerId !== pointer.id) return;
     if (pointer.mode === 'pan') {
       setView({ panX: pointer.px + e.clientX - pointer.sx, panY: pointer.py + e.clientY - pointer.sy });
@@ -255,6 +278,7 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools, setting
     penSeen: () => penSeen,
     element: canvasEl,
     PAGE_W, PAGE_H, size: () => dims(store.getDoc()),
+    addGrabber: (g) => { grabbers.push(g); return () => { const i = grabbers.indexOf(g); if (i >= 0) grabbers.splice(i, 1); }; },
   };
   api.forModule = () => api;
   return api;

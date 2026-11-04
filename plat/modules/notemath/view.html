@@ -27,9 +27,13 @@
 #v-notemath .tb-btn:disabled { opacity: .35; cursor: default; background: transparent; }
 #v-notemath .tb-text { font-size: 12px; }
 #v-notemath #nm-tool-options {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 40px;
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; min-height: 40px; height: 44px;
   padding: 4px 10px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; white-space: nowrap; flex: none;
 }
+/* một hàng cố định: đổi công cụ không làm trang nhảy lên xuống */
+#v-notemath #nm-tool-options > * { flex: none; }
+#v-notemath #nm-tool-options .opt-hint { white-space: nowrap; }
 #v-notemath .opt-label { font-size: 12px; color: var(--muted); margin: 0 2px; display: inline-flex; align-items: center; gap: 4px; }
 #v-notemath .opt-hint { font-size: 12px; color: var(--muted); font-style: italic; }
 #v-notemath .opt-sep { width: 1px; height: 22px; background: var(--border); margin: 0 6px; }
@@ -123,6 +127,15 @@
 #v-notemath .chip.add { border-style: dashed; color: var(--muted); }
 #v-notemath .chips.folders { width: 100%; padding-left: 10px; border-left: 2px solid var(--line); margin-top: 2px; }
 #v-notemath .chip.small { font-size: 12px; padding: 2px 8px; }
+/* công thức (mục 25) */
+#v-notemath .fx-groups { margin: 6px 0; }
+#v-notemath .fx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 4px; max-height: 190px; overflow: auto; padding: 2px; }
+#v-notemath .fx-sym { min-height: 34px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font: 15px "Noto Serif", "Times New Roman", serif; cursor: pointer; padding: 2px 4px; }
+#v-notemath .fx-sym:hover { border-color: var(--accent); background: var(--accent-soft); }
+#v-notemath .fx-label { display: block; font-size: 12.5px; color: var(--muted); margin: 8px 0 2px; }
+#v-notemath .fx-tex { width: 100%; font-family: var(--f-mono); font-size: 13px; }
+#v-notemath .fx-preview { min-height: 64px; margin: 6px 0; padding: 8px; border: 1px dashed var(--line); border-radius: 8px; background: #fff; color: #1d2b53; overflow: auto; display: flex; align-items: center; justify-content: center; }
+#v-notemath .fx-preview svg { max-width: 100%; height: auto; }
 #v-notemath .chip.danger { color: var(--bad); }
 #v-notemath .chip-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--chip, #999); display: inline-block; }
 #v-notemath .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
