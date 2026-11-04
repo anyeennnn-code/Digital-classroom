@@ -53,6 +53,10 @@ ONSHOW.ai=async()=>{ if(started) return; started=true; renderChat(); const s=awa
   if(s){ try{ const L=await s.limits(); A.imgOK=!!L.images; }catch(e){ A.imgOK=false; } $('#aiImgRow').hidden=!A.imgOK; $('#aiState').innerHTML='<span class="tag good">AI sẵn sàng</span>'; }
   else $('#aiState').innerHTML='<span class="tag warm">AI chỉ chạy trên claude.ai</span>'; };
 /* các phân hệ khác gọi vào đây */
-window.AI={ explain(de,giai){ location.hash='ai'; setTimeout(()=>{ $('#aiMode [data-k="check"]').click(); $('#aiDe').value=de; $('#aiGiai').value=giai; $('#aiAns').checked=true; check(); },300); } };
+window.AI={
+  /* ảnh bài làm (Blob, vd. trang NoteMath) → kiểm tra lời giải; opt.de: đề bài / ghi chú */
+  checkImage(blob,opt){ location.hash='ai'; setTimeout(()=>{ $('#aiMode [data-k="check"]').click(); A.img=blob; $('#aiImgN').textContent='Đã nhận ảnh trang NoteMath'; $('#aiDe').value=(opt&&opt.de)||''; $('#aiGiai').value='';
+    if(!A.imgOK&&A.sample) $('#aiOut').innerHTML='<p class="msg bad">AI ở trang này chưa xem được ảnh. Hãy gõ lời giải vào ô bên trái.</p>'; else check(); },300); },
+  explain(de,giai){ location.hash='ai'; setTimeout(()=>{ $('#aiMode [data-k="check"]').click(); $('#aiDe').value=de; $('#aiGiai').value=giai; $('#aiAns').checked=true; check(); },300); } };
 $('#aiEx').click();
 })();

@@ -450,6 +450,15 @@ __exp.default = {
 
     // ===== Đồ thị trong sổ cũ: chỉ vẽ (vẽ đồ thị mới dùng ToánPad) =====
     ctx.renderers.registerType('graph', { draw: drawGraph });
+    // đồ thị trong sổ cũ: gắn nguồn để bấm "Mở lại ở ToánPad" (thanh chọn) là vẽ lại trong ToánPad
+    const tagGraphs = () => {
+      const pages = store.getDoc().pages, idx = [];
+      pages.forEach((p, i) => { if (p.objects.some((o) => o.type === 'graph' && !o.data.source)) idx.push(i); });
+      if (!idx.length) return;
+      store.commitDoc((d) => { for (const i of idx) for (const o of d.pages[i].objects) if (o.type === 'graph' && !o.data.source) o.data.source = { app: 'toanpad', tab: 'graph', exprs: splitFunctions(o.data.expr) }; }, { label: 'Gắn nguồn đồ thị', history: false, pages: idx });
+    };
+    ctx.bus.on('doc:replaced', tagGraphs);
+    tagGraphs();
 
     // ===== F3. Tô màu (mục 26): khung chữ, bảng, hình cũ → tô nền; chỗ trống → tô vùng kín bao bởi nét =====
     ctx.renderers.registerType('region', { draw: (g, o, env) => drawRegion(g, o, env, () => ctx.canvas.invalidate()) });

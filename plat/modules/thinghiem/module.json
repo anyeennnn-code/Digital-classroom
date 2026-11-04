@@ -9,6 +9,7 @@
         "builder.js",
         "benchify.js",
         "labtabs.js",
+        "nm_link.js",
         "en.js"
     ],
     "deps": [

@@ -10,9 +10,10 @@ const { STICKERS, fitInside, dataURLToBytes, buildPdf, parsePageRange } = __req(
 const { pageSize } = __req('core/objects');
 
 const MAX_IMAGE_SIDE = 1600;
+const APP_NAMES = { toanpad: 'ToánPad', lab: 'Thí nghiệm ảo' };
 
 const EN = {
-  'Ảnh & xuất file': 'Images & export', 'Các trang ghi ở ô Trang': 'Pages listed in the Pages box', 'Các trang của sheet đang mở': 'Pages of the current sheet', 'Trang': 'Pages', 'Đã xuất {n} ảnh PNG': 'Exported {n} PNG images', 'Chưa chọn trang nào trong phạm vi của sổ': 'No pages of this notebook were selected', 'Chèn ảnh': 'Insert image', 'Sticker': 'Sticker',
+  'Ảnh & xuất file': 'Images & export', 'Đã chèn hình từ {app}': 'Inserted a picture from {app}', 'Thí nghiệm ảo': 'Virtual lab', 'phân hệ khác': 'another module', 'Các trang ghi ở ô Trang': 'Pages listed in the Pages box', 'Các trang của sheet đang mở': 'Pages of the current sheet', 'Trang': 'Pages', 'Đã xuất {n} ảnh PNG': 'Exported {n} PNG images', 'Chưa chọn trang nào trong phạm vi của sổ': 'No pages of this notebook were selected', 'Chèn ảnh': 'Insert image', 'Sticker': 'Sticker',
   'Nhập tài liệu làm nền': 'Import document as background', 'Xóa nền trang': 'Remove page background',
   'Xuất PNG': 'Export PNG', 'Xuất PDF': 'Export PDF', 'Đang xuất PDF...': 'Exporting PDF...',
   'Đã xuất {n} trang PDF': 'Exported {n} PDF pages', 'Đã chèn {n} ảnh': 'Inserted {n} image(s)',
@@ -92,6 +93,19 @@ __exp.default = {
       ui.toast(t('Đã chèn {n} ảnh', { n: objs.length }), 'success');
     }
     ui.addButton({ id: 'image', icon: '🖼️', label: 'Chèn ảnh', feature: 'image', onClick: async () => insertFiles(await pickFiles({ accept: 'image/*', multiple: true })) });
+    // Hợp đồng mềm: phân hệ khác (ToánPad, Thí nghiệm ảo…) gửi hình vào trang; source để "Mở lại ở nơi tạo", caption đặt dưới hình
+    ctx.bus.on('content:insert-image', ctx.guard(async ({ src, w, h, source, caption }) => {
+      const im = await loadImage(src);
+      const fit = fitInside(w || im.naturalWidth, h || im.naturalHeight, 620, 520);
+      const c = ctx.canvas.viewCenter(), x = c.x - fit.w / 2, y = c.y - fit.h / 2 - (caption ? 30 : 0);
+      const objs = [makeObject('image', { x, y, w: fit.w, h: fit.h, data: { assetId: store.addAsset(src), name: source?.title || source?.app || 'hinh', ...(source ? { source } : {}) }, style: { color: '#000', width: 0 } })];
+      if (caption) {
+        const lines = String(caption).split('\n').slice(0, 14), fs = 18;
+        objs.push(makeObject('text', { x, y: y + fit.h + 8, w: Math.min(620, Math.max(...lines.map((l) => l.length)) * fs * 0.55 + 12), h: lines.length * fs * 1.3 + 6, data: { text: lines.join('\n'), fontSize: fs, bold: false, frame: false }, style: { color: '#1d2b53', width: 2 } }));
+      }
+      store.addObjects(objs, { label: 'Chèn hình' });
+      ui.toast(t('Đã chèn hình từ {app}', { app: t(APP_NAMES[source?.app] || 'phân hệ khác') }), 'success');
+    }, 'chèn hình từ phân hệ khác', 'image'), { feature: 'image' });
     window.addEventListener('paste', ctx.guard((e) => {
       const tag = e.target?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;

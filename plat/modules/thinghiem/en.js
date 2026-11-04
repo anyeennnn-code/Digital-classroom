@@ -10,5 +10,5 @@ I18N.add({
   'Bài thí nghiệm':'Experiments', 'Thiết bị':'Equipment', 'Lắp trên bàn':'Set up on the bench', 'Đã lưu':'Saved',
   'Muốn tự lắp thí nghiệm? Mở tab':'Want to build your own experiment? Open the', 'rồi kéo thiết bị vào bàn.':'tab and drag equipment onto the bench.',
   'Thiết bị đang chọn':'Selected equipment', 'Bảng số đo':'Measurements', 'Ghi số đo':'Record', 'Xóa bảng':'Clear table',
-  'Bàn thí nghiệm đang trống':'The bench is empty'
+  'Bàn thí nghiệm đang trống':'The bench is empty', 'Chụp vào NoteMath':'Snap into NoteMath', 'Chưa có hình để chụp.':'There is nothing to snap yet.'
 });

@@ -67,13 +67,13 @@
       <div id="bdCat" hidden></div>
     </aside>
     <div class="view" id="bdMain" style="gap:10px">
-      <div class="row btool"><div class="bcur"><span class="eyebrow" id="bdKind">Bàn thí nghiệm</span><b id="bdTitle">Thí nghiệm tự lắp</b></div><div class="row"><input type="text" id="bdName" placeholder="Tên để lưu" aria-label="Tên thí nghiệm" style="width:170px"><button class="btn sm" id="bdSave">Lưu</button><button class="btn sm" id="bdClear">Xóa bàn</button></div></div>
+      <div class="row btool"><div class="bcur"><span class="eyebrow" id="bdKind">Bàn thí nghiệm</span><b id="bdTitle">Thí nghiệm tự lắp</b></div><div class="row"><input type="text" id="bdName" placeholder="Tên để lưu" aria-label="Tên thí nghiệm" style="width:170px"><button class="btn sm" id="bdNM" data-tonm hidden>Chụp vào NoteMath</button><button class="btn sm" id="bdSave">Lưu</button><button class="btn sm" id="bdClear">Xóa bàn</button></div></div>
       <canvas id="bdCv" aria-label="Bàn thí nghiệm"></canvas>
       <div class="bhelp"><span>Kéo thiết bị từ tab Thiết bị vào bàn, hoặc bấm tên thiết bị.</span><span>Kéo trên bàn để di chuyển.</span><span>Phím Delete để xóa, R để xoay.</span></div>
     </div>
     <div class="bside" id="bdSide"><div class="card" id="bdProps"></div><div class="card" id="bdOut"></div></div>
     <div class="view bsim" id="bdSim" hidden>
-      <div class="row btool"><div class="bcur"><span class="eyebrow sim">Mô phỏng hoàn chỉnh</span><b id="bdSimTitle"></b></div><button class="btn sm" id="bdBack">Về bàn thí nghiệm</button></div>
+      <div class="row btool"><div class="bcur"><span class="eyebrow sim">Mô phỏng hoàn chỉnh</span><b id="bdSimTitle"></b></div><div class="row"><button class="btn sm" id="bdNM2" data-tonm hidden>Chụp vào NoteMath</button><button class="btn sm" id="bdBack">Về bàn thí nghiệm</button></div></div>
       <p class="hint" id="bdSimDesc" style="margin:0"></p>
       <div id="simHost" class="view"></div>
     </div>

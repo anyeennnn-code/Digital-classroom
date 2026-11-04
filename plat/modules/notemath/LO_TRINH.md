@@ -120,7 +120,10 @@ Lý do: giáo viên dùng NoteMath chủ yếu để viết; đây là khác bi�
 | Tô màu vùng kín bao bởi nét bút, đường kẻ (tô theo điểm ảnh) | 26 | nm_shapes | M |
 | Thước kẻ, ê-ke, thước đo độ, thước tròn, thước parabol, compa; nét bút bám mép | 27 | phân hệ con mới `nm_ruler` | L |
 
-### Giai đoạn 6 – Liên kết với các phân hệ khác (thay cho việc làm lại)
+### Giai đoạn 6 – Liên kết với các phân hệ khác (thay cho việc làm lại) — ĐÃ XONG (phiên bản 18, 04/11/2026)
+Đã làm: nút "Gửi sang NoteMath" trong ToánPad (chụp bảng vẽ thẻ đang mở, kèm thẻ và hàm số), nút "Chụp vào NoteMath" ở Thí nghiệm ảo và Xưởng STEM (bàn thí nghiệm hoặc mô phỏng hoàn chỉnh, kèm số liệu đo dưới hình), nút "Mở lại ở …" trên thanh chọn của NoteMath (về đúng thẻ, hàm số trong ToánPad; đúng bài, đúng mô phỏng trong Thí nghiệm ảo), đồ thị trong sổ cũ tự gắn nguồn để mở lại bằng ToánPad, nút "Gửi trang cho AI kiểm tra" (ảnh trang sang AI hướng dẫn). Chèn kết quả máy tính đã có từ trước. API: `NOTEMATH.insertImage(dataURL, {w, h, source, caption})`, sự kiện `content:insert-image`, `content:open-source`, `AI.checkImage(blob, {de})`. Kiểm thử: `tests/t_notemath_gd6.js`.
+
+#### Kế hoạch ban đầu
 | Việc | Phân hệ liên quan | Cỡ |
 |---|---|---|
 | Chèn hình, đồ thị từ ToánPad vào trang (ảnh kèm dữ liệu để bấm “Sửa trong ToánPad” là mở lại đúng hình) | ToánPad, nm_media | M |
