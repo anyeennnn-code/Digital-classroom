@@ -326,6 +326,50 @@ test('sổ: lưu/mở file .nmath, đổi thứ tự trang, chuẩn hoá dữ li
   assert.equal(messy.pages[0].objects.length, 1);
 });
 
+// ===== giai đoạn 3: viết tay, giấy, xuất theo trang =====
+test('bút: nhận dạng nét thẳng, hình (tròn, elip, tam giác, chữ nhật, đa giác), nét cong giữ nguyên', () => {
+  const L = req('modules/pen/logic');
+  const j = (k) => ((k * 7919) % 5) - 2; // nhiễu cố định để kết quả ổn định
+  const seg = (pts) => { const o = []; let k = 0; for (let i = 0; i < pts.length - 1; i++) for (let t = 0; t < 1; t += 0.05) o.push(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t + j(k++), pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t + j(k++)); o.push(...pts[pts.length - 1]); return o; };
+  const ring = (rx, ry) => { const o = []; for (let k = 0; k <= 60; k++) { const a = (k / 60) * 2 * Math.PI; o.push(300 + rx * Math.cos(a) + j(k), 300 + ry * Math.sin(a) + j(k + 1)); } return o; };
+  assert.equal(L.recognizeShape(ring(100, 100)).kind, 'circle');
+  assert.equal(L.recognizeShape(ring(150, 70)).kind, 'ellipse');
+  assert.equal(L.recognizeShape(seg([[100, 100], [300, 120], [180, 300], [102, 104]])).kind, 'triangle');
+  const r = L.recognizeShape(seg([[100, 100], [400, 102], [398, 300], [101, 298], [100, 104]]));
+  assert.equal(r.kind, 'rectangle'); assert.equal(r.points.length, 10);
+  const pent = []; for (let k = 0; k <= 5; k++) { const a = (k / 5) * 2 * Math.PI - Math.PI / 2; pent.push([300 + 120 * Math.cos(a), 300 + 120 * Math.sin(a)]); }
+  assert.equal(L.recognizeShape(seg(pent)).kind, 'polygon');
+  const wave = []; for (let k = 0; k < 40; k++) wave.push(k * 10, 30 * Math.sin(k / 3));
+  assert.equal(L.recognizeShape(wave), null);
+  assert.equal(L.isNearlyStraight(wave), false);
+  assert.equal(L.isNearlyStraight(seg([[0, 0], [200, 30]])), true);
+});
+
+test('bút: tẩy từng đoạn, toạ độ tuyệt đối, lực nhấn theo tốc độ, 5 loại bút', () => {
+  const L = req('modules/pen/logic');
+  const runs = L.eraseFromPolyline([0, 0, 200, 0], [100, 0], 10);
+  assert.equal(runs.length, 2);
+  assert.ok(runs[0][runs[0].length - 2] < 92 && runs[1][0] > 108);
+  assert.equal(L.eraseFromPolyline([0, 0, 200, 0], [100, 50], 10), null);
+  assert.deepEqual(L.absPoints({ x: 10, y: 20, w: 200, h: 100, w0: 100, h0: 100, data: { points: [0, 0, 50, 50] } }), [10, 20, 110, 70]);
+  const pr = L.speedPressure([0, 0, 2, 0, 4, 0, 30, 0, 60, 0, 62, 0, 64, 0]);
+  assert.equal(pr.length, 7); assert.ok(pr.every((v) => v > 0 && v <= 1));
+  assert.deepEqual(L.PEN_TYPES.map((x) => x.value), ['ball', 'felt', 'fountain', 'pencil', 'brush']);
+  assert.equal(L.DEFAULT_SLOTS.length, 5);
+});
+
+test('giấy: khổ A0–A8, Letter, Legal, Tabloid, hướng ngang; chọn trang khi xuất', () => {
+  const { pageSize, PAPER_SIZES } = req('core/objects');
+  assert.deepEqual([pageSize({}).W, pageSize({}).H], [1000, 1414]);
+  assert.deepEqual([pageSize({ size: 'A3' }).W, pageSize({ size: 'A3' }).H], [1414, 2000]);
+  assert.deepEqual([pageSize({ size: 'A4', orient: 'landscape' }).W, pageSize({ size: 'A4', orient: 'landscape' }).H], [1414, 1000]);
+  assert.equal(Object.keys(PAPER_SIZES).length, 12);
+  const { parsePageRange } = req('modules/media/logic');
+  assert.deepEqual(parsePageRange('1-3, 8, 2', 10), [0, 1, 2, 7]);
+  assert.deepEqual(parsePageRange('5-3; 20', 6), [2, 3, 4]);
+  assert.throws(() => parsePageRange('1-a', 5), /Không hiểu/);
+});
+
 test('NoteMath có 7 phân hệ con, module.json khớp thư mục, đều cần lõi notemath', () => {
   assert.equal(NMMODS.length, 7);
   for (const m of NMMODS) { assert.ok(m.deps.includes('notemath') && m.deps.includes('core'), m.id); assert.ok(existsSync(join(MD, m.id))); }

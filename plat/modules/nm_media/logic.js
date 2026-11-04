@@ -65,5 +65,17 @@ function buildPdf(pages, { pageWidth = 595.28, pageHeight = 841.89 } = {}) {
   for (const c of chunks) { out.set(c, pos); pos += c.length; }
   return out;
 }
-Object.assign(__exp, { STICKERS, fitInside, dataURLToBytes, buildPdf });
+/** Đọc ô "Trang" kiểu 1-5, 8, 10-12 → mảng chỉ số trang (từ 0), bỏ số ngoài phạm vi, không trùng, theo thứ tự tăng. */
+function parsePageRange(text, n) {
+  const out = new Set();
+  for (const part of String(text || '').split(/[,;\s]+/).filter(Boolean)) {
+    const m = part.match(/^(\d+)(?:\s*[-–]\s*(\d+))?$/);
+    if (!m) throw new Error(`Không hiểu "${part}". Ví dụ đúng: 1-5, 8, 10-12`);
+    let a = Number(m[1]), b = m[2] ? Number(m[2]) : a;
+    if (a > b) [a, b] = [b, a];
+    for (let k = a; k <= b; k++) if (k >= 1 && k <= n) out.add(k - 1);
+  }
+  return [...out].sort((x, y) => x - y);
+}
+Object.assign(__exp, { parsePageRange, STICKERS, fitInside, dataURLToBytes, buildPdf });
 });

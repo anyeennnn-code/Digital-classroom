@@ -6,6 +6,7 @@
     "view": "notemath",
     "html": null,
     "files": [
+        "logic.js",
         "index.js",
         "dangky.js"
     ],
@@ -15,6 +16,7 @@
     ],
     "tests": [
         "tests/t_notemath.mjs",
-        "tests/t_notemath.js"
+        "tests/t_notemath.js",
+        "tests/t_notemath_gd3.js"
     ]
 }

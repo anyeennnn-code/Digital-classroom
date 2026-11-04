@@ -3,13 +3,15 @@ NM.def('modules/notebook/index', function (__req, __exp) {
  * MODULE: Sổ & trang (Phần B của tài liệu — mục 4, 6, 7, 9)
  * Chỉ phụ thuộc lõi (ctx). Không import module khác.
  */
-const { PAGE_W, PAGE_H, uid } = __req('core/objects');
+const { PAGE_W, PAGE_H, PAPER_SIZES, pageSize, uid } = __req('core/objects');
 const { createPage, createEmptyDoc, normalizeDoc } = __req('core/store');
 const { downloadBlob, pickFiles, readAsText } = __req('core/files');
 const { serializeDoc, parseDoc, PAPER_TYPES, PAPER_COLORS, drawPaper, safeFileName, movePage } = __req('modules/notebook/logic');
 
 const EN = {
   'Sổ & trang': 'Notebook & pages',
+  'Khổ giấy': 'Paper size', 'Hướng trang': 'Orientation', 'Dọc': 'Portrait', 'Ngang': 'Landscape', 'Thu phóng': 'Zoom', 'Mức phóng': 'Zoom level',
+  'Vừa chiều rộng': 'Fit width', 'Số khác (ô bên dưới)': 'Other (box below)', 'Thu phóng (%)': 'Zoom (%)', 'Áp dụng': 'Apply', 'Mức phóng — bấm để chọn': 'Zoom level — click to choose',
   'Sổ mới': 'New notebook', 'Đã tạo sổ mới': 'New notebook created',
   'Bỏ các thay đổi chưa lưu?': 'Discard unsaved changes?',
   'Đổi tên sổ': 'Rename notebook', 'Tên sổ': 'Notebook name', 'Bấm để đổi tên sổ': 'Click to rename',
@@ -33,8 +35,8 @@ __exp.default = {
     { id: 'notebook', name: 'Tạo sổ & đặt tên', description: 'Tạo sổ mới, đổi tên sổ, dấu • khi có thay đổi chưa lưu.' },
     { id: 'file', name: 'Lưu / mở file .nmath', description: 'Lưu sổ ra file .nmath (Ctrl+Shift+S), mở file (Ctrl+O), cảnh báo khi đóng tab chưa lưu.' },
     { id: 'pages', name: 'Quản lý trang', description: 'Thêm, nhân bản, xóa, đổi thứ tự trang; cột ảnh nhỏ; PageUp/PageDown.' },
-    { id: 'paper', name: 'Chọn giấy', description: 'Giấy trắng, kẻ ô, kẻ dòng, chấm, ô ly, kẻ li; chọn màu đường kẻ.' },
-    { id: 'view', name: 'Thu phóng & di chuyển', description: 'Phóng to/thu nhỏ, vừa khổ, Ctrl+lăn chuột, công cụ Bàn tay (H).' },
+    { id: 'paper', name: 'Chọn giấy', description: 'Giấy trắng, kẻ ô, kẻ dòng, chấm, ô ly, kẻ li; màu đường kẻ; khổ A0–A8, Letter, Legal, Tabloid; dọc hoặc ngang.' },
+    { id: 'view', name: 'Thu phóng & di chuyển', description: 'Phóng to/thu nhỏ, bảng mức phóng 50–300 % hoặc gõ số, vừa khổ, Ctrl+lăn chuột, công cụ Bàn tay (H).' },
   ],
 
   init(ctx) {
@@ -183,7 +185,7 @@ __exp.default = {
     updatePageStatus();
 
     // ===== F4. Chọn giấy =====
-    ctx.renderers.registerLayer({ id: 'paper', order: -100, feature: 'paper', draw: (g, env) => drawPaper(g, env.doc.paper, PAGE_W, PAGE_H) });
+    ctx.renderers.registerLayer({ id: 'paper', order: -100, feature: 'paper', draw: (g, env) => drawPaper(g, env.doc.paper, env.W, env.H) });
     async function choosePaper() {
       const p = store.getDoc().paper || {};
       const v = await ui.dialog({
@@ -191,16 +193,37 @@ __exp.default = {
         fields: [
           { name: 'type', label: 'Loại giấy', type: 'select', value: p.type, options: PAPER_TYPES },
           { name: 'color', label: 'Màu đường kẻ', type: 'select', value: p.color, options: PAPER_COLORS },
+          { name: 'size', label: 'Khổ giấy', type: 'select', value: p.size || 'A4', options: Object.keys(PAPER_SIZES).map((k) => ({ value: k, label: `${k} (${PAPER_SIZES[k].map((x) => String(x).replace('.', ',')).join(' × ')} mm)` })) },
+          { name: 'orient', label: 'Hướng trang', type: 'select', value: p.orient || 'portrait', options: [{ value: 'portrait', label: 'Dọc' }, { value: 'landscape', label: 'Ngang' }] },
         ],
       });
-      if (v) store.commitDoc((d) => { d.paper = { ...d.paper, type: v.type, color: v.color }; }, { label: 'Đổi giấy', pages: [] });
+      if (!v) return;
+      const sizeChanged = (v.size || 'A4') !== (p.size || 'A4') || (v.orient || 'portrait') !== (p.orient || 'portrait');
+      store.commitDoc((d) => { d.paper = { ...d.paper, type: v.type, color: v.color, size: v.size, orient: v.orient }; }, { label: 'Đổi giấy', pages: [] });
+      if (sizeChanged) ctx.canvas.fitWidth();
     }
     ui.addButton({ id: 'paper', icon: '▦', label: 'Chọn giấy', feature: 'paper', onClick: choosePaper });
     ctx.commands.register('setPaper', (type, color) => store.commitDoc((d) => { d.paper = { ...d.paper, type, ...(color ? { color } : {}) }; }, { label: 'Đổi giấy' }), { feature: 'paper' });
 
     // ===== F5. Thu phóng & di chuyển =====
     ui.addButton({ id: 'zoom-out', icon: '➖', label: 'Thu nhỏ', feature: 'view', shortcut: 'Ctrl+-', onClick: () => ctx.canvas.zoomAt(1 / 1.2) });
-    const zoomBtn = ui.addButton({ id: 'zoom', icon: '70%', label: 'Mức phóng — bấm để vừa khổ', feature: 'view', wide: true, onClick: () => ctx.canvas.fitWidth() });
+    // Mục 9: bảng mức phóng có sẵn, hoặc gõ số
+    async function chooseZoom() {
+      const cur = Math.round(ctx.canvas.getView().zoom * 100);
+      const v = await ui.dialog({
+        title: 'Thu phóng', okText: 'Áp dụng',
+        fields: [
+          { name: 'preset', label: 'Mức phóng', type: 'select', value: 'fit', options: [{ value: 'fit', label: 'Vừa chiều rộng' }, ...[50, 75, 100, 150, 200, 300].map((z) => ({ value: String(z), label: `${z}%` })), { value: 'custom', label: 'Số khác (ô bên dưới)' }] },
+          { name: 'custom', label: 'Thu phóng (%)', type: 'number', value: cur },
+        ],
+      });
+      if (!v) return;
+      if (v.preset === 'fit') { ctx.canvas.fitWidth(); return; }
+      const z = v.preset === 'custom' ? Number(v.custom) : Number(v.preset);
+      if (Number.isFinite(z) && z > 0) ctx.canvas.zoomAt(z / 100 / ctx.canvas.getView().zoom);
+    }
+    const zoomBtn = ui.addButton({ id: 'zoom', icon: '70%', label: 'Mức phóng — bấm để chọn', feature: 'view', wide: true, onClick: chooseZoom });
+    ctx.commands.register('zoomTo', (z) => ctx.canvas.zoomAt(z / ctx.canvas.getView().zoom), { feature: 'view' });
     ui.addButton({ id: 'zoom-in', icon: '➕', label: 'Phóng to', feature: 'view', shortcut: 'Ctrl+=', onClick: () => ctx.canvas.zoomAt(1.2) });
     ui.addButton({ id: 'fit', icon: '⤢', label: 'Vừa khổ', feature: 'view', shortcut: 'Ctrl+0', onClick: () => ctx.canvas.fitWidth() });
     ctx.bus.on('view:changed', (v) => zoomBtn.setIcon(`${Math.round(v.zoom * 100)}%`), { feature: 'view' });

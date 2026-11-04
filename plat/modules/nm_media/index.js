@@ -6,12 +6,13 @@ NM.def('modules/media/index', function (__req, __exp) {
 const { makeObject } = __req('core/objects');
 const { createPage, putAsset } = __req('core/store');
 const { downloadBlob, pickFiles, readAsDataURL, loadImage } = __req('core/files');
-const { STICKERS, fitInside, dataURLToBytes, buildPdf } = __req('modules/media/logic');
+const { STICKERS, fitInside, dataURLToBytes, buildPdf, parsePageRange } = __req('modules/media/logic');
+const { pageSize } = __req('core/objects');
 
 const MAX_IMAGE_SIDE = 1600;
 
 const EN = {
-  'Ảnh & xuất file': 'Images & export', 'Chèn ảnh': 'Insert image', 'Sticker': 'Sticker',
+  'Ảnh & xuất file': 'Images & export', 'Các trang ghi ở ô Trang': 'Pages listed in the Pages box', 'Trang': 'Pages', 'Đã xuất {n} ảnh PNG': 'Exported {n} PNG images', 'Chưa chọn trang nào trong phạm vi của sổ': 'No pages of this notebook were selected', 'Chèn ảnh': 'Insert image', 'Sticker': 'Sticker',
   'Nhập tài liệu làm nền': 'Import document as background', 'Xóa nền trang': 'Remove page background',
   'Xuất PNG': 'Export PNG', 'Xuất PDF': 'Export PDF', 'Đang xuất PDF...': 'Exporting PDF...',
   'Đã xuất {n} trang PDF': 'Exported {n} PDF pages', 'Đã chèn {n} ảnh': 'Inserted {n} image(s)',
@@ -30,8 +31,8 @@ __exp.default = {
     { id: 'image', name: 'Chèn ảnh', description: 'Chọn ảnh từ máy, dán ảnh (Ctrl+V) hoặc kéo thả ảnh vào trang; ảnh lớn tự thu nhỏ.' },
     { id: 'sticker', name: 'Sticker', description: '24 sticker biểu tượng, 3 cỡ; bấm vào trang để dán.' },
     { id: 'background', name: 'Tài liệu làm nền trang', description: 'Nhập ảnh trang tài liệu / đề thi làm nền để viết lên, mỗi ảnh thành 1 trang.' },
-    { id: 'png', name: 'Xuất PNG', description: 'Xuất trang hiện tại thành ảnh PNG độ nét cao.' },
-    { id: 'pdf', name: 'Xuất PDF', description: 'Xuất toàn bộ sổ thành 1 file PDF khổ A4.' },
+    { id: 'png', name: 'Xuất PNG', description: 'Xuất trang hiện tại, mọi trang hoặc các trang chọn (1-5, 8…) thành ảnh PNG độ nét cao, mỗi trang một ảnh.' },
+    { id: 'pdf', name: 'Xuất PDF', description: 'Xuất cả sổ hoặc các trang chọn (1-5, 8…) thành 1 file PDF, đúng khổ giấy của sổ.' },
   ],
 
   init(ctx) {
@@ -179,11 +180,26 @@ __exp.default = {
 
     // ===== F4. Xuất PNG =====
     const baseName = () => (store.getDoc().name || 'so').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 60);
-    function exportPng() {
-      const i = store.currentPageIndex();
-      ctx.canvas.renderPage(i, 2).toBlob((blob) => {
-        if (blob) downloadBlob(blob, `${baseName()}-trang-${i + 1}.png`);
-      }, 'image/png');
+    // chọn trang: tất cả / trang hiện tại / gõ danh sách (1-5, 8, 10-12)
+    const rangeFields = (def) => [
+      { name: 'range', label: 'Phạm vi', type: 'select', value: def, options: [{ value: 'all', label: 'Xuất tất cả trang' }, { value: 'current', label: 'Xuất trang hiện tại' }, { value: 'list', label: 'Các trang ghi ở ô Trang' }] },
+      { name: 'pages', label: 'Trang', placeholder: '1-5, 8, 10-12', value: '' },
+    ];
+    function pickPages(v) {
+      const n = store.getDoc().pages.length;
+      if (v.range === 'current') return [store.currentPageIndex()];
+      if (v.range === 'list') { const idx = parsePageRange(v.pages, n); if (!idx.length) throw new Error('Chưa chọn trang nào trong phạm vi của sổ'); return idx; }
+      return store.getDoc().pages.map((_, i) => i);
+    }
+    async function exportPng() {
+      const v = await ui.dialog({ title: 'Xuất PNG', okText: 'Xuất PNG', fields: rangeFields('current') });
+      if (!v) return;
+      let idx; try { idx = pickPages(v); } catch (err) { ui.toast(err.message, 'error'); return; }
+      for (const i of idx) {
+        const blob = await new Promise((r) => ctx.canvas.renderPage(i, 2).toBlob(r, 'image/png'));
+        if (blob) await downloadBlob(blob, `${baseName()} - trang ${i + 1}.png`);
+      }
+      ui.toast(t('Đã xuất {n} ảnh PNG', { n: idx.length }), 'success');
     }
     ui.addButton({ id: 'png', icon: '🏞️', label: 'Xuất PNG', feature: 'png', onClick: exportPng });
     ctx.commands.register('exportPng', exportPng, { feature: 'png' });
@@ -193,21 +209,22 @@ __exp.default = {
       const v = await ui.dialog({
         title: 'Xuất PDF', okText: 'Xuất PDF',
         fields: [
-          { name: 'range', label: 'Phạm vi', type: 'select', value: 'all', options: [{ value: 'all', label: 'Xuất tất cả trang' }, { value: 'current', label: 'Xuất trang hiện tại' }] },
+          ...rangeFields('all'),
           { name: 'scale', label: 'Độ nét', type: 'select', value: '1.6', options: [{ value: '1', label: 'Thường' }, { value: '1.6', label: 'Cao' }, { value: '2.4', label: 'Rất cao' }] },
         ],
       });
       if (!v) return;
       ui.toast('Đang xuất PDF...');
       const doc = store.getDoc();
-      const idx = v.range === 'current' ? [store.currentPageIndex()] : doc.pages.map((_, i) => i);
+      let idx; try { idx = pickPages(v); } catch (err) { ui.toast(err.message, 'error'); return; }
       const pages = [];
       for (const i of idx) {
         const c = ctx.canvas.renderPage(i, Number(v.scale) || 1.6);
         pages.push({ jpeg: dataURLToBytes(c.toDataURL('image/jpeg', 0.92)), width: c.width, height: c.height });
         await new Promise((r) => setTimeout(r, 0)); // nhường luồng giao diện
       }
-      downloadBlob(new Blob([buildPdf(pages)], { type: 'application/pdf' }), `${baseName()}.pdf`);
+      const ps = pageSize(doc.paper), pt = (mm) => (mm * 72) / 25.4; // khổ PDF đúng khổ giấy của sổ
+      downloadBlob(new Blob([buildPdf(pages, { pageWidth: pt(ps.wmm), pageHeight: pt(ps.hmm) })], { type: 'application/pdf' }), `${baseName()}.pdf`);
       ui.toast(t('Đã xuất {n} trang PDF', { n: pages.length }), 'success');
     }
     ui.addButton({ id: 'pdf', icon: '📄', label: 'Xuất PDF', feature: 'pdf', shortcut: 'Ctrl+P', onClick: exportPdf });

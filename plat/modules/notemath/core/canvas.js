@@ -4,7 +4,8 @@ NM.def('core/canvas', function (__req, __exp) {
  * phân phối thao tác chuột/bút/cảm ứng tới công cụ đang dùng.
  * Thu phóng/cuộn cơ bản có sẵn ở lõi (lăn chuột, giữ Space hoặc nút giữa để kéo trang).
  */
-const { PAGE_W, PAGE_H } = __req('core/objects');
+const { PAGE_W, PAGE_H, pageSize } = __req('core/objects');
+const dims = (doc) => pageSize(doc && doc.paper);
 
 function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools, settings }) {
   const g = canvasEl.getContext('2d');
@@ -38,13 +39,14 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools, setting
     const doc = store.getDoc();
     const page = doc.pages[pageIndex];
     if (!page) return;
-    const env = { doc, page, pageIndex, view, exporting, W: PAGE_W, H: PAGE_H };
+    const { W, H } = dims(doc);
+    const env = { doc, page, pageIndex, view, exporting, W, H };
     const layers = renderers.layers();
     x.save();
     x.fillStyle = '#ffffff';
-    x.fillRect(0, 0, PAGE_W, PAGE_H);
+    x.fillRect(0, 0, W, H);
     x.beginPath();
-    x.rect(0, 0, PAGE_W, PAGE_H);
+    x.rect(0, 0, W, H);
     x.clip();
     for (const L of layers) if (L.order < 0) renderers.drawLayer(x, L, env);
     for (const o of page.objects) renderers.drawObject(x, o, env);
@@ -66,7 +68,8 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools, setting
     g.shadowBlur = 16 * dpr;
     g.shadowOffsetY = 3 * dpr;
     g.fillStyle = '#fff';
-    g.fillRect(0, 0, PAGE_W, PAGE_H);
+    const D = dims(store.getDoc());
+    g.fillRect(0, 0, D.W, D.H);
     g.restore();
     drawPage(g, store.currentPageIndex(), false);
   }
@@ -74,8 +77,9 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools, setting
   /** Vẽ một trang ra canvas riêng (xuất PNG/PDF, ảnh nhỏ). Không gồm lớp phủ công cụ. */
   function renderPage(index, scale = 1) {
     const c = document.createElement('canvas');
-    c.width = Math.max(1, Math.round(PAGE_W * scale));
-    c.height = Math.max(1, Math.round(PAGE_H * scale));
+    const D = dims(store.getDoc());
+    c.width = Math.max(1, Math.round(D.W * scale));
+    c.height = Math.max(1, Math.round(D.H * scale));
     const x = c.getContext('2d');
     x.scale(scale, scale);
     drawPage(x, index, true);
@@ -103,14 +107,16 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools, setting
 
   function fitWidth() {
     const w = cssW || stageEl.clientWidth || 800;
-    const zoom = clampZoom(Math.min((w - 48) / PAGE_W, 1.5));
-    setView({ zoom, panX: (w - PAGE_W * zoom) / 2, panY: 24 });
+    const D = dims(store.getDoc());
+    const zoom = clampZoom(Math.min((w - 48) / D.W, 1.5));
+    setView({ zoom, panX: (w - D.W * zoom) / 2, panY: 24 });
   }
 
   function viewCenter() {
     const r = canvasEl.getBoundingClientRect();
     const p = screenToPage(r.left + cssW / 2, r.top + cssH / 2);
-    return { x: Math.min(PAGE_W - 50, Math.max(50, p.x)), y: Math.min(PAGE_H - 50, Math.max(50, p.y)) };
+    const D = dims(store.getDoc());
+    return { x: Math.min(D.W - 50, Math.max(50, p.x)), y: Math.min(D.H - 50, Math.max(50, p.y)) };
   }
 
   function updateCursor() {
@@ -248,7 +254,7 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools, setting
     getView: () => ({ ...view }),
     penSeen: () => penSeen,
     element: canvasEl,
-    PAGE_W, PAGE_H,
+    PAGE_W, PAGE_H, size: () => dims(store.getDoc()),
   };
   api.forModule = () => api;
   return api;

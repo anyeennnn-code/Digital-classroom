@@ -9,6 +9,19 @@ NM.def('core/objects', function (__req, __exp) {
  */
 const PAGE_W = 1000;
 const PAGE_H = 1414; // tỉ lệ A4
+// Khổ giấy (mm). Trang A4 dọc = 1000 × 1414 đơn vị; khổ khác giữ đúng cỡ thật (A3 lớn gấp √2 lần A4), nên dòng kẻ, nét bút, chữ không đổi cỡ.
+const PAPER_SIZES = {
+  A0: [841, 1189], A1: [594, 841], A2: [420, 594], A3: [297, 420], A4: [210, 297], A5: [148, 210], A6: [105, 148], A7: [74, 105], A8: [52, 74],
+  Letter: [215.9, 279.4], Legal: [215.9, 355.6], Tabloid: [279.4, 431.8],
+};
+const UNIT_PER_MM = PAGE_W / 210;
+/** Kích thước trang (đơn vị logic) và khổ giấy theo mm của sổ: paper.size, paper.orient ('portrait' | 'landscape'). */
+function pageSize(paper) {
+  const mm = PAPER_SIZES[paper?.size] || PAPER_SIZES.A4;
+  let [wmm, hmm] = mm;
+  if (paper?.orient === 'landscape') [wmm, hmm] = [hmm, wmm];
+  return { W: Math.round(wmm * UNIT_PER_MM), H: Math.round(hmm * UNIT_PER_MM), wmm, hmm };
+}
 
 function uid(prefix = 'o') {
   return `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
@@ -46,5 +59,5 @@ function cloneObject(obj, dx = 0, dy = 0) {
 function scaleOf(obj) {
   return { sx: obj.w / (obj.w0 || obj.w || 1), sy: obj.h / (obj.h0 || obj.h || 1) };
 }
-Object.assign(__exp, { PAGE_W, PAGE_H, uid, makeObject, objectFromPoints, cloneObject, scaleOf });
+Object.assign(__exp, { PAGE_W, PAGE_H, PAPER_SIZES, pageSize, uid, makeObject, objectFromPoints, cloneObject, scaleOf });
 });

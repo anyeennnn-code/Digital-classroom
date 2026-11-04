@@ -80,7 +80,9 @@ Tổng (theo dòng bảng): **Có** 10 · **Một phần** 18 · **Chưa** 8 · 
 
 Mỗi giai đoạn kết thúc bằng: kiểm thử (`node --test tests/t_notemath.mjs`, `node tests/t_notemath.js`, bổ sung ca mới), bản dịch tiếng Anh cho chữ mới, xuất bản lên artifact, ghi lại vào `CLAUDE.md`. Cỡ việc: S nhỏ (vài giờ), M vừa (khoảng một ngày), L lớn (nhiều ngày).
 
-### Giai đoạn 3 – Viết tay như sổ thật (ưu tiên cao nhất)
+### Giai đoạn 3 – Viết tay như sổ thật — ĐÃ XONG (phiên bản 15, 04/11/2026)
+Đã làm: 5 loại bút, 5 cây bút nhớ riêng, tẩy từng đoạn, bút nháp, laser giữ nét / mờ dần / màu / độ chói, giữ yên bút để kẻ thẳng, chế độ tự kẻ thẳng và tự thành hình (tròn, elip, tam giác, chữ nhật, tứ giác, đa giác), khổ giấy A0–A8 / Letter / Legal / Tabloid và hướng trang, bảng mức phóng; kèm việc của GĐ7: xuất PNG, PDF theo trang chọn, PDF đúng khổ giấy. Kiểm thử: `tests/t_notemath_gd3.js`.
+
 Lý do: giáo viên dùng NoteMath chủ yếu để viết; đây là khác biệt lớn nhất so với NoteRenderer.
 
 | Việc | Mục | Phân hệ con | Cỡ |
