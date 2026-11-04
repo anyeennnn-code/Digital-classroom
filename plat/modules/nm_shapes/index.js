@@ -6,7 +6,7 @@ NM.def('modules/shapes/index', function (__req, __exp) {
  * Hình có sẵn (mục 21), dựng hình (22) và đồ thị hàm số (23, 24) KHÔNG làm trong NoteMath: Phòng Học Số đã có ở phân hệ ToánPad.
  * Hình và đồ thị đã có trong các sổ cũ vẫn được vẽ ra (chỉ vẽ, không còn công cụ tạo mới) để không mất dữ liệu.
  */
-const { makeObject } = __req('core/objects');
+const { makeObject, findFreeSpot } = __req('core/objects');
 const { distToSegment, distToPolyline, normalizeRect, snapAngle } = __req('core/geometry');
 // Chỉ để vẽ lại đồ thị trong sổ cũ: biểu thức tính bằng lõi tính toán của ToánPad nếu trang có (window.TPCore); không có thì đồ thị chỉ hiện trục và báo lỗi.
 function compile(src) {
@@ -303,7 +303,15 @@ __exp.default = {
     ctx.bus.on('content:insert-text', ({ text, x, y }) => {
       const c = ctx.canvas.viewCenter();
       const o = textObject(String(text), x ?? c.x - 100, y ?? c.y);
+      if (x == null || y == null) {   // không ghi chỗ đặt: tìm chỗ trống để kết quả chèn nhiều lần không chồng nhau
+        const at = () => { const v = ctx.canvas.viewCenter(), S = ctx.canvas.size(); return findFreeSpot(store.currentPage().objects, o.w, o.h, { x: v.x - o.w / 2, y: v.y - o.h / 2 }, S.W, S.H); };
+        let p = at();
+        if (!p.free && ctx.commands.has('notebook.addPage')) { ctx.commands.execute('notebook.addPage'); p = at(); }   // trang kín: sang trang mới
+        o.x = p.x; o.y = p.y;
+      }
       store.addObjects([o], { label: 'Chèn chữ' });
+      ctx.canvas.reveal(o);
+      if (ctx.commands.has('edit.select')) { ctx.tools.activate('edit.select'); ctx.commands.execute('edit.select', [o.id]); }
     }, { feature: 'text' });
 
     // ===== F2. Đường kẻ & mũi tên (mục 20) =====

@@ -60,5 +60,25 @@ function cloneObject(obj, dx = 0, dy = 0) {
 function scaleOf(obj) {
   return { sx: obj.w / (obj.w0 || obj.w || 1), sy: obj.h / (obj.h0 || obj.h || 1) };
 }
-Object.assign(__exp, { PAGE_W, PAGE_H, PAPER_SIZES, pageSize, uid, makeObject, objectFromPoints, cloneObject, scaleOf });
+/**
+ * Tìm chỗ trống trên trang để đặt một khung w×h (hình, chữ gửi từ phân hệ khác) không đè lên đối tượng có sẵn.
+ * Thử các ô lưới 20 điểm, ưu tiên chỗ gần điểm mong muốn pref (góc trên trái). Trang kín thì xếp lệch dần từ pref.
+ */
+function findFreeSpot(objects, w, h, pref, W, H, gap = 12) {
+  const boxes = (objects || []).filter((o) => o && o.w > 0 && o.h > 0 && !o.data?.scratch).map((o) => [o.x - gap, o.y - gap, o.x + o.w + gap, o.y + o.h + gap]);
+  const free = (x, y) => boxes.every((b) => x + w <= b[0] || x >= b[2] || y + h <= b[1] || y >= b[3]);
+  const m = 24, maxX = Math.max(m, W - w - m), maxY = Math.max(m, H - h - m);
+  const px = Math.min(maxX, Math.max(m, pref.x)), py = Math.min(maxY, Math.max(m, pref.y));
+  if (free(px, py)) return { x: px, y: py, free: true };
+  let best = null, bd = Infinity;
+  for (let y = m; y <= maxY; y += 20) for (let x = m; x <= maxX; x += 20) {
+    const d = (x - px) ** 2 + 1.5 * (y - py) ** 2;   // ưu tiên cùng hàng hơn là lệch lên, xuống
+    if (d < bd && free(x, y)) { bd = d; best = { x, y }; }
+  }
+  if (best) return { ...best, free: true };
+  const n = boxes.length % 10;
+  return { x: Math.min(maxX, px + 30 * n), y: Math.min(maxY, py + 30 * n), free: false };
+}
+
+Object.assign(__exp, { findFreeSpot, PAGE_W, PAGE_H, PAPER_SIZES, pageSize, uid, makeObject, objectFromPoints, cloneObject, scaleOf });
 });

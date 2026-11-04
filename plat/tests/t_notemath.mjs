@@ -445,3 +445,14 @@ for (const id of NMIDS) {
     }
   });
 }
+
+test('findFreeSpot: chỗ trống không đè đối tượng có sẵn; trang kín thì báo free = false', () => {
+  const { findFreeSpot } = req('core/objects');
+  const W = 800, H = 1100, a = { x: 250, y: 400, w: 300, h: 200 };
+  const p1 = findFreeSpot([], 300, 200, { x: 250, y: 400 }, W, H);
+  assert.deepEqual([p1.x, p1.y, p1.free], [250, 400, true]);
+  const p2 = findFreeSpot([a], 300, 200, { x: 250, y: 400 }, W, H);
+  assert.ok(p2.free && (p2.x + 300 <= a.x || p2.x >= a.x + a.w || p2.y + 200 <= a.y || p2.y >= a.y + a.h));
+  const full = [{ x: 0, y: 0, w: W, h: H }];
+  assert.equal(findFreeSpot(full, 300, 200, { x: 250, y: 400 }, W, H).free, false);
+});

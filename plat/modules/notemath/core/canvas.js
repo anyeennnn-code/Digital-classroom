@@ -120,6 +120,16 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools, setting
     return { x: Math.min(D.W - 50, Math.max(50, p.x)), y: Math.min(D.H - 50, Math.max(50, p.y)) };
   }
 
+  /** Cuộn khung nhìn để thấy cả khung b (tọa độ trang); đã thấy thì giữ nguyên. */
+  function reveal(b) {
+    const a = screenToPage(canvasEl.getBoundingClientRect().left, canvasEl.getBoundingClientRect().top);
+    const z = view.zoom, vw = cssW / z, vh = cssH / z;
+    if (!vw || !vh || (b.x >= a.x && b.y >= a.y && b.x + b.w <= a.x + vw && b.y + b.h <= a.y + vh)) return;
+    const panX = b.w * z > cssW ? 24 - b.x * z : cssW / 2 - (b.x + b.w / 2) * z;
+    const panY = b.h * z > cssH ? 24 - b.y * z : cssH / 2 - (b.y + b.h / 2) * z;
+    setView({ panX, panY });
+  }
+
   function updateCursor() {
     if (pointer?.mode === 'pan') canvasEl.style.cursor = 'grabbing';
     else if (spaceDown) canvasEl.style.cursor = 'grab';
@@ -273,7 +283,7 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools, setting
   bus.on('tool:activated', () => { updateCursor(); invalidate(); }, 'core');
 
   const api = {
-    invalidate, render, renderPage, screenToPage, setView, zoomAt, fitWidth, viewCenter, resize,
+    invalidate, render, renderPage, screenToPage, setView, zoomAt, fitWidth, viewCenter, reveal, resize,
     getView: () => ({ ...view }),
     penSeen: () => penSeen,
     element: canvasEl,

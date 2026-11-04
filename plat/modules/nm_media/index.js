@@ -3,7 +3,7 @@ NM.def('modules/media/index', function (__req, __exp) {
  * MODULE: Ảnh & xuất file (Phần F — mục 33, 34, 35, 36)
  * Chèn ảnh (chọn file / dán / kéo thả), sticker, ảnh làm nền trang (tài liệu để viết lên), xuất PNG, xuất PDF.
  */
-const { makeObject } = __req('core/objects');
+const { makeObject, findFreeSpot } = __req('core/objects');
 const { createPage, putAsset } = __req('core/store');
 const { downloadBlob, pickFiles, readAsDataURL, loadImage } = __req('core/files');
 const { STICKERS, fitInside, dataURLToBytes, buildPdf, parsePageRange } = __req('modules/media/logic');
@@ -97,17 +97,33 @@ __exp.default = {
       ui.toast(t('Đã chèn {n} ảnh', { n: objs.length }), 'success');
     }
     ui.addButton({ id: 'image', icon: '🖼️', label: 'Chèn ảnh', feature: 'image', onClick: async () => insertFiles(await pickFiles({ accept: 'image/*', multiple: true })) });
+    // chỗ trống gần giữa khung nhìn; trang đã kín thì thêm trang mới ngay sau trang đang mở
+    function placeFree(w, h) {
+      const at = () => { const c = ctx.canvas.viewCenter(), S = ctx.canvas.size(); return findFreeSpot(store.currentPage().objects, w, h, { x: c.x - w / 2, y: c.y - h / 2 }, S.W, S.H); };
+      let p = at();
+      if (!p.free && ctx.commands.has('notebook.addPage')) { ctx.commands.execute('notebook.addPage'); p = at(); }
+      return p;
+    }
+    // nội dung vừa chèn: chuyển sang công cụ Chọn và chọn sẵn (hình + chú thích kéo đi cùng nhau), cuộn tới chỗ đặt
+    function focusInserted(objs, box) {
+      ctx.canvas.reveal(box);
+      if (!ctx.commands.has('edit.select')) return;
+      ctx.tools.activate('edit.select');
+      ctx.commands.execute('edit.select', objs.map((o) => o.id));
+    }
     // Hợp đồng mềm: phân hệ khác (ToánPad, Thí nghiệm ảo…) gửi hình vào trang; source để "Mở lại ở nơi tạo", caption đặt dưới hình
     ctx.bus.on('content:insert-image', ctx.guard(async ({ src, w, h, source, caption }) => {
       const im = await loadImage(src);
       const fit = fitInside(w || im.naturalWidth, h || im.naturalHeight, 620, 520);
-      const c = ctx.canvas.viewCenter(), x = c.x - fit.w / 2, y = c.y - fit.h / 2 - (caption ? 30 : 0);
+      const lines = caption ? String(caption).split('\n').slice(0, 14) : [], fs = 18;
+      const capW = lines.length ? Math.min(620, Math.max(...lines.map((l) => l.length)) * fs * 0.55 + 12) : 0, capH = lines.length ? lines.length * fs * 1.3 + 6 : 0;
+      // đặt vào chỗ trống gần giữa khung nhìn: hình gửi nhiều lần không chồng lên nhau
+      const bw = Math.max(fit.w, capW), bh = fit.h + (capH ? 8 + capH : 0);
+      const { x, y } = placeFree(bw, bh);
       const objs = [makeObject('image', { x, y, w: fit.w, h: fit.h, data: { assetId: store.addAsset(src), name: source?.title || source?.app || 'hinh', ...(source ? { source } : {}) }, style: { color: '#000', width: 0 } })];
-      if (caption) {
-        const lines = String(caption).split('\n').slice(0, 14), fs = 18;
-        objs.push(makeObject('text', { x, y: y + fit.h + 8, w: Math.min(620, Math.max(...lines.map((l) => l.length)) * fs * 0.55 + 12), h: lines.length * fs * 1.3 + 6, data: { text: lines.join('\n'), fontSize: fs, bold: false, frame: false }, style: { color: '#1d2b53', width: 2 } }));
-      }
+      if (lines.length) objs.push(makeObject('text', { x, y: y + fit.h + 8, w: capW, h: capH, data: { text: lines.join('\n'), fontSize: fs, bold: false, frame: false }, style: { color: '#1d2b53', width: 2 } }));
       store.addObjects(objs, { label: 'Chèn hình' });
+      focusInserted(objs, { x, y, w: bw, h: bh });
       ui.toast(t('Đã chèn hình từ {app}', { app: t(APP_NAMES[source?.app] || 'phân hệ khác') }), 'success');
     }, 'chèn hình từ phân hệ khác', 'image'), { feature: 'image' });
     window.addEventListener('paste', ctx.guard((e) => {
