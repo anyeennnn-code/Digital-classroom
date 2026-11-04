@@ -15,7 +15,7 @@ const EN = {
   'Tự động (có bút thì ngón tay cuộn)': 'Auto (finger scrolls once a stylus is used)', 'Ngón tay vẽ': 'Finger draws', 'Ngón tay cuộn / thu phóng': 'Finger scrolls / zooms',
   'Nét đậm nhạt theo lực nhấn bút': 'Pressure-sensitive stroke width', 'Hai ngón tay luôn dùng để thu phóng và kéo trang.': 'Two fingers always pinch-zoom and pan.',
   '☝ Ngón tay: vẽ': '☝ Finger: draw', '☝ Ngón tay: cuộn': '☝ Finger: scroll', '☝ Ngón tay: tự động': '☝ Finger: auto', 'Bấm để đổi chế độ ngón tay': 'Tap to change finger mode',
-  'Tổ hợp': 'Keys', 'Chức năng': 'Action', 'Module': 'Module',
+  'Thứ tự nhóm nút (kéo thả hoặc bấm ▲ ▼):': 'Toolbar group order (drag, or use ▲ ▼):', 'Thứ tự mặc định': 'Default order', 'Lên': 'Up', 'Xuống': 'Down', 'Tổ hợp': 'Keys', 'Chức năng': 'Action', 'Module': 'Module',
 };
 
 // Môn dạy → danh sách nút bị ẩn (theo id nút; module không tồn tại thì bỏ qua)
@@ -122,7 +122,22 @@ __exp.default = {
             e.target.checked ? s.delete(b.id) : s.add(b.id);
             settings.set('hiddenButtons', [...s]);
           } }), h('span', { text: `${b.icon} ${b.label}` }))))));
+        // sắp xếp nhóm nút: kéo thả hoặc bấm ▲ ▼ (mục 47)
+        const groupsNow = ui.listGroups(), saved = settings.get('toolbarOrder') || [];
+        const ordered = groupsNow.slice().sort((a, b) => { const ia = saved.indexOf(a.owner), ib = saved.indexOf(b.owner); return (ia < 0 ? 99 + groupsNow.indexOf(a) : ia) - (ib < 0 ? 99 + groupsNow.indexOf(b) : ib); });
+        const setOrder = (arr) => settings.set('toolbarOrder', arr.map((g) => g.owner));
+        const move = (i, d) => { const a = ordered.slice(), j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; setOrder(a); };
+        let dragFrom = -1;
+        const orderList = h('ol', { class: 'tb-order' }, ordered.map((g, i) => h('li', {
+          draggable: 'true', dataset: { owner: g.owner },
+          ondragstart: () => { dragFrom = i; }, ondragover: (e) => e.preventDefault(),
+          ondrop: (e) => { e.preventDefault(); if (dragFrom < 0 || dragFrom === i) return; const a = ordered.slice(); const [x] = a.splice(dragFrom, 1); a.splice(i, 0, x); dragFrom = -1; setOrder(a); },
+        }, h('span', { text: g.name }), h('span', { class: 'row gap' },
+          h('button', { class: 'icon-btn', type: 'button', title: t('Lên'), text: '▲', disabled: i === 0, onclick: () => move(i, -1) }),
+          h('button', { class: 'icon-btn', type: 'button', title: t('Xuống'), text: '▼', disabled: i === ordered.length - 1, onclick: () => move(i, 1) })))));
         parts.push(section('Môn dạy & thanh công cụ', h('label', { class: 'field' }, h('span', { text: t('Môn dạy') }), subj),
+          h('div', { class: 'opt-label', text: t('Thứ tự nhóm nút (kéo thả hoặc bấm ▲ ▼):') }), orderList,
+          h('button', { class: 'btn small', type: 'button', text: t('Thứ tự mặc định'), onclick: () => settings.set('toolbarOrder', []) }),
           h('div', { class: 'opt-label', text: t('Hiện / ẩn từng nút:') }), list));
       }
       // ===== F6. Bút cảm ứng & ngón tay =====

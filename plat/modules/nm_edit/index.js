@@ -16,7 +16,7 @@ const EN = {
   'Đã chọn {n}': '{n} selected', 'Nét': 'Width', 'Nét đứt': 'Dashed', 'Lên trên': 'Bring to front', 'Xuống dưới': 'Send to back',
   'Sao chép': 'Copy', 'Cắt': 'Cut', 'Dán': 'Paste', 'Nhân bản': 'Duplicate', 'Xóa': 'Delete', 'Chọn tất cả': 'Select all',
   'Màu': 'Color', 'Đã sao chép {n} đối tượng': 'Copied {n} objects', 'Mờ': 'Opacity',
-  'Mở lại ở {app}': 'Open again in {app}', 'Thí nghiệm ảo': 'Virtual lab', 'nơi tạo': 'its source', 'Khung chữ nhật': 'Rectangle', 'Khoanh vùng tự do': 'Lasso', 'Kiểu chọn': 'Selection', 'Căn dòng': 'Align to lines',
+  'Mở lại ở {app}': 'Open again in {app}', 'Xoay 90°': 'Rotate 90°', 'Cắt ảnh': 'Crop', 'Thí nghiệm ảo': 'Virtual lab', 'nơi tạo': 'its source', 'Khung chữ nhật': 'Rectangle', 'Khoanh vùng tự do': 'Lasso', 'Kiểu chọn': 'Selection', 'Căn dòng': 'Align to lines',
   'Căn dòng cần giấy có dòng kẻ (kẻ dòng, ô vuông, ô ly…)': 'Aligning needs ruled paper (lines, grid, school grid…)', 'Đã căn {n} từ theo dòng kẻ': 'Aligned {n} words to the lines',
   'Chèn khoảng trống': 'Insert space', 'Đặt bút ở chỗ cần chèn, kéo xuống để đẩy mọi thứ bên dưới xuống (kéo lên để thu hẹp)': 'Put the pen where you need space and drag down to push everything below (drag up to close the gap)',
   'Có {n} đối tượng ra ngoài trang': '{n} objects moved past the bottom of the page',
@@ -283,6 +283,9 @@ __exp.default = {
       }
       el.append(h('span', { class: 'opt-label', text: t('Đã chọn {n}', { n: objs.length }) }));
       if (ctx.isFeatureEnabled('align') && objs.some((o) => o.type === 'stroke')) el.append(sep(), btn(t('Căn dòng'), 'Căn dòng', alignLines));
+      if (objs.length === 1 && objs[0].type === 'image' && ctx.commands.has('media.rotateImage')) el.append(sep(),
+        btn('⟳ ' + t('Xoay 90°'), 'Xoay 90°', () => ctx.commands.execute('media.rotateImage', objs[0].id)),
+        btn('✂ ' + t('Cắt ảnh'), 'Cắt ảnh', () => ctx.commands.execute('media.cropImage', objs[0].id)));
       // hình chụp từ ToánPad, bàn thí nghiệm… (data.source): mở lại đúng chỗ đã tạo
       if (objs.length === 1 && objs[0].data?.source) el.append(sep(), h('button', { class: 'btn small', type: 'button', dataset: { opensource: '' }, text: t('Mở lại ở {app}', { app: t({ toanpad: 'ToánPad', lab: 'Thí nghiệm ảo' }[objs[0].data.source.app] || 'nơi tạo') }), onclick: () => ctx.bus.emit('content:open-source', { id: objs[0].id, source: objs[0].data.source }) }));
       if (ctx.isFeatureEnabled('stylebar')) {

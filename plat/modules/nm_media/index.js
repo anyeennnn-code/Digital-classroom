@@ -13,7 +13,10 @@ const MAX_IMAGE_SIDE = 1600;
 const APP_NAMES = { toanpad: 'ToánPad', lab: 'Thí nghiệm ảo' };
 
 const EN = {
-  'Ảnh & xuất file': 'Images & export', 'Đã chèn hình từ {app}': 'Inserted a picture from {app}', 'Thí nghiệm ảo': 'Virtual lab', 'phân hệ khác': 'another module', 'Các trang ghi ở ô Trang': 'Pages listed in the Pages box', 'Các trang của sheet đang mở': 'Pages of the current sheet', 'Trang': 'Pages', 'Đã xuất {n} ảnh PNG': 'Exported {n} PNG images', 'Chưa chọn trang nào trong phạm vi của sổ': 'No pages of this notebook were selected', 'Chèn ảnh': 'Insert image', 'Sticker': 'Sticker',
+  'Ảnh & xuất file': 'Images & export', 'Nhập file PDF': 'Import PDF', 'Nhập file PDF (đề thi, sách…) để viết lên, mỗi trang PDF thành một trang sổ': 'Import a PDF (exam, book…) to write on; each PDF page becomes a notebook page', 'Đang nhập PDF: trang {i}/{n}...': 'Importing PDF: page {i}/{n}...', 'Đã nhập {n} trang PDF': 'Imported {n} PDF pages', '(tối đa {n} trang một lần)': '(up to {n} pages at a time)',
+  'Chưa nhập trực tiếp được file Word. Hãy lưu file Word thành PDF (Tệp → Lưu thành → PDF) rồi nhập PDF.': 'Word files cannot be imported directly yet. Save the Word file as PDF (File → Save As → PDF), then import the PDF.', 'Chưa tải được bộ đọc PDF (cần mạng). Hãy thử lại khi có mạng.': 'Could not load the PDF reader (needs internet). Try again when online.',
+  'Cắt ảnh': 'Crop image', 'Cắt': 'Crop', 'Cắt bên trái (%)': 'Crop left (%)', 'Cắt bên phải (%)': 'Crop right (%)', 'Cắt phía trên (%)': 'Crop top (%)', 'Cắt phía dưới (%)': 'Crop bottom (%)', 'Xoay ảnh': 'Rotate image',
+  'Quay bài giảng': 'Record lesson', 'Quay bài giảng: ghi trang sổ thành video (chỉ hình)': 'Record lesson: capture the page as a video (picture only)', '● Đang quay {t} — bấm nút Quay lần nữa để dừng': '● Recording {t} — click Record again to stop', 'Trình duyệt này chưa quay được bài giảng.': 'This browser cannot record lessons.', 'Đã chèn hình từ {app}': 'Inserted a picture from {app}', 'Thí nghiệm ảo': 'Virtual lab', 'phân hệ khác': 'another module', 'Các trang ghi ở ô Trang': 'Pages listed in the Pages box', 'Các trang của sheet đang mở': 'Pages of the current sheet', 'Trang': 'Pages', 'Đã xuất {n} ảnh PNG': 'Exported {n} PNG images', 'Chưa chọn trang nào trong phạm vi của sổ': 'No pages of this notebook were selected', 'Chèn ảnh': 'Insert image', 'Sticker': 'Sticker',
   'Nhập tài liệu làm nền': 'Import document as background', 'Xóa nền trang': 'Remove page background',
   'Xuất PNG': 'Export PNG', 'Xuất PDF': 'Export PDF', 'Đang xuất PDF...': 'Exporting PDF...',
   'Đã xuất {n} trang PDF': 'Exported {n} PDF pages', 'Đã chèn {n} ảnh': 'Inserted {n} image(s)',
@@ -31,7 +34,8 @@ __exp.default = {
   features: [
     { id: 'image', name: 'Chèn ảnh', description: 'Chọn ảnh từ máy, dán ảnh (Ctrl+V) hoặc kéo thả ảnh vào trang; ảnh lớn tự thu nhỏ.' },
     { id: 'sticker', name: 'Sticker', description: '24 sticker biểu tượng, 3 cỡ; bấm vào trang để dán.' },
-    { id: 'background', name: 'Tài liệu làm nền trang', description: 'Nhập ảnh trang tài liệu / đề thi làm nền để viết lên, mỗi ảnh thành 1 trang.' },
+    { id: 'background', name: 'Tài liệu làm nền trang', description: 'Nhập file PDF hoặc ảnh trang tài liệu / đề thi làm nền để viết lên, mỗi trang thành 1 trang sổ (sổ trống thì lấy đúng khổ trang PDF). File Word: lưu thành PDF rồi nhập.' },
+    { id: 'record', name: 'Quay bài giảng', description: 'Ghi trang sổ đang viết thành video .webm (chỉ hình).' },
     { id: 'png', name: 'Xuất PNG', description: 'Xuất trang hiện tại, mọi trang hoặc các trang chọn (1-5, 8…) thành ảnh PNG độ nét cao, mỗi trang một ảnh.' },
     { id: 'pdf', name: 'Xuất PDF', description: 'Xuất cả sổ hoặc các trang chọn (1-5, 8…) thành 1 file PDF, đúng khổ giấy của sổ.' },
   ],
@@ -178,7 +182,7 @@ __exp.default = {
           const cur = d.pages[idx];
           const assetId = putAsset(d, src);
           if (k === 0 && !cur.background && !cur.objects.length) { cur.background = { assetId }; return; }
-          const pg = createPage();
+          const pg = createPage(cur.sheet); // trang mới cùng sheet với trang đang mở
           pg.background = { assetId };
           d.pages.splice(++idx, 0, pg);
         });
@@ -191,6 +195,113 @@ __exp.default = {
     }
     ui.addButton({ id: 'background', icon: '📑', label: 'Nhập tài liệu làm nền', title: 'Chọn ảnh các trang tài liệu (mỗi ảnh thành 1 trang)', feature: 'background', onClick: importBackground });
     ui.addButton({ id: 'remove-bg', icon: '🚫', label: 'Xóa nền trang', feature: 'background', onClick: removeBackground });
+
+    // ===== Nhập file PDF làm trang (mục 34): pdf.js 3.11.174 từ cdnjs, chạy ngay trong trang (claude.ai không cho tạo worker từ trang khác) =====
+    const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    const PDFW = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const loadScript = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('không tải được ' + src)); document.head.appendChild(s); });
+    let pdfReady = null;
+    function loadPdfJs() {
+      if (window.pdfjsLib && window.pdfjsWorker) return Promise.resolve(window.pdfjsLib);
+      pdfReady ||= loadScript(PDFJS).then(() => loadScript(PDFW)).then(() => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFW; return window.pdfjsLib; })
+        .catch((e) => { pdfReady = null; throw e; });
+      return pdfReady;
+    }
+    async function importPdf(file) {
+      if (!file) { [file] = await pickFiles({ accept: '.pdf,application/pdf,.doc,.docx' }); if (!file) return; }
+      if (/\.docx?$/i.test(file.name)) { ui.toast('Chưa nhập trực tiếp được file Word. Hãy lưu file Word thành PDF (Tệp → Lưu thành → PDF) rồi nhập PDF.', 'warn', 6000); return; }
+      let lib;
+      try { lib = await loadPdfJs(); } catch (err) { ui.toast('Chưa tải được bộ đọc PDF (cần mạng). Hãy thử lại khi có mạng.', 'error', 5000); return; }
+      const pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+      const n = Math.min(pdf.numPages, 80), bgs = [];
+      let first = null;
+      for (let i = 1; i <= n; i++) {
+        ui.setStatus('pdf', { text: t('Đang nhập PDF: trang {i}/{n}...', { i, n }), feature: 'background' });
+        const pg = await pdf.getPage(i), vp1 = pg.getViewport({ scale: 1 });
+        if (!first) first = vp1;
+        const vp = pg.getViewport({ scale: 1400 / vp1.width });
+        const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+        await pg.render({ canvasContext: g, viewport: vp }).promise;
+        bgs.push(c.toDataURL('image/jpeg', 0.86));
+        await new Promise((r) => setTimeout(r, 0));
+      }
+      ui.setStatus('pdf', { text: '' });
+      const d0 = store.getDoc(), blank = d0.pages.every((p) => !p.objects.length && !p.background);
+      const start = store.currentPageIndex();
+      store.commitDoc((d) => {
+        // sổ còn trống: lấy đúng khổ trang PDF làm khổ giấy (không dư dải trắng)
+        if (blank && first) d.paper = { ...d.paper, type: 'blank', size: 'custom', orient: 'portrait', wmm: Math.round((first.width * 25.4 / 72) * 10) / 10, hmm: Math.round((first.height * 25.4 / 72) * 10) / 10 };
+        let idx = start;
+        bgs.forEach((src, k) => {
+          const cur = d.pages[idx];
+          const assetId = putAsset(d, src);
+          if (k === 0 && !cur.background && !cur.objects.length) { cur.background = { assetId }; return; }
+          const pg = createPage(cur.sheet);
+          pg.background = { assetId };
+          d.pages.splice(++idx, 0, pg);
+        });
+      }, { label: 'Nhập PDF', pages: 'all' });
+      if (blank) ctx.canvas.fitWidth();
+      ui.toast(t('Đã nhập {n} trang PDF', { n: bgs.length }) + (pdf.numPages > n ? ' ' + t('(tối đa {n} trang một lần)', { n }) : ''), 'success', 4000);
+    }
+    ui.addButton({ id: 'pdf-in', icon: '📥', label: 'Nhập file PDF', title: 'Nhập file PDF (đề thi, sách…) để viết lên, mỗi trang PDF thành một trang sổ', feature: 'background', onClick: ctx.guard(() => importPdf(), 'nhập PDF', 'background') });
+    ctx.commands.register('importPdf', (file) => importPdf(file), { feature: 'background' });
+
+    // ===== Xoay, cắt ảnh (mục 33): đổi chính ảnh trong kho tài sản, hoàn tác được =====
+    async function transformImage(id, fn, label) {
+      const o = store.findObject(id); if (!o || o.type !== 'image') return;
+      const im = await loadImage(store.getDoc().assets[o.data.assetId]);
+      const r = fn(im); if (!r) return;
+      store.commitDoc((d) => {
+        const assetId = putAsset(d, r.canvas.toDataURL(o.data.name && /\.jpe?g$/i.test(o.data.name) ? 'image/jpeg' : 'image/png', 0.92));
+        const x = d.pages[store.currentPageIndex()].objects.find((q) => q.id === id);
+        x.data.assetId = assetId; r.apply(x);
+      }, { label });
+    }
+    const rotateImage = (id) => transformImage(id, (im) => {
+      const c = document.createElement('canvas'); c.width = im.naturalHeight; c.height = im.naturalWidth;
+      const g = c.getContext('2d'); g.translate(c.width, 0); g.rotate(Math.PI / 2); g.drawImage(im, 0, 0);
+      return { canvas: c, apply: (x) => { const cx = x.x + x.w / 2, cy = x.y + x.h / 2; [x.w, x.h] = [x.h, x.w]; [x.w0, x.h0] = [x.h0, x.w0]; x.x = cx - x.w / 2; x.y = cy - x.h / 2; } };
+    }, 'Xoay ảnh');
+    async function cropImage(id) {
+      const v = await ui.dialog({ title: 'Cắt ảnh', okText: 'Cắt', fields: [
+        { name: 'l', label: 'Cắt bên trái (%)', type: 'number', value: 0 }, { name: 'r', label: 'Cắt bên phải (%)', type: 'number', value: 0 },
+        { name: 't', label: 'Cắt phía trên (%)', type: 'number', value: 0 }, { name: 'b', label: 'Cắt phía dưới (%)', type: 'number', value: 0 }] });
+      if (!v) return;
+      const pc = (k) => Math.max(0, Math.min(90, Number(v[k]) || 0)) / 100;
+      if (!pc('l') && !pc('r') && !pc('t') && !pc('b')) return;
+      await transformImage(id, (im) => {
+        const W = im.naturalWidth, H = im.naturalHeight, sx = Math.round(W * pc('l')), sy = Math.round(H * pc('t')), w = Math.max(1, W - sx - Math.round(W * pc('r'))), hh = Math.max(1, H - sy - Math.round(H * pc('b')));
+        const c = document.createElement('canvas'); c.width = w; c.height = hh; c.getContext('2d').drawImage(im, sx, sy, w, hh, 0, 0, w, hh);
+        return { canvas: c, apply: (x) => { const kx = x.w / W, ky = x.h / H; x.x += sx * kx; x.y += sy * ky; x.w = w * kx; x.h = hh * ky; x.w0 = x.w; x.h0 = x.h; } };
+      }, 'Cắt ảnh');
+    }
+    ctx.commands.register('rotateImage', ctx.guard(rotateImage, 'xoay ảnh', 'image'), { feature: 'image' });
+    ctx.commands.register('cropImage', ctx.guard(cropImage, 'cắt ảnh', 'image'), { feature: 'image' });
+
+    // ===== Quay bài giảng (mục 36): ghi trang sổ thành video .webm (trên claude.ai chỉ có hình, không có tiếng) =====
+    let rec = null, recT0 = 0, recTimer = 0;
+    function toggleRecord() {
+      if (rec) { rec.stop(); return; }
+      if (!window.MediaRecorder || !ctx.canvas.element.captureStream) { ui.toast('Trình duyệt này chưa quay được bài giảng.', 'warn'); return; }
+      const stream = ctx.canvas.element.captureStream(30);
+      const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m)) || '';
+      const chunks = [];
+      rec = new MediaRecorder(stream, mime ? { mimeType: mime } : {});
+      rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = ctx.guard(() => {
+        stream.getTracks().forEach((tr) => tr.stop()); clearInterval(recTimer); rec = null; recBtn.setActive(false);
+        ui.setStatus('rec', { text: '' });
+        if (chunks.length) downloadBlob(new Blob(chunks, { type: 'video/webm' }), `${baseName()} - bai giang.webm`);
+      }, 'kết thúc quay', 'record');
+      rec.start(1000); recT0 = Date.now(); recBtn.setActive(true);
+      const tick = () => { const s = Math.round((Date.now() - recT0) / 1000); ui.setStatus('rec', { text: t('● Đang quay {t} — bấm nút Quay lần nữa để dừng', { t: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` }), feature: 'record' }); ctx.canvas.invalidate(); };
+      tick(); recTimer = setInterval(tick, 1000);
+    }
+    const recBtn = ui.addButton({ id: 'record', icon: '⏺', label: 'Quay bài giảng', title: 'Quay bài giảng: ghi trang sổ thành video (chỉ hình)', feature: 'record', onClick: ctx.guard(toggleRecord, 'quay bài giảng', 'record') });
+    ctx.commands.register('record', toggleRecord, { feature: 'record' });
+    ctx.commands.register('isRecording', () => !!rec, { feature: 'record' });
 
     // ===== F4. Xuất PNG =====
     const baseName = () => (store.getDoc().name || 'so').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 60);

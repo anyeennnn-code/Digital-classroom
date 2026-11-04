@@ -17,7 +17,8 @@ const PAPER_SIZES = {
 const UNIT_PER_MM = PAGE_W / 210;
 /** Kích thước trang (đơn vị logic) và khổ giấy theo mm của sổ: paper.size, paper.orient ('portrait' | 'landscape'). */
 function pageSize(paper) {
-  const mm = PAPER_SIZES[paper?.size] || PAPER_SIZES.A4;
+  // khổ "custom": đúng khổ trang PDF đã nhập (paper.wmm × paper.hmm)
+  const mm = paper?.size === 'custom' && paper.wmm > 0 && paper.hmm > 0 ? [paper.wmm, paper.hmm] : PAPER_SIZES[paper?.size] || PAPER_SIZES.A4;
   let [wmm, hmm] = mm;
   if (paper?.orient === 'landscape') [wmm, hmm] = [hmm, wmm];
   return { W: Math.round(wmm * UNIT_PER_MM), H: Math.round(hmm * UNIT_PER_MM), wmm, hmm };

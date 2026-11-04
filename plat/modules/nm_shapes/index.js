@@ -345,7 +345,7 @@ __exp.default = {
       return { a, b };
     }
     let syncing = false;
-    ctx.bus.on('doc:changed', ({ label }) => {
+    const syncLines = ({ label } = {}) => {
       if (syncing || label === 'Nối mũi tên') return;
       const objs = store.currentPage().objects, fix = [];
       for (const l of objs) {
@@ -368,7 +368,9 @@ __exp.default = {
           }
         }, { label: 'Nối mũi tên', history: false });
       } finally { syncing = false; }
-    }, { feature: 'line' });
+    };
+    ctx.bus.on('doc:changed', syncLines, { feature: 'line' });
+    ctx.bus.on('ui:changed', ({ patch }) => { if (patch && 'currentPage' in patch) syncLines({}); }, { feature: 'line' });
 
     async function makeCallout(a, b) {
       const v = await ui.dialog({ title: 'Khung chú thích', fields: [{ name: 'text', label: 'Nội dung chú thích', type: 'textarea', rows: 3 }] });

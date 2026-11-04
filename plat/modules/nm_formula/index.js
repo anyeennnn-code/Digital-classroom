@@ -179,6 +179,20 @@ __exp.default = {
       renderOptions(el) { el.append(h('span', { class: 'opt-hint', text: t('Bấm vào trang để chèn công thức; bấm công thức có sẵn để sửa') })); },
     });
     ctx.keys.register('f', () => ctx.tools.activate('formula'), { feature: 'formula', description: 'Công thức' });
+    // công thức chưa có SVG (sổ mẫu, sổ soạn khi không có mạng): tải MathJax rồi vẽ lại, giữ nguyên vị trí
+    async function upgrade() {
+      const doc = store.getDoc(), todo = [];
+      doc.pages.forEach((p, i) => p.objects.forEach((o) => { if (o.type === 'formula' && !o.data.svg && o.data.tex) todo.push([i, o.id, o.data]); }));
+      if (!todo.length) return;
+      const done = [];
+      for (const [i, id, d] of todo) { try { done.push([i, id, await renderTex(d.tex, d.color || '#1d2b53', d.size || 32)]); } catch (err) { if (/tải|thời gian/.test(err.message)) return; } }
+      if (!done.length || store.getDoc().id !== doc.id) return;
+      store.commitDoc((D) => {
+        for (const [i, id, r] of done) { const o = D.pages[i]?.objects.find((x) => x.id === id); if (!o) continue; o.data = { ...o.data, svg: r.svg }; o.w0 = r.w; o.h0 = r.h; o.w = r.w; o.h = r.h; }
+      }, { label: 'Vẽ công thức', history: false, pages: [...new Set(done.map((x) => x[0]))] });
+    }
+    ctx.bus.on('doc:replaced', ctx.guard(() => { upgrade(); }, 'vẽ lại công thức', 'formula'));
+    ctx.commands.register('upgrade', upgrade, { feature: 'formula' });
     ctx.commands.register('open', (tex) => { open(null, null); if (texEl && tex) { texEl.value = tex; schedulePreview(); } }, { feature: 'formula' });
     /** Module khác (ToánPad…) chèn thẳng một công thức LaTeX vào trang. Trả về id đối tượng. */
     ctx.commands.register('insertTex', async (tex, at, opts = {}) => {

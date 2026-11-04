@@ -35,6 +35,8 @@ const ICON_PATHS = {
   '⚠': 'M12 3l10 18H2zM12 10v5M12 18h.01',
   '✂': 'M6 6a2 2 0 1 0 0 .01M6 18a2 2 0 1 0 0 .01M8 7l12 10M8 17l12-10',
   '🤖': 'M5 8h14v11H5zM12 4v4M9 13h.01M15 13h.01M9.5 16.5h5M3 12v3M21 12v3',
+  '⏺': 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  '📥': 'M6 3h8l4 4v6M14 3v4h4M6 3v18h7M17 15v6M14 18l3 3 3-3',
   '📏': 'M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2',
   '📴': 'M2 8a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01M3 3l18 18',
   '☝': 'M10 11V4a1.5 1.5 0 0 1 3 0v8M13 12h3a3 3 0 0 1 3 3v1a6 6 0 0 1-6 6h-1a5 5 0 0 1-4.5-3L6 15a1.5 1.5 0 0 1 2.5-1.5L10 15',
@@ -150,6 +152,13 @@ function createUI({ root, bus, i18n, settings, isActive, moduleName }) {
       g.label.textContent = t(moduleName(owner));
       g.el.hidden = !buttons.some((b) => b.owner === owner && !b.el.hidden);
     }
+    // thứ tự nhóm nút do người dùng sắp (mục 47); nhóm "Hệ thống" (core) luôn ở cuối
+    const order = settings.get('toolbarOrder') || [];
+    const owners = [...groups.keys()].filter((o) => o !== 'core');
+    const rank = (o) => { const i = order.indexOf(o); return i < 0 ? order.length + owners.indexOf(o) : i; };
+    const want = owners.sort((a, b) => rank(a) - rank(b)).concat(groups.has('core') ? ['core'] : []);
+    const cur = [...toolbar.children].map((el) => el.dataset.module);
+    if (want.join() !== cur.join()) for (const o of want) toolbar.append(groups.get(o).el);
   }
 
   function refresh() {
@@ -315,7 +324,7 @@ function createUI({ root, bus, i18n, settings, isActive, moduleName }) {
   }
 
   return {
-    h, addButton, addPanel, addBar, refresh, setToolOptions, setActiveTool, toast, dialog, confirm, setStatus,
+    h, addButton, addPanel, addBar, refresh, listGroups: () => [...groups.keys()].filter((o) => o !== 'core').map((o) => ({ owner: o, name: t(moduleName(o)) })), setToolOptions, setActiveTool, toast, dialog, confirm, setStatus,
     listButtons: () => buttons.map((b) => ({ id: b.fullId, owner: b.owner, icon: b.o.icon, label: t(b.o.label || b.o.title || b.o.id), module: t(moduleName(b.owner)) })),
     forModule(owner, hp) {
       const g = (fn, where, feature) => (fn ? hp.guard(fn, where, feature) : fn);
@@ -327,6 +336,7 @@ function createUI({ root, bus, i18n, settings, isActive, moduleName }) {
         setStatus: (key, o = {}) => setStatus(owner, key, { ...o, onClick: g(o.onClick, `trạng thái ${key}`, o.feature) }),
         toast, dialog, confirm,
         listButtons: () => buttons.map((b) => ({ id: b.fullId, owner: b.owner, icon: b.o.icon, label: t(b.o.label || b.o.title || b.o.id), module: t(moduleName(b.owner)) })),
+        listGroups: () => [...groups.keys()].filter((o) => o !== 'core').map((o) => ({ owner: o, name: t(moduleName(o)) })),
       };
     },
   };

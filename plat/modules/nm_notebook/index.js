@@ -5,11 +5,13 @@ NM.def('modules/notebook/index', function (__req, __exp) {
  */
 const { PAGE_W, PAGE_H, PAPER_SIZES, pageSize, uid } = __req('core/objects');
 const { createPage, createSheet, createEmptyDoc, normalizeDoc } = __req('core/store');
+const { buildSample } = __req('modules/notebook/mau');
 const { downloadBlob, pickFiles, readAsText } = __req('core/files');
 const { serializeDoc, parseDoc, PAPER_TYPES, PAPER_COLORS, drawPaper, safeFileName, movePage } = __req('modules/notebook/logic');
 
 const EN = {
   'Sổ & trang': 'Notebook & pages',
+  'Sổ mẫu, hướng dẫn': 'Sample notebook, guide', 'Mở sổ mẫu: 6 bài thực hành và cách xử lý sự cố': 'Open the sample notebook: 6 practice lessons and troubleshooting', 'Đã mở sổ mẫu: 6 bài thực hành, sheet "Xử lý sự cố" ở thanh dưới trang': 'Sample notebook opened: 6 lessons; the "Troubleshooting" sheet is in the bar below the page',
   'Sheet {n}': 'Sheet {n}', 'Sheet': 'Sheet', 'Tên sheet': 'Sheet name', 'Xóa sheet này (xóa cả nội dung)': 'Delete this sheet (and its content)', 'Xóa sheet "{name}" và mọi trang trong đó?': 'Delete sheet "{name}" and all its pages?',
   'Bấm để đổi tên hoặc xóa sheet': 'Click to rename or delete the sheet', 'Thêm sheet': 'Add sheet', 'Sheet phải có ít nhất 1 trang': 'A sheet needs at least one page',
   'Đóng sổ': 'Close notebook', 'Sổ "{name}" có thay đổi chưa lưu. Vẫn đóng?': 'Notebook "{name}" has unsaved changes. Close anyway?', 'Tạo sổ, tab nhiều sổ': 'Notebooks and tabs',
@@ -110,6 +112,10 @@ __exp.default = {
       ui.toast('Đã tạo sổ mới', 'success');
     }
     ctx.commands.register('openDoc', openDoc, { feature: 'notebook' });
+    // sổ mẫu: 6 bài thực hành + sheet Xử lý sự cố (mục 49, 51)
+    const openSample = () => { openDoc(buildSample()); ui.toast('Đã mở sổ mẫu: 6 bài thực hành, sheet "Xử lý sự cố" ở thanh dưới trang', 'success', 4000); };
+    ui.addButton({ id: 'sample', icon: '📒', label: 'Sổ mẫu, hướng dẫn', title: 'Mở sổ mẫu: 6 bài thực hành và cách xử lý sự cố', feature: 'notebook', onClick: openSample });
+    ctx.commands.register('openSample', openSample, { feature: 'notebook' });
     ctx.commands.register('tabCount', () => tabs.length, { feature: 'notebook' });
     ctx.commands.register('switchTab', switchTab, { feature: 'notebook' });
     ctx.commands.register('closeTab', (k) => closeTab(k ?? active), { feature: 'notebook' });

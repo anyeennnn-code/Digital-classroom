@@ -132,7 +132,10 @@ Lý do: giáo viên dùng NoteMath chủ yếu để viết; đây là khác bi�
 | Gửi trang sổ sang AI hướng dẫn để kiểm tra bài viết tay (ảnh trang) | AI hướng dẫn | S |
 | Chuyển đổi hình, đồ thị trong sổ cũ sang ToánPad | ToánPad | S |
 
-### Giai đoạn 7 – Tài liệu và bài giảng
+### Giai đoạn 7 – Tài liệu và bài giảng — ĐÃ XONG (phiên bản 19, 04/11/2026)
+Đã làm: nhập PDF (pdf.js 3.11.174 từ cdnjs, chạy trong luồng trang): mỗi trang PDF thành một trang sổ có nền, sổ trống lấy đúng khổ trang PDF (khổ giấy "tùy chỉnh" `paper.wmm/hmm`); file Word: hướng dẫn lưu thành PDF rồi nhập; xuất PNG, PDF theo trang chọn (đã có, thêm "các trang của sheet đang mở"); quay bài giảng (MediaRecorder trên canvas, tải về .webm, chỉ có hình); xoay 90°, cắt ảnh (theo %, ảnh mới vào kho tài sản, hoàn tác được); sắp xếp nhóm nút trên thanh công cụ trong Cài đặt (kéo thả hoặc ▲▼, nút "Thứ tự mặc định"; nhóm Hệ thống luôn ở cuối); sổ mẫu 6 bài thực hành kết hợp nhiều tính năng và sheet "Xử lý sự cố" (`nm_notebook/mau.js`, công thức tự vẽ bằng MathJax khi mở). Kiểm thử: `tests/t_notemath_gd7.js` (cần `PDFJS_DIR`, `MATHJAX_FILE` trỏ tới bản tải về để chạy không có mạng; thiếu thì bỏ qua các kiểm tra đó).
+
+#### Kế hoạch ban đầu
 | Việc | Mục | Phân hệ con | Cỡ |
 |---|---|---|---|
 | Nhập PDF làm trang (pdf.js từ cdnjs), giữ đúng khổ trang PDF | 34 | nm_media | M |
@@ -157,4 +160,5 @@ Lý do: giáo viên dùng NoteMath chủ yếu để viết; đây là khác bi�
 ## 5. Không làm
 - Bản quyền, dùng thử 7 ngày (mục 2).
 - Cài như ứng dụng, dùng khi mất mạng (PWA của repo noteMath cũ): Phòng Học Số chạy trên claude.ai.
+- Mở trực tiếp file Word (.docx): cần bộ chuyển đổi lớn; hướng dẫn lưu thành PDF.
 - Ghi tiếng khi quay bài giảng trên claude.ai (trang không được dùng micro); khi mở bằng máy chủ riêng có thể bổ sung sau.

@@ -68,7 +68,7 @@ async function startApp(root = document, { moduleIds = [], isVisible = () => tru
   net();
 
   bus.on('modules:changed', () => { tools.ensureValid(); ui.refresh(); ui.setToolOptions(tools.getActive()); }, 'core');
-  bus.on('settings:changed', ({ key }) => { if (['language', 'hiddenButtons', '*'].includes(key)) { ui.refresh(); ui.setToolOptions(tools.getActive()); } }, 'core');
+  bus.on('settings:changed', ({ key }) => { if (['language', 'hiddenButtons', 'toolbarOrder', '*'].includes(key)) { ui.refresh(); ui.setToolOptions(tools.getActive()); } }, 'core');
   bus.on('tool:activated', ({ id }) => { ui.setActiveTool(id); ui.setToolOptions(tools.getActive()); }, 'core');
   bus.on('tool:options-refresh', () => ui.setToolOptions(tools.getActive()), 'core');
 
