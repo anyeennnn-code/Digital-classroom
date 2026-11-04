@@ -1,13 +1,16 @@
 NM.def('modules/shapes/index', function (__req, __exp) {
 /**
- * MODULE: Chữ, hình, đồ thị (Phần D — mục 19, 20, 21, 23, 26)
- * Khung chữ, đường kẻ & mũi tên, hình có sẵn, đồ thị hàm số, tô màu hình.
+ * MODULE: Chữ, đường kẻ, tô màu (Phần D — mục 19, 20, 26)
+ * Khung chữ, đường kẻ & mũi tên, tô màu.
+ * Hình có sẵn (mục 21), dựng hình (22) và đồ thị hàm số (23, 24) KHÔNG làm trong NoteMath: Phòng Học Số đã có ở phân hệ ToánPad.
+ * Hình và đồ thị đã có trong các sổ cũ vẫn được vẽ ra (chỉ vẽ, không còn công cụ tạo mới) để không mất dữ liệu.
  */
 const { makeObject } = __req('core/objects');
 const { distToSegment, normalizeRect, snapAngle } = __req('core/geometry');
-// Biểu thức hàm số tính bằng lõi tính toán của ToánPad (module tinhtoan, window.TPCore), dùng chung với Máy tính và ToánPad.
+// Chỉ để vẽ lại đồ thị trong sổ cũ: biểu thức tính bằng lõi tính toán của ToánPad nếu trang có (window.TPCore); không có thì đồ thị chỉ hiện trục và báo lỗi.
 function compile(src) {
   const T = window.TPCore;
+  if (!T) throw new Error('cần lõi tính toán của ToánPad');
   const f = T.compileF(T.parse(String(src)), ['x']);
   return { fn: ({ x }) => { const deg = T.getDeg(); if (deg) T.setDeg(false); try { return f([x]); } finally { if (deg) T.setDeg(true); } } };
 }
@@ -18,7 +21,7 @@ const FILLS = ['#ffd6d6', '#fff3bf', '#d3f9d8', '#d0ebff', '#e5dbff', '#dee2e6']
 const FONT_SIZES = [20, 28, 36, 48];
 
 const EN = {
-  'Chữ, hình, đồ thị': 'Text, shapes, graphs', 'Chữ': 'Text', 'Gõ chữ': 'Text box', 'Nội dung': 'Content',
+  'Chữ, hình, đồ thị': 'Text, shapes, graphs', 'Chữ, đường kẻ': 'Text, lines', 'Bấm vào khung chữ để tô màu': 'Click a text box to fill it', 'Chữ': 'Text', 'Gõ chữ': 'Text box', 'Nội dung': 'Content',
   'Thêm chữ': 'Add text', 'Sửa chữ': 'Edit text', 'Cỡ chữ': 'Font size', 'Khung': 'Frame', 'Không khung': 'No frame',
   'Đậm': 'Bold', 'Bấm vào trang để gõ chữ; bấm vào chữ có sẵn để sửa': 'Click the page to type; click existing text to edit',
   'Đường kẻ & mũi tên': 'Lines & arrows', 'Đoạn thẳng': 'Line', 'Mũi tên': 'Arrow', 'Mũi tên 2 đầu': 'Double arrow',
@@ -160,15 +163,13 @@ function drawGraph(g, o) {
 
 __exp.default = {
   id: 'shapes',
-  name: 'Chữ, hình, đồ thị',
-  version: '1.0.0',
-  description: 'Khung chữ, đường kẻ & mũi tên, hình có sẵn, đồ thị hàm số, tô màu.',
+  name: 'Chữ, đường kẻ',
+  version: '1.1.0',
+  description: 'Khung chữ, đường kẻ & mũi tên, tô màu. Hình có sẵn và đồ thị hàm số dùng phân hệ ToánPad.',
   features: [
     { id: 'text', name: 'Gõ chữ & khung chữ', description: 'Gõ chữ nhiều dòng, 4 cỡ chữ, chữ đậm, khung quanh chữ; bấm chữ có sẵn để sửa (phím T).' },
     { id: 'line', name: 'Đường kẻ & mũi tên', description: 'Đoạn thẳng, mũi tên 1 đầu / 2 đầu, nét đứt; giữ Shift bắt góc 15°.' },
-    { id: 'shape', name: 'Hình có sẵn', description: '11 hình: chữ nhật, tròn, tam giác, thoi, bình hành, thang, đa giác đều, sao (phím S).' },
-    { id: 'graph', name: 'Đồ thị hàm số', description: 'Vẽ đồ thị một hoặc nhiều hàm y = f(x), chỉnh khung nhìn, lưới (phím G).' },
-    { id: 'fill', name: 'Tô màu hình', description: 'Bấm vào hình kín hoặc khung chữ để tô màu nền.' },
+    { id: 'fill', name: 'Tô màu', description: 'Bấm vào khung chữ (hoặc hình trong sổ cũ) để tô màu nền.' },
   ],
 
   init(ctx) {
@@ -276,99 +277,34 @@ __exp.default = {
       },
     });
 
-    // ===== F3. Hình có sẵn =====
+    // ===== Hình trong sổ cũ: chỉ vẽ (công cụ tạo hình đã chuyển sang ToánPad) =====
     ctx.renderers.registerType('shape', { draw: drawShape });
-    let shapeDrag = null;
-    const shapeRect = (a, b, square) => {
-      let r = normalizeRect(a.x, a.y, b.x, b.y);
-      if (square) { const s = Math.max(r.w, r.h); r = { x: b.x < a.x ? a.x - s : a.x, y: b.y < a.y ? a.y - s : a.y, w: s, h: s }; }
-      return r;
-    };
-    const shapeObject = (r) => makeObject('shape', { ...r, data: { kind: st.shapeKind }, style: { color: st.shapeColor, width: 3, fill: null } });
-    ctx.tools.register({
-      id: 'shape', icon: '△', label: 'Hình có sẵn', feature: 'shape', shortcut: 'S',
-      onDown(p) { shapeDrag = { a: p, b: p, square: false }; },
-      onCancel() { shapeDrag = null; },
-      onMove(p, e) { if (shapeDrag) { shapeDrag.b = p; shapeDrag.square = e.shiftKey; } },
-      onUp() {
-        if (!shapeDrag) return;
-        let r = shapeRect(shapeDrag.a, shapeDrag.b, shapeDrag.square);
-        if (r.w < 6 && r.h < 6) r = { x: shapeDrag.a.x - 60, y: shapeDrag.a.y - 50, w: 120, h: 100 };
-        shapeDrag = null;
-        store.addObjects([shapeObject(r)], { label: 'Vẽ hình' });
-      },
-      drawOverlay(g) {
-        if (!shapeDrag) return;
-        const o = shapeObject(shapeRect(shapeDrag.a, shapeDrag.b, shapeDrag.square));
-        g.translate(o.x, o.y); g.globalAlpha = 0.7; drawShape(g, o);
-      },
-      renderOptions(el) {
-        el.append(...SHAPE_KINDS.map((k) => h('button', {
-          class: 'btn small icon' + (st.shapeKind === k.value ? ' on' : ''), type: 'button', title: t(k.label), text: k.icon,
-          onclick: () => { st.shapeKind = k.value; ctx.tools.refreshOptions(); },
-        })), sep(), ...colorRow(st.shapeColor, (c) => { st.shapeColor = c; }), sep(),
-        h('span', { class: 'opt-hint', text: t('Giữ Shift để vẽ hình đều') }));
-      },
-    });
-    ctx.keys.register('s', () => ctx.tools.activate('shape'), { feature: 'shape', description: 'Hình có sẵn' });
 
-    // ===== F4. Đồ thị hàm số =====
+    // ===== Đồ thị trong sổ cũ: chỉ vẽ (vẽ đồ thị mới dùng ToánPad) =====
     ctx.renderers.registerType('graph', { draw: drawGraph });
-    async function graphDialog(existing, p) {
-      const d = existing?.data ?? { expr: 'x^2 - 2x - 3', xmin: -5, xmax: 5, ymin: -5, ymax: 5, grid: true };
-      const v = await ui.dialog({
-        title: existing ? 'Sửa đồ thị' : 'Thêm đồ thị',
-        fields: [
-          { name: 'expr', label: 'Hàm số (cách nhau bởi ;)', value: d.expr, placeholder: 'x^2 - 2x - 3; 2x + 1', hint: 'Ví dụ: sin(x); sqrt(x); 1/x; |x-1|; e^x' },
-          { name: 'xmin', label: 'x nhỏ nhất', type: 'number', value: d.xmin },
-          { name: 'xmax', label: 'x lớn nhất', type: 'number', value: d.xmax },
-          { name: 'ymin', label: 'y nhỏ nhất', type: 'number', value: d.ymin },
-          { name: 'ymax', label: 'y lớn nhất', type: 'number', value: d.ymax },
-          { name: 'grid', label: 'Lưới', type: 'checkbox', value: d.grid },
-        ],
-      });
-      if (!v) return;
-      const fns = splitFunctions(v.expr);
-      try { for (const f of fns) compile(f); if (!fns.length) throw new Error('chưa nhập hàm'); } catch (err) {
-        ui.toast(t('Hàm số không hợp lệ: {msg}', { msg: err.message }), 'error', 4000); return;
-      }
-      const num = (a, b) => (Number.isFinite(a) ? a : b);
-      const data = { expr: fns.join('; '), xmin: num(v.xmin, -5), xmax: num(v.xmax, 5), ymin: num(v.ymin, -5), ymax: num(v.ymax, 5), grid: v.grid };
-      if (data.xmax <= data.xmin || data.ymax <= data.ymin) { ui.toast('Khoảng giá trị không hợp lệ', 'error'); return; }
-      if (existing) store.updateObjects([existing.id], (o) => { o.data = data; }, { label: 'Sửa đồ thị' });
-      else store.addObjects([makeObject('graph', { x: p.x - 200, y: p.y - 200, w: 400, h: 400, data, style: { color: GRAPH_COLORS[0], width: 2.5 } })], { label: 'Thêm đồ thị' });
-    }
-    ctx.tools.register({
-      id: 'graph', icon: '📈', label: 'Đồ thị hàm số', feature: 'graph', shortcut: 'G',
-      onUp(p) { graphDialog(topmost(p, ['graph']), p); },
-      renderOptions(el) { el.append(h('span', { class: 'opt-hint', text: t('Bấm vào trang để đặt đồ thị; bấm đồ thị có sẵn để sửa') })); },
-    });
-    ctx.keys.register('g', () => ctx.tools.activate('graph'), { feature: 'graph', description: 'Đồ thị hàm số' });
 
-    // ===== F5. Tô màu =====
+    // ===== F3. Tô màu =====
     ctx.tools.register({
       id: 'fill', icon: '🪣', label: 'Tô màu', feature: 'fill', cursor: 'copy',
       onUp(p) {
         const o = topmost(p, ['shape', 'text']);
-        if (!o) { ui.toast('Bấm vào một hình kín để tô màu', 'warn'); return; }
+        if (!o) { ui.toast('Bấm vào khung chữ để tô màu', 'warn'); return; }
         store.updateObjects([o.id], (x) => { x.style.fill = st.fill; }, { label: 'Tô màu' });
       },
       renderOptions(el) {
         el.append(...FILLS.map((c) => h('button', { class: 'dot big' + (st.fill === c ? ' sel' : ''), type: 'button', style: `--c:${c}`, onclick: () => { st.fill = c; ctx.tools.refreshOptions(); } })),
           h('button', { class: 'btn small' + (st.fill === 'none' ? ' on' : ''), type: 'button', text: t('Bỏ tô'), onclick: () => { st.fill = 'none'; ctx.tools.refreshOptions(); } }), sep(),
-          h('span', { class: 'opt-hint', text: t('Bấm vào một hình kín để tô màu') }));
+          h('span', { class: 'opt-hint', text: t('Bấm vào khung chữ để tô màu') }));
       },
     });
   },
 
   selfTest() {
-    let parsed = false;
-    try { compile('x^2-2x-3'); parsed = true; } catch { /* */ }
     const segs = sampleFunction((x) => 1 / x, -2, 2, -5, 5, 200);
     return [
+      { name: 'Không còn công cụ Hình, Đồ thị (dùng ToánPad)', pass: !__exp.default.features.some((f) => f.id === 'shape' || f.id === 'graph') },
       { name: '11 hình có sẵn có đỉnh hợp lệ', pass: SHAPE_KINDS.every((k) => ['ellipse', 'roundrect'].includes(k.value) || shapeVertices(k.value, 10, 10)?.length >= 3) },
       { name: 'Bước chia trục đẹp', pass: niceStep(10) === 1 && niceStep(100) === 10 },
-      { name: 'Biên dịch hàm số', pass: parsed },
       { name: 'Ngắt đồ thị tại tiệm cận 1/x', pass: segs.length === 2 },
       { name: 'Tách nhiều hàm', pass: splitFunctions('y = x^2; f(x)=2x+1').join('|') === 'x^2|2x+1' },
     ];

@@ -2,7 +2,7 @@
 import asyncio,os,sys,json
 from playwright.async_api import async_playwright
 D=os.path.abspath('dist')
-VIEWS=['thi-nghiem','stem','toan','video','may-tinh','ai','phieu']
+VIEWS=['notemath','thi-nghiem','stem','toan','video','may-tinh','ai','phieu']
 MODS=['none']+[m['id'] for m in json.load(open(os.path.join(D,'modules.json'),encoding='utf-8'))]
 if len(sys.argv)>1: MODS=sys.argv[1].split(',')
 async def main():

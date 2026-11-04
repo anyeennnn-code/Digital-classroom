@@ -336,7 +336,7 @@ for (const id of NMIDS) {
     const def = req(`modules/${id}/index`).default;
     assert.deepEqual(vm2(def), []);
     assert.equal(def.id, id);
-    assert.ok(def.features.length >= 4, `${id} chỉ có ${def.features.length} tính năng`);
+    assert.ok(def.features.length >= 3, `${id} chỉ có ${def.features.length} tính năng`);
     for (const f of def.features) assert.ok(f.description, `${id}/${f.id} thiếu mô tả`);
     assert.ok(globalThis.NM.added.includes(id));
   });

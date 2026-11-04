@@ -23,9 +23,9 @@ const SUBJECT_PRESETS = {
   all: [],
   math: ['media.sticker'],
   science: [],
-  literature: ['shapes.graph', 'calculator.calc', 'shapes.fill', 'shapes.shape'],
+  literature: ['shapes.fill'],
   minimal: ['notebook.paper', 'notebook.zoom-out', 'notebook.zoom-in', 'notebook.fit', 'notebook.hand', 'pen.dashed', 'pen.laser',
-    'shapes.line', 'shapes.shape', 'shapes.graph', 'shapes.fill', 'media.sticker', 'media.background', 'media.remove-bg', 'media.png', 'calculator.calc'],
+    'shapes.line', 'shapes.fill', 'media.sticker', 'media.background', 'media.remove-bg', 'media.png'],
 };
 
 const TOUCH_MODES = [['auto', 'Tự động (có bút thì ngón tay cuộn)'], ['draw', 'Ngón tay vẽ'], ['scroll', 'Ngón tay cuộn / thu phóng']];

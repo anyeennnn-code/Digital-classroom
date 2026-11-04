@@ -5,7 +5,7 @@ I18N.add({
   'Thí nghiệm, toán học, video bài mẫu và AI hướng dẫn trên một nền tảng':'Experiments, mathematics, sample lessons and AI tutoring on one platform',
   'Ngôn ngữ giao diện':'Interface language',
   'Phân hệ':'Modules', 'Học và làm':'Learn and do', 'Công cụ':'Tools',
-  'Thí nghiệm ảo':'Virtual lab', 'Thí nghiệm STEM':'STEM lab', 'Toán học (ToánPad)':'Mathematics (ToánPad)',
+  'Thí nghiệm ảo':'Virtual lab', 'Thí nghiệm STEM':'STEM lab', 
   'Video, bài mẫu':'Videos, sample lessons', 'Giả lập máy tính':'Calculator', 'AI hướng dẫn':'AI tutor', 'Phiếu học tập':'Worksheets',
   // môn, lớp
   'Toán':'Mathematics', 'Vật lý':'Physics', 'Hóa học':'Chemistry', 'Sinh học':'Biology', 'STEM':'STEM',

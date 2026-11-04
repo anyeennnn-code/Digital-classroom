@@ -1,0 +1,149 @@
+# NoteMath – lộ trình xây dựng
+
+Mục tiêu: NoteMath có các tính năng như NoteRenderer (tài liệu *NoteRenderer – Hướng dẫn sử dụng từng bước*, phiên bản 0.7.1, 51 mục), chạy trong Phòng Học Số. **Tính năng nào Phòng Học Số đã có ở một phân hệ riêng thì NoteMath không làm lại**; NoteMath chỉ liên kết sang phân hệ đó (gửi đi, nhận kết quả về trang sổ).
+
+Cập nhật: 04/11/2026 (sau phiên bản 14).
+
+## 1. Phân công giữa NoteMath và các phân hệ khác
+
+| Nhóm tính năng của NoteRenderer | Làm ở đâu |
+|---|---|
+| Sổ, trang, giấy, thư viện, sheet, tab (B) | NoteMath |
+| Viết và vẽ tay, bút, tẩy, laser (C) | NoteMath |
+| Chữ, khung chữ, bảng, đường kẻ, mũi tên, tô màu, thước – compa (D 19, 20, 26, 27) | NoteMath |
+| Công thức toán (D 25, phần công thức) | NoteMath |
+| Hình có sẵn, dựng hình động (D 21, 22) | **ToánPad** (thẻ Hình học, Hình không gian) |
+| Đồ thị hàm số, bảng biến thiên, tròn xoay, miền nghiệm (D 23, 24) | **ToánPad** (thẻ Đồ thị) |
+| Thí nghiệm ảo, dụng cụ thí nghiệm, mạch điện, quang hình (D 25, phần công cụ môn học) | **Thí nghiệm ảo, Thí nghiệm STEM** |
+| Chỉnh sửa (E) | NoteMath |
+| Ảnh, PDF, xuất file, quay bài giảng (F) | NoteMath |
+| Máy tính khoa học (G 37–45) | **Giả lập máy tính** |
+| Cài đặt, iPad (H) | NoteMath (ngôn ngữ, giao diện sáng/tối dùng chung cả trang) |
+| Bản quyền, dùng thử (A 2) | Không áp dụng (Phòng Học Số chạy trên claude.ai) |
+
+Đã thực hiện theo phân công này (phiên bản 14): bỏ khỏi NoteMath nút Máy tính, công cụ Hình có sẵn, công cụ Đồ thị hàm số. Hình và đồ thị trong sổ cũ vẫn hiện (chỉ xem, không tạo mới).
+
+## 2. Đối chiếu 51 mục của tài liệu
+
+Ký hiệu: **Có** = đã làm · **Một phần** = có, còn thiếu ý ghi bên cạnh · **Chưa** = cần làm trong NoteMath · **→ phân hệ** = thuộc phân hệ khác, NoteMath không làm.
+
+| Mục | Tính năng | Tình trạng | Còn thiếu / ghi chú |
+|---|---|---|---|
+| 1 | Cách đọc tài liệu | – | Dòng gợi ý khi chọn công cụ: Có |
+| 2 | Bản quyền, dùng thử | Không áp dụng | |
+| 3 | Màn hình làm việc | Một phần | Thanh tab nhiều sổ (mỗi sổ một tab, nút ×, nút +) |
+| 4 | Tạo, lưu, mở sổ | Có | Định dạng .nmath, mở được .nrn cũ |
+| 5 | Thư viện và project | Một phần | Thư mục con trong project, tô màu thư mục |
+| 6 | Làm việc với trang | Có | |
+| 7 | Chọn giấy | Một phần | Hướng trang dọc/ngang; khổ Letter, Legal, Tabloid, A0–A8 |
+| 8 | Sheet | Chưa | Một sổ nhiều sheet, mỗi sheet bộ trang riêng; thanh sheet ở dưới |
+| 9 | Thu phóng, di chuyển | Một phần | Bảng mức phóng có sẵn (50 %…300 %), ô gõ mức phóng |
+| 10 | Viết bằng bút | Một phần | 5 loại bút: bi, dạ, máy, chì, lông (hiện có 1 loại, có lực nhấn) |
+| 11 | 5 bút có sẵn, cỡ nét | Một phần | Mỗi chấm màu là một cây bút nhớ loại, màu, độ dày riêng |
+| 12 | Chế độ viết: tự kẻ thẳng, tự thành hình | Chưa | |
+| 13 | Kẻ thẳng bằng tay (giữ yên bút) | Một phần | Có giữ Shift; thiếu giữ yên bút nửa giây |
+| 14 | Bút dạ quang | Có | Bảng riêng đổi độ đậm |
+| 15 | Nét đứt | Có | |
+| 16 | Bút nháp | Chưa | Nét mờ, không lưu, tự mất khi đổi công cụ |
+| 17 | Bút laser | Một phần | Chọn giữ nét / mờ dần, màu laser, độ chói |
+| 18 | Tẩy | Một phần | Tẩy từng đoạn (chỉ xóa phần bị quét) |
+| 19 | Chữ, khung chữ, bảng | Một phần | Bảng (thêm hàng, cột), định dạng chữ trong khung |
+| 20 | Đường kẻ, mũi tên nối khung, chú thích | Một phần | Gấp khúc, đường cong, cung, ngoặc; mũi tên dính vào khung; khung chú thích |
+| 21 | Hình có sẵn | → ToánPad | |
+| 22 | Dựng hình động | → ToánPad | |
+| 23 | Đồ thị, bảng biến thiên, tròn xoay | → ToánPad | |
+| 24 | Miền nghiệm | → ToánPad | |
+| 25 | Công thức toán (LaTeX, bảng ký hiệu) | Chưa | |
+| 25 | Công cụ Hóa, Lí, Sinh | → Thí nghiệm ảo, STEM | Mẫu hình tĩnh (phương trình hóa học, sơ đồ lai, phả hệ) cân nhắc sau |
+| 26 | Tô màu vùng kín | Một phần | Hiện chỉ tô khung chữ; cần tô vùng kín bao bởi nét bút, đường kẻ, ảnh |
+| 27 | Thước kẻ, ê-ke, thước đo độ, thước tròn, thước parabol, compa | Chưa | Nét bút bám mép dụng cụ |
+| 28 | Chọn, di chuyển, đổi cỡ | Có | Thiếu chọn bằng khoanh vùng tự do (lasso) |
+| 29 | Thanh chọn | Một phần | Phần tên điểm, độ dài thuộc ToánPad; NoteMath cần nút Sửa cho công thức, bảng |
+| 30 | Sao chép, cắt, dán, hoàn tác | Có | Dán sang sổ khác qua tab (cần mục 3) |
+| 31 | Căn dòng chữ viết tay | Chưa | |
+| 32 | Chèn khoảng trống | Chưa | |
+| 33 | Chèn ảnh, sticker | Có | Xoay ảnh 90°, cắt ảnh |
+| 34 | Nhập PDF, Word để viết lên | Một phần | Hiện nhập ảnh làm nền; cần nhập PDF (pdf.js); Word: đề xuất đổi sang PDF trước |
+| 35 | Xuất PNG | Một phần | Chọn nhiều trang để xuất |
+| 36 | Xuất PDF, quay bài giảng | Một phần | Chọn trang (1-5, 8…); quay bài giảng (chỉ hình, không tiếng trên claude.ai) |
+| 37–45 | Máy tính khoa học | → Giả lập máy tính | Việc còn thiếu ghi ở mục 4 |
+| 46 | Cài đặt, chọn môn dạy | Có | |
+| 47 | Sắp xếp thanh công cụ, ngôn ngữ | Một phần | Kéo thả đổi thứ tự nút |
+| 48 | iPad, iPhone, Android | Có | Lực nhấn, chống chạm lòng bàn tay, hai ngón thu phóng |
+| 49 | Bài thực hành mẫu | Chưa | Làm khi xong giai đoạn 5 |
+| 50 | Bảng phím tắt | Có | |
+| 51 | Xử lý sự cố | Một phần | Có bảng Kiểm tra module; thiếu trang hướng dẫn |
+
+Tổng (theo dòng bảng): **Có** 10 · **Một phần** 18 · **Chưa** 8 · thuộc phân hệ khác: mục 21–24, 37–45 và phần công cụ môn học của mục 25 · không áp dụng: mục 2.
+
+## 3. Lộ trình trong NoteMath
+
+Mỗi giai đoạn kết thúc bằng: kiểm thử (`node --test tests/t_notemath.mjs`, `node tests/t_notemath.js`, bổ sung ca mới), bản dịch tiếng Anh cho chữ mới, xuất bản lên artifact, ghi lại vào `CLAUDE.md`. Cỡ việc: S nhỏ (vài giờ), M vừa (khoảng một ngày), L lớn (nhiều ngày).
+
+### Giai đoạn 3 – Viết tay như sổ thật (ưu tiên cao nhất)
+Lý do: giáo viên dùng NoteMath chủ yếu để viết; đây là khác biệt lớn nhất so với NoteRenderer.
+
+| Việc | Mục | Phân hệ con | Cỡ |
+|---|---|---|---|
+| 5 loại bút (bi, dạ, máy, chì, lông) theo lực nhấn | 10 | nm_pen | M |
+| 5 cây bút trên thanh, mỗi cây nhớ loại, màu, độ dày | 11 | nm_pen, nm_settings | S |
+| Tẩy từng đoạn (cắt nét tại chỗ quét) | 18 | nm_pen | M |
+| Bút nháp | 16 | nm_pen | S |
+| Bút laser: giữ nét / mờ dần, màu, độ chói | 17 | nm_pen | S |
+| Giữ yên bút để kẻ thẳng; chế độ tự kẻ thẳng, tự thành hình (tròn, tam giác, chữ nhật) | 12, 13 | nm_pen (nhận dạng nét trong logic.js) | L |
+| Khổ giấy, hướng trang; bảng mức phóng | 7, 9 | nm_notebook | M |
+
+### Giai đoạn 4 – Tổ chức sổ
+| Việc | Mục | Phân hệ con | Cỡ |
+|---|---|---|---|
+| Sheet trong sổ (đổi cấu trúc dữ liệu: sổ → sheet → trang, mở được sổ cũ) | 8 | lõi store + nm_notebook | L |
+| Tab nhiều sổ mở cùng lúc, dán giữa các sổ | 3, 30 | lõi + nm_notebook | L |
+| Thư mục con trong project, màu thư mục | 5 | nm_library | M |
+| Chèn khoảng trống | 32 | nm_edit | M |
+| Căn dòng chữ viết tay theo dòng kẻ | 31 | nm_edit | M |
+| Chọn bằng khoanh vùng tự do | 28 | nm_edit | S |
+
+### Giai đoạn 5 – Nội dung bài giảng trên trang
+| Việc | Mục | Phân hệ con | Cỡ |
+|---|---|---|---|
+| Công thức toán: bảng ký hiệu, ô soạn trực quan, gõ LaTeX; hiển thị bằng MathJax (tải từ cdnjs, xuất SVG vì claude.ai không cho tải CSS ngoài) | 25 | phân hệ con mới `nm_formula` | L |
+| Bảng trong khung chữ | 19 | nm_shapes | M |
+| Đường gấp khúc, cong, cung, ngoặc; mũi tên dính khung; khung chú thích | 20 | nm_shapes | M |
+| Tô màu vùng kín bao bởi nét bút, đường kẻ (tô theo điểm ảnh) | 26 | nm_shapes | M |
+| Thước kẻ, ê-ke, thước đo độ, thước tròn, thước parabol, compa; nét bút bám mép | 27 | phân hệ con mới `nm_ruler` | L |
+
+### Giai đoạn 6 – Liên kết với các phân hệ khác (thay cho việc làm lại)
+| Việc | Phân hệ liên quan | Cỡ |
+|---|---|---|
+| Chèn hình, đồ thị từ ToánPad vào trang (ảnh kèm dữ liệu để bấm “Sửa trong ToánPad” là mở lại đúng hình) | ToánPad, nm_media | M |
+| Chèn ảnh chụp bàn thí nghiệm ảo, sản phẩm STEM, kèm bảng số đo | Thí nghiệm ảo, STEM | M |
+| Chèn kết quả máy tính: đã có (nút “Chèn vào NoteMath” ở Giả lập máy tính) | Giả lập máy tính | – |
+| Gửi trang sổ sang AI hướng dẫn để kiểm tra bài viết tay (ảnh trang) | AI hướng dẫn | S |
+| Chuyển đổi hình, đồ thị trong sổ cũ sang ToánPad | ToánPad | S |
+
+### Giai đoạn 7 – Tài liệu và bài giảng
+| Việc | Mục | Phân hệ con | Cỡ |
+|---|---|---|---|
+| Nhập PDF làm trang (pdf.js từ cdnjs), giữ đúng khổ trang PDF | 34 | nm_media | M |
+| Xuất PNG, PDF theo trang chọn | 35, 36 | nm_media | S |
+| Quay bài giảng (ghi trang sổ thành video .webm; trên claude.ai chỉ có hình, không ghi tiếng) | 36 | nm_media | M |
+| Xoay, cắt ảnh | 33 | nm_media | S |
+| Kéo thả sắp xếp thanh công cụ | 47 | nm_settings | S |
+| Bài thực hành mẫu (6 bài như tài liệu), trang Xử lý sự cố | 49, 51 | nm_notebook (sổ mẫu) | M |
+
+## 4. Việc cho các phân hệ khác (để NoteMath không phải làm)
+
+| Phân hệ | Việc còn thiếu so với NoteRenderer | Mục |
+|---|---|---|
+| Giả lập máy tính | Bất phương trình bậc 2–4 | 41 |
+| Giả lập máy tính | Ma trận, vectơ, số phức, hệ cơ số | 44 |
+| Giả lập máy tính | Phân phối xác suất, tỉ lệ thức | 43 |
+| Giả lập máy tính | Thêm dạng hồi quy (bậc hai, ln, mũ, lũy thừa, nghịch đảo) | 42 |
+| Giả lập máy tính | Hằng số, đổi đơn vị, SETUP (Fix, Sci, Norm) | 45 |
+| ToánPad | Đối chiếu danh sách hình có sẵn (hình chóp, lăng trụ, nón, trụ, cầu…) với mục 21; nút “Gửi hình sang NoteMath” | 21, 22 |
+| ToánPad | Đối chiếu đồ thị (điểm, vectơ, diện tích, tròn xoay, kiểu hiển thị) với mục 23, 24 | 23, 24 |
+
+## 5. Không làm
+- Bản quyền, dùng thử 7 ngày (mục 2).
+- Cài như ứng dụng, dùng khi mất mạng (PWA của repo noteMath cũ): Phòng Học Số chạy trên claude.ai.
+- Ghi tiếng khi quay bài giảng trên claude.ai (trang không được dùng micro); khi mở bằng máy chủ riêng có thể bổ sung sau.

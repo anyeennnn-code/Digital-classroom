@@ -12,9 +12,9 @@ Mỗi thư mục con là một module độc lập: có mã, giao diện, khai b
 | 40 | `mophong` | Mô phỏng hoàn chỉnh (`LAB`) | thi-nghiem | core |
 | 50–53 | `ly` `hoa` `sinh` `toan` | Bàn thí nghiệm từng môn | thi-nghiem | core, thinghiem |
 | 60 | `stem` | Thí nghiệm STEM | stem | core, thinghiem |
-| 70 | `toanpad` | Toán học (ToánPad) | toan | core |
+| 70 | `toanpad` | ToánPad | toan | core |
 | 72 | `notemath` | NoteMath – lõi sổ ghi chép (`NM`, `NOTEMATH`) | notemath | core |
-| 73–79 | `nm_notebook` `nm_library` `nm_pen` `nm_shapes` `nm_edit` `nm_media` `nm_settings` | Phân hệ con của NoteMath | notemath | core, notemath (nm_shapes cần thêm tinhtoan) |
+| 73–79 | `nm_notebook` `nm_library` `nm_pen` `nm_shapes` `nm_edit` `nm_media` `nm_settings` | Phân hệ con của NoteMath | notemath | core, notemath |
 | 80–83 | `video` `calc` `ai` `sheet` | Video, Máy tính, AI, Phiếu học tập | video, may-tinh, ai, phieu | core (calc cần thêm tinhtoan) |
 
 Ảnh hưởng khi một module lỗi:

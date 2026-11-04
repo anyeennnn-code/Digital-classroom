@@ -23,7 +23,7 @@ try {
 
   const mods = await page.evaluate(() => window.NoteMath.registry.list().map((m) => [m.id, m.status, m.features.length]));
   check('7 phân hệ con đều hoạt động', mods.length === 7 && mods.every(([, s]) => s === 'active'), JSON.stringify(mods));
-  check('mỗi phân hệ con có tính năng', mods.every(([, , n]) => n >= 4));
+  check('mỗi phân hệ con có tính năng', mods.every(([, , n]) => n >= 3));
   const phs = await page.evaluate(() => (window.__BAD || []).join());
   check('Phòng Học Số: không module nào lỗi', phs === '', phs);
 
@@ -51,18 +51,14 @@ try {
   await draw([[300, 200], [360, 260], [420, 210], [480, 270]]);
   check('Bút: vẽ được nét', (await count()).includes('stroke'));
 
-  // Hình
-  await page.click('[data-id="shapes.shape"]');
-  await draw([[550, 200], [700, 330]]);
-  check('Hình: vẽ được tam giác', (await count()).includes('shape'));
+  // Hình có sẵn, Đồ thị, Máy tính không có trong NoteMath (dùng phân hệ ToánPad, Giả lập máy tính)
+  const gone = await page.evaluate(() => ['shapes.shape', 'shapes.graph', 'core.calc', 'calculator.calc'].filter((id) => document.querySelector(`[data-id="${id}"]`)));
+  check('Không còn nút Hình có sẵn, Đồ thị, Máy tính', gone.length === 0, gone.join());
 
-  // Đồ thị
-  await page.click('[data-id="shapes.graph"]');
-  await page.mouse.click(box.x + 250, box.y + 620);
-  await page.locator('dialog input[name=expr]').fill('x^2-2x-3; 2x+1');
-  await page.locator('dialog button[value=ok]').click();
-  await page.waitForFunction(() => window.NoteMath.store.currentPage().objects.some((o) => o.type === 'graph'), null, { timeout: 2000 }).catch(() => {});
-  check('Đồ thị: thêm được đồ thị 2 hàm', (await count()).includes('graph'));
+  // Đường kẻ, mũi tên
+  await page.click('[data-id="shapes.line"]');
+  await draw([[550, 200], [700, 330]]);
+  check('Đường kẻ: vẽ được mũi tên', (await count()).includes('line'));
 
   // Chữ
   await page.click('[data-id="shapes.text"]');
@@ -74,25 +70,27 @@ try {
 
   // Chọn & di chuyển & hoàn tác
   await page.keyboard.press('v');
-  const before = await page.evaluate(() => { const o = window.NoteMath.store.currentPage().objects.find((x) => x.type === 'shape'); return { x: o.x, y: o.y }; });
-  await draw([[625, 290], [725, 350]]);
-  const after = await page.evaluate(() => { const o = window.NoteMath.store.currentPage().objects.find((x) => x.type === 'shape'); return { x: o.x, y: o.y }; });
-  check('Chọn: kéo di chuyển được hình', after.x !== before.x, JSON.stringify({ before, after }));
+  const before = await page.evaluate(() => { const o = window.NoteMath.store.currentPage().objects.find((x) => x.type === 'line'); return { x: o.x, y: o.y }; });
+  await draw([[625, 265], [725, 325]]);
+  const after = await page.evaluate(() => { const o = window.NoteMath.store.currentPage().objects.find((x) => x.type === 'line'); return { x: o.x, y: o.y }; });
+  check('Chọn: kéo di chuyển được đường kẻ', after.x !== before.x, JSON.stringify({ before, after }));
   await page.keyboard.press('Control+z');
-  const undone = await page.evaluate(() => { const o = window.NoteMath.store.currentPage().objects.find((x) => x.type === 'shape'); return { x: o.x, y: o.y }; });
-  check('Hoàn tác: hình về vị trí cũ', Math.abs(undone.x - before.x) < 0.01);
+  const undone = await page.evaluate(() => { const o = window.NoteMath.store.currentPage().objects.find((x) => x.type === 'line'); return { x: o.x, y: o.y }; });
+  check('Hoàn tác: đường kẻ về vị trí cũ', Math.abs(undone.x - before.x) < 0.01);
 
   // Sao chép / dán
-  await page.mouse.click(box.x + 625, box.y + 290);
+  await page.mouse.click(box.x + 625, box.y + 265);
   await page.keyboard.press('Control+c');
   await page.keyboard.press('Control+v');
-  check('Sao chép/dán: có 2 hình', (await count()).filter((t) => t === 'shape').length === 2);
+  check('Sao chép/dán: có 2 đường kẻ', (await count()).filter((t) => t === 'line').length === 2);
 
   // Tô màu
   await page.click('[data-id="shapes.fill"]');
-  await page.mouse.click(box.x + 625, box.y + 300);
-  const filled = await page.evaluate(() => window.NoteMath.store.currentPage().objects.some((o) => o.type === 'shape' && o.style.fill));
-  check('Tô màu: hình được tô', filled);
+  const tc = await page.evaluate(() => { const o = window.NoteMath.store.currentPage().objects.find((x) => x.type === 'text'), v = window.NoteMath.canvas.getView(), r = window.NoteMath.canvas.element.getBoundingClientRect();
+    return { x: r.left + v.panX + (o.x + o.w / 2) * v.zoom, y: r.top + v.panY + (o.y + o.h / 2) * v.zoom }; });
+  await page.mouse.click(tc.x, tc.y);
+  const filled = await page.evaluate(() => window.NoteMath.store.currentPage().objects.some((o) => o.type === 'text' && o.style.fill));
+  check('Tô màu: khung chữ được tô', filled);
 
   // Sticker
   await page.click('[data-id="media.sticker"]');
@@ -114,11 +112,7 @@ try {
   });
   check('Ảnh: chèn được, lưu trong kho tài sản, hoàn tác/làm lại đúng', img === true);
 
-  // Máy tính: nút trên thanh công cụ mở Giả lập máy tính của Phòng Học Số; kết quả chèn lại vào trang
-  await page.click('[data-id="core.calc"]');
-  check('Máy tính: mở Giả lập máy tính', (await page.evaluate(() => location.hash)) === '#may-tinh');
-  await page.evaluate(() => { location.hash = 'notemath'; });
-  await page.waitForTimeout(300);
+  // Máy tính: không có trong NoteMath; Giả lập máy tính (phân hệ riêng) vẫn chèn được kết quả vào trang
   await page.evaluate(() => window.NOTEMATH.insertText('sin(30) + 2^3 = 8,5'));
   await page.waitForTimeout(300);
   const ins = await page.evaluate(() => window.NoteMath.store.currentPage().objects.filter((o) => o.type === 'text').map((o) => o.data && o.data.text));
@@ -151,18 +145,18 @@ try {
   check('Tắt module Bút: nhóm nút Bút bị ẩn', penHidden);
   const toolAfter = await page.evaluate(() => window.NoteMath.tools.getActive()?.id);
   check('Tắt module Bút: công cụ khác vẫn dùng được', !!toolAfter && !toolAfter.startsWith('pen.'), toolAfter);
-  await page.click('[data-id="shapes.shape"]');
-  await draw([[300, 700], [400, 800]]);
-  check('Tắt module Bút: module Hình vẫn vẽ được', (await count()).filter((t) => t === 'shape').length === 3);
+  await page.click('[data-id="shapes.line"]');
+  await draw([[300, 560], [420, 660]]);
+  check('Tắt module Bút: module Chữ, đường kẻ vẫn vẽ được', (await count()).filter((t) => t === 'line').length === 3, JSON.stringify(await count()));
   await page.click('[data-id="core.diagnostics"]');
   await page.screenshot({ path: `${shots}/s_nm_3.png` });
   await page.evaluate(() => window.NoteMath.registry.setModuleEnabled('pen', true));
   check('Bật lại module Bút: nhóm nút hiện lại', await page.locator('.tb-group[data-module="pen"]').isVisible());
 
   // === Cách ly: tắt 1 tính năng ===
-  await page.evaluate(() => window.NoteMath.registry.setFeatureEnabled('shapes', 'graph', false));
-  check('Tắt tính năng Đồ thị: chỉ nút Đồ thị ẩn', (await page.locator('[data-id="shapes.graph"]').isHidden()) && (await page.locator('[data-id="shapes.shape"]').isVisible()));
-  await page.evaluate(() => window.NoteMath.registry.setFeatureEnabled('shapes', 'graph', true));
+  await page.evaluate(() => window.NoteMath.registry.setFeatureEnabled('shapes', 'line', false));
+  check('Tắt tính năng Đường kẻ: chỉ nút Đường kẻ ẩn', (await page.locator('[data-id="shapes.line"]').isHidden()) && (await page.locator('[data-id="shapes.text"]').isVisible()));
+  await page.evaluate(() => window.NoteMath.registry.setFeatureEnabled('shapes', 'line', true));
 
   // === Cách ly: module ném lỗi khi vẽ ===
   const health = await page.evaluate(() => {

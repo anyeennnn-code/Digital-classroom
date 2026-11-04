@@ -1,6 +1,6 @@
 {
     "id": "nm_shapes",
-    "name": "NoteMath – Chữ, hình, đồ thị",
+    "name": "NoteMath – Chữ, đường kẻ",
     "order": 76,
     "desc": "Phân hệ con 'shapes' của NoteMath.",
     "view": "notemath",
@@ -12,8 +12,7 @@
     ],
     "deps": [
         "core",
-        "notemath",
-        "tinhtoan"
+        "notemath"
     ],
     "tests": [
         "tests/t_notemath.mjs",

@@ -1,6 +1,6 @@
 {
     "id": "toanpad",
-    "name": "Toán học (ToánPad)",
+    "name": "ToánPad",
     "order": 70,
     "desc": "ToánPad (Toán học). Mã nguồn ở src/: trang.html (giao diện, CSS) và các tệp .js theo thẻ; build ghép thành dist/toanpad.html. 01_loi_tinh_toan.js dùng chung với Giả lập máy tính (module tinhtoan). Module khác gửi lệnh qua toToanPad().",
     "view": "toan",

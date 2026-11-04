@@ -11,10 +11,7 @@ function start(){
 function link(a){
   // lỗi trong phân hệ con ghi cả vào sổ lỗi chung (PHS.status() trong Console)
   a.bus.on('module:error',ev=>{ if(ev&&ev.id) PHS.err('nm_'+ev.id,ev.message||ev.error||'lỗi',ev.where||''); },'core');
-  // nút Máy tính: dùng Giả lập máy tính của Phòng Học Số; ở đó có nút "Chèn vào NoteMath"
-  const coreUI=a.ui.forModule('core',a.registry.helpersFor('core'));
-  a.i18n.add({ en:{ 'Máy tính':'Calculator', 'Mở Giả lập máy tính (kết quả chèn lại được vào trang)':'Open the Calculator (results can be inserted back into the page)' } });
-  coreUI.addButton({ id:'calc', icon:'🧮', label:'Máy tính', title:'Mở Giả lập máy tính (kết quả chèn lại được vào trang)', onClick:()=>{ location.hash='may-tinh'; } });
+  // Máy tính không có trong NoteMath: dùng phân hệ Giả lập máy tính (ở đó có nút “Chèn vào NoteMath”).
   // ngôn ngữ dùng chung với cả trang
   if(window.I18N){ const L=window.I18N; if(a.settings.get('language')!==L.lang()) a.settings.set('language',L.lang());
     a.bus.on('settings:changed',({key})=>{ const v=a.settings.get('language'); if((key==='language'||key==='*')&&v&&v!==L.lang()) L.set(v); },'core');
