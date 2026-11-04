@@ -16,6 +16,7 @@
     ],
     "tests": [
         "tests/t_notemath.mjs",
-        "tests/t_notemath.js"
+        "tests/t_notemath.js",
+        "tests/t_notemath_gd4.js"
     ]
 }

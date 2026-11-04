@@ -370,6 +370,57 @@ test('giấy: khổ A0–A8, Letter, Legal, Tabloid, hướng ngang; chọn tran
   assert.throws(() => parsePageRange('1-a', 5), /Không hiểu/);
 });
 
+// ===== giai đoạn 4: tổ chức sổ =====
+test('sheet: sổ mới có 1 sheet; sổ cũ tự nâng cấp; trang trỏ sheet lạ về sheet đầu; sheet rỗng bị bỏ', () => {
+  const { createEmptyDoc, normalizeDoc } = req('core/store');
+  const d = createEmptyDoc();
+  assert.equal(d.sheets.length, 1); assert.equal(d.pages[0].sheet, d.sheets[0].id);
+  const old = normalizeDoc({ format: 'nrn', pages: [{ objects: [] }, { objects: [] }] });
+  assert.equal(old.sheets.length, 1); assert.ok(old.pages.every((p) => p.sheet === old.sheets[0].id));
+  const odd = normalizeDoc({ format: 'nmath', sheets: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }], pages: [{ sheet: 'a', objects: [] }, { sheet: 'zz', objects: [] }] });
+  assert.deepEqual(odd.pages.map((p) => p.sheet), ['a', 'a']); assert.deepEqual(odd.sheets.map((x) => x.id), ['a']);
+});
+
+test('sheet: hoàn tác thêm sheet trả lại đúng danh sách sheet', () => {
+  const { createEmptyDoc, createPage, createSheet, createStore } = req('core/store');
+  const { createEventBus } = req('core/eventBus');
+  const st = createStore(createEventBus());
+  st.commitDoc((d) => { const sh = createSheet('Sheet 2'); d.sheets.push(sh); d.pages.push(createPage(sh.id)); }, { pages: [] });
+  assert.equal(st.getDoc().sheets.length, 2);
+  st.undo();
+  assert.equal(st.getDoc().sheets.length, 1); assert.equal(st.getDoc().pages.length, 1);
+});
+
+test('thư viện: thư mục con trong project, chuyển sổ vào thư mục, xóa thư mục giữ sổ', async () => {
+  const { createMemoryKV } = req('core/kv');
+  const { createLibrary } = req('modules/library/logic');
+  const { createEmptyDoc } = req('core/store');
+  const lib = createLibrary(createMemoryKV());
+  const pj = await lib.createProject('Toán 10');
+  const fd = await lib.createFolder(pj.id, 'Chương 1', '#2a9d3f');
+  await assert.rejects(() => lib.createFolder('khong-co', 'X'), /project/);
+  const d = createEmptyDoc('Bài 1'); await lib.saveNotebook(d);
+  await lib.move(d.id, null, fd.id);
+  assert.equal((await lib.list({ folderId: fd.id })).length, 1);
+  assert.equal((await lib.list({ projectId: pj.id })).length, 1);
+  assert.equal((await lib.loadNotebook(d.id)).meta.folderId, fd.id);
+  await lib.updateFolder(fd.id, { name: 'Chương 1 – Hàm số' });
+  assert.equal((await lib.folders(pj.id))[0].name, 'Chương 1 – Hàm số');
+  await lib.deleteFolder(fd.id);
+  assert.equal((await lib.list({ projectId: pj.id })).length, 1);
+  assert.equal((await lib.list({ folderId: 'none' })).length, 1);
+});
+
+test('chỉnh sửa: khoanh vùng tự do, gộp nét thành từ, căn đáy từ theo dòng kẻ', () => {
+  const L = req('modules/edit/logic');
+  const sq = [0, 0, 100, 0, 100, 100, 0, 100];
+  assert.equal(L.pointInPolygon(50, 50, sq), true); assert.equal(L.pointInPolygon(150, 50, sq), false);
+  assert.deepEqual(L.paperLines('lines'), { step: 36, from: 90 }); assert.equal(L.paperLines('blank'), null);
+  const g = L.groupWords([{ x: 0, y: 100, w: 20, h: 30 }, { x: 25, y: 105, w: 20, h: 25 }, { x: 120, y: 100, w: 20, h: 30 }]);
+  assert.equal(g.length, 2);
+  assert.equal(L.snapToLine(125, { step: 36, from: 90 }), 1); assert.equal(L.snapToLine(130, { step: 36, from: 90 }), -4);
+});
+
 test('NoteMath có 7 phân hệ con, module.json khớp thư mục, đều cần lõi notemath', () => {
   assert.equal(NMMODS.length, 7);
   for (const m of NMMODS) { assert.ok(m.deps.includes('notemath') && m.deps.includes('core'), m.id); assert.ok(existsSync(join(MD, m.id))); }

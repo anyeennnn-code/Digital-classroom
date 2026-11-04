@@ -8,7 +8,7 @@ const { openKV, createMemoryKV, storageInfo } = __req('core/kv');
 const { createLibrary, PROJECT_COLORS } = __req('modules/library/logic');
 
 const EN = {
-  'Thư viện & project': 'Library & projects', 'Thư viện': 'Library', 'Lưu': 'Save', 'Lưu sổ': 'Save notebook',
+  'Thư viện & project': 'Library & projects', 'Cả project': 'Whole project', 'Thư mục': 'Folder', 'Thư mục mới': 'New folder', 'Sửa thư mục': 'Edit folder', 'Xóa thư mục': 'Delete folder', 'Tên thư mục': 'Folder name', 'Ví dụ: Chương 1 – Hàm số': 'e.g. Chapter 1 – Functions', 'Xóa thư mục "{name}"? Các sổ trong đó được giữ lại trong project.': 'Delete folder "{name}"? Its notebooks stay in the project.', 'Project, thư mục': 'Projects, folders', 'Thư viện': 'Library', 'Lưu': 'Save', 'Lưu sổ': 'Save notebook',
   'Tên': 'Name', 'Ví dụ: Hình học 10 – Chương 1': 'e.g. Geometry 10 – Chapter 1', 'Project': 'Project',
   'Không thuộc project': 'No project', '+ Project mới...': '+ New project...', 'Project mới': 'New project',
   'Tên project': 'Project name', 'Màu': 'Color', 'Tất cả sổ': 'All notebooks', 'Tìm sổ...': 'Search notebooks...',
@@ -30,7 +30,7 @@ __exp.default = {
   features: [
     { id: 'save', name: 'Lưu vào thư viện & tự động lưu', description: 'Lưu (Ctrl+S) — lần đầu hỏi tên và project; tự động lưu khi bật trong Cài đặt.' },
     { id: 'browse', name: 'Duyệt & mở sổ', description: 'Bảng Thư viện với ảnh nhỏ các sổ, nhãn "Đang mở", bấm để mở.' },
-    { id: 'projects', name: 'Project', description: 'Tạo project (có màu), lọc theo project, xóa project.' },
+    { id: 'projects', name: 'Project, thư mục', description: 'Tạo project (có màu), thư mục con trong project (có màu), lọc, chuyển sổ, xóa project / thư mục.' },
     { id: 'search', name: 'Tìm sổ', description: 'Tìm theo tên, không phân biệt dấu và hoa/thường.' },
     { id: 'manage', name: 'Quản lý sổ', description: 'Đổi tên, chuyển project, nhân bản, xóa sổ.' },
   ],
@@ -40,7 +40,8 @@ __exp.default = {
     const { h } = ui;
     ctx.i18n.add({ en: EN });
     const st = ctx.state;
-    st.filter = { project: 'all', query: '' };
+    st.filter = { project: 'all', folder: 'all', query: '' };
+    const COLOR_NAMES = ['Đỏ đô', 'Xanh dương', 'Xanh lá', 'Cam', 'Tím', 'Xám'];
 
     // Kho IndexedDB mở bất đồng bộ — không chặn khởi động; các thao tác tự chờ kho sẵn sàng.
     const libReady = openKV('notemath').then(async (kv) => {
@@ -81,7 +82,7 @@ __exp.default = {
         title: 'Project mới',
         fields: [
           { name: 'name', label: 'Tên project', placeholder: 'Ví dụ: Toán 10A1' },
-          { name: 'color', label: 'Màu', type: 'select', options: PROJECT_COLORS.map((c, i) => ({ value: c, label: ['Đỏ đô', 'Xanh dương', 'Xanh lá', 'Cam', 'Tím', 'Xám'][i] })) },
+          { name: 'color', label: 'Màu', type: 'select', options: PROJECT_COLORS.map((c, i) => ({ value: c, label: COLOR_NAMES[i] })) },
         ],
       });
       if (!v || !v.name.trim()) return null;
@@ -107,7 +108,9 @@ __exp.default = {
       let projectId = v.project || null;
       if (projectId === '__new') { projectId = await createProjectDialog(); if (!projectId) return; }
       const name = (v.name || '').trim() || defaultName();
-      store.commitDoc((d) => { d.name = name; d.meta.projectId = projectId; }, { history: false, label: 'Lưu', pages: [] });
+      const folders = projectId ? await lib.folders(projectId) : [];
+      const folderId = folders.some((f) => f.id === st.filter.folder) ? st.filter.folder : null; // đang xem một thư mục → lưu vào đó
+      store.commitDoc((d) => { d.name = name; d.meta.projectId = projectId; d.meta.folderId = folderId; }, { history: false, label: 'Lưu', pages: [] });
       return persist();
     }
     ui.addButton({ id: 'save', icon: '💾', label: 'Lưu vào thư viện', feature: 'save', shortcut: 'Ctrl+S', onClick: save });
@@ -147,11 +150,12 @@ __exp.default = {
 
     async function openNotebook(id) {
       if (id === store.getDoc().id && !store.getUI().dirty) { panel.close(); return; }
-      if (store.getUI().dirty && !(await ui.confirm('Bỏ các thay đổi chưa lưu?'))) return;
+      const viaTabs = ctx.commands.has('notebook.openDoc'); // có phân hệ Sổ: mở ở tab mới (hoặc tab đang trống)
+      if (!viaTabs && store.getUI().dirty && !(await ui.confirm('Bỏ các thay đổi chưa lưu?'))) return;
       const d = await (await libReady).loadNotebook(id);
       if (!d) { ui.toast('Không đọc được sổ', 'error'); return; }
-      store.replaceDoc(d);
-      ctx.canvas.fitWidth();
+      if (viaTabs) ctx.commands.execute('notebook.openDoc', d);
+      else { store.replaceDoc(d); ctx.canvas.fitWidth(); }
       panel.close();
       ui.toast(t('Đã mở "{name}"', { name: d.name }), 'success');
     }
@@ -166,9 +170,11 @@ __exp.default = {
       const projects = await lib.projects();
       const query = ctx.isFeatureEnabled('search') ? st.filter.query : '';
       if (!ctx.isFeatureEnabled('projects')) st.filter.project = 'all';
-      const items = await lib.list({ projectId: st.filter.project, query });
+      const folders = await lib.folders();
+      if (!folders.some((f) => f.id === st.filter.folder && f.projectId === st.filter.project)) st.filter.folder = 'all';
+      const items = await lib.list({ projectId: st.filter.project, folderId: st.filter.folder, query });
       if (seq !== renderSeq) return;
-      renderChips(projects);
+      renderChips(projects, folders);
       paintGrid(items, projects);
       const info = await storageInfo().catch(() => null);
       if (usageEl) usageEl.textContent = info?.quota ? `${t('Bộ nhớ: {used} / {quota}', { used: fmtBytes(info.usage), quota: fmtBytes(info.quota) })} · ${lib.kind}` : lib.kind;
@@ -176,7 +182,21 @@ __exp.default = {
     const renderGrid = renderAll;
 
     // ===== F3. Project =====
-    function renderChips(projects) {
+    async function folderDialog(projectId, f) {
+      const v = await ui.dialog({
+        title: f ? 'Sửa thư mục' : 'Thư mục mới',
+        fields: [
+          { name: 'name', label: 'Tên thư mục', value: f?.name || '', placeholder: 'Ví dụ: Chương 1 – Hàm số' },
+          { name: 'color', label: 'Màu', type: 'select', value: f?.color || PROJECT_COLORS[1], options: PROJECT_COLORS.map((c, i) => ({ value: c, label: COLOR_NAMES[i] })) },
+        ],
+      });
+      if (!v || !String(v.name || '').trim()) return;
+      const lib = await libReady;
+      if (f) await lib.updateFolder(f.id, v); else st.filter.folder = (await lib.createFolder(projectId, v.name, v.color)).id;
+      renderAll();
+    }
+    ctx.commands.register('createFolder', async (projectId, name, color) => (await libReady).createFolder(projectId, name, color), { feature: 'projects' });
+    function renderChips(projects, folders = []) {
       if (!ctx.isFeatureEnabled('projects')) { chipsEl.hidden = true; return; }
       chipsEl.hidden = false;
       const chip = (value, label, color) => h('button', {
@@ -195,6 +215,24 @@ __exp.default = {
           st.filter.project = 'all';
           renderAll();
         }, 'xóa project', 'projects') }) : null);
+      // thư mục con của project đang chọn (mục 5)
+      if (!cur) return;
+      const fs = folders.filter((f) => f.projectId === cur.id), curF = fs.find((f) => f.id === st.filter.folder);
+      const fchip = (value, label, color) => h('button', {
+        class: 'chip small' + (st.filter.folder === value ? ' on' : ''), type: 'button', dataset: { folder: value },
+        style: color ? `--chip:${color}` : '', onclick: () => { st.filter.folder = value; renderAll(); },
+      }, color ? h('i', { class: 'chip-dot' }) : null, t(label));
+      chipsEl.append(h('div', { class: 'chips folders' },
+        fchip('all', 'Cả project'), ...fs.map((f) => fchip(f.id, f.name, f.color)),
+        h('button', { class: 'chip add small', type: 'button', text: '+ ' + t('Thư mục'), onclick: ctx.guard(() => folderDialog(cur.id), 'tạo thư mục', 'projects') }),
+        curF ? h('button', { class: 'chip small', type: 'button', title: t('Sửa thư mục'), text: '✎ ' + curF.name, onclick: ctx.guard(() => folderDialog(cur.id, curF), 'sửa thư mục', 'projects') }) : null,
+        curF ? h('button', { class: 'chip danger small', type: 'button', title: t('Xóa thư mục'), text: '🗑', onclick: ctx.guard(async () => {
+          if (!(await ui.confirm(t('Xóa thư mục "{name}"? Các sổ trong đó được giữ lại trong project.', { name: curF.name })))) return;
+          await (await libReady).deleteFolder(curF.id);
+          if (store.getDoc().meta.folderId === curF.id) store.commitDoc((d) => { d.meta.folderId = null; }, { history: false, pages: [] });
+          st.filter.folder = 'all';
+          renderAll();
+        }, 'xóa thư mục', 'projects') }) : null));
     }
     ctx.commands.register('createProject', async (name, color) => (await libReady).createProject(name, color), { feature: 'projects' });
 
@@ -236,11 +274,15 @@ __exp.default = {
           renderAll();
         }),
         ctx.isFeatureEnabled('projects') ? act('⇄', 'Chuyển đến', async () => {
-          const v = await ui.dialog({ title: 'Chuyển đến', fields: [{ name: 'project', label: 'Project', type: 'select', value: n.projectId || '',
-            options: [{ value: '', label: 'Không thuộc project' }, ...projects.map((p) => ({ value: p.id, label: p.name }))] }] });
+          const fs = await (await libReady).folders();
+          const opts = [{ value: '', label: 'Không thuộc project' }];
+          for (const p of projects) { opts.push({ value: p.id, label: p.name }); for (const f of fs.filter((x) => x.projectId === p.id)) opts.push({ value: 'fd:' + f.id, label: `${p.name} / ${f.name}` }); }
+          const v = await ui.dialog({ title: 'Chuyển đến', fields: [{ name: 'project', label: 'Project', type: 'select', value: n.folderId ? 'fd:' + n.folderId : n.projectId || '', options: opts }] });
           if (!v) return;
-          await (await libReady).move(n.id, v.project || null);
-          if (n.id === store.getDoc().id) store.commitDoc((d) => { d.meta.projectId = v.project || null; }, { history: false, pages: [] });
+          const isF = String(v.project).startsWith('fd:'), folderId = isF ? v.project.slice(3) : null;
+          const projectId = isF ? fs.find((f) => f.id === folderId)?.projectId : v.project || null;
+          await (await libReady).move(n.id, projectId, folderId);
+          if (n.id === store.getDoc().id) store.commitDoc((d) => { d.meta.projectId = projectId; d.meta.folderId = folderId; }, { history: false, pages: [] });
           renderAll();
         }) : null,
         act('⧉', 'Nhân bản', async () => { await (await libReady).duplicate(n.id); renderAll(); }),

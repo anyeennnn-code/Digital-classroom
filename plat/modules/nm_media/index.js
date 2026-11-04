@@ -12,7 +12,7 @@ const { pageSize } = __req('core/objects');
 const MAX_IMAGE_SIDE = 1600;
 
 const EN = {
-  'Ảnh & xuất file': 'Images & export', 'Các trang ghi ở ô Trang': 'Pages listed in the Pages box', 'Trang': 'Pages', 'Đã xuất {n} ảnh PNG': 'Exported {n} PNG images', 'Chưa chọn trang nào trong phạm vi của sổ': 'No pages of this notebook were selected', 'Chèn ảnh': 'Insert image', 'Sticker': 'Sticker',
+  'Ảnh & xuất file': 'Images & export', 'Các trang ghi ở ô Trang': 'Pages listed in the Pages box', 'Các trang của sheet đang mở': 'Pages of the current sheet', 'Trang': 'Pages', 'Đã xuất {n} ảnh PNG': 'Exported {n} PNG images', 'Chưa chọn trang nào trong phạm vi của sổ': 'No pages of this notebook were selected', 'Chèn ảnh': 'Insert image', 'Sticker': 'Sticker',
   'Nhập tài liệu làm nền': 'Import document as background', 'Xóa nền trang': 'Remove page background',
   'Xuất PNG': 'Export PNG', 'Xuất PDF': 'Export PDF', 'Đang xuất PDF...': 'Exporting PDF...',
   'Đã xuất {n} trang PDF': 'Exported {n} PDF pages', 'Đã chèn {n} ảnh': 'Inserted {n} image(s)',
@@ -182,13 +182,15 @@ __exp.default = {
     const baseName = () => (store.getDoc().name || 'so').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 60);
     // chọn trang: tất cả / trang hiện tại / gõ danh sách (1-5, 8, 10-12)
     const rangeFields = (def) => [
-      { name: 'range', label: 'Phạm vi', type: 'select', value: def, options: [{ value: 'all', label: 'Xuất tất cả trang' }, { value: 'current', label: 'Xuất trang hiện tại' }, { value: 'list', label: 'Các trang ghi ở ô Trang' }] },
+      { name: 'range', label: 'Phạm vi', type: 'select', value: def, options: [{ value: 'all', label: 'Xuất tất cả trang' }, { value: 'current', label: 'Xuất trang hiện tại' }, ...((store.getDoc().sheets || []).length > 1 ? [{ value: 'sheet', label: 'Các trang của sheet đang mở' }] : []), { value: 'list', label: 'Các trang ghi ở ô Trang' }] },
       { name: 'pages', label: 'Trang', placeholder: '1-5, 8, 10-12', value: '' },
     ];
     function pickPages(v) {
-      const n = store.getDoc().pages.length;
+      const sid = store.currentPage().sheet, inSheet = store.getDoc().pages.map((p, i) => (p.sheet === sid ? i : -1)).filter((i) => i >= 0);
       if (v.range === 'current') return [store.currentPageIndex()];
-      if (v.range === 'list') { const idx = parsePageRange(v.pages, n); if (!idx.length) throw new Error('Chưa chọn trang nào trong phạm vi của sổ'); return idx; }
+      if (v.range === 'sheet') return inSheet;
+      // số trang trong ô Trang tính theo sheet đang mở (giống số hiện trên danh sách trang)
+      if (v.range === 'list') { const idx = parsePageRange(v.pages, inSheet.length).map((k) => inSheet[k]); if (!idx.length) throw new Error('Chưa chọn trang nào trong phạm vi của sổ'); return idx; }
       return store.getDoc().pages.map((_, i) => i);
     }
     async function exportPng() {

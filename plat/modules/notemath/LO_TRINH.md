@@ -95,7 +95,10 @@ Lý do: giáo viên dùng NoteMath chủ yếu để viết; đây là khác bi�
 | Giữ yên bút để kẻ thẳng; chế độ tự kẻ thẳng, tự thành hình (tròn, tam giác, chữ nhật) | 12, 13 | nm_pen (nhận dạng nét trong logic.js) | L |
 | Khổ giấy, hướng trang; bảng mức phóng | 7, 9 | nm_notebook | M |
 
-### Giai đoạn 4 – Tổ chức sổ
+### Giai đoạn 4 – Tổ chức sổ — ĐÃ XONG (phiên bản 16, 04/11/2026)
+Đã làm: sheet (thanh sheet dưới trang; thêm, đổi tên, xóa; trang đánh số trong sheet; sổ cũ tự có Sheet 1), tab nhiều sổ (sổ mới / mở file / mở từ thư viện mở ở tab mới hoặc tab trống; chuyển tab giữ nguyên sổ, dấu • chưa lưu, đóng tab có hỏi lại; dán giữa các sổ), thư mục con có màu trong project, khoanh vùng tự do, căn dòng chữ viết tay, chèn khoảng trống (phím I). Kiểm thử: `tests/t_notemath_gd4.js`. Lưu ý: chuyển tab thì lịch sử hoàn tác của sổ được làm mới.
+
+#### Kế hoạch ban đầu
 | Việc | Mục | Phân hệ con | Cỡ |
 |---|---|---|---|
 | Sheet trong sổ (đổi cấu trúc dữ liệu: sổ → sheet → trang, mở được sổ cũ) | 8 | lõi store + nm_notebook | L |

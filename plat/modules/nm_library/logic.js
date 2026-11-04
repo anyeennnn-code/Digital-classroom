@@ -25,6 +25,7 @@ function createLibrary(kv) {
     if (cache) return cache;
     const v = await kv.get(IDX);
     cache = v && Array.isArray(v.notebooks) && Array.isArray(v.projects) ? v : { projects: [], notebooks: [] };
+    if (!Array.isArray(cache.folders)) cache.folders = []; // thư mục con trong project (mục 5)
     return cache;
   }
   const save = (idx) => kv.set(IDX, idx);
@@ -52,11 +53,39 @@ function createLibrary(kv) {
       await save(idx);
       return true;
     }),
+    // ----- thư mục con: { id, name, color, projectId } -----
+    async folders(projectId) { return (await load()).folders.filter((f) => !projectId || f.projectId === projectId); },
+    createFolder: (projectId, name, color = PROJECT_COLORS[1]) => serial(async () => {
+      name = String(name || '').trim();
+      if (!name) throw new Error('Tên thư mục không được để trống');
+      const idx = await load();
+      if (!idx.projects.some((p) => p.id === projectId)) throw new Error('Thư mục phải nằm trong một project');
+      const f = { id: uid('fd'), name, color, projectId, created: Date.now() };
+      idx.folders.push(f);
+      await save(idx);
+      return f;
+    }),
+    updateFolder: (id, { name, color } = {}) => serial(async () => {
+      const idx = await load();
+      const f = idx.folders.find((x) => x.id === id);
+      if (!f) return false;
+      if (name != null && String(name).trim()) f.name = String(name).trim();
+      if (color) f.color = color;
+      await save(idx);
+      return true;
+    }),
+    deleteFolder: (id) => serial(async () => {
+      const idx = await load();
+      idx.folders = idx.folders.filter((f) => f.id !== id);
+      for (const n of idx.notebooks) if (n.folderId === id) n.folderId = null; // sổ ở lại project
+      await save(idx);
+    }),
     deleteProject: (id) => serial(async () => {
       const idx = await load();
       idx.projects = idx.projects.filter((p) => p.id !== id);
+      idx.folders = idx.folders.filter((f) => f.projectId !== id);
       const affected = idx.notebooks.filter((n) => n.projectId === id);
-      for (const n of affected) n.projectId = null;
+      for (const n of affected) { n.projectId = null; n.folderId = null; }
       await save(idx);
       for (const n of affected) {
         const d = await kv.get(docKey(n.id));
@@ -65,10 +94,11 @@ function createLibrary(kv) {
     }),
 
     /** projectId: 'all' | 'none' | id; query: chuỗi tìm (không phân biệt dấu). */
-    async list({ projectId = 'all', query = '' } = {}) {
+    async list({ projectId = 'all', folderId = 'all', query = '' } = {}) {
       const q = normalizeText(query);
       return (await load()).notebooks
         .filter((n) => projectId === 'all' || (projectId === 'none' ? !n.projectId : n.projectId === projectId))
+        .filter((n) => folderId === 'all' || (folderId === 'none' ? !n.folderId : n.folderId === folderId))
         .filter((n) => !q || normalizeText(n.name).includes(q))
         .sort((a, b) => b.updated - a.updated);
     },
@@ -77,7 +107,7 @@ function createLibrary(kv) {
     saveNotebook: (doc, { thumb = null } = {}) => serial(async () => {
       await kv.set(docKey(doc.id), doc);
       const idx = await load();
-      const meta = { id: doc.id, name: doc.name, projectId: doc.meta?.projectId ?? null, updated: Date.now(), pages: doc.pages.length, thumb };
+      const meta = { id: doc.id, name: doc.name, projectId: doc.meta?.projectId ?? null, folderId: doc.meta?.folderId ?? null, updated: Date.now(), pages: doc.pages.length, thumb };
       const i = idx.notebooks.findIndex((n) => n.id === doc.id);
       if (i >= 0) idx.notebooks[i] = { ...idx.notebooks[i], ...meta, thumb: thumb ?? idx.notebooks[i].thumb };
       else idx.notebooks.push(meta);
@@ -98,14 +128,17 @@ function createLibrary(kv) {
       if (d) { d.name = name; await kv.set(docKey(id), d); }
       return true;
     }),
-    move: (id, projectId) => serial(async () => {
+    move: (id, projectId, folderId = null) => serial(async () => {
       const idx = await load();
       const n = idx.notebooks.find((x) => x.id === id);
       if (!n) return false;
+      const f = folderId ? idx.folders.find((x) => x.id === folderId) : null;
+      if (f) projectId = f.projectId;
       n.projectId = projectId || null;
+      n.folderId = f ? f.id : null;
       await save(idx);
       const d = await kv.get(docKey(id));
-      if (d) { d.meta = { ...(d.meta || {}), projectId: projectId || null }; await kv.set(docKey(id), d); }
+      if (d) { d.meta = { ...(d.meta || {}), projectId: projectId || null, folderId: n.folderId }; await kv.set(docKey(id), d); }
       return true;
     }),
     async duplicate(id) {

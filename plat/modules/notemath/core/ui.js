@@ -88,6 +88,8 @@ function createUI({ root, bus, i18n, settings, isActive, moduleName }) {
   const toolbar = $('#nm-toolbar');
   const optionsBar = $('#nm-tool-options');
   const sides = { left: $('#nm-left-panels'), right: $('#nm-right-panels') };
+  const barHosts = { top: $('#nm-bar-top'), bottom: $('#nm-bar-bottom') };
+  const bars = [];
   const statusEl = $('#nm-status-right');
   const toastsEl = $('#nm-toasts');
   const t = (s, v) => i18n.t(s, v);
@@ -150,6 +152,7 @@ function createUI({ root, bus, i18n, settings, isActive, moduleName }) {
 
   function refresh() {
     for (const b of buttons) updateButton(b);
+    for (const b of bars) b.refresh();
     refreshGroups();
     for (const p of panels) {
       p.setTitle(p.o.title);
@@ -160,6 +163,25 @@ function createUI({ root, bus, i18n, settings, isActive, moduleName }) {
       s.el.title = t(s.title);
       s.el.hidden = !isActive(s.owner, s.feature) || !s.text;
     }
+  }
+
+  /** Thanh ngang trên (dưới thanh tab trình duyệt) hoặc dưới trang: module tự vẽ nội dung trong render(el). Ẩn khi tính năng tắt hoặc render trả false. */
+  function addBar(owner, o) {
+    const host = barHosts[o.side || 'bottom'];
+    const el = h('div', { class: 'nm-bar-part', dataset: { bar: `${owner}.${o.id}` }, style: 'display:flex;gap:2px;align-items:stretch' });
+    if (host) host.append(el);
+    const b = {
+      owner, o, el,
+      refresh() {
+        const on = isActive(owner, o.feature) && o.render(el) !== false;
+        el.hidden = !on;
+        const side = o.side || 'bottom';
+        if (host) host.hidden = !bars.some((x) => (x.o.side || 'bottom') === side && !x.el.hidden);
+      },
+    };
+    bars.push(b);
+    b.refresh();
+    return { el, refresh: () => b.refresh() };
   }
 
   function addPanel(owner, o) {
@@ -291,7 +313,7 @@ function createUI({ root, bus, i18n, settings, isActive, moduleName }) {
   }
 
   return {
-    h, addButton, addPanel, refresh, setToolOptions, setActiveTool, toast, dialog, confirm, setStatus,
+    h, addButton, addPanel, addBar, refresh, setToolOptions, setActiveTool, toast, dialog, confirm, setStatus,
     listButtons: () => buttons.map((b) => ({ id: b.fullId, owner: b.owner, icon: b.o.icon, label: t(b.o.label || b.o.title || b.o.id), module: t(moduleName(b.owner)) })),
     forModule(owner, hp) {
       const g = (fn, where, feature) => (fn ? hp.guard(fn, where, feature) : fn);
@@ -299,6 +321,7 @@ function createUI({ root, bus, i18n, settings, isActive, moduleName }) {
         h,
         addButton: (o) => addButton(owner, { ...o, onClick: g(o.onClick, `nút ${o.id}`, o.feature) }),
         addPanel: (o) => addPanel(owner, { ...o, render: g(o.render, `panel ${o.id}`, o.feature), onOpen: g(o.onOpen, `mở panel ${o.id}`, o.feature) }),
+        addBar: (o) => addBar(owner, { ...o, render: g(o.render, `thanh ${o.id}`, o.feature) }),
         setStatus: (key, o = {}) => setStatus(owner, key, { ...o, onClick: g(o.onClick, `trạng thái ${key}`, o.feature) }),
         toast, dialog, confirm,
         listButtons: () => buttons.map((b) => ({ id: b.fullId, owner: b.owner, icon: b.o.icon, label: t(b.o.label || b.o.title || b.o.id), module: t(moduleName(b.owner)) })),

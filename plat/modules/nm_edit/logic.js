@@ -40,5 +40,36 @@ function mapRect(r, from, to) {
   const sy = from.h ? to.h / from.h : 1;
   return { x: to.x + (r.x - from.x) * sx, y: to.y + (r.y - from.y) * sy, w: Math.max(1, r.w * sx), h: Math.max(1, r.h * sy) };
 }
-Object.assign(__exp, { HANDLES, selectionBox, handlePoints, handleAt, resizeBox, mapRect });
+/** Điểm nằm trong đa giác (khoanh vùng tự do, mục 28). poly = [x0, y0, x1, y1, ...] */
+function pointInPolygon(x, y, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 2; i < poly.length; j = i, i += 2) {
+    const xi = poly[i], yi = poly[i + 1], xj = poly[j], yj = poly[j + 1];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+/** Dòng kẻ của giấy để căn chữ viết tay (mục 31): bước và vị trí dòng đầu; giấy trơn → null. Khớp với drawPaper của phân hệ Sổ. */
+function paperLines(type) {
+  return { grid: { step: 25, from: 25 }, lines: { step: 36, from: 90 }, dots: { step: 25, from: 25 }, oly: { step: 40, from: 40 }, mm: { step: 10, from: 10 } }[type] || null;
+}
+/** Gộp các khung nằm cạnh nhau trên cùng một hàng thành "từ" (khoảng cách ngang ≤ gap, chồng nhau theo chiều dọc). */
+function groupWords(boxes, gap = 18) {
+  const order = boxes.map((b, i) => i).sort((a, b) => boxes[a].x - boxes[b].x);
+  const groups = [];
+  for (const i of order) {
+    const b = boxes[i];
+    const g = groups.find((G) => b.x <= G.x1 + gap && b.y < G.y1 && b.y + b.h > G.y0);
+    if (g) { g.ids.push(i); g.x1 = Math.max(g.x1, b.x + b.w); g.y0 = Math.min(g.y0, b.y); g.y1 = Math.max(g.y1, b.y + b.h); }
+    else groups.push({ ids: [i], x1: b.x + b.w, y0: b.y, y1: b.y + b.h });
+  }
+  return groups;
+}
+/** Độ dời dọc để đáy của từ (y1) nằm đúng trên dòng kẻ gần nhất. */
+function snapToLine(y1, lines) {
+  if (!lines) return 0;
+  const k = Math.max(0, Math.round((y1 - lines.from) / lines.step));
+  return lines.from + k * lines.step - y1;
+}
+Object.assign(__exp, { HANDLES, selectionBox, handlePoints, handleAt, resizeBox, mapRect, pointInPolygon, paperLines, groupWords, snapToLine });
 });

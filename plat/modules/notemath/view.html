@@ -121,6 +121,8 @@
 #v-notemath .chip { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
 #v-notemath .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 #v-notemath .chip.add { border-style: dashed; color: var(--muted); }
+#v-notemath .chips.folders { width: 100%; padding-left: 10px; border-left: 2px solid var(--line); margin-top: 2px; }
+#v-notemath .chip.small { font-size: 12px; padding: 2px 8px; }
 #v-notemath .chip.danger { color: var(--bad); }
 #v-notemath .chip-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--chip, #999); display: inline-block; }
 #v-notemath .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
@@ -199,6 +201,16 @@
 }
 
 #v-notemath .nm-msg{margin:0}
+/* thanh tab sổ (trên) và thanh sheet (dưới): mục 3, 8 */
+#v-notemath .nm-bar{display:flex;align-items:stretch;gap:2px;padding:3px 6px 0;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin;flex:none}
+#v-notemath #nm-bar-bottom{border-bottom:0;border-top:1px solid var(--line);padding:0 6px 3px}
+#v-notemath .nm-tab{display:inline-flex;align-items:center;gap:6px;max-width:220px;padding:5px 6px 5px 12px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:transparent;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+#v-notemath #nm-bar-bottom .nm-tab{border-radius:0 0 8px 8px;border-top:0;border-bottom:1px solid transparent;padding:5px 12px}
+#v-notemath .nm-tab span{overflow:hidden;text-overflow:ellipsis}
+#v-notemath .nm-tab.on{background:var(--surface);color:var(--ink);border-color:var(--line);font-weight:600}
+#v-notemath .nm-tab .x{border:0;background:none;color:var(--muted);font:inherit;cursor:pointer;padding:0 4px;border-radius:4px;line-height:1}
+#v-notemath .nm-tab .x:hover{background:var(--panel);color:var(--bad)}
+#v-notemath .nm-tab.add{padding:5px 10px;font-weight:600}
 /* 5 cây bút (mục 11) */
 #v-notemath .pen-slot{display:inline-flex;flex-direction:column;align-items:center;gap:1px;min-width:34px;border:1px solid transparent;border-radius:8px;background:transparent;padding:3px 4px;cursor:pointer;color:var(--muted);font:inherit}
 #v-notemath .pen-slot i{display:block;width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
@@ -209,6 +221,7 @@
 <section class="view" id="v-notemath" hidden>
   <div class="vhead"><div><h1>NoteMath</h1><p>Sổ ghi chép, bảng giảng: viết tay, chữ, đường kẻ, ảnh, nhiều trang và thư viện sổ. Hình có sẵn, dựng hình và đồ thị hàm số dùng phân hệ ToánPad; máy tính dùng phân hệ Giả lập máy tính.</p></div></div>
   <div class="nm-app" id="nm-app" data-noi18n>
+    <div id="nm-bar-top" class="nm-bar" hidden></div>
     <header id="nm-toolbar" aria-label="Thanh công cụ NoteMath"></header>
     <div id="nm-tool-options" hidden></div>
     <main id="nm-workspace">
@@ -216,6 +229,7 @@
       <section id="nm-stage"><canvas id="nm-canvas" aria-label="Trang sổ"></canvas></section>
       <aside id="nm-right-panels"></aside>
     </main>
+    <div id="nm-bar-bottom" class="nm-bar" hidden></div>
     <footer id="nm-statusbar">
       <span id="nm-status-left">NoteMath</span>
       <span id="nm-status-right"></span>

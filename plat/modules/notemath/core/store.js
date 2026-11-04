@@ -20,19 +20,23 @@ const DEFAULT_PAPER = { type: 'grid', color: '#cfdbe9' };
 const DOC_FORMAT = 'nmath';
 const DOC_FORMATS = ['nmath', 'nrn']; // 'nrn' = định dạng cũ, vẫn mở được
 
-function createPage() {
-  return { id: uid('pg'), objects: [], background: null };
+function createPage(sheet = null) {
+  return { id: uid('pg'), objects: [], background: null, ...(sheet ? { sheet } : {}) };
 }
+/** Sheet (mục 8): sổ chia thành nhiều sheet, mỗi trang thuộc đúng một sheet (page.sheet = id). */
+function createSheet(name = 'Sheet 1') { return { id: uid('sh'), name }; }
 
 function createEmptyDoc(name = DEFAULT_NAME) {
   const now = Date.now();
+  const sh = createSheet();
   return {
     format: DOC_FORMAT,
     version: 2,
     id: uid('nb'),
     name,
     paper: { ...DEFAULT_PAPER },
-    pages: [createPage()],
+    sheets: [sh],
+    pages: [createPage(sh.id)],
     assets: {},
     meta: { created: now, updated: now, projectId: null, lastPage: 0 },
   };
@@ -73,6 +77,7 @@ function normalizeDoc(d) {
   doc.pages = doc.pages.map((p) => {
     const page = {
       id: p?.id || uid('pg'),
+      sheet: p?.sheet,
       background: p?.background ?? null,
       objects: Array.isArray(p?.objects)
         ? p.objects.filter((o) => o && typeof o.type === 'string' && Number.isFinite(o.x) && Number.isFinite(o.y))
@@ -88,6 +93,12 @@ function normalizeDoc(d) {
     }
     return page;
   });
+  // sheet: sổ cũ chưa có → một sheet chứa mọi trang; trang trỏ tới sheet không tồn tại → về sheet đầu
+  doc.sheets = Array.isArray(doc.sheets) ? doc.sheets.filter((s) => s && s.id).map((s) => ({ id: s.id, name: String(s.name || 'Sheet') })) : [];
+  if (!doc.sheets.length) doc.sheets = [createSheet()];
+  const ids = new Set(doc.sheets.map((s) => s.id));
+  for (const p of doc.pages) if (!ids.has(p.sheet)) p.sheet = doc.sheets[0].id;
+  doc.sheets = doc.sheets.filter((s) => doc.pages.some((p) => p.sheet === s.id));
   return doc;
 }
 
@@ -101,7 +112,7 @@ function deepFreeze(o) {
 /** Ảnh chụp nhẹ: chỉ sao chép phần "vỏ" của tài liệu; các trang dùng chung và bị đóng băng. */
 function snapshot(doc) {
   for (const p of doc.pages) deepFreeze(p);
-  return { ...doc, paper: { ...doc.paper }, meta: { ...doc.meta }, pages: doc.pages.slice() };
+  return { ...doc, paper: { ...doc.paper }, meta: { ...doc.meta }, sheets: (doc.sheets || []).map((x) => ({ ...x })), pages: doc.pages.slice() };
 }
 
 function createStore(bus) {
@@ -135,7 +146,7 @@ function createStore(bus) {
         const p = doc.pages[i];
         if (p && (needSnap || Object.isFrozen(p))) doc.pages[i] = structuredClone(p);
       }
-      if (needSnap) { doc.meta = { ...doc.meta }; doc.paper = { ...doc.paper }; }
+      if (needSnap) { doc.meta = { ...doc.meta }; doc.paper = { ...doc.paper }; doc.sheets = (doc.sheets || []).map((x) => ({ ...x })); }
       let result;
       try {
         result = mutator(doc);
@@ -241,5 +252,5 @@ function createStore(bus) {
   };
   return store;
 }
-Object.assign(__exp, { DEFAULT_NAME, DEFAULT_PAPER, DOC_FORMAT, DOC_FORMATS, createPage, createEmptyDoc, putAsset, usedAssetIds, normalizeDoc, createStore });
+Object.assign(__exp, { DEFAULT_NAME, DEFAULT_PAPER, DOC_FORMAT, DOC_FORMATS, createPage, createSheet, createEmptyDoc, putAsset, usedAssetIds, normalizeDoc, createStore });
 });
