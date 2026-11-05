@@ -85,6 +85,7 @@ function footLine(a,p,q){ const u=V3.sub(q,p), uu=V3.dot(u,u); if(uu<1e-18) retu
 const depsOf=u=>u.ids||(u.a?[u.a,u.b]:[]);
 function ptOf(u,M){
   if(u.t==='xyz') return u.p;
+  if(u.t==='gx') return gxPoint(u,M);
   const ps=depsOf(u).map(i=>M[i]&&M[i].p); if(!ps.length||ps.some(p=>!p)) return null;
   if(u.t==='mid') return lerp3(ps[0],ps[1],.5);
   if(u.t==='div') return lerp3(ps[0],ps[1],u.k);
@@ -152,10 +153,11 @@ function sectionOf(ps){
 function sphOf(f,M){ const c=M[f.ids[0]]; if(!c) return null; const r=f.ids.length>1?(M[f.ids[1]]?dist3(c.p,M[f.ids[1]].p):NaN):f.r; return isFinite(r)&&r>0?{c:c.p,r:r}:null; }
 
 /* ----- số đo: khoảng cách, góc, thể tích, diện tích (đối số: 1 điểm, 2 điểm = đường thẳng, ≥ 3 điểm = mặt phẳng) ----- */
-function geomOf(ids,M){ const ps=ids.map(i=>M[i]&&M[i].p); if(!ps.length||ps.some(p=>!p)) return null; return ps.length===1?{k:0,p:ps[0],ps:ps}:ps.length===2?{k:1,a:ps[0],b:ps[1],u:V3.sub(ps[1],ps[0]),ps:ps}:{k:2,a:ps[0],n:nrmOf(ps[0],ps[1],ps[2]),ps:ps}; }
+function geomOf(ids,M){ if(ids.length===1&&!M[ids[0]]) return objG(ids[0],M); const ps=ids.map(i=>M[i]&&M[i].p); if(!ps.length||ps.some(p=>!p)) return null; return ps.length===1?{k:0,p:ps[0],ps:ps}:ps.length===2?{k:1,a:ps[0],b:ps[1],u:V3.sub(ps[1],ps[0]),ps:ps}:{k:2,a:ps[0],n:nrmOf(ps[0],ps[1],ps[2]),ps:ps}; }
 const parl=(a,b)=>V3.len(V3.cross(a,b))<1e-9*V3.len(a)*V3.len(b);
 function measureOf(o,M){
   let A=geomOf(o.A,M), B=o.B?geomOf(o.B,M):null; if(!A||(o.B&&!B)) return null;
+  const xr=measureExt3(o,A,B); if(xr!==undefined) return xr;
   if(o.t==='dist'){ if(A.k>B.k){ const t=A; A=B; B=t; }
     const toPl=(p,F)=>{ const f=footPlane(p,F.ps[0],F.ps[1],F.ps[2]); return {v:dist3(p,f),show:[[p,f]]}; };
     if(A.k===0&&B.k===0) return {v:dist3(A.p,B.p),show:[[A.p,B.p]]};
@@ -178,7 +180,7 @@ function measureOf(o,M){
 function trigNote(dg){ const a=dg*PI_/180, c=Math.cos(a), sn=Math.sin(a), L=[['cos',c],['sin',sn]]; if(Math.abs(c)>1e-9) L.push(['tan',sn/c]);
   const ok=L.map(x=>[x[0],exactForm(x[1])]).filter(x=>x[1]).sort((p,q)=>p[1].length-q[1].length); return ok.length?' <span class="hint">('+ok[0][0]+' = '+ok[0][1]+')</span>':''; }
 const MKIND={0:'điểm',1:'đường thẳng',2:'mặt phẳng'};
-function argName(ids,M){ const s=ids.map(i=>M[i]?esc(M[i].name):'?').join(''); return ids.length>=3?'('+s+')':s; }
+function argName(ids,M){ if(ids.length===1&&!M[ids[0]]) return objName3(ids[0]); const s=ids.map(i=>M[i]?esc(M[i].name):'?').join(''); return ids.length>=3?'('+s+')':s; }
 function mText3(o,M,r){
   if(!r) return 'Số đo không xác định';
   if(o.t==='dist') return '<i>d</i>('+argName(o.A,M)+', '+argName(o.B,M)+') = <b>'+fe(r.v)+'</b>'+(r.note?' <span class="hint">('+r.note+')</span>':'');
@@ -200,7 +202,7 @@ function solidDraw(){
   so.c=m.V.length?m.c:pts.length?[0,1,2].map(k=>(hiC[k]+loC[k])/2):[L/4,L/4,L/4];
   let rad=1; pts.forEach(o=>{ rad=Math.max(rad,dist3(o.p,so.c)); }); m.V.forEach(v=>{ rad=Math.max(rad,dist3(v,so.c)); });
   if(m.sphere) rad=Math.max(rad,dist3(m.sphere.c,so.c)+m.sphere.r);
-  so.uf.forEach(f=>{ if(f.type==='sph'){ const s=sphOf(f,M); if(s) rad=Math.max(rad,dist3(s.c,so.c)+s.r); } });
+  so.uf.forEach(f=>{ if(f.type==='sph'){ const s=sphOf(f,M); if(s) rad=Math.max(rad,dist3(s.c,so.c)+s.r); } else { const e=extentExt3(f,M); if(e) rad=Math.max(rad,e); } });
   if(axes){ ex.forEach((e,k)=>{ rad=Math.max(rad,dist3(mul3(e,L+0.5),so.c),dist3(mul3(e,Math.floor(loC[k])),so.c)); }); rad=Math.max(rad,V3.len(so.c)); }
   so.k=190/rad*so.zoom; so.rad=rad;
   const pr=p=>{ const r=rot(p); return [300+r[0]*so.k,225-r[2]*so.k]; };
@@ -237,7 +239,8 @@ function solidDraw(){
   if(showH) m.E.forEach(e=>{ if(!e.smooth&&!e.f.some(i=>vis[i])) h+=seg(VP[e.a],VP[e.b],'eh'); });
   if(fill&&m.F.length){ if(m.round){ const hull=hull2(VP); if(hull.length>2) h+=poly(hull,'face'); } else m.F.forEach((f,i)=>{ if(vis[i]) h+=poly(f.map(v=>VP[v]),'face'); }); }
   // mặt vẽ thêm
-  so.uf.forEach(f=>{ if(hid(f.id)) return; const ok=f.ids.every(i=>M[i]); if(!ok) return; const ps=f.ids.map(i=>M[i].p);
+  const X3={pr:pr,seg:seg,seg3:seg3,poly:poly,lineExt:lineExt,f1:f1,showH:showH,M:M,rad:rad,cut:occ};
+  so.uf.forEach(f=>{ if(hid(f.id)) return; const xd=drawExt3(f,X3); if(xd){ h+=xd.h; hits+=xd.hits; if(so.pick===f.id) pk+=xd.pk; return; } const ok=f.ids.every(i=>M[i]); if(!ok) return; const ps=f.ids.map(i=>M[i].p);
     if(f.type==='plane'){ const q=planePatch(ps); if(q){ const Q=q.map(pr); h+=poly(Q,'uplane'); hits+=poly(Q,'fhit',' data-o="'+f.id+'"'); if(so.pick===f.id) pk+=poly(Q,'uplane pk'); } }
     else if(f.type==='sph'){ const s=sphOf(f,M); if(!s) return; const c=pr(s.c), r=s.r*so.k, cd=rot(s.c)[1], eq=Array.from({length:73},(_,i)=>{ const t=2*PI_*i/72; return add3(s.c,[s.r*Math.cos(t),s.r*Math.sin(t),0]); });
       h+='<circle class="ush" cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="'+f1(r)+'"/>'; for(let i=0;i<72;i++){ const fr=rot(lerp3(eq[i],eq[i+1],.5))[1]<=cd; if(fr||showH) h+=seg(pr(eq[i]),pr(eq[i+1]),'ush2'+(fr?'':' h')); }
@@ -290,7 +293,7 @@ function objDesc(id,M){
   if(o) return 'Điểm <b>'+esc(o.name)+'</b>'+c3(o.p)+(o.u&&o.u.t!=='xyz'?' <span class="hint">'+ptNote(o.u,M)+'</span>':'');
   const u=so.us.find(x=>x.id===id); if(u){ if(!M[u.a]||!M[u.b]) return null; const nm=esc(M[u.a].name)+esc(M[u.b].name); const d=V3.sub(M[u.b].p,M[u.a].p);
     return u.k==='line'?'Đường thẳng <b>'+nm+'</b> <span class="hint">vectơ chỉ phương '+c3(d)+'</span>':'Đoạn <b>'+nm+'</b> = '+fe(V3.len(d)); }
-  const f=so.uf.find(x=>x.id===id); if(f){ if(!f.ids.every(i=>M[i])) return null; const ps=f.ids.map(i=>M[i].p), j=f.ids.map(i=>esc(M[i].name)).join('');
+  const f=so.uf.find(x=>x.id===id); if(f){ if(EXT3[f.type]) return descExt3(f,M); if(!f.ids.every(i=>M[i])) return null; const ps=f.ids.map(i=>M[i].p), j=f.ids.map(i=>esc(M[i].name)).join('');
     if(f.type==='plane'){ const n=nrmOf(ps[0],ps[1],ps[2]); return 'Mặt phẳng <b>('+j+')</b>: '+eqStr(n,-V3.dot(n,ps[0])); }
     if(f.type==='pyr'){ const base=ps.slice(1), av=areaVec(base,base.map((_,i)=>i)), S=V3.len(av), hg=S?Math.abs(V3.dot(av,V3.sub(ps[0],base[0])))/S:0; return 'Hình chóp <b>'+esc(M[f.ids[0]].name)+'.'+f.ids.slice(1).map(i=>esc(M[i].name)).join('')+'</b>: <i>V</i> = '+fe(S*hg/3)+' ;  <i>S</i><sub>đáy</sub> = '+fe(S)+' ;  <i>h</i> = '+fe(hg); }
     if(f.type==='sph'){ const s=sphOf(f,M); if(!s) return null; const c=s.c, sg=v=>v<0?' + '+fmt(-v,2):' − '+fmt(v,2), t=(x,v)=>Math.abs(v)<1e-9?'<i>'+x+'</i>²':'(<i>'+x+'</i>'+sg(v)+')²';
@@ -324,8 +327,8 @@ function solidInfo(){
   const row=(id,color,text,del)=>{ n++; return '<div class="gobj'+(so.pick===id?' on':'')+(so.hide[id]?' off':'')+'" data-o="'+id+'"><span class="dot" style="background:'+color+'"></span><span class="t">'+text+'</span><button class="eyeb" data-eye="'+id+'" aria-label="'+(so.hide[id]?'Hiện':'Ẩn')+'" title="'+(so.hide[id]?'Hiện':'Ẩn')+'">'+eyeSvg(!so.hide[id])+'</button>'+(del?'<button class="x" data-del="'+id+'" aria-label="Xóa" title="Xóa">×</button>':'')+'</div>'; };
   const sec=(t,rows)=>{ if(rows) h+='<div class="ttl">'+t+'</div>'+rows; };
   sec('Điểm',pts.slice().map(o=>row(o.id,o.user?COL[1]:'var(--ink)',objDesc(o.id,M),o.user)).join(''));
-  sec('Đoạn thẳng, đường thẳng',so.us.map(u=>{ const t=objDesc(u.id,M); return t?row(u.id,COL[1],t,true):''; }).join(''));
-  sec('Mặt, khối',so.uf.map(f=>{ const t=objDesc(f.id,M); return t?row(f.id,f.type==='plane'||f.type==='sph'?COL[3]:f.type==='sec'?'var(--warn)':COL[2],t,true):''; }).join(''));
+  sec('Đoạn thẳng, đường thẳng, vectơ',so.us.map(u=>{ const t=objDesc(u.id,M); return t?row(u.id,COL[1],t,true):''; }).join('')+so.uf.filter(f=>LINE3.has(f.type)).map(f=>{ const t=objDesc(f.id,M); return t?row(f.id,COL[1],t,true):''; }).join(''));
+  sec('Mặt, khối',so.uf.filter(f=>!LINE3.has(f.type)).map(f=>{ const t=objDesc(f.id,M); return t?row(f.id,f.type==='plane'||f.type==='sph'?COL[3]:f.type==='sec'?'var(--warn)':COL[2],t,true):''; }).join(''));
   sec('Số đo',so.ms.map(o=>{ const t=objDesc(o.id,M); return t?row(o.id,'var(--accent)',t,true):''; }).join(''));
   box.innerHTML=h||'<span class="hint">Chưa có đối tượng nào.</span>';
   $('#solidCnt').textContent=n?'('+n+')':'';
@@ -340,11 +343,12 @@ function solidInfo(){
   $('#solidUndo').disabled=!so.undo.length; $('#solidRedo').disabled=!so.redo.length;
 }
 function solidDel(id){
-  if(!so.up.some(u=>u.id===id)){ so.us=so.us.filter(x=>x.id!==id); so.uf=so.uf.filter(x=>x.id!==id); so.ms=so.ms.filter(x=>x.id!==id); if(so.pick===id) so.pick=null; return; }
+  const flat=x=>Array.isArray(x)?x.reduce((r,y)=>r.concat(flat(y)),[]):x==null?[]:[x];
+  const refs=o=>flat([o.ids||[],o.args||[],o.a!=null&&o.b!=null?[o.a,o.b]:[],o.A||[],o.B||[]]);
   const gone=new Set([id]); let ch=true;
-  while(ch){ ch=false; so.up.forEach(u=>{ if(!gone.has(u.id)&&depsOf(u).some(i=>gone.has(i))){ gone.add(u.id); ch=true; } }); }
-  so.up=so.up.filter(u=>!gone.has(u.id)); so.us=so.us.filter(s=>!gone.has(s.a)&&!gone.has(s.b)); so.uf=so.uf.filter(f=>!f.ids.some(i=>gone.has(i)));
-  so.ms=so.ms.filter(o=>!o.A.concat(o.B||[]).some(i=>gone.has(i))); so.sel=so.sel.filter(i=>!gone.has(i)); if(gone.has(so.pick)) so.pick=null;
+  while(ch){ ch=false; [so.up,so.us,so.uf,so.ms].forEach(L=>L.forEach(o=>{ if(!gone.has(o.id)&&refs(o).some(i=>gone.has(i))){ gone.add(o.id); ch=true; } })); }
+  so.up=so.up.filter(o=>!gone.has(o.id)); so.us=so.us.filter(o=>!gone.has(o.id)); so.uf=so.uf.filter(o=>!gone.has(o.id)); so.ms=so.ms.filter(o=>!gone.has(o.id));
+  so.sel=so.sel.filter(i=>!gone.has(i)); if(gone.has(so.pick)) so.pick=null;
 }
 
 /* ----- công cụ (bấm điểm trên hình) ----- */
@@ -380,6 +384,7 @@ function addMeasure(t,A,B){ const o={id:nid('m'),t:t,A:A}; if(B) o.B=B; const M=
 function addPoint(t,ids,extra,name){ const u=Object.assign({id:nid('u'),name:name||solidName(),t:t,ids:ids},extra||{}); const M=solidPts().map; if(!ptOf(u,M)){ return t==='int'?'Không có giao điểm (song song hoặc không cắt nhau).':'Không dựng được điểm với các điểm đã chọn.'; } so.up.push(u); so.pick=u.id; so.res='<span>Đã dựng điểm <b>'+esc(u.name)+'</b>'+c3(ptOf(u,M))+'.</span>'; return ''; }
 const noCol=ps=>V3.len(nrmOf(ps[0],ps[1],ps[2]))>1e-9;
 function solidApply(tool,ids,name){
+  const xa=applyExt3(tool,ids,name); if(xa!==undefined) return xa;
   const u=ids.filter((x,i)=>ids.indexOf(x)===i), M=solidPts().map, P_=a=>a.map(i=>M[i].p);
   if(u.some(i=>!M[i])) return 'Có điểm chưa xác định.';
   so.res='';
@@ -423,9 +428,9 @@ function solidParse(txt){
 
 /* ----- lệnh kiểu GeoGebra (tên tiếng Việt không dấu hoặc tiếng Anh) ----- */
 const unacc=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');
-function argOf3(s){ const raw=s.trim(), inner=raw.replace(/^\((.*)\)$/,'$1'); const r=solidParse(inner); if(!r.err) return {ids:r.ids,raw:raw}; const v=val(inner.replace(/(\d),(\d)/g,'$1.$2')); if(isFinite(v)) return {num:v,raw:raw}; throw new Error(r.err); }
+function argOf3(s){ const raw=s.trim(), inner=raw.replace(/^\((.*)\)$/,'$1'); const ob=objByName3(raw,inner); if(ob) return {ids:[ob],o:ob,raw:raw}; const r=solidParse(inner); if(!r.err) return {ids:r.ids,raw:raw}; const v=val(inner.replace(/(\d),(\d)/g,'$1.$2')); if(isFinite(v)) return {num:v,raw:raw}; throw new Error(r.err); }
 const flat3=a=>a.reduce((s,x)=>x.ids?s.concat(x.ids):s,[]);
-const kOf=x=>x.ids?(x.ids.length===1?0:x.ids.length===2?1:2):-1;
+const kOf=x=>x.o?objKind3(x.o):x.ids?(x.ids.length===1?0:x.ids.length===2?1:2):-1;
 const SC=[
   [['TrungDiem','Midpoint'],'TrungDiem(A, B)','Trung điểm của đoạn AB.',(a,n)=>solidApply('mid',flat3(a),n)],
   [['TrongTam','Centroid'],'TrongTam(A, B, C)','Trọng tâm tam giác (3 điểm) hoặc tứ diện (4 điểm).',(a,n)=>solidApply('cen',flat3(a),n)],
@@ -450,12 +455,14 @@ function coordsOf(body){ const parts=body.indexOf(';')>=0?body.split(';'):splitA
 function cleanName(n){ if(!n) return ''; n=n.trim().replace(/['’`]/g,PRIME); if(!/^[A-Za-z][0-9₀-₉′]*$/.test(n)) throw new Error('Tên điểm là một chữ cái, có thể kèm số hoặc dấu phẩy trên, ví dụ M, A1, A′.'); n=n[0].toUpperCase()+n.slice(1); if(usedNames().has(n.toUpperCase())) throw new Error('Tên “'+n+'” đã được dùng.'); return n; }
 function runSolid(s){
   s=s.trim(); let name='', m;
-  if((m=s.match(/^([A-Za-z][0-9₀-₉'′’]*)\s*=\s*(.+)$/))){ name=m[1]; s=m[2].trim(); }
+  if(tryEq3(s)) return;
+  if((m=s.match(/^\(?([A-Za-zα-ωΔ][A-Za-z0-9₀-₉'′’]{0,3})\)?\s*=\s*(.+)$/))&&/^[A-Za-zÀ-ỹ]+\s*\(/.test(m[2].trim())&&findCmd(m[2].trim().match(/^[A-Za-zÀ-ỹ]+/)[0])){ name=m[1]; s=m[2].trim(); }
+  else if((m=s.match(/^([A-Za-z][0-9₀-₉'′’]*)\s*=\s*(.+)$/))){ name=m[1]; s=m[2].trim(); }
   if((m=s.match(/^([A-Za-z][0-9₀-₉'′’]*)?\s*\(([^()]*)\)$/))&&(!m[1]||!findCmd(m[1]))){ const p=coordsOf(m[2]); if(!p) throw new Error('Điểm cần ba tọa độ, ví dụ A = (1; 2; 3).'); const n=cleanName(name||m[1])||solidName(); so.up.push({id:nid('u'),name:n,t:'xyz',p:p}); so.pick='u'+so.uid; so.res='<span>Đã thêm điểm <b>'+esc(n)+'</b>'+c3(p)+'.</span>'; return; }
   if(!(m=s.match(/^([A-Za-zÀ-ỹ]+)\s*\((.*)\)$/))) throw new Error('Không hiểu lệnh. Ví dụ: A = (1; 2; 3), TrungDiem(A, B), KhoangCach(S, (ABC)).');
   const C=findCmd(m[1]); if(!C) throw new Error('Không có lệnh “'+m[1]+'”. Gõ vài chữ cái đầu để xem gợi ý.');
   if(!C[3]){ const p=coordsOf(m[2]); if(!p) throw new Error('Cú pháp: Diem(x, y, z).'); const n=cleanName(name)||solidName(); so.up.push({id:nid('u'),name:n,t:'xyz',p:p}); so.pick='u'+so.uid; so.res='<span>Đã thêm điểm <b>'+esc(n)+'</b>'+c3(p)+'.</span>'; return; }
-  const args=splitArgs3(m[2]).map(argOf3); const e=C[3](args,cleanName(name)); if(e) throw new Error(e);
+  const args=splitArgs3(m[2]).map(argOf3); const e=C[3](args,OBJCMD3.indexOf(C[0][0])>=0?objNameOk3(name):cleanName(name)); if(e) throw new Error(e);
 }
 function solidSuggest(){ const inp=$('#solidCmd'), s=inp.value, box=$('#solidSug'), full=s.match(/(?:^|=\s*)([A-Za-z]+)\s*\(/), mm=s.match(/(?:^|=\s*)([A-Za-z]+)$/);
   if(full){ const C=findCmd(full[1]); box.innerHTML=''; if(C) smsg(C[1]+' — '+C[2]); return; }
@@ -471,7 +478,7 @@ function solidSnap(){ const j=ser3(); if(so.undo[so.undo.length-1]!==j){ so.undo
 function solidLoad(j){ const d=JSON.parse(j); if(!d||!SOL[d.kind]) return false; so.kind=d.kind; so.d=d.d||{}; so.up=d.up||[]; so.us=d.us||[]; so.uf=d.uf||[]; so.ms=d.ms||[]; so.uid=d.uid||0; so.hide=d.hide||{}; so.sel=[]; if(so.pick&&!JSON.stringify(d).includes('"'+so.pick+'"')) so.pick=null;
   so.us.forEach(u=>{ if(!u.id) u.id=nid('g'); }); so.uf.forEach(f=>{ if(!f.id) f.id=nid('f'); }); renderDims(); solidModel(); return true; }
 const save3=()=>{ clearTimeout(refresh3.t); refresh3.t=0; try{ localStorage.setItem(SKEY,ser3()); }catch(e){} };
-function refresh3(){ solidInfo(); solidDraw(); clearTimeout(refresh3.t); refresh3.t=setTimeout(save3,400); }
+function refresh3(){ solidInfo(); solidDraw(); netDraw3(); clearTimeout(refresh3.t); refresh3.t=setTimeout(save3,400); }
 window.addEventListener('pagehide',()=>{ if(refresh3.t) save3(); });
 function renderDims(){
   const sel=$('#solidKind'); if(!sel.options.length) sel.innerHTML=Object.keys(SOL).map(k=>'<option value="'+k+'">'+esc(SOL[k].t)+'</option>').join(''); sel.value=so.kind;
@@ -493,9 +500,13 @@ function solidSet(kind){
 /* ----- sự kiện ----- */
 (function(){
   const svg=$('#solidSvg'); let drag=null;
-  svg.addEventListener('pointerdown',e=>{ const t=e.target&&e.target.dataset?e.target.dataset:{}; drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,hit:t.i,obj:t.o}; try{ svg.setPointerCapture(e.pointerId); }catch(_){} });
-  svg.addEventListener('pointermove',e=>{ if(!drag) return; so.yaw+=(e.clientX-drag.x)*0.01; so.pitch=Math.max(-PI_/2,Math.min(PI_/2,so.pitch+(e.clientY-drag.y)*0.01)); drag.x=e.clientX; drag.y=e.clientY; $('#solidView').value='std'; solidDraw(); });
-  svg.addEventListener('pointerup',e=>{ if(!drag) return; const moved=Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>6, hit=drag.hit, obj=drag.obj; drag=null;
+  svg.addEventListener('pointerdown',e=>{ const t=e.target&&e.target.dataset?e.target.dataset:{}; drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,hit:t.i,obj:t.o};
+    const u=t.i&&so.tool==='sel'?so.up.find(q=>q.id===t.i&&q.t==='xyz'):null; if(u){ drag.mv=u; drag.p0=u.p.slice(); drag.snap=ser3(); }
+    try{ svg.setPointerCapture(e.pointerId); }catch(_){} });
+  svg.addEventListener('pointermove',e=>{ if(!drag) return;
+    if(drag.mv){ if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<=4&&!drag.moving) return; drag.moving=true; const r=svg.getBoundingClientRect(), sc=600/r.width; drag.mv.p=dragPoint3(drag.p0,(e.clientX-drag.x0)*sc,(e.clientY-drag.y0)*sc,e.shiftKey); $('#solidDist').innerHTML='<span>Điểm <b>'+esc(drag.mv.name)+'</b>'+c3(drag.mv.p)+'</span>'; solidDraw(); netDraw3(); return; }
+    so.yaw+=(e.clientX-drag.x)*0.01; so.pitch=Math.max(-PI_/2,Math.min(PI_/2,so.pitch+(e.clientY-drag.y)*0.01)); drag.x=e.clientX; drag.y=e.clientY; $('#solidView').value='std'; solidDraw(); });
+  svg.addEventListener('pointerup',e=>{ if(!drag) return; if(drag.moving){ const sn=drag.snap; drag=null; if(so.undo[so.undo.length-1]!==sn){ so.undo.push(sn); so.redo=[]; } refresh3(); return; } const moved=Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>6, hit=drag.hit, obj=drag.obj; drag=null;
     if(moved) return;
     if(hit!==undefined){ solidPick(hit); solidInfo(); solidDraw(); return; }
     if(obj!==undefined){ so.pick=so.pick===obj?null:obj; solidInfo(); solidDraw(); return; }

@@ -20,7 +20,8 @@
         "tests/t_core4.js",
         "tests/t_notemath_gd6.js",
         "tests/t_toanpad_3d.js",
-        "tests/t_toanpad_classpad.js"
+        "tests/t_toanpad_classpad.js",
+        "tests/t_toanpad_oxyz.js"
     ],
     "toanpad": {
         "trang": "src/trang.html",
@@ -30,6 +31,7 @@
             "src/03_do_thi.js",
             "src/04_hinh_hoc.js",
             "src/05_hinh_khong_gian.js",
+            "src/05b_oxyz.js",
             "src/06_truc_so.js",
             "src/07_day_so.js",
             "src/08_thong_ke.js",

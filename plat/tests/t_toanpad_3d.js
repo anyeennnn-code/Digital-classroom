@@ -134,7 +134,7 @@ const D = path.resolve('dist'), JSX = process.env.JSXGRAPH_FILE && fs.existsSync
     let fr = null; for (let i = 0; i < 40 && !fr; i++) { await p2.waitForTimeout(250); fr = p2.frame({ url: /toanpad\.html/ }); }
     await fr.waitForSelector('#solidSvg', { state: 'attached' }); await p2.waitForTimeout(800);
     await fr.click('.tab[data-tab=solid]'); await fr.waitForTimeout(300);
-    const [d3] = await Promise.all([p2.waitForEvent('download', { timeout: 5000 }).catch(() => null), fr.locator('#pane-solid .dlrow [data-dlf=png]').click()]);
+    const [d3] = await Promise.all([p2.waitForEvent('download', { timeout: 5000 }).catch(() => null), fr.locator('#pane-solid .dlrow [data-dlf=png]').first().click()]);
     check('Trong Phòng Học Số: bấm Tải hình → trang chính lưu tệp (tên không dấu)', !!d3 && /^ToanPad - Hinh khong gian .*\.png$/.test(d3.suggestedFilename()), d3 && d3.suggestedFilename());
     const snap = await fr.evaluate(() => window.TPSnapshot().then((r) => new Promise((res) => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let dark = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 90) dark++; res(dark / (d.length / 4)); }; im.src = r.dataURL; })));
     check('Gửi sang NoteMath: ảnh hình không gian giữ màu (không bị tô đen)', snap < 0.08, String(snap));

@@ -50,6 +50,7 @@ const DLT=[
   { tab:'graph', at:'#gCv', name:'Do thi ham so', get:()=>$('#gCv') },
   { tab:'geo', at:'#geoCv', name:'Hinh hoc', get:()=>$('#geoCv') },
   { tab:'solid', at:'#solidSvg', name:'Hinh khong gian', get:()=>$('#solidSvg'), svg:true },
+  { tab:'solid', at:'#solidNet', name:'Hinh khai trien', get:()=>$('#solidNet'), svg:true },
   { tab:'nl', at:'#nlSvg', name:'Truc so', get:()=>$('#nlSvg'), svg:true },
   { tab:'seq', at:'#sqSvg', name:'Day so', get:()=>$('#sqSvg'), svg:true },
   { tab:'stat', at:'#st1Svg', name:'Bieu do thong ke', get:()=>$('#st1Svg'), svg:true },
