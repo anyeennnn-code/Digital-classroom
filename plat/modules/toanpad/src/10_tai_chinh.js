@@ -134,7 +134,7 @@ function finShow(){
   finWait('Nhập đủ số liệu rồi bấm Tính (hoặc bấm Tính bên cạnh ô cần tìm).');
 }
 /* chờ bấm Tính: xóa kết quả, biểu đồ, bảng cũ */
-function finWait(msg,st){ $('#finErr').hidden=true; const o=$('#finOut'); o.dataset.st=st||'init'; o.innerHTML='<span class="hint">'+msg+'</span>'; $('#finChartBox').hidden=true; const dl=$('#finChartBox').nextElementSibling; if(dl&&dl.classList.contains('dlrow')) dl.hidden=true; $('#finTbl').innerHTML=''; }
+function finWait(msg,st){ $('#finErr').hidden=true; const o=$('#finOut'); o.dataset.st=st||'init'; o.innerHTML='<span class="hint">'+msg+'</span>'; $('#finChartBox').hidden=true; const dl=$('#finChartBox').nextElementSibling; if(dl&&dl.classList.contains('dlrow')) dl.hidden=true; $('#finTbl').innerHTML=''; $('#finNoChart').hidden=false; }
 function finRun(solveK){
   const D=finDef(), err=$('#finErr'); err.hidden=true; let v=finRead(D);
   const F={solve:(k,vv)=>D.solve(k,vv)};
@@ -146,7 +146,7 @@ function finRun(solveK){
     const r=D.run(v,F); if(typeof r==='string') throw new Error(r);
     if(r.set) Object.keys(r.set).forEach(k=>{ const el=$('#ff_'+k); if(el&&!el.value.trim()) el.value=fP(+r.set[k].toPrecision(12)); });
     $('#finOut').innerHTML=(r.out||[]).map(q=>'<span>'+esc(q[0])+': <b>'+esc(q[1])+'</b></span>').join(''); $('#finOut').dataset.st='done';
-    $('#finChartBox').hidden=!r.chart; if(r.chart) $('#finSvg').innerHTML=fChart(r.chart); $('#finTbl').innerHTML=r.table||'';
+    $('#finChartBox').hidden=!r.chart; if(r.chart) $('#finSvg').innerHTML=fChart(r.chart); $('#finTbl').innerHTML=r.table||''; $('#finNoChart').hidden=!!(r.chart||r.table);
     $('#finChartBox').nextElementSibling&&$('#finChartBox').nextElementSibling.classList.contains('dlrow')&&($('#finChartBox').nextElementSibling.hidden=!r.chart);
   }catch(e){ err.textContent=e.message; err.hidden=false; $('#finOut').innerHTML=''; $('#finChartBox').hidden=true; $('#finTbl').innerHTML=''; }
   finRead(D); finSave();
