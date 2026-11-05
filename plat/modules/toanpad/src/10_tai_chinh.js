@@ -131,8 +131,10 @@ function finShow(){
   $('#finForm').innerHTML=finFields(D).map(f=>{ const v=saved[f.k]!=null?saved[f.k]:f.d, inp=f.t==='list'?'<textarea id="ff_'+f.k+'" rows="3">'+esc(v)+'</textarea>':'<input type="'+(f.t==='date'?'date':'text')+'" id="ff_'+f.k+'" value="'+esc(v)+'"'+(f.t==='date'?'':' inputmode="decimal"')+' autocomplete="off">';
     return (f.sec?'<div class="fsec">'+esc(f.sec)+'</div>':'')+'<div class="ffield"><label for="ff_'+f.k+'">'+esc(f.l)+'</label>'+inp+(f.solve?'<button class="btn" data-solve="'+f.k+'" title="Tính '+esc(f.l)+' từ các ô còn lại">Tính</button>':'<span></span>')+'</div>'; }).join('')
     +'<div class="row"><button class="btn primary" id="finGo">Tính</button></div>';
-  finRun();
+  finWait('Nhập đủ số liệu rồi bấm Tính (hoặc bấm Tính bên cạnh ô cần tìm).');
 }
+/* chờ bấm Tính: xóa kết quả, biểu đồ, bảng cũ */
+function finWait(msg,st){ $('#finErr').hidden=true; const o=$('#finOut'); o.dataset.st=st||'init'; o.innerHTML='<span class="hint">'+msg+'</span>'; $('#finChartBox').hidden=true; const dl=$('#finChartBox').nextElementSibling; if(dl&&dl.classList.contains('dlrow')) dl.hidden=true; $('#finTbl').innerHTML=''; }
 function finRun(solveK){
   const D=finDef(), err=$('#finErr'); err.hidden=true; let v=finRead(D);
   const F={solve:(k,vv)=>D.solve(k,vv)};
@@ -143,7 +145,7 @@ function finRun(solveK){
     if(need.length) throw new Error('Còn thiếu: '+need.map(f=>f.l).join(', ')+'.');
     const r=D.run(v,F); if(typeof r==='string') throw new Error(r);
     if(r.set) Object.keys(r.set).forEach(k=>{ const el=$('#ff_'+k); if(el&&!el.value.trim()) el.value=fP(+r.set[k].toPrecision(12)); });
-    $('#finOut').innerHTML=(r.out||[]).map(q=>'<span>'+esc(q[0])+': <b>'+esc(q[1])+'</b></span>').join('');
+    $('#finOut').innerHTML=(r.out||[]).map(q=>'<span>'+esc(q[0])+': <b>'+esc(q[1])+'</b></span>').join(''); $('#finOut').dataset.st='done';
     $('#finChartBox').hidden=!r.chart; if(r.chart) $('#finSvg').innerHTML=fChart(r.chart); $('#finTbl').innerHTML=r.table||'';
     $('#finChartBox').nextElementSibling&&$('#finChartBox').nextElementSibling.classList.contains('dlrow')&&($('#finChartBox').nextElementSibling.hidden=!r.chart);
   }catch(e){ err.textContent=e.message; err.hidden=false; $('#finOut').innerHTML=''; $('#finChartBox').hidden=true; $('#finTbl').innerHTML=''; }
@@ -155,5 +157,6 @@ $('#finSet').innerHTML=FSETS.map(s=>'<div class="ffield" style="grid-template-co
 $('#finSet').addEventListener('change',e=>{ const k=e.target.dataset.fs; if(!k) return; fset[k]=/^\d+$/.test(e.target.value)?+e.target.value:e.target.value; finSave(); finShow(); });
 $('#finForm').addEventListener('click',e=>{ const b=e.target.closest('[data-solve]'); if(b){ finRun(b.dataset.solve); return; } if(e.target.id==='finGo') finRun(); });
 $('#finForm').addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.tagName==='INPUT'){ e.preventDefault(); finRun(); } });
-$('#finForm').addEventListener('change',()=>finRun());
+const finStale=()=>{ if($('#finOut').dataset.st==='done'||!$('#finErr').hidden) finWait('Số liệu đã thay đổi, bấm Tính để tính lại.','stale'); finRead(finDef()); finSave(); };
+$('#finForm').addEventListener('input',finStale); $('#finForm').addEventListener('change',finStale);
 INIT.fin=function(){ finShow(); };
