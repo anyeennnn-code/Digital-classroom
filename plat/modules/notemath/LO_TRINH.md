@@ -157,6 +157,8 @@ Lý do: giáo viên dùng NoteMath chủ yếu để viết; đây là khác bi�
 | ToánPad | Đối chiếu danh sách hình có sẵn (hình chóp, lăng trụ, nón, trụ, cầu…) với mục 21; nút “Gửi hình sang NoteMath” | 21, 22 |
 | ToánPad | Đối chiếu đồ thị (điểm, vectơ, diện tích, tròn xoay, kiểu hiển thị) với mục 23, 24 | 23, 24 |
 
+Đã làm 05/11/2026: ToánPad – Hình không gian theo GeoGebra 3D (khối, lệnh, giao điểm, hình chiếu, thiết diện, khoảng cách, góc, thể tích), tải hình ở mọi thẻ của ToánPad; nút “Gửi sang NoteMath” giữ đúng màu hình SVG.
+
 ## 5. Không làm
 - Bản quyền, dùng thử 7 ngày (mục 2).
 - Cài như ứng dụng, dùng khi mất mạng (PWA của repo noteMath cũ): Phòng Học Số chạy trên claude.ai.

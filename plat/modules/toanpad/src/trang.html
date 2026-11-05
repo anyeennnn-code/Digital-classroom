@@ -105,7 +105,22 @@ th{color:var(--muted);font-weight:500}
 .svgbox .v.up{fill:var(--s2)}
 .svgbox .v.sel{stroke:var(--accent);stroke-width:3.5}
 .svgbox .us{stroke:var(--s2);stroke-width:2.5;stroke-linecap:round;fill:none}
-.svgbox .uface{fill:var(--s3);fill-opacity:.28;stroke:var(--s3);stroke-width:1.5;stroke-linejoin:round}
+.svgbox .uface{fill:var(--s3);fill-opacity:.22;stroke:none}
+.svgbox .usf{stroke:var(--s3);stroke-width:1.8;stroke-linecap:round;fill:none}
+.svgbox .usf.h{stroke-dasharray:6 5;stroke-width:1.3}
+.svgbox .ush{fill:var(--s4);fill-opacity:.07;stroke:var(--s4);stroke-width:1.6}
+.svgbox .usec{fill:var(--warn);fill-opacity:.22;stroke:none}
+.svgbox .ush2{stroke:var(--s4);stroke-width:1.2;fill:none}
+.svgbox .ush2.h{stroke-dasharray:4 4}
+.svgbox .ush2,.svgbox .us.h,.svgbox .usl.h,.svgbox .usc.h{stroke-dasharray:6 5}
+.svgbox .usl{stroke:var(--s2);stroke-width:1.8;stroke-linecap:round;fill:none}
+.svgbox .usc{stroke:var(--warn);stroke-width:2.2;stroke-linecap:round;fill:none}
+.svgbox .us.h,.svgbox .usl.h,.svgbox .usc.h{stroke-width:1.4}
+.svgbox .grd{stroke:var(--line);stroke-width:1;fill:none}
+.svgbox .pk{stroke:var(--accent)!important;stroke-width:4!important;stroke-opacity:.55}
+.svgbox polygon.pk{fill-opacity:.35}
+.svgbox .ohit{stroke:transparent;stroke-width:14;fill:none;cursor:pointer;pointer-events:stroke}
+.svgbox .fhit{fill:transparent;stroke:none;cursor:pointer}
 .svgbox .uplane{fill:var(--s4);fill-opacity:.16;stroke:var(--s4);stroke-width:1.2;stroke-dasharray:5 4;stroke-linejoin:round}
 .svgbox .axl{stroke:var(--accent);stroke-width:1.4;fill:none}
 .svgbox .axn{stroke:var(--accent);stroke-width:1.2;stroke-dasharray:3 4;fill:none}
@@ -294,9 +309,20 @@ button.dotb.sw.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
 .vecn{position:relative;display:inline-block;font-style:italic;padding-top:.3em}
 .vecn::before{content:"";position:absolute;left:0;right:1px;top:.2em;border-top:1px solid currentColor}
 .vecn::after{content:"";position:absolute;right:0;top:calc(.2em - 2px);width:4px;height:4px;border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(45deg)}
-#geoUndo:disabled,#geoRedo:disabled{opacity:.4;cursor:default}
+#solidUndo:disabled,#solidRedo:disabled,#geoUndo:disabled,#geoRedo:disabled{opacity:.4;cursor:default}
+#solidBar .btn.key{display:inline-flex;align-items:center;justify-content:center}
+#solidList{display:flex;flex-direction:column;gap:2px;max-height:52vh;overflow:auto}
+#solidList .ttl{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:8px 0 2px}
+#solidList .ttl:first-child{margin-top:0}
+#solidKind{max-width:100%}
+#solidView{max-width:190px}
+.gobj .eyeb{flex:none;border:0;background:none;color:var(--muted);cursor:pointer;padding:2px 4px;border-radius:6px;display:inline-flex}
+.gobj .eyeb:hover{color:var(--ink);background:var(--line)}
+.dlrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dlrow .hint{margin:0}
 @media (min-width:821px){ #pane-geo>.group{position:sticky;top:calc(env(safe-area-inset-top,0px) + 72px)} }
 @media (max-width:820px){ #pane-geo>.group{order:-1} }
+@media (max-width:820px){ #pane-solid>.group{order:-1} }
 </style>
 
 <div class="wrap">
@@ -482,18 +508,22 @@ button.dotb.sw.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
     <div class="panel">
       <div class="group">
         <h2>Hình ban đầu</h2>
-        <div class="row" id="solids">
-          <button class="btn" data-solid="box">Hình hộp chữ nhật</button>
-          <button class="btn" data-solid="pyr">Chóp tứ giác đều</button>
-          <button class="btn" data-solid="prism">Lăng trụ tam giác đều</button>
-          <button class="btn" data-solid="tet">Tứ diện đều</button>
-          <button class="btn" data-solid="free">Tự vẽ từ đầu</button>
-        </div>
+        <select id="solidKind" aria-label="Chọn hình ban đầu"></select>
         <div class="row" id="solidDims"></div>
         <div class="res" id="solidRes"></div>
       </div>
       <div class="group">
-        <h2>Bước 1: thêm điểm theo tọa độ</h2>
+        <h2>Nhập bằng lệnh</h2>
+        <div class="row"><input type="text" id="solidCmd" class="grow" placeholder="Ví dụ: M = (1; 2; 3) hoặc KhoangCach(S, (ABCD))" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Lệnh hình không gian"><button class="btn" id="solidCmdGo">Dựng</button></div>
+        <div class="chips" id="solidSug"></div>
+        <p class="hint" id="solidMsg" aria-live="polite"></p>
+        <details>
+          <summary class="hint" style="cursor:pointer">Các lệnh dùng được</summary>
+          <div class="res" id="solidHelp" style="margin-top:8px;font-size:13.5px;max-height:320px;overflow:auto"></div>
+        </details>
+      </div>
+      <div class="group">
+        <h2>Thêm điểm theo tọa độ</h2>
         <div class="row">
           <label class="lab" for="spx">x</label><input type="text" id="spx" class="num" value="4" inputmode="decimal">
           <label class="lab" for="spy">y</label><input type="text" id="spy" class="num" value="3" inputmode="decimal">
@@ -502,42 +532,40 @@ button.dotb.sw.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
         </div>
         <span class="err" id="spErr" hidden></span>
       </div>
-      <div class="group">
-        <h2>Bước 2: nối các điểm</h2>
-        <div class="row">
-          <button class="btn" data-st="seg">Đoạn thẳng</button>
-          <button class="btn" data-st="poly">Tam giác, tứ giác, đa giác</button>
-          <button class="btn" data-st="plane">Mặt phẳng</button>
-          <button class="btn" data-st="pyr">Hình chóp</button>
-          <button class="btn" data-st="mid">Trung điểm</button>
-          <button class="btn" data-st="measure">Đo khoảng cách</button>
-        </div>
-        <p class="hint" id="solidHint"></p>
-        <div class="res" id="solidDist"></div>
-        <div class="row"><button class="btn primary" id="solidDone" hidden>Hoàn tất</button></div>
-        <div class="row">
-          <label class="lab" for="solidNames">Hoặc gõ tên các điểm:</label>
-          <input type="text" id="solidNames" class="grow" placeholder="ví dụ ABCD" autocomplete="off" spellcheck="false">
-          <button class="btn" id="solidGo">Tạo</button>
-        </div>
-        <span class="err" id="solidErr" hidden></span>
+      <div class="group" id="solidPropBox" hidden>
+        <h2>Đối tượng đang chọn</h2>
+        <div class="group" id="solidProps"></div>
       </div>
       <div class="group">
-        <h2>Đối tượng đã vẽ thêm</h2>
-        <div class="group" id="solidList"></div>
+        <h2>Danh sách đối tượng <span class="hint" id="solidCnt"></span></h2>
+        <div id="solidList"></div>
         <div class="row"><button class="btn" id="solidClear">Xóa các đối tượng vẽ thêm</button></div>
-      </div>
-      <div class="group">
-        <h2>Hiển thị</h2>
-        <label class="row"><input type="checkbox" id="solidAxes" checked> <span>Trục tọa độ Oxyz</span></label>
-        <label class="row"><input type="checkbox" id="solidHidden" checked> <span>Nét đứt cho cạnh khuất</span></label>
-        <label class="row"><input type="checkbox" id="solidFill" checked> <span>Tô mặt nhìn thấy</span></label>
-        <div class="row"><button class="btn" id="solidReset">Đặt lại góc nhìn</button></div>
       </div>
     </div>
     <div class="group">
-      <div class="sheet"><svg id="solidSvg" class="svgbox" viewBox="0 0 600 450" role="img" aria-label="Hình không gian"></svg></div>
-      <p class="hint">Kéo trên hình để xoay. Mỗi vạch trên trục ứng với 1 đơn vị.</p>
+      <div class="gbar" id="solidBar">
+        <button class="btn" data-st="sel" aria-pressed="true">Chọn</button>
+        <button class="btn key" id="solidUndo" aria-label="Hoàn tác" title="Hoàn tác"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4"/><path d="M3 8h8.5a4.5 4.5 0 0 1 0 9H8"/></svg></button>
+        <button class="btn key" id="solidRedo" aria-label="Làm lại" title="Làm lại"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4l4 4-4 4"/><path d="M17 8H8.5a4.5 4.5 0 0 0 0 9H12"/></svg></button>
+        <button class="btn key" id="solidIn" aria-label="Phóng to" title="Phóng to">+</button>
+        <button class="btn key" id="solidOut" aria-label="Thu nhỏ" title="Thu nhỏ">−</button>
+        <select id="solidView" aria-label="Góc nhìn"><option value="std">Góc nhìn chuẩn</option><option value="top">Nhìn từ trên (Oxy)</option><option value="front">Nhìn chính diện (Oxz)</option><option value="side">Nhìn từ bên (Oyz)</option></select>
+      </div>
+      <div class="seg" id="solidGroups" role="tablist" aria-label="Nhóm công cụ"></div>
+      <div class="gtools" id="solidTools"></div>
+      <div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><p class="hint" id="solidHint" aria-live="polite" style="margin:0"></p><button class="btn primary" id="solidDone" hidden style="flex:none">Hoàn tất</button></div>
+      <div class="res" id="solidDist"></div>
+      <span class="err" id="solidErr" hidden></span>
+      <div class="sheet"><svg id="solidSvg" class="svgbox" viewBox="0 0 600 450" role="img" aria-label="Hình không gian" tabindex="0"></svg></div>
+      <div class="chk gopt">
+        <label><input type="checkbox" id="solidAxes" checked> Trục Oxyz</label>
+        <label><input type="checkbox" id="solidGrid"> Lưới Oxy</label>
+        <label><input type="checkbox" id="solidHidden" checked> Nét đứt cho phần khuất</label>
+        <label><input type="checkbox" id="solidFill" checked> Tô mặt</label>
+        <label><input type="checkbox" id="solidLabels" checked> Hiện tên điểm</label>
+        <label><input type="checkbox" id="solidSpin"> Tự xoay</label>
+      </div>
+      <p class="hint">Kéo trên hình để xoay, lăn chuột để phóng to. Bấm một điểm, đoạn hoặc mặt để chọn; phím Delete xóa đối tượng đang chọn. Mỗi vạch trên trục ứng với 1 đơn vị.</p>
     </div>
   </section>
 

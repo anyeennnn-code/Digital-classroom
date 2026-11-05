@@ -18,7 +18,8 @@
         "tests/t_core2.js",
         "tests/t_core3.js",
         "tests/t_core4.js",
-        "tests/t_notemath_gd6.js"
+        "tests/t_notemath_gd6.js",
+        "tests/t_toanpad_3d.js"
     ],
     "toanpad": {
         "trang": "src/trang.html",
