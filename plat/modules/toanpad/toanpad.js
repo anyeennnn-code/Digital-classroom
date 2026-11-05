@@ -1,9 +1,12 @@
 /* ===== ToánPad: khung nhúng toanpad.html, nhận lệnh từ các module khác qua toToanPad() ===== */
 (function(){
 let ready=false; const queue=[];
-function load(){ const f=$('#tpFrame'); if(!f) return null; if(!f.getAttribute('src')){ f.addEventListener('load',()=>{ setTimeout(()=>{ ready=true; while(queue.length) f.contentWindow.postMessage(queue.shift(),'*'); },400); }); f.setAttribute('src','toanpad.html'); } return f; }
+const lang=()=>window.I18N&&I18N.lang?I18N.lang():'vi';
+function load(){ const f=$('#tpFrame'); if(!f) return null; if(!f.getAttribute('src')){ f.addEventListener('load',()=>{ f.contentWindow.postMessage({ toanpad:'lang', lang:lang() },'*'); setTimeout(()=>{ ready=true; while(queue.length) f.contentWindow.postMessage(queue.shift(),'*'); },400); }); f.setAttribute('src','toanpad.html'); } return f; }
 function send(msg){ location.hash='toan'; const f=load(); if(!f) return; if(ready) f.contentWindow.postMessage(msg,'*'); else queue.push(msg); }
 ONSHOW.toan=load;
+/* ToánPad đổi ngôn ngữ theo trang chính */
+if(window.I18N&&I18N.on) I18N.on(l=>{ const f=$('#tpFrame'); if(f&&f.contentWindow&&f.getAttribute('src')) f.contentWindow.postMessage({ toanpad:'lang', lang:l },'*'); });
 window.TOANPAD={send:send};
 /* ToánPad nhờ trang chính lưu tệp (nút "Tải hình PNG / SVG"): trên claude.ai dùng khả năng downloads của trang, nơi khác tải bình thường */
 const ascii=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^\x20-\x7e]/g,'').replace(/[\\/:*?"<>|]+/g,'_').trim()||'ToanPad';

@@ -1,5 +1,5 @@
 /* ---------- Khởi động ---------- */
-const map={'tinh-toan':'cas','do-thi':'graph','hinh-hoc':'geo','hinh-khong-gian':'solid','truc-so':'nl','day-so':'seq','thong-ke':'stat'};
+const map={'tinh-toan':'cas','do-thi':'graph','hinh-hoc':'geo','hinh-khong-gian':'solid','truc-so':'nl','day-so':'seq','thong-ke':'stat','tai-chinh':'fin'};
 show(map[(location.hash||'').slice(1)]||'cas');
 
 /* ---------- Chụp hình: canvas, SVG (nhúng sẵn màu, nét, cỡ chữ đang hiển thị), chữ HTML của JSXGraph ---------- */
@@ -24,19 +24,6 @@ function svgClone(svg){
 }
 function svgCanvas(svg,scale){ const s=svgClone(svg); return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=Math.round(s.w*scale); c.height=Math.round(s.h*scale); c.getContext('2d').drawImage(im,0,0,c.width,c.height); res({canvas:c,w:s.w,h:s.h}); }; im.onerror=()=>rej(new Error('Không chụp được hình')); im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s.xml); }); }
 function flatCanvas(cv){ const c=document.createElement('canvas'); c.width=cv.width; c.height=cv.height; const g=c.getContext('2d'); g.fillStyle=paperC(); g.fillRect(0,0,c.width,c.height); g.drawImage(cv,0,0); return c; }
-/* Biểu đồ tần số ở thẻ Thống kê là các khối HTML: vẽ lại lên canvas */
-function barsCanvas(){
-  const bars=$$('#bars .bar'); if(!bars.length) return null;
-  const G=bars.map(b=>{ const t=b.getAttribute('title')||'', k=t.lastIndexOf(': '); return [t.slice(0,k),+t.slice(k+2)||0]; }), mx=Math.max.apply(null,G.map(g=>g[1]))||1;
-  const W=720,H=380,L=56,R=16,T=44,B=46,sc=2,c=document.createElement('canvas'); c.width=W*sc; c.height=H*sc; const g=c.getContext('2d'); g.scale(sc,sc);
-  g.fillStyle=paperC(); g.fillRect(0,0,W,H); g.fillStyle=tok('--ink'); g.font='600 16px system-ui,sans-serif'; g.textAlign='center'; g.fillText('Biểu đồ tần số',W/2,24);
-  const pw=W-L-R, ph=H-T-B, bw=pw/G.length; g.strokeStyle=tok('--line'); g.lineWidth=1; g.fillStyle=tok('--muted'); g.font='12px system-ui,sans-serif'; g.textAlign='right';
-  const step=Math.max(1,Math.ceil(mx/6)); for(let v=0;v<=mx;v+=step){ const y=T+ph-ph*v/mx; g.beginPath(); g.moveTo(L,y); g.lineTo(W-R,y); g.stroke(); g.fillText(String(v),L-8,y+4); }
-  G.forEach((q,i)=>{ const h=ph*q[1]/mx, x=L+i*bw+bw*0.12, w=bw*0.76; g.fillStyle=tok('--s1')||'#2F6FE4'; g.fillRect(x,T+ph-h,w,h); g.fillStyle=tok('--ink'); g.textAlign='center'; g.fillText(String(q[1]),x+w/2,T+ph-h-6); g.fillStyle=tok('--muted'); g.fillText(q[0],x+w/2,T+ph+18); });
-  g.save(); g.translate(16,T+ph/2); g.rotate(-Math.PI/2); g.textAlign='center'; g.fillText('Tần số',0,0); g.restore();
-  return c;
-}
-
 /* ---------- Gửi hình đang xem sang NoteMath (chỉ khi ToánPad chạy trong Phòng Học Số) ----------
    Chụp bảng vẽ của thẻ đang mở (canvas, hoặc SVG) thành ảnh PNG, kèm "nguồn" để NoteMath mở lại đúng thẻ, đúng hàm số. */
 function tpSnapshot(){
@@ -64,9 +51,13 @@ const DLT=[
   { tab:'geo', at:'#geoCv', name:'Hinh hoc', get:()=>$('#geoCv') },
   { tab:'solid', at:'#solidSvg', name:'Hinh khong gian', get:()=>$('#solidSvg'), svg:true },
   { tab:'nl', at:'#nlSvg', name:'Truc so', get:()=>$('#nlSvg'), svg:true },
-  { tab:'seq', at:'#qBoard', name:'Day so', get:()=>$('#qBoard svg'), svg:true },
-  { tab:'stat', at:'#barlab', name:'Bieu do tan so', get:()=>barsCanvas(), own:true },
-  { tab:'stat', at:'#sBoard', name:'Hoi quy tuyen tinh', get:()=>$('#sBoard svg'), svg:true }
+  { tab:'seq', at:'#sqSvg', name:'Day so', get:()=>$('#sqSvg'), svg:true },
+  { tab:'stat', at:'#st1Svg', name:'Bieu do thong ke', get:()=>$('#st1Svg'), svg:true },
+  { tab:'stat', at:'#st2Svg', name:'Hoi quy', get:()=>$('#st2Svg'), svg:true },
+  { tab:'stat', at:'#stdSvg', name:'Phan phoi xac suat', get:()=>$('#stdSvg'), svg:true },
+  { tab:'stat', at:'#sttSvg', name:'Kiem dinh', get:()=>$('#sttSvg'), svg:true },
+  { tab:'stat', at:'#stcSvg', name:'Khoang tin cay', get:()=>$('#stcSvg'), svg:true },
+  { tab:'fin', at:'#finSvg', name:'Tai chinh', get:()=>$('#finSvg'), svg:true }
 ];
 function doDownload(t,fmt,msg){
   const el=t.get(); const say=(s,bad)=>{ msg.textContent=s; msg.style.color=bad?'var(--bad,#c0392b)':''; clearTimeout(msg._t); msg._t=setTimeout(()=>{ msg.textContent=''; },3000); };
@@ -75,10 +66,10 @@ function doDownload(t,fmt,msg){
   if(fmt==='svg'){ const s=svgClone(el); saveBlob(new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+s.xml],{type:'image/svg+xml'}),base+'.svg'); say('Đã tạo tệp SVG.'); return; }
   const done=c=>c.toBlob(b=>{ if(!b){ say('Không tạo được ảnh.',true); return; } saveBlob(b,base+'.png'); say('Đã tạo ảnh PNG.'); },'image/png');
   if(t.svg) svgCanvas(el,2).then(o=>done(o.canvas)).catch(e=>say(e.message,true));
-  else done(t.own?el:flatCanvas(el));
+  else done(flatCanvas(el));
 }
 DLT.forEach(t=>{
-  const anchor=$(t.at); if(!anchor) return; const after=t.at==='#barlab'?anchor:(anchor.closest('.sheet')||anchor);
+  const anchor=$(t.at); if(!anchor) return; const after=anchor.closest('.sheet')||anchor;
   const row=document.createElement('div'); row.className='dlrow';
   row.innerHTML='<button type="button" class="btn" data-dlf="png" title="Tải hình về máy dạng ảnh PNG">Tải hình PNG</button>'+(t.svg?'<button type="button" class="btn" data-dlf="svg" title="Tải hình về máy dạng SVG (phóng to không vỡ nét)">Tải SVG</button>':'')+'<span class="hint" aria-live="polite"></span>';
   const msg=row.querySelector('.hint');
@@ -87,6 +78,12 @@ DLT.forEach(t=>{
 });
 window.TPDownload=(tab,fmt)=>{ const t=DLT.find(x=>x.tab===tab); if(t) doDownload(t,fmt||'png',document.createElement('span')); };
 
+/* ---------- Ngôn ngữ: theo Phòng Học Số (phs.lang, tin nhắn của trang chính); mở riêng thì có nút chọn ---------- */
+try{ const l=JSON.parse(localStorage.getItem('phs.lang')||'"vi"'); if(l==='en') setTpLang('en'); }catch(e){}
+if(window.parent===window){ const nav=$('nav.tabs'); if(nav){ const b=document.createElement('button'); b.type='button'; b.id='tpLang'; b.setAttribute('data-noen','');
+  b.style.cssText='margin-left:auto;border:1px solid currentColor;border-radius:8px;background:none;color:inherit;font:inherit;font-size:13px;padding:4px 10px;cursor:pointer;white-space:nowrap';
+  b.textContent=tpLang==='en'?'Tiếng Việt':'English'; b.title='Đổi ngôn ngữ / Change language';
+  b.addEventListener('click',()=>{ const l=tpLang==='en'?'vi':'en'; setTpLang(l); try{ localStorage.setItem('phs.lang',JSON.stringify(l)); }catch(e){} }); nav.appendChild(b); } }
 if(window.parent!==window){
   const nav=$('nav.tabs');
   if(nav){

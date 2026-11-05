@@ -119,14 +119,13 @@ const D = path.resolve('dist'), JSX = process.env.JSXGRAPH_FILE && fs.existsSync
     }
     await page.click('.tab[data-tab=stat]'); await page.waitForTimeout(500);
     f = await dl('stat', 'png');
-    check('Thống kê: tải biểu đồ tần số', !!f && f.name.includes('Bieu do tan so') && f.body.slice(1, 4).toString() === 'PNG');
-    if (JSX) {
-      const [d2] = await Promise.all([page.waitForEvent('download', { timeout: 4000 }).catch(() => null), page.locator('#pane-stat .dlrow').nth(1).locator('[data-dlf=png]').click()]);
-      check('Thống kê: tải hình hồi quy (JSXGraph, có số trên trục)', !!d2 && d2.suggestedFilename().includes('Hoi quy'));
-      await page.click('.tab[data-tab=seq]'); await page.waitForTimeout(500);
-      f = await dl('seq', 'svg');
-      check('Dãy số: tải SVG có chữ số trên trục', !!f && f.body.toString().includes('<text'), f && f.name);
-    } else console.log('  (bỏ qua Dãy số, hồi quy: không có JSXGraph — đặt JSXGRAPH_FILE)');
+    check('Thống kê: tải biểu đồ một biến', !!f && f.name.includes('Bieu do thong ke') && f.body.slice(1, 4).toString() === 'PNG', f && f.name);
+    await page.click('#stTabs [data-sv=two]'); await page.waitForTimeout(200);
+    const [d2] = await Promise.all([page.waitForEvent('download', { timeout: 4000 }).catch(() => null), page.locator('#pane-stat .stv[data-v=two] .dlrow [data-dlf=png]').click()]);
+    check('Thống kê: tải biểu đồ phân tán, hồi quy', !!d2 && d2.suggestedFilename().includes('Hoi quy'));
+    await page.click('.tab[data-tab=seq]'); await page.waitForTimeout(500);
+    f = await dl('seq', 'svg');
+    check('Dãy số: tải SVG có chữ số trên trục', !!f && f.body.toString().includes('<text'), f && f.name);
 
     // ===== trong Phòng Học Số: tải qua trang chính, gửi sang NoteMath giữ màu =====
     const p2 = await ctx.newPage(); await p2.route('**/*', route);
