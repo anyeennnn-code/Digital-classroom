@@ -2,7 +2,7 @@
 (function(){
 let ready=false; const queue=[];
 const lang=()=>window.I18N&&I18N.lang?I18N.lang():'vi';
-function load(){ const f=$('#tpFrame'); if(!f) return null; if(!f.getAttribute('src')){ f.addEventListener('load',()=>{ f.contentWindow.postMessage({ toanpad:'lang', lang:lang() },'*'); setTimeout(()=>{ ready=true; while(queue.length) f.contentWindow.postMessage(queue.shift(),'*'); },400); }); f.setAttribute('src','toanpad.html'); } return f; }
+function load(){ const f=$('#tpFrame'); if(!f) return null; if(!f.getAttribute('src')){ f.addEventListener('load',()=>{ f.contentWindow.postMessage({ toanpad:'lang', lang:lang() },'*'); if(window.THEME) f.contentWindow.postMessage({ toanpad:'theme', theme:THEME.get() },'*'); setTimeout(()=>{ ready=true; while(queue.length) f.contentWindow.postMessage(queue.shift(),'*'); },400); }); f.setAttribute('src','toanpad.html'); } return f; }
 function send(msg){ location.hash='toan'; const f=load(); if(!f) return; if(ready) f.contentWindow.postMessage(msg,'*'); else queue.push(msg); }
 ONSHOW.toan=load;
 /* ToánPad đổi ngôn ngữ theo trang chính */

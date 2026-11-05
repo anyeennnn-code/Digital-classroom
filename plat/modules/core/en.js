@@ -2,6 +2,8 @@
 I18N.add({
   'Phòng Học Số':'Digital Classroom',
   'Bản minh họa':'Demo',
+  'Nền tảng học tập GDPT 2018':'K-12 learning platform', 'Ngôn ngữ':'Language', 'Giao diện':'Theme', 'Tự động':'Auto', 'Sáng':'Light', 'Tối':'Dark',
+  'Mở danh sách phân hệ':'Open the module list', 'Giao diện sáng hoặc tối':'Light or dark theme',
   'Thí nghiệm, toán học, video bài mẫu và AI hướng dẫn trên một nền tảng':'Experiments, mathematics, sample lessons and AI tutoring on one platform',
   'Ngôn ngữ giao diện':'Interface language',
   'Phân hệ':'Modules', 'Học và làm':'Learn and do', 'Công cụ':'Tools',

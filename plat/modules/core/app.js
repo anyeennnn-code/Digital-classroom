@@ -26,8 +26,32 @@ function route(){ let h=(location.hash||'').slice(1); if(VIEWS.indexOf(h)<0) h=V
   curView=h; VIEWS.forEach(v=>{ const el=$('#v-'+v); if(el) el.hidden=v!==h; });
   $$('#side a').forEach(a=>{ if(a.dataset.v===h) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   if(ONSHOW[h]) try{ const r=ONSHOW[h](); if(r&&r.catch) r.catch(e=>PHS.err(h,e,'mở phân hệ')); }catch(e){ PHS.err(h,e,'mở phân hệ'); }
-  window.scrollTo(0,0); }
+  window.scrollTo(0,0); if(typeof SHELL!=='undefined') SHELL.menu(false); }
 window.addEventListener('hashchange',route);
+
+/* ----- giao diện sáng/tối dùng chung: THEME.get() 'system'|'light'|'dark', THEME.set(v), THEME.on(fn). Lưu ở store 'theme'.
+   'system' bỏ data-theme (theo hệ thống hoặc claude.ai). Khung ToánPad nhận { toanpad:'theme' }. ----- */
+const THEME=(function(){ const ln=[], OK=['system','light','dark']; let cur=store.get('theme','system'); if(OK.indexOf(cur)<0) cur='system';
+  function apply(){ const r=document.documentElement; if(cur==='system') r.removeAttribute('data-theme'); else r.dataset.theme=cur;
+    const f=document.getElementById('tpFrame'); if(f&&f.contentWindow&&f.getAttribute('src')) try{ f.contentWindow.postMessage({ toanpad:'theme', theme:cur },'*'); }catch(e){} }
+  function set(v){ if(OK.indexOf(v)<0) v='system'; if(v===cur) return; cur=v; store.set('theme',v); apply(); ln.forEach(f=>{ try{ f(v); }catch(e){ PHS.err('core',e,'đổi giao diện'); } }); }
+  apply(); return { get:()=>cur, set:set, on:f=>{ ln.push(f); }, apply:apply }; })();
+window.THEME=THEME;
+
+/* ----- khung trang: nút menu trên điện thoại, nút chọn giao diện, biểu tượng ở đầu mỗi phân hệ ----- */
+const SHELL=(function(){ const rail=$('#rail'), btn=$('#menuBtn');
+  function menu(open){ if(!rail||!btn) return; if(open==null) open=!rail.classList.contains('open'); rail.classList.toggle('open',open); btn.setAttribute('aria-expanded',String(open)); }
+  if(btn) btn.addEventListener('click',e=>{ e.stopPropagation(); menu(); });
+  document.addEventListener('click',e=>{ if(rail&&rail.classList.contains('open')&&!rail.contains(e.target)) menu(false); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&rail&&rail.classList.contains('open')){ menu(false); if(btn) btn.focus(); } });
+  function icons(){ $$('#side a[data-v]').forEach(a=>{ const sec=$('#v-'+a.dataset.v), hd=sec&&$('.vhead',sec), ic=$('.ic svg',a); if(!hd||!ic||$('.vic',hd)) return;
+    const s=document.createElement('span'); s.className='vic'; s.setAttribute('aria-hidden','true'); s.style.setProperty('--mc',a.style.getPropertyValue('--mc')); s.appendChild(ic.cloneNode(true)); hd.insertBefore(s,hd.firstChild); }); }
+  function start(){ const tb=$('#themeSeg'); if(tb&&!tb.childElementCount){ seg(tb,[['system','Tự động'],['light','Sáng'],['dark','Tối']],THEME.get(),k=>THEME.set(k));
+      THEME.on(v=>$$('button',tb).forEach(b=>b.setAttribute('aria-selected',String(b.dataset.k===v)))); }
+    icons(); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+  return { menu:menu, start:start }; })();
+window.SHELL=SHELL;
 
 /* ----- phân đoạn (seg) dùng chung ----- */
 function seg(box,items,cur,onPick){ box.setAttribute('role','tablist'); box.innerHTML=items.map(it=>'<button type="button" role="tab" data-k="'+it[0]+'" aria-selected="'+(it[0]===cur)+'">'+esc(it[1])+'</button>').join('');
