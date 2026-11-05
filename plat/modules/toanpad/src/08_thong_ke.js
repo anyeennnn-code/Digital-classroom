@@ -264,6 +264,24 @@ tt('gof','χ² mức độ phù hợp',[F_('obs','Số liệu quan sát','20 30 
 tt('chi','χ² tính độc lập (bảng số liệu)',[F_('mat','Bảng số liệu (mỗi dòng một hàng)','20 30\n30 20','mat')],v=>{ const M=String(v.mat).trim().split(/\n+/).map(l=>listOf(l)).filter(r=>r.length); if(M.length<2||M.some(r=>r.length!==M[0].length)||M[0].length<2) return 'Cần bảng ít nhất 2 × 2, các hàng cùng số cột.'; const R=M.map(r=>r.reduce((a,b)=>a+b,0)), C=M[0].map((_,j)=>M.reduce((a,r)=>a+r[j],0)), N=R.reduce((a,b)=>a+b,0); let c=0; M.forEach((r,i)=>r.forEach((o,j)=>{ const e=R[i]*C[j]/N; c+=(o-e)*(o-e)/e; })); const df=(M.length-1)*(M[0].length-1), p=1-PD.cCdf(c,df); return {rows:[['χ²',c],['p',p],['df',df]],p:p,plot:contPlot(x=>PD.cPdf(x,df),0,Math.max(df+5*Math.sqrt(2*df),c*1.2),[[c,Infinity]]),h1:'hai biến không độc lập'}; });
 tt('anova','ANOVA một yếu tố (mỗi dòng một nhóm)',[F_('grp','Các nhóm số liệu','7 8 6 9 7\n6 5 7 6 5\n8 9 9 7 8','mat')],v=>{ const G=String(v.grp).trim().split(/\n+/).map(l=>listOf(l)).filter(g=>g.length); if(G.length<2||G.some(g=>g.length<2)) return 'Cần ít nhất 2 nhóm, mỗi nhóm ít nhất 2 số liệu.'; const all=[].concat.apply([],G), N=all.length, m=all.reduce((a,b)=>a+b,0)/N, k=G.length; let ssb=0, ssw=0; G.forEach(g=>{ const mg=g.reduce((a,b)=>a+b,0)/g.length; ssb+=g.length*(mg-m)*(mg-m); g.forEach(x=>{ ssw+=(x-mg)*(x-mg); }); }); const a=k-1, b=N-k, F=(ssb/a)/(ssw/b), p=1-PD.fCdf(F,a,b);
   return {rows:[['F',F],['p',p],['df giữa các nhóm',a],['SS giữa các nhóm',ssb],['MS giữa các nhóm',ssb/a],['df trong nhóm',b],['SS trong nhóm',ssw],['MS trong nhóm',ssw/b]],p:p,plot:contPlot(x=>PD.fPdf(x,a,b),0,Math.max(5,F*1.3),[[F,Infinity]]),h1:'trung bình các nhóm không bằng nhau'}; });
+tt('anova2','ANOVA hai yếu tố (mỗi dòng một mức A, các ô ngăn bằng |)',[F_('grp','Bảng số liệu: dòng = mức của yếu tố A, ô = mức của yếu tố B, trong ô là các lần lặp','5 6 7 | 8 9 7 | 6 5 6\n4 5 4 | 7 6 8 | 5 6 5\n6 7 8 | 9 9 10 | 7 8 6','mat')],v=>{
+  const R=String(v.grp).trim().split(/\n+/).map(l=>l.split('|').map(c=>listOf(c))).filter(r=>r.length&&r.some(c=>c.length));
+  const a=R.length, b=R[0]?R[0].length:0, n=b?R[0][0].length:0;
+  if(a<2||b<2) return 'Cần ít nhất 2 mức cho mỗi yếu tố (2 dòng, mỗi dòng 2 ô ngăn bằng |).';
+  if(R.some(r=>r.length!==b)) return 'Mọi dòng phải có cùng số ô (cùng số mức của yếu tố B).';
+  if(!(n>=1)||R.some(r=>r.some(c=>c.length!==n))) return 'Mọi ô phải có cùng số lần lặp (thiết kế cân bằng).';
+  const mean=xs=>xs.reduce((p,q)=>p+q,0)/xs.length, all=[].concat.apply([],R.map(r=>[].concat.apply([],r))), m=mean(all);
+  const mi=R.map(r=>mean([].concat.apply([],r))), mj=R[0].map((_,j)=>mean([].concat.apply([],R.map(r=>r[j])))), mij=R.map(r=>r.map(mean));
+  let ssa=0, ssb=0, ssab=0, sse=0; mi.forEach(x=>{ ssa+=b*n*(x-m)*(x-m); }); mj.forEach(x=>{ ssb+=a*n*(x-m)*(x-m); });
+  R.forEach((r,i)=>r.forEach((c,j)=>{ const d=mij[i][j]-mi[i]-mj[j]+m; ssab+=n*d*d; c.forEach(x=>{ sse+=(x-mij[i][j])*(x-mij[i][j]); }); }));
+  const dfa=a-1, dfb=b-1, dfab=(a-1)*(b-1), inter=n>1, dfe=inter?a*b*(n-1):dfab, msE=(inter?sse:ssab)/dfe;
+  if(!(msE>0)) return 'Phương sai sai số bằng 0, không kiểm định được.';
+  const Fa=ssa/dfa/msE, Fb=ssb/dfb/msE, pa=1-PD.fCdf(Fa,dfa,dfe), pb=1-PD.fCdf(Fb,dfb,dfe), rows=[['F (yếu tố A)',Fa],['p (yếu tố A)',pa],['F (yếu tố B)',Fb],['p (yếu tố B)',pb]];
+  let pab=NaN; if(inter){ const Fab=ssab/dfab/msE; pab=1-PD.fCdf(Fab,dfab,dfe); rows.push(['F (tương tác A × B)',Fab],['p (tương tác A × B)',pab]); }
+  rows.push(['df A',dfa],['SS A',ssa],['df B',dfb],['SS B',ssb]); if(inter) rows.push(['df A × B',dfab],['SS A × B',ssab]); rows.push(['df sai số',dfe],['SS sai số',inter?sse:ssab],['MS sai số',msE]);
+  const ok=x=>x<0.05?'có ảnh hưởng':'chưa thấy ảnh hưởng', ps=x=>x<1e-4?'p < 0,0001':'p = '+fmt(x,4);
+  return {rows:rows,note:'Mức ý nghĩa α = 0,05: yếu tố A '+ok(pa)+' ('+ps(pa)+'); yếu tố B '+ok(pb)+' ('+ps(pb)+')'+(inter?'; tương tác A × B '+ok(pab)+' ('+ps(pab)+').':'. Mỗi ô chỉ một số liệu nên không kiểm định được tương tác.'),
+    plot:contPlot(x=>PD.fPdf(x,dfa,dfe),0,Math.max(5,Fa*1.3),[[Fa,Infinity]]),h1:'có yếu tố (A, B hoặc tương tác) làm trung bình thay đổi'}; });
 // khoảng tin cậy
 const cc=(id,name,fields,run)=>CI.push({id:id,name:name,fields:fields,run:run});
 const Fcl=F_('cl','Độ tin cậy C (ví dụ 0,95)','0.95');
@@ -302,7 +320,8 @@ function stForm(box,defs,svgSel,kind){
       else inp='<input type="text" id="'+id+'" data-k="'+f.k+'" value="'+esc(v)+'" inputmode="decimal">';
       return '<div class="ffield" style="grid-template-columns:minmax(0,1fr) minmax(0,'+(f.t==='list'||f.t==='mat'||f.t==='cond'||f.t==='pool'||(f.t&&f.t.startsWith('tail'))?'260px':'150px')+')"><label for="'+id+'">'+esc(f.l)+'</label>'+inp+'</div>'; }).join('');
     const hasData=D.fields.some(f=>f.k==='n')&&D.fields.some(f=>f.k==='m')&&(kind==='test'||kind==='ci');
-    bb.innerHTML='<button class="btn primary" data-go>Tính</button>'+(hasData?'<button class="btn" data-fill title="Điền n, x̄, sₓ từ mẫu số liệu một biến">Lấy n, x̄, sₓ từ số liệu một biến</button>':''); go(); }
+    bb.innerHTML='<button class="btn primary" data-go>Tính</button>'+(hasData?'<button class="btn" data-fill title="Điền n, x̄, sₓ từ mẫu số liệu một biến">Lấy n, x̄, sₓ từ số liệu một biến</button>':''); wait('Nhập đủ tham số rồi bấm Tính.'); }
+  function wait(msg,st){ eb.hidden=true; ob.dataset.st=st||'init'; ob.innerHTML='<span class="hint">'+msg+'</span>'; stPlot(svgSel,null); }
   function go(){ const D=defs.find(d=>d.id===sel.value), v={}; let bad=null;
     D.fields.forEach(f=>{ const el=fb.querySelector('[data-k="'+f.k+'"]'), raw=el?el.value:f.d; vals[D.id][f.k]=raw;
       if(f.t==='cond'||f.t==='pool'||f.t==='list'||f.t==='mat'||(f.t&&f.t.startsWith('tail'))) v[f.k]=raw; else { const x=val(String(raw).replace(/(\d),(\d)/g,'$1.$2')); if(!isFinite(x)&&f.t!=='opt') bad=f.l; v[f.k]=x; } });
@@ -312,12 +331,15 @@ function stForm(box,defs,svgSel,kind){
     if(typeof r==='string'){ eb.textContent=r; eb.hidden=false; stPlot(svgSel,null); return; }
     let h=r.rows.map(q=>'<span>'+esc(q[0])+' = <b>'+(typeof q[1]==='number'?fmt(q[1],q[0]==='df'&&q[1]%1?3:6):esc(q[1]))+'</b></span>').join('');
     if(r.h1) h='<span class="hint">Giả thuyết đối H₁: '+esc(r.h1)+'</span>'+h;
+    if(r.note) h+='<span>'+esc(r.note)+'</span>';
     if(r.p!=null&&isFinite(r.p)) h+='<span>'+(r.p<0.05?'Với mức ý nghĩa α = 0,05: <b>bác bỏ H₀</b> (p &lt; 0,05).':'Với mức ý nghĩa α = 0,05: <b>chưa đủ cơ sở bác bỏ H₀</b> (p ≥ 0,05).')+'</span>';
     if(r.ci) h+='<span>Khoảng tin cậy: <b>('+fmt(r.ci[0],5)+' ; '+fmt(r.ci[1],5)+')</b></span>';
-    ob.innerHTML=h; stPlot(svgSel,r.plot,r.mark); }
+    ob.innerHTML=h; ob.dataset.st='done'; stPlot(svgSel,r.plot,r.mark); }
   sel.addEventListener('change',fields);
-  fb.addEventListener('change',go); fb.addEventListener('input',()=>{ clearTimeout(fb.t); fb.t=setTimeout(go,300); });
-  bb.addEventListener('click',e=>{ if(e.target.closest('[data-go]')) go(); if(e.target.closest('[data-fill]')){ const xs=data1(); if(xs.length<2){ eb.textContent='Phần Một biến chưa có đủ số liệu.'; eb.hidden=false; return; } const o=oneVar(xs); [['n',o.n],['m',o.mean],['s',o.ssd]].forEach(q=>{ const el=fb.querySelector('[data-k="'+q[0]+'"]'); if(el) el.value=String(+q[1].toPrecision(8)); }); go(); } });
+  const stale=()=>{ if(ob.dataset.st==='done'||!eb.hidden) wait('Tham số đã thay đổi, bấm Tính để tính lại.','stale'); };
+  fb.addEventListener('input',stale); fb.addEventListener('change',stale);
+  fb.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.tagName==='INPUT'){ e.preventDefault(); go(); } });
+  bb.addEventListener('click',e=>{ if(e.target.closest('[data-go]')) go(); if(e.target.closest('[data-fill]')){ const xs=data1(); if(xs.length<2){ eb.textContent='Phần Một biến chưa có đủ số liệu.'; eb.hidden=false; return; } const o=oneVar(xs); [['n',o.n],['m',o.mean],['s',o.ssd]].forEach(q=>{ const el=fb.querySelector('[data-k="'+q[0]+'"]'); if(el) el.value=String(+q[1].toPrecision(8)); }); wait('Đã điền n, x̄, sₓ từ số liệu một biến. Bấm Tính để tính.'); } });
   fields();
 }
 function stShow(v){ $$('#stTabs [data-sv]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.sv===v))); $$('#pane-stat .stv').forEach(s=>{ s.hidden=s.dataset.v!==v; }); }

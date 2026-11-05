@@ -84,6 +84,15 @@ const D = path.resolve('dist');
     check('Kiểm định Z một mẫu (n = 48, x̄ = 24,5, σ = 3): z = −1,154701, kết luận', z.includes('−1,154701') && z.includes('bác bỏ H₀'), z);
     check('χ² tính độc lập bảng 2 × 2: χ² = 4, p = 0,0455', (await form('test', '#sttForm', 'chi')).includes('0,0455'));
     check('ANOVA một yếu tố: F = 8,296296', (await form('test', '#sttForm', 'anova')).includes('8,296296'));
+    { const r = await form('test', '#sttForm', 'anova2'); check('ANOVA hai yếu tố: F_A = 15,842105, F_B = 21,210526, F_AB = 0,526316, có kết luận', r.includes('15,842105') && r.includes('21,210526') && r.includes('0,526316') && r.includes('tương tác A × B chưa thấy ảnh hưởng'), r.slice(0, 160)); }
+    await page.selectOption('#sttForm .stsel', 'z1');
+    check('Đổi loại kiểm định: chưa tự tính, chờ bấm Tính', (await txt('#sttForm .sto')).includes('bấm Tính'));
+    await page.fill('#sttForm [data-k=n]', '100'); await page.waitForTimeout(400);
+    check('Nhập đủ tham số: không tự tính khi chưa bấm Tính', !(await txt('#sttForm .sto')).includes('z ='));
+    await page.press('#sttForm [data-k=n]', 'Enter'); await page.waitForTimeout(60);
+    check('Nhấn Enter (hoặc bấm Tính) thì tính: z = −1,666667', (await txt('#sttForm .sto')).includes('−1,666667'));
+    await page.fill('#sttForm [data-k=n]', '48'); await page.waitForTimeout(60);
+    check('Sửa tham số sau khi đã tính: báo cần bấm Tính lại, xóa kết quả cũ', (await txt('#sttForm .sto')).includes('bấm Tính để tính lại') && (await page.locator('#sttSvg *').count()) === 0);
     { const ci = await form('ci', '#stcForm', 'z1'); check('Khoảng tin cậy Z: cận dưới 23,651311, cận trên 25,348689', ci.includes('Cận dưới = 23,651311') && ci.includes('Cận trên = 25,348689'), ci); }
     await page.selectOption('#stcForm .stsel', 't1'); await page.click('#stcForm [data-fill]'); await page.waitForTimeout(60);
     check('Lấy n, x̄, sₓ từ số liệu một biến', (await page.inputValue('#stcForm [data-k=n]')) === '30');
@@ -100,6 +109,12 @@ const D = path.resolve('dist');
     check('Lãi kép: gửi 100 triệu, 6%/năm, ghép tháng, 60 kỳ → FV = 134.885.015,26', tv.includes('134.885.015,26'), tv);
     await page.fill('#ff_I', ''); await page.click('[data-solve=I]'); await page.waitForTimeout(80);
     check('Lãi kép: bấm Tính bên cạnh I% → 6', (await page.inputValue('#ff_I')).startsWith('6'), await page.inputValue('#ff_I'));
+    await page.evaluate(() => { document.querySelector('#finSetBox').open = true; });
+    for (const [o, want] of [['ci', '135.221.807,33'], ['si', '135.222.227,79']]) { await page.selectOption('#fs_odd', o); await page.waitForTimeout(60); await page.fill('#ff_N', '60,5'); await page.fill('#ff_FV', ''); await page.click('[data-solve=FV]'); await page.waitForTimeout(80);
+      check('Lãi kép, kỳ lẻ ' + (o === 'ci' ? 'tính lãi kép' : 'tính lãi đơn') + ': N = 60,5 → FV ≈ ' + want, (await page.inputValue('#ff_FV')).startsWith(want.slice(0, -1)) && (await txt('#finOut')).includes('Kỳ lẻ'), await page.inputValue('#ff_FV')); }
+    await page.fill('#ff_N', ''); await page.click('[data-solve=N]'); await page.waitForTimeout(80);
+    check('Kỳ lẻ: tính ngược số kỳ N = 60,5', (await page.inputValue('#ff_N')).startsWith('60,5'), await page.inputValue('#ff_N'));
+    await page.selectOption('#fs_odd', 'off'); await page.fill('#ff_N', '60'); await page.fill('#ff_FV', ''); await page.click('#finGo'); await page.waitForTimeout(60);
     const am = await fin('amort');
     check('Khấu trừ nợ: vay 500 triệu, 9%/năm, 60 tháng → PMT 10.379.177,61; có lịch trả nợ', am.includes('10.379.177,61') && (await page.locator('#finTbl tbody tr').count()) === 60, am.slice(0, 120));
     const cf = await fin('cash');

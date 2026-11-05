@@ -3,9 +3,9 @@
    giá vốn – giá bán – biên lợi nhuận, số ngày, khấu hao (SL, FP, SYD, DB), trái phiếu, hòa vốn, biên an toàn, đòn bẩy hoạt động,
    tài chính, tổng hợp, quy đổi số lượng. Cài đặt: năm 360/365 ngày, thanh toán đầu/cuối kỳ, kỳ trả lãi trái phiếu, cách tính hòa vốn. */
 const FKEY='toanpad.fin';
-let fset={days:365,pay:'end',bfreq:2,bmode:'term',bep:'amt'}, fcur='simple';
+let fset={days:365,pay:'end',odd:'off',bfreq:2,bmode:'term',bep:'amt'}, fcur='simple';
 try{ Object.assign(fset,JSON.parse(localStorage.getItem(FKEY)||'{}').set||{}); }catch(e){}
-const FSETS=[['days','Số ngày trong năm',[[365,'365 ngày'],[360,'360 ngày']]],['pay','Thời điểm thanh toán',[['end','Cuối kỳ'],['begin','Đầu kỳ']]],['bfreq','Trái phiếu: trả lãi',[[1,'Hằng năm'],[2,'Nửa năm một lần']]],['bmode','Trái phiếu: kỳ hạn tính theo',[['term','Số kỳ'],['date','Ngày mua, ngày đáo hạn']]],['bep','Hòa vốn: lợi nhuận mong muốn tính theo',[['amt','Số tiền lợi nhuận'],['rate','Tỉ lệ lợi nhuận trên doanh thu (%)']]]];
+const FSETS=[['days','Số ngày trong năm',[[365,'365 ngày'],[360,'360 ngày']]],['pay','Thời điểm thanh toán',[['end','Cuối kỳ'],['begin','Đầu kỳ']]],['odd','Kỳ lẻ (khi số kỳ N không nguyên)',[['off','Tắt'],['ci','Tính lãi kép cho kỳ lẻ'],['si','Tính lãi đơn cho kỳ lẻ']]],['bfreq','Trái phiếu: trả lãi',[[1,'Hằng năm'],[2,'Nửa năm một lần']]],['bmode','Trái phiếu: kỳ hạn tính theo',[['term','Số kỳ'],['date','Ngày mua, ngày đáo hạn']]],['bep','Hòa vốn: lợi nhuận mong muốn tính theo',[['amt','Số tiền lợi nhuận'],['rate','Tỉ lệ lợi nhuận trên doanh thu (%)']]]];
 const fM=v=>typeof v==='number'&&isFinite(v)?new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(Math.abs(v)<0.005?0:v).replace('-','−'):'—';
 /* số trên trục: gọn (triệu, tỷ) */
 const fAx=v=>{ const a=Math.abs(v); return a>=1e9?fM(+(v/1e9).toPrecision(4))+' tỷ':a>=1e6?fM(+(v/1e6).toPrecision(4))+' tr':fM(v); };
@@ -14,7 +14,9 @@ const fP=v=>typeof v==='number'&&isFinite(v)?new Intl.NumberFormat('vi-VN',{maxi
 function fNum(s){ s=String(s==null?'':s).trim().replace(/\s/g,'').replace(/−/g,'-'); if(!s) return NaN; if(s.indexOf(',')>=0) s=s.replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'); else if(/^-?\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,''); return val(s); }
 const FD=(k,l,d,o)=>Object.assign({k:k,l:l,d:d},o||{});
 const tvmR=(I,P,C)=>Math.pow(1+I/100/C,C/P)-1;
-function tvmF(v,S){ const r=tvmR(v.I,v.PY,v.CY); if(Math.abs(r)<1e-12) return v.PV+v.PMT*v.N+v.FV; const g=Math.pow(1+r,v.N); return v.PV*g+v.PMT*(1+r*S)*(g-1)/r+v.FV; }
+/* kỳ lẻ (như ClassPad): N = n + f với f là phần lẻ; tắt thì dùng N như số thực; bật thì phần lẻ tính lãi trước (kép: PV·(1+i)^f, đơn: PV·(1+i·f)) rồi tính n kỳ nguyên */
+function tvmParts(v){ const r=tvmR(v.I,v.PY,v.CY), N=v.N, f=N-Math.floor(N+1e-9), odd=fset.odd!=='off'&&f>1e-9; const n=odd?Math.floor(N+1e-9):N, pvf=!odd?1:fset.odd==='ci'?Math.pow(1+r,f):1+r*f; return {r:r,n:n,f:odd?f:0,pvf:pvf,g:Math.pow(1+r,n)}; }
+function tvmF(v,S){ const q=tvmParts(v), r=q.r; if(Math.abs(r)<1e-12) return v.PV+v.PMT*v.N+v.FV; return v.PV*q.pvf*q.g+v.PMT*(1+r*S)*(q.g-1)/r+v.FV; }
 function solveRoot(f,lo,hi){ let a=lo, fa=f(a); const N=400; for(let i=1;i<=N;i++){ const b=lo+(hi-lo)*i/N, fb=f(b); if(isFinite(fa)&&isFinite(fb)&&fa*fb<=0){ let x=a, y=b, fx=fa; for(let k=0;k<200;k++){ const m=(x+y)/2, fm=f(m); if(fx*fm<=0) y=m; else { x=m; fx=fm; } } return (x+y)/2; } a=b; fa=fb; } return NaN; }
 function dParse(s){ const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})$/); return m?Date.UTC(+m[1],+m[2]-1,+m[3]):NaN; }
 const dStr=t=>{ const d=new Date(t); return isFinite(t)?String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')+'/'+d.getUTCFullYear():'—'; };
@@ -39,17 +41,18 @@ const FIN=[
     f:[FD('days','Số ngày gửi','730'),FD('I','Lãi suất năm I (%)','5'),FD('PV','Vốn gốc PV','3000')],
     run:v=>{ const si=v.days/fset.days*v.PV*v.I/100, xs=[], ys=[]; for(let k=0;k<=10;k++){ xs.push(Math.round(v.days*k/10)); ys.push(v.PV+si*k/10); }
       return {out:[['Tiền lãi SI',fM(si)],['Giá trị tương lai SFV = PV + SI',fM(v.PV+si)]],chart:{xs:xs,series:[{name:'Gốc + lãi',ys:ys}],xlab:'Số ngày',title:'Số tiền theo thời gian gửi'}}; }},
-  {id:'tvm',n:'Lãi kép (giá trị theo thời gian)',desc:'Biết bốn trong năm đại lượng N, I%, PV, PMT, FV thì bấm Tính bên cạnh đại lượng còn lại. Tiền bỏ ra ghi số âm, tiền nhận về ghi số dương (gửi 100 triệu: PV = −100.000.000). P/Y: số kỳ trả mỗi năm; C/Y: số lần ghép lãi mỗi năm.',uses:['pay'],
+  {id:'tvm',n:'Lãi kép (giá trị theo thời gian)',desc:'Biết bốn trong năm đại lượng N, I%, PV, PMT, FV thì bấm Tính bên cạnh đại lượng còn lại. Tiền bỏ ra ghi số âm, tiền nhận về ghi số dương (gửi 100 triệu: PV = −100.000.000). P/Y: số kỳ trả mỗi năm; C/Y: số lần ghép lãi mỗi năm. Số kỳ N không nguyên: phần lẻ tính theo cài đặt Kỳ lẻ.',uses:['pay','odd'],
     f:[FD('N','Số kỳ N','60',{solve:1}),FD('I','Lãi suất năm I (%)','6',{solve:1}),FD('PV','Giá trị hiện tại PV','-100.000.000',{solve:1}),FD('PMT','Khoản trả mỗi kỳ PMT','0',{solve:1}),FD('FV','Giá trị tương lai FV','',{solve:1}),FD('PY','Số kỳ trả mỗi năm P/Y','12'),FD('CY','Số lần ghép lãi mỗi năm C/Y','12')],
-    solve:(k,v)=>{ const S=fset.pay==='begin'?1:0, r=tvmR(v.I,v.PY,v.CY), g=Math.pow(1+r,v.N), z=Math.abs(r)<1e-12;
-      if(k==='FV') return z?-(v.PV+v.PMT*v.N):-(v.PV*g+v.PMT*(1+r*S)*(g-1)/r);
-      if(k==='PV') return z?-(v.FV+v.PMT*v.N):-(v.FV+v.PMT*(1+r*S)*(g-1)/r)/g;
-      if(k==='PMT') return z?-(v.PV+v.FV)/v.N:-(v.PV*g+v.FV)*r/((1+r*S)*(g-1));
-      if(k==='N'){ if(z) return -(v.PV+v.FV)/v.PMT; const q=(v.PMT*(1+r*S)-v.FV*r)/(v.PMT*(1+r*S)+v.PV*r); return q>0?Math.log(q)/Math.log(1+r):NaN; }
+    solve:(k,v)=>{ const S=fset.pay==='begin'?1:0, q=tvmParts(v), r=q.r, g=q.g, z=Math.abs(r)<1e-12, a=(1+r*S)*(g-1)/r;
+      if(k==='FV') return z?-(v.PV+v.PMT*v.N):-(v.PV*q.pvf*g+v.PMT*a);
+      if(k==='PV') return z?-(v.FV+v.PMT*v.N):-(v.FV+v.PMT*a)/(q.pvf*g);
+      if(k==='PMT') return z?-(v.PV+v.FV)/v.N:-(v.PV*q.pvf*g+v.FV)/a;
+      if(k==='N'){ if(z) return -(v.PV+v.FV)/v.PMT; const rr=tvmR(v.I,v.PY,v.CY), qq=(v.PMT*(1+rr*S)-v.FV*rr)/(v.PMT*(1+rr*S)+v.PV*rr); const n0=qq>0?Math.log(qq)/Math.log(1+rr):NaN; if(fset.odd==='off'||!isFinite(n0)) return n0; return solveRoot(N=>tvmF(Object.assign({},v,{N:N}),S),Math.max(0,n0-2),n0+2); }
       if(k==='I') return solveRoot(I=>tvmF(Object.assign({},v,{I:I}),S),-99,300); },
-    run:v=>{ const S=fset.pay==='begin'?1:0, r=tvmR(v.I,v.PY,v.CY), N=Math.min(600,Math.round(v.N)); if(!(N>0)) return {out:[]}; const xs=[0], ys=[v.PV], rows=[]; let B=v.PV;
-      for(let k=1;k<=N;k++){ if(S) B+=v.PMT; const it=B*r; B+=it; if(!S) B+=v.PMT; xs.push(k); ys.push(B); if(k<=360) rows.push([k,fM(it),fM(B)]); }
-      return {out:[['Số kỳ N',fP(v.N)],['Lãi suất năm I',fP(v.I)+' %'],['Giá trị hiện tại PV',fM(v.PV)],['Khoản trả mỗi kỳ PMT',fM(v.PMT)],['Giá trị tương lai FV',fM(v.FV)],['Lãi suất mỗi kỳ',fP(r*100)+' %'],['Tổng tiền lãi',fM(Math.abs(v.FV+v.PV+v.PMT*v.N))]],chart:{xs:xs,series:[{name:'Số dư',ys:ys}],xlab:'Kỳ',title:'Số dư sau mỗi kỳ'},table:tbl(['Kỳ','Tiền lãi trong kỳ','Số dư cuối kỳ'],rows)}; }},
+    run:v=>{ const S=fset.pay==='begin'?1:0, q=tvmParts(v), r=q.r, N=Math.min(600,q.f?q.n:Math.round(v.N)); if(!(N>0)) return {out:[]}; const xs=[0], ys=[v.PV], rows=[]; let B=v.PV;
+      if(q.f){ const it=v.PV*(q.pvf-1); B=v.PV*q.pvf; rows.push(['Kỳ lẻ ('+fP(+q.f.toFixed(6))+')',fM(it),fM(B)]); xs.push(q.f); ys.push(B); }
+      for(let k=1;k<=N;k++){ if(S) B+=v.PMT; const it=B*r; B+=it; if(!S) B+=v.PMT; xs.push(k+q.f); ys.push(B); if(k<=360) rows.push([k,fM(it),fM(B)]); }
+      return {out:[['Số kỳ N',fP(v.N)],['Lãi suất năm I',fP(v.I)+' %'],['Giá trị hiện tại PV',fM(v.PV)],['Khoản trả mỗi kỳ PMT',fM(v.PMT)],['Giá trị tương lai FV',fM(v.FV)],['Lãi suất mỗi kỳ',fP(r*100)+' %']].concat(q.f?[['Kỳ lẻ',fP(+q.f.toFixed(6))+' kỳ, '+(fset.odd==='ci'?'tính lãi kép':'tính lãi đơn')]]:[]).concat([['Tổng tiền lãi',fM(Math.abs(v.FV+v.PV+v.PMT*v.N))]]),chart:{xs:xs,series:[{name:'Số dư',ys:ys}],xlab:'Kỳ',title:'Số dư sau mỗi kỳ'},table:tbl(['Kỳ','Tiền lãi trong kỳ','Số dư cuối kỳ'],rows)}; }},
   {id:'cash',n:'Dòng tiền (NPV, IRR)',desc:'Nhập các khoản thu (số dương), chi (số âm) theo thứ tự kỳ 0, 1, 2…, cách nhau bởi dấu cách hoặc xuống dòng. I%: lãi suất chiết khấu mỗi kỳ.',
     f:[FD('I','Lãi suất chiết khấu I (%)','10'),FD('CF','Dòng tiền CF₀, CF₁, …','-1000 300 400 500 300',{t:'list'})],
     run:v=>{ const C=String(v.CF).split(/[\s;]+/).filter(Boolean).map(fNum); if(C.length<2||C.some(x=>!isFinite(x))) return 'Cần ít nhất hai khoản dòng tiền bằng số.'; const i=v.I/100;
