@@ -106,7 +106,7 @@ function open(k){ cur=k; if(!ST[k]){ ST[k]=fresh(k); const sv=store.get('bench.'
 function loadTpl(i){ const tpl=DEF[cur].templates[+i]; let s;
   if(tpl[2]){ s=S(); s.items=s.items.filter(o=>o.bench!==tpl[2]); s.wires=s.wires.filter(w=>w.bench!==tpl[2]); s.bench=tpl[2]; s.sel=null; s.selW=null; s.log=[]; run('clearBench',s,tpl[2]); }
   else { s=fresh(cur); ST[cur]=s; }
-  FAULT[cur]={}; try{ tpl[1](s); }catch(e){ fault(cur,'mẫu “'+tpl[0]+'”',e); } s.x['title_'+(tpl[2]||'')]=tpl[0]; run('init',s); exitSim(); open(cur); toast('Đã mở “'+tpl[0]+'”.'); toMain('#bdMain'); }
+  FAULT[cur]={}; try{ tpl[1](s); }catch(e){ fault(cur,'mẫu “'+tpl[0]+'”',e); } s.x['title_'+(tpl[2]||'')]=tpl[0]; run('init',s); exitSim(); open(cur); toast(I18N.lang()==='en'?'Opened “'+I18N.t(tpl[0])+'”.':'Đã mở “'+tpl[0]+'”.'); toMain('#bdMain'); }
 function toMain(sel){ try{ if(matchMedia('(max-width:760px)').matches) $(sel).scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }
 /* ---- thư viện "Bài thí nghiệm": mẫu lắp trên bàn + mô phỏng hoàn chỉnh + bài đã lưu ---- */
 const SIMB={pend:'song',proj:'co',titr:'td',bal:'pu',mend:'dt',pop:'st',prob:'xs',pi:'xs'};
