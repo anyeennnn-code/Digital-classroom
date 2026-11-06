@@ -31,7 +31,7 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools, setting
     canvasEl.height = Math.max(1, Math.round(cssH * dpr));
     canvasEl.style.width = cssW + 'px';
     canvasEl.style.height = cssH + 'px';
-    if (!fitted && cssW > 0) { fitted = true; fitWidth(); }
+    if (!fitted && cssW > 0) { fitted = true; fitWidth(); } else clampView();
     invalidate();
   }
 
@@ -92,9 +92,20 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools, setting
     return { x: (clientX - r.left - view.panX) / view.zoom, y: (clientY - r.top - view.panY) / view.zoom };
   }
 
+  /** Giữ trang cố định trong khung nhìn: trang lọt vừa thì nằm giữa (đầu trang, chân trang, hai lề không xê dịch);
+   * trang lớn hơn khung (đang phóng to) thì chỉ cuộn trong phạm vi trang, mép trang luôn cách mép khung một khoảng M. */
+  const MARGIN = 24;
+  function clampView() {
+    if (!cssW || !cssH) return;
+    const D = dims(store.getDoc()), z = view.zoom, pw = D.W * z, ph = D.H * z;
+    const fix = (pan, size, box) => size + 2 * MARGIN <= box ? (box - size) / 2 : Math.min(MARGIN, Math.max(box - size - MARGIN, pan));
+    view.panX = fix(view.panX, pw, cssW);
+    view.panY = fix(view.panY, ph, cssH);
+  }
   function setView(v) {
     view = { ...view, ...v };
     view.zoom = clampZoom(view.zoom);
+    clampView();
     invalidate();
     bus.emit('view:changed', { ...view });
   }
@@ -277,7 +288,8 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools, setting
   });
 
   new ResizeObserver(resize).observe(stageEl);
-  bus.on('doc:changed', invalidate, 'core');
+  bus.on('doc:changed', () => { clampView(); invalidate(); }, 'core');
+  bus.on('doc:replaced', () => { clampView(); invalidate(); }, 'core');
   bus.on('ui:changed', invalidate, 'core');
   bus.on('modules:changed', invalidate, 'core');
   bus.on('tool:activated', () => { updateCursor(); invalidate(); }, 'core');

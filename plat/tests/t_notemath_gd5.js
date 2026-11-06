@@ -39,7 +39,12 @@ const MJ = process.env.MATHJAX_FILE && fs.existsSync(process.env.MATHJAX_FILE) ?
     await page.keyboard.press('f');
     await page.mouse.click(box.x + 200, box.y + 120);
     await page.waitForSelector('.fx-grid .fx-sym');
-    check('Công thức: bảng ký hiệu 10 nhóm', (await page.locator('.fx-groups [data-group]').count()) === 10);
+    check('Công thức: bảng ký hiệu 10 nhóm và nhóm Tất cả', (await page.locator('.fx-groups [data-group]').count()) === 11 && (await page.locator('.fx-groups [data-group=all]').count()) === 1);
+    await page.click('.fx-groups [data-group=all]'); await page.waitForTimeout(80);
+    check('Công thức: nhóm Tất cả hiện mọi nhóm có tiêu đề', (await page.locator('.fx-lib .fx-sec').count()) === 10 && (await page.locator('.fx-lib .fx-sym').count()) > 100);
+    await page.fill('.fx-top input[type=search]', 'can'); await page.waitForTimeout(80);
+    check('Công thức: kết quả tìm chia theo nhóm, mỗi ký hiệu có tên', (await page.locator('.fx-lib .fx-sec').count()) >= 1 && (await page.locator('.fx-lib .fx-sym .fx-name').first().textContent()).length > 0);
+    await page.fill('.fx-top input[type=search]', ''); await page.click('.fx-groups [data-group=common]');
     await page.fill('.panel input[type=search]', 'phan so');
     check('Tìm ký hiệu không dấu: "phan so" ra phân số', (await page.locator('.fx-grid .fx-sym[data-tex^="\\\\frac"]').count()) >= 1);
     await page.click('.fx-grid .fx-sym[data-tex^="\\\\frac"]');

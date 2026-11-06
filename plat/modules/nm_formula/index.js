@@ -20,7 +20,7 @@ const EN = {
   'Gõ LaTeX hoặc bấm ký hiệu ở trên. Ví dụ: \\frac{-b \\pm \\sqrt{\\Delta}}{2a}': 'Type LaTeX or click a symbol above. Example: \\frac{-b \\pm \\sqrt{\\Delta}}{2a}',
   'Công thức lỗi: {msg}': 'Formula error: {msg}', 'Chưa có công thức': 'No formula yet', 'Không tìm thấy ký hiệu': 'No symbol found',
   'Hay dùng': 'Common', 'Quan hệ': 'Relations', 'Phép toán': 'Operators', 'Mũi tên, logic': 'Arrows, logic', 'Chữ Hy Lạp': 'Greek', 'Giải tích': 'Calculus',
-  'Hình học': 'Geometry', 'Ma trận, ngoặc': 'Matrices, brackets', 'Thống kê, tập hợp số': 'Statistics, number sets', 'Hóa học': 'Chemistry',
+  'Hình học': 'Geometry', 'Ma trận, ngoặc': 'Matrices, brackets', 'Thống kê, tập hợp số': 'Statistics, number sets', 'Hóa học': 'Chemistry', 'Tất cả': 'All', 'Nhóm ký hiệu': 'Symbol groups',
 };
 
 // ----- MathJax: tải một lần, dùng chung -----
@@ -101,30 +101,42 @@ __exp.default = {
       render(body) {
         searchEl = h('input', { class: 'input', type: 'search', placeholder: t('Tìm ký hiệu...'), 'aria-label': t('Tìm ký hiệu...'),
           oninput: (e) => { st.query = e.target.value; paintGrid(); } });
-        groupsEl = h('div', { class: 'chips fx-groups' });
-        gridEl = h('div', { class: 'fx-grid' });
-        texEl = h('textarea', { class: 'input fx-tex', rows: 3, spellcheck: 'false', placeholder: t('Gõ LaTeX hoặc bấm ký hiệu ở trên. Ví dụ: \\frac{-b \\pm \\sqrt{\\Delta}}{2a}'), 'aria-label': t('Soạn công thức (LaTeX)'),
+        groupsEl = h('div', { class: 'chips fx-groups', role: 'tablist', 'aria-label': t('Nhóm ký hiệu') });
+        gridEl = h('div', { class: 'fx-lib' });
+        texEl = h('textarea', { class: 'input fx-tex', rows: 2, spellcheck: 'false', placeholder: t('Gõ LaTeX hoặc bấm ký hiệu ở trên. Ví dụ: \\frac{-b \\pm \\sqrt{\\Delta}}{2a}'), 'aria-label': t('Soạn công thức (LaTeX)'),
           oninput: () => schedulePreview() });
         previewEl = h('div', { class: 'fx-preview', 'aria-live': 'polite' });
         colorEl = h('div', { class: 'row gap' }, ...COLORS.map((c) => h('button', { class: 'dot', type: 'button', style: `--c:${c}`, dataset: { c }, onclick: () => { st.color = c; paintColors(); schedulePreview(); } })));
         sizeEl = h('select', { class: 'input', 'aria-label': t('Cỡ'), onchange: (e) => { st.size = Number(e.target.value); } }, SIZES.map((s) => h('option', { value: String(s), text: String(s) })));
         actionBtn = h('button', { class: 'btn primary', type: 'button', text: t('Chèn vào trang'), onclick: ctx.guard(commit, 'chèn công thức', 'formula') });
-        body.append(searchEl, groupsEl, gridEl, h('label', { class: 'fx-label', text: t('Soạn công thức (LaTeX)') }), texEl, previewEl,
-          h('div', { class: 'row gap wrap' }, h('span', { class: 'opt-label', text: t('Màu') }), colorEl, h('span', { class: 'opt-label', text: t('Cỡ') }), sizeEl), actionBtn);
+        body.classList.add('fx-body');
+        body.append(h('div', { class: 'fx-top' }, searchEl, groupsEl), gridEl,
+          h('div', { class: 'fx-compose' }, h('label', { class: 'fx-label', text: t('Soạn công thức (LaTeX)') }), texEl, previewEl,
+            h('div', { class: 'fx-opts' }, h('span', { class: 'opt-label', text: t('Màu') }), colorEl, h('span', { class: 'opt-label', text: t('Cỡ') }), sizeEl, actionBtn)));
       },
       onOpen: () => { paintGroups(); paintGrid(); paintColors(); sizeEl.value = String(st.size); actionBtn.textContent = t(st.editing ? 'Cập nhật công thức' : 'Chèn vào trang'); schedulePreview(); setTimeout(() => texEl.focus(), 30); },
     });
     function paintGroups() {
       searchEl.hidden = !ctx.isFeatureEnabled('search');
       groupsEl.hidden = !ctx.isFeatureEnabled('palette');
-      groupsEl.replaceChildren(...GROUPS.filter((g) => g.id !== 'chem' || ctx.isFeatureEnabled('chem')).map((g) => h('button', {
-        class: 'chip small' + (st.group === g.id ? ' on' : ''), type: 'button', dataset: { group: g.id }, text: t(g.name), onclick: () => { st.group = g.id; st.query = ''; searchEl.value = ''; paintGroups(); paintGrid(); },
+      groupsEl.replaceChildren(...[{ id: 'all', name: 'Tất cả' }].concat(shownGroups()).map((g) => h('button', {
+        class: 'chip small' + (st.group === g.id && !st.query ? ' on' : ''), type: 'button', role: 'tab', 'aria-selected': String(st.group === g.id && !st.query), dataset: { group: g.id }, text: t(g.name), onclick: () => { st.group = g.id; st.query = ''; searchEl.value = ''; paintGroups(); paintGrid(); gridEl.scrollTop = 0; },
       })));
     }
+    const shownGroups = () => GROUPS.filter((g) => g.id !== 'chem' || ctx.isFeatureEnabled('chem'));
+    /** Tên hiện dưới ký hiệu: tiếng Việt thì dùng tên, tiếng Anh thì dùng lệnh LaTeX (bỏ ô trống ¦). */
+    const symLabel = (it) => t('Tất cả') !== 'Tất cả' ? it[1].replace(/¦/g, '').replace(/\\(begin|end)\{[a-z]+\}/g, '').replace(/[{}]/g, '').trim().slice(0, 16) : it[0];
+    const symBtn = (it) => h('button', { class: 'fx-sym', type: 'button', title: it[0] + '  ' + it[1].replace(/¦/g, ''), dataset: { tex: it[1] }, onclick: () => insert(it[1]) },
+      h('span', { class: 'fx-glyph', text: it[2] }), h('span', { class: 'fx-name', text: symLabel(it) }));
     function paintGrid() {
       if (!ctx.isFeatureEnabled('palette')) { gridEl.replaceChildren(); return; }
-      const items = st.query ? searchSymbols(st.query) : (GROUPS.find((g) => g.id === st.group) || GROUPS[0]).items;
-      gridEl.replaceChildren(...(items.length ? items.map((it) => h('button', { class: 'fx-sym', type: 'button', title: it[0], dataset: { tex: it[1] }, text: it[2], onclick: () => insert(it[1]) }))
+      let secs;
+      if (st.query) { const hit = new Set(searchSymbols(st.query).map((it) => it[1])); secs = shownGroups().map((g) => [g, g.items.filter((it) => hit.has(it[1]))]).filter((x) => x[1].length); }
+      else if (st.group === 'all') secs = shownGroups().map((g) => [g, g.items]);
+      else { const g = shownGroups().find((x) => x.id === st.group) || GROUPS[0]; secs = [[g, g.items]]; }
+      gridEl.replaceChildren(...(secs.length ? secs.flatMap(([g, items]) => [
+        ...(secs.length > 1 || st.query ? [h('div', { class: 'fx-sec', text: t(g.name) + ' (' + items.length + ')' })] : []),
+        h('div', { class: 'fx-grid' }, ...items.map(symBtn))])
         : [h('span', { class: 'muted', text: t('Không tìm thấy ký hiệu') })]));
     }
     function paintColors() { for (const b of colorEl.children) b.classList.toggle('sel', b.dataset.c === st.color); }

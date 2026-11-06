@@ -196,11 +196,30 @@ try {
   const strokesBefore = (await count()).filter((x) => x === 'stroke').length;
   const v0 = await page.evaluate(() => window.NoteMath.canvas.getView());
   await fire('pointerdown', { pointerId: 21, pointerType: 'touch', clientX: bx + 500, clientY: by + 400 });
-  await fire('pointermove', { pointerId: 21, pointerType: 'touch', clientX: bx + 560, clientY: by + 460 });
-  await fire('pointerup', { pointerId: 21, pointerType: 'touch', clientX: bx + 560, clientY: by + 460 });
+  await fire('pointermove', { pointerId: 21, pointerType: 'touch', clientX: bx + 560, clientY: by + 340 });
+  await fire('pointerup', { pointerId: 21, pointerType: 'touch', clientX: bx + 560, clientY: by + 340 });
   const v1 = await page.evaluate(() => window.NoteMath.canvas.getView());
   check('Chống chạm lòng bàn tay: đã dùng bút thì ngón tay cuộn, không vẽ',
-    (await count()).filter((x) => x === 'stroke').length === strokesBefore && Math.round(v1.panX - v0.panX) === 60);
+    (await count()).filter((x) => x === 'stroke').length === strokesBefore && Math.round(v1.panX - v0.panX) === 0 && Math.round(v0.panY - v1.panY) === 60, JSON.stringify([v0, v1]));
+  // trang cố định trong khung nhìn: không trượt ngang, cuộn dọc dừng ở đầu trang và chân trang
+  {
+    const box = await page.locator('#nm-canvas').boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    const keepV = await page.evaluate(() => window.NoteMath.canvas.getView());
+    await page.evaluate(() => window.NoteMath.canvas.fitWidth()); await page.waitForTimeout(40);
+    const h0 = await page.evaluate(() => window.NoteMath.canvas.getView());
+    await page.mouse.wheel(600, 0); await page.waitForTimeout(60);
+    const h1 = await page.evaluate(() => window.NoteMath.canvas.getView());
+    await page.mouse.wheel(0, -50000); await page.waitForTimeout(60);
+    const top = await page.evaluate(() => window.NoteMath.canvas.getView());
+    await page.mouse.wheel(0, 90000); await page.waitForTimeout(60);
+    const bot = await page.evaluate(() => window.NoteMath.canvas.getView());
+    const pageH = await page.evaluate(() => window.NoteMath.canvas.renderPage(0, 1).height);
+    check('Trang cố định (vừa chiều rộng): lăn ngang không làm trang trượt', Math.round(h1.panX) === Math.round(h0.panX), JSON.stringify([h0, h1]));
+    check('Trang cố định: cuộn lên dừng ở đầu trang', Math.round(top.panY) === 24, JSON.stringify(top));
+    check('Trang cố định: cuộn xuống dừng ở chân trang', pageH > 0 && Math.abs(bot.panY + pageH * bot.zoom - (box.height - 24)) < 2, JSON.stringify([bot, pageH, box.height]));
+    await page.evaluate((v) => window.NoteMath.canvas.setView(v), keepV); await page.waitForTimeout(40);
+  }
 
   await fire('pointerdown', { pointerId: 31, pointerType: 'touch', clientX: bx + 400, clientY: by + 400 });
   await fire('pointerdown', { pointerId: 32, pointerType: 'touch', clientX: bx + 500, clientY: by + 400 });
