@@ -21,7 +21,8 @@
         "tests/t_notemath_gd6.js",
         "tests/t_toanpad_3d.js",
         "tests/t_toanpad_classpad.js",
-        "tests/t_toanpad_oxyz.js"
+        "tests/t_toanpad_oxyz.js",
+        "tests/t_toanpad_geo.js"
     ],
     "toanpad": {
         "trang": "src/trang.html",

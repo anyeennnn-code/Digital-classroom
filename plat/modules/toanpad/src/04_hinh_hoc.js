@@ -2,10 +2,18 @@
 /* Hình học động tự viết: mỗi đối tượng lưu kiểu, các đối tượng cha và tham số; kéo điểm thì cả hình tính lại. */
 (function(){
 const TAU=2*Math.PI, hyp=Math.hypot, DEG=180/Math.PI;
-const S={objs:[],seq:1,tool:'move',sel:[],cur:null,undo:[],redo:[],snap:false,names:true,hover:null,anim:{},trails:{},opt:{rot:'60',dil:'2',rpoly:'5',circr:'3',seglen:'4',txt:'Ghi chú'},grp:'pt'};
+const S={objs:[],seq:1,tool:'move',sel:[],cur:null,undo:[],redo:[],snap:false,names:true,hover:null,anim:{},trails:{},step:null,opt:{rot:'60',dil:'2',rpoly:'5',circr:'3',seglen:'4',txt:'Ghi chú'},grp:'pt'};
 let P=null, byId={}, raf=0, uiT=0;
 const O=id=>byId[id];
-const CLS={pt:'P',on:'P',mid:'P',int:'P',ctr:'P',tc:'P',foot:'P',rpv:'P',seg:'L',line:'L',ray:'L',vec:'L',perp:'L',para:'L',pbis:'L',abis:'L',tan:'L',lineq:'L',circ:'C',circr:'C',comp:'C',circ3:'C',incirc:'C',circeq:'C',semi:'A',arc:'A',sector:'A',poly:'G',ell:'K',hyp:'K',par:'K',coneq:'K',ang:'M',dist:'M',area:'M',slope:'M',locus:'X',txt:'T'};
+const CLS={pt:'P',on:'P',mid:'P',int:'P',ctr:'P',tc:'P',foot:'P',rpv:'P',seg:'L',line:'L',ray:'L',vec:'L',perp:'L',para:'L',pbis:'L',abis:'L',tan:'L',lineq:'L',circ:'C',circr:'C',comp:'C',circ3:'C',incirc:'C',circeq:'C',semi:'A',arc:'A',sector:'A',poly:'G',ell:'K',hyp:'K',par:'K',coneq:'K',ang:'M',dist:'M',area:'M',slope:'M',locus:'X',txt:'T',num:'N'};
+/* thanh trượt số: tên thanh trượt dùng được trong lệnh (Circle(A, a), Rotate(B, 30a, A), B = (a, 2)); o.ex = {trường: biểu thức}, o.dep = id thanh trượt */
+let PENDX=[], ENV=null, CURG=null; const EXC=new Map();
+function varsOf(a,acc){ acc=acc||new Set(); if(!a||typeof a!=='object') return acc; if(a.t==='v') acc.add(a.n); Object.keys(a).forEach(k=>{ const v=a[k]; if(v&&typeof v==='object'){ if(Array.isArray(v)) v.forEach(x=>varsOf(x,acc)); else varsOf(v,acc); } }); return acc; }
+function senv(){ const e={}; S.objs.forEach(o=>{ if(o.t==='num') e[o.n]=o.d.v; }); return e; }
+function evx(src){ const t=String(src).replace(',','.').replace(/°/g,'').trim(); if(!t) return null; let a; try{ a=parse(t); }catch(e){ return null; } const vs=[...varsOf(a)]; if(!vs.length) return null; const sl=vs.map(n=>S.objs.find(o=>o.t==='num'&&o.n===n)); if(sl.some(x=>!x)) return null; let v; try{ v=toF(ev(a,senv())); }catch(e){ return null; } return isFinite(v)?{v:v,ex:t,dep:sl.map(o=>o.id)}:null; }
+function evEx(t,env){ let a=EXC.get(t); if(!a){ try{ a=parse(t); }catch(e){ return NaN; } EXC.set(t,a); } try{ return toF(ev(a,env)); }catch(e){ return NaN; } }
+const DYNF={circr:['r'],tf:['a','r']};
+function bindPend(from){ if(!PENDX.length) return; S.objs.forEach(o=>{ if(o.id<from||!DYNF[o.t]) return; DYNF[o.t].forEach(f=>{ if(typeof o.d[f]!=='number') return; const x=PENDX.find(q=>q.v===o.d[f]); if(!x) return; o.ex=o.ex||{}; o.ex[f]=x.ex; o.dep=[...new Set((o.dep||[]).concat(x.dep))]; }); }); PENDX=[]; }
 
 /* ----- tính toán hình học ----- */
 const L2=(x1,y1,x2,y2,k)=>({x1:x1,y1:y1,x2:x2,y2:y2,k:k||'line'});
@@ -111,10 +119,11 @@ const CALC={
   area:(o,vs,ps)=>{ const v=vs[0], c=ps[0].c; if(c==='G'){ const m=pCen(v.pts); return {num:pArea(v.pts),lx:m[0],ly:m[1]}; } if(c==='C') return {num:Math.PI*v.r*v.r,lx:v.cx,ly:v.cy-v.r/2}; if(c==='A') return v.sec?{num:(v.a1-v.a0)/2*v.r*v.r,lx:v.cx+v.r/2*Math.cos((v.a0+v.a1)/2),ly:v.cy+v.r/2*Math.sin((v.a0+v.a1)/2)}:null; if(c==='K'&&v.sh.t==='ell') return {num:Math.PI*v.sh.a*v.sh.b,lx:v.sh.cx,ly:v.sh.cy}; return null; },
   slope:(o,vs)=>{ const l=vs[0], dx=l.x2-l.x1; return {num:Math.abs(dx)<1e-12?NaN:(l.y2-l.y1)/dx,lx:(l.x1+l.x2)/2,ly:(l.y1+l.y2)/2}; },
   locus:()=>({pts:[]}),
+  num:o=>({num:o.d.v}),
   txt:o=>({lx:o.d.x,ly:o.d.y})
 };
-function calcOne(o){ const ps=o.p.map(id=>byId[id]); if(ps.some(x=>!x||!x.val)){ o.val=null; return; } let v=null; try{ v=CALC[o.t](o,ps.map(x=>x.val),ps)||null; }catch(e){ v=null; } if(v&&o.c==='P'&&!(isFinite(v.x)&&isFinite(v.y))) v=null; o.val=v; }
-function pass(){ for(const o of S.objs) calcOne(o); }
+function calcOne(o){ if(o.ex){ const env=ENV||senv(); Object.keys(o.ex).forEach(f=>{ const v=evEx(o.ex[f],env); if(isFinite(v)) o.d[f]=v; }); } const ps=o.p.map(id=>byId[id]); if(ps.some(x=>!x||!x.val)){ o.val=null; return; } let v=null; try{ v=CALC[o.t](o,ps.map(x=>x.val),ps)||null; }catch(e){ v=null; } if(v&&o.c==='P'&&!(isFinite(v.x)&&isFinite(v.y))) v=null; o.val=v; }
+function pass(){ ENV=senv(); try{ for(const o of S.objs) calcOne(o); } finally{ ENV=null; } }
 function drvRange(o){ const par=O(o.p[0]); if(!par||!par.val) return null; const v=par.val;
   if(par.c==='C') return [0,TAU,true]; if(par.c==='A'||par.c==='G') return [0,1,par.c==='G'];
   if(par.c==='L'){ if(v.k==='seg'||v.k==='vec') return [0,1,false]; const w=P?P.v:{x0:-8,x1:8,y0:-6,y1:6}, ts=[[w.x0,w.y0],[w.x1,w.y0],[w.x0,w.y1],[w.x1,w.y1]].map(c=>tOn(v,c[0],c[1])), lo=Math.min.apply(null,ts), hi=Math.max.apply(null,ts), m=(hi-lo)*.5; return [v.k==='ray'?Math.max(0,lo-m):lo-m,hi+m,false]; }
@@ -157,17 +166,19 @@ function desc(o){ const v=o.val, n=it(nm(o)), ps=o.p.map(O); if(!v&&o.t!=='txt')
     case 'M': { if(o.t==='ang') return hat(ps.map(nm).join(''))+' = '+fmt(v.num,1)+'°'; if(o.t==='dist') return (ps.length===1?it(nm(ps[0])):ps[1].c==='P'?it(nm(ps[0])+nm(ps[1])):it('d')+'('+it(nm(ps[0]))+', '+it(nm(ps[1]))+')')+' = '+f2(v.num); if(o.t==='area') return it('S')+'<sub>'+esc(ref(ps[0]))+'</sub> = '+f2(v.num); return 'Hệ số góc của '+it(nm(ps[0]))+': '+it('k')+' = '+(isFinite(v.num)?f2(v.num):'không xác định'); }
     case 'X': return 'Quỹ tích của '+it(nm(ps[0]))+' khi '+it(nm(ps[1]))+' thay đổi';
     case 'T': return 'Ghi chú: '+esc(o.d.s);
+    case 'N': return it(o.n)+' = '+fmt(v.num,3)+note('thanh trượt từ '+fmt(o.d.min,3)+' đến '+fmt(o.d.max,3));
   } return n; }
 function mText(o){ const v=o.val, ps=o.p.map(O); if(o.t==='ang') return fmt(v.num,1)+'°'; if(o.t==='dist') return (ps.length===1?nm(ps[0]):ps[1].c==='P'?nm(ps[0])+nm(ps[1]):'d('+nm(ps[0])+', '+nm(ps[1])+')')+' = '+f2(v.num); if(o.t==='area') return 'S = '+f2(v.num); return 'k = '+(isFinite(v.num)?f2(v.num):'—'); }
 
 /* ----- tạo, xóa, hoàn tác ----- */
 function autoName(o){ const used=new Set(S.objs.map(x=>x.n)); if(o.c==='P'){ if(o.t==='tf'){ let b=(O(o.p[0])||{n:'A'}).n.replace(/'+$/,''); for(let i=0;i<3;i++){ b+="'"; if(!used.has(b)) return b; } } for(let k=0;;k++) for(let i=0;i<26;i++){ const n=String.fromCharCode(65+i)+(k||''); if(!used.has(n)) return n; } }
-  const pre={L:'d',C:'c',A:'c',G:'p',K:'k',M:'m',X:'q',T:'t'}[o.c]; for(let k=1;;k++) if(!used.has(pre+k)) return pre+k; }
+  if(o.c==='N'){ for(const n of 'abcdkmnpqrstuvw') if(!used.has(n)) return n; }
+  const pre={L:'d',C:'c',A:'c',G:'p',K:'k',M:'m',X:'q',T:'t',N:'a'}[o.c]; for(let k=1;;k++) if(!used.has(pre+k)) return pre+k; }
 function add(t,p,d,ex){ p=p||[]; d=d||{}; const c=t==='tf'?O(p[0]).c:CLS[t];
   if(t!=='pt'&&t!=='on'&&t!=='txt'){ const js=JSON.stringify(d), same=S.objs.find(o=>o.t===t&&o.p.join()===p.join()&&JSON.stringify(o.d)===js); if(same){ same.hid=false; return same; } }
-  const o=Object.assign({id:S.seq++,t:t,c:c,p:p,d:d},ex||{}); if(!o.n) o.n=autoName(o); if(o.col===undefined) o.col=c==='P'?(t==='pt'?0:t==='on'?5:-1):c==='G'?0:c==='K'?3:c==='M'?2:c==='X'?1:(t==='tf'?1:-1);
+  const o=Object.assign({id:S.seq++,t:t,c:c,p:p,d:d},ex||{}); if(CURG!==null&&o.g===undefined) o.g=CURG; if(!o.n) o.n=autoName(o); if(o.col===undefined) o.col=c==='P'?(t==='pt'?0:t==='on'?5:-1):c==='G'?0:c==='K'?3:c==='M'?2:c==='X'?1:(t==='tf'?1:-1);
   S.objs.push(o); byId[o.id]=o; calcOne(o); return o; }
-function removeObj(id){ const dead=new Set([id]); let ch=true; while(ch){ ch=false; S.objs.forEach(o=>{ if(!dead.has(o.id)&&o.p.some(q=>dead.has(q))){ dead.add(o.id); ch=true; } }); } S.objs=S.objs.filter(o=>!dead.has(o.id)); dead.forEach(i=>{ delete S.anim[i]; delete S.trails[i]; }); if(dead.has(S.cur)) S.cur=null; S.sel=S.sel.filter(i=>!dead.has(i)); return dead.size; }
+function removeObj(id){ const dead=new Set([id]); let ch=true; while(ch){ ch=false; S.objs.forEach(o=>{ if(!dead.has(o.id)&&(o.p.some(q=>dead.has(q))||(o.dep||[]).some(q=>dead.has(q)))){ dead.add(o.id); ch=true; } }); } S.objs=S.objs.filter(o=>!dead.has(o.id)); dead.forEach(i=>{ delete S.anim[i]; delete S.trails[i]; }); if(dead.has(S.cur)) S.cur=null; S.sel=S.sel.filter(i=>!dead.has(i)); return dead.size; }
 const ser=()=>JSON.stringify({o:S.objs,s:S.seq},(k,v)=>k==='val'?undefined:v);
 function snap(){ const j=ser(); if(S.undo[S.undo.length-1]!==j){ S.undo.push(j); if(S.undo.length>100) S.undo.shift(); S.redo=[]; } }
 function load(j){ const d=JSON.parse(j); S.objs=d.o; S.seq=d.s; S.sel=[]; S.cur=null; S.trails={}; S.anim={}; recalc(); refresh(); }
@@ -194,9 +205,10 @@ function path(ctx,o){ const v=o.val, X=P.X, Y=P.Y, sc=P.W/(P.v.x1-P.v.x0); ctx.b
 function stroke(ctx,o,color,w,dash){ const r=path(ctx,o); if(!r) return; if(r==='gen'){ gContour(ctx,P,(x,y)=>qv(o.val.q,x,y),color,w,!!dash); return; } ctx.strokeStyle=color; ctx.lineWidth=w; ctx.setLineDash(dash?[7,5]:[]); ctx.lineJoin='round'; ctx.lineCap='round'; ctx.stroke(); ctx.setLineDash([]); }
 function render(ctx){
   const X=P.X, Y=P.Y, acc=cssv('--accent'), ink=cssv('--ink'), hot=new Set(S.sel); if(S.cur!=null) hot.add(S.cur);
-  const vis=S.objs.filter(o=>o.val&&!o.hid), by=c=>vis.filter(o=>c.indexOf(o.c)>=0);
+  const lim=stepLim(); if(S.step!=null){ const lo=stepLim(S.step-1); S.objs.forEach((o,i)=>{ if(i>lo&&i<=lim) hot.add(o.id); }); }
+  const vis=S.objs.filter((o,i)=>o.val&&!o.hid&&i<=lim), by=c=>vis.filter(o=>c.indexOf(o.c)>=0);
   by('G').concat(by('A').filter(o=>o.val.sec)).forEach(o=>{ if(o.fill===false) return; path(ctx,o); ctx.globalAlpha=.13; ctx.fillStyle=colOf(o); ctx.fill(); ctx.globalAlpha=1; });
-  Object.keys(S.trails).forEach(id=>{ const o=O(+id), t=S.trails[id]; if(!o||o.hid) return; ctx.fillStyle=colOf(o); ctx.globalAlpha=.55; t.forEach(p=>{ ctx.beginPath(); ctx.arc(X(p[0]),Y(p[1]),1.6,0,TAU); ctx.fill(); }); ctx.globalAlpha=1; });
+  Object.keys(S.trails).forEach(id=>{ const o=O(+id), t=S.trails[id]; if(!o||o.hid||S.objs.indexOf(o)>lim) return; ctx.fillStyle=colOf(o); ctx.globalAlpha=.55; t.forEach(p=>{ ctx.beginPath(); ctx.arc(X(p[0]),Y(p[1]),1.6,0,TAU); ctx.fill(); }); ctx.globalAlpha=1; });
   by('X').forEach(o=>{ ctx.beginPath(); let pen=false, px=0, py=0; const lim=Math.max(P.W,P.H)*.6; o.val.pts.forEach(p=>{ if(!p){ pen=false; return; } const x=X(p[0]), y=Y(p[1]); if(!isFinite(x)||!isFinite(y)||Math.abs(x)>1e5||Math.abs(y)>1e5){ pen=false; return; } if(pen&&hyp(x-px,y-py)<lim) ctx.lineTo(x,y); else ctx.moveTo(x,y); pen=true; px=x; py=y; }); if(hot.has(o.id)){ ctx.strokeStyle=acc; ctx.globalAlpha=.28; ctx.lineWidth=8; ctx.stroke(); ctx.globalAlpha=1; } ctx.strokeStyle=colOf(o); ctx.lineWidth=o.w||2; ctx.setLineDash(o.dash?[7,5]:[]); ctx.stroke(); ctx.setLineDash([]); });
   by('KCAGL').forEach(o=>{ const w=o.w||(o.c==='G'?1.8:2); if(hot.has(o.id)&&path(ctx,o)!=='gen'){ ctx.strokeStyle=acc; ctx.globalAlpha=.28; ctx.lineWidth=w+7; ctx.lineCap='round'; ctx.stroke(); ctx.globalAlpha=1; }
     stroke(ctx,o,hot.has(o.id)&&o.c==='K'&&o.val.sh.t==='gen'?acc:colOf(o),w,o.dash);
@@ -234,7 +246,7 @@ function dPix(o,px,py){ const v=o.val, x=P.ux(px), y=P.uy(py), sc=P.W/(P.v.x1-P.
     case 'T': return {d:hyp(P.X(v.lx)-px,P.Y(v.ly)-py)-14};
     case 'X': { let b=1e18; v.pts.forEach(p=>{ if(p) b=Math.min(b,hyp(P.X(p[0])-px,P.Y(p[1])-py)); }); return {d:b}; }
   } return null; }
-function hits(px,py){ const r=[]; for(const o of S.objs){ if(o.hid||!o.val) continue; const h=dPix(o,px,py); if(!h) continue; if(h.inside){ r.push({o:o,d:60,inside:true}); continue; } if(h.d<=(o.c==='P'?14:9)) r.push({o:o,d:h.d-(o.c==='P'?30:o.c==='G'?-1:0),edge:h.edge}); } return r.sort((a,b)=>a.d-b.d); }
+function hits(px,py){ const r=[], lim=stepLim(); for(let i=0;i<S.objs.length&&i<=lim;i++){ const o=S.objs[i]; if(o.hid||!o.val||o.c==='N') continue; const h=dPix(o,px,py); if(!h) continue; if(h.inside){ r.push({o:o,d:60,inside:true}); continue; } if(h.d<=(o.c==='P'?14:9)) r.push({o:o,d:h.d-(o.c==='P'?30:o.c==='G'?-1:0),edge:h.edge}); } return r.sort((a,b)=>a.d-b.d); }
 function setOn(o,x,y){ const par=O(o.p[0]), v=par.val; if(!v) return;
   if(par.c==='L') o.d.t=tOn(v,x,y); else if(par.c==='C') o.d.t=Math.atan2(y-v.cy,x-v.cx);
   else if(par.c==='A'){ const sw=v.a1-v.a0, f=norm(Math.atan2(y-v.cy,x-v.cx)-v.a0)/sw; o.d.t=f<=1?f:(f>(1+TAU/sw)/2?0:1); }
@@ -249,7 +261,7 @@ function edgeSeg(g,e){ const n=g.p.length; return add('seg',[g.p[e],g.p[(e+1)%n]
 
 /* ----- công cụ ----- */
 const pl=ids=>O(ids[0]).c==='P'&&!(O(ids[1]).c==='P')?ids:[ids[1],ids[0]];
-const num=k=>val(String(S.opt[k]).replace(',','.').replace('°',''));
+const num=k=>{ const t=String(S.opt[k]).replace(',','.').replace('°',''), x=evx(t); if(x){ PENDX.push(x); return x.v; } return val(t); };
 function mkTf(k,src,refs,d){ const one=id=>add('tf',[id].concat(refs),Object.assign({k:k},d)).id;
   if(src.t==='poly') return add('poly',src.p.map(one),{},{col:1}); if(['seg','line','ray','vec'].indexOf(src.t)>=0) return add(src.t,src.p.map(one),{},{col:1}); return add('tf',[src.id].concat(refs),Object.assign({k:k},d)); }
 function triIds(ids){ if(ids.length===3) return ids; const g=O(ids[0]); return g.p.length===3?g.p.slice():null; }
@@ -332,13 +344,13 @@ function fits(ch,o){ const c=o.c, k=o.val&&o.val.k; return ch==='P'?c==='P':ch==
 const sigOK=(s,ids)=>ids.every((id,i)=>i<s.length&&fits(s[i],O(id)));
 function hint(s,bad){ const el=$('#geoHint'); el.textContent=s; el.style.color=bad?'var(--bad,#c0392b)':''; }
 function setTool(t){ S.tool=t; S.sel=[]; S.hover=null; if(t!=='move') S.cur=null; const T=TOOLS[t]; if(T.g) S.grp=T.g; renderTools(); hint(T.h); refresh(); }
-function finish(){ const T=TOOLS[S.tool], ids=S.sel.slice(); S.sel=[]; let r; try{ r=MK[S.tool](ids); }catch(e){ console.error(e); r='Không dựng được với các đối tượng đã chọn.'; }
+function finish(){ const T=TOOLS[S.tool], ids=S.sel.slice(); S.sel=[]; let r; const from=S.seq; CURG=from; stepOff(); try{ r=MK[S.tool](ids); bindPend(from); }catch(e){ console.error(e); r='Không dựng được với các đối tượng đã chọn.'; } finally{ CURG=null; PENDX=[]; }
   if(typeof r==='string') hint(r,true); else { hint('Đã dựng xong. '+T.h); } recalc(); refresh(); }
 function tap(px,py){
   const hs=hits(px,py), T=TOOLS[S.tool];
   if(S.tool==='move'){ const h=hs[0]; S.cur=h?h.o.id:null; refresh(); return; }
   if(S.tool==='del'){ const h=hs[0]; if(!h){ hint('Chưa bấm trúng đối tượng nào. Hãy bấm sát vào điểm hoặc đường cần xóa.',true); return; } snap(); const n=removeObj(h.o.id); recalc(); refresh(); hint('Đã xóa '+n+' đối tượng. Bấm đối tượng khác để xóa tiếp.'); return; }
-  snap();
+  snap(); stepOff();
   if(S.tool==='txt'){ const s=String(S.opt.txt||'').trim(); if(!s){ hint('Hãy nhập nội dung ghi chú trước.',true); return; } add('txt',[],{x:P.ux(px),y:P.uy(py),s:s}); recalc(); refresh(); return; }
   const i=S.sel.length, sigs=T.multi?['P']:T.sig.filter(s=>s.length>i&&sigOK(s,S.sel)), N=new Set(sigs.map(s=>T.multi?'P':s[i])); let o=null;
   if(N.has('P')||N.has('X')){ const h=hs.find(h=>h.o.c==='P'); if(h) o=h.o; }
@@ -369,9 +381,27 @@ function renderTools(){ $('#geoGroups').innerHTML=GROUPS.map(g=>'<button type="b
   $('#geoTools').innerHTML=Object.keys(TOOLS).filter(k=>TOOLS[k].g===S.grp).map(k=>'<button type="button" class="btn gtl" data-gt="'+k+'" aria-pressed="'+(S.tool===k)+'">'+icon(TOOLS[k].ic)+'<span>'+TOOLS[k].n+'</span></button>').join('');
   $$('#geoBar [data-gt]').forEach(b=>b.setAttribute('aria-pressed',String(S.tool===b.dataset.gt)));
   const T=TOOLS[S.tool], ob=$('#geoOpt'); ob.hidden=!T.opt; if(T.opt){ ob.innerHTML='<label class="lab" for="geoOptIn">'+T.opt+'</label><input type="text" id="geoOptIn" class="'+(S.tool==='txt'?'grow':'num')+'" value="'+esc(S.opt[S.tool])+'"'+(S.tool==='txt'?'':' inputmode="decimal"')+'>'; $('#geoOptIn').addEventListener('input',e=>{ S.opt[S.tool]=e.target.value; }); } }
+/* ----- thanh trượt ----- */
+const SVGP='<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>', SVGS='<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor"/></svg>';
+const dec=st=>Math.max(0,Math.min(6,-Math.floor(Math.log10(st||1)+1e-9)));
+function renderSliders(){ const box=$('#geoSliders'); if(!box) return; const L=S.objs.filter(o=>o.t==='num'); if(document.activeElement&&box.contains(document.activeElement)&&document.activeElement.type!=='range'&&box.children.length===L.length) return;
+  box.innerHTML=L.length?L.map(o=>{ const d=o.d, on=!!S.anim[o.id]; return '<div class="slrow" data-sl="'+o.id+'"><div class="prow"><span class="nm"><i>'+esc(o.n)+'</i></span><input type="range" data-slr min="'+d.min+'" max="'+d.max+'" step="'+d.step+'" value="'+d.v+'" aria-label="Thanh trượt '+esc(o.n)+'"><input type="text" inputmode="decimal" data-slv class="num pv" value="'+fmt(d.v,dec(d.step))+'" aria-label="Giá trị '+esc(o.n)+'"><button type="button" class="btn key" data-slp aria-pressed="'+on+'" title="'+(on?'Dừng':'Chạy tự động')+'" aria-label="'+(on?'Dừng':'Chạy tự động')+'">'+(on?SVGS:SVGP)+'</button></div><div class="prow"><span class="rng">Từ <input type="text" inputmode="decimal" data-slk="min" value="'+fmt(d.min,6)+'"></span><span class="rng">đến <input type="text" inputmode="decimal" data-slk="max" value="'+fmt(d.max,6)+'"></span><span class="rng">bước <input type="text" inputmode="decimal" data-slk="step" value="'+fmt(d.step,6)+'"></span><button type="button" class="link" data-sldel>Xóa</button></div></div>'; }).join(''):'<p class="hint" style="margin:0">Chưa có thanh trượt. Bấm Thêm thanh trượt, hoặc gõ lệnh <code>a = 2</code>; sau đó dùng tên trong lệnh, ví dụ <code>Circle(A, a)</code>, <code>Rotate(B, 30a, A)</code>, <code>M = (a, 1)</code>.</p>'; }
+function slVals(){ $$('#geoSliders [data-sl]').forEach(r=>{ const o=O(+r.dataset.sl); if(!o) return; const g=r.querySelector('[data-slr]'), n=r.querySelector('[data-slv]'); if(document.activeElement!==g) g.value=o.d.v; if(document.activeElement!==n) n.value=fmt(o.d.v,dec(o.d.step)); }); }
+function slSet(o,v){ const d=o.d; if(!isFinite(v)) return; d.v=Math.max(d.min,Math.min(d.max,v)); moved(); slVals(); }
+/* ----- xem lại từng bước dựng ----- */
+function steps(){ const r=[], at=new Map(); S.objs.forEach((o,i)=>{ if(o.aux) return; const k=o.g!==undefined?'g'+o.g:'o'+o.id; let st=at.get(k); if(!st){ st={last:i,main:null}; at.set(k,st); r.push(st); } st.last=i; if(!st.main&&!o.hid) st.main=o; }); return r.filter(x=>x.main); }
+function stepLim(k){ if(k===undefined) k=S.step; if(k==null) return Infinity; const L=steps(); if(k<=0) return -1; return (L[Math.min(k,L.length)-1]||{last:Infinity}).last; }
+function stepOff(){ if(S.step!=null){ S.step=null; stepPlay(false); } }
+let stepT=0;
+function stepPlay(on){ clearInterval(stepT); stepT=0; const b=$('#geoStPlay'); if(on){ const n=steps().length; if(S.step==null||S.step>=n) S.step=0; stepT=setInterval(()=>{ const N=steps().length; if(S.step>=N){ stepPlay(false); return; } S.step++; P.draw(); renderSteps(); },1100); S.step++; P.draw(); } if(b){ b.innerHTML=(on?SVGS:SVGP)+'<span>'+(on?'Dừng':'Phát')+'</span>'; b.setAttribute('aria-pressed',String(!!on)); } renderSteps(); }
+function goStep(k){ const n=steps().length; S.step=Math.max(0,Math.min(n,k)); S.sel=[]; P.draw(); renderSteps(); }
+function renderSteps(){ const L=steps(), on=S.step!=null, tg=$('#geoStOn'), ctl=$('#geoStCtl'), tx=$('#geoStTxt'), pr=$('#geoProto'); if(!tg) return;
+  tg.setAttribute('aria-pressed',String(on)); ctl.hidden=!on;
+  if(on){ const k=S.step, m=k>0&&L[k-1]?L[k-1].main:null; tx.innerHTML='Bước '+k+'/'+L.length+(m?': '+desc(m):k===0?': trang trống':''); $('#geoStPrev').disabled=k<=0; $('#geoStFirst').disabled=k<=0; $('#geoStNext').disabled=k>=L.length; $('#geoStLast').disabled=k>=L.length; }
+  if(pr){ pr.innerHTML=L.length?L.map((s,i)=>'<li'+(on&&S.step===i+1?' class="on"':'')+'><button type="button" data-step="'+(i+1)+'">'+desc(s.main)+'</button></li>').join(''):'<li class="hint">Chưa có bước dựng nào.</li>'; } }
 function uiSoon(){ if(uiT) return; uiT=setTimeout(()=>{ uiT=0; renderList(); renderInfo(); },60); }
-function refresh(){ if(P) P.draw(); renderList(); renderProps(); $('#geoDone').hidden=!(TOOLS[S.tool].multi&&S.sel.length>=3); $('#geoUndo').disabled=!S.undo.length; $('#geoRedo').disabled=!S.redo.length; $('#geoTrClr').hidden=!Object.keys(S.trails).some(k=>S.trails[k].length>1); clearTimeout(refresh.t); refresh.t=setTimeout(save,400); }
-const ORD='PLCAGKMXT', CAP={P:'Điểm',L:'Đường thẳng, đoạn thẳng, tia, vectơ',C:'Đường tròn',A:'Cung tròn',G:'Đa giác',K:'Đường conic',M:'Số đo',X:'Quỹ tích',T:'Ghi chú'};
+function refresh(){ if(P) P.draw(); renderList(); renderProps(); renderSliders(); renderSteps(); $('#geoDone').hidden=!(TOOLS[S.tool].multi&&S.sel.length>=3); $('#geoUndo').disabled=!S.undo.length; $('#geoRedo').disabled=!S.redo.length; $('#geoTrClr').hidden=!Object.keys(S.trails).some(k=>S.trails[k].length>1); clearTimeout(refresh.t); refresh.t=setTimeout(save,400); }
+const ORD='NPLCAGKMXT', CAP={N:'Thanh trượt',P:'Điểm',L:'Đường thẳng, đoạn thẳng, tia, vectơ',C:'Đường tròn',A:'Cung tròn',G:'Đa giác',K:'Đường conic',M:'Số đo',X:'Quỹ tích',T:'Ghi chú'};
 function renderList(){ const box=$('#geoList'); if(!S.objs.length){ box.innerHTML='<span class="hint">Chưa có đối tượng nào. Chọn một công cụ rồi bấm lên bảng vẽ, hoặc gõ lệnh ở trên.</span>'; $('#geoCnt').textContent=''; return; }
   let h=''; ORD.split('').forEach(c=>{ const L=S.objs.filter(o=>o.c===c&&!o.aux); if(!L.length) return; h+='<div class="ttl">'+CAP[c]+'</div>'; L.forEach(o=>{ h+='<div class="gobj'+(o.id===S.cur?' on':'')+(o.hid?' off':'')+'" data-id="'+o.id+'"><button type="button" class="dotb" data-eye="'+o.id+'" title="'+(o.hid?'Hiện':'Ẩn')+'" aria-label="'+(o.hid?'Hiện':'Ẩn')+' đối tượng" style="border-radius:50%;background:'+(o.hid?'transparent':colOf(o))+';box-shadow:inset 0 0 0 1.6px '+colOf(o)+'"></button><span class="t">'+desc(o)+'</span><button type="button" class="x" data-del="'+o.id+'" aria-label="Xóa" title="Xóa">×</button></div>'; }); });
   box.innerHTML=h; $('#geoCnt').textContent='('+S.objs.filter(o=>!o.aux).length+')'; }
@@ -405,7 +435,7 @@ function renderProps(){ const box=$('#geoPropBox'), o=O(S.cur); box.hidden=!o; i
   h+='<div class="row"><button type="button" class="btn" id="gpHide">'+(o.hid?'Hiện lại':'Ẩn')+'</button><button type="button" class="btn" id="gpDel">Xóa</button></div><p class="hint" id="gpMsg"></p>';
   $('#geoProps').innerHTML=h; renderInfo();
   const on=(s,ev,f)=>{ const el=$(s); if(el) el.addEventListener(ev,f); };
-  on('#gpName','change',e=>{ const n=e.target.value.trim(); if(n===o.n) return; if(!/^[A-Za-z][A-Za-z0-9_']*$/.test(n)||n==='x'||n==='y'){ $('#gpMsg').textContent='Tên gồm chữ cái, chữ số, dấu nháy và bắt đầu bằng chữ cái.'; e.target.value=o.n; return; } if(S.objs.some(x=>x.n===n)){ $('#gpMsg').textContent='Tên “'+n+'” đã được dùng.'; e.target.value=o.n; return; } snap(); o.n=n; refresh(); });
+  on('#gpName','change',e=>{ const n=e.target.value.trim(); if(n===o.n) return; if(!/^[A-Za-z][A-Za-z0-9_']*$/.test(n)||n==='x'||n==='y'){ $('#gpMsg').textContent='Tên gồm chữ cái, chữ số, dấu nháy và bắt đầu bằng chữ cái.'; e.target.value=o.n; return; } if(S.objs.some(x=>x.n===n)){ $('#gpMsg').textContent='Tên “'+n+'” đã được dùng.'; e.target.value=o.n; return; } snap(); if(o.c==='N'){ const re=new RegExp('(^|[^A-Za-z0-9_\'])'+o.n.replace(/[^A-Za-z0-9_]/g,'')+'(?![A-Za-z0-9_\'])','g'); S.objs.forEach(x=>{ if(x.ex) Object.keys(x.ex).forEach(f=>{ x.ex[f]=x.ex[f].replace(re,(m0,a)=>a+n); }); }); } o.n=n; refresh(); });
   on('#gpTxt','change',e=>{ snap(); o.d.s=e.target.value; refresh(); });
   const xy=()=>{ const x=parseFloat($('#gpX').value), y=parseFloat($('#gpY').value); if(isFinite(x)&&isFinite(y)){ snap(); o.d.x=x; o.d.y=y; recalc(); P.draw(); renderList(); renderInfo(); } }; on('#gpX','change',xy); on('#gpY','change',xy);
   on('#gpLen','change',e=>{ const L=parseFloat(e.target.value), a=O(o.p[0]).val, b=O(o.p[1]), d=hyp(b.d.x-a.x,b.d.y-a.y); if(!(L>0)||!a) return; snap(); const ux=d?(b.d.x-a.x)/d:1, uy=d?(b.d.y-a.y)/d:0; b.d.x=a.x+L*ux; b.d.y=a.y+L*uy; recalc(); P.draw(); renderList(); renderInfo(); });
@@ -417,8 +447,8 @@ function renderProps(){ const box=$('#geoPropBox'), o=O(S.cur); box.hidden=!o; i
   on('#gpHide','click',()=>{ snap(); o.hid=!o.hid; refresh(); }); on('#gpDel','click',()=>{ snap(); removeObj(o.id); recalc(); refresh(); });
 }
 function tick(){ const ids=Object.keys(S.anim); if(!ids.length||$('#pane-geo').hidden){ raf=0; S.anim=$('#pane-geo').hidden?{}:S.anim; return; }
-  ids.forEach(id=>{ const o=O(+id), st=S.anim[id], rg=o&&o.t==='on'?drvRange(o):null; if(!rg){ delete S.anim[id]; return; } const sp=(rg[1]-rg[0])/420; if(rg[2]) o.d.t=o.d.t+sp; else { o.d.t+=st.dir*sp*1.4; if(o.d.t>rg[1]){ o.d.t=rg[1]; st.dir=-1; } if(o.d.t<rg[0]){ o.d.t=rg[0]; st.dir=1; } } });
-  recalc(); P.draw(); uiSoon(); raf=requestAnimationFrame(tick); }
+  ids.forEach(id=>{ const o=O(+id), st=S.anim[id]; if(o&&o.t==='num'){ const d=o.d, sp=(d.max-d.min)/300*(st.sp||1); d.v+=st.dir*sp; if(d.v>d.max){ d.v=d.max; st.dir=-1; } if(d.v<d.min){ d.v=d.min; st.dir=1; } return; } const rg=o&&o.t==='on'?drvRange(o):null; if(!rg){ delete S.anim[id]; return; } const sp=(rg[1]-rg[0])/420; if(rg[2]) o.d.t=o.d.t+sp; else { o.d.t+=st.dir*sp*1.4; if(o.d.t>rg[1]){ o.d.t=rg[1]; st.dir=-1; } if(o.d.t<rg[0]){ o.d.t=rg[0]; st.dir=1; } } });
+  recalc(); P.draw(); uiSoon(); slVals(); raf=requestAnimationFrame(tick); }
 function fit(){ let x0=1e18,x1=-1e18,y0=1e18,y1=-1e18; const ex=(x,y)=>{ if(!isFinite(x)||!isFinite(y)) return; x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y); };
   S.objs.forEach(o=>{ const v=o.val; if(!v||o.hid) return; if(o.c==='P') ex(v.x,v.y); else if(o.c==='C'||o.c==='A'){ ex(v.cx-v.r,v.cy-v.r); ex(v.cx+v.r,v.cy+v.r); } else if(o.c==='K'&&v.sh.t==='ell'){ const m=Math.max(v.sh.a,v.sh.b); ex(v.sh.cx-m,v.sh.cy-m); ex(v.sh.cx+m,v.sh.cy+m); } else if(o.c==='X') v.pts.forEach(p=>{ if(p&&Math.abs(p[0])<1e4&&Math.abs(p[1])<1e4) ex(p[0],p[1]); }); });
   if(x0>x1){ P.setView(-8,8,-6,6); P.square(); P.draw(); return; } const cx=(x0+x1)/2, cy=(y0+y1)/2, ar=P.H/P.W; let w=Math.max((x1-x0)*1.25,(y1-y0)*1.25/ar,2); P.setView(cx-w/2,cx+w/2,cy-w*ar/2,cy+w*ar/2); }
@@ -427,7 +457,7 @@ function fit(){ let x0=1e18,x1=-1e18,y0=1e18,y1=-1e18; const ex=(x,y)=>{ if(!isF
 const NAMEOK=n=>/^[A-Za-z][A-Za-z0-9_']*$/.test(n)&&n!=='x'&&n!=='y';
 const byName=n=>S.objs.find(o=>o.n===n);
 function splitArgs(s){ const r=[]; let d=0, cur=''; for(const ch of s){ if(ch==='('||ch==='[') d++; if(ch===')'||ch===']') d--; if((ch===','||ch===';')&&d===0){ r.push(cur.trim()); cur=''; } else cur+=ch; } if(cur.trim()) r.push(cur.trim()); return r; }
-function argOf(s){ const o=byName(s); if(o) return o; const pts=S.objs.filter(x=>x.c==='P').sort((a,b)=>b.n.length-a.n.length); let rest=s; const got=[]; while(rest&&got.length<=8){ const p=pts.find(q=>rest.indexOf(q.n)===0); if(!p) break; got.push(p); rest=rest.slice(p.n.length); }
+function argOf(s){ const o=byName(s); if(o&&o.c!=='N') return o; const xs=evx(s); if(xs){ PENDX.push(xs); return {num:xs.v}; } if(o) return {num:o.d.v}; const pts=S.objs.filter(x=>x.c==='P').sort((a,b)=>b.n.length-a.n.length); let rest=s; const got=[]; while(rest&&got.length<=8){ const p=pts.find(q=>rest.indexOf(q.n)===0); if(!p) break; got.push(p); rest=rest.slice(p.n.length); }
   if(!rest&&got.length===2){ const ex=S.objs.find(x=>x.c==='L'&&x.p.length===2&&['seg','line','ray','vec'].indexOf(x.t)>=0&&((x.p[0]===got[0].id&&x.p[1]===got[1].id)||(x.t!=='ray'&&x.t!=='vec'&&x.p[0]===got[1].id&&x.p[1]===got[0].id))); return ex||add('seg',[got[0].id,got[1].id],{}); }
   if(!rest&&got.length>=3){ const ids=got.map(g=>g.id), ex=S.objs.find(x=>x.t==='poly'&&x.p.length===ids.length&&ids.every(i=>x.p.indexOf(i)>=0)); return ex||add('poly',ids,{}); }
   const v=val(s.replace(/°/g,'')); if(isFinite(v)) return {num:v}; throw new Error('Không hiểu “'+s+'”. Hãy dùng tên đối tượng đã có hoặc một số.'); }
@@ -470,17 +500,20 @@ const GC=[
   ['Area','Area(hình)','Diện tích đa giác, hình tròn, hình quạt, elip','Area(ABC)',[['G',a=>MK.marea(ids(a))],['Q',a=>MK.marea(ids(a))]]],
   ['Slope','Slope(d)','Hệ số góc của đường thẳng','Slope(AB)',[['L',a=>MK.mslope(ids(a))]]],
   ['Locus','Locus(M, P)','Quỹ tích của M khi điểm P chạy trên một đường','Locus(M, P)',[['PP',a=>MK.locus(ids(a))]]],
+  ['Slider','Slider(min, max) hoặc Slider(min, max, bước)','Thanh trượt số; tên thanh trượt dùng được trong lệnh khác, kéo để hình thay đổi','a = Slider(0, 5)',[['NN',a=>mkSlider(a[0].num,a[1].num)],['NNN',a=>mkSlider(a[0].num,a[1].num,a[2].num)]]],
   ['Delete','Delete(tên)','Xóa một đối tượng','Delete(A)',[['X',a=>{ removeObj(a[0].id); return []; }],['M',a=>{ removeObj(a[0].id); return []; }]]]
 ];
 function fitsArg(ch,a){ if(ch==='N') return a.num!==undefined; if(a.num!==undefined) return false; if(ch==='M') return true; return fits(ch,a); }
 function sigArgs(sig,a){ if(sig==='P+') return a.length>=3&&a.every(x=>fitsArg('P',x)); return sig.length===a.length&&a.every((x,i)=>fitsArg(sig[i],x)); }
+function mkSlider(lo,hi,st,v){ if(!(hi>lo)) return 'Giá trị lớn nhất phải lớn hơn giá trị nhỏ nhất.'; st=st>0?st:niceStep((hi-lo)/100); if(v===undefined) v=Math.min(hi,Math.max(lo,1)); return add('num',[],{v:v,min:lo,max:hi,step:st}); }
 function runGeo(src){ let s=src.trim(), name=null, m; if(!s) return null;
   if((m=s.match(/^([A-Za-z][A-Za-z0-9_']*)\s*:\s*(.+)$/))&&NAMEOK(m[1])){ name=m[1]; s=m[2].trim(); }
   else if((m=s.match(/^([A-Za-z][A-Za-z0-9_']*)\s*=\s*(.+)$/))&&NAMEOK(m[1])&&!/=/.test(m[2])){ name=m[1]; s=m[2].trim(); }
   if(name&&byName(name)) throw new Error('Tên “'+name+'” đã được dùng. Hãy chọn tên khác hoặc xóa đối tượng cũ.');
   let res;
-  if((m=s.match(/^([A-Za-z]+)\s*\((.*)\)$/))&&GC.some(c=>c[0].toLowerCase()===m[1].toLowerCase())){ const C=GC.find(c=>c[0].toLowerCase()===m[1].toLowerCase()), a=splitArgs(m[2]).map(argOf), v=C[4].find(x=>sigArgs(x[0],a)); if(!v) throw new Error('Cú pháp: '+C[1]); res=v[1](a); }
-  else if((m=s.match(/^([A-Z][A-Za-z0-9_']*)?\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)$/))&&!/=/.test(s)){ const a=splitArgs(m[2]); const x=val(a[0]||''), y=val(a[1]||''); if(m[1]&&m[1].length>2&&!(isFinite(x)&&isFinite(y))) throw new Error('Không có lệnh “'+m[1]+'”. Gõ vài chữ cái đầu để xem gợi ý.'); if(a.length!==2) throw new Error('Điểm cần hai tọa độ, ví dụ A = (1, 2).'); if(!isFinite(x)||!isFinite(y)) throw new Error('Tọa độ chưa hợp lệ.'); if(m[1]){ if(name||byName(m[1])) throw new Error('Tên “'+m[1]+'” đã được dùng.'); name=m[1]; } res=add('pt',[],{x:x,y:y}); }
+  if(name&&!/[xy]/.test(s)&&isFinite(val(s))&&!evx(s)){ const v=val(s), lo=Math.min(-5,Math.floor(v)), hi=Math.max(5,Math.ceil(v)); res=mkSlider(lo,hi,(hi-lo)>20?niceStep((hi-lo)/100):.1,v); }
+  else if((m=s.match(/^([A-Za-z]+)\s*\((.*)\)$/))&&GC.some(c=>c[0].toLowerCase()===m[1].toLowerCase())){ const C=GC.find(c=>c[0].toLowerCase()===m[1].toLowerCase()), a=splitArgs(m[2]).map(argOf), v=C[4].find(x=>sigArgs(x[0],a)); if(!v) throw new Error('Cú pháp: '+C[1]); res=v[1](a); }
+  else if((m=s.match(/^([A-Z][A-Za-z0-9_']*)?\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)$/))&&!/=/.test(s)){ const a=splitArgs(m[2]); const ex=[evx(a[0]||''),evx(a[1]||'')], x=ex[0]?ex[0].v:val(a[0]||''), y=ex[1]?ex[1].v:val(a[1]||''); if(m[1]&&m[1].length>2&&!(isFinite(x)&&isFinite(y))) throw new Error('Không có lệnh “'+m[1]+'”. Gõ vài chữ cái đầu để xem gợi ý.'); if(a.length!==2) throw new Error('Điểm cần hai tọa độ, ví dụ A = (1, 2).'); if(!isFinite(x)||!isFinite(y)) throw new Error('Tọa độ chưa hợp lệ.'); if(m[1]){ if(name||byName(m[1])) throw new Error('Tên “'+m[1]+'” đã được dùng.'); name=m[1]; } res=add('pt',[],{x:x,y:y}); if(ex[0]||ex[1]){ res.ex={}; res.dep=[]; ['x','y'].forEach((f,i)=>{ if(ex[i]){ res.ex[f]=ex[i].ex; res.dep=res.dep.concat(ex[i].dep); } }); res.lock=true; } }
   else if(/=/.test(s)&&!/[<>]/.test(s)){ const k=s.indexOf('='), lhs=s.slice(0,k), rhs=s.slice(k+1); let F; try{ const fa=compileF(parse(lhs),['x','y']), fb=compileF(parse(rhs),['x','y']); F=(x,y)=>{ const v=fa([x,y])-fb([x,y]); return typeof v==='number'?v:NaN; }; }catch(e){ throw new Error('Không đọc được phương trình.'); }
     const q=quadFit(F); if(!q.every(isFinite)) throw new Error('Không đọc được phương trình.'); for(const p of [[.37,1.91],[-2.3,.77],[3.1,-1.4],[-1.7,-2.9]]){ const a=F(p[0],p[1]), b=qv(q,p[0],p[1]); if(!(Math.abs(a-b)<=1e-7*(1+Math.abs(a)))) throw new Error('Chỉ nhận phương trình bậc nhất hoặc bậc hai theo x, y (đường thẳng, đường tròn, conic).'); }
     const z=v=>Math.abs(v)<1e-10; if(z(q[0])&&z(q[1])&&z(q[2])){ if(z(q[3])&&z(q[4])) throw new Error('Phương trình không chứa x, y.'); res=add('lineq',[],{a:q[3],b:q[4],c:q[5]}); }
@@ -495,7 +528,7 @@ function geoSuggest(){ const inp=$('#geoCmd'), s=inp.value, m=s.match(/(?:^|[=:]
   if(!m||m[1].length<1){ box.innerHTML=''; return; } const q=m[1].toLowerCase(), L=GC.filter(c=>c[0].toLowerCase().indexOf(q)===0).concat(GC.filter(c=>c[0].toLowerCase().indexOf(q)>0)).slice(0,8);
   box.innerHTML=L.map(c=>'<button type="button" data-gc="'+c[0]+'" title="'+esc(c[2])+'">'+esc(c[1])+'</button>').join(''); }
 function gmsg(s,bad){ const el=$('#geoMsg'); el.textContent=s||''; el.style.color=bad?'var(--bad,#c0392b)':''; }
-function geoRun(){ const inp=$('#geoCmd'), s=inp.value.trim(); if(!s) return; snap(); try{ const r=runGeo(s); recalc(); const main=Array.isArray(r)?r[0]:r; if(main&&main.id!==undefined&&S.tool==='move') S.cur=main.id; refresh(); inp.value=''; $('#geoSug').innerHTML=''; const row=main&&main.id!==undefined?$('#geoList [data-id="'+main.id+'"] .t'):null; gmsg(row?'Đã dựng: '+row.textContent:'Đã thực hiện.'); }catch(e){ recalc(); refresh(); gmsg(e.message,true); } }
+function geoRun(){ const inp=$('#geoCmd'), s=inp.value.trim(); if(!s) return; snap(); stepOff(); const from=S.seq; CURG=from; PENDX=[]; try{ const r=runGeo(s); bindPend(from); CURG=null; recalc(); const main=Array.isArray(r)?r[0]:r; if(main&&main.id!==undefined&&S.tool==='move') S.cur=main.id; refresh(); inp.value=''; $('#geoSug').innerHTML=''; const row=main&&main.id!==undefined?$('#geoList [data-id="'+main.id+'"] .t'):null; gmsg(row?'Đã dựng: '+row.textContent:'Đã thực hiện.'); }catch(e){ CURG=null; PENDX=[]; recalc(); refresh(); gmsg(e.message,true); } }
 
 /* ----- hình mẫu ----- */
 const SAMPLES={
@@ -522,11 +555,27 @@ $('#geoTrClr').addEventListener('click',()=>{ S.trails={}; refresh(); });
 $('#geo_snap').addEventListener('change',e=>{ S.snap=e.target.checked; }); $('#geo_names').addEventListener('change',e=>{ S.names=e.target.checked; P.draw(); });
 $('#geoList').addEventListener('click',e=>{ const d=e.target.closest('[data-del]'), y=e.target.closest('[data-eye]'), r=e.target.closest('[data-id]');
   if(d){ snap(); removeObj(+d.dataset.del); recalc(); refresh(); return; } if(y){ const o=O(+y.dataset.eye); snap(); o.hid=!o.hid; refresh(); return; } if(r){ S.cur=+r.dataset.id; if(S.tool!=='move') setTool('move'); else refresh(); } });
+$('#geoAddSl').addEventListener('click',()=>{ snap(); stepOff(); const o=mkSlider(-5,5,.1,1); recalc(); refresh(); gmsg('Đã thêm thanh trượt '+o.n+'. Dùng tên '+o.n+' trong lệnh, ví dụ Circle(A, '+o.n+').'); });
+let slFirst=true;
+$('#geoSliders').addEventListener('pointerdown',()=>{ slFirst=true; });
+$('#geoSliders').addEventListener('input',e=>{ const r=e.target.closest('[data-sl]'); if(!r) return; const o=O(+r.dataset.sl); if(!o) return;
+  if(e.target.matches('[data-slr]')){ if(slFirst){ snap(); slFirst=false; } slSet(o,parseFloat(e.target.value)); } });
+$('#geoSliders').addEventListener('change',e=>{ const r=e.target.closest('[data-sl]'); if(!r) return; const o=O(+r.dataset.sl); if(!o) return; const v=parseFloat(String(e.target.value).replace(',','.').replace('−','-'));
+  if(e.target.matches('[data-slv]')){ snap(); if(v>o.d.max) o.d.max=v; if(v<o.d.min) o.d.min=v; slSet(o,v); renderSliders(); return; }
+  const k=e.target.dataset.slk; if(!k||!isFinite(v)) return; const d=Object.assign({},o.d); d[k]=v; if(!(d.max>d.min)||!(d.step>0)){ gmsg('Cần giá trị nhỏ nhất < lớn nhất và bước > 0.',true); renderSliders(); return; } snap(); o.d[k]=v; o.d.v=Math.max(o.d.min,Math.min(o.d.max,o.d.v)); moved(); renderSliders(); });
+$('#geoSliders').addEventListener('click',e=>{ const r=e.target.closest('[data-sl]'); if(!r) return; const id=+r.dataset.sl;
+  if(e.target.closest('[data-slp]')){ if(S.anim[id]) delete S.anim[id]; else { S.anim[id]={dir:1}; if(!raf) raf=requestAnimationFrame(tick); } renderSliders(); return; }
+  if(e.target.closest('[data-sldel]')){ snap(); removeObj(id); recalc(); refresh(); } });
+$('#geoStOn').addEventListener('click',()=>{ if(S.step==null){ S.step=steps().length; } else { stepPlay(false); S.step=null; } P.draw(); renderSteps(); });
+$('#geoStFirst').addEventListener('click',()=>{ stepPlay(false); goStep(0); }); $('#geoStPrev').addEventListener('click',()=>{ stepPlay(false); goStep(S.step-1); });
+$('#geoStNext').addEventListener('click',()=>{ stepPlay(false); goStep(S.step+1); }); $('#geoStLast').addEventListener('click',()=>{ stepPlay(false); goStep(steps().length); });
+$('#geoStPlay').addEventListener('click',()=>stepPlay(!stepT));
+$('#geoProto').addEventListener('click',e=>{ const b=e.target.closest('[data-step]'); if(!b) return; stepPlay(false); goStep(+b.dataset.step); });
 $('#geoCmd').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); geoRun(); } });
 $('#geoCmd').addEventListener('input',()=>{ gmsg(''); geoSuggest(); });
 $('#geoGo').addEventListener('click',geoRun);
 $('#geoSug').addEventListener('click',e=>{ const b=e.target.closest('[data-gc]'); if(!b) return; const inp=$('#geoCmd'); inp.value=inp.value.replace(/[A-Za-z]+$/,'')+b.dataset.gc+'('; inp.focus(); geoSuggest(); });
-$('#geoHelp').innerHTML='<span><b>Điểm:</b> <code>A = (1, 2)</code> hoặc <code>A(1; 2)</code></span><span><b>Phương trình:</b> <code>y = 2x + 1</code>, <code>x^2 + y^2 = 9</code>, <code>x^2/9 + y^2/4 = 1</code></span><span><b>Đặt tên:</b> <code>M = Midpoint(A, B)</code>, <code>d: y = x - 1</code></span><span><b>Gọi đối tượng:</b> đoạn <code>AB</code>, tam giác <code>ABC</code>, hoặc tên như <code>d1</code>, <code>c1</code></span>'+GC.map(c=>'<span><code>'+esc(c[1])+'</code><br><span class="hint">'+esc(c[2])+'</span></span>').join('');
+$('#geoHelp').innerHTML='<span><b>Điểm:</b> <code>A = (1, 2)</code> hoặc <code>A(1; 2)</code></span><span><b>Phương trình:</b> <code>y = 2x + 1</code>, <code>x^2 + y^2 = 9</code>, <code>x^2/9 + y^2/4 = 1</code></span><span><b>Đặt tên:</b> <code>M = Midpoint(A, B)</code>, <code>d: y = x - 1</code></span><span><b>Thanh trượt:</b> <code>a = 2</code> hoặc <code>a = Slider(0, 5, 0.5)</code>, rồi dùng tên trong lệnh: <code>Circle(A, a)</code>, <code>Rotate(B, 30a, A)</code>, <code>M = (a, 1)</code>; trong ô số của công cụ cũng gõ được <code>a</code></span><span><b>Gọi đối tượng:</b> đoạn <code>AB</code>, tam giác <code>ABC</code>, hoặc tên như <code>d1</code>, <code>c1</code></span>'+GC.map(c=>'<span><code>'+esc(c[1])+'</code><br><span class="hint">'+esc(c[2])+'</span></span>').join('');
 INIT.geo=function(){
   P=makePlot($('#geoCv')); P.v={x0:-8,x1:8,y0:-6,y1:6}; P.axes=false; P.nums=false; P.grid=true;
   P.render=render; P.dragTest=dragTest; P.onTap=tap;
