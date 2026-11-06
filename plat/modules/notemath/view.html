@@ -232,6 +232,17 @@
 #v-notemath .pen-slot small{font-size:10px;line-height:1.1}
 #v-notemath .pen-slot.sel{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 #v-notemath .pen-slot:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* ===== Đồng bộ với khung trang Phòng Học Số (phiên bản 31) ===== */
+#v-notemath .nm-app { border-radius: 14px; box-shadow: var(--shadow); }
+#v-notemath #nm-toolbar { padding: 6px 8px; gap: 4px; }
+#v-notemath .tb-group { padding: 2px 8px; gap: 2px; }
+#v-notemath .tb-label { font-size: 10.5px; font-weight: 600; letter-spacing: .06em; padding: 0 3px 2px; }
+#v-notemath .tb-btn { border-radius: 8px; transition: background-color .15s, border-color .15s, color .15s; }
+#v-notemath .tb-btn:hover { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+#v-notemath .tb-btn.active, #v-notemath .tb-btn.on { background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); }
+#v-notemath #nm-tool-options { background: var(--panel); }
+#v-notemath #nm-stage { background: var(--panel); }
 </style>
 <section class="view" id="v-notemath" hidden>
   <div class="vhead"><div><h1>NoteMath</h1><p>Sổ ghi chép, bảng giảng: viết tay, chữ, đường kẻ, ảnh, nhiều trang và thư viện sổ. Hình có sẵn, dựng hình và đồ thị hàm số dùng phân hệ ToánPad; máy tính dùng phân hệ Giả lập máy tính.</p></div></div>
