@@ -1,6 +1,6 @@
 # Đối chiếu tính năng: NoteMath, Thí nghiệm ảo, Thí nghiệm STEM, ToánPad
 
-Rà soát ngày 06/11/2026 (phiên bản 28), cập nhật sau phiên bản 32. Căn cứ:
+Rà soát ngày 06/11/2026 (phiên bản 28), cập nhật sau phiên bản 31. Căn cứ:
 - các yêu cầu đã giao trong quá trình làm (ghi ở `CLAUDE.md`);
 - 51 mục của tài liệu NoteRenderer (`modules/notemath/LO_TRINH.md`);
 - bản rà soát ToánPad so với GeoGebra (05/11/2026);
@@ -101,7 +101,7 @@ Ký hiệu tình trạng:
 
 ## 5. Tổng hợp
 
-Cập nhật sau phiên bản 32 (06/11/2026), khi đã làm xong 6 việc ở mục 6.
+Cập nhật sau phiên bản 31 (06/11/2026), khi đã làm xong 6 việc ở mục 6.
 
 | Phân hệ | Hoàn thiện | Có, cần điều chỉnh | Một phần | Chưa có |
 |---|---|---|---|---|
@@ -116,7 +116,7 @@ Cập nhật sau phiên bản 32 (06/11/2026), khi đã làm xong 6 việc ở m
 2. Sửa lỗi nhỏ: khoảng trống STEM, `tests/t_mob.py`, bảng 51 mục `LO_TRINH.md`.
 3. Sinh học: 5 bàn mới (phiên bản 30).
 4. Giao diện bên trong NoteMath, ToánPad (phiên bản 31).
-5. Tiếng Anh cho tên mẫu, thiết bị, lời nhận xét (phiên bản 32).
-6. Bàn Toán dẫn sang ToánPad thay cho làm lại Oxyz, ô gõ hàm số (phiên bản 32).
+5. Tiếng Anh cho tên mẫu, thiết bị, lời nhận xét (phiên bản 31).
+6. Bàn Toán dẫn sang ToánPad thay cho làm lại Oxyz, ô gõ hàm số (phiên bản 31).
 
 Việc còn lại đáng cân nhắc: tiếng Anh cho câu có số liệu ghép động và chữ trên canvas; quay bài giảng có tiếng (cần máy chủ riêng); ToánPad: nét khuất của khối tự dựng, mặt z = f(x, y) có che khuất, gập hình khai triển; giải đúng phương trình mũ, logarit.
