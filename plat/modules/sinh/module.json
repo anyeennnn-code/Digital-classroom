@@ -2,12 +2,13 @@
     "id": "sinh",
     "name": "Thí nghiệm ảo – Sinh học",
     "order": 52,
-    "desc": "Bàn Sinh học.",
+    "desc": "Bàn Sinh học (b_bio.js, b_bio2.js; b_bio3.js: tiêu hóa, bài tiết, miễn dịch, nuôi cấy mô, PCR và điện di).",
     "view": "thi-nghiem",
     "html": null,
     "files": [
         "b_bio.js",
         "b_bio2.js",
+        "b_bio3.js",
         "en.js"
     ],
     "deps": [
