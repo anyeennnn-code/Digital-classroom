@@ -632,3 +632,10 @@ Giai đoạn D có thể làm song song với B nếu có người làm riêng T
 3. Phiên bản Word thấp nhất phải mở được: Word 2016 hay Word 2013?
 4. Bản PDF dạng ảnh (giai đoạn A) có chấp nhận được cho tới giai đoạn C không?
 5. Đề mẫu thật cho `de-mau-2025.txt`: giáo viên cung cấp một đề (bỏ thông tin cá nhân).
+
+**Trả lời (giáo viên xác nhận ngày 07/11/2026):**
+1. Dùng repo hiện có `anyeennnn-code/Digital-classroom`, mã ở `plat/modules/de_*`.
+2. Bắt đầu lại ở mỗi Phần (có tùy chọn “Đánh số liên tục”).
+3. Để lại, quyết định ở giai đoạn C.
+4. Chấp nhận PDF dạng ảnh tới giai đoạn C (F-C4 nâng lên PDF chữ thật).
+5. Tạm dùng đề mẫu do Claude soạn (`plat/tests/fixtures/de-mau-2025.txt`); thay bằng đề thật khi giáo viên gửi.
