@@ -35,6 +35,32 @@ td.pred{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ttsim em{font-style:normal;font-size:12px;color:var(--muted)}
 .ttsim span{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--accent-soft);color:var(--ink)}
 .ttnote{font-size:13px;color:var(--muted);line-height:1.5;margin:0}
+/* Dự án mẫu theo Khung kế hoạch bài dạy (Phụ lục IV, CV 5512) */
+.khhead{gap:8px}
+.khtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:6px 18px;font-size:14px}
+.khtop>div{display:flex;flex-direction:column;gap:6px}
+.khtop label{display:flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap}
+.khtop input{flex:1;min-width:0;min-height:32px;padding:4px 8px;font-weight:400}
+.khname{margin:10px 0 0;text-align:center;font-family:var(--f-display);font-weight:700;font-size:18px;letter-spacing:.01em;text-wrap:balance}
+.khsub{margin:0;text-align:center;font-size:14px;color:var(--muted)}
+.khbar{justify-content:space-between;margin-top:6px}
+.khsec h3,.khhd h3,.khiii{margin:0}
+.khiii{font-size:17px;margin:6px 2px 0}
+.khsec h4,.khhd h4{margin:6px 0 0;font-size:14.5px}
+.khsm{margin:2px 0 0;font-size:13px;font-weight:600;color:var(--muted)}
+.khgoal{margin:0;padding:8px 12px;border-left:3px solid var(--bcol,var(--accent));background:var(--panel);border-radius:0 8px 8px 0;font-size:14px;line-height:1.5}
+.khl{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.5}
+.khhd{border-left:4px solid var(--c5)}
+.khabc{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 14px;margin:0;font-size:14px;line-height:1.5}
+.khabc dt{font-weight:700}
+.khabc dd{margin:0}
+.khtc{width:100%}
+.khtc th{text-align:left;width:170px;font-weight:600;font-size:13.5px;text-transform:none;letter-spacing:0;color:var(--ink);background:var(--panel);white-space:normal;vertical-align:top}
+.khtc td{vertical-align:top;line-height:1.5}
+.khembed{border-top:1px dashed var(--line2);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.khwork{align-items:start}
+.khsim{display:flex;flex-direction:column;gap:8px;min-width:0}
+@media (max-width:640px){ .khabc{grid-template-columns:minmax(0,1fr)} .khabc dd{margin-bottom:4px} .khtc th{width:110px} .khtop label{white-space:normal} }
 </style>
 <section class="view" id="v-stem" hidden>
   <div class="vhead labhead"><div><h1>Thí nghiệm STEM</h1><p>Lắp và chạy thử sản phẩm trong Xưởng thiết kế trước khi làm thật. Thiết bị được xếp theo danh mục khung của Thông tư 86/2026/TT-BGDĐT cho từng cấp học.</p></div><div class="seg" id="stemLv" aria-label="Cấp học"></div></div>

@@ -2,12 +2,13 @@
     "id": "stem",
     "name": "Thí nghiệm STEM",
     "order": 60,
-    "desc": "Danh mục Thông tư 86/2026, Xưởng thiết kế 4 bàn (dùng khung bàn của module thinghiem), dự án mẫu.",
+    "desc": "Danh mục Thông tư 86/2026, Xưởng thiết kế 4 bàn (dùng khung bàn của module thinghiem), dự án mẫu; dự án mẫu trình bày theo Khung kế hoạch bài dạy (Phụ lục IV, CV 5512), tải KHBD dạng Word.",
     "view": "stem",
     "html": "view.html",
     "files": [
         "tt86.js",
         "b_stem.js",
+        "stem_khbd.js",
         "stem.js",
         "stem_shop.js",
         "en.js"

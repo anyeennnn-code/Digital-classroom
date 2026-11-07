@@ -618,3 +618,10 @@ I18N.add({
 "Xe tự chế lăn trên máng nghiêng": "A home-made car rolling down an inclined track",
 "Đèn LED cho mô hình ngôi nhà": "LED lighting for a model house"
 });
+/* Dự án mẫu theo Khung kế hoạch bài dạy (nhãn khung; nội dung bài dạy giữ tiếng Việt) */
+I18N.add({'Tải KHBD (Word)':'Download lesson plan (Word)','I. Mục tiêu':'I. Objectives','1. Về kiến thức':'1. Knowledge','2. Về năng lực':'2. Competences','3. Về phẩm chất':'3. Qualities',
+ 'Năng lực chung':'General competences','Năng lực đặc thù':'Subject-specific competences','II. Thiết bị dạy học và học liệu':'II. Teaching equipment and materials','1. Giáo viên':'1. Teacher','2. Học sinh (mỗi nhóm)':'2. Students (each group)',
+ 'III. Tiến trình dạy học':'III. Lesson procedure','a) Mục tiêu':'a) Objective','b) Nội dung':'b) Content','c) Sản phẩm':'c) Product','d) Tổ chức thực hiện':'d) Organisation',
+ 'Giao nhiệm vụ học tập':'Assign the task','Thực hiện nhiệm vụ':'Carry out the task','Báo cáo, thảo luận':'Report and discuss','Kết luận, nhận định':'Conclude and assess',
+ 'Các bước thực hiện':'Steps','Mô phỏng thiết kế':'Design simulation','Chạy thử trước khi làm thật':'Try it before building','Bảng số liệu đo':'Measurement table','+ Thêm dòng':'+ Add row','Điền số liệu mẫu':'Fill sample data','Xóa bảng':'Clear table','Dự đoán':'Prediction','Câu hỏi đánh giá':'Assessment questions','Ghi chép của nhóm (lưu trên máy này)':'Group notes (saved on this device)',
+ 'Trình bày theo Phụ lục IV – Khung kế hoạch bài dạy, Công văn 5512/BGDĐT-GDTrH. Phần mô phỏng, các bước và bảng số liệu dùng được ngay trong giờ học.':'Laid out as Appendix IV – Lesson plan framework, Official Letter 5512/BGDĐT-GDTrH. The simulation, steps and data table can be used directly in class.'});
