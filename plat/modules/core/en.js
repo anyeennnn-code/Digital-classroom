@@ -6,7 +6,7 @@ I18N.add({
   'Mở danh sách phân hệ':'Open the module list', 'Giao diện sáng hoặc tối':'Light or dark theme',
   'Thí nghiệm, toán học, video bài mẫu và AI hướng dẫn trên một nền tảng':'Experiments, mathematics, sample lessons and AI tutoring on one platform',
   'Ngôn ngữ giao diện':'Interface language',
-  'Phân hệ':'Modules', 'Học và làm':'Learn and do', 'Công cụ':'Tools',
+  'Phân hệ':'Modules', 'Soạn đề':'Exam editor', 'Học và làm':'Learn and do', 'Công cụ':'Tools',
   'Thí nghiệm ảo':'Virtual lab', 'Thí nghiệm STEM':'STEM lab', 
   'Video, bài mẫu':'Videos, sample lessons', 'Giả lập máy tính':'Calculator', 'AI hướng dẫn':'AI tutor', 'Phiếu học tập':'Worksheets',
   // môn, lớp

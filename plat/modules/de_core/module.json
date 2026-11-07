@@ -1,0 +1,21 @@
+{
+    "id": "de_core",
+    "name": "Soạn đề – dữ liệu đề (ExamDoc)",
+    "order": 84,
+    "desc": "ExamDoc: tạo, kiểm tra quy tắc bất biến, nâng cấp phiên bản, hoàn tác/làm lại, lưu nháp IndexedDB, đánh số câu, dàn trang A4 dùng chung (window.DE, DE_LOGIC).",
+    "view": null,
+    "html": null,
+    "files": [
+        "logic.js",
+        "core.js",
+        "layout.js",
+        "en.js"
+    ],
+    "deps": [
+        "core"
+    ],
+    "tests": [
+        "tests/t_soande.mjs",
+        "tests/t_soande.js"
+    ]
+}

@@ -1,0 +1,20 @@
+{
+    "id": "de_editor",
+    "name": "Soạn đề – trình soạn",
+    "order": 86,
+    "desc": "Giao diện soạn đề như Word: trang A4, câu tự đánh số, phương án tự xếp cột, chọn đáp án, đầu đề, định dạng chữ, Đề của tôi, tệp .phsde, Kiểm tra đề.",
+    "view": "soan-de",
+    "html": "view.html",
+    "files": [
+        "editor.js",
+        "en.js"
+    ],
+    "deps": [
+        "core",
+        "de_core",
+        "de_parse"
+    ],
+    "tests": [
+        "tests/t_soande.js"
+    ]
+}

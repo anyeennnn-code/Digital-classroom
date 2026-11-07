@@ -1,0 +1,2 @@
+/* Bản dịch tiếng Anh: xuất PDF của Soạn đề. */
+I18N.add({'Tải PDF':'Download PDF','Bản giáo viên (có đáp án)':'Teacher copy (with answers)','Bản học sinh (tự bỏ đáp án, lời giải)':'Student copy (answers and solutions removed)','Kèm lời giải (bản giáo viên)':'Include solutions (teacher copy)','PDF khổ A4, chia trang giống màn hình soạn.':'A4 PDF, paginated exactly as in the editor.','Đang dựng PDF…':'Building the PDF…','Đã tạo':'Created','trang':'pages','Không tạo được PDF: ':'Could not create the PDF: '});

@@ -28,6 +28,7 @@ let mjPromise = null;
 function loadMathJax() {
   if (window.MathJax?.tex2svgPromise) return Promise.resolve(window.MathJax);
   if (mjPromise) return mjPromise;
+  if (window.__phsMJ) return window.__phsMJ; // phân hệ Soạn đề đang tải cùng bản MathJax
   mjPromise = new Promise((resolve, reject) => {
     const timer = setTimeout(() => { mjPromise = null; reject(new Error('quá thời gian tải')); }, 20000);
     window.MathJax = {
@@ -40,6 +41,7 @@ function loadMathJax() {
     sc.onerror = () => { clearTimeout(timer); mjPromise = null; reject(new Error('không tải được ' + MJ_URL)); };
     document.head.appendChild(sc);
   });
+  window.__phsMJ = mjPromise;
   return mjPromise;
 }
 /** LaTeX → { svg (chuỗi, đã tô màu), w, h } theo cỡ chữ fontPx. */

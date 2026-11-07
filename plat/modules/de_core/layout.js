@@ -1,0 +1,123 @@
+/* ===== Soạn đề – vẽ đề thành các trang A4 (dùng chung cho trình soạn và bản xuất PDF: F-A5, F-A7) =====
+   DE.layout.build(doc, opts, host) → Promise<page[]>. opts.mode = 'edit' | 'print'; opts.answers: hiện đáp án (bản GV);
+   opts.solutions: in lời giải. Cùng một hàm chia trang nên bản PDF giống hệt màn hình soạn.
+   Chữ trong trang dùng phông hệ thống (Times New Roman…) để bản chụp PDF (SVG foreignObject) dàn chữ y như trên màn hình. */
+(function(){
+const L=window.DE_LOGIC, MM=96/25.4, PW=Math.round(210*MM), PH=Math.round(297*MM), GAP=12;
+const FONT='"Times New Roman", Tinos, "Liberation Serif", "Nimbus Roman", "Noto Serif", serif';
+/* CSS của trang đề: chỉ màu giấy và mực (giấy luôn trắng như trang Word ở cả giao diện sáng lẫn tối). */
+const PAGE_CSS=`
+.de-page{position:relative;box-sizing:border-box;width:${PW}px;height:${PH}px;background:#fff;color:#111;font-family:${FONT};line-height:1.42;overflow:hidden}
+.de-page.tall{height:auto;min-height:${PH}px}
+.de-page *{box-sizing:border-box}
+.de-body{position:absolute;overflow:hidden}
+.de-page.tall .de-body{position:relative;overflow:visible}
+.de-foot{position:absolute;left:0;right:0;text-align:center;font-size:10pt;color:#444}
+.de-blk{margin:0 0 6px;break-inside:avoid}
+.de-hdr{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px;text-align:center}
+.de-hdr .de-hl{font-weight:700}
+.de-hdr .de-hr .de-f{font-weight:700}
+.de-hdr .de-code{margin-top:4px;font-weight:400}
+.de-hdr .de-code b{border:1px solid #111;padding:1px 8px}
+.de-title{text-align:center;font-weight:700;font-size:1.15em;margin:0 0 10px}
+.de-part{font-weight:700;margin-top:8px}
+.de-q{margin-bottom:8px}
+.de-qs{display:block}
+.de-lbl{font-weight:700;white-space:nowrap}
+.de-opts{display:grid;column-gap:${GAP}px;row-gap:2px;margin:3px 0 0}
+.de-opts.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.de-opts.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.de-opts.c1{grid-template-columns:minmax(0,1fr)}
+.de-opt{min-width:0}
+.de-oc{display:inline-block;min-width:2ch;max-width:calc(100% - 2em);vertical-align:top}
+.de-ol{font-weight:700;display:inline-block;min-width:1.6em;text-align:left;border-radius:999px}
+.de-ol.ok{box-shadow:0 0 0 2px var(--de-good,#1D8456);color:var(--de-good,#1D8456);text-align:center;min-width:1.5em;margin-right:4px}
+.de-tfv{font-weight:700;color:var(--de-good,#1D8456);margin-left:6px}
+.de-ans{margin-top:3px}
+.de-sol{margin-top:4px;padding-left:10px;border-left:2px solid #999}
+.de-sol .de-sl{font-weight:700;font-style:italic}
+.m{display:inline-block;vertical-align:middle}
+.m svg{vertical-align:baseline}
+.m.disp{display:block;text-align:center;margin:4px 0}
+.m-raw{font-family:"Courier New",monospace;font-size:.9em;color:#333;background:#f3f3f3;padding:0 3px;border-radius:3px}
+.m-err{outline:1.5px solid var(--de-bad,#BE3F2B);font-family:"Courier New",monospace;font-size:.9em;padding:0 3px;color:var(--de-bad,#BE3F2B)}
+.de-fig{margin:4px 0}
+.de-fig img{display:inline-block;max-width:100%}
+`;
+function css(){ if(!document.getElementById('de-page-css')){ const s=document.createElement('style'); s.id='de-page-css'; s.textContent=PAGE_CSS; document.head.appendChild(s); } }
+const h=(tag,cls,attrs)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(attrs) Object.keys(attrs).forEach(k=>{ if(attrs[k]!=null) e.setAttribute(k,attrs[k]); }); return e; };
+/** Inline[] → các nút DOM. Công thức là <span class="m" data-tex> không sửa được bằng con trỏ. */
+function inl(arr,el,pending){ (arr||[]).forEach(x=>{
+  if(x.t==='br') el.appendChild(document.createElement('br'));
+  else if(x.t==='math'){ const s=h('span','m'+(x.display?' disp':''),{contenteditable:'false','data-tex':x.tex,'data-d':x.display?'1':null}); el.appendChild(s); pending.push(s); }
+  else if(x.t==='text'){ let n=document.createTextNode(x.s); ['u','i','b'].forEach(k=>{ if(x[k]){ const w=document.createElement(k); w.appendChild(n); n=w; } }); el.appendChild(n); } }); return el; }
+function field(edit,kind,cls,f,b,content,pending,ph){ const e=h(kind,cls+(edit?' de-f':''),edit?{contenteditable:'true','data-b':b,'data-f':f,'data-ph':ph||null,spellcheck:'false'}:null); inl(content,e,pending); return e; }
+const LBL_MC='ABCD', LBL_TF='abcd';
+/** Vẽ khối đầu đề và các khối thành phần tử; chưa chia trang. */
+function render(doc,opts,pending){ const edit=opts.mode==='edit', num=L.numberQuestions(doc.blocks,doc.numbering), out=[];
+  const H=doc.header||{left:[],right:[]}, hd=h('div','de-blk de-hdr',{'data-b':'_header'});
+  const side=(k,cls)=>{ const lines=[]; (H[k]||[]).forEach((s,i)=>{ if(i) lines.push({t:'br'}); lines.push({t:'text',s:s}); }); const c=h('div',cls); c.appendChild(field(edit,'div','',  'h:'+k,'_header',lines,pending,edit?I18N.t('Dòng đầu đề'):null)); return c; };
+  hd.appendChild(side('left','de-hl')); const r=side('right','de-hr');
+  if(edit){ const c=h('div','de-code'); c.appendChild(document.createTextNode(I18N.t('Mã đề')+': ')); const i=h('input','de-codein',{type:'text','data-b':'_header','data-f':'code',value:H.code||'',size:'5','aria-label':I18N.t('Mã đề')}); c.appendChild(i); r.appendChild(c); }
+  else if(H.code){ const c=h('div','de-code'); c.innerHTML='Mã đề: <b></b>'; c.querySelector('b').textContent=H.code; r.appendChild(c); }
+  hd.appendChild(r); out.push(hd);
+  doc.blocks.forEach(b=>{
+    if(b.kind==='paragraph'||b.kind==='part'){ const e=h('div','de-blk '+(b.kind==='part'?'de-part':'de-p'),{'data-b':b.id}); e.style.textAlign=b.align||'left';
+      e.appendChild(field(edit,'div','de-pc','para',b.id,b.content,pending,edit&&b.kind==='paragraph'?I18N.t('Gõ “Câu 1.” để bắt đầu một câu hỏi, “PHẦN I.” để mở phần mới, $…$ để gõ công thức'):null)); out.push(e); return; }
+    if(b.kind==='figure'){ const e=h('div','de-blk de-fig',{'data-b':b.id}); fig(e,b.figure,doc); out.push(e); return; }
+    if(b.kind!=='question') return;
+    const q=h('div','de-blk de-q',{'data-b':b.id,'data-qt':b.qtype}); const k=num.get(b.id);
+    const qs=h('div','de-qs'); const lb=h('span','de-lbl',edit?{contenteditable:'false'}:null); lb.textContent=(doc.numbering.label||'Câu')+' '+k+'. '; qs.appendChild(lb);
+    qs.appendChild(field(edit,'span','de-stem','stem',b.id,b.stem,pending,edit?I18N.t('Đề bài'):null)); q.appendChild(qs);
+    if(edit) q.appendChild(qbar(b));
+    (b.figures||[]).forEach(f=>{ const e=h('div','de-fig'); fig(e,f,doc); q.appendChild(e); });
+    if(b.qtype==='mc'||b.qtype==='tf'){ const tf=b.qtype==='tf', lay=tf?1:(b.optionLayout==='auto'?4:+b.optionLayout||4);
+      const g=h('div','de-opts c'+lay,{'data-layout':tf?'1':String(b.optionLayout)});
+      b.options.forEach((o,i)=>{ const c=h('div','de-opt',{'data-i':String(i)}); const ol=h('span','de-ol'+((edit||opts.answers)&&!tf&&o.correct===true?' ok':''),edit?{contenteditable:'false','data-ol':String(i),role:'button',tabindex:'0','aria-pressed':String(o.correct===true),title:tf?null:I18N.t('Bấm để chọn đáp án đúng')}:null);
+        ol.textContent=tf?LBL_TF[i]+') ':LBL_MC[i]+'. '; c.appendChild(ol);
+        c.appendChild(field(edit,'span','de-oc','opt:'+i,b.id,o.content,pending,edit?(tf?I18N.t('Ý'):I18N.t('Phương án'))+' '+(tf?LBL_TF[i]:LBL_MC[i]):null));
+        if(tf&&edit){ const t=h('button','de-tf',{type:'button','data-tf':String(i),contenteditable:'false','aria-label':I18N.t('Đúng hay sai')}); t.textContent=o.correct===true?'Đ':o.correct===false?'S':'—'; t.dataset.v=String(o.correct); c.appendChild(t); }
+        else if(tf&&opts.answers&&o.correct!=null){ const t=h('span','de-tfv'); t.textContent='('+(o.correct?'Đ':'S')+')'; c.appendChild(t); }
+        g.appendChild(c); }); q.appendChild(g); }
+    if(b.qtype==='sa'){ if(edit){ const a=h('div','de-ans'); a.appendChild(document.createTextNode(I18N.t('Đáp án')+': ')); const i=h('input','de-ansin',{type:'text','data-b':b.id,'data-f':'answer',value:b.answer||'',size:'8','aria-label':I18N.t('Đáp án')}); a.appendChild(i); const w=h('span','de-warn'); a.appendChild(w); q.appendChild(a); }
+      else if(opts.answers&&b.answer){ const a=h('div','de-ans'); a.innerHTML='<b>Đáp án:</b> '; a.appendChild(document.createTextNode(b.answer)); q.appendChild(a); } }
+    const solTxt=(b.solution||[]).reduce((acc,p,i)=>acc.concat(i?[{t:'br'}]:[],p.content||[]),[]);
+    if(edit&&(solTxt.length||(opts.openSol&&opts.openSol.has(b.id)))){ const s=h('div','de-sol'); const sl=h('span','de-sl',{contenteditable:'false'}); sl.textContent=I18N.t('Lời giải')+'. '; s.appendChild(sl); s.appendChild(field(true,'span','de-sc','sol',b.id,solTxt,pending,I18N.t('Lời giải'))); q.appendChild(s); }
+    else if(!edit&&opts.solutions&&solTxt.length){ const s=h('div','de-sol'); s.innerHTML='<span class="de-sl">Lời giải. </span>'; inl(solTxt,s,pending); q.appendChild(s); }
+    out.push(q); });
+  return out; }
+function qbar(b){ const bar=h('div','de-qbar',{contenteditable:'false'});
+  const sel=h('select','de-qt',{'data-qt-sel':b.id,'aria-label':I18N.t('Loại câu')}); [['mc','Trắc nghiệm'],['tf','Đúng – Sai'],['sa','Trả lời ngắn'],['essay','Tự luận']].forEach(x=>{ const o=h('option',null,{value:x[0]}); o.textContent=I18N.t(x[1]); if(b.qtype===x[0]) o.selected=true; sel.appendChild(o); }); bar.appendChild(sel);
+  if(b.qtype==='mc'){ const sg=h('span','de-lay',{role:'group','aria-label':I18N.t('Xếp phương án')}); [['auto','Tự động'],['4','1 dòng'],['2','2 dòng'],['1','4 dòng']].forEach(x=>{ const bt=h('button',null,{type:'button','data-lay':x[0],'aria-pressed':String(String(b.optionLayout)===x[0])}); bt.textContent=I18N.t(x[1]); sg.appendChild(bt); }); bar.appendChild(sg); }
+  const s=h('button','de-solbtn',{type:'button','data-sol':b.id}); s.textContent=I18N.t('Lời giải'); bar.appendChild(s);
+  return bar; }
+function fig(el,f,doc){ if(!f) return; const src=(doc.assets||{})[f.assetId]; el.style.textAlign=f.align||'center'; if(!src) return; const im=h('img',null,{src:src,alt:''}); im.style.width=Math.round((f.width||0.5)*100)+'%'; el.appendChild(im); }
+/** Bề rộng tự nhiên (không xuống dòng) của từng phương án, đo trong cùng trang để cùng phông. */
+function optWidths(g){ const body=g.closest('.de-body')||g.parentNode, ms=h('div'); ms.style.cssText='position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;pointer-events:none'; body.appendChild(ms);
+  const w=[...g.children].map(c=>{ const k=c.cloneNode(true); k.style.display='inline-block'; k.querySelectorAll('.de-tf').forEach(x=>x.remove()); ms.appendChild(k); const r=k.getBoundingClientRect().width; k.remove(); return r; });
+  const W=g.getBoundingClientRect().width; ms.remove(); return {w:w,W:W}; }
+/** F-A2: đặt số cột cho câu trắc nghiệm theo optionLayout (Tự động thì đo). */
+function layoutOptions(root){ (root.querySelectorAll?root:document).querySelectorAll('.de-opts').forEach(g=>{ const lay=g.dataset.layout; let n;
+  if(lay==='auto'){ const m=optWidths(g); n=m.W?L.chooseLayout(m.w,m.W,GAP):4; } else n=+lay||1; g.className='de-opts c'+n; g.dataset.cols=String(n); }); }
+/** Chia các khối vào trang A4; không cắt giữa đề bài và phương án (khối câu đi nguyên); khối dài hơn một trang thì để trang dài ra. */
+function paginate(host,els,doc){ const m=(doc.page&&doc.page.margin_mm)||[20,20,20,20], fs=(doc.page&&doc.page.fontSize_pt)||12, pages=[];
+  const mk=()=>{ const p=h('div','de-page',{'data-noi18n':''}); p.style.fontSize=fs+'pt'; const b=h('div','de-body'); b.style.cssText=`left:${m[3]*MM}px;right:${m[1]*MM}px;top:${m[0]*MM}px;bottom:${m[2]*MM}px`; const f=h('div','de-foot'); f.style.bottom=(m[2]*MM/2-8)+'px'; p.appendChild(b); p.appendChild(f); host.appendChild(p); pages.push(p); return b; };
+  let body=mk(); const over=b=>b.scrollHeight>b.clientHeight+1;
+  els.forEach(e=>{ body.appendChild(e); if(over(body)&&body.children.length>1){ body.removeChild(e); body=mk(); body.appendChild(e); } if(over(body)) body.parentNode.classList.add('tall'); });
+  pages.forEach((p,i)=>{ p.querySelector('.de-foot').textContent=(pages.length>1?'Trang '+(i+1)+'/'+pages.length:''); p.dataset.page=String(i+1); });
+  return pages; }
+/** Vẽ xong công thức (MathJax nếu có) rồi đo cột phương án, rồi chia trang. */
+/** Bản đồng bộ cho trình soạn: công thức đã có trong bộ nhớ đệm vẽ ngay, còn lại vẽ sau (trả về các promise trong .pending). */
+function buildSync(doc,opts,host){ css(); host.innerHTML=''; const pending=[], els=render(doc,opts,pending), later=[];
+  pending.forEach(s=>{ if(!(DE.math.renderSync&&DE.math.renderSync(s))) later.push(s); });
+  const tb=measureBox(doc,host); els.forEach(e=>tb.appendChild(e)); const wait=later.map(s=>DE.math.render(s).catch(()=>{}));
+  layoutOptions(tb); tb.parentNode.remove(); const pages=paginate(host,els,doc); pages.pending=wait; return pages; }
+function measureBox(doc,host){ const m=(doc.page&&doc.page.margin_mm)||[20,20,20,20], tmp=h('div','de-page',{'data-noi18n':''}); tmp.style.cssText='position:absolute;left:-99999px;top:0;height:auto;font-size:'+((doc.page&&doc.page.fontSize_pt)||12)+'pt';
+  const tb=h('div','de-body'); tb.style.cssText='position:relative;width:'+(PW-(m[1]+m[3])*MM)+'px'; tmp.appendChild(tb); host.appendChild(tmp); return tb; }
+async function build(doc,opts,host){ css(); host.innerHTML=''; const pending=[], els=render(doc,opts,pending);
+  const tmp=h('div','de-page',{'data-noi18n':''}); tmp.style.cssText='position:absolute;left:-99999px;top:0;height:auto;font-size:'+((doc.page&&doc.page.fontSize_pt)||12)+'pt'; const tb=h('div','de-body'); tb.style.cssText='position:relative;width:'+(PW-((doc.page.margin_mm||[20,20,20,20])[1]+(doc.page.margin_mm||[20,20,20,20])[3])*MM)+'px';
+  tmp.appendChild(tb); host.appendChild(tmp); els.forEach(e=>tb.appendChild(e));
+  await Promise.all(pending.map(s=>DE.math.render(s).catch(()=>{})));
+  layoutOptions(tb); tmp.remove(); return paginate(host,els,doc); }
+window.DE.layout={ PAGE_CSS:PAGE_CSS, PW:PW, PH:PH, MM:MM, render:render, paginate:paginate, build:build, buildSync:buildSync, layoutOptions:layoutOptions, css:css, inl:inl };
+})();

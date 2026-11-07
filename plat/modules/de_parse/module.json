@@ -1,0 +1,18 @@
+{
+    "id": "de_parse",
+    "name": "Soạn đề – nhận dạng chữ gõ, dán",
+    "order": 85,
+    "desc": "Nhận dạng \"Câu n.\", \"A. B. C. D.\", \"a) b) c) d)\", \"PHẦN I.\", \"Đáp án:\", $…$ (hàm thuần trong DE_LOGIC).",
+    "view": null,
+    "html": null,
+    "files": [
+        "parse.js"
+    ],
+    "deps": [
+        "core",
+        "de_core"
+    ],
+    "tests": [
+        "tests/t_soande.mjs"
+    ]
+}

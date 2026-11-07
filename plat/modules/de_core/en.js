@@ -1,0 +1,4 @@
+/* Bản dịch tiếng Anh: phần chung của Soạn đề. Nội dung đề (Câu, PHẦN, đề bài…) là nội dung nên không dịch. */
+I18N.add({'Không lưu được tệp: ':'Could not save the file: ','Dòng đầu đề':'Header line','Mã đề':'Exam code','Gõ “Câu 1.” để bắt đầu một câu hỏi, “PHẦN I.” để mở phần mới, $…$ để gõ công thức':'Type “Câu 1.” to start a question, “PHẦN I.” for a new part, $…$ for a formula',
+ 'Đề bài':'Question','Ý':'Item','Phương án':'Option','Bấm để chọn đáp án đúng':'Click to mark the correct answer','Đúng hay sai':'True or false','Đáp án':'Answer','Lời giải':'Solution','Loại câu':'Question type',
+ 'Trắc nghiệm':'Multiple choice','Đúng – Sai':'True – False','Trả lời ngắn':'Short answer','Tự luận':'Essay','Xếp phương án':'Option layout','Tự động':'Auto','1 dòng':'1 row','2 dòng':'2 rows','4 dòng':'4 rows'});

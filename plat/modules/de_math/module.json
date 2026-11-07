@@ -1,0 +1,20 @@
+{
+    "id": "de_math",
+    "name": "Soạn đề – công thức",
+    "order": 87,
+    "desc": "Vẽ công thức bằng MathJax (dùng chung với NoteMath), khung sửa công thức, bảng ký hiệu (lấy từ NoteMath nếu có).",
+    "view": "soan-de",
+    "html": null,
+    "files": [
+        "math.js",
+        "en.js"
+    ],
+    "deps": [
+        "core",
+        "de_core",
+        "de_editor"
+    ],
+    "tests": [
+        "tests/t_soande.js"
+    ]
+}
