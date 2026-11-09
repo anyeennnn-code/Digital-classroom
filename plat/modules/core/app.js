@@ -21,7 +21,7 @@ const PHS=(function(){ const E={}, seen={};
 /* ----- điều hướng theo #hash ----- */
 const VIEWS=['notemath','soan-de','thi-nghiem','stem','toan','video','may-tinh','ai','phieu'], ONSHOW={}, ONHIDE={};
 let curView='';
-function route(){ let h=(location.hash||'').slice(1); if(VIEWS.indexOf(h)<0) h=VIEWS[0];
+function route(){ let h=(location.hash||'').slice(1); if(VIEWS.indexOf(h)<0||!$('#v-'+h)) h=VIEWS[0];
   if(h===curView) return; if(curView&&ONHIDE[curView]) try{ ONHIDE[curView](); }catch(e){ PHS.err(curView,e,'rời phân hệ'); }
   curView=h; VIEWS.forEach(v=>{ const el=$('#v-'+v); if(el) el.hidden=v!==h; });
   $$('#side a').forEach(a=>{ if(a.dataset.v===h) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });

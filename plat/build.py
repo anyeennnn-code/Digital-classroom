@@ -3,6 +3,7 @@
   python3 build.py                 dist/index.html, dist/toanpad.html (ghép từ modules/toanpad/src/), dist/w.html (bản bọc để kiểm thử), dist/tpcore.js (cho tests/t_core*.js)
   python3 build.py --only ly       thêm dist/m_ly.html: chỉ gồm module ly và các module nó phụ thuộc (để sửa lỗi riêng)
   python3 build.py --only all      dựng m_<id>.html cho mọi module
+  python3 build.py --bo calc       thêm dist/bo_calc/index.html (+ toanpad.html): bản không có các module đã nêu (và module cần chúng); bản gốc giữ nguyên
   python3 build.py --iso           thêm dist/w_<id>.html: bản có module <id> bị chèn lỗi cú pháp (cho tests/t_iso.py)
   BREAK=<id> python3 build.py      chèn lỗi vào module <id> ngay trong index.html (chỉ để thử, đừng xuất bản)
 """
@@ -109,6 +110,19 @@ window.addEventListener('message',e=>{ const d=e.data; if(!d||typeof d!=='object
     if '--iso' in args:
         open('dist/w_none.html','w',encoding='utf-8').write(wrap(page(mods)))
         for m in mods: open(f'dist/w_{m["id"]}.html','w',encoding='utf-8').write(wrap(page(mods,m['id'])))
+    if '--bo' in args:
+        bo=args[args.index('--bo')+1].split(',')
+        for k in bo:
+            if k not in [m['id'] for m in mods]: sys.exit(f'Không có module "{k}".')
+        keep=[m for m in mods if m['id'] not in bo]
+        while True:  # bỏ luôn module cần đến module đã bỏ
+            ids={m['id'] for m in keep}; k2=[m for m in keep if all(d in ids for d in m['deps'])]
+            if len(k2)==len(keep): break
+            keep=k2
+        d='dist/bo_'+'_'.join(bo); os.makedirs(d,exist_ok=True)
+        open(d+'/index.html','w',encoding='utf-8').write(page(keep))
+        open(d+'/toanpad.html','w',encoding='utf-8').write(open('dist/toanpad.html',encoding='utf-8').read())
+        print('  bỏ:',', '.join(m['id'] for m in mods if m not in keep),'→',d+'/index.html')
     for m in mods: print(f'  {m["id"]:<10} {m["name"]:<40} cần: {", ".join(m["deps"]) or "—"}')
     print(len(out),len(tp))
 

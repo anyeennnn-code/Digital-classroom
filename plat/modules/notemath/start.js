@@ -67,7 +67,8 @@ function link(a){
   const fxOn=(()=>{ try{ return !!(a.registry.isActive&&a.registry.isActive('formula')); }catch(e){ return false; } })();
   const dockUI=fxOn?a.ui.forModule('formula',a.registry.helpersFor('formula')):coreUI;
   dockUI.addButton({ id:'dock-toan', icon:'📈', label:'ToánPad', title:'Mở ToánPad ở khung bên phải, vẫn viết tiếp trong NoteMath', onClick:()=>DOCK.toggle('toan') });
-  dockUI.addButton({ id:'dock-calc', icon:'🧮', label:'Máy tính', title:'Mở Giả lập máy tính ở khung bên phải, vẫn viết tiếp trong NoteMath', onClick:()=>DOCK.toggle('calc') });
+  // bản dựng không có phân hệ Giả lập máy tính (build.py --bo calc) thì không thêm nút
+  if(document.getElementById('v-may-tinh')) dockUI.addButton({ id:'dock-calc', icon:'🧮', label:'Máy tính', title:'Mở Giả lập máy tính ở khung bên phải, vẫn viết tiếp trong NoteMath', onClick:()=>DOCK.toggle('calc') });
   DOCK.resume();
   // "Mở lại ở nơi tạo": hình chụp từ ToánPad, bàn thí nghiệm… (nút trên thanh chọn của phân hệ Chỉnh sửa)
   a.bus.on('content:open-source',({ source })=>{

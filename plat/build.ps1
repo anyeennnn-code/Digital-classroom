@@ -3,8 +3,9 @@
 #   powershell -File build.ps1 -Only ly        thêm dist/m_ly.html (chỉ module ly và các module nó cần)
 #   powershell -File build.ps1 -Only all       m_<id>.html cho mọi module
 #   powershell -File build.ps1 -Iso            thêm dist/w_<id>.html (module <id> bị chèn lỗi) cho tests/t_iso.py
+#   powershell -File build.ps1 -Bo calc        thêm dist/bo_calc/index.html (+ toanpad.html): bản không có các module đã nêu (và module cần chúng)
 #   powershell -File build.ps1 -Break ly       chèn lỗi vào module ly ngay trong index.html (chỉ để thử)
-param([string]$Only='', [switch]$Iso, [string]$Break=$env:BREAK)
+param([string]$Only='', [switch]$Iso, [string]$Bo='', [string]$Break=$env:BREAK)
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 $U8=New-Object Text.UTF8Encoding $false
@@ -78,5 +79,11 @@ WriteU 'dist\toanpad.html' ('<!doctype html><html lang="vi"><head><meta charset=
 if($Only){ $want=$(if($Only -eq 'all'){ $ids }else{ $Only.Split(',') })
   foreach($k in $want){ if($ids -notcontains $k){ throw "Không có module `"$k`"." }; WriteU "dist\m_$k.html" (Wrap (Page (Closure @($k)) '')) } }
 if($Iso){ WriteU 'dist\w_none.html' (Wrap (Page $mods '')); foreach($m in $mods){ WriteU "dist\w_$($m.id).html" (Wrap (Page $mods $m.id)) } }
+if($Bo){ $bo=$Bo.Split(','); foreach($k in $bo){ if($ids -notcontains $k){ throw "Không có module `"$k`"." } }
+  $keep=@($mods | ? { $bo -notcontains $_.id })
+  while($true){ $kid=@($keep | % { $_.id }); $k2=@($keep | ? { $m2=$_; @(@($m2.deps) | ? { $kid -notcontains $_ }).Count -eq 0 }); if($k2.Count -eq $keep.Count){ break }; $keep=$k2 }
+  $d='dist\bo_'+($bo -join '_'); New-Item -ItemType Directory -Force $d | Out-Null
+  WriteU "$d\index.html" (Page $keep ''); WriteU "$d\toanpad.html" (ReadU 'dist\toanpad.html')
+  '  bỏ: '+(@($mods | ? { $keep -notcontains $_ } | % { $_.id }) -join ', ')+' -> '+$d+'\index.html' }
 foreach($m in $mods){ '  {0,-10} {1,-40} cần: {2}' -f $m.id,$m.name,$(if(@($m.deps).Count){ @($m.deps) -join ', ' }else{ '—' }) }
 "$($out.Length) $($tp.Length)"

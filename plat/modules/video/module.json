@@ -2,7 +2,7 @@
     "id": "video",
     "name": "Video, bài mẫu",
     "order": 80,
-    "desc": "Bài giảng hình động tự chạy và thư viện video.",
+    "desc": "Bài giảng hình động tự chạy và thư viện video (thêm bằng liên kết hoặc tải tệp MP4/WebM, sửa, xóa).",
     "view": "video",
     "html": "view.html",
     "files": [
@@ -13,6 +13,7 @@
         "core"
     ],
     "tests": [
+        "tests/t_video.js",
         "tests/t_ui2.py"
     ]
 }

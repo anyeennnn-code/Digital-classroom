@@ -11,6 +11,7 @@
 .vthumb{aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--panel);text-decoration:none;color:var(--ink);font-size:13.5px}
 .vbody{padding:12px;display:flex;flex-direction:column;gap:6px}
 .vbody b{font-size:15px}
+.vcard.editing{outline:2px solid var(--accent);outline-offset:-2px}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
 .form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
 </style>
@@ -31,16 +32,17 @@
     <div class="row" style="justify-content:space-between"><h3>Thư viện video bài giảng</h3><select id="vdF" aria-label="Lọc theo môn"></select></div>
     <p class="hint" id="vdMode"></p>
     <div class="vgrid" id="vdList"></div>
-    <details id="vaBox" hidden><summary>Thêm video</summary>
+    <details id="vaBox" hidden><summary id="vaSum">Thêm video</summary>
       <div class="form" style="margin-top:10px">
         <label>Tên bài giảng<input type="text" id="vaT" placeholder="Ví dụ: Phương trình mũ cơ bản"></label>
         <label>Môn<select id="vaS"></select></label>
         <label>Lớp<input type="text" id="vaG" placeholder="12"></label>
         <label>Liên kết video<input type="url" id="vaU" placeholder="https://www.youtube.com/watch?v=…"></label>
-        <label id="vaFileRow" hidden>Hoặc tải tệp video lên<input type="file" id="vaFile" accept="video/*"></label>
+        <label id="vaFileRow" hidden>Hoặc tải tệp video lên (MP4, WebM, tối đa 20 MB)<input type="file" id="vaFile" accept="video/mp4,video/webm,.mp4,.m4v,.webm"></label>
+        <p class="hint" id="vaCur" hidden style="grid-column:1/-1;margin:0"></p>
         <label style="grid-column:1/-1">Mô tả ngắn<input type="text" id="vaD" placeholder="Nội dung chính, thời lượng…"></label>
       </div>
-      <div class="row" style="margin-top:8px"><button class="btn pri" id="vaGo">Thêm vào thư viện</button><span class="msg" id="vaMsg" aria-live="polite"></span></div>
+      <div class="row" style="margin-top:8px"><button class="btn pri" id="vaGo">Thêm vào thư viện</button><button class="btn" id="vaCancel" hidden>Hủy sửa</button><span class="msg" id="vaMsg" aria-live="polite"></span></div>
       <p class="hint">Video YouTube mở trong thẻ mới vì trang không nhúng được trang web khác. Tệp tải lên phát ngay trong thư viện.</p>
     </details>
   </div>

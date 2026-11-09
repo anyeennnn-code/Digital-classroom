@@ -8,3 +8,9 @@ I18N.add({
   'Video YouTube mở trong thẻ mới vì trang không nhúng được trang web khác. Tệp tải lên phát ngay trong thư viện.':'YouTube videos open in a new tab because this page cannot embed other websites. Uploaded files play right in the library.',
   'Chế độ ngoại tuyến: video thêm ở đây chỉ lưu trên máy này.':'Offline mode: videos added here are saved on this device only.', 'Mở trên youtube.com':'Open on youtube.com'
 });
+/* Sửa video, tải tệp (phiên bản 39) */
+I18N.add({'Sửa':'Edit','Lưu thay đổi':'Save changes','Hủy sửa':'Cancel editing','Hoặc tải tệp video lên (MP4, WebM, tối đa 20 MB)':'Or upload a video file (MP4, WebM, up to 20 MB)',
+'Liên kết phải bắt đầu bằng https://.':'The link must start with https://.',
+'Tệp lớn hơn 20 MB. Hãy nén video (độ phân giải 720p) hoặc tải lên YouTube rồi dán liên kết.':'The file is larger than 20 MB. Compress the video (720p) or upload it to YouTube and paste the link.',
+'Chỉ nhận video MP4 hoặc WebM. Tệp .mov, .avi, .mkv cần chuyển sang MP4 trước.':'Only MP4 or WebM videos are accepted. Convert .mov, .avi or .mkv files to MP4 first.',
+'Video hiện tại là tệp đã tải lên. Chọn tệp khác để thay, hoặc dán liên kết để dùng liên kết thay cho tệp; để trống cả hai thì giữ nguyên video.':'The current video is an uploaded file. Choose another file to replace it, or paste a link to use instead; leave both empty to keep the video.'});
