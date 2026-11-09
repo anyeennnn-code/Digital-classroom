@@ -106,7 +106,7 @@ const D = path.resolve('dist'), JSX = process.env.JSXGRAPH_FILE && fs.existsSync
     check('Mở lại trang: giữ nguyên khối và đối tượng đã vẽ', (await page.inputValue('#solidKind')) === 'cone');
 
     // ===== tải hình (ToánPad đứng riêng) =====
-    const dl = async (pane, fmt) => { const [d] = await Promise.all([page.waitForEvent('download', { timeout: 4000 }).catch(() => null), page.locator(`#pane-${pane} .dlrow [data-dlf=${fmt}]`).first().click()]); if (!d) return null; const f = await d.path(); return { name: d.suggestedFilename(), body: fs.readFileSync(f) }; };
+    const dl = async (pane, fmt) => { const [d] = await Promise.all([page.waitForEvent('download', { timeout: 4000 }).catch(() => null), page.locator(`#pane-${pane} .dlrow [data-dlf=${fmt}]`).first().click().then(() => page.click('.tp-bgask [data-bg="1"]'))]); if (!d) return null; const f = await d.path(); return { name: d.suggestedFilename(), body: fs.readFileSync(f) }; };
     let f = await dl('solid', 'png');
     check('Hình không gian: tải PNG', !!f && f.name.endsWith('.png') && f.body.slice(1, 4).toString() === 'PNG', f && f.name);
     f = await dl('solid', 'svg');
@@ -121,7 +121,7 @@ const D = path.resolve('dist'), JSX = process.env.JSXGRAPH_FILE && fs.existsSync
     f = await dl('stat', 'png');
     check('Thống kê: tải biểu đồ một biến', !!f && f.name.includes('Bieu do thong ke') && f.body.slice(1, 4).toString() === 'PNG', f && f.name);
     await page.click('#stTabs [data-sv=two]'); await page.waitForTimeout(200);
-    const [d2] = await Promise.all([page.waitForEvent('download', { timeout: 4000 }).catch(() => null), page.locator('#pane-stat .stv[data-v=two] .dlrow [data-dlf=png]').click()]);
+    const [d2] = await Promise.all([page.waitForEvent('download', { timeout: 4000 }).catch(() => null), page.locator('#pane-stat .stv[data-v=two] .dlrow [data-dlf=png]').click().then(() => page.click('.tp-bgask [data-bg="1"]'))]);
     check('Thống kê: tải biểu đồ phân tán, hồi quy', !!d2 && d2.suggestedFilename().includes('Hoi quy'));
     await page.click('.tab[data-tab=seq]'); await page.waitForTimeout(500);
     f = await dl('seq', 'svg');
@@ -134,7 +134,7 @@ const D = path.resolve('dist'), JSX = process.env.JSXGRAPH_FILE && fs.existsSync
     let fr = null; for (let i = 0; i < 40 && !fr; i++) { await p2.waitForTimeout(250); fr = p2.frame({ url: /toanpad\.html/ }); }
     await fr.waitForSelector('#solidSvg', { state: 'attached' }); await p2.waitForTimeout(800);
     await fr.click('.tab[data-tab=solid]'); await fr.waitForTimeout(300);
-    const [d3] = await Promise.all([p2.waitForEvent('download', { timeout: 5000 }).catch(() => null), fr.locator('#pane-solid .dlrow [data-dlf=png]').first().click()]);
+    const [d3] = await Promise.all([p2.waitForEvent('download', { timeout: 5000 }).catch(() => null), fr.locator('#pane-solid .dlrow [data-dlf=png]').first().click().then(() => fr.click('.tp-bgask [data-bg="1"]'))]);
     check('Trong Phòng Học Số: bấm Tải hình → trang chính lưu tệp (tên không dấu)', !!d3 && /^ToanPad - Hinh khong gian .*\.png$/.test(d3.suggestedFilename()), d3 && d3.suggestedFilename());
     const snap = await fr.evaluate(() => window.TPSnapshot().then((r) => new Promise((res) => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let dark = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 90) dark++; res(dark / (d.length / 4)); }; im.src = r.dataURL; })));
     check('Gửi sang NoteMath: ảnh hình không gian giữ màu (không bị tô đen)', snap < 0.08, String(snap));

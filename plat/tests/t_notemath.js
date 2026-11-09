@@ -100,6 +100,7 @@ try {
   // Ảnh (kho tài sản)
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('[data-id="media.image"]')]);
   await chooser.setFiles(PNG);
+  await page.waitForSelector('dialog[open] select[name=bg]'); await page.click('dialog[open] button[value=ok]');   // hỏi nền của ảnh: giữ nguyên
   await page.waitForFunction(() => window.NoteMath.store.currentPage().objects.some((o) => o.type === 'image'), null, { timeout: 3000 }).catch(() => {});
   const img = await page.evaluate(() => {
     const { store } = window.NoteMath;

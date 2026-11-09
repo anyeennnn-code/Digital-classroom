@@ -45,7 +45,7 @@ const D = path.resolve('dist');
     await page.waitForTimeout(2500);
     const fr = page.frame({ url: /toanpad\.html/ });
     check('ToánPad trong Phòng Học Số: có nút "Gửi sang NoteMath"', !!fr && (await fr.locator('#tpSendNM').count()) === 1);
-    await fr.click('#tpSendNM'); await page.waitForTimeout(1000);
+    await fr.click('#tpSendNM'); await fr.click('.tp-bgask [data-bg="1"]'); await page.waitForTimeout(1000);
     img = (await objs()).filter((o) => o.type === 'image').pop();
     check('Gửi đồ thị sang NoteMath: hình kèm nguồn (thẻ, hàm số)', (await hash()) === '#notemath' && img.data.source?.app === 'toanpad' && img.data.source.tab === 'graph' && (img.data.source.exprs || []).includes('x^2-1'), JSON.stringify(img.data.source));
     await selectObj(img.id);
