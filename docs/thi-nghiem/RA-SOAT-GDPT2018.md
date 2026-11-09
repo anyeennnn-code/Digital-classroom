@@ -1,14 +1,14 @@
 # Rà soát Thí nghiệm ảo và Thí nghiệm STEM theo Chương trình GDPT 2018
 
-Ngày rà soát: 10/11/2026 (phiên bản 37 của Phòng Học Số).
+Ngày rà soát: 10/11/2026 (phiên bản 37 của Phòng Học Số); cập nhật phiên bản 38: bổ sung 3 bài còn thiếu (pha chế dung dịch theo nồng độ, tính chất của vật liệu polymer, quan sát khí khổng).
 
 ## 1. Kết quả chung
 
 | Phân hệ | Số bài | Có mục tiêu + yêu cầu cần đạt | Nút Dừng cho thao tác đo | Bổ sung lần này |
 |---|---|---|---|---|
 | Vật lý | 58 (53 + 5) | 58/58 | Có ở mọi bài có quá trình chạy theo thời gian | Định luật Hooke, khối lượng riêng, lực đẩy Archimedes, áp suất chất lỏng, đo tần số âm bằng dao động kí |
-| Hóa học | 43 (41 + 2) | 43/43 | Có | Nước cứng và làm mềm nước cứng, tính chất của amoniac |
-| Sinh học | 45 | 45/45 | Có | — |
+| Hóa học | 45 (41 + 4) | 45/45 | Có | Nước cứng và làm mềm nước cứng, tính chất của amoniac; pha chế dung dịch theo nồng độ, tính chất của vật liệu polymer (phiên bản 38) |
+| Sinh học | 46 (45 + 1) | 46/46 | Có | Quan sát khí khổng (phiên bản 38) |
 | Toán | 32 | 32/32 | (không có thao tác đo kéo dài) | — |
 | Mô phỏng hoàn chỉnh | 8 | 8/8 | Con lắc đơn, ném xiên (mới thêm), chuẩn độ, Monte Carlo | Nút Dừng cho mô phỏng ném xiên |
 | STEM – Xưởng thiết kế | THCS 29, THPT 37 mẫu | 29/29, 37/37 | Đã có từ trước (Bắt đầu ghi / Dừng) | — |
@@ -64,8 +64,8 @@ Ký hiệu: **Có** – đã có từ trước; **Mới** – bổ sung lần n�
 | Nước cứng, làm mềm nước cứng (Hóa 12) | Nước cứng và cách làm mềm nước cứng | Mới |
 | Nhận biết ion kim loại, phức chất (Hóa 12) | Màu ngọn lửa; Phức Cu²⁺ với NH₃, nhận biết Fe³⁺ | Có |
 | Tách chất: chưng cất, chiết (Hóa 11) | 2 bài | Có |
-| Pha chế dung dịch theo nồng độ (KHTN 8) | — | Chưa |
-| Tính chất của polymer (Hóa 12) | — | Chưa |
+| Pha chế dung dịch theo nồng độ (KHTN 8) | Pha chế dung dịch theo nồng độ (nồng độ phần trăm, nồng độ mol, pha loãng) | Mới |
+| Tính chất của polymer (Hóa 12) | Tính chất của vật liệu polymer (8 mẫu, 5 thử nghiệm, phân loại) | Mới |
 
 ### Sinh học (THPT) và phần Sinh học của KHTN (THCS)
 
@@ -80,7 +80,7 @@ Ký hiệu: **Có** – đã có từ trước; **Mới** – bổ sung lần n�
 | DNA, nhiễm sắc thể, quy luật di truyền, di truyền quần thể (Sinh 12) | 6 bài; mô phỏng Phép lai Menđen | Có |
 | Sinh thái, tiến hóa (Sinh 12) | 5 bài; mô phỏng Tăng trưởng quần thể | Có |
 | Công nghệ tế bào, PCR (Sinh 10, 12) | 4 bài | Có |
-| Quan sát khí khổng (Sinh 11) | — | Chưa |
+| Quan sát khí khổng (Sinh 11; KHTN 7) | Quan sát khí khổng (mật độ hai mặt lá, khí khổng mở – đóng) | Mới |
 
 ### Toán (hoạt động thực hành và trải nghiệm)
 
@@ -90,4 +90,4 @@ Xác suất (5 bài, 2 mô phỏng), thống kê (5 bài), hình học và đo l
 
 - Câu chữ yêu cầu cần đạt được rút gọn từ Chương trình GDPT 2018 (các môn Khoa học tự nhiên, Vật lí, Hóa học, Sinh học, Toán, Công nghệ, Tin học). Giáo viên nên đối chiếu với văn bản chương trình và sách giáo khoa đang dùng.
 - Nội dung thẻ mục tiêu và yêu cầu cần đạt hiện chỉ có tiếng Việt; khi chọn English thì nhãn thẻ và nút Dừng / Tiếp tục được dịch.
-- Mã: thẻ và nút Dừng ở `plat/modules/thinghiem/builder.js` (`BENCH.yc`, `ycShow`, `setHalt`); nội dung ở `yc.js` của từng môn (`ly`, `hoa`, `sinh`, `toan`, `stem`) và `mophong/yc.js` (`window.LAB_YC`); bài mới ở `ly/b_phys6.js`, `hoa/b_chem3.js`. Kiểm thử: `tests/t_thinghiem_yc.js`.
+- Mã: thẻ và nút Dừng ở `plat/modules/thinghiem/builder.js` (`BENCH.yc`, `ycShow`, `setHalt`); nội dung ở `yc.js` của từng môn (`ly`, `hoa`, `sinh`, `toan`, `stem`) và `mophong/yc.js` (`window.LAB_YC`); bài mới ở `ly/b_phys6.js`, `hoa/b_chem3.js`, `hoa/b_chem4.js` (bàn `ddc` Dung dịch, nồng độ; `pl` Polymer, vật liệu), `sinh/b_bio4.js` (bàn `kk` Khí khổng). Kiểm thử: `tests/t_thinghiem_yc.js`.

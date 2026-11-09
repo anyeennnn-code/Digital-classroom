@@ -94,6 +94,14 @@ BENCH.yc('hoa',{
  'Tinh thể ion NaCl':E('Hóa học 10 – Liên kết ion','Quan sát cấu trúc mạng tinh thể NaCl (số phối trí, cách sắp xếp ion).',
   'Mô tả được mạng tinh thể ion NaCl; giải thích được nhiệt độ nóng chảy cao của hợp chất ion.',''),
  'Xu hướng biến đổi trong bảng tuần hoàn':E('Hóa học 10 – Bảng tuần hoàn','Quan sát biểu đồ bán kính nguyên tử, độ âm điện, năng lượng ion hóa theo chu kì và nhóm.',
-  'Giải thích được xu hướng biến đổi bán kính nguyên tử, độ âm điện, tính kim loại – phi kim trong một chu kì, một nhóm.','')
+  'Giải thích được xu hướng biến đổi bán kính nguyên tử, độ âm điện, tính kim loại – phi kim trong một chu kì, một nhóm.',''),
+ /* ---- Bổ sung: dung dịch, polymer ---- */
+ 'Pha chế dung dịch theo nồng độ':E('KHTN 8 – Dung dịch và nồng độ','Tính và cân (đong) lượng chất tan, thêm nước đến khối lượng hoặc thể tích cần pha; đo nồng độ phần trăm, nồng độ mol của dung dịch thu được.',
+  'Tính được nồng độ phần trăm, nồng độ mol của dung dịch.',
+  'Tiến hành được thí nghiệm pha một dung dịch theo nồng độ cho trước (kể cả pha loãng từ dung dịch đặc).'),
+ 'Tính chất của vật liệu polymer':E('Hóa học 12 – Polymer; Vật liệu polymer','Quan sát hiện tượng khi hơ nóng, đốt, ngâm axeton, ngâm dung dịch NaOH và kéo giãn các mẫu chất dẻo, cao su, tơ sợi.',
+  'Trình bày được tính chất vật lí, tính chất hóa học (phản ứng cắt mạch, giữ nguyên mạch) của polymer.',
+  'Phân biệt được chất dẻo nhiệt dẻo và nhiệt rắn, cao su, tơ thiên nhiên và tơ tổng hợp qua thí nghiệm.',
+  'Nêu được cách sử dụng, bảo quản đồ dùng bằng vật liệu polymer an toàn.')
 });
 })();

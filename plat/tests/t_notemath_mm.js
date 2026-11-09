@@ -33,23 +33,24 @@ const scr = (page, x, y) => page.evaluate(([x, y]) => { const c = document.getEl
 
   // ===== Khung bên cạnh =====
   const W = () => page.evaluate(() => ({ app: document.getElementById('nm-app').getBoundingClientRect().width, dock: document.getElementById('nmDock').getBoundingClientRect().width, cur: NOTEMATH.dock.current, hash: location.hash }));
-  check('Thanh công cụ có nút ToánPad, Máy tính', !!(await page.$('[data-id="core.dock-toan"]')) && !!(await page.$('[data-id="core.dock-calc"]')));
-  await page.click('[data-id="core.dock-toan"]'); await page.waitForTimeout(600);
+  check('Nút ToánPad, Máy tính nằm trong nhóm Công thức của thanh công cụ', await page.evaluate(() => { const g = document.querySelector('#nm-toolbar .tb-group[data-module="formula"]'); return !!g && !!g.querySelector('[data-id="formula.dock-toan"]') && !!g.querySelector('[data-id="formula.dock-calc"]'); }));
+  check('Thanh công cụ có nút ToánPad, Máy tính', !!(await page.$('[data-id="formula.dock-toan"]')) && !!(await page.$('[data-id="formula.dock-calc"]')));
+  await page.click('[data-id="formula.dock-toan"]'); await page.waitForTimeout(600);
   let w = await W();
   check('Bấm ToánPad: mở khung bên phải, vẫn ở NoteMath', w.cur === 'toan' && w.hash === '#notemath' && (await page.getAttribute('#nmTpFrame', 'src')) === 'toanpad.html', JSON.stringify(w));
   check('Khung bên phải chiếm khoảng 1/3, NoteMath khoảng 2/3', Math.abs(w.dock / (w.dock + w.app) - 1 / 3) < 0.04, JSON.stringify(w));
-  check('Nút ToánPad trên thanh công cụ sáng lên', await page.evaluate(() => document.querySelector('[data-id="core.dock-toan"]').classList.contains('on')));
-  await page.click('[data-id="core.dock-calc"]'); await page.waitForTimeout(400);
+  check('Nút ToánPad trên thanh công cụ sáng lên', await page.evaluate(() => document.querySelector('[data-id="formula.dock-toan"]').classList.contains('on')));
+  await page.click('[data-id="formula.dock-calc"]'); await page.waitForTimeout(400);
   check('Bấm Máy tính: khung chuyển sang Giả lập máy tính có sẵn', await page.evaluate(() => NOTEMATH.dock.current === 'calc' && !!document.querySelector('#nmDockCalc #v-may-tinh #calcBody') && !document.getElementById('v-may-tinh').hidden));
   await page.click('#nmDock .nm-dockbar', { position: { x: 3, y: 3 } }); await page.keyboard.press('Escape'); await page.keyboard.type('12*3'); await page.keyboard.press('Enter'); await page.waitForTimeout(150);
   check('Máy tính trong khung nhận phím, tính đúng', (await page.textContent('#lcdOut')).trim() === '36', await page.textContent('#lcdOut'));
   const objs0 = await page.evaluate(() => NOTEMATH.app.store.currentPage().objects.length);
   check('Gõ phím trong khung không làm NoteMath đổi công cụ hay thêm nét', objs0 === 0);
   check('Khung Máy tính chỉ có máy tính (không có thẻ chuyển sang ToánPad)', await page.evaluate(() => !document.querySelector('#nmDock [data-dock]') && document.getElementById('nmTpFrame').hidden && document.getElementById('nmDockTitle').textContent === 'Giả lập máy tính'));
-  await page.click('[data-id="core.dock-toan"]'); await page.waitForTimeout(200);
+  await page.click('[data-id="formula.dock-toan"]'); await page.waitForTimeout(200);
   check('Bấm ToánPad khi đang mở Máy tính: khung chỉ còn ToánPad, máy tính về chỗ cũ', await page.evaluate(() => NOTEMATH.dock.current === 'toan' && !document.querySelector('#nmDockCalc #v-may-tinh') && !!document.querySelector('main #v-may-tinh, body > * #v-may-tinh')));
   check('Khung ToánPad chỉ có ToánPad', await page.evaluate(() => document.getElementById('nmDockCalc').hidden && !document.getElementById('nmTpFrame').hidden && document.getElementById('nmDockTitle').textContent === 'ToánPad'));
-  await page.click('[data-id="core.dock-calc"]'); await page.waitForTimeout(200);
+  await page.click('[data-id="formula.dock-calc"]'); await page.waitForTimeout(200);
   await page.evaluate(() => { location.hash = 'may-tinh'; }); await page.waitForTimeout(300);
   check('Mở phân hệ Máy tính toàn trang: máy tính về đúng chỗ, hiện bình thường', await page.evaluate(() => !document.querySelector('#nmDock #v-may-tinh') && !document.getElementById('v-may-tinh').hidden));
   await page.evaluate(() => { location.hash = 'notemath'; }); await page.waitForTimeout(500);
@@ -118,7 +119,7 @@ const scr = (page, x, y) => page.evaluate(([x, y]) => { const c = document.getEl
   check('Tự kiểm tra của phân hệ Sơ đồ tư duy đạt', self);
   await page.screenshot({ path: path.join(DIST, '_mm_1440.png') });
   // dock + mind map cùng lúc
-  await page.click('[data-id="core.dock-toan"]'); await page.waitForTimeout(400);
+  await page.click('[data-id="formula.dock-toan"]'); await page.waitForTimeout(400);
   await page.screenshot({ path: path.join(DIST, '_mm_dock.png') });
   check('Không lỗi JavaScript', errs.length === 0, errs.join(' | '));
   await ctx.close();
@@ -134,7 +135,7 @@ const scr = (page, x, y) => page.evaluate(([x, y]) => { const c = document.getEl
   await page.click('.mm-pop [data-pal="more"]');
   const opt = await page.textContent('.mm-pop'), ttl = await page.$$eval('.mm-pop [title]', (x) => x.map((e) => e.title).join('|'));
   check('English: thanh định dạng nổi bằng tiếng Anh', /Fill/.test(opt) && /Border/.test(opt) && /Whole branch/.test(opt) && /Auto layout/.test(opt) && /Bold/.test(ttl) && /Cloud/.test(ttl), opt.slice(0, 160));
-  await page.click('[data-id="core.dock-calc"]'); await page.waitForTimeout(300);
+  await page.click('[data-id="formula.dock-calc"]'); await page.waitForTimeout(300);
   check('English: thanh khung bên cạnh bằng tiếng Anh', (await page.textContent('#nmDockTitle')) === 'Calculator' && (await page.textContent('#nmDockClose')).trim() === 'Close');
   await page.screenshot({ path: path.join(DIST, '_mm_en_dark.png') });
   check('Không lỗi JavaScript (English, tối)', errs.length === 0, errs.join(' | '));

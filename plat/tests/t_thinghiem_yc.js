@@ -71,6 +71,37 @@ const check = (name, pass, detail = '') => { results.push(pass); console.log(`${
   check('Hóa – Nước cứng: có thuốc thử nước cứng tạm thời, vĩnh cửu, xà phòng', await p.evaluate(() => ['hardT', 'hardP', 'soap'].every((k) => BENCH.def('hoa').T[k])));
   await open('hoa', 'amoniac');
   check('Hóa – Tính chất của amoniac: mở được, có dung dịch NH₃', await p.evaluate(() => BENCH.S().items.some((o) => o.c && o.c.NH3)));
+  // ===== 3 bài bổ sung (phiên bản 38) =====
+  const out = () => p.evaluate(() => document.getElementById('bdOut').innerText);
+  await open('hoa', 'Pha chế dung dịch theo nồng độ');
+  await p.fill('#ddCalc', '10'); await p.click('#ddChk'); await p.waitForTimeout(120);
+  check('Pha chế dung dịch: tính đúng 10 g NaCl cho 100 g dung dịch 10 %', /Đúng/.test(await out()));
+  await p.fill('#ddW', '10'); await p.click('#ddPut'); await p.fill('#ddWa', '90'); await p.click('#ddAdd'); await p.waitForTimeout(150);
+  check('Pha chế dung dịch: 10 g NaCl + 90 g nước → Đạt (C% = 10 %)', /Đạt:/.test(await out()) && !/Chưa đạt:/.test(await out()), (await out()).slice(0, 300));
+  await p.click('#ddRe'); await p.evaluate(() => { const o = BENCH.S().items.find((x) => x.t === 'prep'); o.p.task = 'cuso4'; BENCH.change(); }); await p.waitForTimeout(120);
+  await p.fill('#ddW', '2'); await p.click('#ddPut'); await p.click('#ddFill'); await p.waitForTimeout(150);
+  check('Pha chế CuSO₄ 0,1 M: cân thiếu (2 g thay vì 2,5 g) → Chưa đạt', /Chưa đạt:/.test(await out()));
+  await p.locator('#bdMain').screenshot({ path: require('path').join(require('os').tmpdir(), 'shot_v38_dungdich.png') });
+  await open('hoa', 'vật liệu polymer');
+  for (const m of ['pe', 'pf', 'silk']) {
+    await p.evaluate((m) => { const o = BENCH.S().items.find((x) => x.t === 'poly'); o.p.mat = m; BENCH.change(); }, m); await p.waitForTimeout(80);
+    for (const t of ['heat', 'burn', 'acet', 'naoh', 'pull']) { await p.click('#bdOut [data-pt=' + t + ']'); await p.waitForTimeout(40); }
+  }
+  const pl = await out();
+  check('Polymer: đủ 5 thử nghiệm với 3 mẫu → phân loại nhiệt dẻo, nhiệt rắn, tơ thiên nhiên', /Đạt:/.test(pl) && /nhiệt rắn/i.test(pl) && /nhiệt dẻo/i.test(pl), pl.slice(0, 300));
+  await p.locator('#bdMain').screenshot({ path: require('path').join(require('os').tmpdir(), 'shot_v38_polymer.png') });
+  await p.click('#bdSubj [data-k=sinh]'); await open('sinh', 'Quan sát khí khổng');
+  const setK = (k, v) => p.evaluate(([k, v]) => { const o = BENCH.S().items.find((x) => x.t === 'stoma'); o.p[k] = v; BENCH.change(); }, [k, v]);
+  const dens = async () => { const m = (await out()).match(/Mật độ khí khổng\s*([\d.]+)/); return m ? +m[1].replace(/\./g, '') : NaN; };
+  const dDown = await dens(); await setK('side', 'up'); await p.waitForTimeout(100); const dUp = await dens();
+  check('Khí khổng (thài lài tía): mặt dưới nhiều hơn mặt trên', dDown > dUp * 3, dDown + ' / ' + dUp);
+  await p.click('#kkRec'); await setK('side', 'down'); await p.click('#kkRec'); await setK('cond', 'dark'); await p.waitForTimeout(100);
+  check('Khí khổng: trong tối thì đóng', /Đóng/.test(await out()));
+  await p.click('#kkRec'); await p.waitForTimeout(120);
+  check('Khí khổng: ghi hai mặt lá, hai điều kiện → Đạt', /Đạt:/.test(await out()) && (await p.locator('#bdOut table tbody tr').count()) === 3 && /Đang đóng/.test(await out()));
+  await setK('cond', 'light'); await p.waitForTimeout(100);
+  await p.locator('#bdMain').screenshot({ path: require('path').join(require('os').tmpdir(), 'shot_v38_khikhong.png') });
+  await p.click('#bdSubj [data-k=hoa]');
 
   // ===== STEM =====
   await p.evaluate(() => { location.hash = 'stem'; }); await p.waitForTimeout(800);

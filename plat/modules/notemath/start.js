@@ -17,7 +17,7 @@ const DOCK=(function(){
     if(s.parentNode!==C()){ if(!home){ home=document.createComment('v-may-tinh'); s.parentNode.insertBefore(home,s); } C().appendChild(s); }
     s.hidden=false; if(ONSHOW['may-tinh']) try{ ONSHOW['may-tinh'](); }catch(e){ PHS.err('calc',e,'mở bên cạnh NoteMath'); } return true; }
   function calcOut(){ const s=document.getElementById('v-may-tinh'); if(s&&home&&s.parentNode===C()){ home.parentNode.insertBefore(s,home); s.hidden=curView!=='may-tinh'; } }
-  function pressed(){ ['toan','calc'].forEach(k=>{ const b=document.querySelector('#v-notemath [data-id="core.dock-'+k+'"]'); if(b){ b.classList.toggle('on',cur===k); b.setAttribute('aria-pressed',String(cur===k)); } });
+  function pressed(){ ['toan','calc'].forEach(k=>{ const b=document.querySelector('#v-notemath [data-id$=".dock-'+k+'"]'); if(b){ b.classList.toggle('on',cur===k); b.setAttribute('aria-pressed',String(cur===k)); } });
     const ti=document.getElementById('nmDockTitle'); if(ti) ti.textContent=cur?I18N.t(cur==='toan'?'ToánPad':'Giả lập máy tính'):''; }
   function fit(){ if(app) requestAnimationFrame(()=>{ try{ app.canvas.resize(); app.canvas.invalidate(); }catch(e){} }); }
   function wire(){ if(wired) return; wired=true; const d=D();
@@ -63,8 +63,11 @@ function link(a){
   // NoteMath → ToánPad, Giả lập máy tính mở ở khung bên phải (1/3 màn hình)
   a.i18n.add({ en:{ 'Máy tính':'Calculator', 'Mở ToánPad ở khung bên phải, vẫn viết tiếp trong NoteMath':'Open ToánPad in a panel on the right and keep writing in NoteMath',
     'Mở Giả lập máy tính ở khung bên phải, vẫn viết tiếp trong NoteMath':'Open the calculator in a panel on the right and keep writing in NoteMath' } });
-  coreUI.addButton({ id:'dock-toan', icon:'📈', label:'ToánPad', title:'Mở ToánPad ở khung bên phải, vẫn viết tiếp trong NoteMath', onClick:()=>DOCK.toggle('toan') });
-  coreUI.addButton({ id:'dock-calc', icon:'🧮', label:'Máy tính', title:'Mở Giả lập máy tính ở khung bên phải, vẫn viết tiếp trong NoteMath', onClick:()=>DOCK.toggle('calc') });
+  // nút đặt trong nhóm Công thức (phân hệ formula); phân hệ đó không chạy thì để ở nhóm Hệ thống
+  const fxOn=(()=>{ try{ return !!(a.registry.isActive&&a.registry.isActive('formula')); }catch(e){ return false; } })();
+  const dockUI=fxOn?a.ui.forModule('formula',a.registry.helpersFor('formula')):coreUI;
+  dockUI.addButton({ id:'dock-toan', icon:'📈', label:'ToánPad', title:'Mở ToánPad ở khung bên phải, vẫn viết tiếp trong NoteMath', onClick:()=>DOCK.toggle('toan') });
+  dockUI.addButton({ id:'dock-calc', icon:'🧮', label:'Máy tính', title:'Mở Giả lập máy tính ở khung bên phải, vẫn viết tiếp trong NoteMath', onClick:()=>DOCK.toggle('calc') });
   DOCK.resume();
   // "Mở lại ở nơi tạo": hình chụp từ ToánPad, bàn thí nghiệm… (nút trên thanh chọn của phân hệ Chỉnh sửa)
   a.bus.on('content:open-source',({ source })=>{
