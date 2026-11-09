@@ -20,7 +20,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   for (let i = 0; i < 40 && !(emu() && await emu().$('.key[data-digit="7"]').catch(() => null)); i++) await p.waitForTimeout(150);
   const v = await p.evaluate(() => { const s = document.getElementById('v-may-tinh'); return { vis: !s.hidden, frames: s.querySelectorAll('iframe').length, src: document.getElementById('emuFrame').getAttribute('src'), opts: [...document.querySelectorAll('#emuModel option')].map((o) => o.textContent), old: !!document.querySelector('#calcBody, #lcdIn, #bxFrame'), w: document.getElementById('emuFrame').getBoundingClientRect().width, h: document.getElementById('emuFrame').getBoundingClientRect().height }; });
   check('Mở Giả lập máy tính: chỉ có một khung giả lập, nạp emu/fx580vnx/index.html', v.vis && v.frames === 1 && v.src === 'emu/fx580vnx/index.html' && !v.old, JSON.stringify(v));
-  check('Ô chọn model có CASIO fx-580VN X', v.opts.length >= 1 && v.opts[0] === 'CASIO fx-580VN X', JSON.stringify(v.opts));
+  check('Ô chọn model có fx-580VN X', v.opts.length >= 1 && v.opts[0] === 'fx-580VN X', JSON.stringify(v.opts));
   check('Khung giả lập đủ lớn (≥ 560 px cao)', v.h >= 560 && v.w > 600, JSON.stringify(v));
   const f = emu();
   check('Bản giả lập đã chạy (có bàn phím)', !!f && (await f.$$('.key')).length > 30);

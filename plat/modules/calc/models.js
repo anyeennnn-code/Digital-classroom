@@ -4,5 +4,5 @@
    Thêm model mới: thêm mục vào đây (và vào MODELS của tools/emu_sync.py), chép tệp vào emu/<k>/,
    thêm <k> vào mục "kem" của calc/module.json. */
 window.EMU_MODELS=[
-  {k:'fx580vnx', n:'CASIO fx-580VN X', nguon:'BITEX', repo:'https://github.com/bitexedu/emulator580', src:'emu/fx580vnx/index.html'}
+  {k:'fx580vnx', n:'fx-580VN X', nguon:'BITEX', repo:'https://github.com/bitexedu/emulator580', src:'emu/fx580vnx/index.html'}
 ];
