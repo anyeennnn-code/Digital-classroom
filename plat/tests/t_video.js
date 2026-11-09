@@ -95,15 +95,6 @@ const MOCK = () => {
   check('English: nút Edit', await p.evaluate(() => [...document.querySelectorAll('[data-vedit]')].every((x) => x.textContent === 'Edit')));
   check('Không lỗi JavaScript', errs.length === 0, errs.join(' | '));
 
-  // ===== Bản không có Giả lập máy tính =====
-  const q = await ctx.newPage(); const qe = []; q.on('pageerror', (e) => qe.push(e.message));
-  await q.route('**/*', (r) => (/^(file|data|blob):/.test(r.request().url()) ? r.continue() : r.abort()));
-  await q.goto('file://' + path.resolve('dist/bo_calc/index.html') + '#may-tinh'); await q.waitForTimeout(1500);
-  const nc = await q.evaluate(() => ({ link: !!document.querySelector('#side a[data-v="may-tinh"]:not([hidden])'), sec: !!document.getElementById('v-may-tinh'), view: [...document.querySelectorAll('section.view')].filter((s) => !s.hidden).map((s) => s.id), dock: !!document.querySelector('[data-id$=".dock-calc"]'), toan: !!document.querySelector('[data-id$=".dock-toan"]'), bad: window.__BAD || [] }));
-  check('Bản không máy tính: không có liên kết, phân hệ; #may-tinh mở NoteMath', !nc.link && !nc.sec && nc.view.includes('v-notemath'), JSON.stringify(nc));
-  check('Bản không máy tính: NoteMath còn nút ToánPad, không có nút Máy tính; không module lỗi', nc.toan && !nc.dock && nc.bad.length === 0, JSON.stringify(nc));
-  for (const v of ['thi-nghiem', 'toan', 'video', 'soan-de']) { await q.evaluate((v) => { location.hash = v; }, v); await q.waitForTimeout(400); }
-  check('Bản không máy tính: mở các phân hệ khác không lỗi JavaScript', qe.length === 0, qe.join(' | '));
   await b.close();
   const ok = results.filter(Boolean).length; console.log(`\n${ok}/${results.length} kiểm tra đạt`); process.exit(ok === results.length ? 0 : 1);
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -15,7 +15,7 @@ Mỗi thư mục con là một module độc lập: có mã, giao diện, khai b
 | 70 | `toanpad` | ToánPad | toan | core |
 | 72 | `notemath` | NoteMath – lõi sổ ghi chép (`NM`, `NOTEMATH`) | notemath | core |
 | 73–79 | `nm_notebook` `nm_library` `nm_pen` `nm_shapes` `nm_edit` `nm_media` `nm_settings` | Phân hệ con của NoteMath | notemath | core, notemath |
-| 80–83 | `video` `calc` `ai` `sheet` | Video, Máy tính, AI, Phiếu học tập | video, may-tinh, ai, phieu | core (calc cần thêm tinhtoan) |
+| 80–83 | `video` `calc` `ai` `sheet` | Video, Máy tính, AI, Phiếu học tập | video, may-tinh, ai, phieu | core |
 
 Ảnh hưởng khi một module lỗi:
 
@@ -43,6 +43,8 @@ Mỗi thư mục con là một module độc lập: có mã, giao diện, khai b
   "tests": ["tests/t_subj.py ly"]  // kiểm thử cần chạy khi sửa module này
 }
 ```
+
+Mục tùy chọn `"kem": ["emu/fx580vnx"]`: thư mục trong module được chép nguyên sang `dist/` cùng đường dẫn (tệp tĩnh nạp trong khung riêng, vd. bản giả lập máy tính); danh sách tệp ghi ở `dist/kem.json`, phải đưa vào `files` khi xuất bản.
 
 Bộ dựng kiểm tra: id trùng tên thư mục, đủ tệp, phụ thuộc tồn tại và được nạp trước. Sai thì dừng và báo rõ.
 

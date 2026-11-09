@@ -1,0 +1,25 @@
+/* Bản dịch tiếng Anh: Giả lập máy tính (khung, chế độ, nút, nhãn kết quả). Phím máy tính giữ nguyên ký hiệu. */
+I18N.add({
+  'Máy tính khoa học chạy trên lõi tính toán của ToánPad: kết quả hiển thị dạng phân số, căn bậc hai như trong sách; bấm S⇔D để đổi sang số thập phân. Hàm, phép tính và số liệu gửi thẳng sang ToánPad. Thẻ Máy tính Bitex mở phần mềm giả lập máy tính Bitex.':'A scientific calculator built on the ToánPad engine: results show as fractions and square roots, as in the textbook; press S⇔D to switch to decimals. Functions, calculations and data go straight to ToánPad. The Bitex calculator tab opens the Bitex calculator emulator.',
+  'ƯCLN':'GCD', 'BCNN':'LCM',
+  'Chế độ máy tính':'Calculator mode', 'Máy tính':'Calculator', 'Tính toán':'Compute', 'CALC, SOLVE':'CALC, SOLVE', 'Bảng giá trị':'Table of values', 'Thống kê':'Statistics', 'Phương trình':'Equations',
+  'Máy tính Bitex':'Bitex calculator', 'Phần mềm giả lập máy tính Bitex chạy ở trang riêng, mở trong thẻ mới để dùng đầy đủ màn hình.':'The Bitex calculator emulator runs on its own page; open it in a new tab to use the full screen.',
+  'Phần mềm giả lập máy tính Bitex chạy ngay trong khung dưới đây. Nếu khung trống, bấm Mở Bitex trong thẻ mới.':'The Bitex calculator emulator runs in the frame below. If the frame is empty, click Open Bitex in a new tab.',
+  'Mở Bitex trong thẻ mới':'Open Bitex in a new tab',
+  'Bấm phím hoặc gõ từ bàn phím máy tính (Enter là =, Backspace là DEL, Esc là AC). STO rồi bấm A, B, x… để lưu kết quả vào biến; SHIFT để dùng chức năng ghi màu vàng.':'Press the keys or type on your keyboard (Enter is =, Backspace is DEL, Esc is AC). Press STO then A, B, x… to store the result in a variable; SHIFT uses the functions printed in yellow.',
+  'Mở phép tính đang nhập trong ToánPad':'Open the current calculation in ToánPad', 'Chèn kết quả vào NoteMath':'Insert the result into NoteMath', 'Chèn vào NoteMath':'Insert into NoteMath', 'Biến nhớ':'Memory',
+  'CALC và SOLVE':'CALC and SOLVE',
+  'CALC tính biểu thức tại một giá trị của x. SOLVE tìm một nghiệm của phương trình một ẩn bất kỳ, bắt đầu từ giá trị đoán; viết phương trình có dấu =, không có dấu = thì hiểu là biểu thức = 0.':'CALC evaluates the expression at a value of x. SOLVE finds a root of any equation in one unknown, starting from a guess; write the equation with =, or without = to mean expression = 0.',
+  'Biểu thức':'Expression', 'Giá trị đoán':'Initial guess', 'không bắt buộc':'optional', 'Bắt đầu':'Start', 'Kết thúc':'End', 'Bước':'Step', 'Vẽ f(x) trong ToánPad':'Plot f(x) in ToánPad',
+  'Loại số liệu':'Data type', 'Một biến (có tần số)':'One variable (with frequencies)', 'Mẫu số liệu ghép nhóm':'Grouped data', 'Hai biến: hồi quy tuyến tính':'Two variables: linear regression',
+  'Giá trị (cách nhau bởi dấu cách hoặc dấu ;)':'Values (separated by spaces or ;)', 'Tần số (để trống nếu mỗi giá trị xuất hiện một lần)':'Frequencies (leave empty if each value appears once)',
+  'Tính trung bình trong ToánPad':'Compute the mean in ToánPad', 'Mỗi dòng một nhóm [a; b) và tần số: a b tần số':'One class [a; b) per line with its frequency: a b frequency',
+  'Giá trị x':'x values', 'Giá trị y tương ứng':'Matching y values', 'Phương trình và hệ phương trình':'Equations and systems', 'Dạng':'Form',
+  'Hệ 2 phương trình bậc nhất 2 ẩn':'2 linear equations in 2 unknowns', 'Hệ 3 phương trình bậc nhất 3 ẩn':'3 linear equations in 3 unknowns',
+  'Hệ số nhập được phân số hoặc căn, ví dụ 1/2, sqrt(3).':'Coefficients may be fractions or roots, for example 1/2, sqrt(3).', 'Vẽ đồ thị trong ToánPad':'Plot in ToánPad',
+  'Tính (=)':'Compute (=)', 'Lịch sử':'History', 'Xóa lịch sử':'Clear history', 'Các phép tính sẽ hiện ở đây sau khi bấm =.':'Calculations appear here after you press =.',
+  'Cỡ mẫu':'Sample size', 'Số trung bình':'Mean', 'Tổng':'Sum', 'Tổng bình phương':'Sum of squares', 'Phương sai':'Variance', 'Độ lệch chuẩn':'Standard deviation', 'Trung vị':'Median',
+  'Tứ phân vị thứ nhất':'First quartile', 'Tứ phân vị thứ ba':'Third quartile', 'Nhỏ nhất':'Minimum', 'Lớn nhất':'Maximum', 'Mốt':'Mode',
+  'Hệ số góc':'Slope', 'Hệ số tự do':'Intercept', 'Hệ số tương quan':'Correlation coefficient', 'Hệ số xác định':'Coefficient of determination', 'Số cặp':'Pairs',
+  'Phương trình vô nghiệm trong ℝ.':'No real roots.', 'Phương trình vô nghiệm trong ℝ':'No real roots', '(gần đúng)':'(approximate)', 'Chưa có kết quả để chèn.':'There is no result to insert yet.'
+});

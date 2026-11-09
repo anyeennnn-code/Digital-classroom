@@ -2,20 +2,21 @@
     "id": "calc",
     "name": "Giả lập máy tính",
     "order": 81,
-    "desc": "Máy tính khoa học dùng lõi tính toán TPCore; CALC, SOLVE, phương trình đến bậc 4, thống kê ghép nhóm, hồi quy (logic2.js, chuyển từ NoteMath). Chèn kết quả được vào NoteMath.",
+    "desc": "Giả lập máy tính cầm tay: chọn model, nạp bản giả lập trong khung riêng (fx-580VN X của BITEX, repo bitexedu/emulator580; tệp ở emu/<model>/, cập nhật bằng tools/emu_sync.py).",
     "view": "may-tinh",
     "html": "view.html",
     "files": [
-        "logic2.js",
-        "calc.js",
+        "models.js",
+        "emu.js",
         "en.js"
     ],
     "deps": [
-        "core",
-        "tinhtoan"
+        "core"
     ],
     "tests": [
-        "tests/t_ui2.py",
-        "tests/t_calc2.js"
+        "tests/t_calc_emu.js"
+    ],
+    "kem": [
+        "emu/fx580vnx"
     ]
 }

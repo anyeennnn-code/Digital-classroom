@@ -28,26 +28,9 @@ async def main():
         await pg.screenshot(path='s_video.png',full_page=True)
         await pg.click('#vaBox summary'); await pg.fill('#vaT','Định lí Viète'); await pg.fill('#vaU','https://www.youtube.com/watch?v=abc'); await pg.click('#vaGo'); await pg.wait_for_timeout(300)
         print('VID lib:',(await pg.inner_text('#vdList')).replace('\n',' | ')[:200], await pg.inner_text('#vdMode'))
-        # CALC
+        # Giả lập máy tính: chỉ có khung bản giả lập (bấm phím kiểm ở tests/t_calc_emu.js)
         await go('may-tinh'); await pg.wait_for_timeout(400)
-        print('CALC lcd0:',(await pg.inner_text('#lcdIn')),'|',await pg.inner_text('#lcdNat'))
-        async def keys(seq):
-            for k in seq: await pg.click(f'#calcBody [data-in="{k}"]')
-        await keys(['#eq']); print('CALC r1:',await pg.inner_text('#lcdOut'))
-        await keys(['#sd']); print('CALC sd:',await pg.inner_text('#lcdOut'))
-        await keys(['#ac','1','/','3','+','1','/','4','#eq']); print('CALC 1/3+1/4:',await pg.inner_text('#lcdOut'))
-        await keys(['*','2','#eq']); print('CALC Ans*2:',await pg.inner_text('#lcdOut'))
-        await keys(['#ac','sin(','3','0',')','#eq']); print('CALC sin30:',await pg.inner_text('#lcdOut'))
-        await keys(['#sto','A']); await keys(['#ac','A','*','4','#eq']); print('CALC A*4:',await pg.inner_text('#lcdOut'))
-        await pg.click('#calcBody'); await pg.keyboard.type('2^10'); await pg.keyboard.press('Enter'); print('CALC kb:',await pg.inner_text('#lcdOut'))
-        await keys(['#ac','sqrt(','#eq']); print('CALC err:',await pg.inner_text('#lcdOut'))
-        await pg.screenshot(path='s_calc.png',full_page=True)
-        for m in ['table','stat','eqn']:
-            await pg.click(f'#cMode [data-k={m}]'); await pg.wait_for_timeout(300); print('MODE',m,(await pg.inner_text('#cOut')).replace('\n',' ')[:260])
-        for k in ['p3','s2','s3']:
-            await pg.select_option('#eqK',k); await pg.wait_for_timeout(200); print('EQN',k,(await pg.inner_text('#cOut')).replace('\n',' ')[:200])
-        await pg.select_option('#eqK','p2'); await pg.fill('#ec','7'); await pg.press('#ec','Tab'); await pg.wait_for_timeout(200); print('EQN p2 c=7',(await pg.inner_text('#cOut')).replace('\n',' ')[:200])
-        await pg.screenshot(path='s_calc2.png',full_page=True)
+        print('CALC emu:',await pg.get_attribute('#emuFrame','src'),'| model:',await pg.inner_text('#emuModel'))
         # AI
         await go('ai'); await pg.wait_for_timeout(600); await pg.click('#aiGo'); await pg.wait_for_timeout(200); print('AI:',(await pg.inner_text('#aiOut'))[:120],'|',await pg.inner_text('#aiState'))
         await pg.screenshot(path='s_ai.png',full_page=True)

@@ -3,9 +3,8 @@
 #   powershell -File build.ps1 -Only ly        thêm dist/m_ly.html (chỉ module ly và các module nó cần)
 #   powershell -File build.ps1 -Only all       m_<id>.html cho mọi module
 #   powershell -File build.ps1 -Iso            thêm dist/w_<id>.html (module <id> bị chèn lỗi) cho tests/t_iso.py
-#   powershell -File build.ps1 -Bo calc        thêm dist/bo_calc/index.html (+ toanpad.html): bản không có các module đã nêu (và module cần chúng)
 #   powershell -File build.ps1 -Break ly       chèn lỗi vào module ly ngay trong index.html (chỉ để thử)
-param([string]$Only='', [switch]$Iso, [string]$Bo='', [string]$Break=$env:BREAK)
+param([string]$Only='', [switch]$Iso, [string]$Break=$env:BREAK)
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 $U8=New-Object Text.UTF8Encoding $false
@@ -76,16 +75,14 @@ window.addEventListener('message',e=>{ const d=e.data; if(!d||typeof d!=='object
 '@
 $k=$tp.LastIndexOf('})();'); $tp=$tp.Substring(0,$k)+$hook.Replace("`r`n","`n")+$tp.Substring($k)
 WriteU 'dist\toanpad.html' ('<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0">'+$tp+'</body></html>')
+# tệp kèm của module (mục "kem": thư mục chép nguyên sang dist/ cùng đường dẫn, giống build.py)
+$kem=@(); foreach($m in $mods){ foreach($k in @($m.kem)){ if(-not $k){ continue }; $src=Join-Path $m.dir $k; $dst=Join-Path 'dist' $k
+  if(-not (Test-Path $src -PathType Container)){ throw "Module $($m.id): thiếu thư mục kèm $k" }
+  if(Test-Path $dst){ Remove-Item -Recurse -Force $dst }; New-Item -ItemType Directory -Force (Split-Path $dst) | Out-Null; Copy-Item -Recurse $src $dst
+  $base=(Resolve-Path 'dist').Path; $kem+=@(Get-ChildItem -Recurse -File $dst | % { $_.FullName.Substring($base.Length+1).Replace('\','/') }) } }
+WriteU 'dist\kem.json' (ConvertTo-Json @($kem | Sort-Object))
 if($Only){ $want=$(if($Only -eq 'all'){ $ids }else{ $Only.Split(',') })
   foreach($k in $want){ if($ids -notcontains $k){ throw "Không có module `"$k`"." }; WriteU "dist\m_$k.html" (Wrap (Page (Closure @($k)) '')) } }
 if($Iso){ WriteU 'dist\w_none.html' (Wrap (Page $mods '')); foreach($m in $mods){ WriteU "dist\w_$($m.id).html" (Wrap (Page $mods $m.id)) } }
-if($Bo){ $bo=$Bo.Split(','); foreach($k in $bo){ if($ids -notcontains $k){ throw "Không có module `"$k`"." } }
-  $keep=@($mods | ? { $bo -notcontains $_.id })
-  while($true){ $kid=@($keep | % { $_.id }); $k2=@($keep | ? { $m2=$_; @(@($m2.deps) | ? { $kid -notcontains $_ }).Count -eq 0 }); if($k2.Count -eq $keep.Count){ break }; $keep=$k2 }
-  $d='dist\bo_'+($bo -join '_'); New-Item -ItemType Directory -Force $d | Out-Null
-  $ten=@{calc='không có máy tính'}; $nhan=(@($bo | % { if($ten[$_]){ $ten[$_] }else{ 'không có '+$_ } }) -join ', ')
-  $pg=Page $keep ''; $ti=$pg.IndexOf('<title>Phòng Học Số</title>'); if($ti -ge 0){ $pg=$pg.Substring(0,$ti)+'<title>Phòng Học Số – '+$nhan+'</title>'+$pg.Substring($ti+'<title>Phòng Học Số</title>'.Length) }
-  WriteU "$d\index.html" $pg; WriteU "$d\toanpad.html" (ReadU 'dist\toanpad.html')
-  '  bỏ: '+(@($mods | ? { $keep -notcontains $_ } | % { $_.id }) -join ', ')+' -> '+$d+'\index.html' }
 foreach($m in $mods){ '  {0,-10} {1,-40} cần: {2}' -f $m.id,$m.name,$(if(@($m.deps).Count){ @($m.deps) -join ', ' }else{ '—' }) }
 "$($out.Length) $($tp.Length)"
