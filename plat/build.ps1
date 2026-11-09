@@ -83,7 +83,9 @@ if($Bo){ $bo=$Bo.Split(','); foreach($k in $bo){ if($ids -notcontains $k){ throw
   $keep=@($mods | ? { $bo -notcontains $_.id })
   while($true){ $kid=@($keep | % { $_.id }); $k2=@($keep | ? { $m2=$_; @(@($m2.deps) | ? { $kid -notcontains $_ }).Count -eq 0 }); if($k2.Count -eq $keep.Count){ break }; $keep=$k2 }
   $d='dist\bo_'+($bo -join '_'); New-Item -ItemType Directory -Force $d | Out-Null
-  WriteU "$d\index.html" (Page $keep ''); WriteU "$d\toanpad.html" (ReadU 'dist\toanpad.html')
+  $ten=@{calc='không có máy tính'}; $nhan=(@($bo | % { if($ten[$_]){ $ten[$_] }else{ 'không có '+$_ } }) -join ', ')
+  $pg=Page $keep ''; $ti=$pg.IndexOf('<title>Phòng Học Số</title>'); if($ti -ge 0){ $pg=$pg.Substring(0,$ti)+'<title>Phòng Học Số – '+$nhan+'</title>'+$pg.Substring($ti+'<title>Phòng Học Số</title>'.Length) }
+  WriteU "$d\index.html" $pg; WriteU "$d\toanpad.html" (ReadU 'dist\toanpad.html')
   '  bỏ: '+(@($mods | ? { $keep -notcontains $_ } | % { $_.id }) -join ', ')+' -> '+$d+'\index.html' }
 foreach($m in $mods){ '  {0,-10} {1,-40} cần: {2}' -f $m.id,$m.name,$(if(@($m.deps).Count){ @($m.deps) -join ', ' }else{ '—' }) }
 "$($out.Length) $($tp.Length)"

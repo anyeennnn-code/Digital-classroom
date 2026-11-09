@@ -120,7 +120,8 @@ window.addEventListener('message',e=>{ const d=e.data; if(!d||typeof d!=='object
             if len(k2)==len(keep): break
             keep=k2
         d='dist/bo_'+'_'.join(bo); os.makedirs(d,exist_ok=True)
-        open(d+'/index.html','w',encoding='utf-8').write(page(keep))
+        ten={'calc':'không có máy tính'}; nhan=', '.join(ten.get(k,'không có '+k) for k in bo)
+        open(d+'/index.html','w',encoding='utf-8').write(page(keep).replace('<title>Phòng Học Số</title>','<title>Phòng Học Số – '+nhan+'</title>',1))
         open(d+'/toanpad.html','w',encoding='utf-8').write(open('dist/toanpad.html',encoding='utf-8').read())
         print('  bỏ:',', '.join(m['id'] for m in mods if m not in keep),'→',d+'/index.html')
     for m in mods: print(f'  {m["id"]:<10} {m["name"]:<40} cần: {", ".join(m["deps"]) or "—"}')
