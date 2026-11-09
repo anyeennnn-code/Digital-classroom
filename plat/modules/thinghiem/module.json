@@ -18,6 +18,7 @@
     "tests": [
         "tests/t_bench.py",
         "tests/t_bench2.py",
-        "tests/t_ui.py"
+        "tests/t_ui.py",
+        "tests/t_thinghiem_yc.js"
     ]
 }

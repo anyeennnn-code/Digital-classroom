@@ -50,7 +50,7 @@ SIMS.push({k:'proj',s:'ly',n:'Chuyển động ném xiên',d:'Thay đổi vận 
 build(root){ const S={v:20,a:45,h:0,g:9.8,fly:null,traces:[]}, COLS=['--c1','--c2','--c3','--c4','--c5'];
   root.innerHTML='<div class="grid2"><div class="card"><h3>Điều chỉnh</h3><div class="ctl">'+slider('jV','Vận tốc v₀',5,40,0.5,20)+slider('jA','Góc ném α',5,85,1,45)+slider('jH','Độ cao h₀',0,20,0.5,0)+'</div>'
    +'<div class="row"><label class="lab" for="jG">Nơi ném</label><select id="jG">'+G_OPT+'</select></div>'
-   +'<div class="row"><button class="btn pri" id="jGo">Ném</button><button class="btn" id="jClr">Xóa các quỹ đạo</button></div><div class="row"><button class="btn" id="jTP">Gửi phương trình quỹ đạo sang ToánPad</button></div>'
+   +'<div class="row"><button class="btn pri" id="jGo">Ném</button><button class="btn" id="jStop" hidden>Dừng</button><button class="btn" id="jClr">Xóa các quỹ đạo</button></div><div class="row"><button class="btn" id="jTP">Gửi phương trình quỹ đạo sang ToánPad</button></div>'
    +'<p class="hint">Phương trình quỹ đạo: y = h₀ + x·tan α − g·x² / (2v₀²cos²α). Khi h₀ = 0, góc 45° cho tầm xa lớn nhất.</p></div>'
    +'<div class="card"><canvas class="stage" id="jCv" style="height:320px" aria-label="Quỹ đạo ném xiên"></canvas><div class="kv">'+kv([['Tầm xa L','jkL'],['Độ cao cực đại H','jkH'],['Thời gian bay','jkT'],['Vận tốc chạm đất','jkV']])+'</div></div></div>'
    +'<div class="card"><h3>Các lần ném</h3><div class="tbl"><table class="t"><thead><tr><th>Lần</th><th>v₀ (m/s)</th><th>α</th><th>h₀ (m)</th><th>L (m)</th><th>H (m)</th><th>t (s)</th></tr></thead><tbody id="jTb"></tbody></table></div></div>';
@@ -74,10 +74,11 @@ build(root){ const S={v:20,a:45,h:0,g:9.8,fly:null,traces:[]}, COLS=['--c1','--c
     c.fillStyle=css('--muted'); c.textAlign='left'; c.fillText('x (m)',W-40,Y(0)-6); c.fillText('y (m)',X(0)+6,14); }
   bindSl(root,['jV','jA','jH'],{jV:v=>vn(v,1)+' m/s',jA:v=>v+'°',jH:v=>vn(v,1)+' m'},(id,v)=>{ if(id==='jV') S.v=v; if(id==='jA') S.a=v; if(id==='jH') S.h=v; info(); draw(); });
   $('#jG',root).addEventListener('change',e=>{ S.g=+e.target.value; info(); draw(); });
-  $('#jGo',root).addEventListener('click',()=>{ S.fly={p:calc(),t:0}; });
+  $('#jGo',root).addEventListener('click',()=>{ S.fly={p:calc(),t:0}; S.pause=false; const b=$('#jStop',root); b.hidden=false; b.textContent=I18N.t('Dừng'); });
+  $('#jStop',root).addEventListener('click',e=>{ S.pause=!S.pause; e.currentTarget.textContent=I18N.t(S.pause?'Tiếp tục':'Dừng'); });
   $('#jClr',root).addEventListener('click',()=>{ S.traces=[]; table(); draw(); });
   $('#jTP',root).addEventListener('click',()=>{ const p=calc(), k=S.g/(2*S.v*S.v*Math.cos(p.a)**2), r=v=>String(+v.toFixed(5)); const tn=Math.tan(p.a); let e=(S.h?r(S.h)+' + ':'')+(Math.abs(tn-1)<1e-9?'x':r(tn)+'*x')+' - '+r(k)+'*x^2'; toToanPad({toanpad:'graph',expr:e+' | 0<x<'+r(p.L)}); });
-  this.lp=loop(dt=>{ if(S.fly){ const q=S.fly; q.t+=dt*Math.max(1,q.p.T/3); if(q.t>=q.p.T){ S.traces.push({v:S.v,a:S.a,h:S.h,L:q.p.L,H:q.p.H,T:q.p.T,pts:path(q.p,S.g,S.h,q.p.T)}); if(S.traces.length>5) S.traces.shift(); S.fly=null; table(); } } draw(); });
+  this.lp=loop(dt=>{ if(S.fly&&!S.pause){ const q=S.fly; q.t+=dt*Math.max(1,q.p.T/3); if(q.t>=q.p.T){ $('#jStop',root).hidden=true; S.traces.push({v:S.v,a:S.a,h:S.h,L:q.p.L,H:q.p.H,T:q.p.T,pts:path(q.p,S.g,S.h,q.p.T)}); if(S.traces.length>5) S.traces.shift(); S.fly=null; table(); } } draw(); });
   info(); table(); draw(); },
 start(){ this.lp.start(); }, stop(){ this.lp.stop(); }});
 

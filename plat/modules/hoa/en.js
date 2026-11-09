@@ -394,3 +394,5 @@ I18N.add({
 "Điện phân dung dịch CuSO₄ và NaCl": "Electrolysis of CuSO₄ and NaCl solutions",
 "Đo pH các dung dịch trong đời sống": "Measuring the pH of everyday solutions"
 });
+/* Nước cứng, amoniac (bổ sung 10/11/2026) */
+I18N.add({'Nước cứng và cách làm mềm nước cứng':'Hard water and water softening','Tính chất của amoniac':'Properties of ammonia','Nước cứng':'Hard water','Nước cứng tạm thời':'Temporary hard water','Nước cứng vĩnh cửu':'Permanent hard water','Dung dịch xà phòng':'Soap solution','Dung dịch AlCl₃ 0,5M':'0.5 M AlCl₃ solution'});

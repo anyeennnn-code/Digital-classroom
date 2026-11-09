@@ -8,6 +8,7 @@
     "files": [
         "b_math.js",
         "b_math2.js",
+        "yc.js",
         "en.js"
     ],
     "deps": [

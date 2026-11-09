@@ -9,6 +9,7 @@
         "b_bio.js",
         "b_bio2.js",
         "b_bio3.js",
+        "yc.js",
         "en.js"
     ],
     "deps": [

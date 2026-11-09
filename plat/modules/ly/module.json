@@ -2,7 +2,7 @@
     "id": "ly",
     "name": "Thí nghiệm ảo – Vật lý",
     "order": 50,
-    "desc": "Bàn Vật lý: mạch điện, quang, cơ, sóng, trường, nhiệt, hạt nhân, tia sáng, tĩnh học.",
+    "desc": "Bàn Vật lý: mạch điện, quang, cơ, sóng, trường, nhiệt, hạt nhân, tia sáng, tĩnh học, lực đàn hồi và chất lỏng, âm thanh – dao động kí.",
     "view": "thi-nghiem",
     "html": null,
     "files": [
@@ -11,6 +11,8 @@
         "b_phys3.js",
         "b_phys4.js",
         "b_phys5.js",
+        "b_phys6.js",
+        "yc.js",
         "en.js"
     ],
     "deps": [
