@@ -264,7 +264,7 @@
 #v-notemath .nm-dockbar { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
 #v-notemath .nm-dockgap { flex: 1; }
 #v-notemath .nm-dockbar .btn { min-height: 30px; padding: 3px 10px; font-size: 13px; }
-#v-notemath .nm-dockbar .seg button { font-size: 13px; padding: 4px 10px; min-height: 28px; }
+#v-notemath .nm-docktitle { font-size: 14px; font-family: var(--f-display); }
 #v-notemath .nm-dockbody { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 #v-notemath .nm-docktp { flex: 1; width: 100%; border: 0; display: block; background: var(--surface); }
 #v-notemath .nm-docktp[hidden] { display: none; }
@@ -277,6 +277,21 @@
   #v-notemath .nm-split { flex-direction: column; }
   #v-notemath .nm-dock { min-width: 0; height: 75vh; }
 }
+/* Sơ đồ tư duy: thanh định dạng nổi cạnh nhánh đang chọn */
+#v-notemath .mm-pop { position: absolute; z-index: 15; display: flex; flex-direction: column; gap: 4px; padding: 6px; max-width: calc(100% - 8px); background: var(--surface); color: var(--ink); border: 1px solid var(--line2, var(--line)); border-radius: 12px; box-shadow: var(--shadow-lg, 0 10px 30px rgba(0,0,0,.18)); font-size: 13px; }
+#v-notemath .mm-pop[hidden] { display: none; }
+#v-notemath .mm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+#v-notemath .mm-pal { padding-top: 4px; border-top: 1px solid var(--line); }
+#v-notemath .mm-b { min-height: 28px; min-width: 28px; padding: 2px 8px; border: 1px solid var(--line2, var(--line)); border-radius: 7px; background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+#v-notemath .mm-b:hover { border-color: var(--accent); }
+#v-notemath .mm-b.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+#v-notemath .mm-shape { padding: 2px 4px; }
+#v-notemath .mm-bold { font-weight: 800; } #v-notemath .mm-ital { font-style: italic; font-family: Georgia, serif; }
+#v-notemath .mm-sw i { width: 14px; height: 14px; border-radius: 4px; background: var(--c); border: 1px solid var(--line2, var(--line)); display: inline-block; }
+#v-notemath .mm-del:hover { border-color: var(--bad); color: var(--bad); }
+#v-notemath .mm-sep { width: 1px; height: 20px; background: var(--line); margin: 0 3px; }
+#v-notemath .mm-lab { color: var(--muted); font-size: 12px; margin: 0 2px 0 4px; }
+#v-notemath .mm-size { min-height: 28px; padding: 2px 4px; border-radius: 7px; font: inherit; }
 </style>
 <section class="view" id="v-notemath" hidden>
   <div class="vhead"><div><h1>NoteMath</h1><p>Sổ ghi chép, bảng giảng: viết tay, chữ, đường kẻ, ảnh, nhiều trang và thư viện sổ. Hình có sẵn, dựng hình và đồ thị hàm số dùng phân hệ ToánPad; máy tính dùng phân hệ Giả lập máy tính.</p></div></div>
@@ -299,10 +314,7 @@
   </div>
   <aside class="nm-dock" id="nmDock" hidden aria-label="Công cụ bên cạnh NoteMath" tabindex="-1">
     <div class="nm-dockbar">
-      <div class="seg" id="nmDockTabs" role="tablist" aria-label="Công cụ bên cạnh NoteMath">
-        <button type="button" role="tab" data-dock="toan" aria-selected="false">ToánPad</button>
-        <button type="button" role="tab" data-dock="calc" aria-selected="false">Máy tính</button>
-      </div>
+      <b class="nm-docktitle" id="nmDockTitle"></b>
       <span class="nm-dockgap"></span>
       <button type="button" class="btn sm" id="nmDockFull" title="Mở phân hệ này toàn trang">Toàn trang</button>
       <button type="button" class="btn sm" id="nmDockClose" title="Đóng khung bên cạnh" aria-label="Đóng khung bên cạnh">Đóng</button>

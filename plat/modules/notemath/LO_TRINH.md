@@ -171,4 +171,5 @@ Lý do: giáo viên dùng NoteMath chủ yếu để viết; đây là khác bi�
 
 - **Khung bên cạnh**: nút ToánPad, Máy tính trên thanh công cụ (nhóm Hệ thống) mở phân hệ có sẵn của Phòng Học Số ở khung bên phải, chiếm 1/3; NoteMath vẫn ở 2/3 bên trái, không chuyển trang. ToánPad là một khung `toanpad.html` riêng (`#nmTpFrame`); Giả lập máy tính được chuyển nguyên phần `#v-may-tinh` vào khung và trả về chỗ cũ khi đóng, đổi thẻ hoặc rời NoteMath. Mã ở `notemath/start.js` (`DOCK`, `NOTEMATH.dock`), giao diện ở `notemath/view.html` (`#nmSplit`, `#nmDock`).
 - **Sơ đồ tư duy** (phân hệ con `nm_mindmap`, phím M): cả sơ đồ là một đối tượng `mindmap`; 5 hình khung (chữ nhật, bo góc, elip, lục giác, đám mây); Tab nhánh con, Enter cùng cấp, F2 sửa chữ, Delete xóa, kéo để dời cả nhánh; định dạng nền, viền, chữ, cỡ, đậm, nghiêng, nét đứt, độ dày viền, màu nhánh cho một nút hoặc cả nhánh con; nhánh cong/thẳng, độ dày nhánh, tự sắp xếp hai bên nút gốc.
+- Phiên bản 36: khung bên cạnh chỉ hiện đúng công cụ được bấm (không có thẻ chuyển); định dạng sơ đồ tư duy ở thanh nổi cạnh nhánh đang chọn; chèn ảnh, xuất PNG chọn có nền / không nền.
 

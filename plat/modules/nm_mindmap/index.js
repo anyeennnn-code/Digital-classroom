@@ -12,6 +12,7 @@ const L = __req('modules/mindmap/logic');
 const { SHAPES, BRANCH, fontOf } = L;
 
 const EN = {
+  'Thêm tùy chọn': 'More options', 'Màu nhánh': 'Branch colour', 'Độ dày': 'Width', 'Cỡ chữ': 'Font size', 'Định dạng áp cho cả nhánh con': 'Apply formatting to the whole branch',
   'Sơ đồ tư duy': 'Mind map', 'Chữ nhật': 'Rectangle', 'Chữ nhật bo góc': 'Rounded rectangle', 'Elip': 'Ellipse', 'Lục giác': 'Hexagon', 'Đám mây': 'Cloud',
   'Chủ đề chính': 'Main topic', 'Ý mới': 'New idea', 'Hình khung': 'Shape', 'Nền': 'Fill', 'Viền': 'Border', 'Chữ': 'Text', 'Nhánh': 'Branch',
   'Đậm': 'Bold', 'Nghiêng': 'Italic', 'Nét đứt': 'Dashed', 'Không nền': 'No fill', 'Cả nhánh con': 'Whole branch',
@@ -67,7 +68,7 @@ __exp.default = {
     const { ui, t, store } = ctx;
     const { h } = ui;
     ctx.i18n.add({ en: EN });
-    const st = Object.assign(ctx.state, { mapId: null, nodeId: null, drag: null, all: false });
+    const st = Object.assign(ctx.state, { mapId: null, nodeId: null, drag: null, all: false, pal: null });
     const TOOL = 'mindmap.mindmap';
     const isOn = () => { const a = ctx.tools.active(); return (a && (a.id || a)) === TOOL; };
     const scale = (o) => ({ sx: o.w0 ? o.w / o.w0 : 1, sy: o.h0 ? o.h / o.h0 : 1 });
@@ -75,7 +76,8 @@ __exp.default = {
     const mapAt = (p) => ctx.renderers.topmostAt(store.currentPage().objects, p, 4, (o) => o.type === 'mindmap');
     const curMap = () => (st.mapId ? store.findObject(st.mapId) : null);
     const curNode = () => { const o = curMap(); return o && st.nodeId ? L.byId(o.data, st.nodeId) : null; };
-    const select = (mapId, nodeId) => { st.mapId = mapId; st.nodeId = nodeId; ctx.tools.refreshOptions(); ctx.canvas.invalidate(); };
+    const refresh = () => { ctx.tools.refreshOptions(); paintPop(); };
+    const select = (mapId, nodeId) => { if (nodeId !== st.nodeId) st.pal = null; st.mapId = mapId; st.nodeId = nodeId; refresh(); ctx.canvas.invalidate(); };
 
     // ===== vẽ =====
     function draw(g, o) {
@@ -116,7 +118,7 @@ __exp.default = {
         if (r === null) { pg.objects = pg.objects.filter((x) => x.id !== id); gone = true; return; }
         L.normalize(o, measure); keepOnPage(o);
       }, { label: t(label) });
-      if (gone) select(null, null); else { ctx.tools.refreshOptions(); ctx.canvas.invalidate(); }
+      if (gone) select(null, null); else { refresh(); ctx.canvas.invalidate(); }
       return ok;
     }
     /** Sơ đồ lớn dần về hai bên: dời cả đối tượng để không tràn khỏi mép trang (nếu sơ đồ nhỏ hơn trang). */
@@ -145,7 +147,7 @@ __exp.default = {
       const n = curNode(); if (!n) return false;
       let made = null;
       commit((m) => { made = kind === 'sibling' ? L.addSibling(m, n.id, measure, t('Ý mới')) : L.addChild(m, n.id, measure, t('Ý mới')); }, 'Thêm nhánh');
-      if (made) { st.nodeId = made.id; ctx.tools.refreshOptions(); ctx.canvas.invalidate(); editText(made.id); }
+      if (made) { st.nodeId = made.id; refresh(); ctx.canvas.invalidate(); editText(made.id); }
       return true;
     }
     function removeNode() {
@@ -179,14 +181,16 @@ __exp.default = {
       },
       onUp(p) {
         const D = st.drag; st.drag = null;
-        if (D && D.moved) { commit((m) => { L.move(m, D.id, D.dx, D.dy); }, 'Dời nhánh'); return; }
+        if (D && D.moved) { commit((m) => { L.move(m, D.id, D.dx, D.dy); }, 'Dời nhánh'); paintPop(); return; }
         if (st.pendingCreate) { const q = st.pendingCreate; st.pendingCreate = null; if (Math.hypot(q.x - p.x, q.y - p.y) < 6) { if (st.mapId) select(null, null); else create(q); } }
         ctx.canvas.invalidate();
       },
       onCancel() { st.drag = null; st.pendingCreate = null; ctx.canvas.invalidate(); },
       onDoubleClick(p) { const o = mapAt(p); if (!o) return; const lp = local(o, p), n = L.hit(o.data, lp.x, lp.y, measure, 2); if (n) { select(o.id, n.id); editText(n.id); } },
-      onDeactivate() { st.drag = null; st.pendingCreate = null; },
+      onDeactivate() { st.drag = null; st.pendingCreate = null; hidePop(); },
+      onActivate() { setTimeout(paintPop, 0); },
       drawOverlay(g) {   // viền chọn quanh nút đang chọn
+        placePop();
         const o = curMap(), n = curNode(); if (!o || !n) return;
         const D = st.drag && st.drag.mapId === o.id && st.drag.ids.has(n.id) ? st.drag : { dx: 0, dy: 0 };
         const s = L.nodeSize(n, measure), { sx, sy } = scale(o);
@@ -195,36 +199,77 @@ __exp.default = {
         g.strokeRect(n.x + D.dx - s.w / 2 - 6, n.y + D.dy - s.h / 2 - 6, s.w + 12, s.h + 12); g.restore();
       },
       renderOptions(el) {
-        const o = curMap(), n = curNode();
-        const sep = () => h('span', { class: 'opt-sep' }), lab = (s) => h('span', { class: 'opt-label', text: t(s) });
-        const tog = (text, on, fn, title) => h('button', { class: 'btn small' + (on ? ' on' : ''), type: 'button', text: t(text), title: title ? t(title) : null, onclick: fn });
-        const dots = (cols, cur, fn, label) => [lab(label), ...cols.map((c) => h('button', { class: 'dot' + (c === cur ? ' sel' : ''), type: 'button', style: `--c:${c}`, title: c, onclick: () => fn(c) }))];
-        if (!o || !n) { el.append(h('span', { class: 'opt-hint', text: t('Bấm vào trang để tạo sơ đồ tư duy; bấm một nhánh để chọn và định dạng') })); return; }
-        const m = o.data;
-        el.dataset.mm = 'on';
-        if (ctx.isFeatureEnabled('shapes')) {
-          el.append(lab('Hình khung'), ...SHAPES.map((s) => { const b = h('button', { class: 'btn small mm-shape' + (n.shape === s.value ? ' on' : ''), type: 'button', title: t(s.label), dataset: { shape: s.value } }); b.append(shapeIcon(s.value)); b.onclick = () => fmt({ shape: s.value }); return b; }), sep());
-        }
-        if (ctx.isFeatureEnabled('format')) {
-          el.append(...dots(FILLS, n.fill, (c) => fmt({ fill: c }), 'Nền'), tog('Không nền', n.fill === 'none', () => fmt({ fill: 'none' })), sep(),
-            ...dots(BRANCH.slice(0, 6).concat(['#1d2b53']), n.stroke, (c) => fmt({ stroke: c }), 'Viền'),
-            lab('Cỡ'), ...[0, 1.5, 3].map((w) => tog(w ? String(w).replace('.', ',') : '0', n.bw === w, () => fmt({ bw: w }))),
-            tog('Nét đứt', !!n.dash, () => fmt({ dash: !n.dash })), sep(),
-            ...dots(INKS, n.color, (c) => fmt({ color: c }), 'Chữ'),
-            lab('Cỡ'), ...SIZES.map((s) => tog(String(s), n.fs === s, () => fmt({ fs: s }))),
-            tog('Đậm', !!n.b, () => fmt({ b: !n.b })), tog('Nghiêng', !!n.i, () => fmt({ i: !n.i })), sep(),
-            ...(n.p ? dots(BRANCH.slice(0, 6).concat(['#64748b']), n.lc || n.stroke, (c) => fmt({ lc: c }), 'Nhánh') : []),
-            tog('Cả nhánh con', st.all, () => { st.all = !st.all; ctx.tools.refreshOptions(); }), sep());
-        }
-        el.append(tog('+ Nhánh con', false, () => addBranch('child'), 'Tab'), tog('+ Cùng cấp', false, () => addBranch('sibling'), 'Enter'),
-          tog('Sửa chữ', false, () => editText(n.id), 'F2'), tog('Xóa nhánh', false, () => removeNode(), 'Delete'));
-        if (ctx.isFeatureEnabled('layout')) {
-          el.append(sep(), tog('Nhánh cong', m.curve !== false, () => mapFmt({ curve: m.curve === false })), lab('Độ dày nhánh'),
-            ...[2, 3, 5].map((w) => tog(String(w), (m.lw || 3) === w, () => mapFmt({ lw: w }))), tog('Tự sắp xếp', !!m.auto, () => mapFmt({ auto: true }, 'Tự sắp xếp')));
-        }
-        el.append(sep(), h('span', { class: 'opt-hint', text: t('Tab: nhánh con · Enter: cùng cấp · F2: sửa chữ · Delete: xóa · kéo để dời') }));
+        el.append(h('span', { class: 'opt-hint', text: t(curNode() ? 'Tab: nhánh con · Enter: cùng cấp · F2: sửa chữ · Delete: xóa · kéo để dời' : 'Bấm vào trang để tạo sơ đồ tư duy; bấm một nhánh để chọn và định dạng') }));
       },
     });
+
+    // ===== thanh định dạng nổi: chỉ hiện khi đã chọn một nhánh, đặt ngay trên (hoặc dưới) nhánh đó =====
+    let pop = null;
+    function popEl() {
+      if (pop) return pop;
+      pop = h('div', { class: 'mm-pop', role: 'toolbar' }); pop.hidden = true;
+      pop.setAttribute('aria-label', t('Định dạng nhánh'));
+      ['pointerdown', 'mousedown', 'dblclick', 'wheel'].forEach((ev) => pop.addEventListener(ev, (e) => e.stopPropagation()));
+      const stage = ctx.canvas.element.parentElement; stage.appendChild(pop);
+      return pop;
+    }
+    function hidePop() { if (pop) pop.hidden = true; }
+    function paintPop() {
+      const o = curMap(), n = curNode();
+      if (!o || !n || !isOn()) { hidePop(); return; }
+      const P = popEl(), m = o.data; P.innerHTML = ''; P.hidden = false;
+      const btn = (text, on, fn, title, cls = '') => h('button', { class: 'mm-b' + (on ? ' on' : '') + (cls ? ' ' + cls : ''), type: 'button', text: text == null ? '' : t(text), title: title ? t(title) : null, onclick: fn });
+      const sep = () => h('span', { class: 'mm-sep' });
+      const swatch = (key, label, color) => { const b = btn(null, st.pal === key, () => { st.pal = st.pal === key ? null : key; paintPop(); }, label, 'mm-sw'); b.dataset.pal = key;
+        b.append(h('i', { style: `--c:${color === 'none' ? 'transparent' : color}` }), h('span', { text: t(label) })); return b; };
+      const dots = (cols, cur, fn) => cols.map((c) => h('button', { class: 'dot' + (c === cur ? ' sel' : ''), type: 'button', style: `--c:${c}`, title: c, onclick: () => fn(c) }));
+      const row1 = h('div', { class: 'mm-row' });
+      if (ctx.isFeatureEnabled('shapes')) {
+        row1.append(...SHAPES.map((s) => { const b = btn(null, n.shape === s.value, () => fmt({ shape: s.value }), s.label, 'mm-shape'); b.dataset.shape = s.value; b.append(shapeIcon(s.value)); return b; }), sep());
+      }
+      if (ctx.isFeatureEnabled('format')) {
+        const size = h('select', { class: 'mm-size', title: t('Cỡ chữ') }); size.setAttribute('aria-label', t('Cỡ chữ'));
+        SIZES.forEach((s) => { const op = h('option', { value: String(s), text: String(s) }); if (n.fs === s) op.selected = true; size.append(op); });
+        if (!SIZES.includes(n.fs)) { const op = h('option', { value: String(n.fs), text: String(n.fs) }); op.selected = true; size.prepend(op); }
+        size.onchange = () => fmt({ fs: +size.value });
+        row1.append(btn('B', !!n.b, () => fmt({ b: !n.b }), 'Đậm', 'mm-bold'), btn('I', !!n.i, () => fmt({ i: !n.i }), 'Nghiêng', 'mm-ital'), size, sep(),
+          swatch('fill', 'Nền', n.fill), swatch('stroke', 'Viền', n.stroke), swatch('color', 'Chữ', n.color), sep());
+      }
+      const more = btn('⋯', st.pal === 'more', () => { st.pal = st.pal === 'more' ? null : 'more'; paintPop(); }, 'Thêm tùy chọn', 'mm-more'); more.dataset.pal = 'more';
+      row1.append(more);
+      const row2 = h('div', { class: 'mm-row' },
+        btn('+ Nhánh con', false, () => addBranch('child'), 'Tab'), btn('+ Cùng cấp', false, () => addBranch('sibling'), 'Enter'),
+        btn('Sửa chữ', false, () => editText(n.id), 'F2'), btn('Xóa nhánh', false, () => removeNode(), 'Delete', 'mm-del'));
+      P.append(row1, row2);
+      if (st.pal) {
+        const row3 = h('div', { class: 'mm-row mm-pal' });
+        if (st.pal === 'fill') row3.append(...dots(FILLS, n.fill, (c) => fmt({ fill: c })), btn('Không nền', n.fill === 'none', () => fmt({ fill: 'none' })));
+        if (st.pal === 'stroke') row3.append(...dots(BRANCH.slice(0, 6).concat(['#1d2b53']), n.stroke, (c) => fmt({ stroke: c })), sep(),
+          h('span', { class: 'mm-lab', text: t('Độ dày') }), ...[0, 1.5, 3].map((w) => btn(w ? String(w).replace('.', ',') : '0', n.bw === w, () => fmt({ bw: w }))), btn('Nét đứt', !!n.dash, () => fmt({ dash: !n.dash })));
+        if (st.pal === 'color') row3.append(...dots(INKS, n.color, (c) => fmt({ color: c })));
+        if (st.pal === 'more') {
+          if (n.p && ctx.isFeatureEnabled('format')) row3.append(h('span', { class: 'mm-lab', text: t('Màu nhánh') }), ...dots(BRANCH.slice(0, 6).concat(['#64748b']), n.lc || n.stroke, (c) => fmt({ lc: c })), sep());
+          row3.append(btn('Cả nhánh con', st.all, () => { st.all = !st.all; paintPop(); }, 'Định dạng áp cho cả nhánh con'));
+          if (ctx.isFeatureEnabled('layout')) row3.append(sep(), btn('Nhánh cong', m.curve !== false, () => mapFmt({ curve: m.curve === false })),
+            h('span', { class: 'mm-lab', text: t('Độ dày nhánh') }), ...[2, 3, 5].map((w) => btn(String(w), (m.lw || 3) === w, () => mapFmt({ lw: w }))), btn('Tự sắp xếp', !!m.auto, () => mapFmt({ auto: true }, 'Tự sắp xếp')));
+        }
+        P.append(row3);
+      }
+      placePop();
+    }
+    /** Đặt thanh nổi ngay trên nhánh đang chọn (không đủ chỗ thì đặt dưới), không ra khỏi khung. */
+    function placePop() {
+      const P = pop, o = curMap(), n = curNode(); if (!P || P.hidden || !o || !n) return;
+      if (st.drag && st.drag.moved) { P.style.visibility = 'hidden'; return; }
+      P.style.visibility = '';
+      const v = ctx.canvas.getView(), { sx, sy } = scale(o), s = L.nodeSize(n, measure), stage = P.parentElement, cv = ctx.canvas.element;
+      const ox = cv.offsetLeft, oy = cv.offsetTop, z = v.zoom;
+      const left = ox + v.panX + (o.x + (n.x - s.w / 2) * sx) * z, top = oy + v.panY + (o.y + (n.y - s.h / 2) * sy) * z, w = s.w * sx * z, hh = s.h * sy * z;
+      const pw = P.offsetWidth, ph = P.offsetHeight, SW = stage.clientWidth, SH = stage.clientHeight;
+      let y = top - ph - 12; if (y < 4) y = top + hh + 12; if (y + ph > SH - 4) y = Math.max(4, SH - ph - 4);
+      const x = Math.min(Math.max(4, left + w / 2 - pw / 2), Math.max(4, SW - pw - 4));
+      P.style.left = Math.round(x) + 'px'; P.style.top = Math.round(y) + 'px';
+    }
     // phím chỉ có tác dụng khi đang dùng công cụ Sơ đồ tư duy và đã chọn một nút; trả về false để phím rơi về module khác
     const when = (fn) => () => (isOn() && curNode() ? fn() : false);
     ctx.keys.register('m', () => ctx.tools.activate('mindmap'), { feature: 'mindmap', description: 'Sơ đồ tư duy' });
@@ -235,8 +280,8 @@ __exp.default = {
     ctx.keys.register('backspace', when(() => removeNode()), { feature: 'mindmap', priority: 5, description: 'Xóa nhánh' });
     ctx.keys.register('escape', when(() => { select(null, null); }), { feature: 'mindmap', priority: 5, description: 'Bỏ chọn' });
     // hoàn tác, đổi trang, mở sổ khác: bỏ chọn nút không còn tồn tại
-    const prune = () => { if (st.mapId && !curMap()) { st.mapId = null; st.nodeId = null; } else if (st.nodeId && !curNode()) st.nodeId = null; };
-    ctx.bus.on('doc:changed', prune); ctx.bus.on('doc:replaced', () => { st.mapId = null; st.nodeId = null; });
+    const prune = () => { if (st.mapId && !curMap()) { st.mapId = null; st.nodeId = null; } else if (st.nodeId && !curNode()) st.nodeId = null; paintPop(); };
+    ctx.bus.on('doc:changed', prune); ctx.bus.on('doc:replaced', () => { st.mapId = null; st.nodeId = null; hidePop(); });
 
     // lệnh mềm cho phân hệ khác và kiểm thử
     ctx.commands.register('create', (x, y, text) => { create({ x, y }); return st.mapId; }, { feature: 'mindmap' });

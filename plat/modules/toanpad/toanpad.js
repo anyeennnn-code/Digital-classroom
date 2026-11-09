@@ -4,7 +4,13 @@ let ready=false; const queue=[];
 const lang=()=>window.I18N&&I18N.lang?I18N.lang():'vi';
 function load(){ const f=$('#tpFrame'); if(!f) return null; if(!f.getAttribute('src')){ f.addEventListener('load',()=>{ f.contentWindow.postMessage({ toanpad:'lang', lang:lang() },'*'); if(window.THEME) f.contentWindow.postMessage({ toanpad:'theme', theme:THEME.get() },'*'); setTimeout(()=>{ ready=true; while(queue.length) f.contentWindow.postMessage(queue.shift(),'*'); },400); }); f.setAttribute('src','toanpad.html'); } return f; }
 function send(msg){ location.hash='toan'; const f=load(); if(!f) return; if(ready) f.contentWindow.postMessage(msg,'*'); else queue.push(msg); }
-ONSHOW.toan=load;
+/* Khung ToánPad vừa đúng phần còn lại của màn hình: trang ngoài không cuộn, thanh thẻ của ToánPad luôn ở đầu, chỉ nội dung bên trong cuộn */
+function fitFrame(){ const v=$('#v-toan'), f=$('#tpFrame'); if(!v||v.hidden||!f) return;
+  const se=document.scrollingElement||document.documentElement; se.scrollTop=0;
+  const top=f.getBoundingClientRect().top; let h=Math.max(380,Math.floor(innerHeight-top-14)); f.style.height=h+'px';
+  const over=se.scrollHeight-innerHeight; if(over>0){ h=Math.max(380,h-over-1); f.style.height=h+'px'; } }
+ONSHOW.toan=()=>{ load(); requestAnimationFrame(fitFrame); setTimeout(fitFrame,250); };
+window.addEventListener('resize',()=>fitFrame());
 /* ToánPad đổi ngôn ngữ theo trang chính */
 if(window.I18N&&I18N.on) I18N.on(l=>{ const f=$('#tpFrame'); if(f&&f.contentWindow&&f.getAttribute('src')) f.contentWindow.postMessage({ toanpad:'lang', lang:l },'*'); });
 window.TOANPAD={send:send};

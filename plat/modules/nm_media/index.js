@@ -13,6 +13,8 @@ const MAX_IMAGE_SIDE = 1600;
 const APP_NAMES = { toanpad: 'ToánPad', lab: 'Thí nghiệm ảo' };
 
 const EN = {
+  'Nền của ảnh': 'Image background', 'Ảnh có nền (giữ nguyên)': 'With background (keep as is)', 'Ảnh không nền (bỏ nền liền mép ảnh)': 'No background (remove the background touching the edges)',
+  'Ảnh có nền (giấy, dòng kẻ)': 'With background (paper, ruled lines)', 'Ảnh không nền (trong suốt)': 'No background (transparent)',
   'Ảnh & xuất file': 'Images & export', 'Nhập file PDF': 'Import PDF', 'Nhập file PDF (đề thi, sách…) để viết lên, mỗi trang PDF thành một trang sổ': 'Import a PDF (exam, book…) to write on; each PDF page becomes a notebook page', 'Đang nhập PDF: trang {i}/{n}...': 'Importing PDF: page {i}/{n}...', 'Đã nhập {n} trang PDF': 'Imported {n} PDF pages', '(tối đa {n} trang một lần)': '(up to {n} pages at a time)',
   'Chưa nhập trực tiếp được file Word. Hãy lưu file Word thành PDF (Tệp → Lưu thành → PDF) rồi nhập PDF.': 'Word files cannot be imported directly yet. Save the Word file as PDF (File → Save As → PDF), then import the PDF.', 'Chưa tải được bộ đọc PDF (cần mạng). Hãy thử lại khi có mạng.': 'Could not load the PDF reader (needs internet). Try again when online.',
   'Cắt ảnh': 'Crop image', 'Cắt': 'Crop', 'Cắt bên trái (%)': 'Crop left (%)', 'Cắt bên phải (%)': 'Crop right (%)', 'Cắt phía trên (%)': 'Crop top (%)', 'Cắt phía dưới (%)': 'Crop bottom (%)', 'Xoay ảnh': 'Rotate image',
@@ -71,6 +73,38 @@ __exp.default = {
       return { src: c.toDataURL(png ? 'image/png' : 'image/jpeg', 0.9), w: c.width, h: c.height };
     }
 
+    // Lựa chọn nền của ảnh (chèn ảnh, xuất PNG)
+    const BG_FIELD = (v, insert) => ({ name: 'bg', label: 'Nền của ảnh', type: 'select', value: v,
+      options: [{ value: 'keep', label: insert ? 'Ảnh có nền (giữ nguyên)' : 'Ảnh có nền (giấy, dòng kẻ)' }, { value: 'none', label: insert ? 'Ảnh không nền (bỏ nền liền mép ảnh)' : 'Ảnh không nền (trong suốt)' }] });
+    /** Bỏ nền: màu nền lấy theo viền ảnh; điểm ảnh gần màu nền và liền với mép ảnh (loang từ mép vào) thành trong suốt, mép chữ làm mờ dần. */
+    async function knockOutBg(src) {
+      const img = await loadImage(src), w = img.naturalWidth, h = img.naturalHeight;
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+      const im = g.getImageData(0, 0, w, h), d = im.data;
+      const bg = borderColor(d, w, h), T = 42, T2 = 70, dist = (i) => Math.hypot(d[i] - bg[0], d[i + 1] - bg[1], d[i + 2] - bg[2]);
+      const seen = new Uint8Array(w * h), q = new Int32Array(w * h); let qh = 0, qt = 0;
+      const push = (k) => { if (!seen[k] && (d[k * 4 + 3] === 0 || dist(k * 4) <= T)) { seen[k] = 1; q[qt++] = k; } };
+      for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+      for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+      while (qh < qt) { const k = q[qh++], x = k % w, y = (k / w) | 0; d[k * 4 + 3] = 0;
+        if (x > 0) push(k - 1); if (x < w - 1) push(k + 1); if (y > 0) push(k - w); if (y < h - 1) push(k + w); }
+      for (let k = 0; k < w * h; k++) {   // điểm sát vùng đã bỏ mà vẫn gần màu nền: làm mờ dần cho mép mịn
+        if (seen[k]) continue; const x = k % w, y = (k / w) | 0;
+        if (!((x > 0 && seen[k - 1]) || (x < w - 1 && seen[k + 1]) || (y > 0 && seen[k - w]) || (y < h - 1 && seen[k + w]))) continue;
+        const e = dist(k * 4); if (e < T2) d[k * 4 + 3] = Math.round(d[k * 4 + 3] * (e - T) / (T2 - T) * (e > T ? 1 : 0));
+      }
+      g.putImageData(im, 0, 0);
+      return { src: c.toDataURL('image/png'), w, h };
+    }
+    function borderColor(d, w, h) {   // màu hay gặp nhất trên viền ảnh (làm tròn 16 mức)
+      const cnt = new Map(); let best = null, bn = 0;
+      const add = (x, y) => { const i = (y * w + x) * 4; if (d[i + 3] < 128) return; const key = (d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4); const v = cnt.get(key) || { n: 0, r: 0, g: 0, b: 0 }; v.n++; v.r += d[i]; v.g += d[i + 1]; v.b += d[i + 2]; cnt.set(key, v); if (v.n > bn) { bn = v.n; best = v; } };
+      const sx = Math.max(1, Math.floor(w / 200)), sy = Math.max(1, Math.floor(h / 200));
+      for (let x = 0; x < w; x += sx) { add(x, 0); add(x, h - 1); }
+      for (let y = 0; y < h; y += sy) { add(0, y); add(w - 1, y); }
+      return best ? [best.r / best.n, best.g / best.n, best.b / best.n] : [255, 255, 255];
+    }
+
     // ===== F1. Chèn ảnh =====
     ctx.renderers.registerType('image', {
       draw(g, o, env) {
@@ -86,10 +120,14 @@ __exp.default = {
     async function insertFiles(files, at) {
       const imgs = files.filter((f) => f.type.startsWith('image/'));
       if (!imgs.length) return;
+      // hỏi nền: giữ nguyên ảnh, hay bỏ nền (vùng màu nền liền với mép ảnh thành trong suốt)
+      const ask = await ui.dialog({ title: 'Chèn ảnh', okText: 'Chèn ảnh', fields: [BG_FIELD('keep', true)] });
+      if (!ask) return;
       const c = at || ctx.canvas.viewCenter();
       const objs = [];
       for (const [i, f] of imgs.entries()) {
         const im = await prepare(f);
+        if (ask.bg === 'none') Object.assign(im, await knockOutBg(im.src));
         const fit = fitInside(im.w, im.h, 600, 600);
         objs.push(makeObject('image', { x: c.x - fit.w / 2 + i * 24, y: c.y - fit.h / 2 + i * 24, w: fit.w, h: fit.h, data: { assetId: store.addAsset(im.src), name: f.name }, style: { color: '#000', width: 0 } }));
       }
@@ -335,11 +373,11 @@ __exp.default = {
       return store.getDoc().pages.map((_, i) => i);
     }
     async function exportPng() {
-      const v = await ui.dialog({ title: 'Xuất PNG', okText: 'Xuất PNG', fields: rangeFields('current') });
+      const v = await ui.dialog({ title: 'Xuất PNG', okText: 'Xuất PNG', fields: [...rangeFields('current'), BG_FIELD('keep')] });
       if (!v) return;
       let idx; try { idx = pickPages(v); } catch (err) { ui.toast(err.message, 'error'); return; }
       for (const i of idx) {
-        const blob = await new Promise((r) => ctx.canvas.renderPage(i, 2).toBlob(r, 'image/png'));
+        const blob = await new Promise((r) => ctx.canvas.renderPage(i, 2, { transparent: v.bg === 'none' }).toBlob(r, 'image/png'));
         if (blob) await downloadBlob(blob, `${baseName()} - trang ${i + 1}.png`);
       }
       ui.toast(t('Đã xuất {n} ảnh PNG', { n: idx.length }), 'success');

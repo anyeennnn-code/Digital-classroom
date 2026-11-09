@@ -18,10 +18,9 @@ const DOCK=(function(){
     s.hidden=false; if(ONSHOW['may-tinh']) try{ ONSHOW['may-tinh'](); }catch(e){ PHS.err('calc',e,'mở bên cạnh NoteMath'); } return true; }
   function calcOut(){ const s=document.getElementById('v-may-tinh'); if(s&&home&&s.parentNode===C()){ home.parentNode.insertBefore(s,home); s.hidden=curView!=='may-tinh'; } }
   function pressed(){ ['toan','calc'].forEach(k=>{ const b=document.querySelector('#v-notemath [data-id="core.dock-'+k+'"]'); if(b){ b.classList.toggle('on',cur===k); b.setAttribute('aria-pressed',String(cur===k)); } });
-    document.querySelectorAll('#nmDockTabs [data-dock]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.dock===cur))); }
+    const ti=document.getElementById('nmDockTitle'); if(ti) ti.textContent=cur?I18N.t(cur==='toan'?'ToánPad':'Giả lập máy tính'):''; }
   function fit(){ if(app) requestAnimationFrame(()=>{ try{ app.canvas.resize(); app.canvas.invalidate(); }catch(e){} }); }
   function wire(){ if(wired) return; wired=true; const d=D();
-    d.addEventListener('click',e=>{ const t=e.target.closest('[data-dock]'); if(t) show(t.dataset.dock); });
     document.getElementById('nmDockClose').addEventListener('click',()=>close());
     document.getElementById('nmDockFull').addEventListener('click',()=>{ const k=cur; close(); location.hash=k==='toan'?'toan':'may-tinh'; });
     d.addEventListener('pointerdown',e=>{ if(!d.contains(document.activeElement)&&!e.target.closest('input,textarea,select,button,a,iframe')) d.focus({ preventScroll:true }); });

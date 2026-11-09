@@ -43,12 +43,12 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools, setting
     const env = { doc, page, pageIndex, view, exporting, W, H };
     const layers = renderers.layers();
     x.save();
-    x.fillStyle = '#ffffff';
-    x.fillRect(0, 0, W, H);
+    // opts.transparent: ảnh không nền (bỏ màu giấy và lớp nền như dòng kẻ, lưới, ảnh nền trang)
+    if (!opts.transparent) { x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H); }
     x.beginPath();
     x.rect(0, 0, W, H);
     x.clip();
-    if (!opts.noLayers) for (const L of layers) if (L.order < 0) renderers.drawLayer(x, L, env);
+    if (!opts.noLayers && !opts.transparent) for (const L of layers) if (L.order < 0) renderers.drawLayer(x, L, env);
     for (const o of page.objects) if (!opts.skip || !opts.skip(o)) renderers.drawObject(x, o, env);
     x.restore();
     if (!exporting) {
