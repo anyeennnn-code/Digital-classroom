@@ -22,7 +22,7 @@ try {
   await page.waitForFunction(() => window.NoteMath?.registry);
 
   const mods = await page.evaluate(() => window.NoteMath.registry.list().map((m) => [m.id, m.status, m.features.length]));
-  check('9 phân hệ con đều hoạt động', mods.length === 9 && mods.every(([, s]) => s === 'active'), JSON.stringify(mods));
+  check('10 phân hệ con đều hoạt động', mods.length === 10 && mods.every(([, s]) => s === 'active'), JSON.stringify(mods));
   check('mỗi phân hệ con có tính năng', mods.every(([, , n]) => n >= 3));
   const phs = await page.evaluate(() => (window.__BAD || []).join());
   check('Phòng Học Số: không module nào lỗi', phs === '', phs);

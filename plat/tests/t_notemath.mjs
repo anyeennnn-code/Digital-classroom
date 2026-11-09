@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 const PLAT = join(dirname(fileURLToPath(import.meta.url)), '..'), MD = join(PLAT, 'modules');
-const NMIDS = ['notebook', 'library', 'pen', 'shapes', 'formula', 'ruler', 'edit', 'media', 'settings'];
+const NMIDS = ['notebook', 'library', 'pen', 'shapes', 'mindmap', 'formula', 'ruler', 'edit', 'media', 'settings'];
 // nạp mã NoteMath như trang thật: notemath (lõi) rồi từng nm_<id>, theo thứ tự tệp trong module.json
 globalThis.window = globalThis;
 const load = (dir) => { const m = JSON.parse(readFileSync(join(MD, dir, 'module.json'), 'utf8')); for (const f of m.files) { if (f === 'start.js' || f === 'en.js') continue; /* hai tệp này cần trang thật (curView, I18N) */ vm.runInThisContext(readFileSync(join(MD, dir, f), 'utf8'), { filename: dir + '/' + f }); } return m; };
@@ -421,8 +421,8 @@ test('chỉnh sửa: khoanh vùng tự do, gộp nét thành từ, căn đáy t�
   assert.equal(L.snapToLine(125, { step: 36, from: 90 }), 1); assert.equal(L.snapToLine(130, { step: 36, from: 90 }), -4);
 });
 
-test('NoteMath có 9 phân hệ con, module.json khớp thư mục, đều cần lõi notemath', () => {
-  assert.equal(NMMODS.length, 9);
+test('NoteMath có 10 phân hệ con, module.json khớp thư mục, đều cần lõi notemath', () => {
+  assert.equal(NMMODS.length, 10);
   for (const m of NMMODS) { assert.ok(m.deps.includes('notemath') && m.deps.includes('core'), m.id); assert.ok(existsSync(join(MD, m.id))); }
 });
 const { validateModule: vm2 } = req('core/registry');
@@ -455,4 +455,43 @@ test('findFreeSpot: chỗ trống không đè đối tượng có sẵn; trang k
   assert.ok(p2.free && (p2.x + 300 <= a.x || p2.x >= a.x + a.w || p2.y + 200 <= a.y || p2.y >= a.y + a.h));
   const full = [{ x: 0, y: 0, w: W, h: H }];
   assert.equal(findFreeSpot(full, 300, 200, { x: 250, y: 400 }, W, H).free, false);
+});
+
+// ===== Sơ đồ tư duy (nm_mindmap/logic) =====
+test('Sơ đồ tư duy: thêm nhánh, tự sắp xếp hai bên, không chồng nút', () => {
+  const L = req('modules/mindmap/logic'), meas = (s) => s.length * 9;
+  const m = L.newMap('Hàm số'), r = L.root(m);
+  const kids = ['Tập xác định', 'Đạo hàm', 'Cực trị', 'Tiệm cận', 'Đồ thị'].map((t) => L.addChild(m, r.id, meas, t));
+  assert.equal(L.children(m, r.id).length, 5);
+  assert.ok(kids.filter((k) => k.x > r.x).length >= 2 && kids.filter((k) => k.x < r.x).length >= 2, 'nhánh lớn chia hai bên');
+  const g = L.addChild(m, kids[1].id, meas, 'y′ = 3x² − 3'), g2 = L.addSibling(m, g.id, meas, 'y′ = 0');
+  assert.equal(g2.p, kids[1].id); assert.equal(L.depth(m, g2.id), 2);
+  const far = (n) => Math.abs(n.x - r.x); assert.ok(far(g) > far(kids[1]) && far(g2) > far(kids[1]) && Math.sign(g.x - r.x) === Math.sign(kids[1].x - r.x), 'nhánh con ở ngoài nhánh cha, cùng phía');
+  const B = m.nodes.map((n) => L.box(n, meas));
+  for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
+    const a = B[i], b = B[j]; assert.ok(!(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h), `nút ${i} chồng nút ${j}`);
+  }
+  assert.equal(kids[1].stroke, g.stroke, 'nhánh con cùng màu nhánh lớn');
+});
+test('Sơ đồ tư duy: 5 hình khung, xóa nhánh, dời nhánh, chọn trúng nút', () => {
+  const L = req('modules/mindmap/logic'), meas = (s) => s.length * 9;
+  assert.deepEqual(L.SHAPES.map((s) => s.value), ['rect', 'round', 'ellipse', 'hexagon', 'cloud']);
+  const sz = L.SHAPES.map((s) => L.nodeSize({ t: 'Nội dung', fs: 18, shape: s.value }, meas));
+  assert.ok(sz[2].w > sz[0].w && sz[4].h > sz[0].h, 'elip, đám mây rộng hơn để chữ không tràn');
+  const m = L.newMap('A'), r = L.root(m), a = L.addChild(m, r.id, meas, 'B'), b = L.addChild(m, a.id, meas, 'C');
+  const bx = b.x; L.move(m, a.id, 40, 10);
+  assert.equal(b.x, bx + 40, 'dời nhánh kéo theo nhánh con'); assert.equal(m.auto, false, 'dời tay thì thôi tự sắp xếp');
+  assert.equal(L.hit(m, a.x, a.y, meas).id, a.id); assert.equal(L.hit(m, 9999, 9999, meas), null);
+  L.remove(m, a.id); assert.equal(m.nodes.length, 1, 'xóa nhánh xóa cả nhánh con');
+  assert.equal(L.remove(m, r.id), null, 'xóa gốc là xóa cả sơ đồ');
+});
+test('Sơ đồ tư duy: khung đối tượng ôm vừa nút, nút giữ nguyên chỗ trên trang khi đã phóng to', () => {
+  const L = req('modules/mindmap/logic'), meas = (s) => s.length * 9;
+  const o = { x: 100, y: 200, w: 10, h: 10, w0: 10, h0: 10, data: L.newMap('Gốc') };
+  L.normalize(o, meas); o.w *= 2; o.h *= 2;   // đã phóng to gấp đôi bằng công cụ Chọn
+  const r = L.root(o.data), page = (n) => ({ x: o.x + n.x * o.w / o.w0, y: o.y + n.y * o.h / o.h0 }), before = page(r);
+  L.addChild(o.data, r.id, meas, 'Nhánh bên phải'); L.addChild(o.data, r.id, meas, 'Nhánh bên trái'); L.normalize(o, meas);
+  const after = page(L.root(o.data));
+  assert.ok(Math.abs(after.x - before.x) < 1e-6 && Math.abs(after.y - before.y) < 1e-6, 'nút gốc không bị xô đi');
+  const b = L.bounds(o.data, meas); assert.ok(Math.abs(b.x) < 1e-6 && Math.abs(b.y) < 1e-6 && Math.abs(b.w - o.w0) < 1e-6);
 });

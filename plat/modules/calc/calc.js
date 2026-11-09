@@ -50,7 +50,9 @@ function press(k,sk){ const t=C.shift&&sk?sk:k; const wasShift=C.shift; if(k!=='
     default: insert(t); return; }
   show(); }
 $('#calcBody').addEventListener('click',e=>{ const b=e.target.closest('.ck'); if(!b) return; press(b.dataset.in,b.dataset.sin); });
-document.addEventListener('keydown',e=>{ if(curView!=='may-tinh'||C.mode==='bitex'||e.ctrlKey||e.metaKey||e.altKey) return; const tg=e.target; if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT')) return;
+/* Máy tính mở ở khung bên cạnh NoteMath: nhận phím khi con trỏ đang ở trong khung đó */
+const calcDocked=()=>{ const dk=document.getElementById('nmDock'); return curView==='notemath'&&!!dk&&!dk.hidden&&!!dk.querySelector('#v-may-tinh')&&dk.contains(document.activeElement); };
+document.addEventListener('keydown',e=>{ if((curView!=='may-tinh'&&!calcDocked())||C.mode==='bitex'||e.ctrlKey||e.metaKey||e.altKey) return; const tg=e.target; if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT')) return;
   const m={Enter:'#eq','=':'#eq',Backspace:'#del',Escape:'#ac',ArrowLeft:'#left',ArrowRight:'#right','*':'*','/':'/','+':'+','-':'-','(':'(',')':')','^':'^','.':'.',',':'.','!':'!'};
   let k=m[e.key]; if(!k&&/^[0-9]$/.test(e.key)) k=e.key; if(!k&&/^[ABCDx]$/.test(e.key)) k=e.key; if(!k) return; e.preventDefault(); if(C.mode!=='comp'&&k!=='#eq') return; press(k); });
 

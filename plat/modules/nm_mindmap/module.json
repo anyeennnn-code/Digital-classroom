@@ -1,0 +1,21 @@
+{
+    "id": "nm_mindmap",
+    "name": "NoteMath – Sơ đồ tư duy",
+    "order": 78,
+    "desc": "Phân hệ con 'mindmap' của NoteMath: sơ đồ tư duy với 5 hình khung (chữ nhật, bo góc, elip, lục giác, đám mây), nhánh con, nhánh cùng cấp, định dạng từng nút hoặc cả nhánh, tự sắp xếp.",
+    "view": "notemath",
+    "html": null,
+    "files": [
+        "logic.js",
+        "index.js",
+        "dangky.js"
+    ],
+    "deps": [
+        "core",
+        "notemath"
+    ],
+    "tests": [
+        "tests/t_notemath.mjs",
+        "tests/t_notemath_mm.js"
+    ]
+}

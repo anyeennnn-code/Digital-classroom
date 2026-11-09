@@ -256,9 +256,31 @@
 #v-notemath .tb-btn.active, #v-notemath .tb-btn.on { background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); }
 #v-notemath #nm-tool-options { background: var(--panel); }
 #v-notemath #nm-stage { background: var(--panel); }
+/* Khung bên cạnh: ToánPad, Giả lập máy tính mở ở bên phải, chiếm 1/3; NoteMath giữ 2/3 */
+#v-notemath .nm-split { display: flex; gap: 12px; align-items: stretch; min-width: 0; }
+#v-notemath .nm-split > .nm-app { flex: 2 1 0; min-width: 0; }
+#v-notemath .nm-dock { flex: 1 1 0; min-width: 300px; display: flex; flex-direction: column; height: max(560px, calc(100vh - 150px)); border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; outline: none; }
+#v-notemath .nm-dock[hidden] { display: none; }
+#v-notemath .nm-dockbar { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
+#v-notemath .nm-dockgap { flex: 1; }
+#v-notemath .nm-dockbar .btn { min-height: 30px; padding: 3px 10px; font-size: 13px; }
+#v-notemath .nm-dockbar .seg button { font-size: 13px; padding: 4px 10px; min-height: 28px; }
+#v-notemath .nm-dockbody { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#v-notemath .nm-docktp { flex: 1; width: 100%; border: 0; display: block; background: var(--surface); }
+#v-notemath .nm-docktp[hidden] { display: none; }
+#nmDockCalc { flex: 1; min-height: 0; overflow: auto; padding: 10px; }
+#nmDockCalc[hidden] { display: none; }
+#nmDockCalc #v-may-tinh { display: flex; flex-direction: column; gap: 12px; }
+#nmDockCalc #v-may-tinh > .vhead { display: none; }
+#nmDockCalc .calcwrap { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 900px) {
+  #v-notemath .nm-split { flex-direction: column; }
+  #v-notemath .nm-dock { min-width: 0; height: 75vh; }
+}
 </style>
 <section class="view" id="v-notemath" hidden>
   <div class="vhead"><div><h1>NoteMath</h1><p>Sổ ghi chép, bảng giảng: viết tay, chữ, đường kẻ, ảnh, nhiều trang và thư viện sổ. Hình có sẵn, dựng hình và đồ thị hàm số dùng phân hệ ToánPad; máy tính dùng phân hệ Giả lập máy tính.</p></div></div>
+  <div class="nm-split" id="nmSplit">
   <div class="nm-app" id="nm-app" data-noi18n>
     <div id="nm-bar-top" class="nm-bar" hidden></div>
     <header id="nm-toolbar" aria-label="Thanh công cụ NoteMath"></header>
@@ -274,5 +296,21 @@
       <span id="nm-status-right"></span>
     </footer>
     <div id="nm-toasts" aria-live="polite"></div>
+  </div>
+  <aside class="nm-dock" id="nmDock" hidden aria-label="Công cụ bên cạnh NoteMath" tabindex="-1">
+    <div class="nm-dockbar">
+      <div class="seg" id="nmDockTabs" role="tablist" aria-label="Công cụ bên cạnh NoteMath">
+        <button type="button" role="tab" data-dock="toan" aria-selected="false">ToánPad</button>
+        <button type="button" role="tab" data-dock="calc" aria-selected="false">Máy tính</button>
+      </div>
+      <span class="nm-dockgap"></span>
+      <button type="button" class="btn sm" id="nmDockFull" title="Mở phân hệ này toàn trang">Toàn trang</button>
+      <button type="button" class="btn sm" id="nmDockClose" title="Đóng khung bên cạnh" aria-label="Đóng khung bên cạnh">Đóng</button>
+    </div>
+    <div class="nm-dockbody" id="nmDockBody">
+      <iframe class="nm-docktp" id="nmTpFrame" title="ToánPad" data-toanpad hidden></iframe>
+      <div id="nmDockCalc" hidden></div>
+    </div>
+  </aside>
   </div>
 </section>

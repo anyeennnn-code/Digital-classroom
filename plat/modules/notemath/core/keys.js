@@ -32,6 +32,7 @@ function createKeys() {
     const tg = e.target;
     const editable = tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT' || tg.isContentEditable);
     if (document.querySelector('dialog[open]')) return; // hộp thoại đang mở
+    if (tg && tg.closest && tg.closest('.nm-dock')) return; // phím gõ trong khung bên cạnh (ToánPad, Máy tính) không phải phím tắt NoteMath
     const combo = comboFromEvent(e);
     if (!combo || (editable && combo !== 'escape')) return;
     const cands = bindings.filter((b) => b.combo === combo && b.isActive()).sort((a, b) => b.priority - a.priority);

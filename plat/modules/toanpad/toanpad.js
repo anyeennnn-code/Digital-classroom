@@ -14,8 +14,8 @@ function saveFile(blob,name){ name=ascii(name);
   cap('downloads').then(dl=>{
     if(dl) return dl.save({ filename:name, data:blob }).catch(er=>{ if(!er||er.code!=='declined') toast(er&&er.code==='rate_limited'?'Đang có một hộp thoại lưu tệp, hãy thử lại sau giây lát.':'Không lưu được tệp: '+((er&&er.message)||er)); });
     const u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); }); }
-window.addEventListener('message',e=>{ const f=$('#tpFrame'), d=e.data;
-  if(!f||e.source!==f.contentWindow||!d) return;
+window.addEventListener('message',e=>{ const d=e.data, f=[...document.querySelectorAll('#tpFrame,iframe[data-toanpad]')].find(x=>x.contentWindow===e.source);   // cả khung ToánPad mở bên cạnh NoteMath
+  if(!f||!d) return;
   if(d.toanpad==='download'&&d.blob instanceof Blob){ saveFile(d.blob,d.name||'ToanPad.png'); return; }
   /* ToánPad gửi hình sang NoteMath (nút "Gửi sang NoteMath" trong ToánPad): chèn vào trang NoteMath đang mở, kèm nguồn để mở lại */
   if(d.notemath!=='image') return;

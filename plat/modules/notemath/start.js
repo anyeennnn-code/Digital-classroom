@@ -1,7 +1,43 @@
 /* ===== NoteMath: khởi động khi mở phân hệ lần đầu, nối với các phân hệ khác của Phòng Học Số ===== */
 (function(){
-const IDS=['notebook','library','pen','shapes','formula','ruler','edit','media','settings'];   // phân hệ con, theo thứ tự nhóm nút trên thanh công cụ
+const IDS=['notebook','library','pen','shapes','mindmap','formula','ruler','edit','media','settings'];   // phân hệ con, theo thứ tự nhóm nút trên thanh công cụ
 let app=null, starting=null;
+/* ----- Khung bên cạnh: ToánPad, Giả lập máy tính mở bên phải NoteMath (1/3 màn hình), không rời trang NoteMath -----
+   ToánPad: khung toanpad.html riêng (#nmTpFrame, data-toanpad để toanpad.js nhận "Gửi sang NoteMath", tải hình).
+   Máy tính: chuyển nguyên phần #v-may-tinh vào khung, đóng hoặc rời NoteMath thì trả về chỗ cũ (dấu chỗ là một comment). */
+const DOCK=(function(){
+  let cur=null, home=null, want=store.get('nm.dock',null), wired=false;
+  const D=()=>document.getElementById('nmDock'), T=()=>document.getElementById('nmTpFrame'), C=()=>document.getElementById('nmDockCalc');
+  const post=(m)=>{ const f=T(); if(f&&f.contentWindow&&f.getAttribute('src')) try{ f.contentWindow.postMessage(m,'*'); }catch(e){} };
+  const themeNow=()=>window.THEME?THEME.get():(document.documentElement.getAttribute('data-theme')||'system');
+  function tpLoad(){ const f=T(); if(!f||f.getAttribute('src')) return;
+    f.addEventListener('load',()=>{ post({ toanpad:'lang', lang:window.I18N?I18N.lang():'vi' }); post({ toanpad:'theme', theme:themeNow() }); });
+    f.setAttribute('src','toanpad.html'); }
+  function calcIn(){ const s=document.getElementById('v-may-tinh'); if(!s) return false;
+    if(s.parentNode!==C()){ if(!home){ home=document.createComment('v-may-tinh'); s.parentNode.insertBefore(home,s); } C().appendChild(s); }
+    s.hidden=false; if(ONSHOW['may-tinh']) try{ ONSHOW['may-tinh'](); }catch(e){ PHS.err('calc',e,'mở bên cạnh NoteMath'); } return true; }
+  function calcOut(){ const s=document.getElementById('v-may-tinh'); if(s&&home&&s.parentNode===C()){ home.parentNode.insertBefore(s,home); s.hidden=curView!=='may-tinh'; } }
+  function pressed(){ ['toan','calc'].forEach(k=>{ const b=document.querySelector('#v-notemath [data-id="core.dock-'+k+'"]'); if(b){ b.classList.toggle('on',cur===k); b.setAttribute('aria-pressed',String(cur===k)); } });
+    document.querySelectorAll('#nmDockTabs [data-dock]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.dock===cur))); }
+  function fit(){ if(app) requestAnimationFrame(()=>{ try{ app.canvas.resize(); app.canvas.invalidate(); }catch(e){} }); }
+  function wire(){ if(wired) return; wired=true; const d=D();
+    d.addEventListener('click',e=>{ const t=e.target.closest('[data-dock]'); if(t) show(t.dataset.dock); });
+    document.getElementById('nmDockClose').addEventListener('click',()=>close());
+    document.getElementById('nmDockFull').addEventListener('click',()=>{ const k=cur; close(); location.hash=k==='toan'?'toan':'may-tinh'; });
+    d.addEventListener('pointerdown',e=>{ if(!d.contains(document.activeElement)&&!e.target.closest('input,textarea,select,button,a,iframe')) d.focus({ preventScroll:true }); });
+    if(window.I18N&&I18N.on) I18N.on(l=>post({ toanpad:'lang', lang:l }));
+    new MutationObserver(()=>post({ toanpad:'theme', theme:themeNow() })).observe(document.documentElement,{ attributes:true, attributeFilter:['data-theme'] }); }
+  function show(k){ const d=D(); if(!d) return false; wire();
+    if(k==='calc'&&!document.getElementById('v-may-tinh')){ toast(I18N.t('Chưa có phân hệ Giả lập máy tính.')); return false; }
+    cur=k; store.set('nm.dock',k); d.hidden=false; T().hidden=k!=='toan'; C().hidden=k!=='calc';
+    if(k==='toan'){ tpLoad(); calcOut(); } else calcIn();
+    pressed(); fit(); return true; }
+  function close(keep){ calcOut(); cur=null; if(!keep) store.set('nm.dock',null); const d=D(); if(d) d.hidden=true; pressed(); fit(); }
+  return { show, close, toggle:(k)=>cur===k?close():show(k), get current(){ return cur; },
+    /** rời NoteMath: trả Máy tính về chỗ cũ nhưng nhớ để mở lại khi quay về */
+    park(){ want=cur; if(cur) close(true); },
+    resume(){ const k=want||store.get('nm.dock',null); want=null; if(k&&!cur) show(k); } };
+})();
 function start(){
   if(starting) return starting;
   const root=$('#v-notemath');
@@ -25,6 +61,12 @@ function link(a){
   coreUI.addButton({ id:'ai', icon:'🤖', label:'Gửi trang cho AI kiểm tra', title:'Gửi trang đang mở (ảnh) sang AI hướng dẫn để kiểm tra bài làm viết tay',
     onClick:()=>{ if(!window.AI||!window.AI.checkImage){ coreUI.toast(a.i18n.t('Chưa có phân hệ AI hướng dẫn'),'warn'); return; }
       a.canvas.renderPage(a.store.currentPageIndex(),1.3).toBlob(b=>{ if(b) window.AI.checkImage(b,{ de:'Bài làm viết tay trên trang NoteMath "'+a.store.getDoc().name+'" (xem ảnh).' }); },'image/png'); } });
+  // NoteMath → ToánPad, Giả lập máy tính mở ở khung bên phải (1/3 màn hình)
+  a.i18n.add({ en:{ 'Máy tính':'Calculator', 'Mở ToánPad ở khung bên phải, vẫn viết tiếp trong NoteMath':'Open ToánPad in a panel on the right and keep writing in NoteMath',
+    'Mở Giả lập máy tính ở khung bên phải, vẫn viết tiếp trong NoteMath':'Open the calculator in a panel on the right and keep writing in NoteMath' } });
+  coreUI.addButton({ id:'dock-toan', icon:'📈', label:'ToánPad', title:'Mở ToánPad ở khung bên phải, vẫn viết tiếp trong NoteMath', onClick:()=>DOCK.toggle('toan') });
+  coreUI.addButton({ id:'dock-calc', icon:'🧮', label:'Máy tính', title:'Mở Giả lập máy tính ở khung bên phải, vẫn viết tiếp trong NoteMath', onClick:()=>DOCK.toggle('calc') });
+  DOCK.resume();
   // "Mở lại ở nơi tạo": hình chụp từ ToánPad, bàn thí nghiệm… (nút trên thanh chọn của phân hệ Chỉnh sửa)
   a.bus.on('content:open-source',({ source })=>{
     if(!source) return;
@@ -39,9 +81,12 @@ function link(a){
     }
   },'core');
 }
-ONSHOW.notemath=()=>{ start().then(a=>{ if(a){ a.canvas.resize(); a.canvas.invalidate(); } }); };
+ONSHOW.notemath=()=>{ start().then(a=>{ if(a){ if(app===a) DOCK.resume(); a.canvas.resize(); a.canvas.invalidate(); } }); };
+ONHIDE.notemath=()=>DOCK.park();
 window.NOTEMATH={
   start:start,
+  /** khung bên cạnh: dock.show('toan'|'calc'), dock.close(), dock.current */
+  dock:DOCK,
   get app(){ return app; },
   /* chèn một dòng chữ vào trang đang mở (Máy tính dùng) */
   insertText(text){ location.hash='notemath'; return start().then(a=>{ if(a) a.bus.emit('content:insert-text',{ text:String(text) },'core'); return !!a; }); },

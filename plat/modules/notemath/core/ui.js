@@ -8,6 +8,7 @@ NM.def('core/ui', function (__req, __exp) {
    Chuỗi chữ chứa một trong các ký tự dưới đây được h() tự đổi thành hình vẽ; emoji khác (ví dụ sticker) giữ nguyên. */
 const ICON_PATHS = {
   '📄': 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',
+  '🧠': 'M9 9h6v6H9zM2 3h5v4H2zM17 3h5v4h-5zM2 17h5v4H2zM17 17h5v4h-5zM9 10L7 7M15 10l2-3M9 14l-2 3M15 14l2 3',
   '➕': 'M12 5v14M5 12h14',
   '🪣': 'M5 9l7-6 7 6-7 7zM19 13c1 2 2 3 2 4a2 2 0 0 1-4 0c0-1 1-2 2-4M5 9v3',
   '🩺': 'M3 12h4l2-5 4 10 2-5h6',
