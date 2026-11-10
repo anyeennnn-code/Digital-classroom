@@ -625,3 +625,19 @@ I18N.add({'Tải KHBD (Word)':'Download lesson plan (Word)','I. Mục tiêu':'I.
  'Giao nhiệm vụ học tập':'Assign the task','Thực hiện nhiệm vụ':'Carry out the task','Báo cáo, thảo luận':'Report and discuss','Kết luận, nhận định':'Conclude and assess',
  'Các bước thực hiện':'Steps','Mô phỏng thiết kế':'Design simulation','Chạy thử trước khi làm thật':'Try it before building','Bảng số liệu đo':'Measurement table','+ Thêm dòng':'+ Add row','Điền số liệu mẫu':'Fill sample data','Xóa bảng':'Clear table','Dự đoán':'Prediction','Câu hỏi đánh giá':'Assessment questions','Ghi chép của nhóm (lưu trên máy này)':'Group notes (saved on this device)',
  'Trình bày theo Phụ lục IV – Khung kế hoạch bài dạy, Công văn 5512/BGDĐT-GDTrH. Phần mô phỏng, các bước và bảng số liệu dùng được ngay trong giờ học.':'Laid out as Appendix IV – Lesson plan framework, Official Letter 5512/BGDĐT-GDTrH. The simulation, steps and data table can be used directly in class.'});
+/* Bài THPT riêng (phiên bản 43): cùng đề tài với THCS, đề bài định lượng */
+I18N.add({'Yêu cầu nâng cao (THPT)':'Advanced requirement (upper secondary)',
+'Hộp giữ nhiệt: hệ số truyền nhiệt, giữ ấm 5 giờ':'Insulated box: heat-transfer coefficient, keep warm for 5 hours',
+'Pin mặt trời: góc nghiêng tối ưu, sạc pin dự phòng':'Solar panel: optimal tilt angle, charging a power bank',
+'Tua-bin gió: tối ưu hệ số công suất Cp':'Wind turbine: optimising the power coefficient Cp',
+'Nam châm điện: từ trường ống dây, công suất tỏa nhiệt':'Electromagnet: solenoid field and heat dissipation',
+'Hộp cách âm: định luật khối lượng, giảm 30 dB':'Soundproof box: mass law, 30 dB reduction',
+'Bộ lọc nước nhiễm phèn: độ trong và lưu lượng':'Filter for acid-sulphate water: clarity and flow rate',
+'Máng nghiêng: gia tốc và hệ số cản lăn':'Inclined track: acceleration and rolling-resistance coefficient',
+'Lực kế lò xo 1 kg theo định luật Hooke':'1 kg spring balance designed with Hooke’s law',
+'Xe leo dốc 20°: chọn tỉ số truyền và công suất':'Car climbing a 20° slope: choosing gear ratio and power',
+'Tời nâng 2 kg: công suất và hiệu suất':'2 kg winch: power and efficiency',
+'Dầm gỗ chịu tải: ứng suất, độ võng, khối lượng':'Loaded wooden beam: stress, deflection, mass',
+'In 3D bánh răng chịu lực: độ bền và thời gian in':'3D-printed load-bearing gear: strength and print time',
+'Khoan nhôm, thép: chọn tốc độ cắt':'Drilling aluminium and steel: choosing the cutting speed',
+'Cắt laser mộng ghép mica: bù bề rộng đường cắt':'Laser-cut acrylic joints: kerf compensation'});

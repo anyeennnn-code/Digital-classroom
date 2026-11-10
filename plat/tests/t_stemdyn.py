@@ -1,7 +1,7 @@
 import asyncio,os,sys
 from playwright.async_api import async_playwright
 D=os.path.abspath('dist')
-CASES0=[('thcs','Vườn rau tưới',"s.x.spd_iot=1",'#ioGo',26000),('thcs','Nhà thông minh',"s.x.spd_iot=1",'#ioGo',26000),('thcs','Phòng học',"s.x.spd_iot=1;const m=s.items.find(o=>o.t==='mcu'),co=s.items.find(o=>o.t==='iCO2'),dr=s.items.find(o=>o.t==='door');if(window.MODE==='door') m.p.rules.push({s:co.id,op:'>',v:'1000',h:'200',a:dr.id})",'#ioGo',26000),('thcs','Trạm quan trắc',"s.x.spd_iot=1",'#ioGo',26000),
+CASES0=[('thcs','Vườn rau tưới',"s.x.spd_iot=1",'#ioGo',26000),('thcs','Nhà thông minh',"s.x.spd_iot=1",'#ioGo',26000),('thcs','Phòng học',"s.x.spd_iot=1;const m=s.items.find(o=>o.t==='mcu'),co=s.items.find(o=>o.t==='iCO2'),dr=s.items.find(o=>o.t==='door');if(window.MODE==='door') m.p.rules.push({s:co.id,op:'>',v:'1000',h:'200',a:dr.id})",'#ioGo',26000),('thpt','Trạm quan trắc',"s.x.spd_iot=1",'#ioGo',26000),
  ('thpt','Tủ ấp trứng',"s.x.spd_kp=60;s.items.find(o=>o.t==='incub').p.mode=(window.MODE||'onoff')",'#kpGo',20000),('thcs','Hộp giữ nhiệt',"s.x.spd_kp=60",'#kpGo',8000),('thcs','Phân loại rác',"",'[data-ai]',500),('thpt','băng chuyền',"",'[data-ai]',500)]
 CASES=[c for c in CASES0 if (len(sys.argv)<2 or sys.argv[1] in c[1])]
 async def main():

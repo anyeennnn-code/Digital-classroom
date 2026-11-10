@@ -110,6 +110,18 @@ const check = (name, pass, detail = '') => { results.push(pass); console.log(`${
     const m = await p.evaluate(() => { const d = BENCH.def('stem'); return [d.templates.length, d.templates.map((t) => t[0]).filter((n) => !BENCH.ycOf('stem', n))]; });
     check(`STEM ${lv.toUpperCase()}: mọi mẫu (${m[0]}) có mục tiêu và yêu cầu cần đạt`, m[1].length === 0, m[1].join('; '));
   }
+  // THCS và THPT là hai bộ bài khác nhau; phần Yêu cầu nâng cao chỉ có ở THPT
+  const lvNames = {};
+  for (const lv of ['thcs', 'thpt']) { await p.evaluate((lv) => { const x = document.querySelector('#stemLv [data-k=' + lv + ']'); x && x.click(); }, lv); await p.waitForTimeout(300); lvNames[lv] = await p.evaluate(() => BENCH.def('stem').templates.map((t) => t[0])); }
+  const both = lvNames.thcs.filter((n) => lvNames.thpt.includes(n));
+  check('STEM: THCS (' + lvNames.thcs.length + ' bài) và THPT (' + lvNames.thpt.length + ' bài) không trùng bài nào', both.length === 0 && lvNames.thcs.length >= 20 && lvNames.thpt.length >= 25, both.join('; '));
+  const advAt = async (lv, name) => { await p.evaluate((lv) => { const x = document.querySelector('#stemLv [data-k=' + lv + ']'); x && x.click(); }, lv); await p.waitForTimeout(300);
+    const i = await p.evaluate((n) => BENCH.def('stem').templates.findIndex((t) => t[0] === n), name); if (i < 0) return null;
+    await p.evaluate((i) => BENCH.loadTpl(i), i); await p.waitForTimeout(300); return p.evaluate(() => document.getElementById('bdOut').innerText); };
+  const thcsBox = await advAt('thcs', 'Hộp giữ nhiệt cho cơm trưa'), thptBox = await advAt('thpt', 'Hộp giữ nhiệt: hệ số truyền nhiệt, giữ ấm 5 giờ');
+  check('STEM THCS – Hộp giữ nhiệt: chỉ tiêu chí THCS, không có Yêu cầu nâng cao', !!thcsBox && !/Yêu cầu nâng cao/.test(thcsBox) && /sau 3 giờ/.test(thcsBox));
+  check('STEM THPT – Hộp giữ nhiệt: có Yêu cầu nâng cao (5 giờ, hệ số UA)', !!thptBox && /Yêu cầu nâng cao \(THPT\)/.test(thptBox) && /ít nhất 5 giờ/.test(thptBox) && /UA/.test(thptBox));
+  check('STEM THPT: bài mới có mục tiêu theo môn THPT', /Vật lí 12/.test(await p.evaluate(() => document.getElementById('bdYC').innerText)));
   check('Không lỗi JavaScript', errs.length === 0, errs.join(' | '));
 
   // ===== English =====

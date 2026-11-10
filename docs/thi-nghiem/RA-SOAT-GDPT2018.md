@@ -11,7 +11,7 @@ Ngày rà soát: 10/11/2026 (phiên bản 37 của Phòng Học Số); cập nh�
 | Sinh học | 46 (45 + 1) | 46/46 | Có | Quan sát khí khổng (phiên bản 38) |
 | Toán | 32 | 32/32 | (không có thao tác đo kéo dài) | — |
 | Mô phỏng hoàn chỉnh | 8 | 8/8 | Con lắc đơn, ném xiên (mới thêm), chuẩn độ, Monte Carlo | Nút Dừng cho mô phỏng ném xiên |
-| STEM – Xưởng thiết kế | THCS 29, THPT 37 mẫu | 29/29, 37/37 | Đã có từ trước (Bắt đầu ghi / Dừng) | — |
+| STEM – Xưởng thiết kế | THCS 24, THPT 28 mẫu (hai bộ bài riêng, phiên bản 43) | 24/24, 28/28 | Đã có từ trước (Bắt đầu ghi / Dừng) | Tách bài theo cấp: THCS theo KHTN, Công nghệ, Tin học THCS; THPT có 14 bài cùng đề tài với đề bài định lượng và phần Yêu cầu nâng cao |
 | Danh mục thiết bị STEM (Thông tư 86) | THCS 20, THPT 25 thiết bị | — | — | Mọi thiết bị đều có linh kiện mô phỏng (20/20, 25/25) |
 
 ## 2. Cách hiển thị trong bài
