@@ -1,0 +1,390 @@
+From fb145a67659dc1a5131fab07ff73ce4cc1320e01 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 10 Nov 2026 02:06:19 +0000
+Subject: [PATCH] =?UTF-8?q?C=E1=BB=95ng=20xu=E1=BA=A5t=20d=E1=BB=AF=20li?=
+ =?UTF-8?q?=E1=BB=87u=20cho=20trang=20ch=E1=BB=A9a=20b=E1=BA=A3n=20gi?=
+ =?UTF-8?q?=E1=BA=A3=20l=E1=BA=ADp=20(bridge.js,=20engine.exportData)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Trang web nhúng bản giả lập trong iframe hỏi { bitex: 'export' } và nhận dữ liệu
+đang có: biểu thức và kết quả (Tính toán), hàm và các dòng (Bảng giá trị),
+kiểu và số liệu (Thống kê). Chỉ đọc trạng thái. Đặc tả: docs/CONG-XUAT-DU-LIEU.md.
+Kiểm thử: node --test bridge.test.js.
+---
+ bridge.js                 |  27 ++++++++++
+ bridge.test.js            |  91 ++++++++++++++++++++++++++++++++
+ docs/CONG-XUAT-DU-LIEU.md |  61 ++++++++++++++++++++++
+ engine.js                 | 107 ++++++++++++++++++++++++++++++++++++++
+ index.html                |   1 +
+ sw.js                     |   2 +-
+ 6 files changed, 288 insertions(+), 1 deletion(-)
+ create mode 100644 bridge.js
+ create mode 100644 bridge.test.js
+ create mode 100644 docs/CONG-XUAT-DU-LIEU.md
+
+diff --git a/bridge.js b/bridge.js
+new file mode 100644
+index 0000000..3056f95
+--- /dev/null
++++ b/bridge.js
+@@ -0,0 +1,27 @@
++'use strict';
++// Cổng xuất dữ liệu: trang chứa bản giả lập trong khung (iframe) hỏi dữ liệu
++// đang có trên máy để dùng ở ứng dụng khác (vẽ đồ thị, thống kê…).
++// Đặc tả: docs/CONG-XUAT-DU-LIEU.md. Chỉ đọc trạng thái, không bấm phím, không
++// đổi màn hình. Mở riêng (không nằm trong khung) thì không làm gì.
++//
++//   trang chứa → máy:  { bitex: 'export', id }
++//   máy → trang chứa:  { bitex: 'export', id, ok: true, data }  hoặc
++//                      { bitex: 'export', id, ok: false, error }
++//   trang chứa → máy:  { bitex: 'hello', id }
++//   máy → trang chứa:  { bitex: 'hello', id, ok: true, v: 1, model: 'fx-580VN X', features: [...] }
++(function () {
++  if (typeof window === 'undefined' || window.parent === window) return;
++  const FEATURES = ['calculate', 'table', 'statistics'];
++  window.addEventListener('message', event => {
++    if (event.source !== window.parent) return;
++    const msg = event.data;
++    if (!msg || typeof msg !== 'object' || (msg.bitex !== 'export' && msg.bitex !== 'hello')) return;
++    const reply = body => window.parent.postMessage({ bitex: msg.bitex, id: msg.id, ...body }, event.origin === 'null' ? '*' : event.origin);
++    if (msg.bitex === 'hello') { reply({ ok: true, v: 1, model: 'fx-580VN X', features: FEATURES }); return; }
++    try {
++      reply({ ok: true, data: engine.exportData() });
++    } catch (e) {
++      reply({ ok: false, error: String(e && e.message || e) });
++    }
++  });
++})();
+diff --git a/bridge.test.js b/bridge.test.js
+new file mode 100644
+index 0000000..203cb99
+--- /dev/null
++++ b/bridge.test.js
+@@ -0,0 +1,91 @@
++'use strict';
++// Cổng xuất dữ liệu (engine.exportData, bridge.js) — đặc tả ở docs/CONG-XUAT-DU-LIEU.md.
++// Chạy: node --test bridge.test.js
++const { test } = require('node:test');
++const assert = require('node:assert/strict');
++const fs = require('node:fs');
++const path = require('node:path');
++const vm = require('node:vm');
++const root = __dirname;
++const files = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/<script src="([^"]+)"/g)]
++  .map(m => m[1]).filter(f => !['ui.js', 'feedback.js', 'keypad.js', 'keyboard.js', 'app.js', 'bridge.js'].includes(f));
++// Đối tượng tạo trong ngữ cảnh vm khác prototype: chép qua JSON trước khi so sánh sâu.
++const J = o => JSON.parse(JSON.stringify(o));
++function engine() {
++  const context = vm.createContext({ console });
++  for (const file of files) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context, { filename: file });
++  return vm.runInContext('createEngine()', context);
++}
++
++test('Tính toán: biểu thức trao đổi, chuỗi hiển thị và giá trị', () => {
++  const en = engine();
++  en.inputFraction(); en.inputDigit('1'); en.moveCursor('down'); en.inputDigit('2'); en.moveCursor('right');
++  en.inputOperator('+'); en.inputFunction('sin('); en.inputDigit('3'); en.inputDigit('0'); en.inputCloseParen(); en.equals();
++  const d = en.exportData();
++  assert.equal(d.v, 1); assert.equal(d.mode, 'calculate'); assert.equal(d.angleUnit, 'deg');
++  assert.equal(d.expr, '((1)/(2))+sin(30)'); assert.equal(d.text, '1/2+sin(30)'); assert.equal(d.value, 1);
++});
++
++test('Tính toán: log cơ số, căn bậc ba, căn bậc hai', () => {
++  const en = engine();
++  en.inputLogN(); en.inputDigit('2'); en.moveCursor('right'); en.inputDigit('8'); en.moveCursor('right');
++  en.inputOperator('+'); en.inputCbrt(); en.inputDigit('8'); en.equals();
++  assert.equal(en.exportData().expr, 'logb(2,8)+cbrt(8)');
++  en.inputSqrt(); en.inputDigit('2'); en.equals();
++  const d = en.exportData(); assert.equal(d.expr, 'sqrt(2)'); assert.ok(Math.abs(d.value - Math.SQRT2) < 1e-12);
++});
++
++test('Tính toán: thành phần không dịch được (Ans) thì expr là null, vẫn có text và value', () => {
++  const en = engine();
++  en.inputDigit('4'); en.equals(); en.inputAns(); en.inputOperator('×'); en.inputDigit('2'); en.equals();
++  const d = en.exportData(); assert.equal(d.expr, null); assert.equal(d.value, 8); assert.ok(d.text.includes('Ans'));
++});
++
++test('Bảng giá trị: hàm f, khoảng và các dòng đã sinh', () => {
++  const en = engine();
++  en.setCalcMode('table'); en.inputXVariable(); en.inputPower(); en.inputDigit('2'); en.moveCursor('right');
++  en.inputOperator('-'); en.inputDigit('1');
++  en.equals(); en.equals(); en.equals(); en.equals();
++  const d = J(en.exportData());
++  assert.equal(d.mode, 'table'); assert.equal(d.f, 'x^(2)-1'); assert.equal(d.g, null);
++  assert.deepEqual([d.start, d.end, d.step], [1, 5, 1]);
++  assert.deepEqual(d.rows.map(r => [r.x, r.f]), [[1, 0], [2, 3], [3, 8], [4, 15], [5, 24]]);
++});
++
++test('Thống kê hai biến: kiểu hồi quy và các dòng x, y, tần số', () => {
++  const en = engine();
++  en.setCalcMode('statistics'); en.setStatisticsType('linear');
++  for (const v of ['1', '2', '3']) { en.inputDigit(v); en.equals(); }
++  for (let i = 0; i < 3; i++) en.moveCursor('up');
++  en.moveCursor('right');
++  for (const v of ['3', '5', '8']) { en.inputDigit(v); en.equals(); }
++  const d = J(en.exportData());
++  assert.equal(d.mode, 'statistics'); assert.equal(d.type, 'linear'); assert.equal(d.twoVar, true);
++  assert.deepEqual(d.rows, [{ x: 1, y: 3, f: 1 }, { x: 2, y: 5, f: 1 }, { x: 3, y: 8, f: 1 }]);
++});
++
++test('Mode chưa hỗ trợ: unsupported, không lỗi', () => {
++  const en = engine(); en.setCalcMode('matrix');
++  const d = en.exportData(); assert.equal(d.mode, 'matrix'); assert.equal(d.unsupported, true);
++});
++
++test('bridge.js: chỉ trả lời trang chứa, theo đúng id; mở riêng thì không nghe', () => {
++  const run = (framed) => {
++    const listeners = [], sent = [], parent = { postMessage: (m, o) => sent.push([m, o]) };
++    const window = { addEventListener: (t, f) => listeners.push(f) };
++    window.parent = framed ? parent : window;
++    vm.runInNewContext(fs.readFileSync(path.join(root, 'bridge.js'), 'utf8'),
++      { window, engine: { exportData: () => ({ v: 1, mode: 'calculate', expr: '2+3', value: 5 }) } });
++    return { listeners, sent, parent };
++  };
++  const solo = run(false); assert.equal(solo.listeners.length, 0);
++  const f = run(true); assert.equal(f.listeners.length, 1);
++  f.listeners[0]({ source: {}, origin: 'https://x', data: { bitex: 'export', id: 1 } });
++  assert.equal(f.sent.length, 0, 'tin không đến từ trang chứa thì bỏ qua');
++  f.listeners[0]({ source: f.parent, origin: 'https://x', data: { bitex: 'export', id: 7 } });
++  assert.deepEqual(J(f.sent[0][0]), { bitex: 'export', id: 7, ok: true, data: { v: 1, mode: 'calculate', expr: '2+3', value: 5 } });
++  assert.equal(f.sent[0][1], 'https://x');
++  f.listeners[0]({ source: f.parent, origin: 'https://x', data: { bitex: 'hello', id: 8 } });
++  assert.equal(f.sent[1][0].ok, true); assert.equal(f.sent[1][0].v, 1);
++  assert.deepEqual(J(f.sent[1][0].features), ['calculate', 'table', 'statistics']);
++});
+diff --git a/docs/CONG-XUAT-DU-LIEU.md b/docs/CONG-XUAT-DU-LIEU.md
+new file mode 100644
+index 0000000..b8a868d
+--- /dev/null
++++ b/docs/CONG-XUAT-DU-LIEU.md
+@@ -0,0 +1,61 @@
++# Cổng xuất dữ liệu (bridge.js)
++
++Cho phép trang web chứa bản giả lập trong khung (`<iframe>`) **đọc** dữ liệu đang có trên máy để dùng ở ứng dụng khác, ví dụ Phòng Học Số gửi sang ToánPad để vẽ đồ thị, làm thống kê. Cổng chỉ đọc trạng thái: không bấm phím, không đổi màn hình, không đổi phép tính. Mở bản giả lập riêng (không nằm trong khung) thì cổng không làm gì.
++
++## Thành phần
++
++| Tệp | Nội dung |
++|---|---|
++| `engine.js` | `serializeForExchange(nodes)`: dịch cây biểu thức thành chuỗi trao đổi; `engine.exportData()`; `exportData()` của handler Bảng giá trị và Thống kê |
++| `bridge.js` | Nghe `postMessage` từ trang chứa, trả `engine.exportData()` |
++| `index.html`, `sw.js` | Nạp `bridge.js` sau `ui.js`; thêm vào bộ nhớ ngoại tuyến |
++| `bridge.test.js` | `node --test bridge.test.js` |
++
++## Giao thức
++
++```
++trang chứa → máy:  { bitex: 'hello',  id }
++máy → trang chứa:  { bitex: 'hello',  id, ok: true, v: 1, model: 'fx-580VN X', features: ['calculate','table','statistics'] }
++
++trang chứa → máy:  { bitex: 'export', id }
++máy → trang chứa:  { bitex: 'export', id, ok: true, data }      // data = engine.exportData()
++                   { bitex: 'export', id, ok: false, error }   // khi có lỗi
++```
++
++Máy chỉ trả lời tin đến từ đúng trang chứa (`event.source === window.parent`) và gửi lại về đúng origin của tin.
++
++## `engine.exportData()`
++
++Mọi kết quả có `v: 1` (phiên bản định dạng), `mode` (mode đang mở), `angleUnit` (`deg` | `rad` | `grad`).
++
++**Tính toán** (`mode: 'calculate'`): mục kết quả đang xem; nếu đang gõ thì là biểu thức đang gõ; vừa AC thì là mục cuối của lịch sử.
++
++```json
++{ "v": 1, "mode": "calculate", "angleUnit": "deg", "expr": "((1)/(2))+sin(30)", "text": "1/2+sin(30)", "value": 1 }
++```
++
++**Bảng giá trị** (`mode: 'table'`): ô lỗi là `null`; `g`, `gText` chỉ có khi đã nhập g(x).
++
++```json
++{ "v": 1, "mode": "table", "angleUnit": "deg", "f": "x^(2)-1", "fText": "x^(2)-1", "g": null, "gText": "",
++  "start": 1, "end": 5, "step": 1, "rows": [ { "x": 1, "f": 0, "g": null }, { "x": 2, "f": 3, "g": null } ] }
++```
++
++**Thống kê** (`mode: 'statistics'`): `type` là `id` trong `STATISTICS_TYPES` (`1var`, `linear`, `quad`, `log`, `exp-e`, `exp-ab`, `power`, `inverse`); mỗi dòng luôn đủ `x`, `y`, `f` như `newStatRow()`.
++
++```json
++{ "v": 1, "mode": "statistics", "angleUnit": "deg", "type": "linear", "label": "y=a+bx", "twoVar": true,
++  "frequency": false, "rows": [ { "x": 1, "y": 3, "f": 1 } ] }
++```
++
++**Mode khác**: `{ v, mode, angleUnit, unsupported: true }`.
++
++## Chuỗi trao đổi (`expr`, `f`, `g`)
++
++Một dòng, chỉ ký tự ASCII, dấu chấm thập phân: số, `x`, `+ - * / ^ ( ) ,`, hằng `pi`, `e`, hàm `sqrt cbrt root(x,n) abs ln log10 logb(b,x) sin cos tan asin acos atan sinh cosh tanh asinh acosh atanh`. Phân số viết `((tử)/(mẫu))`, hỗn số `(nguyên+(tử)/(mẫu))`, ×10ˣ viết `*10^(n)`. Đối số lượng giác theo `angleUnit`.
++
++Biểu thức có thành phần không dịch được (Σ, ∫, d/dx, Ans, biến nhớ A–F, M, hằng số khoa học, đổi đơn vị, GCD, Pol…) thì giá trị là `null`; bên nhận khi đó chỉ dùng số liệu (`value`, `rows`), vẫn có `text` / `fText` để hiển thị.
++
++## Mở rộng
++
++Thêm mode mới: viết `exportData()` trong handler của mode đó, thêm tên mode vào `features` của `bridge.js`, thêm ca vào `bridge.test.js`. Đổi cấu trúc dữ liệu thì tăng `v`.
+diff --git a/engine.js b/engine.js
+index e6fc47d..2b96d73 100644
+--- a/engine.js
++++ b/engine.js
+@@ -3515,6 +3515,65 @@ function serializeForEval(nodes) {
+ 
+ // Dịch cây thành chuỗi một dòng để HIỂN THỊ dạng văn bản (getDisplay và
+ // getState().buffer) — giữ cho phần đã có từ Tầng 0-4 hoạt động y như cũ.
++// Dịch cây thành chuỗi TRAO ĐỔI một dòng cho ứng dụng khác (cổng xuất dữ
++// liệu, bridge.js). Cú pháp trung tính, chỉ ASCII: + - * / ^ ( ) , số thập
++// phân dấu chấm, hằng pi và e, hàm sqrt cbrt root(x,n) abs ln log10
++// logb(b,x) sin cos tan asin acos atan sinh cosh tanh asinh acosh atanh.
++// Đối số lượng giác theo đơn vị góc của máy lúc xuất (ghi ở angleUnit).
++// Trả null khi biểu thức có thành phần không dịch được (Σ, ∫, d/dx, biến
++// nhớ, Ans…): bên nhận khi đó chỉ dùng số liệu, không dùng biểu thức.
++const EXCHANGE_FUNCS = [
++  ['sinh⁻¹(', 'asinh('], ['cosh⁻¹(', 'acosh('], ['tanh⁻¹(', 'atanh('],
++  ['sin⁻¹(', 'asin('], ['cos⁻¹(', 'acos('], ['tan⁻¹(', 'atan('],
++  ['sinh(', 'sinh('], ['cosh(', 'cosh('], ['tanh(', 'tanh('],
++  ['sin(', 'sin('], ['cos(', 'cos('], ['tan(', 'tan('],
++  ['log(', 'log10('], ['ln(', 'ln('], ['Abs(', 'abs('], ['√(', 'sqrt(']
++];
++const EXCHANGE_CHARS = { '×': '*', '÷': '/', '−': '-', 'π': 'pi', '²': '^2', '³': '^3' };
++function serializeForExchange(nodes) {
++  const part = list => {
++    const out = serializeForExchange(list);
++    if (out === null) throw new EngineError('exchange');
++    return out;
++  };
++  try {
++    let text = '';
++    for (const node of nodes) {
++      switch (node.type) {
++        case 'frac': text += '((' + part(node.num) + ')/(' + part(node.den) + '))'; break;
++        case 'sqrt': text += 'sqrt(' + part(node.arg) + ')'; break;
++        case 'cbrt': text += 'cbrt(' + part(node.arg) + ')'; break;
++        case 'abs': text += 'abs(' + part(node.arg) + ')'; break;
++        case 'sup': text += '^(' + part(node.exp) + ')'; break;
++        case 'pow10': text += '(10)^(' + part(node.exp) + ')'; break;
++        case 'times10': text += '*10^(' + part(node.exp) + ')'; break;
++        case 'epow': text += 'e^(' + part(node.exp) + ')'; break;
++        case 'nthroot': text += 'root(' + part(node.arg) + ',' + part(node.idx) + ')'; break;
++        case 'logn': text += 'logb(' + part(node.base) + ',' + part(node.arg) + ')'; break;
++        case 'mixed': text += '(' + part(node.int) + '+(' + part(node.num) + ')/(' + part(node.den) + '))'; break;
++        case 'char': {
++          if (node.constant || node.stat || node.eng || node.conversion || node.combinatoric || node.complexOutput) return null;
++          // Giữ nguyên ký tự; tên hàm (có thể là một nút "sin(" hoặc nhiều
++          // nút từng chữ) được đổi ở bước sau khi đã ghép xong cả chuỗi.
++          text += node.ch === '⁻¹' ? '^(-1)' : (EXCHANGE_CHARS[node.ch] || node.ch);
++          break;
++        }
++        default: return null;
++      }
++    }
++    for (const [from, to] of EXCHANGE_FUNCS) text = text.split(from).join(to);
++    // Chỉ nhận đúng các tên đã hẹn trong đặc tả; tên khác (Ans, biến nhớ A-F,
++    // GCD, Pol…) thì trả null để bên nhận không hiểu sai.
++    const names = text.match(/[A-Za-z]+[0-9]*/g) || [];
++    const allowed = /^(x|e|pi|sqrt|cbrt|root|abs|ln|log10|logb|a?(sin|cos|tan)h?)$/;
++    if (/[^0-9A-Za-z.+\-*\/^(),]/.test(text) || names.some(n => !allowed.test(n))) return null;
++    return text;
++  } catch (e) {
++    if (e instanceof EngineError && e.message === 'exchange') return null;
++    throw e;
++  }
++}
++
+ function serializeForDisplay(nodes) {
+   return nodes.map((node) => {
+     switch (node.type) {
+@@ -7693,6 +7752,17 @@ function createEngine(options = {}) {
+         return type;
+       },
+ 
++      // Cổng xuất dữ liệu (bridge.js): kiểu và bảng số liệu đang nhập.
++      exportData() {
++        return {
++          type: type.id,
++          label: type.label,
++          twoVar: !!type.twoVar,
++          frequency: !!statisticsFrequency,
++          rows: rows.map(r => ({ x: Number(r.x), y: Number(r.y), f: Number(r.f) }))
++        };
++      },
++
+       getState() {
+         if (screen === 'stats') {
+           const stats = compute();
+@@ -8253,6 +8323,20 @@ function createEngine(options = {}) {
+         return false;
+       },
+ 
++      // Cổng xuất dữ liệu (bridge.js): hàm f, g (chuỗi trao đổi và chuỗi hiển
++      // thị), khoảng Start/End/Step và các dòng đã sinh. Ô lỗi là null.
++      exportData() {
++        const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : null);
++        return {
++          f: fNodes.length ? serializeForExchange(fNodes) : null,
++          fText: fNodes.length ? serializeForDisplay(fNodes) : '',
++          g: hasG() ? serializeForExchange(gNodes) : null,
++          gText: hasG() ? serializeForDisplay(gNodes) : '',
++          start: num(start), end: num(end), step: num(step),
++          rows: xs.map((x, i) => ({ x: num(x), f: num(fVals[i]), g: hasG() ? num(gVals[i]) : null }))
++        };
++      },
++
+       getState() {
+         if (screen === 'func') {
+           return { mode: 'table', screen: 'func', prompt: editing === 'f' ? 'f(x)=' : 'g(x)=' };
+@@ -9196,6 +9280,29 @@ function createEngine(options = {}) {
+       return calcMode;
+     },
+ 
++    // Cổng xuất dữ liệu cho ứng dụng khác (bridge.js, xem docs/CONG-XUAT-DU-LIEU.md).
++    // Chỉ ĐỌC trạng thái, không đổi màn hình, con trỏ hay phép tính.
++    // v: phiên bản định dạng. Tính toán: biểu thức (nhập đang gõ hoặc mục kết
++    // quả đang xem) và giá trị; Bảng, Thống kê: do handler của mode trả.
++    exportData() {
++      const base = { v: 1, mode: calcMode, angleUnit };
++      if (modeHandler && typeof modeHandler.exportData === 'function') {
++        return { ...base, ...modeHandler.exportData() };
++      }
++      if (calcMode === 'calculate') {
++        const entry = viewEntry() || (mode === 'input' && root.length === 0 ? history[history.length - 1] : null);
++        const nodes = entry ? entry.nodes : root;
++        const value = entry && typeof entry.value === 'number' && Number.isFinite(entry.value) ? entry.value : null;
++        return {
++          ...base,
++          expr: nodes && nodes.length ? serializeForExchange(nodes) : null,
++          text: nodes && nodes.length ? serializeForDisplay(nodes) : '',
++          value
++        };
++      }
++      return { ...base, unsupported: true };
++    },
++
+     // Các lệnh điều hướng màn hình của OPTN Matrix.
+     matrixCommand(name) {
+       if (calcMode !== 'matrix' || !modeHandler ||
+diff --git a/index.html b/index.html
+index 94cb43a..3981ede 100644
+--- a/index.html
++++ b/index.html
+@@ -223,6 +223,7 @@
+   <script src="keypad.js"></script>
+   <script src="touch.js"></script>
+   <script src="ui.js"></script>
++  <script src="bridge.js"></script>
+   <script src="keyboard.js"></script>
+   <script src="feedback.js"></script>
+   <script src="app.js"></script>
+diff --git a/sw.js b/sw.js
+index 2235c3e..38e620f 100644
+--- a/sw.js
++++ b/sw.js
+@@ -1,7 +1,7 @@
+ 'use strict';
+ // Build-release thay ID bằng hash cả gói để mỗi bản cache là một bộ đồng nhất.
+ const CACHE_NAME = 'calculator-shell-v13-rc1';
+-const SHELL_FILES = ["index.html","style.css","device.css","feedback.css","engine.js","complex.js","matrix.js","vector.js","verify.js","coefficient-editor.js","ratio.js","equation.js","inequality.js","statistics.js","distribution.js","base-n.js","table.js","keypad.js","ui.js","touch.js","keyboard.js","feedback.js","app.js","manifest.webmanifest","assets/device-face.svg","assets/device-face-blue.svg","assets/device-face-pink.svg","assets/menu-tiles.svg","assets/lcd-numerals.ttf","assets/lcd-text.ttf","assets/icon-180.png","assets/icon-192.png","assets/icon-512.png"];
++const SHELL_FILES = ["index.html","style.css","device.css","feedback.css","engine.js","complex.js","matrix.js","vector.js","verify.js","coefficient-editor.js","ratio.js","equation.js","inequality.js","statistics.js","distribution.js","base-n.js","table.js","keypad.js","ui.js","bridge.js","touch.js","keyboard.js","feedback.js","app.js","manifest.webmanifest","assets/device-face.svg","assets/device-face-blue.svg","assets/device-face-pink.svg","assets/menu-tiles.svg","assets/lcd-numerals.ttf","assets/lcd-text.ttf","assets/icon-180.png","assets/icon-192.png","assets/icon-512.png"];
+ const urls = SHELL_FILES.map(file => new URL(file, self.registration.scope).href);
+ self.addEventListener('install', event => {
+   event.waitUntil((async () => {
+-- 
+2.43.0
+

@@ -508,3 +508,16 @@ INIT.graph=function(){
   redraw(); pl.draw(); gSyncView(); gSpecial(); pl.draw();
 };
 
+/* ----- nhận số liệu từ Giả lập máy tính (Phòng Học Số, lệnh {toanpad:'graphData'}): thêm hàm f, g và các điểm của bảng giá trị, đặt khung nhìn vừa các điểm ----- */
+function numTxt(v){ const s=String(+(+v).toPrecision(12)); if(!/e/i.test(s)) return s; const p=s.toLowerCase().split('e'); return '('+p[0]+'*10^('+p[1]+'))'; }
+function graphImport(d){
+  const lists=(d.points||[]).map(L=>(L||[]).filter(p=>p&&isFinite(p[0])&&isFinite(p[1])&&p[0]!==null&&p[1]!==null)).filter(L=>L.length);
+  /* danh sách còn đúng hai hàm mẫu lúc mở ToánPad thì bỏ đi để hình chỉ có số liệu vừa gửi; hàm người dùng đã nhập thì giữ */
+  if(funcs.length===2&&funcs[0].expr==='x^3-3x+1'&&funcs[1].expr==='x+1'){ funcs.length=0; an.fi=0; }
+  (d.funcs||[]).forEach(e=>{ if(e) addFunc(String(e)); });
+  lists.forEach(L=>addFunc('['+L.map(p=>'['+numTxt(p[0])+','+numTxt(p[1])+']').join(',')+']'));
+  const all=[].concat.apply([],lists); if(!all.length) return;
+  let x0=Math.min.apply(null,all.map(p=>+p[0])), x1=Math.max.apply(null,all.map(p=>+p[0])), y0=Math.min.apply(null,all.map(p=>+p[1])), y1=Math.max.apply(null,all.map(p=>+p[1]));
+  if(x1-x0<1e-9){ x0-=1; x1+=1; } if(y1-y0<1e-9){ y0-=1; y1+=1; }
+  const mx=(x1-x0)*0.15, my=(y1-y0)*0.15; x0=Math.min(x0-mx,0); x1=Math.max(x1+mx,0); y0=Math.min(y0-my,0); y1=Math.max(y1+my,0);
+  const go=()=>{ if(pl&&pl.setView) pl.setView(x0,x1,y0,y1); }; go(); setTimeout(go,60); }

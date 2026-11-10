@@ -7,6 +7,7 @@
     "html": "view.html",
     "files": [
         "models.js",
+        "link.js",
         "emu.js",
         "en.js"
     ],
@@ -14,7 +15,9 @@
         "core"
     ],
     "tests": [
-        "tests/t_calc_emu.js"
+        "tests/t_calc_emu.js",
+        "tests/t_calc_link.mjs",
+        "tests/t_calc_link.js"
     ],
     "kem": [
         "emu/fx580vnx"
