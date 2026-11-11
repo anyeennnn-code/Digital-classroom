@@ -165,6 +165,13 @@ details>summary{cursor:pointer;color:var(--accent);font-size:14px}
 
 /* ---- ToánPad ---- */
 .tpframe{width:100%;height:max(640px,calc(100vh - 120px));border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);background:var(--surface);display:block}
+/* thanh cuộn ngang dùng chung (HSX trong core/app.js) */
+.hsx{overflow-x:auto;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 55%,transparent) transparent}
+.hsx.hsx-more{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent 100%)}
+.hsx::-webkit-scrollbar{display:block;height:6px}
+.hsx::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muted) 55%,transparent);border-radius:6px}
+.hsx::-webkit-scrollbar-track{background:transparent}
+.hsx.hsx-drag{cursor:grabbing;user-select:none;-webkit-user-select:none}
 </style>
 
 <div class="wrap">

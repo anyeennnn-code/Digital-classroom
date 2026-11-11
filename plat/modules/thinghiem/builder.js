@@ -176,3 +176,4 @@ function gotoBench(b){ const s=S(); if(!s) return; s.bench=b; s.sel=null; s.selW
 return {yc:(k,m)=>{ YC[k]=Object.assign(YC[k]||{},m); if(k===cur) updTitle(); }, ycOf:(k,t)=>(YC[k]||{})[t]||null, halted:()=>HALT, setHalt:setHalt, def:k=>DEF[k], mount:mount, unmount:unmount, refresh:refresh, gotoBench:gotoBench, setLeftTab:k=>setLeft(k), loadTpl:loadTpl, enterSim:enterSim, exitSim:exitSim, setLeft:setLeft, reg:(k,d)=>{ DEF[k]=d; }, start:start, stop:stop, note:note, change:change, addItem:(s,t,x,y,p)=>{ const tp=DEF[s.subj].T[t]; const o={id:uid(),t:t,x:x,y:y,rot:0,bench:s.bench,p:Object.assign(JSON.parse(JSON.stringify(tp.p||{})),p||{}),c:tp.accepts?{}:undefined}; s.items.push(o); return o; },
   wire:(s,a,ka,b,kb)=>{ s.wires.push({id:uid(),a:[a.id,ka],b:[b.id,kb],bench:s.bench}); }, byId:id=>S().items.find(o=>o.id===id), bbox:bbox, LW:LW, LH:LH, get cur(){ return cur; }, S:S, ST:ST};
 })();
+if(window.HSX) HSX.add('#bdBench');

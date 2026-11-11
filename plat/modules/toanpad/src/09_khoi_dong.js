@@ -1,6 +1,34 @@
 /* ---------- Khởi động ---------- */
 const map={'tinh-toan':'cas','do-thi':'graph','hinh-hoc':'geo','hinh-khong-gian':'solid','truc-so':'nl','day-so':'seq','thong-ke':'stat','tai-chinh':'fin'};
 show(map[(location.hash||'').slice(1)]||'cas');
+/* ----- Thanh cuộn ngang (hàng thẻ, hàng chủ đề…): khi không đủ chỗ hiện hết thì có thanh cuộn mỏng như thanh công cụ NoteMath,
+   mép bên còn nội dung mờ dần, giữ chuột kéo qua trái / phải, lăn chuột dọc thì cuộn ngang, thẻ đang chọn luôn trong tầm nhìn.
+   HSX.add('bộ chọn CSS') đăng ký; HSX.refresh() cập nhật (tự gọi khi đổi cỡ, bấm, đổi trang). CSS lớp .hsx đi kèm. ----- */
+const HSX=(function(){ const sels=[]; let drag=null, noClick=0;
+  const all=()=>sels.length?[...document.querySelectorAll(sels.join(','))]:[];
+  const hit=t=>t&&t.closest&&sels.length?t.closest(sels.join(',')):null;
+  function upd(el){ const max=el.scrollWidth-el.clientWidth, more=max>2; el.classList.toggle('hsx-more',more);
+    el.style.setProperty('--fl',more&&el.scrollLeft>2?'28px':'0px'); el.style.setProperty('--fr',more&&el.scrollLeft<max-2?'28px':'0px'); }
+  function reveal(el){ if(el.scrollWidth<=el.clientWidth+2) return; const a=el.querySelector('[aria-selected="true"],[aria-pressed="true"],.active,.on'); if(!a) return;
+    const r=a.getBoundingClientRect(), e=el.getBoundingClientRect(); if(!e.width) return;
+    if(r.left<e.left+28) el.scrollLeft-=e.left+28-r.left; else if(r.right>e.right-28) el.scrollLeft+=r.right-(e.right-28); }
+  function refresh(){ all().forEach(el=>{ el.classList.add('hsx'); if(!el.__hsx&&window.ResizeObserver){ el.__hsx=new ResizeObserver(()=>{ upd(el); reveal(el); upd(el); }); el.__hsx.observe(el); } reveal(el); upd(el); }); }
+  document.addEventListener('scroll',e=>{ const el=e.target&&e.target.nodeType===1?hit(e.target):null; if(el===e.target) upd(el); },true);
+  document.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse'||e.button!==0) return; const el=hit(e.target); if(!el||el.scrollWidth<=el.clientWidth+2) return; drag={el:el,x:e.clientX,sl:el.scrollLeft,id:e.pointerId,moved:false}; });
+  document.addEventListener('pointermove',e=>{ if(!drag||e.pointerId!==drag.id) return; const dx=e.clientX-drag.x;
+    if(!drag.moved&&Math.abs(dx)>5){ drag.moved=true; drag.el.classList.add('hsx-drag'); try{ drag.el.setPointerCapture(e.pointerId); }catch(_){} }
+    if(drag.moved){ drag.el.scrollLeft=drag.sl-dx; e.preventDefault(); } });
+  const end=e=>{ if(!drag||e.pointerId!==drag.id) return; if(drag.moved){ noClick=Date.now(); drag.el.classList.remove('hsx-drag'); try{ drag.el.releasePointerCapture(e.pointerId); }catch(_){} } drag=null; };
+  document.addEventListener('pointerup',end); document.addEventListener('pointercancel',end);
+  /* kéo xong thì không tính là bấm vào thẻ */
+  document.addEventListener('click',e=>{ if(Date.now()-noClick<300&&hit(e.target)){ e.preventDefault(); e.stopPropagation(); noClick=0; return; } if(hit(e.target)) setTimeout(refresh,30); },true);
+  document.addEventListener('wheel',e=>{ const el=hit(e.target); if(!el||Math.abs(e.deltaY)<=Math.abs(e.deltaX)) return; const max=el.scrollWidth-el.clientWidth; if(max<=2) return;
+    const b=el.scrollLeft; el.scrollLeft=Math.max(0,Math.min(max,b+e.deltaY)); if(el.scrollLeft!==b) e.preventDefault(); },{passive:false});
+  window.addEventListener('resize',()=>refresh()); window.addEventListener('hashchange',()=>setTimeout(refresh,50));
+  return { add:s=>{ if(sels.indexOf(s)<0) sels.push(s); refresh(); }, refresh:refresh, upd:upd };
+})();
+window.HSX=HSX;
+HSX.add('.tabs,.chips,.seg');
 
 /* ---------- Chụp hình: canvas, SVG (nhúng sẵn màu, nét, cỡ chữ đang hiển thị), chữ HTML của JSXGraph ---------- */
 const DLP=['fill','fill-opacity','stroke','stroke-width','stroke-dasharray','stroke-opacity','stroke-linecap','stroke-linejoin','opacity','font-family','font-size','font-style','font-weight','text-anchor','dominant-baseline','visibility','display'];
