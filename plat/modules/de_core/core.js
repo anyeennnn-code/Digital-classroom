@@ -12,6 +12,8 @@ function commit(fn,label,opts){ opts=opts||{}; const before=JSON.stringify(doc);
   try{ const r=fn(d); if(r&&r.format) d=r; }catch(er){ PHS.err('de_core',er,'sửa đề · '+(label||'')); return false; }
   const errs=L.validate(d); if(errs.length){ PHS.err('de_core',new Error(errs.join('; ')),'sửa đề · '+(label||'')); return false; }
   const now=Date.now(), merge=opts.merge&&last&&last.key===opts.merge&&now-last.t<1000;
+  /* opts.noUndo: cập nhật tự động (hình liên kết, F-B5) không tạo bước hoàn tác riêng và không xóa lịch sử làm lại */
+  if(opts.noUndo){ d.meta.updated=now; doc=d; [undoS,redoS].forEach(S=>S.forEach((j,i)=>{ try{ const o=JSON.parse(j); if(opts.patch) opts.patch(o); S[i]=JSON.stringify(o); }catch(e){} })); emit('de:changed',{label:label||'',silent:!!opts.silent,auto:true}); scheduleSave(); return true; }
   if(!merge){ undoS.push(before); if(undoS.length>MAXU) undoS.shift(); }
   redoS=[]; last=opts.merge?{key:opts.merge,t:now}:null;
   d.meta.updated=now; doc=d; emit('de:changed',{label:label||'',silent:!!opts.silent,merge:!!merge}); scheduleSave(); return true; }

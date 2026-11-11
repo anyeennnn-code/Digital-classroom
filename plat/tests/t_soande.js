@@ -95,8 +95,8 @@ const paste = (page, sel, text) => page.evaluate(([sel, text]) => { const el = d
   check('F-A6 tải lại trang mở lại đề vừa sửa', re.id === id1 && re.t === 'Đề thử nghiệm gõ' && re.q === 3, JSON.stringify(re) + ' ' + id1);
   check('F-A6 con trỏ về đúng chỗ cũ', await page.evaluate(() => { const a = document.activeElement; return a && a.dataset && a.dataset.f === 'stem' && a.dataset.b === DE.doc().blocks[0].id && DE.editor.caret(a) === 3; }));
   // Đề của tôi
-  await page.click('#deNew'); await page.waitForTimeout(200); await page.evaluate(() => DE.saveNow());
-  await page.click('#deMine'); await page.waitForTimeout(300);
+  await page.click('#deNew'); await page.waitForTimeout(200); await page.evaluate(() => DE.saveNow()); await page.waitForTimeout(300);
+  await page.click('#deMine'); await page.waitForFunction(() => document.querySelectorAll('#deSide .de-mine li').length >= 2, null, { timeout: 5000 }).catch(() => {});
   check('F-A6 Đề của tôi có cả hai đề', (await page.$$('#deSide .de-mine li')).length >= 2);
   await page.click(`#deSide li[data-id="${id1}"] [data-m="dup"]`); await page.waitForTimeout(300);
   check('F-A6 Nhân bản đề', (await page.$$('#deSide .de-mine li')).length >= 3 && /bản sao/.test(await page.textContent('#deSide')));

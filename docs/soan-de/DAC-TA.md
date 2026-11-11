@@ -639,3 +639,11 @@ Giai đoạn D có thể làm song song với B nếu có người làm riêng T
 3. Để lại, quyết định ở giai đoạn C.
 4. Chấp nhận PDF dạng ảnh tới giai đoạn C (F-C4 nâng lên PDF chữ thật).
 5. Tạm dùng đề mẫu do Claude soạn (`plat/tests/fixtures/de-mau-2025.txt`); thay bằng đề thật khi giáo viên gửi.
+
+---
+
+## 8. Tình trạng thực hiện
+
+- Giai đoạn A: xong (phiên bản 33, 07/11/2026).
+- Giai đoạn B (F-B1…F-B5): xong (phiên bản 44, 11/11/2026), module `de_figure`, kiểm thử `plat/tests/t_soande_b.js`. Khác đặc tả một chỗ: kéo từ ToánPad do chính khung ToánPad giữ con trỏ và gửi tọa độ (`{de:'drag-move'}`) thay cho lớp phủ trong suốt, vì lớp phủ chặn thao tác trên bảng.
+- Giai đoạn D (F-D1…F-D4): xong (phiên bản 44), kiểm thử `plat/tests/t_toanpad_de.js`.

@@ -284,7 +284,7 @@ function renderF(){
   });
   $('#fAdd').hidden=$('#qAdd').hidden=$('#gTpl').hidden=funcs.length>=MAXF;
 }
-function redraw(){
+function redraw(){ if(window.TPDE) TPDE.changed('graph');
   Object.keys(defs.f).forEach(k=>{ if(defs.f[k].auto) delete defs.f[k]; }); Object.keys(gpar).forEach(k=>{ gpar[k].used=false; });
   funcs.forEach((f,i)=>{
     f.kind=null; f.fn=null; f.fam=null; f.F=null; f.test=null; f.par=null; f.pts=null; f.conic=null; f.note=''; f.cond=null; f.bf=null; let err='';

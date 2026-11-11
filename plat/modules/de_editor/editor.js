@@ -51,7 +51,7 @@ function solToBlocks(inl){ const ps=[[]]; inl.forEach(x=>{ if(x.t==='br') ps.pus
 function setField(d,b,f,content){
   if(b==='_header'){ const k=f.slice(2), lines=[[]]; content.forEach(x=>{ if(x.t==='br') lines.push([]); else lines[lines.length-1].push(x); }); d.header[k]=lines.map(l=>L.plain(l)).filter((s,i,a)=>s||i<a.length-1); return; }
   const B=blk(d,b); if(!B) throw new Error('Không thấy khối '+b);
-  if(f==='para') B.content=content; else if(f==='stem') B.stem=content; else if(f==='sol') B.solution=solToBlocks(content);
+  if(f==='para') B.content=content; else if(f==='stem') B.stem=content; else if(f==='sol') B.solution=solToBlocks(content).concat((B.solution||[]).filter(x=>x.kind==='figure'));
   else if(f.indexOf('opt:')===0) B.options[+f.slice(4)].content=content; }
 const getContent=(B,f)=>f==='para'?B.content:f==='stem'?B.stem:f.indexOf('opt:')===0?B.options[+f.slice(4)].content:[];
 

@@ -94,6 +94,31 @@ window.NOTEMATH={
   /* chèn một dòng chữ vào trang đang mở (Máy tính dùng) */
   insertText(text){ location.hash='notemath'; return start().then(a=>{ if(a) a.bus.emit('content:insert-text',{ text:String(text) },'core'); return !!a; }); },
   /* chèn một hình (dataURL) vào trang đang mở; opt: { w, h (cỡ gốc, điểm ảnh), source (để "Mở lại ở nơi tạo"), caption (chữ đặt dưới hình) } */
-  insertImage(dataURL,opt){ location.hash='notemath'; return start().then(a=>{ if(a) a.bus.emit('content:insert-image',Object.assign({ src:String(dataURL) },opt||{}),'core'); return !!a; }); }
+  insertImage(dataURL,opt){ location.hash='notemath'; return start().then(a=>{ if(a) a.bus.emit('content:insert-image',Object.assign({ src:String(dataURL) },opt||{}),'core'); return !!a; }); },
+  /* Hình cho phân hệ Soạn đề (F-B2, F-B5): ref = { docId, pageId, objectIds } */
+  figure:{
+    /** vùng đang chọn ở công cụ Chọn: { ref, rect (toạ độ màn hình của khung chọn) } hoặc null */
+    selection(){ if(!app) return null; let ids=[]; try{ ids=app.registry.commands.execute('edit.selection')||[]; }catch(e){ return null; }
+      const doc=app.store.getDoc(), pg=app.store.currentPage(), objs=pg.objects.filter(o=>ids.indexOf(o.id)>=0); if(!objs.length) return null;
+      const b=bbox(objs), v=app.canvas.getView(), r=document.getElementById('nm-canvas').getBoundingClientRect();
+      return { ref:{ docId:doc.id, pageId:pg.id, objectIds:objs.map(o=>o.id) }, rect:{ left:r.left+v.panX+b.x*v.zoom, top:r.top+v.panY+b.y*v.zoom, width:b.w*v.zoom, height:b.h*v.zoom } }; },
+    /** 'ok' | 'missing' (sổ đang mở nhưng đối tượng gốc đã xóa) | 'closed' (sổ gốc không mở) */
+    status(ref){ if(!app||!ref) return 'closed'; const doc=app.store.getDoc(); if(doc.id!==ref.docId) return 'closed';
+      const pg=doc.pages.find(p=>p.id===ref.pageId), have=pg?pg.objects.filter(o=>(ref.objectIds||[]).indexOf(o.id)>=0):[]; return have.length?'ok':'missing'; },
+    /** vẽ các đối tượng ra ảnh PNG nền trong suốt, gấp 2 lần, viền đệm 12 px. null nếu không còn đối tượng nào. */
+    render(ref,scale){ if(!app||!ref) return null; scale=scale||2; const doc=app.store.getDoc(); if(doc.id!==ref.docId) return null;
+      const pi=doc.pages.findIndex(p=>p.id===ref.pageId); if(pi<0) return null; const page=doc.pages[pi], objs=page.objects.filter(o=>(ref.objectIds||[]).indexOf(o.id)>=0); if(!objs.length) return null;
+      const PAD=12, b=bbox(objs), c=document.createElement('canvas'); c.width=Math.max(1,Math.round((b.w+2*PAD)*scale)); c.height=Math.max(1,Math.round((b.h+2*PAD)*scale));
+      const g=c.getContext('2d'); g.scale(scale,scale); g.translate(PAD-b.x,PAD-b.y); const env={ doc, page, pageIndex:pi, view:app.canvas.getView(), exporting:true, W:b.w, H:b.h };
+      objs.forEach(o=>app.renderers.drawObject(g,o,env)); return { png:c.toDataURL('image/png'), natural:{ w:c.width, h:c.height } }; },
+    /** gọi fn() mỗi khi sổ thay đổi (Soạn đề tự lọc theo đối tượng). Trả về hàm hủy. */
+    onChange(fn){ let off=null, dead=false; start().then(a=>{ if(!a||dead) return; off=a.bus.on('doc:changed',()=>{ try{ fn(); }catch(e){ PHS.err('notemath',e,'báo đổi hình'); } },'core'); }); return ()=>{ dead=true; if(typeof off==='function') off(); }; },
+    onSelection(fn){ return start().then(a=>{ if(a) a.bus.on('selection:changed',p=>{ try{ fn(p); }catch(e){} },'core'); }); },
+    /** mở lại đúng trang và chọn sẵn các đối tượng của hình. false nếu sổ gốc không mở. */
+    reveal(ref){ return start().then(a=>{ if(!a||!ref) return false; const doc=a.store.getDoc(); if(doc.id!==ref.docId) return false; const pi=doc.pages.findIndex(p=>p.id===ref.pageId); if(pi<0) return false;
+      a.store.setUI({ currentPage:pi },'core'); try{ a.tools.activate('edit.select'); }catch(e){} try{ a.registry.commands.execute('edit.select',ref.objectIds||[]); }catch(e){}
+      const objs=doc.pages[pi].objects.filter(o=>(ref.objectIds||[]).indexOf(o.id)>=0); if(objs.length){ try{ a.canvas.reveal(bbox(objs)); }catch(e){} } a.canvas.invalidate(); return true; }); }
+  }
 };
+function bbox(objs){ let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity; objs.forEach(o=>{ x0=Math.min(x0,o.x,o.x+o.w); y0=Math.min(y0,o.y,o.y+o.h); x1=Math.max(x1,o.x,o.x+o.w); y1=Math.max(y1,o.y,o.y+o.h); }); return { x:x0, y:y0, w:Math.max(1,x1-x0), h:Math.max(1,y1-y0) }; }
 })();

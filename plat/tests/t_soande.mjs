@@ -110,3 +110,38 @@ test('upgrade: mở đề thiếu trường vẫn hợp lệ; tệp lạ báo l�
   assert.throws(() => L.upgrade({ format: 'x' }));
 });
 test('slug: tên tệp không dấu', () => { assert.equal(L.slug('Đề kiểm tra giữa kì I – Toán 12'), 'De-kiem-tra-giua-ki-I-Toan-12'); });
+
+/* ---------- Giai đoạn B: hình trong đề ---------- */
+const LAY = { pages: [{ left: 0, top: 0, right: 800, bottom: 1100 }],
+  questions: [{ qid: 'q3', top: 300, bottom: 420, sol: { top: 380, bottom: 420 } }, { qid: 'q4', top: 440, bottom: 520, sol: null }],
+  gaps: [{ at: 0, y: 100 }, { at: 3, y: 290 }, { at: 4, y: 430 }, { at: 5, y: 530 }] };
+test('F-B2 resolveDrop: vùng đề bài, phương án → dưới đề bài; lời giải → lời giải; khe → khối hình; ngoài trang → hủy', () => {
+  assert.deepEqual(L.resolveDrop(LAY, { x: 100, y: 310 }), { where: 'q', qid: 'q3' });
+  assert.deepEqual(L.resolveDrop(LAY, { x: 100, y: 360 }), { where: 'q', qid: 'q3' });
+  assert.deepEqual(L.resolveDrop(LAY, { x: 100, y: 400 }), { where: 'sol', qid: 'q3' });
+  assert.deepEqual(L.resolveDrop(LAY, { x: 100, y: 432 }), { where: 'block', at: 4 });
+  assert.deepEqual(L.resolveDrop(LAY, { x: 100, y: 600 }), { where: 'block', at: 5 });
+  assert.equal(L.resolveDrop(LAY, { x: 900, y: 310 }), null);
+  assert.equal(L.resolveDrop(LAY, { x: 100, y: 1200 }), null);
+});
+test('F-B2 bề rộng mặc định: kích thước thật 1:1 (ảnh gấp 2), không vượt vùng chữ, tối thiểu 0,25', () => {
+  assert.equal(L.defaultWidth({ w: 640, h: 480 }, 640), 0.5);
+  assert.equal(L.defaultWidth({ w: 4000, h: 10 }, 640), 1);
+  assert.equal(L.defaultWidth({ w: 100, h: 10 }, 640), 0.25);
+  assert.equal(L.clampWidth(0.034), 0.1); assert.equal(L.clampWidth(1.7), 1); assert.equal(L.clampWidth(0.555), 0.56);
+});
+test('F-B2 insertFigure: dưới đề bài, khối riêng ở khe (số câu không đổi), lời giải; đề vẫn hợp lệ; ảnh không dùng thì dọn khi lưu', () => {
+  const d = doc([L.question('mc', L.txt('Câu A')), L.question('sa', L.txt('Câu B'))]);
+  const pay = { png: 'data:image/png;base64,AAA', natural: { w: 400, h: 300 }, source: { app: 'notemath', link: 'live', ref: { docId: 'nb1', pageId: 'pg1', objectIds: ['o1'] } } };
+  const n0 = [...L.numberQuestions(d.blocks, d.numbering).values()];
+  const f1 = L.insertFigure(d, { where: 'q', qid: d.blocks[0].id }, L.figureFrom(pay, 640), pay.png);
+  const f2 = L.insertFigure(d, { where: 'block', at: 1 }, L.figureFrom(pay, 640), pay.png);
+  const f3 = L.insertFigure(d, { where: 'sol', qid: d.blocks[2].id }, L.figureFrom(pay, 640), pay.png);
+  assert.equal(d.blocks[0].figures[0].id, f1); assert.equal(d.blocks[1].kind, 'figure'); assert.equal(d.blocks[2].solution[0].figure.id, f3);
+  assert.deepEqual([...L.numberQuestions(d.blocks, d.numbering).values()], n0);
+  assert.deepEqual(L.validate(d), []); assert.equal(Object.keys(d.assets).length, 3);
+  assert.equal(L.findFigure(d, f2).kind, 'block'); assert.equal(L.allFigures(d).length, 3);
+  assert.equal(d.blocks[0].figures[0].source.ref.objectIds[0], 'o1'); assert.equal(d.blocks[0].figures[0].align, 'center'); assert.equal(d.blocks[0].figures[0].width, 0.31);
+  L.removeFigure(d, f2); L.gcAssets(d); assert.equal(Object.keys(d.assets).length, 2); assert.deepEqual(L.validate(d), []);
+  const hs = L.studentCopy(d); assert.equal(hs.blocks[0].figures.length, 1, 'bản học sinh giữ hình đề bài'); assert.equal(hs.blocks[1].solution.length, 0, 'bỏ hình trong lời giải');
+});

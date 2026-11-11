@@ -91,6 +91,43 @@ const answerTooLong=a=>String(a||'').replace(/\s/g,'').length>4;
 /** Tên tệp không dấu. */
 const slug=s=>String(s||'de').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'de';
 
+/* ---------- Giai đoạn B: hình trong đề (F-B2 … F-B5) ---------- */
+/** Bề rộng mặc định (tỉ lệ vùng chữ): ảnh vẽ gấp 2 nên kích thước thật là natural.w/2; không vượt vùng chữ, tối thiểu 0,25. */
+function defaultWidth(natural,W){ const w=natural&&natural.w>0&&W>0?natural.w/2/W:0.5; return Math.round(Math.max(0.25,Math.min(1,w))*100)/100; }
+const clampWidth=w=>Math.round(Math.max(0.1,Math.min(1,+w||0.5))*100)/100;
+/** Tạo Figure từ FigurePayload (mục F-B2). Ảnh vào doc.assets qua insertFigure. */
+function figureFrom(payload,W){ const src=payload&&payload.source||{app:'notemath',link:'live',ref:{}};
+  return { id:uid('fg'), assetId:null, svg:payload&&payload.svg||null, natural:{w:+(payload&&payload.natural&&payload.natural.w)||0,h:+(payload&&payload.natural&&payload.natural.h)||0},
+    width:defaultWidth(payload&&payload.natural,W), align:'center', source:{app:src.app||'notemath',link:src.link==='snapshot'?'snapshot':'live',ref:clone(src.ref||{})}, caption:null }; }
+/**
+ * F-B2: thả hình ở điểm `pt` → chỗ chèn. Hàm thuần, toạ độ cùng hệ với `layout` (toạ độ màn hình của trình soạn).
+ * layout = { pages:[{left,top,right,bottom}], questions:[{qid,top,bottom,stemBottom,sol:{top,bottom}|null}], gaps:[{at,y}] }
+ *   questions: khung của từng câu (theo màn hình); gaps: khe giữa các khối ngoài câu, `at` là chỉ số chèn trong doc.blocks.
+ * Trả về { where:'q', qid } (dưới đề bài) | { where:'sol', qid } (lời giải) | { where:'block', at } | null (ngoài trang: hủy).
+ */
+function resolveDrop(layout,pt){ if(!layout||!pt) return null;
+  const inPage=(layout.pages||[]).some(p=>pt.x>=p.left&&pt.x<=p.right&&pt.y>=p.top&&pt.y<=p.bottom); if(!inPage) return null;
+  const q=(layout.questions||[]).find(r=>pt.y>=r.top&&pt.y<=r.bottom);
+  if(q){ if(q.sol&&pt.y>=q.sol.top&&pt.y<=q.sol.bottom) return {where:'sol',qid:q.qid}; return {where:'q',qid:q.qid}; }
+  let best=null; (layout.gaps||[]).forEach(g=>{ const d=Math.abs(pt.y-g.y); if(!best||d<best.d) best={d:d,at:g.at}; });
+  return best?{where:'block',at:best.at}:null; }
+/** Chèn hình (fig, ảnh dataURL) vào doc tại target. Trả về fig.id. Dùng trong DE.commit. */
+function insertFigure(doc,target,fig,png){ const f=clone(fig); if(!f.id) f.id=uid('fg'); if(png){ const a=uid('as'); doc.assets=doc.assets||{}; doc.assets[a]=png; f.assetId=a; }
+  if(target.where==='q'){ const q=doc.blocks.find(b=>b.id===target.qid); if(!q||q.kind!=='question') throw new Error('Không thấy câu '+target.qid); q.figures=q.figures||[]; q.figures.push(f); }
+  else if(target.where==='sol'){ const q=doc.blocks.find(b=>b.id===target.qid); if(!q||q.kind!=='question') throw new Error('Không thấy câu '+target.qid); q.solution=q.solution||[]; q.solution.push({id:uid('b'),kind:'figure',figure:f}); }
+  else { const at=Math.max(0,Math.min(doc.blocks.length,target.at|0)); doc.blocks.splice(at,0,{id:uid('b'),kind:'figure',figure:f}); }
+  return f.id; }
+/** Tìm hình theo id ở mọi chỗ: { fig, holder, list, index, kind:'q'|'sol'|'block' } hoặc null. */
+function findFigure(doc,id){ let r=null; (doc.blocks||[]).forEach((b,i)=>{ if(r) return;
+  if(b.kind==='figure'&&b.figure&&b.figure.id===id) r={fig:b.figure,holder:b,list:doc.blocks,index:i,kind:'block'};
+  if(b.kind==='question'){ (b.figures||[]).forEach((f,j)=>{ if(!r&&f.id===id) r={fig:f,holder:b,list:b.figures,index:j,kind:'q'}; });
+    (b.solution||[]).forEach((s,j)=>{ if(!r&&s.kind==='figure'&&s.figure&&s.figure.id===id) r={fig:s.figure,holder:b,list:b.solution,index:j,kind:'sol'}; }); } }); return r; }
+/** Gỡ hình khỏi đề (ảnh dọn khi lưu). Trả về Figure đã gỡ. */
+function removeFigure(doc,id){ const r=findFigure(doc,id); if(!r) return null; r.list.splice(r.index,1); return r.fig; }
+/** Mọi hình của đề (để cập nhật hình liên kết). */
+function allFigures(doc){ const out=[]; (doc.blocks||[]).forEach(b=>{ if(b.kind==='figure'&&b.figure) out.push(b.figure); if(b.kind==='question'){ (b.figures||[]).forEach(f=>out.push(f)); (b.solution||[]).forEach(s=>{ if(s.kind==='figure'&&s.figure) out.push(s.figure); }); } }); return out; }
+
+Object.assign(L,{ defaultWidth:defaultWidth, clampWidth:clampWidth, figureFrom:figureFrom, resolveDrop:resolveDrop, insertFigure:insertFigure, findFigure:findFigure, removeFigure:removeFigure, allFigures:allFigures });
 Object.assign(L,{ FORMAT:FORMAT, VERSION:VERSION, QTYPES:QTYPES, uid:uid, clone:clone, txt:txt, plain:plain, ilen:ilen, splitInl:splitInl, norm:norm, ltrim:ltrim, rtrim:rtrim, trim:trim,
   newDoc:newDoc, para:para, part:part, question:question, blankOptions:blankOptions, setQtype:setQtype, numberQuestions:numberQuestions, chooseLayout:chooseLayout,
   validate:validate, gcAssets:gcAssets, upgrade:upgrade, studentCopy:studentCopy, checkExam:checkExam, answerTooLong:answerTooLong, slug:slug });

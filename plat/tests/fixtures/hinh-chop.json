@@ -1,0 +1,54 @@
+{
+ "version": 1,
+ "tab": "solid",
+ "solid": {
+  "data": {
+   "kind": "pyr",
+   "d": {
+    "a": 4,
+    "h": 4
+   },
+   "up": [
+    {
+     "id": "u5",
+     "name": "M",
+     "t": "mid",
+     "ids": [
+      "v4",
+      "v0"
+     ]
+    }
+   ],
+   "us": [],
+   "uf": [
+    {
+     "id": "f6",
+     "type": "sec",
+     "ids": [
+      "u5",
+      "v2",
+      "v3"
+     ]
+    }
+   ],
+   "ms": [],
+   "uid": 6,
+   "hide": {},
+   "paint": {
+    "f6": 0
+   },
+   "lab": 16,
+   "fsz": {}
+  },
+  "yaw": -0.6,
+  "pitch": 0.32,
+  "zoom": 1,
+  "opts": {
+   "solidAxes": false,
+   "solidGrid": false,
+   "solidHidden": true,
+   "solidFill": true,
+   "solidLabels": true
+  }
+ }
+}

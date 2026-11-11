@@ -1,0 +1,21 @@
+{
+    "id": "de_figure",
+    "name": "Soạn đề – hình vẽ vào đề",
+    "order": 89,
+    "desc": "Giai đoạn B: soạn song song Bảng ⇄ Đề, kéo hình từ NoteMath / ToánPad vào đề, chỉnh cỡ, căn lề, hình liên kết.",
+    "view": "soan-de",
+    "html": "view.html",
+    "files": [
+        "figure.js",
+        "en.js"
+    ],
+    "deps": [
+        "core",
+        "de_core",
+        "de_editor"
+    ],
+    "tests": [
+        "tests/t_soande_b.js",
+        "node --test tests/t_soande.mjs"
+    ]
+}

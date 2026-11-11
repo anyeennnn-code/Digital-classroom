@@ -50,7 +50,7 @@ const V3={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross:(a,b)=>[a[1]*b[2]-a[2
 const add3=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], mul3=(a,t)=>[a[0]*t,a[1]*t,a[2]*t], lerp3=(a,b,t)=>add3(a,mul3(V3.sub(b,a),t)), dist3=(a,b)=>V3.len(V3.sub(a,b));
 const nrmOf=(p,q,r)=>V3.cross(V3.sub(q,p),V3.sub(r,p));
 const YAW0=-2.0, PITCH0=0.3;
-let so={kind:'box',d:{},yaw:YAW0,pitch:PITCH0,sel:[],m:null,tool:'sel',grp:'pt',up:[],us:[],uf:[],ms:[],hide:{},pick:null,uid:0,c:[0,0,0],k:40,zoom:1,undo:[],redo:[],res:''};
+let so={kind:'box',d:{},yaw:YAW0,pitch:PITCH0,sel:[],m:null,tool:'sel',grp:'pt',up:[],us:[],uf:[],ms:[],hide:{},pick:null,uid:0,c:[0,0,0],k:40,zoom:1,undo:[],redo:[],res:'',paint:{},lab:15,fsz:{},pcol:0};
 const nid=p=>p+(++so.uid);
 const c3=p=>'('+fmt(p[0],2)+' ; '+fmt(p[1],2)+' ; '+fmt(p[2],2)+')';
 function areaVec(V,f){ let s=[0,0,0]; for(let i=0;i<f.length;i++){ const c=V3.cross(V[f[i]],V[f[(i+1)%f.length]]); s[0]+=c[0]/2;s[1]+=c[1]/2;s[2]+=c[2]/2; } return s; }
@@ -238,6 +238,10 @@ function solidDraw(){
     h+='<circle class="e" cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="'+f1(r)+'" style="fill:none"/>'; }
   if(showH) m.E.forEach(e=>{ if(!e.smooth&&!e.f.some(i=>vis[i])) h+=seg(VP[e.a],VP[e.b],'eh'); });
   if(fill&&m.F.length){ if(m.round){ const hull=hull2(VP); if(hull.length>2) h+=poly(hull,'face'); } else m.F.forEach((f,i)=>{ if(vis[i]) h+=poly(f.map(v=>VP[v]),'face'); }); }
+  // F-D1: mặt được tô (mặt khuất nhạt hơn); khi dùng công cụ Tô mặt thì mặt nào cũng bấm được
+  if(!m.round) m.F.forEach((f,i)=>{ const key='b:'+f.join(','), c=so.paint[key]; if(c!=null) h+=poly(f.map(v=>VP[v]),'paintf',' style="fill:'+PAINT3[c%PAINT3.length]+';fill-opacity:'+(vis[i]?0.35:0.18)+'"'); });
+  const fHits=so.tool==='paint'&&!m.round?m.F.map((f,i)=>({i:i,f:f,v:vis[i]})).sort((a,b)=>a.v-b.v).map(o=>poly(o.f.map(v=>VP[v]),'fhit',' data-pf="b:'+o.f.join(',')+'"')).join(''):'';
+  const eHits=(so.tool==='mid'||so.tool==='div')?m.E.filter(e=>!e.smooth&&m.names[e.a]&&m.names[e.b]).map(e=>seg(VP[e.a],VP[e.b],'ohit',' data-e="v'+e.a+',v'+e.b+'"')).join(''):'';
   // mặt vẽ thêm
   const X3={pr:pr,seg:seg,seg3:seg3,poly:poly,lineExt:lineExt,f1:f1,showH:showH,M:M,rad:rad,cut:occ};
   so.uf.forEach(f=>{ if(hid(f.id)) return; const xd=drawExt3(f,X3); if(xd){ h+=xd.h; hits+=xd.hits; if(so.pick===f.id) pk+=xd.pk; return; } const ok=f.ids.every(i=>M[i]); if(!ok) return; const ps=f.ids.map(i=>M[i].p);
@@ -257,18 +261,37 @@ function solidDraw(){
   // số đo đang chọn: vẽ đoạn vuông góc, đường kéo dài
   so.ms.forEach(o=>{ if(hid(o.id)||so.pick!==o.id) return; const r=measureOf(o,M); if(!r) return; (r.ext||[]).forEach(q=>{ const e2=lineExt(q[0],q[1]); h+=seg(pr(e2[0]),pr(e2[1]),'axn'); }); r.show.forEach(q=>{ h+=seg(pr(q[0]),pr(q[1]),'dl'); }); });
   if(so.sel.length>=2&&so.tool!=='sel'){ for(let i=0;i+1<so.sel.length;i++) if(P[so.sel[i]]&&P[so.sel[i+1]]) h+=seg(P[so.sel[i]],P[so.sel[i+1]],'dl'); }
+  // F-D1: mặt, thiết diện tự dựng được tô
+  so.uf.forEach(f=>{ const c=so.paint[f.id]; if(c==null||hid(f.id)) return; const Q=facePoly3(f,M); if(Q&&Q.length>2) h+=poly(Q.map(pr),'paintf',' style="fill:'+PAINT3[c%PAINT3.length]+';fill-opacity:.35"'); });
   h+=pk;
   const C2=pr(so.c);
   pts.forEach(o=>{ if(hid(o.id)) return;
     const p=P[o.id], dx=p[0]-C2[0], dy=p[1]-C2[1], d=Math.hypot(dx,dy), ox=d>1?dx/d*17:12, oy=d>1?dy/d*17:-12;
     h+='<circle class="v'+(o.user?' up':'')+(so.sel.indexOf(o.id)>=0||so.pick===o.id?' sel':'')+'" cx="'+f1(p[0])+'" cy="'+f1(p[1])+'" r="4.5"/>';
-    if(labels) h+='<text'+(o.user?' class="upt"':'')+' x="'+f1(p[0]+ox)+'" y="'+f1(p[1]+oy+5)+'" text-anchor="middle">'+esc(o.name)+'</text>';
+    const fz=so.fsz[o.id]||so.lab||15; if(labels) h+='<text'+(o.user?' class="upt"':'')+' x="'+f1(p[0]+ox)+'" y="'+f1(p[1]+oy+fz/3)+'" text-anchor="middle"'+(fz!==15?' style="font-size:'+fz+'px"':'')+'>'+esc(o.name)+'</text>';
   });
-  h+=hits;
+  h+=fHits+hits+eHits;
   pts.forEach(o=>{ if(hid(o.id)) return; const p=P[o.id]; h+='<circle class="hit" data-i="'+o.id+'" cx="'+f1(p[0])+'" cy="'+f1(p[1])+'" r="15"/>'; });
   if(!pts.length&&!m.V.length) h+='<text x="300" y="420" text-anchor="middle" style="font-weight:400">Thêm điểm theo tọa độ hoặc gõ lệnh, ví dụ A = (1; 2; 3).</text>';
   $('#solidSvg').innerHTML=h;
 }
+/* ---- F-D1, F-D2, F-D3 ---- */
+const PAINT3=['#F6C34A','#5DB7F0','#7ED08A','#F08C8C','#B79CF0','#F5A65B'];
+function facePoly3(f,M){ const ok=(f.ids||[]).every(i=>M[i]); if(!ok) return null; const ps=f.ids.map(i=>M[i].p);
+  if(f.type==='sec'){ const S=sectionOf(ps); return S?S.pts:null; } if(f.type==='plane'){ const q=planePatch(ps); return q||null; } if(f.type==='pyr') return ps.slice(1); if(f.type==='sph') return null; return ps; }
+/** tên mặt kiểu SGK: đỉnh S (nếu có) hoặc chữ cái nhỏ nhất đứng đầu, đi theo chiều tới chữ cái nhỏ hơn: (SAB), (ABCD) */
+function nameCyc3(ns){ const n=ns.length; if(n<3) return ns.join(''); let s0=ns.indexOf('S'); if(s0<0){ s0=0; ns.forEach((x,i)=>{ if(x<ns[s0]) s0=i; }); }
+  const nx=ns[(s0+1)%n], pv=ns[(s0-1+n)%n], dir=nx<=pv?1:-1; let out=''; for(let k=0;k<n;k++) out+=ns[(s0+dir*k+n*n)%n]; return out; }
+function faceName3(key,M){ if(key.indexOf('b:')===0) return '('+nameCyc3(key.slice(2).split(',').map(i=>so.m.names[+i]||'?'))+')'; const f=so.uf.find(x=>x.id===key); if(!f) return key; const nm=nameCyc3((f.ids||[]).map(i=>M[i]?M[i].name:'?')); return (f.type==='sec'?'Thiết diện ':'')+'('+nm+')'; }
+function paintToggle3(key){ solidSnap(); if(so.paint[key]===so.pcol) delete so.paint[key]; else so.paint[key]=so.pcol; refresh3(); paintPanel3(); }
+function divK3(){ const el=$('#solidK'); const v=el?String(el.value).trim().replace(/(\d),(\d)/g,'$1.$2'):'1/2'; if(!v) return null; try{ const k=/^-?\d+(\.\d+)?\s*\/\s*-?\d+(\.\d+)?$/.test(v)?v.split('/').reduce((a,b)=>+a/+b):+v; return isFinite(k)?k:null; }catch(e){ return null; } }
+/** Bảng của công cụ Tô mặt và Điểm chia (hiện dưới các nút công cụ) */
+function paintPanel3(){ let box=$('#solidPaint'); if(!box){ box=document.createElement('div'); box.id='solidPaint'; box.className='group'; const t=$('#solidTools'); t.parentNode.insertBefore(box,t.nextSibling);
+    box.addEventListener('click',e=>{ const c=e.target.closest('[data-pc]'), f=e.target.closest('[data-pfl]'); if(c){ so.pcol=+c.dataset.pc; paintPanel3(); } if(f) paintToggle3(f.dataset.pfl); }); }
+  if(so.tool==='div'){ box.hidden=false; if(!$('#solidK')) box.innerHTML='<label class="lab" for="solidK">Tỉ số k = AM / AB</label><input id="solidK" type="text" class="num" value="1/3" style="width:90px">'; return; }
+  if(so.tool!=='paint'){ box.hidden=true; box.innerHTML=''; return; } box.hidden=false; const M=solidPts().map, keys=(so.m&&!so.m.round?so.m.F.map(f=>'b:'+f.join(',')):[]).concat(so.uf.filter(f=>f.type!=='sph'&&f.type!=='plane'||f.type==='plane').map(f=>f.id));
+  box.innerHTML='<div class="row" role="group" aria-label="Màu tô">'+PAINT3.map((c,i)=>'<button type="button" class="btn" data-pc="'+i+'" aria-pressed="'+(so.pcol===i)+'" title="Màu '+(i+1)+'" style="min-width:30px;background:'+c+';border-color:'+(so.pcol===i?'var(--ink)':c)+'">&nbsp;</button>').join('')+'</div>'+
+    '<div class="fsec">Các mặt</div><div class="row" style="flex-wrap:wrap;gap:4px">'+keys.map(k=>'<button type="button" class="btn" data-pfl="'+esc(k)+'" aria-pressed="'+(so.paint[k]!=null)+'"'+(so.paint[k]!=null?' style="background:'+PAINT3[so.paint[k]%PAINT3.length]+'"':'')+'>'+esc(faceName3(k,M))+'</button>').join('')+'</div>'; }
 function hull2(P){ const p=P.map(q=>q.slice()).sort((a,b)=>a[0]-b[0]||a[1]-b[1]); if(p.length<3) return p; const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]); const lo=[], up=[];
   p.forEach(q=>{ while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0) lo.pop(); lo.push(q); }); for(let i=p.length-1;i>=0;i--){ const q=p[i]; while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0) up.pop(); up.push(q); }
   return lo.slice(0,-1).concat(up.slice(0,-1)); }
@@ -337,6 +360,8 @@ function solidInfo(){
   if(!txt){ so.pick=null; pb.hidden=true; }
   else { pb.hidden=false; const o=M[cur], u=o&&o.u; let x='<div class="res"><span>'+txt+'</span></div>';
     if(u&&u.t==='xyz') x+='<div class="prow"><span class="nm">Tên</span><input type="text" id="spN" class="num" value="'+esc(u.name)+'" aria-label="Tên điểm"></div><div class="prow"><span class="nm">x</span><input type="text" id="spX" class="num" value="'+u.p[0]+'" inputmode="decimal"><span class="nm">y</span><input type="text" id="spY" class="num" value="'+u.p[1]+'" inputmode="decimal"><span class="nm">z</span><input type="text" id="spZ" class="num" value="'+u.p[2]+'" inputmode="decimal"><button class="btn" id="spSet">Cập nhật</button></div>';
+    if(o&&o.p&&!(u&&u.t==='xyz')&&o.user) x+='<div class="prow"><span class="nm">Tên</span><input type="text" id="spN2" class="num" value="'+esc(o.name)+'" aria-label="Tên điểm"></div>';
+    if(o&&o.p) x+='<div class="prow"><span class="nm">Cỡ tên</span><input type="number" id="spFs" class="num" min="12" max="32" step="1" value="'+(so.fsz[cur]||so.lab||15)+'" aria-label="Cỡ tên của điểm này (px)"><span class="hint">px (12 – 32)</span></div>';
     const user=!o||o.user;
     x+='<div class="row"><button class="btn" data-eye="'+cur+'">'+(so.hide[cur]?'Hiện':'Ẩn')+'</button>'+(user?'<button class="btn" data-del="'+cur+'">Xóa</button>':'')+'</div>';
     pp.innerHTML=x; }
@@ -354,7 +379,8 @@ function solidDel(id){
 /* ----- công cụ (bấm điểm trên hình) ----- */
 const ST={
   sel:{n:'Chọn',h:'Bấm một điểm, đoạn, mặt để chọn và xem số đo. Kéo trên hình để xoay.'},
-  mid:{g:'pt',n:'Trung điểm',k:2,h:'Bấm hai điểm để dựng trung điểm.',ic:'l 4 18 20 6;p 4 18;p 20 6;P 12 12'},
+  mid:{g:'pt',n:'Trung điểm',k:2,h:'Bấm một cạnh, hoặc bấm hai điểm, để dựng trung điểm.',ic:'l 4 18 20 6;p 4 18;p 20 6;P 12 12'},
+  div:{g:'pt',n:'Điểm chia theo tỉ số',k:2,h:'Nhập tỉ số k ở ô bên dưới (ví dụ 2/3), rồi bấm hai điểm A, B (hoặc một cạnh): dựng điểm M với AM = k·AB.',ic:'l 4 18 20 6;p 4 18;p 20 6;P 14.7 9.9'},
   cen:{g:'pt',n:'Trọng tâm',multi:2,h:'Bấm các đỉnh (tam giác: 3 điểm, tứ diện: 4 điểm), rồi bấm Hoàn tất.',ic:'d M3 20h18L9 4z;P 10 14.7'},
   int:{g:'pt',n:'Giao của đường thẳng và mặt phẳng',k:5,h:'Bấm hai điểm của đường thẳng, rồi ba điểm của mặt phẳng.',ic:'F M2 16l6-5h14l-6 5z;l 12 3 12 21;P 12 13.5'},
   proj:{g:'pt',n:'Hình chiếu lên mặt phẳng',k:4,h:'Bấm điểm cần chiếu, rồi ba điểm của mặt phẳng.',ic:'F M2 18l6-5h14l-6 5z;L 12 4 12 15.5;p 12 4;P 12 15.5'},
@@ -365,6 +391,7 @@ const ST={
   plane:{g:'fc',n:'Mặt phẳng',k:3,h:'Bấm ba điểm không thẳng hàng để dựng mặt phẳng đi qua chúng.',ic:'F M2 16l6-6h14l-6 6z;p 8 13;p 14 11;p 17 14'},
   pyr:{g:'fc',n:'Hình chóp',multi:4,h:'Bấm đỉnh chóp trước, sau đó bấm lần lượt các đỉnh đáy, rồi bấm Hoàn tất.',ic:'F M12 3L3 17l7 3 11-4z;d M12 3l-2 17M12 3l9 13'},
   sec:{g:'fc',n:'Thiết diện',k:3,h:'Bấm ba điểm xác định mặt phẳng cắt: trang vẽ thiết diện của khối ban đầu với mặt phẳng đó.',ic:'d M4 8h12v12H4z;d M4 8l4-4h12l-4 4M16 20l4-4V4;F M4 15l12-5 4-4-12 5z'},
+  paint:{g:'fc',n:'Tô mặt',h:'Chọn màu, rồi bấm vào một mặt hoặc thiết diện để tô; bấm lại để bỏ tô. Mặt bị khuất chọn trong danh sách bên dưới.',ic:'F M4 18l4-12h12l-4 12z;d M4 18l4-12h12l-4 12z'},
   sph:{g:'fc',n:'Mặt cầu',k:2,h:'Bấm tâm, rồi một điểm nằm trên mặt cầu.',ic:'c 12 12 8;D M4 12a8 3 0 0 0 16 0;p 12 12'},
   measure:{g:'ms',n:'Khoảng cách hai điểm',k:2,h:'Bấm hai điểm để đo khoảng cách giữa chúng.',ic:'l 4 10 20 10;p 4 10;p 20 10;d M4 15v5M20 15v5M4 17.5h16'},
   dpl:{g:'ms',n:'Từ điểm đến mặt phẳng',k:4,h:'Bấm điểm, rồi ba điểm của mặt phẳng.',ic:'F M2 18l6-5h14l-6 5z;L 12 4 12 15.5;p 12 4'},
@@ -392,6 +419,7 @@ function solidApply(tool,ids,name){
   if(tool==='seg'){ if(u.length<2) return 'Cần ít nhất hai điểm khác nhau.'; for(let i=0;i+1<ids.length;i++){ const a=ids[i],b=ids[i+1]; if(a!==b&&!so.us.some(x=>x.k!=='line'&&((x.a===a&&x.b===b)||(x.a===b&&x.b===a)))){ const s={id:nid('g'),a:a,b:b}; so.us.push(s); so.pick=s.id; } } return ''; }
   if(tool==='line'){ if(u.length!==2) return 'Cần đúng hai điểm khác nhau.'; const s={id:nid('g'),a:u[0],b:u[1],k:'line'}; so.us.push(s); so.pick=s.id; return ''; }
   if(tool==='mid'){ if(u.length!==2) return 'Cần đúng hai điểm khác nhau.'; return addPoint('mid',u,null,name); }
+  if(tool==='div'){ if(u.length!==2) return 'Cần đúng hai điểm khác nhau.'; const k=divK3(); if(k===null) return 'Tỉ số k chưa hợp lệ: nhập một số hoặc phân số, ví dụ 2/3.'; return addPoint('div',u,{k:k},name); }
   if(tool==='cen'){ if(u.length<2) return 'Cần ít nhất hai điểm.'; return addPoint('cen',u,null,name); }
   if(tool==='int'){ if(u.length!==5&&u.length!==4) return 'Cần hai điểm của đường thẳng và ba điểm của mặt phẳng (hoặc hai điểm của đường thẳng thứ hai).'; if(u.length===5&&!noCol(P_(u.slice(2)))) return 'Ba điểm của mặt phẳng thẳng hàng.'; return addPoint('int',u,null,name); }
   if(tool==='proj'||tool==='projl'){ if(u.length!==4&&u.length!==3) return 'Cần một điểm và ba điểm của mặt phẳng (hoặc hai điểm của đường thẳng).'; if(u.length===4&&!noCol(P_(u.slice(1)))) return 'Ba điểm của mặt phẳng thẳng hàng.'; return addPoint('proj',u,null,name); }
@@ -473,12 +501,12 @@ function solidRun(){ const inp=$('#solidCmd'), s=inp.value.trim(); if(!s) return
 
 /* ----- trạng thái: hoàn tác, lưu ----- */
 const SKEY='toanpad.solid';
-const ser3=()=>JSON.stringify({kind:so.kind,d:so.d,up:so.up,us:so.us,uf:so.uf,ms:so.ms,uid:so.uid,hide:so.hide});
+const ser3=()=>JSON.stringify({kind:so.kind,d:so.d,up:so.up,us:so.us,uf:so.uf,ms:so.ms,uid:so.uid,hide:so.hide,paint:so.paint,lab:so.lab,fsz:so.fsz});
 function solidSnap(){ const j=ser3(); if(so.undo[so.undo.length-1]!==j){ so.undo.push(j); if(so.undo.length>100) so.undo.shift(); so.redo=[]; } }
-function solidLoad(j){ const d=JSON.parse(j); if(!d||!SOL[d.kind]) return false; so.kind=d.kind; so.d=d.d||{}; so.up=d.up||[]; so.us=d.us||[]; so.uf=d.uf||[]; so.ms=d.ms||[]; so.uid=d.uid||0; so.hide=d.hide||{}; so.sel=[]; if(so.pick&&!JSON.stringify(d).includes('"'+so.pick+'"')) so.pick=null;
+function solidLoad(j){ const d=JSON.parse(j); if(!d||!SOL[d.kind]) return false; so.kind=d.kind; so.d=d.d||{}; so.up=d.up||[]; so.us=d.us||[]; so.uf=d.uf||[]; so.ms=d.ms||[]; so.uid=d.uid||0; so.hide=d.hide||{}; so.paint=d.paint||{}; so.lab=d.lab>=12&&d.lab<=32?d.lab:15; so.fsz=d.fsz||{}; so.sel=[]; if(so.pick&&!JSON.stringify(d).includes('"'+so.pick+'"')) so.pick=null;
   so.us.forEach(u=>{ if(!u.id) u.id=nid('g'); }); so.uf.forEach(f=>{ if(!f.id) f.id=nid('f'); }); renderDims(); solidModel(); return true; }
 const save3=()=>{ clearTimeout(refresh3.t); refresh3.t=0; try{ localStorage.setItem(SKEY,ser3()); }catch(e){} };
-function refresh3(){ solidInfo(); solidDraw(); netDraw3(); clearTimeout(refresh3.t); refresh3.t=setTimeout(save3,400); }
+function refresh3(){ solidInfo(); solidDraw(); netDraw3(); if(window.TPDE) TPDE.changed('solid'); if(typeof solidLab3==='function') solidLab3(); clearTimeout(refresh3.t); refresh3.t=setTimeout(save3,400); }
 window.addEventListener('pagehide',()=>{ if(refresh3.t) save3(); });
 function renderDims(){
   const sel=$('#solidKind'); if(!sel.options.length) sel.innerHTML=Object.keys(SOL).map(k=>'<option value="'+k+'">'+esc(SOL[k].t)+'</option>').join(''); sel.value=so.kind;
@@ -493,21 +521,23 @@ function renderDims(){
   });
 }
 function solidSet(kind){
-  so.kind=kind; so.sel=[]; so.d={}; so.up=[]; so.us=[]; so.uf=[]; so.ms=[]; so.hide={}; so.pick=null; so.res='';
+  so.kind=kind; so.sel=[]; so.d={}; so.up=[]; so.us=[]; so.uf=[]; so.ms=[]; so.hide={}; so.paint={}; so.fsz={}; so.pick=null; so.res='';
   renderDims(); solidModel(); refresh3();
 }
 
 /* ----- sự kiện ----- */
 (function(){
   const svg=$('#solidSvg'); let drag=null;
-  svg.addEventListener('pointerdown',e=>{ const t=e.target&&e.target.dataset?e.target.dataset:{}; drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,hit:t.i,obj:t.o};
+  svg.addEventListener('pointerdown',e=>{ const t=e.target&&e.target.dataset?e.target.dataset:{}; drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,hit:t.i,obj:t.o,pf:t.pf,ed:t.e};
     const u=t.i&&so.tool==='sel'?so.up.find(q=>q.id===t.i&&q.t==='xyz'):null; if(u){ drag.mv=u; drag.p0=u.p.slice(); drag.snap=ser3(); }
     try{ svg.setPointerCapture(e.pointerId); }catch(_){} });
   svg.addEventListener('pointermove',e=>{ if(!drag) return;
     if(drag.mv){ if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<=4&&!drag.moving) return; drag.moving=true; const r=svg.getBoundingClientRect(), sc=600/r.width; drag.mv.p=dragPoint3(drag.p0,(e.clientX-drag.x0)*sc,(e.clientY-drag.y0)*sc,e.shiftKey); $('#solidDist').innerHTML='<span>Điểm <b>'+esc(drag.mv.name)+'</b>'+c3(drag.mv.p)+'</span>'; solidDraw(); netDraw3(); return; }
     so.yaw+=(e.clientX-drag.x)*0.01; so.pitch=Math.max(-PI_/2,Math.min(PI_/2,so.pitch+(e.clientY-drag.y)*0.01)); drag.x=e.clientX; drag.y=e.clientY; $('#solidView').value='std'; solidDraw(); });
-  svg.addEventListener('pointerup',e=>{ if(!drag) return; if(drag.moving){ const sn=drag.snap; drag=null; if(so.undo[so.undo.length-1]!==sn){ so.undo.push(sn); so.redo=[]; } refresh3(); return; } const moved=Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>6, hit=drag.hit, obj=drag.obj; drag=null;
+  svg.addEventListener('pointerup',e=>{ if(!drag) return; if(drag.moving){ const sn=drag.snap; drag=null; if(so.undo[so.undo.length-1]!==sn){ so.undo.push(sn); so.redo=[]; } refresh3(); return; } const moved=Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>6, hit=drag.hit, obj=drag.obj, pf=drag.pf, ed=drag.ed; drag=null;
     if(moved) return;
+    if(so.tool==='paint'&&(pf||obj!==undefined)){ paintToggle3(pf||obj); return; }
+    if((so.tool==='mid'||so.tool==='div')&&ed&&hit===undefined){ so.sel=ed.split(','); solidFinish(); refresh3(); return; }
     if(hit!==undefined){ solidPick(hit); solidInfo(); solidDraw(); return; }
     if(obj!==undefined){ so.pick=so.pick===obj?null:obj; solidInfo(); solidDraw(); return; }
     if(so.tool==='sel'&&so.pick){ so.pick=null; solidInfo(); solidDraw(); } });
@@ -517,10 +547,10 @@ function solidSet(kind){
 })();
 $('#solidKind').addEventListener('change',e=>{ solidSnap(); solidSet(e.target.value); });
 $('#solidGroups').addEventListener('click',e=>{ const b=e.target.closest('[data-sg]'); if(!b) return; so.grp=b.dataset.sg; renderTools3(); });
-function setTool3(t){ so.tool=t; so.sel=[]; if(ST[t].g) so.grp=ST[t].g; solidMsg(''); solidInfo(); solidDraw(); }
+function setTool3(t){ so.tool=t; so.sel=[]; if(ST[t].g) so.grp=ST[t].g; solidMsg(''); solidInfo(); solidDraw(); paintPanel3(); }
 $('#solidTools').addEventListener('click',e=>{ const b=e.target.closest('[data-st]'); if(b) setTool3(b.dataset.st); });
 $$('#solidBar [data-st]').forEach(b=>b.addEventListener('click',()=>setTool3(b.dataset.st)));
-['#solidHidden','#solidFill','#solidAxes','#solidLabels','#solidGrid'].forEach(s=>$(s).addEventListener('change',solidDraw));
+['#solidHidden','#solidFill','#solidAxes','#solidLabels','#solidGrid'].forEach(s=>$(s).addEventListener('change',()=>{ solidDraw(); if(window.TPDE) TPDE.changed('solid'); }));
 $('#solidDone').addEventListener('click',()=>{ solidFinish(); refresh3(); });
 $('#solidUndo').addEventListener('click',()=>{ if(!so.undo.length) return; so.redo.push(ser3()); solidLoad(so.undo.pop()); refresh3(); });
 $('#solidRedo').addEventListener('click',()=>{ if(!so.redo.length) return; so.undo.push(ser3()); solidLoad(so.redo.pop()); refresh3(); });
@@ -538,7 +568,13 @@ $('#solidProps').addEventListener('click',e=>{ const ey=e.target.closest('[data-
   if(dl){ solidSnap(); solidDel(dl.dataset.del); refresh3(); return; }
   if(e.target.id==='spSet'){ const u=so.up.find(x=>x.id===so.pick); if(!u) return; const p=['#spX','#spY','#spZ'].map(s=>val($(s).value.replace(/(\d),(\d)/g,'$1.$2'))); if(!p.every(isFinite)){ solidMsg('Tọa độ chưa hợp lệ.'); return; }
     const n0=so.undo.length; solidSnap(); let nn=$('#spN').value.trim(); try{ if(nn&&nn!==u.name){ const old=u.name; u.name='\u0000'; try{ nn=cleanName(nn); }finally{ u.name=old; } u.name=nn; } }catch(er){ so.undo.length=n0; solidMsg(er.message); return; } u.p=p; solidMsg(''); refresh3(); } });
-$('#solidClear').addEventListener('click',()=>{ solidSnap(); so.up=[]; so.us=[]; so.uf=[]; so.ms=[]; so.hide={}; so.sel=[]; so.pick=null; so.res=''; refresh3(); });
+$('#solidProps').addEventListener('change',e=>{ const id=so.pick; if(!id) return;
+  if(e.target.id==='spFs'){ const v=Math.round(+e.target.value); if(!(v>=12&&v<=32)) return; solidSnap(); if(v===(so.lab||15)) delete so.fsz[id]; else so.fsz[id]=v; refresh3(); }
+  if(e.target.id==='spN2'){ const u=so.up.find(x=>x.id===id); if(!u) return; let nn=e.target.value.trim(); if(!nn||nn===u.name) return; const n0=so.undo.length; solidSnap(); try{ const old=u.name; u.name='\u0000'; try{ nn=cleanName(nn); }finally{ u.name=old; } u.name=nn; solidMsg(''); refresh3(); }catch(er){ so.undo.length=n0; solidMsg(er.message); } } });
+(function(){ const r=$('#solidLab'), v=$('#solidLabV'); if(!r) return; const show=()=>{ v.textContent=(so.lab||15)+' px'; r.value=so.lab||15; }; show();
+  r.addEventListener('pointerdown',solidSnap); r.addEventListener('keydown',solidSnap); r.addEventListener('input',()=>{ so.lab=+r.value; v.textContent=so.lab+' px'; refresh3(); }); solidLab3.show=show; })();
+function solidLab3(){ if(solidLab3.show) solidLab3.show(); }
+$('#solidClear').addEventListener('click',()=>{ solidSnap(); so.up=[]; so.us=[]; so.uf=[]; so.ms=[]; so.hide={}; so.paint={}; so.fsz={}; so.sel=[]; so.pick=null; so.res=''; refresh3(); });
 $('#spAdd').addEventListener('click',()=>{
   const p=['#spx','#spy','#spz'].map(s=>val($(s).value.replace(/(\d),(\d)/g,'$1.$2'))), er=$('#spErr');
   if(!p.every(v=>isFinite(v)&&Math.abs(v)<=1000)){ er.textContent='Nhập đủ ba tọa độ x, y, z bằng số.'; er.hidden=false; return; }
