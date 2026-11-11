@@ -223,7 +223,7 @@ const paste = (page, sel, text) => page.evaluate(([sel, text]) => { const el = d
   if (!fs.existsSync(path.join(DIST, 'w_de_pdf.html'))) cp.execSync('python3 build.py --iso', { stdio: 'ignore' });
   ({ ctx, page, errs } = await openPage(b, 'w_de_pdf.html', {}));
   await page.click('.de-p .de-f'); await page.keyboard.type('Câu 1. Vẫn gõ được');
-  const iso = await page.evaluate(() => ({ btn: !!document.querySelector('#deExp button'), mod: !!window.__MOD.de_pdf, q: DE.doc().blocks[0].kind, note: (document.querySelector('#v-soan-de .msg.bad') || {}).textContent || '' }));
+  const iso = await page.evaluate(() => ({ btn: [...document.querySelectorAll('#deExp button')].some((x) => x.textContent === 'Tải PDF'), mod: !!window.__MOD.de_pdf, q: DE.doc().blocks[0].kind, note: (document.querySelector('#v-soan-de .msg.bad') || {}).textContent || '' }));
   check('Tắt de_pdf: không có nút Tải PDF, trình soạn vẫn chạy, có thông báo riêng phần PDF', !iso.btn && !iso.mod && iso.q === 'question' && /xuất PDF/.test(iso.note), JSON.stringify(iso));
   await ctx.close();
 

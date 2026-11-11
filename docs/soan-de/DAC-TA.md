@@ -636,7 +636,7 @@ Giai đoạn D có thể làm song song với B nếu có người làm riêng T
 **Trả lời (giáo viên xác nhận ngày 07/11/2026):**
 1. Dùng repo hiện có `anyeennnn-code/Digital-classroom`, mã ở `plat/modules/de_*`.
 2. Bắt đầu lại ở mỗi Phần (có tùy chọn “Đánh số liên tục”).
-3. Để lại, quyết định ở giai đoạn C.
+3. Để lại, quyết định ở giai đoạn C. (11/11/2026: chọn mặc định Word 2016 trở lên; tệp ghi compatibilityMode 15, chỉ dùng thẻ có từ Word 2010.)
 4. Chấp nhận PDF dạng ảnh tới giai đoạn C (F-C4 nâng lên PDF chữ thật).
 5. Tạm dùng đề mẫu do Claude soạn (`plat/tests/fixtures/de-mau-2025.txt`); thay bằng đề thật khi giáo viên gửi.
 
@@ -647,3 +647,4 @@ Giai đoạn D có thể làm song song với B nếu có người làm riêng T
 - Giai đoạn A: xong (phiên bản 33, 07/11/2026).
 - Giai đoạn B (F-B1…F-B5): xong (phiên bản 44, 11/11/2026), module `de_figure`, kiểm thử `plat/tests/t_soande_b.js`. Khác đặc tả một chỗ: kéo từ ToánPad do chính khung ToánPad giữ con trỏ và gửi tọa độ (`{de:'drag-move'}`) thay cho lớp phủ trong suốt, vì lớp phủ chặn thao tác trên bảng.
 - Giai đoạn D (F-D1…F-D4): xong (phiên bản 44), kiểm thử `plat/tests/t_toanpad_de.js`.
+- Giai đoạn C: F-C1, F-C2, F-C3 xong (phiên bản 45, 11/11/2026), module `de_docx`, kiểm thử `plat/tests/t_soande_c.mjs`, `t_soande_c.js` (40/40 công thức thành OMML; đã mở lại bằng LibreOffice Writer, chưa thử trên Microsoft Word thật). F-C4 (PDF chữ thật) chưa làm, giữ PDF dạng ảnh của F-A7 như đặc tả cho phép.
