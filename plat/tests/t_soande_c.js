@@ -17,7 +17,7 @@ const unzip = (f) => JSON.parse(cp.execFileSync('python3', ['-I', '-c', 'import 
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1400, height: 950 } }); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.route('**/*', (r) => { const u = r.request().url(); if (/mathjax|tex-(svg|chtml|mml)/i.test(u) && !u.startsWith('file:')) return r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(MJ, 'utf8') }); return /^(file|data|blob):/.test(u) ? r.continue() : r.abort(); });
   await p.goto('file://' + path.resolve('dist/index.html') + '#soan-de'); await p.waitForTimeout(1000);
-  check('Nút “Tải Word” cạnh “Tải PDF”', await p.evaluate(() => [...document.querySelectorAll('#deExp button')].map((x) => x.textContent).join('|') === 'Tải PDF|Tải Word'));
+  check('Nút “Tải Word” cạnh “Tải PDF”', await p.evaluate(() => [...document.querySelectorAll('#deExp button')].map((x) => x.textContent).join('|').startsWith('Tải PDF|Tải Word')));
   // ===== F-C2: 40 mẫu → OMML, 0 mẫu ảnh =====
   await p.evaluate(() => DE.math.load()); await p.waitForFunction(() => window.MathJax && MathJax.tex2mml, null, { timeout: 15000 });
   const conv = await p.evaluate((L) => L.map((tex) => { const o = DE_OMML.mathmlToOmml(MathJax.tex2mml(tex, { display: false })); return o; }), LATEX);

@@ -8,3 +8,4 @@ I18N.add({
   'Phần II. Câu trắc nghiệm đúng sai':'Part II. True/false questions', 'Mỗi ý a), b), c), d) chọn Đúng hoặc Sai.':'Mark each statement a), b), c), d) True or False.',
   'Phần III. Câu trắc nghiệm trả lời ngắn':'Part III. Short-answer questions', 'Ghi đáp số; số thập phân dùng dấu phẩy.':'Write the answer; use a comma for decimals.'
 });
+I18N.add({'Mở đề gốc':'Open source test','Đề gốc không có trên máy này (đề lưu trên máy của người soạn).':'The source test is not on this device (tests are stored on the author’s device).'});

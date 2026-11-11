@@ -1,0 +1,21 @@
+{
+    "id": "de_publish",
+    "name": "Soạn đề – phát đề qua Phiếu học tập",
+    "order": 91,
+    "desc": "Giai đoạn E: chuyển đề thành phiếu (công thức, hình), phát cho học sinh qua Phiếu học tập, cập nhật phiếu đã phát.",
+    "view": "soan-de",
+    "html": "view.html",
+    "files": [
+        "logic.js",
+        "publish.js",
+        "en.js"
+    ],
+    "deps": [
+        "core",
+        "de_core"
+    ],
+    "tests": [
+        "node --test tests/t_soande_e.mjs",
+        "tests/t_soande_e.js"
+    ]
+}
