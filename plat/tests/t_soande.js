@@ -8,8 +8,8 @@ const DIST = path.resolve('dist'), FIX = path.resolve('tests/fixtures');
 const MJ = process.env.MATHJAX_FILE && fs.existsSync(process.env.MATHJAX_FILE) ? process.env.MATHJAX_FILE : null;
 const MJ_URL = 'cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg-full.js';
 const results = [];
-// xóa dữ liệu một lần mỗi phiên (không xóa khi tải lại trang)
-const CLEAN = () => { try { if (!sessionStorage.getItem('t_clean')) { sessionStorage.setItem('t_clean', '1'); localStorage.clear(); indexedDB.deleteDatabase('phs-soande'); } } catch (e) {} };
+// Mỗi openPage là một ngữ cảnh trình duyệt mới nên kho lưu trữ vốn trống. (Trước đây có hàm xóa dữ liệu "một lần mỗi phiên" dựa vào
+// sessionStorage, nhưng Chrome đôi khi làm mất sessionStorage khi tải lại trang file:// nên hàm đó xóa nhầm đề vừa lưu: lỗi chập chờn F-A6.)
 const check = (name, pass, detail = '') => { results.push(pass); console.log(`${pass ? '✔' : '✘'} ${name}${detail && !pass ? ' — ' + detail : ''}`); };
 async function openPage(b, file, opts = {}) {
   const ctx = await b.newContext({ viewport: opts.viewport || { width: 1440, height: 950 }, colorScheme: opts.dark ? 'dark' : 'light', acceptDownloads: true });
@@ -29,7 +29,7 @@ const paste = (page, sel, text) => page.evaluate(([sel, text]) => { const el = d
 (async () => {
   const b = await chromium.launch();
   // ===== 1. Gõ trực tiếp (F-A1, F-A2, F-A3) =====
-  let { ctx, page, errs } = await openPage(b, 'index.html', { init: CLEAN });
+  let { ctx, page, errs } = await openPage(b, 'index.html');
   check('Mở phân hệ Soạn đề, có trang A4', await page.evaluate(() => { const p = document.querySelector('#dePages .de-page'); return !!p && p.offsetWidth === DE.layout.PW && p.offsetHeight === DE.layout.PH; }));
   check('Thanh phân hệ có mục Soạn đề', await page.evaluate(() => !!document.querySelector('#side a[data-v="soan-de"]')));
   await page.click('.de-p .de-f'); await page.keyboard.type('Câu 1. Giá trị của $1+1$ bằng');
@@ -91,9 +91,15 @@ const paste = (page, sel, text) => page.evaluate(([sel, text]) => { const el = d
   check('F-A6 tự lưu sau 1,5 giây', /Đã lưu/.test(await page.textContent('#deStatus')), await page.textContent('#deStatus'));
   const id1 = await page.evaluate(() => DE.doc().id);
   await page.reload(); await page.waitForSelector('#dePages .de-page'); await page.waitForTimeout(500);
-  const re = await page.evaluate(async () => ({ ss: sessionStorage.getItem('t_clean'), ls: Object.keys(localStorage).join(','), list: (await DE.list()).length, id: DE.doc().id, t: DE.doc().title, q: DE.doc().blocks.filter(b => b.kind === 'question').length }));
+  const re = await page.evaluate(async () => ({ ss: null, ls: Object.keys(localStorage).join(','), list: (await DE.list()).length, id: DE.doc().id, t: DE.doc().title, q: DE.doc().blocks.filter(b => b.kind === 'question').length }));
   check('F-A6 tải lại trang mở lại đề vừa sửa', re.id === id1 && re.t === 'Đề thử nghiệm gõ' && re.q === 3, JSON.stringify(re) + ' ' + id1);
   check('F-A6 con trỏ về đúng chỗ cũ', await page.evaluate(() => { const a = document.activeElement; return a && a.dataset && a.dataset.f === 'stem' && a.dataset.b === DE.doc().blocks[0].id && DE.editor.caret(a) === 3; }));
+  // gõ rồi tải lại ngay (trước lúc tự lưu 1,5 giây): bản dự phòng ghi đồng bộ khi rời trang giữ lại chữ vừa gõ
+  await page.evaluate(() => DE.editor.focusField(DE.doc().blocks[0].id, 'stem', 0)); await page.keyboard.type('Vừa gõ ');
+  await page.reload(); await page.waitForSelector('#dePages .de-page'); await page.waitForTimeout(500);
+  const fast = await page.evaluate(() => ({ s: DE_LOGIC.plain(DE.doc().blocks[0].stem || []), dirty: DE.isDirty() }));
+  check('F-A6 gõ rồi tải lại trang ngay (chưa tới lúc tự lưu) vẫn giữ chữ vừa gõ', /^Vừa gõ /.test(fast.s), JSON.stringify(fast));
+  await page.waitForTimeout(1800);
   // Đề của tôi
   await page.click('#deNew'); await page.waitForTimeout(200); await page.evaluate(() => DE.saveNow()); await page.waitForTimeout(300);
   await page.click('#deMine'); await page.waitForFunction(() => document.querySelectorAll('#deSide .de-mine li').length >= 2, null, { timeout: 5000 }).catch(() => {});
@@ -123,7 +129,7 @@ const paste = (page, sel, text) => page.evaluate(([sel, text]) => { const el = d
   await ctx.close();
 
   // ===== 2. Dán đề mẫu (F-A1.4), trang, công thức, PDF =====
-  ({ ctx, page, errs } = await openPage(b, 'index.html', { mj: true, init: CLEAN }));
+  ({ ctx, page, errs } = await openPage(b, 'index.html', { mj: true }));
   const sample = fs.readFileSync(path.join(FIX, 'de-mau-2025.txt'), 'utf8');
   await page.click('.de-p .de-f'); await paste(page, '.de-p .de-f', sample); await page.waitForTimeout(600);
   s = await state(page); const qs = s.filter(x => x.k === 'q');
