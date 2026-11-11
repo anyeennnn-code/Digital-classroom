@@ -2,10 +2,12 @@
     "id": "de_pdf",
     "name": "Soạn đề – xuất PDF",
     "order": 88,
-    "desc": "Tải PDF bản giáo viên / học sinh (có hoặc không lời giải), dạng ảnh 200 dpi, chia trang giống màn hình soạn.",
+    "desc": "Tải PDF bản giáo viên / học sinh (có hoặc không lời giải): PDF chữ thật (phông nhúng PHS Serif, công thức vectơ) hoặc PDF ảnh 200 dpi, chia trang giống màn hình soạn.",
     "view": "soan-de",
     "html": null,
     "files": [
+        "fonts.js",
+        "textpdf.js",
         "pdf.js",
         "en.js"
     ],
@@ -14,6 +16,8 @@
         "de_core"
     ],
     "tests": [
-        "tests/t_soande.js"
+        "tests/t_soande.js",
+        "tests/t_soande_f.js",
+        "node --test tests/t_soande_f.mjs"
     ]
 }

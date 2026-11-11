@@ -28,9 +28,9 @@ const PAGE_CSS=`
 .de-opts.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .de-opts.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .de-opts.c1{grid-template-columns:minmax(0,1fr)}
-.de-opt{min-width:0}
-.de-oc{display:inline-block;min-width:2ch;max-width:calc(100% - 2em);vertical-align:top}
-.de-ol{font-weight:700;display:inline-block;min-width:1.6em;text-align:left;border-radius:999px}
+.de-opt{min-width:0;display:flex;align-items:baseline}
+.de-oc{display:block;flex:1 1 auto;min-width:2ch}
+.de-ol{flex:none;font-weight:700;display:inline-block;min-width:1.6em;text-align:left;border-radius:999px}
 .de-ol.ok{box-shadow:0 0 0 2px var(--de-good,#1D8456);color:var(--de-good,#1D8456);text-align:center;min-width:1.5em;margin-right:4px}
 .de-tfv{font-weight:700;color:var(--de-good,#1D8456);margin-left:6px}
 .de-ans{margin-top:3px}
