@@ -13,12 +13,12 @@ sel.addEventListener('change',()=>{ store.set('calc.model',sel.value); load(); }
 info();
 ONSHOW['may-tinh']=()=>{ try{ load(); }catch(e){ PHS.err('calc',e,'nạp bản giả lập'); } };
 /* ---- Gửi sang ToánPad: hỏi cổng xuất dữ liệu của bản giả lập (bridge.js, {bitex:'export'}), đổi bằng EMU_LINK.plan rồi gửi lệnh ToánPad ---- */
-const MSG={ port:'Chưa đọc được số liệu từ bản giả lập: cổng xuất dữ liệu của BITEX chưa mở cho địa chỉ của trang này.', empty:'Trên máy chưa có số liệu để gửi: hãy tính, sinh bảng giá trị, nhập số liệu thống kê hoặc hệ số phương trình trước.',
-  mode:'Chế độ đang mở chưa gửi được sang ToánPad. Hãy dùng Tính toán, Bảng giá trị, Thống kê hoặc Phương trình.', format:'Bản giả lập trả số liệu ở định dạng chưa đọc được.',
+const MSG={ port:'Chưa đọc được số liệu từ bản giả lập: cổng xuất dữ liệu của BITEX chưa mở cho địa chỉ của trang này.', empty:'Trên máy chưa có số liệu để gửi: hãy tính, sinh bảng giá trị, nhập số liệu thống kê hoặc hệ số phương trình, bất phương trình trước.',
+  mode:'Chế độ đang mở chưa gửi được sang ToánPad. Hãy dùng Tính toán, Bảng giá trị, Thống kê, Phương trình hoặc Bất phương trình.', format:'Bản giả lập trả số liệu ở định dạng chưa đọc được.',
   ok:'Đã gửi sang ToánPad.', expr:'Đã gửi số liệu sang ToánPad; biểu thức có thành phần ToánPad chưa đọc được nên không vẽ lại đường.', noTp:'Chưa có phân hệ ToánPad để nhận số liệu.',
   dim:'Hệ phương trình 4 ẩn không vẽ được. ToánPad vẽ đa thức, hệ 2 ẩn (hai đường thẳng) và hệ 3 ẩn (ba mặt phẳng).',
   unsolved:'Đã gửi đồ thị sang ToánPad. Bấm = trên máy để giải rồi gửi lại thì có thêm điểm nghiệm.',
-  eqport:'Bản giả lập hiện tại chưa xuất dữ liệu Phương trình. Cần bản cập nhật cổng xuất dữ liệu của BITEX.',
+  eqport:'Bản giả lập hiện tại chưa xuất dữ liệu Phương trình, Bất phương trình. Cần bản cập nhật cổng xuất dữ liệu của BITEX.',
   msg:'Đã gửi sang ToánPad; hệ vô nghiệm hoặc vô số nghiệm nên không có giao điểm.' };
 let seq=0;
 function ask(){ return new Promise(res=>{ const w=fr.contentWindow; if(!w||!fr.getAttribute('src')){ res(null); return; } const id='e'+(++seq)+'.'+Date.now();

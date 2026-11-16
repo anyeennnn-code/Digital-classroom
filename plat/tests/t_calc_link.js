@@ -134,6 +134,17 @@ const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split
   await p.screenshot({ path: path.join(os.tmpdir(), 'shot_link_solid.png') });
   await eq('simul4', [1, 0, 0, 0, 1, 0, 1, 0, 0, 2, 0, 0, 1, 0, 3, 0, 0, 0, 1, 4]);
   check('Hệ 4 ẩn: báo không vẽ được, giữ nguyên trang', /4 ẩn không vẽ được/.test(await toastText(p)) && (await p.evaluate(() => location.hash)) === '#may-tinh', await toastText(p));
+  // Bất phương trình x² − 3x + 2 > 0
+  await eqSend(new Function(`engine.setCalcMode('inequality'); engine.setInequalityType('poly2-gt'); (${COEF})([1, -3, 2], true);`));
+  e = await fx();
+  const note = await t.evaluate(() => [...document.querySelectorAll('#flist .fnote')].filter((x) => !x.hidden).map((x) => x.textContent).join(' | '));
+  check('Bất phương trình x² − 3x + 2 > 0: đường y = x^2-3x+2, miền nghiệm x^2-3x+2>0 (ToánPad ghi tập nghiệm), đầu mút (1;0), (2;0)', e.fx.includes('x^2-3x+2') && e.fx.includes('x^2-3x+2>0') && e.fx.includes('[[1,0],[2,0]]') && !e.err.length && /Tập nghiệm/.test(note), JSON.stringify(e) + ' ' + note);
+  await p.screenshot({ path: path.join(os.tmpdir(), 'shot_link_ineq.png') });
+  await eqSend(new Function(`engine.setCalcMode('inequality'); engine.setInequalityType('poly3-le'); (${COEF})([1, 0, -1, 0], false);`));
+  e = await fx();
+  check('Bất phương trình bậc 3 chưa giải: vẫn vẽ đường và miền x^3-x<=0, nhắc bấm =', e.fx.includes('x^3-x<=0') && /Bấm = trên máy để giải/.test(await toastText(p)), JSON.stringify(e.fx) + ' ' + await toastText(p));
+  await eqSend(() => { engine.setCalcMode('inequality'); });
+  check('Bất phương trình chưa chọn bậc: báo chưa có số liệu', /chưa có số liệu để gửi/.test(await toastText(p)), await toastText(p));
   void flist0;
   check('Không lỗi JavaScript', p.errs.length === 0, p.errs.join(' | '));
   await p.context().close();

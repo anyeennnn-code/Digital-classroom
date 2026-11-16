@@ -3,7 +3,8 @@
    plan(data) → { ok:true, msgs:[lệnh ToánPad…], tab, note } hoặc { ok:false, why:'format'|'empty'|'mode', mode }.
    Tính toán → {toanpad:'cas'}; Bảng giá trị → {toanpad:'graphData'} (đường f, g và các điểm); Thống kê → {toanpad:'stat'};
    Phương trình: đa thức → {toanpad:'graphData'} (đồ thị y = đa thức, điểm nghiệm thực trên Ox, đỉnh / cực trị); hệ 2 ẩn → hai đường thẳng
-   và giao điểm; hệ 3 ẩn → {toanpad:'solid'} (ba mặt phẳng và giao điểm trong Hình không gian); hệ 4 ẩn → why:'dim'. */
+   và giao điểm; hệ 3 ẩn → {toanpad:'solid'} (ba mặt phẳng và giao điểm trong Hình không gian); hệ 4 ẩn → why:'dim'.
+   Bất phương trình: đồ thị y = đa thức, miền nghiệm (bất phương trình một ẩn, ToánPad tô dải và ghi tập nghiệm S), các đầu mút trên Ox. */
 (function(){
 /* tên hồi quy của máy → khóa REGS của ToánPad (08_thong_ke.js) */
 const REG={ linear:'lin', quad:'quad', log:'log', 'exp-e':'exp', 'exp-ab':'abexp', power:'pow', inverse:'inv' };
@@ -54,6 +55,14 @@ function equation(d){
     if(pt) cmds.push('I = ('+pt.map(num).join('; ')+')');
     return { ok:true, tab:'solid', msgs:[{ toanpad:'solid', fresh:true, cmds:cmds }], note:note }; }
   return { ok:false, why:'empty' }; }
+const REL={ gt:'>', lt:'<', ge:'>=', le:'<=' };
+function inequality(d){
+  const C=Array.isArray(d.coefficients)?d.coefficients:[], n=C.length-1, op=REL[d.relation];
+  if(!d.type||!op||n<1||!C.every(fin)) return { ok:false, why:'empty' };
+  const f=terms(C,C.map((_,i)=>n-i>1?'x^'+(n-i):n-i===1?'x':'')); if(!f) return { ok:false, why:'empty' };
+  const segs=d.result&&d.result.kind==='set'&&Array.isArray(d.result.segments)?d.result.segments:[], pts=[];
+  segs.forEach(g=>{ [g.low,g.high].forEach(v=>{ if(fin(v)&&!pts.some(p=>Math.abs(p[0]-v)<1e-12)) pts.push([v,0]); }); });
+  return { ok:true, tab:'graph', msgs:[{ toanpad:'graphData', funcs:[f, f+op+'0'], points:pts.length?[pts]:[] }], note:!d.solved?'unsolved':'' }; }
 function plan(d){
   if(!d||typeof d!=='object'||d.v!==1) return { ok:false, why:'format' };
   if(d.mode==='calculate'){
@@ -74,6 +83,7 @@ function plan(d){
     if(!rows.length) return { ok:false, why:'empty' };
     return { ok:true, tab:'stat', msgs:[{ toanpad:'stat', kind:two?'two':'one', rows:rows, reg:two?(REG[d.type]||'lin'):null }], note:'' }; }
   if(d.mode==='equation') return d.unsupported?{ ok:false, why:'eqport' }:equation(d);
+  if(d.mode==='inequality') return d.unsupported?{ ok:false, why:'eqport' }:inequality(d);
   return { ok:false, why:'mode', mode:d.mode }; }
 window.EMU_LINK={ plan:plan, toTP:toTP };
 })();

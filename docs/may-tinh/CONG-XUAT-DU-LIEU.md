@@ -1,6 +1,6 @@
 # Cổng xuất dữ liệu (bridge.js)
 
-*Bản sao của `docs/CONG-XUAT-DU-LIEU.md` trong repo `bitexedu/emulator580` (commit `681e677`), kèm mục Phương trình đề xuất.*
+*Bản sao của `docs/CONG-XUAT-DU-LIEU.md` trong repo `bitexedu/emulator580`, nhánh `xuat-phuong-trinh-bat-phuong-trinh` (commit `4db7d14`: mục Phương trình và Bất phương trình; chưa có trên GitHub của BITEX).*
 
 Cho phép trang web chứa bản giả lập trong khung (`<iframe>`) **đọc** dữ liệu đang có trên máy để dùng ở ứng dụng khác, ví dụ Phòng Học Số gửi sang ToánPad để vẽ đồ thị, làm thống kê. Cổng chỉ đọc trạng thái: không bấm phím, không đổi màn hình, không đổi phép tính. Mở bản giả lập riêng (không nằm trong khung) thì cổng không làm gì.
 
@@ -8,7 +8,7 @@ Cho phép trang web chứa bản giả lập trong khung (`<iframe>`) **đọc**
 
 | Tệp | Nội dung |
 |---|---|
-| `engine.js` | `serializeForExchange(nodes)`: dịch cây biểu thức thành chuỗi trao đổi; `engine.exportData()`; `exportData()` của handler Bảng giá trị, Thống kê và Phương trình |
+| `engine.js` | `serializeForExchange(nodes)`: dịch cây biểu thức thành chuỗi trao đổi; `engine.exportData()`; `exportData()` của handler Bảng giá trị, Thống kê, Phương trình và Bất phương trình |
 | `bridge.js` | Nghe `postMessage` từ trang chứa, trả `engine.exportData()` |
 | `index.html`, `sw.js` | Nạp `bridge.js` sau `ui.js`; thêm vào bộ nhớ ngoại tuyến |
 | `bridge.test.js` | `node --test bridge.test.js` |
@@ -17,7 +17,7 @@ Cho phép trang web chứa bản giả lập trong khung (`<iframe>`) **đọc**
 
 ```
 trang chứa → máy:  { bitex: 'hello',  id }
-máy → trang chứa:  { bitex: 'hello',  id, ok: true, v: 1, model: 'fx-580VN X', features: ['calculate','table','statistics','equation'] }
+máy → trang chứa:  { bitex: 'hello',  id, ok: true, v: 1, model: 'fx-580VN X', features: ['calculate','table','statistics','equation','inequality'] }
 
 trang chứa → máy:  { bitex: 'export', id }
 máy → trang chứa:  { bitex: 'export', id, ok: true, data }      // data = engine.exportData()
@@ -58,13 +58,22 @@ Mọi kết quả có `v: 1` (phiên bản định dạng), `mode` (mode đang m
   "frequency": false, "rows": [ { "x": 1, "y": 3, "f": 1 } ] }
 ```
 
-**Phương trình** (`mode: 'equation'`) — *đề xuất 16/11/2026, bản vá `emulator580-xuat-phuong-trinh.patch`, chưa có trong repo BITEX; bản giả lập đang dùng (681e677) còn trả `unsupported`*: `type` là `id` trong `EQUATION_TYPES` (`simul2`, `simul3`, `simul4`, `poly2`, `poly3`, `poly4`), `group` là `poly` hoặc `simul`. Đa thức có `degree`, `coefficients = [a, b, c, …]` (bậc cao trước); hệ có `unknowns`, `coefficients` gồm n hàng, mỗi hàng n hệ số rồi vế phải. Hệ số là giá trị đã đăng ký (ô đang gõ dở chưa tính). Ở màn hình nhập: `solved: false`, `solutions` và `extrema` rỗng. Ở màn hình nghiệm: `solved: true`; `solutions` là các nghiệm `{ label, re, im }` dạng số (nghiệm thực có `im: 0`; khi tắt nghiệm phức trong SETUP chỉ còn nghiệm thực); `extrema` là đỉnh parabol (bậc 2) hoặc cực đại, cực tiểu (bậc 3): `{ kind: 'max' | 'min', x, y }`; hệ suy biến hoặc không có nghiệm thực thì `message` là `No Solution`, `Infinite Solution` hoặc `No Real Roots`.
+**Phương trình** (`mode: 'equation'`): `type` là `id` trong `EQUATION_TYPES` (`simul2`, `simul3`, `simul4`, `poly2`, `poly3`, `poly4`), `group` là `poly` hoặc `simul`. Đa thức có `degree`, `coefficients = [a, b, c, …]` (bậc cao trước); hệ có `unknowns`, `coefficients` gồm n hàng, mỗi hàng n hệ số rồi vế phải. Hệ số là giá trị đã đăng ký (ô đang gõ dở chưa tính). Ở màn hình nhập: `solved: false`, `solutions` và `extrema` rỗng. Ở màn hình nghiệm: `solved: true`; `solutions` là các nghiệm `{ label, re, im }` dạng số (nghiệm thực có `im: 0`; khi tắt nghiệm phức trong SETUP chỉ còn nghiệm thực); `extrema` là đỉnh parabol (bậc 2) hoặc cực đại, cực tiểu (bậc 3): `{ kind: 'max' | 'min', x, y }`; hệ suy biến hoặc không có nghiệm thực thì `message` là `No Solution`, `Infinite Solution` hoặc `No Real Roots`.
 
 ```json
 { "v": 1, "mode": "equation", "angleUnit": "deg", "type": "poly2", "group": "poly", "degree": 2, "unknowns": null,
   "coefficients": [1, -3, 2], "solved": true, "message": null,
   "solutions": [ { "label": "x₁", "re": 2, "im": 0 }, { "label": "x₂", "re": 1, "im": 0 } ],
   "extrema": [ { "kind": "min", "x": 1.5, "y": -0.25 } ] }
+```
+
+**Bất phương trình** (`mode: 'inequality'`): ở hai màn chọn bậc và quan hệ thì `type: null`. Sau khi chọn: `type` như `poly2-gt` (bậc 2–4; `gt` >, `lt` <, `ge` ≥, `le` ≤), `degree`, `relation`, `symbol`, `coefficients = [a, b, c, …]` (bậc cao trước, giá trị đã đăng ký). Ở màn hình nhập `solved: false`, `result: null`. Ở màn hình nghiệm `solved: true`, `result` là `{ kind: 'all' }` (mọi số thực), `{ kind: 'none' }` (vô nghiệm) hoặc `{ kind: 'set', segments: [{ low, high, includeLow, includeHigh }] }`; `low`/`high` là số, `null` cho vô cực; khoảng một điểm có `low = high`.
+
+```json
+{ "v": 1, "mode": "inequality", "angleUnit": "deg", "type": "poly2-gt", "degree": 2, "relation": "gt", "symbol": ">",
+  "coefficients": [1, -3, 2], "solved": true,
+  "result": { "kind": "set", "segments": [ { "low": null, "high": 1, "includeLow": false, "includeHigh": false },
+                                          { "low": 2, "high": null, "includeLow": false, "includeHigh": false } ] } }
 ```
 
 **Mode khác**: `{ v, mode, angleUnit, unsupported: true }`.

@@ -7422,6 +7422,45 @@ function createEngine(options = {}) {
         }
       },
 
+      // Cổng xuất dữ liệu (bridge.js): kiểu phương trình, hệ số đã đăng ký và,
+      // khi đang xem màn hình nghiệm, các nghiệm và cực trị dưới dạng số.
+      // Đa thức: coefficients = [a, b, c, ...] (bậc cao trước). Hệ n ẩn:
+      // coefficients = n hàng, mỗi hàng n hệ số rồi vế phải.
+      exportData() {
+        const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+        const toNum = r => {
+          if (r.form === 'fraction') return { re: fracToNumber(r.fraction), im: 0 };
+          if (r.form === 'surd') return { re: surdToNumber(r.surd), im: 0 };
+          if (r.form === 'decimal') return { re: num(r.value), im: 0 };
+          if (r.form === 'complex') return { re: surdToNumber(r.re), im: surdToNumber(r.im) };
+          if (r.form === 'complexDecimal') return { re: num(r.re), im: num(r.im) };
+          return null;
+        };
+        const values = editor.getValues().map(num);
+        const poly = type.group === 'poly';
+        const coefficients = poly ? values
+          : Array.from({ length: type.unknowns }, (_, i) => values.slice(i * type.columns, (i + 1) * type.columns));
+        const out = {
+          type: type.id, group: type.group,
+          degree: poly ? type.degree : null, unknowns: poly ? null : type.unknowns,
+          coefficients, solved: solved !== null, message: null, solutions: [], extrema: []
+        };
+        if (solved === null) return out;
+        if (solved.kind === 'message') { out.message = solved.message; return out; }
+        const first = solved.roots[0] && solved.roots[0].header;
+        solved.roots.forEach((r, i) => {
+          const isSolution = !poly || r.header === first;
+          if (isSolution) {
+            const v = toNum(r);
+            if (v) out.solutions.push({ label: r.label, re: v.re, im: v.im });
+          } else if (r.label === 'x' && /Max|Min/.test(r.header || '') && solved.roots[i + 1] && solved.roots[i + 1].label === 'y') {
+            const x = toNum(r), y = toNum(solved.roots[i + 1]);
+            if (x && y) out.extrema.push({ kind: /Max/.test(r.header) ? 'max' : 'min', x: x.re, y: y.re });
+          }
+        });
+        return out;
+      },
+
       getState() {
         const state = editor.getState(numberFormat);
         state.mode = 'equation';
@@ -7577,6 +7616,23 @@ function createEngine(options = {}) {
         solved = null;
         resultDisplayMode = initialResultDisplayMode();
         engExponent = null;
+      },
+
+      // Cổng xuất dữ liệu (bridge.js): kiểu bất phương trình, hệ số đã đăng ký
+      // và, khi đang xem màn hình nghiệm, tập nghiệm dạng các khoảng số.
+      // Hai màn chọn bậc/quan hệ chưa có kiểu: type null.
+      exportData() {
+        const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+        if (!type) return { type: null, degree, relation: null, symbol: null, coefficients: [], solved: false, result: null };
+        const end = e => (e === null ? null : num(e.value));
+        return {
+          type: type.id, degree: type.degree, relation: type.relation.id, symbol: type.relation.symbol,
+          coefficients: editor.getValues().map(num),
+          solved: screen === 'result' && solved !== null,
+          result: screen === 'result' && solved ? (solved.kind === 'set'
+            ? { kind: 'set', segments: solved.segments.map(g => ({ low: end(g.low), high: end(g.high), includeLow: g.includeLow, includeHigh: g.includeHigh })) }
+            : { kind: solved.kind }) : null
+        };
       },
 
       getState() {

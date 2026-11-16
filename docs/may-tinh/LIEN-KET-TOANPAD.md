@@ -12,7 +12,7 @@ Ngày 10/11/2026 (phiên bản 42). Giáo viên chọn hướng (a): **BITEX th�
 | 4. Nút Gửi sang ToánPad | Thanh của Giả lập máy tính; ToánPad nhận `graphData` (đường f, g và các điểm, khung nhìn vừa điểm), `stat` (một biến, hai biến, dạng hồi quy), `cas` (biểu thức) | Xong |
 | 5. Hiển thị song song | Trong NoteMath, gửi từ khung Máy tính thì khung bên cạnh chuyển sang ToánPad | Xong |
 | 6. Kiểm thử | `tests/t_calc_link.mjs` (11), `tests/t_calc_link.js` (24; bản sao tạm mở cổng cho origin máy chủ kiểm thử, áp bản vá Phương trình) | Xong |
-| 7. Phương trình → ToánPad | Phòng Học Số xong (phiên bản 52); bản vá cho BITEX `emulator580-xuat-phuong-trinh.patch` | **Chờ BITEX** đưa bản vá vào repo |
+| 7. Phương trình, Bất phương trình → ToánPad | Xong và chạy trên trang (phiên bản 53): bản giả lập đóng gói từ nhánh `xuat-phuong-trinh-bat-phuong-trinh` (commit `4db7d14`) | **Còn:** đưa nhánh lên repo BITEX (phiên chưa đẩy được, xem mục Bất phương trình) |
 
 Khi bản giả lập đang dùng chưa có cổng, nút vẫn hiện; bấm thì báo “Bản giả lập này chưa hỗ trợ gửi số liệu sang ToánPad (cần bản cập nhật của BITEX)”.
 
@@ -46,7 +46,17 @@ Giáo viên yêu cầu gửi mode Phương trình (MENU → Equation/Func) sang 
 - 16/11/2026: BITEX đã tải tệp bản vá lên repo (commit `7d1cfa8`, `docs/emulator580-xuat-phuong-trinh.patch`) nhưng **chưa áp vào mã** (`engine.js`, `bridge.js` không đổi). Đồng bộ lên `7d1cfa8`: các tệp bản giả lập giống hệt bản 681e677, chỉ `NGUON.json` đổi số commit; mode Phương trình vẫn chưa xuất được. BITEX cần chạy `git am docs/emulator580-xuat-phuong-trinh.patch` (hoặc `git apply`) rồi commit.
 - **Khi BITEX đưa bản vá vào repo**: `BITEX_EXPORT_ORIGINS='https://557b50d1-da9b-4161-a92c-fc68e415b0e7.frame.claudeusercontent.com' python3 tools/emu_sync.py fx580vnx` → `python3 build.py` → `node tests/t_calc_link.js` (tự bỏ bước áp bản vá khi `bridge.js` đã có `'equation'`) → xuất bản.
 
+## Bất phương trình và đẩy lên repo BITEX (16/11/2026)
+
+BITEX chia sẻ quyền repo cho giáo viên. Trong bản clone `/home/user/emulator580`, nhánh `xuat-phuong-trinh-bat-phuong-trinh` gồm 2 commit trên `7d1cfa8`: (1) áp bản vá Phương trình (`git am docs/emulator580-xuat-phuong-trinh.patch`); (2) `exportData()` cho handler Bất phương trình (`type` `poly<bậc>-gt|lt|ge|le` hoặc null ở màn chọn, `degree`, `relation`, `symbol`, `coefficients`, `solved`, `result` = `{kind:'all'|'none'}` hoặc `{kind:'set', segments:[{low, high, includeLow, includeHigh}]}`, vô cực là `null`), `'inequality'` trong `features`, 1 ca kiểm thử, mục trong đặc tả. `node --test bridge.test.js` 16/16, `node run-tests.js` 4 FAIL Solve có sẵn, isolation 0 FAIL. Bản vá dạng tệp: `docs/may-tinh/emulator580-xuat-phuong-trinh-bat-phuong-trinh.patch` (2 commit, `git am`).
+
+**Đẩy lên GitHub bị từ chối (403)**: quyền của tài khoản giáo viên chưa đủ — Claude cần ứng dụng Claude GitHub App được cài cho tổ chức/tài khoản `bitexedu` (chủ repo cài ở https://github.com/apps/claude/installations/select_target), hoặc giáo viên kết nối lại GitHub ở https://claude.ai/connect-github. Khi có quyền: `git -C /home/user/emulator580 push -u origin xuat-phuong-trinh-bat-phuong-trinh`, mở PR. Hoặc BITEX tự `git am` tệp bản vá trên.
+
+Trong lúc chờ, Phòng Học Số đóng gói bản giả lập từ nhánh này (`emu_sync.py fx580vnx /home/user/emulator580`, `NGUON.json` ghi commit `4db7d14`); BITEX đưa vào repo (cùng nội dung) thì đồng bộ lại như thường.
+
+Phòng Học Số: Bất phương trình → Đồ thị: `y = đa thức`, dòng bất phương trình một ẩn (vd. `x^2-3x+2>0`; ToánPad gạch miền không phải nghiệm và ghi tập nghiệm S, đường biên nét đứt khi bất phương trình ngặt), các đầu mút trên Ox; chưa giải vẫn vẽ và nhắc bấm =; chưa chọn bậc thì báo chưa có số liệu.
+
 ## Giới hạn
 
 - Biểu thức có Σ, ∫, d/dx, Ans, biến nhớ, hằng số khoa học, hàm hyperbolic ngược: chỉ gửi số liệu (các điểm, giá trị), không vẽ lại đường; trang báo rõ.
-- Ma trận, vectơ, bất phương trình, phân phối, Base-N: chưa gửi (cổng trả `unsupported`). Phương trình: chờ BITEX (xem trên).
+- Ma trận, vectơ, phân phối, Base-N: chưa gửi (cổng trả `unsupported`).

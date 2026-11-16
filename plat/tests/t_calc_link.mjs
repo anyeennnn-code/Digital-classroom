@@ -91,3 +91,16 @@ test('plan hệ 3 ẩn: ba mặt phẳng và giao điểm trong Hình không gia
   assert.equal(plan(EQ({ type: 'simul4', group: 'simul', unknowns: 4, coefficients: [] })).why, 'dim');
   assert.equal(J(plan(EQ({ type: 'simul3', group: 'simul', unknowns: 3, coefficients: [[0.1 + 0.2, 0, 0, 1], [0, 1, 0, 0], [0, 0, 1, 0]] }))).msgs[0].cmds[0], '(P): 0.3x = 1');
 });
+
+test('plan bất phương trình: đường y = đa thức, miền nghiệm và đầu mút; chưa chọn kiểu thì trống', () => {
+  const IN = (o) => ({ v: 1, mode: 'inequality', angleUnit: 'deg', solved: true, result: null, ...o });
+  let p = J(plan(IN({ type: 'poly2-gt', degree: 2, relation: 'gt', symbol: '>', coefficients: [1, -3, 2],
+    result: { kind: 'set', segments: [{ low: null, high: 1, includeLow: false, includeHigh: false }, { low: 2, high: null, includeLow: false, includeHigh: false }] } })));
+  assert.deepEqual(p.msgs, [{ toanpad: 'graphData', funcs: ['x^2-3x+2', 'x^2-3x+2>0'], points: [[[1, 0], [2, 0]]] }]);
+  p = J(plan(IN({ type: 'poly3-le', degree: 3, relation: 'le', coefficients: [1, 0, -1, 0], solved: false })));
+  assert.deepEqual(p.msgs[0].funcs, ['x^3-x', 'x^3-x<=0']); assert.equal(p.note, 'unsolved');
+  p = J(plan(IN({ type: 'poly2-ge', degree: 2, relation: 'ge', coefficients: [1, -2, 1], result: { kind: 'set', segments: [{ low: 1, high: 1, includeLow: true, includeHigh: true }] } })));
+  assert.deepEqual(p.msgs[0].points, [[[1, 0]]]);
+  assert.equal(plan(IN({ type: null, coefficients: [], solved: false })).why, 'empty');
+  assert.equal(plan({ v: 1, mode: 'inequality', unsupported: true }).why, 'eqport');
+});
