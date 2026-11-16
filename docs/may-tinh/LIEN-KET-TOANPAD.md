@@ -56,6 +56,14 @@ Trong lúc chờ, Phòng Học Số đóng gói bản giả lập từ nhánh n�
 
 Phòng Học Số: Bất phương trình → Đồ thị: `y = đa thức`, dòng bất phương trình một ẩn (vd. `x^2-3x+2>0`; ToánPad gạch miền không phải nghiệm và ghi tập nghiệm S, đường biên nét đứt khi bất phương trình ngặt), các đầu mút trên Ox; chưa giải vẫn vẽ và nhắc bấm =; chưa chọn bậc thì báo chưa có số liệu.
 
+## Cách sửa lỗi thao tác (16/11/2026, phiên bản 54)
+
+Giáo viên quyết định (thay cho “Kiểm tra thao tác” chấm từng phím): học sinh bấm tự do; khi bấm = mà máy báo lỗi thì nút **Cách sửa lỗi thao tác** (thanh của Giả lập máy tính, cạnh Gửi sang ToánPad) nêu nguyên nhân và cách khắc phục cụ thể, tô sáng lần lượt các phím cần bấm. Không chấm điểm, dùng mọi loại bài.
+
+- **Cổng của bản giả lập** (commit thứ 3 của nhánh `xuat-phuong-trinh-bat-phuong-trinh`, `c4d8af8`): khi máy đang báo lỗi, `data.error = {message, source, text, expr, tree, at}` (cây gọn của biểu thức gây lỗi; `at` là vị trí dấu (−) đặt sai – chỗ máy biết, đúng chỗ Goto đặt con trỏ); lệnh `{bitex:'highlight', keys:[…]}` tô sáng lần lượt (bấm đúng phím đang sáng thì sang phím kế; phím ở SHIFT tô SHIFT trước; `keys: []` tắt); `features` thêm `error`, `highlight`. Bản giả lập chỉ biết vị trí lỗi với dấu (−) đặt sai; với lỗi khác, Phòng Học Số tự phân tích cây biểu thức và chuỗi trao đổi.
+- **Phòng Học Số** `calc/fix.js` (`EMU_FIX.explain(data)`, hàm thuần): Syntax ERROR – dấu (−) sau số (tô ◀ ▶ DEL − =), ô nhập còn trống (phân số, căn, mũ, log cơ số…), thiếu số sau dấu (ở cuối thì tô ◀ DEL =), thiếu số trước dấu ×, ÷, hai dấu liền nhau, hàm có ngoặc rỗng, số có hai dấu thập phân, thừa ngoặc đóng; Math ERROR – tính lại chuỗi trao đổi theo đơn vị góc, tìm phép tính đầu tiên vượt miền: chia cho 0, căn bậc hai số âm (trừ mode Số phức), log / ln số không dương, cơ số log không hợp lệ, sin⁻¹ / cos⁻¹ ngoài [−1 ; 1], tan 90° + k·180°, 0⁰, 0 mũ âm, số âm mũ không nguyên, căn bậc chẵn số âm, cosh⁻¹, tanh⁻¹, kết quả ≥ 10¹⁰⁰; biểu thức có Ans, biến nhớ, giai thừa, ∫, Σ, CALC thì gợi ý theo nội dung; Phương trình / Bất phương trình hệ số a = 0; Range ERROR của Bảng (Step = 0 hoặc quá 45 / 30 dòng, tính số dòng cần); Stack, Argument, Dimension ERROR, Cannot Solve, Time Out, Variable ERROR. Giao diện: nút `#emuFixBtn`, khung `#emuFix` (Nguyên nhân, Cách khắc phục, Tô sáng lại phím, Đóng); máy không lỗi thì báo “Máy không báo lỗi”. Chạy cả trong khung Máy tính bên cạnh NoteMath.
+- Kiểm thử `tests/t_calc_fix.mjs` (8, dữ liệu lỗi thật từ engine của bản giả lập), `tests/t_calc_fix.js` (14, trên trình duyệt: bấm lần lượt phím được tô sáng, sửa 3 (−) 5 thành 3 − 5 = −2).
+
 ## Giới hạn
 
 - Biểu thức có Σ, ∫, d/dx, Ans, biến nhớ, hằng số khoa học, hàm hyperbolic ngược: chỉ gửi số liệu (các điểm, giá trị), không vẽ lại đường; trang báo rõ.

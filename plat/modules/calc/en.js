@@ -1,5 +1,14 @@
 /* Bản dịch tiếng Anh: Giả lập máy tính (khung chọn model). Bản giả lập có giao diện riêng, không dịch. */
 I18N.add({
+  'Cách sửa lỗi thao tác':'How to fix the error',
+  'Khi máy báo lỗi sau khi bấm =: giải thích nguyên nhân và tô sáng các phím cần bấm để sửa':'When the calculator shows an error after =: explains the cause and highlights the keys to press to fix it',
+  'Máy không báo lỗi':'The calculator shows no error',
+  'Nút này dùng khi máy hiện thông báo lỗi (Math ERROR, Syntax ERROR…) sau khi bấm =. Hãy bấm nút ngay khi máy đang hiện thông báo lỗi.':'Use this button when the calculator shows an error message (Math ERROR, Syntax ERROR…) after pressing =, while the message is on screen.',
+  'Tô sáng lại phím':'Highlight keys again',
+  'Nguyên nhân':'Cause',
+  'Cách khắc phục':'How to fix',
+  'Các phím cần bấm được tô sáng lần lượt trên máy: bấm đúng phím đang sáng thì phím kế tiếp sáng lên.':'The keys to press light up one by one on the calculator: press the lit key and the next one lights up.',
+
   'Bản giả lập máy tính cầm tay dùng trong học tập; chọn model ở ô bên dưới.':'Handheld calculator emulators for study; choose a model below.',
   'Model':'Model', 'Chọn model máy tính':'Choose a calculator model', 'Bản giả lập của':'Emulator by',
   'Chưa có bản giả lập nào.':'No emulator is available yet.'

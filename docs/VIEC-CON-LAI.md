@@ -7,14 +7,15 @@ Cập nhật ngày 16/11/2026, sau phiên bản 52, theo quyết định của g
 | # | Việc | Hiện trạng | Ưu tiên |
 |---|---|---|---|
 | 1.1 | Cổng xuất dữ liệu cho nút “Gửi sang ToánPad” | Xong phía kỹ thuật (phiên bản 51): bản giả lập đã đóng gói với origin của trang `https://557b50d1-da9b-4161-a92c-fc68e415b0e7.frame.claudeusercontent.com`. Giáo viên đã thử trên trang thật: chạy được (16/11/2026). **Còn:** báo BITEX địa chỉ trang đã khai báo (tài liệu BITEX: origin “được BITEX phê duyệt”) | Trung bình |
-| 1.2 | Gửi Phương trình, Bất phương trình sang ToánPad | Chạy trên trang (phiên bản 53), bản giả lập đóng gói từ nhánh `xuat-phuong-trinh-bat-phuong-trinh` của bản clone. **Còn:** đẩy nhánh lên repo BITEX — bị từ chối vì chưa cài Claude GitHub App cho `bitexedu` (chủ repo cài) hoặc kết nối lại GitHub; hoặc BITEX tự `git am docs/may-tinh/emulator580-xuat-phuong-trinh-bat-phuong-trinh.patch` | Trung bình |
+| 1.2 | Gửi Phương trình, Bất phương trình sang ToánPad; cổng lỗi và tô sáng phím cho nút Cách sửa lỗi thao tác | Chạy trên trang (phiên bản 53), bản giả lập đóng gói từ nhánh `xuat-phuong-trinh-bat-phuong-trinh` của bản clone. **Còn:** đẩy nhánh lên repo BITEX — bị từ chối vì chưa cài Claude GitHub App cho `bitexedu` (chủ repo cài) hoặc kết nối lại GitHub; hoặc BITEX tự `git am docs/may-tinh/emulator580-xuat-phuong-trinh-bat-phuong-trinh.patch` (3 commit) | Trung bình |
 | 1.3 | Nhánh `cong-xuat-du-lieu` (1 commit) trong bản clone `/home/user/bitexedu/emulator580` | Không cần nữa: BITEX đã tự đưa cổng vào repo | Bỏ |
 
 ## 2. Chờ giáo viên đưa phương án
 
+(Không còn việc.)
+
 | # | Việc | Ghi chú |
 |---|---|---|
-| 2.1 | Kiểm tra thao tác trên Giả lập máy tính (chế độ tự do, chấm từng phím, chỉ vị trí sai, hướng dẫn sửa) | **Giáo viên chọn phương án A (16/11/2026)**: BITEX mở rộng cổng + bộ kiểm tra trong Phòng Học Số. Chưa làm. Đã xác nhận mọi phím của bản giả lập đi qua một chỗ (`handleKeyPress` trong `ui.js`) nên ghi nhật ký phím được. Bước: (1) giáo viên chốt 5 câu hỏi (loại bài, cách tạo đáp án mẫu, thế nào là đúng, nơi dùng, có tính điểm không); (2) viết đặc tả mở rộng cổng (nhật ký phím kèm trạng thái máy sau mỗi phím, lỗi, lệnh tô sáng / bấm lại thao tác mẫu); (3) làm bản vá cho BITEX (cần quyền đẩy hoặc BITEX `git am`); (4) bộ kiểm tra, giao diện, kiểm thử trong Phòng Học Số |
 
 ## 3. Cần kiểm tra thực tế
 
@@ -43,6 +44,7 @@ Cập nhật ngày 16/11/2026, sau phiên bản 52, theo quyết định của g
 
 ## Đã xong hoặc đã quyết định không làm (13/11/2026)
 
+- 2.1 (16/11/2026) Thay “Kiểm tra thao tác” bằng nút **Cách sửa lỗi thao tác** (giáo viên quyết định): đã làm, phiên bản 54.
 - 1.4 (16/11/2026) Không gửi ma trận, vectơ, phân phối, Base-N sang ToánPad.
 
 - 2.2 Không mở Thí nghiệm ảo ở khung bên phải NoteMath (khung chỉ có ToánPad, Máy tính).

@@ -8,6 +8,7 @@
     "files": [
         "models.js",
         "link.js",
+        "fix.js",
         "emu.js",
         "en.js"
     ],
@@ -17,7 +18,9 @@
     "tests": [
         "tests/t_calc_emu.js",
         "tests/t_calc_link.mjs",
-        "tests/t_calc_link.js"
+        "tests/t_calc_link.js",
+        "tests/t_calc_fix.mjs",
+        "tests/t_calc_fix.js"
     ],
     "kem": [
         "emu/fx580vnx"

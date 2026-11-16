@@ -44,5 +44,30 @@ async function send(){ const b=$('#emuSend'); b.disabled=true;
   catch(e){ PHS.err('calc',e,'gửi sang ToánPad'); toast(I18N.t(MSG.format)); }
   finally{ b.disabled=false; } }
 $('#emuSend').addEventListener('click',send);
-window.CALC_EMU={ send:send, ask:ask,  models:M, current:()=>cur()&&cur().k, select:k=>{ if(M.some(m=>m.k===k)){ sel.value=k; store.set('calc.model',k); load(); } } };
+/* ---- Cách sửa lỗi thao tác: đọc lỗi qua cổng xuất (data.error), giải thích bằng EMU_FIX, tô sáng phím cần bấm (lệnh highlight) ---- */
+const box=$('#emuFix');
+function hl(keys){ try{ const w=fr.contentWindow; if(w) w.postMessage({ bitex:'highlight', id:'h'+Date.now(), keys:keys||[] },'*'); }catch(e){} }
+function closeFix(){ box.hidden=true; box.innerHTML=''; hl([]); }
+function showFix(r){
+  box.classList.toggle('ok',!r); box.hidden=false;
+  if(!r){ box.innerHTML='<div class="fx-h"><h3>'+esc(I18N.t('Máy không báo lỗi'))+'</h3><button type="button" class="btn sm" data-fx="close">'+esc(I18N.t('Đóng'))+'</button></div><p class="fx-note">'+esc(I18N.t('Nút này dùng khi máy hiện thông báo lỗi (Math ERROR, Syntax ERROR…) sau khi bấm =. Hãy bấm nút ngay khi máy đang hiện thông báo lỗi.'))+'</p>'; return; }
+  box.innerHTML='<div class="fx-h"><h3><span class="fx-err">'+esc(r.error)+'</span>'+esc(r.title)+'</h3>'
+    +(r.keys.length?'<button type="button" class="btn sm" data-fx="again">'+esc(I18N.t('Tô sáng lại phím'))+'</button>':'')+'<button type="button" class="btn sm" data-fx="close">'+esc(I18N.t('Đóng'))+'</button></div>'
+    +'<h4>'+esc(I18N.t('Nguyên nhân'))+'</h4><ul>'+r.cause.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul>'
+    +'<h4>'+esc(I18N.t('Cách khắc phục'))+'</h4><ol>'+r.steps.map(st=>'<li'+(st.keys&&st.keys.length?' class="fx-key"':'')+'>'+esc(st.text)+'</li>').join('')+'</ol>'
+    +(r.keys.length?'<p class="fx-note">'+esc(I18N.t('Các phím cần bấm được tô sáng lần lượt trên máy: bấm đúng phím đang sáng thì phím kế tiếp sáng lên.'))+'</p>':'');
+  hl(r.keys); }
+box.addEventListener('click',e=>{ const b=e.target.closest('[data-fx]'); if(!b) return; if(b.dataset.fx==='close') closeFix(); else if(b.dataset.fx==='again'&&box._r) hl(box._r.keys); });
+async function fix(){ const b=$('#emuFixBtn'); b.disabled=true;
+  try{ const r=await ask();
+    if(!r){ toast(I18N.t(MSG.port)+' '+I18N.t('Địa chỉ trang')+': '+location.origin); return; }
+    if(!r.ok){ toast(I18N.t(MSG.format)); return; }
+    const x=window.EMU_FIX?EMU_FIX.explain(r.data):{ ok:false, why:'format' };
+    if(!x.ok&&x.why==='noerror'){ box._r=null; showFix(null); hl([]); return; }
+    if(!x.ok){ toast(I18N.t(MSG.format)); return; }
+    box._r=x; showFix(x); }
+  catch(e){ PHS.err('calc',e,'cách sửa lỗi'); toast(I18N.t(MSG.format)); }
+  finally{ b.disabled=false; } }
+$('#emuFixBtn').addEventListener('click',fix);
+window.CALC_EMU={ send:send, ask:ask, fix:fix, closeFix:closeFix,  models:M, current:()=>cur()&&cur().k, select:k=>{ if(M.some(m=>m.k===k)){ sel.value=k; store.set('calc.model',k); load(); } } };
 })();
