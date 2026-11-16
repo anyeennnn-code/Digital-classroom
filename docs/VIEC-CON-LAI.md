@@ -7,7 +7,7 @@ Cập nhật ngày 16/11/2026, sau phiên bản 52, theo quyết định của g
 | # | Việc | Hiện trạng | Ưu tiên |
 |---|---|---|---|
 | 1.1 | Cổng xuất dữ liệu cho nút “Gửi sang ToánPad” | Xong phía kỹ thuật (phiên bản 51): bản giả lập đã đóng gói với origin của trang `https://557b50d1-da9b-4161-a92c-fc68e415b0e7.frame.claudeusercontent.com`. Giáo viên đã thử trên trang thật: chạy được (16/11/2026). **Còn:** báo BITEX địa chỉ trang đã khai báo (tài liệu BITEX: origin “được BITEX phê duyệt”) | Trung bình |
-| 1.2 | Gửi **Phương trình** sang ToánPad (vẽ đồ thị đa thức, hai đường thẳng, ba mặt phẳng) | Phòng Học Số xong (phiên bản 52). **Còn:** gửi BITEX bản vá `docs/may-tinh/emulator580-xuat-phuong-trinh.patch`; khi BITEX đưa vào repo thì đồng bộ lại (đặt `BITEX_EXPORT_ORIGINS`), xuất bản | Trung bình |
+| 1.2 | Gửi **Phương trình** sang ToánPad (vẽ đồ thị đa thức, hai đường thẳng, ba mặt phẳng) | Phòng Học Số xong (phiên bản 52). **Còn:** BITEX đã tải bản vá lên repo (16/11, `7d1cfa8`) nhưng chưa áp vào mã — cần áp bản vá (`git am docs/emulator580-xuat-phuong-trinh.patch`); khi BITEX đưa vào repo thì đồng bộ lại (đặt `BITEX_EXPORT_ORIGINS`), xuất bản | Trung bình |
 | 1.4 | Gửi ma trận, vectơ, bất phương trình, phân phối, Base-N sang ToánPad | Chưa hỗ trợ (cổng trả `unsupported`) | Thấp |
 | 1.3 | Nhánh `cong-xuat-du-lieu` (1 commit) trong bản clone `/home/user/bitexedu/emulator580` | Không cần nữa: BITEX đã tự đưa cổng vào repo | Bỏ |
 
