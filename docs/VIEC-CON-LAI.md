@@ -56,3 +56,7 @@ Cập nhật ngày 16/11/2026, sau phiên bản 57, theo quyết định của g
 - 5.1 NoteMath không cần nhập tệp Word.
 - 5.2 NoteMath không cần quay bài giảng có tiếng.
 - 5.5 Giao diện tiếng Anh và nút “Cài ngay”, “Gửi góp ý” của bản giả lập BITEX: bỏ qua.
+
+## Tài liệu cho người dùng
+
+- Hướng dẫn sử dụng (16/11/2026): artifact riêng `https://claude.ai/artifact/Vnd4XBbkX1eQevnPQmYwxJ`, bản sao `docs/huong-dan/index.html` + `docs/huong-dan/img/`. Ảnh chụp bằng `plat/tools/chup_huong_dan.js` (cần bản MathJax, JSXGraph cục bộ; sửa đường dẫn đầu tệp). Thêm hoặc đổi tính năng lớn thì cập nhật hướng dẫn.

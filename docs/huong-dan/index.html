@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hướng dẫn Phòng Học Số</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lexend:wght@500;600;700&display=swap">
+<style>
+/* Bố cục: mục lục dính bên trái (máy tính), nội dung một cột 70ch; mỗi phân hệ là một thẻ có ảnh chụp thật và bảng tính năng. */
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --ink:#1a2236; --muted:#5b6680; --line:#dde3ee;
+  --accent:#1f5fd1; --accent-soft:#e6eefc; --good:#18865a; --warn:#b26a00; --warn-soft:#fdf1dc;
+  --c-nm:#1f5fd1; --c-de:#b26a00; --c-tn:#18865a; --c-stem:#c77700; --c-tp:#8a3fd1; --c-vd:#d0402b; --c-mt:#0e8fa3; --c-ai:#8a5a2b; --c-ph:#3a5bd9;
+  --f-head:"Lexend","Be Vietnam Pro",system-ui,sans-serif; --f-body:"Be Vietnam Pro",system-ui,"Segoe UI",Arial,sans-serif;
+  --shadow:0 1px 2px rgba(20,30,60,.06),0 6px 20px rgba(20,30,60,.06);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#10141d; --surface:#171c28; --ink:#e7ebf3; --muted:#9aa5bd; --line:#2a3244;
+  --accent:#6ea2ff; --accent-soft:#1d2a45; --good:#4cc38a; --warn:#f0b14a; --warn-soft:#3a2d14;
+  --c-nm:#6ea2ff; --c-de:#f0b14a; --c-tn:#4cc38a; --c-stem:#f0a640; --c-tp:#b98bff; --c-vd:#ff7a66; --c-mt:#4fc9db; --c-ai:#d6a46c; --c-ph:#8aa3ff;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#10141d; --surface:#171c28; --ink:#e7ebf3; --muted:#9aa5bd; --line:#2a3244;
+  --accent:#6ea2ff; --accent-soft:#1d2a45; --good:#4cc38a; --warn:#f0b14a; --warn-soft:#3a2d14;
+  --c-nm:#6ea2ff; --c-de:#f0b14a; --c-tn:#4cc38a; --c-stem:#f0a640; --c-tp:#b98bff; --c-vd:#ff7a66; --c-mt:#4fc9db; --c-ai:#d6a46c; --c-ph:#8aa3ff;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15.5px/1.65 var(--f-body);margin:0}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:36px;max-width:1240px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;max-height:calc(100vh - 40px);overflow:auto}
+nav.toc .brand{font:600 17px/1.3 var(--f-head);margin:0 0 4px}
+nav.toc .sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+nav.toc ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+nav.toc a{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:9px;color:var(--ink);text-decoration:none;font-size:14px}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--accent-soft);outline:none}
+nav.toc .dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--mc,var(--muted))}
+nav.toc .grp{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 10px 4px}
+main{min-width:0;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--f-head);text-wrap:balance;line-height:1.25;margin:0}
+h1{font-size:clamp(28px,4vw,38px);font-weight:700}
+h2{font-size:24px;font-weight:600}
+h3{font-size:16.5px;font-weight:600}
+p{margin:0}
+.lead{font-size:17px;color:var(--muted);max-width:68ch}
+.hero{display:flex;flex-direction:column;gap:14px;padding-bottom:4px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:16px;min-width:0}
+.mod{border-top:4px solid var(--mc)}
+.mod-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mod-h .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--mc) 14%,transparent);color:var(--mc);flex:none}
+.mod-h .where{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.what{max-width:70ch}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+figcaption{font-size:13px;color:var(--muted)}
+.feat{width:100%;border-collapse:collapse;font-size:14.5px}
+.feat th,.feat td{text-align:left;vertical-align:top;padding:9px 10px;border-top:1px solid var(--line)}
+.feat thead th{border-top:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.feat td:first-child{font-weight:600;width:30%;min-width:130px}
+.tbl{overflow-x:auto}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;max-width:70ch}
+.tip{background:var(--accent-soft);border-radius:12px;padding:12px 14px;font-size:14.5px;max-width:74ch}
+.tip b{color:var(--accent)}
+.warn{background:var(--warn-soft)}
+.warn b{color:var(--warn)}
+kbd{font:600 12.5px/1 ui-monospace,Consolas,monospace;padding:3px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:var(--bg);white-space:nowrap}
+.btn{display:inline-block;font-weight:600;font-size:13.5px;padding:1px 8px;border-radius:7px;border:1px solid var(--line);background:var(--bg);white-space:nowrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.mini{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.mini h3{font-size:15px}
+.flow{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.flow li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:baseline}
+.flow .ar{font-weight:600;font-size:13.5px;white-space:nowrap;color:var(--accent)}
+.phone{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:20px;align-items:start}
+.phone img{max-width:220px}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;gap:20px;padding-block:20px 48px}
+  nav.toc{position:static;max-height:none}
+  nav.toc ol{flex-direction:row;flex-wrap:wrap;gap:4px}
+  nav.toc .grp{display:none}
+  nav.toc a{border:1px solid var(--line);background:var(--surface);padding:4px 10px;font-size:13px}
+  .card{padding:16px;border-radius:14px}
+  .phone{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion: no-preference){ html{scroll-behavior:smooth} }
+</style></head><body>
+
+<div class="wrap">
+<nav class="toc" aria-label="Mục lục">
+  <p class="brand">Phòng Học Số</p>
+  <p class="sub">Hướng dẫn cho người mới</p>
+  <ol>
+    <li><a href="#gioi-thieu"><span class="dot"></span>Giới thiệu</a></li>
+    <li><a href="#bat-dau"><span class="dot"></span>Bắt đầu nhanh</a></li>
+    <li class="grp">Học và làm</li>
+    <li><a href="#notemath" style="--mc:var(--c-nm)"><span class="dot"></span>NoteMath</a></li>
+    <li><a href="#soan-de" style="--mc:var(--c-de)"><span class="dot"></span>Soạn đề</a></li>
+    <li><a href="#thi-nghiem" style="--mc:var(--c-tn)"><span class="dot"></span>Thí nghiệm ảo</a></li>
+    <li><a href="#stem" style="--mc:var(--c-stem)"><span class="dot"></span>Thí nghiệm STEM</a></li>
+    <li><a href="#toanpad" style="--mc:var(--c-tp)"><span class="dot"></span>ToánPad</a></li>
+    <li><a href="#video" style="--mc:var(--c-vd)"><span class="dot"></span>Video, bài mẫu</a></li>
+    <li class="grp">Công cụ</li>
+    <li><a href="#may-tinh" style="--mc:var(--c-mt)"><span class="dot"></span>Giả lập máy tính</a></li>
+    <li><a href="#ai" style="--mc:var(--c-ai)"><span class="dot"></span>AI hướng dẫn</a></li>
+    <li><a href="#phieu" style="--mc:var(--c-ph)"><span class="dot"></span>Phiếu học tập</a></li>
+    <li class="grp">Thêm</li>
+    <li><a href="#lien-ket"><span class="dot"></span>Dùng các phân hệ cùng nhau</a></li>
+    <li><a href="#luu-y"><span class="dot"></span>Lưu dữ liệu, lưu ý</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="hero" id="gioi-thieu">
+  <h1>Hướng dẫn sử dụng Phòng Học Số</h1>
+  <p class="lead">Phòng Học Số là nền tảng học tập dành cho giáo viên và học sinh, bám theo Chương trình GDPT 2018. Mọi công cụ nằm trên một trang: ghi chép và giảng bài, soạn đề kiểm tra, làm thí nghiệm ảo và STEM, vẽ đồ thị, dựng hình, bấm máy tính, hỏi AI và làm phiếu học tập.</p>
+  <div class="meta"><span class="chip">9 phân hệ</span><span class="chip">Tiếng Việt / English</span><span class="chip">Sáng / Tối</span><span class="chip">Dùng được trên máy tính, máy tính bảng, điện thoại</span></div>
+</header>
+
+<section class="card" aria-labelledby="h-bocuc">
+  <h2 id="h-bocuc">Bố cục trang</h2>
+  <figure>
+    <img src="img/02-notemath.jpg" alt="Màn hình Phòng Học Số: thanh phân hệ bên trái, NoteMath đang mở bên phải" width="2160" height="1350">
+    <figcaption>Thanh phân hệ ở bên trái. Bấm tên một phân hệ để mở. Cuối thanh có nút chọn ngôn ngữ và giao diện.</figcaption>
+  </figure>
+  <div class="phone">
+    <div class="grid2" style="grid-template-columns:1fr">
+      <div class="mini"><h3>Thanh phân hệ</h3><p>Chia hai nhóm. <b>Học và làm</b>: NoteMath, Soạn đề, Thí nghiệm ảo, Thí nghiệm STEM, ToánPad, Video, bài mẫu. <b>Công cụ</b>: Giả lập máy tính, AI hướng dẫn, Phiếu học tập. Bấm logo Phòng Học Số để về NoteMath.</p></div>
+      <div class="mini"><h3>Ngôn ngữ và giao diện</h3><p>Chọn <span class="btn">Tiếng Việt</span> hoặc <span class="btn">English</span>. Giao diện <span class="btn">Tự động</span> theo máy, hoặc chọn <span class="btn">Sáng</span>, <span class="btn">Tối</span>. Lựa chọn được nhớ cho lần sau.</p></div>
+      <div class="mini"><h3>Trên điện thoại</h3><p>Thanh phân hệ thu lại thành thanh trên cùng. Bấm nút menu <span class="btn">☰</span> để mở danh sách phân hệ, chọn xong thì danh sách tự đóng.</p></div>
+    </div>
+    <figure><img src="img/14-dienthoai.jpg" alt="Phòng Học Số trên điện thoại, danh sách phân hệ đang mở" width="600" height="1230" loading="lazy"><figcaption>Màn hình điện thoại, menu đang mở.</figcaption></figure>
+  </div>
+</section>
+
+<section class="card" id="bat-dau" aria-labelledby="h-batdau">
+  <h2 id="h-batdau">Bắt đầu nhanh trong 5 phút</h2>
+  <ol class="steps">
+    <li>Mở <b>NoteMath</b>, bấm <span class="btn">Mở sổ mẫu</span> (nhóm Sổ &amp; trang) để xem 6 bài thực hành có sẵn.</li>
+    <li>Mở <b>ToánPad</b> → thẻ <span class="btn">Đồ thị</span>, gõ <kbd>x^3-3x+1</kbd>, rồi bấm <span class="btn">Gửi sang NoteMath</span> để đưa hình vào sổ.</li>
+    <li>Mở <b>Thí nghiệm ảo</b>, chọn môn và một bài trong thư viện, chỉnh thông số trên bàn và xem kết quả Đạt / Chưa đạt.</li>
+    <li>Mở <b>Soạn đề</b>, gõ “Câu 1.” và các phương án “A. … B. … C. … D. …”, bấm chữ cái để chọn đáp án, rồi <span class="btn">Tải PDF</span>.</li>
+    <li>Mở <b>Phiếu học tập</b>, làm thử một phiếu có sẵn và bấm Nộp bài để được chấm ngay.</li>
+  </ol>
+</section>
+
+<!-- ===== NoteMath ===== -->
+<section class="card mod" id="notemath" style="--mc:var(--c-nm)" aria-labelledby="h-nm">
+  <div class="mod-h"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18H6z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span><h2 id="h-nm">NoteMath</h2><span class="where">Học và làm · trang mở mặc định</span></div>
+  <p class="what"><b>Là gì:</b> sổ ghi chép và bảng giảng điện tử. Giáo viên viết tay, gõ chữ, chèn công thức, ảnh, sơ đồ tư duy lên nhiều trang giấy như vở thật; dùng để giảng bài trên màn chiếu hoặc ôn tập.</p>
+  <figure><img src="img/02-notemath.jpg" alt="NoteMath mở sổ mẫu, bài khảo sát hàm số có công thức và bảng biến thiên" width="2160" height="1350" loading="lazy"><figcaption>Thanh công cụ chia theo nhóm ở trên, trang sổ ở giữa, các sheet ở dưới (Bài mẫu, Xử lý sự cố, +).</figcaption></figure>
+  <div class="tbl"><table class="feat">
+    <thead><tr><th>Nhóm công cụ</th><th>Tính năng và cách dùng</th></tr></thead>
+    <tbody>
+      <tr><td>Sổ &amp; trang</td><td>Sổ mới, Mở sổ mẫu, Mở / Lưu tệp <kbd>.nmath</kbd>; danh sách trang, thêm trang (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>); chọn giấy (trắng, kẻ ô, kẻ dòng…); phóng to, thu nhỏ, vừa khổ; bàn tay <kbd>H</kbd> để kéo trang. Mở nhiều sổ cùng lúc bằng các thẻ ở đầu, mỗi sổ có nhiều sheet ở dưới.</td></tr>
+      <tr><td>Thư viện</td><td><span class="btn">Lưu vào thư viện</span> (<kbd>Ctrl</kbd>+<kbd>S</kbd>) và mở lại sổ cũ; xếp sổ vào thư mục.</td></tr>
+      <tr><td>Viết &amp; vẽ tay</td><td>Bút <kbd>P</kbd> với 5 loại: bi, dạ, máy, chì, lông; chọn màu, cỡ nét. Bút dạ quang <kbd>K</kbd>, nét đứt <kbd>D</kbd>, bút nháp (tự mờ đi), bút laser <kbd>L</kbd> để chỉ khi giảng, tẩy <kbd>E</kbd>. Chế độ viết có tự kẻ thẳng, tự thành hình. Viết được bằng bút cảm ứng trên iPad.</td></tr>
+      <tr><td>Chữ, đường kẻ</td><td>Gõ chữ <kbd>T</kbd>; đường kẻ và mũi tên; bảng (thêm hàng, cột); tô màu vùng kín.</td></tr>
+      <tr><td>Sơ đồ tư duy</td><td>Bấm công cụ <kbd>M</kbd> rồi bấm lên trang. Chọn một nhánh thì hiện thanh định dạng ngay cạnh: 5 kiểu khung, chữ đậm / nghiêng, cỡ chữ, màu nền, viền, chữ; thêm nhánh con, nhánh cùng cấp, sửa, xóa.</td></tr>
+      <tr><td>Công thức</td><td>Công cụ <kbd>F</kbd>: chọn ký hiệu theo nhóm hoặc gõ LaTeX, xem trước, chọn màu, cỡ rồi <span class="btn">Chèn</span>. Hai nút mở <b>ToánPad</b> hoặc <b>Giả lập máy tính</b> ở khung bên phải để vừa tính vừa viết.</td></tr>
+      <tr><td>Thước – compa</td><td>Công cụ <kbd>R</kbd>: thước kẻ, ê-ke, thước đo độ, thước tròn, thước parabol, compa; kéo để đặt, xoay rồi vẽ theo.</td></tr>
+      <tr><td>Chỉnh sửa</td><td>Chọn <kbd>V</kbd> để kéo, đổi cỡ, xoay đối tượng; chèn khoảng trống <kbd>I</kbd>; hoàn tác <kbd>Ctrl</kbd>+<kbd>Z</kbd>, làm lại <kbd>Ctrl</kbd>+<kbd>Y</kbd>.</td></tr>
+      <tr><td>Ảnh &amp; xuất file</td><td>Chèn ảnh (chọn giữ nền hoặc bỏ nền), sticker; dùng ảnh làm trang tài liệu; nhập tệp PDF (đề thi, sách) để viết lên; quay bài giảng thành video (chỉ hình); xuất PNG, xuất PDF.</td></tr>
+      <tr><td>Hệ thống</td><td>Gửi trang đang mở sang <b>AI hướng dẫn</b> để kiểm tra bài làm viết tay; Kiểm tra module khi có trục trặc; Cài đặt (giao diện, thanh công cụ…).</td></tr>
+    </tbody></table></div>
+  <figure><img src="img/03-notemath-dock.jpg" alt="NoteMath với ToánPad mở ở khung bên phải" width="2160" height="1350" loading="lazy"><figcaption>Khung bên phải: ToánPad (hoặc Giả lập máy tính) chiếm 1/3 màn hình, vẫn viết tiếp trong sổ.</figcaption></figure>
+  <p class="tip"><b>Mẹo.</b> Rê chuột lên một nút để xem tên và phím tắt. Phím tắt chỉ chạy khi đang mở NoteMath.</p>
+</section>
+
+<!-- ===== Soạn đề ===== -->
+<section class="card mod" id="soan-de" style="--mc:var(--c-de)" aria-labelledby="h-de">
+  <div class="mod-h"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><h2 id="h-de">Soạn đề</h2><span class="where">Học và làm · dành cho giáo viên</span></div>
+  <p class="what"><b>Là gì:</b> trình soạn đề kiểm tra trên khổ A4 theo cấu trúc đề thi từ năm 2025 (trắc nghiệm nhiều phương án, đúng / sai, trả lời ngắn, tự luận). Gõ như Word, máy tự đánh số, xếp phương án, rồi xuất PDF, Word hoặc phát cho học sinh làm trực tuyến.</p>
+  <figure><img src="img/04-soande.jpg" alt="Soạn đề với một đề kiểm tra Toán đã dán vào, đáp án được khoanh" width="2160" height="1350" loading="lazy"><figcaption>Thanh công cụ ở trên, trang đề A4 ở giữa. Đáp án đúng được khoanh tròn.</figcaption></figure>
+  <div class="tbl"><table class="feat">
+    <thead><tr><th>Tính năng</th><th>Cách dùng</th></tr></thead>
+    <tbody>
+      <tr><td>Gõ đề</td><td>Gõ <kbd>Câu 1.</kbd> là câu mới tự đánh số; gõ <kbd>A.</kbd> … <kbd>D.</kbd> là phương án, tự xếp 1, 2 hoặc 4 cột cho vừa; gõ <kbd>a)</kbd> … <kbd>d)</kbd> cho câu đúng / sai; gõ <kbd>PHẦN I.</kbd> để chia phần.</td></tr>
+      <tr><td>Dán đề có sẵn</td><td>Chép đề từ Word, Zalo rồi dán vào trang: máy tự nhận câu, phương án, “Đáp án:”, “Lời giải:”.</td></tr>
+      <tr><td>Chọn đáp án</td><td>Bấm chữ cái A / B / C / D để khoanh đáp án; bấm Đ hoặc S cho từng ý; gõ số vào ô Đáp án của câu trả lời ngắn; bấm <span class="btn">Lời giải</span> để thêm lời giải.</td></tr>
+      <tr><td>Công thức</td><td>Gõ <kbd>$…$</kbd> (LaTeX) hoặc bấm <span class="btn">Σ</span> để chọn ký hiệu. Bấm vào công thức để sửa, <kbd>Enter</kbd> lưu, <kbd>Esc</kbd> hủy.</td></tr>
+      <tr><td>Định dạng</td><td>Chữ đậm, nghiêng, gạch dưới; căn lề; cỡ chữ 11–13 pt; đánh số lại mỗi phần hoặc đánh số liên tục; đầu đề (Sở, trường, môn, thời gian, mã đề).</td></tr>
+      <tr><td>Hình vẽ</td><td><span class="btn">Bảng ⇄ Đề</span>: bảng NoteMath hoặc ToánPad mở bên trái, đề bên phải. Chọn hình rồi kéo <span class="btn">⤴ Kéo vào đề</span> thả vào câu. Bấm hình để căn lề, đổi cỡ, mở lại để sửa; sửa trên bảng thì hình trong đề tự cập nhật.</td></tr>
+      <tr><td>Kiểm tra đề</td><td>Báo câu thiếu đáp án, thiếu phương án, đánh số chưa đúng; bấm vào mục để nhảy tới câu đó.</td></tr>
+      <tr><td>Tải PDF</td><td>Chọn bản giáo viên (có đáp án, lời giải) hoặc bản học sinh; kiểu chữ thật (chép, tìm được chữ) hoặc ảnh chụp trang.</td></tr>
+      <tr><td>Tải Word</td><td>Tệp <kbd>.docx</kbd>, công thức thành công thức của Word, bản giáo viên có bảng đáp án ở cuối.</td></tr>
+      <tr><td>Phát cho học sinh</td><td>Chuyển đề thành phiếu trong <b>Phiếu học tập</b> để học sinh làm và được chấm ngay (câu tự luận không đưa vào phiếu). Sửa đề sau khi phát thì có nút Cập nhật phiếu.</td></tr>
+      <tr><td>Lưu đề</td><td>Đề tự lưu trên máy sau vài giây. <span class="btn">Đề của tôi</span> để mở đề cũ; <span class="btn">Lưu tệp</span> / <span class="btn">Mở tệp</span> (<kbd>.phsde</kbd>) để chép sang máy khác. Hoàn tác tới 200 bước.</td></tr>
+    </tbody></table></div>
+</section>
+
+<!-- ===== Thí nghiệm ảo ===== -->
+<section class="card mod" id="thi-nghiem" style="--mc:var(--c-tn)" aria-labelledby="h-tn">
+  <div class="mod-h"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5.5 9.5A1.6 1.6 0 0 0 5.9 21h12.2a1.6 1.6 0 0 0 1.4-2.5L14 9V3"/></svg></span><h2 id="h-tn">Thí nghiệm ảo</h2><span class="where">Học và làm</span></div>
+  <p class="what"><b>Là gì:</b> phòng thí nghiệm mô phỏng cho 4 môn Vật lý (58 bài), Hóa học (45), Sinh học (46) và Toán (32), theo mạch kiến thức GDPT 2018. Làm bài có sẵn hoặc tự lắp thí nghiệm từ thiết bị.</p>
+  <figure><img src="img/05-thinghiem.jpg" alt="Thí nghiệm ảo, bài định luật khúc xạ ánh sáng với khối bán trụ" width="2160" height="1350" loading="lazy"><figcaption>Trên cùng: chọn môn và chủ đề. Bên trái: thư viện bài. Giữa: bàn thí nghiệm với mục tiêu và yêu cầu cần đạt.</figcaption></figure>
+  <div class="tbl"><table class="feat">
+    <thead><tr><th>Tính năng</th><th>Cách dùng</th></tr></thead>
+    <tbody>
+      <tr><td>Chọn môn, chủ đề</td><td>Chọn Vật lý / Hóa học / Sinh học / Toán ở góc phải; chọn chủ đề ở hàng trên cùng (kéo ngang hoặc lăn chuột để xem thêm).</td></tr>
+      <tr><td>Bài thí nghiệm</td><td>Thẻ <span class="btn">Bài thí nghiệm</span>: tìm và bấm một bài để mở. Mỗi bài có <b>Mục tiêu</b> và <b>Yêu cầu cần đạt</b> theo chương trình.</td></tr>
+      <tr><td>Tự lắp thí nghiệm</td><td>Thẻ <span class="btn">Thiết bị</span>: kéo thiết bị vào bàn hoặc bấm tên. Kéo trên bàn để di chuyển, nối dây giữa các chốt; <kbd>Delete</kbd> xóa, <kbd>R</kbd> xoay.</td></tr>
+      <tr><td>Đo và kết quả</td><td>Chỉnh thông số ở bảng điều khiển; đọc số đo, bảng số liệu, đồ thị; khung kết quả cho biết <b>Đạt / Chưa đạt</b> kèm giải thích.</td></tr>
+      <tr><td>Dừng / Tiếp tục</td><td>Khi thí nghiệm đang chạy, bấm <span class="btn">Dừng</span> để giữ nguyên số đo mà ghi chép, bấm lại để chạy tiếp.</td></tr>
+      <tr><td>Mô phỏng hoàn chỉnh</td><td>8 mô phỏng chi tiết (con lắc, ném xiên…) mở từ thư viện bài; bấm <span class="btn">Về bàn thí nghiệm</span> để quay lại.</td></tr>
+      <tr><td>Lưu, chụp</td><td>Đặt tên rồi <span class="btn">Lưu</span> (bài lưu hiện trong thư viện); <span class="btn">Chụp vào NoteMath</span> đưa hình bàn vào sổ; <span class="btn">Xóa bàn</span> để làm lại.</td></tr>
+      <tr><td>Bàn Toán</td><td>Có nút mở Hình không gian và “Vẽ hàm này” trong ToánPad.</td></tr>
+    </tbody></table></div>
+</section>
+
+<!-- ===== STEM ===== -->
+<section class="card mod" id="stem" style="--mc:var(--c-stem)" aria-labelledby="h-stem">
+  <div class="mod-h"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></span><h2 id="h-stem">Thí nghiệm STEM</h2><span class="where">Học và làm</span></div>
+  <p class="what"><b>Là gì:</b> xưởng thiết kế để học sinh lắp và chạy thử sản phẩm STEM trước khi làm thật. Thiết bị theo danh mục Thông tư 86/2026/TT-BGDĐT; bài riêng cho THCS (24 mẫu) và THPT (28 mẫu).</p>
+  <figure><img src="img/06-stem.jpg" alt="Xưởng thiết kế STEM, mẫu hộp giữ nhiệt cho cơm trưa" width="2160" height="1350" loading="lazy"><figcaption>Chọn cấp THCS / THPT ở góc phải, ba thẻ Xưởng thiết kế, Danh mục thiết bị TT86, Dự án mẫu.</figcaption></figure>
+  <div class="tbl"><table class="feat">
+    <thead><tr><th>Tính năng</th><th>Cách dùng</th></tr></thead>
+    <tbody>
+      <tr><td>Chọn cấp học</td><td>Bấm <span class="btn">THCS</span> hoặc <span class="btn">THPT</span>; mỗi cấp có bộ bài riêng. Bài THPT có thêm khối <b>Yêu cầu nâng cao</b>.</td></tr>
+      <tr><td>Xưởng thiết kế</td><td>4 bàn: Khám phá, đo lường; Thiết kế, chế tạo; Lập trình, robot; Công nghệ số, AI, IoT. Chọn mẫu trong thư viện hoặc tự lắp từ linh kiện, chạy thử và xem Đạt / Chưa đạt. Một số mẫu cố ý “Chưa đạt” để học sinh cải tiến.</td></tr>
+      <tr><td>Thu nhận dữ liệu</td><td>Bấm Bắt đầu ghi để vẽ đồ thị số liệu theo thời gian (nhiệt độ, ánh sáng…).</td></tr>
+      <tr><td>Danh mục thiết bị TT86</td><td>Tra danh mục thiết bị theo Thông tư 86 của từng cấp; mỗi thiết bị có linh kiện mô phỏng tương ứng.</td></tr>
+      <tr><td>Dự án mẫu</td><td>Kế hoạch bài dạy theo Công văn 5512 (mục tiêu, thiết bị, 4 hoạt động), có mô phỏng, bảng số liệu, câu hỏi. Điền Trường, Tổ, Họ tên giáo viên rồi <span class="btn">Tải KHBD (Word)</span>.</td></tr>
+    </tbody></table></div>
+  <figure><img src="img/07-stem-duan.jpg" alt="Dự án mẫu STEM: hộp giấy không nắp có thể tích lớn nhất, trình bày theo kế hoạch bài dạy" width="2160" height="1350" loading="lazy"><figcaption>Dự án mẫu trình bày theo Khung kế hoạch bài dạy, tải được bản Word.</figcaption></figure>
+</section>
+
+<!-- ===== ToánPad ===== -->
+<section class="card mod" id="toanpad" style="--mc:var(--c-tp)" aria-labelledby="h-tp">
+  <div class="mod-h"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 10 8l4 7 3-5 3 10"/><circle cx="10" cy="5" r="1.5"/></svg></span><h2 id="h-tp">ToánPad</h2><span class="where">Học và làm</span></div>
+  <p class="what"><b>Là gì:</b> bộ công cụ toán học: tính toán ký hiệu, vẽ đồ thị, dựng hình phẳng và không gian, trục số, dãy số, thống kê, toán tài chính. Ở mỗi thẻ, cột trái là phần nhập, cột phải là hình.</p>
+  <figure><img src="img/08-toanpad-dothi.jpg" alt="ToánPad thẻ Đồ thị, vẽ y = x mũ 3 trừ 3x cộng 1 và y = x cộng 1 với các điểm đặc biệt" width="2160" height="1350" loading="lazy"><figcaption>Thẻ Đồ thị: gõ hàm ở cột trái, đồ thị và các điểm đặc biệt hiện bên phải.</figcaption></figure>
+  <div class="tbl"><table class="feat">
+    <thead><tr><th>Thẻ</th><th>Tính năng và cách dùng</th></tr></thead>
+    <tbody>
+      <tr><td>Tính toán</td><td>Gõ lệnh (hoặc dùng bàn phím trên màn hình) rồi <span class="btn">Thực hiện</span>: rút gọn, khai triển, phân tích, giải phương trình, đạo hàm, tích phân, giới hạn, ma trận. Gõ vài chữ cái để hiện gợi ý lệnh.</td></tr>
+      <tr><td>Đồ thị</td><td><span class="btn">+ Hàm số</span>, <span class="btn">+ Bất phương trình</span> hoặc thêm theo mẫu; hiện điểm đặc biệt, dò đồ thị, lưới; phân tích (khảo sát, tại một điểm); đặt cửa sổ xem, tỉ lệ 1:1, chia trục theo π.</td></tr>
+      <tr><td>Hình học</td><td>Dựng điểm, đoạn, đường tròn, đường vuông góc, song song, biến hình bằng công cụ hoặc lệnh; thanh trượt số để hình thay đổi; xem lại từng bước dựng.</td></tr>
+      <tr><td>Hình không gian</td><td>15 khối có sẵn (hộp, chóp, lăng trụ, nón, trụ, cầu…); trung điểm, điểm chia, giao điểm, hình chiếu, thiết diện; đo khoảng cách, góc, thể tích; tô mặt; tọa độ Oxyz (mặt phẳng, đường thẳng, mặt cầu, vectơ); hình khai triển. Kéo trên hình để xoay.</td></tr>
+      <tr><td>Trục số</td><td>Biểu diễn điểm, khoảng, đoạn; kéo đầu mút, chọn và xóa; thang thập phân hoặc theo π.</td></tr>
+      <tr><td>Dãy số</td><td>Tối đa 3 dãy, cho tường minh hoặc truy hồi; bảng số hạng, tổng; đồ thị điểm.</td></tr>
+      <tr><td>Thống kê</td><td>Một biến (số đặc trưng, các loại biểu đồ), hai biến (12 dạng hồi quy), phân phối xác suất, kiểm định, khoảng tin cậy. Bấm <span class="btn">Tính</span> để ra kết quả.</td></tr>
+      <tr><td>Tài chính</td><td>15 loại: lãi đơn, lãi kép, dòng tiền (NPV, IRR), vay trả góp, quy đổi lãi suất, giá vốn – giá bán, tính số ngày, khấu hao, trái phiếu, điểm hòa vốn, đòn bẩy… Nhập số tiền kiểu 3.000.000, bấm Tính.</td></tr>
+      <tr><td>Dùng chung</td><td><span class="btn">Tải hình PNG</span> / <span class="btn">Tải SVG</span> (chọn có nền hoặc không nền); <span class="btn">Gửi sang NoteMath</span> đưa hình vào sổ; <span class="btn">Mở ToánPad toàn trang</span>.</td></tr>
+    </tbody></table></div>
+  <figure><img src="img/09-toanpad-khonggian.jpg" alt="ToánPad thẻ Hình không gian: hình hộp chữ nhật với thiết diện được tô màu" width="2160" height="1350" loading="lazy"><figcaption>Thẻ Hình không gian: chọn hình ban đầu, nhập kích thước, dùng nhóm công cụ Điểm, Đường, Mặt khối, Biến hình, Đo đạc.</figcaption></figure>
+</section>
+
+<!-- ===== Video ===== -->
+<section class="card mod" id="video" style="--mc:var(--c-vd)" aria-labelledby="h-vd">
+  <div class="mod-h"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg></span><h2 id="h-vd">Video, bài mẫu</h2><span class="where">Học và làm</span></div>
+  <p class="what"><b>Là gì:</b> bài giảng mẫu trình bày từng bước bằng hình động, và thư viện để giáo viên gắn video bài giảng quay sẵn.</p>
+  <figure><img src="img/11-video.jpg" alt="Bài giảng hình động chứng minh định lí Pythagore bằng ghép hình" width="2160" height="1350" loading="lazy"><figcaption>Bên trái là danh sách bài, bên phải là bài đang phát với nút điều khiển.</figcaption></figure>
+  <div class="tbl"><table class="feat">
+    <thead><tr><th>Tính năng</th><th>Cách dùng</th></tr></thead>
+    <tbody>
+      <tr><td>Bài giảng hình động</td><td>Chọn bài (Định lí Pythagore, Công thức nghiệm phương trình bậc hai, Khảo sát hàm số bậc ba); bấm <span class="btn">Phát</span>, <span class="btn">Bước trước</span>, <span class="btn">Bước sau</span> hoặc bấm vào thanh tiến trình; chọn tốc độ 0,75× – 1,5×.</td></tr>
+      <tr><td>Thêm video</td><td>Điền tên bài, môn, lớp; dán liên kết (YouTube…) hoặc tải tệp MP4 / WebM tối đa 20 MB; bấm <span class="btn">Thêm vào thư viện</span>.</td></tr>
+      <tr><td>Quản lý thư viện</td><td>Lọc theo môn; <span class="btn">Sửa</span> để đổi thông tin hoặc thay tệp; <span class="btn">Xóa</span>. Video YouTube mở ở thẻ mới, tệp tải lên phát ngay trong trang.</td></tr>
+    </tbody></table></div>
+  <p class="tip warn"><b>Lưu ý.</b> Tệp quay bằng iPhone (<kbd>.mov</kbd>) cần đổi sang MP4 trước khi tải lên.</p>
+</section>
+
+<!-- ===== Giả lập máy tính ===== -->
+<section class="card mod" id="may-tinh" style="--mc:var(--c-mt)" aria-labelledby="h-mt">
+  <div class="mod-h"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v6"/></svg></span><h2 id="h-mt">Giả lập máy tính</h2><span class="where">Công cụ</span></div>
+  <p class="what"><b>Là gì:</b> bản giả lập máy tính cầm tay fx-580VN X (do BITEX phát triển), bấm giống máy thật. Dùng để hướng dẫn học sinh thao tác máy tính trong giờ học và ôn thi.</p>
+  <figure><img src="img/10-maytinh.jpg" alt="Giả lập máy tính báo Syntax ERROR, khung Cách sửa lỗi thao tác nêu nguyên nhân và các bước sửa, phím cần bấm được tô sáng" width="2160" height="1350" loading="lazy"><figcaption>Máy báo lỗi, khung “Cách sửa lỗi thao tác” giải thích nguyên nhân và tô sáng phím ◀ cần bấm đầu tiên.</figcaption></figure>
+  <div class="tbl"><table class="feat">
+    <thead><tr><th>Tính năng</th><th>Cách dùng</th></tr></thead>
+    <tbody>
+      <tr><td>Bấm máy</td><td>Bấm phím bằng chuột, ngón tay, hoặc bàn phím: số, <kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd>, <kbd>Enter</kbd> là =, <kbd>Backspace</kbd> là DEL, <kbd>Esc</kbd> là AC, phím mũi tên, <kbd>F1</kbd> SHIFT, <kbd>F2</kbd> ALPHA, <kbd>M</kbd> MENU. Đủ các chế độ: tính toán, số phức, thống kê, bảng giá trị, phương trình, bất phương trình, ma trận, vectơ, phân phối, cơ số.</td></tr>
+      <tr><td>Chọn model</td><td>Ô <span class="btn">Model</span> ở đầu phân hệ (hiện có fx-580VN X).</td></tr>
+      <tr><td>Cách sửa lỗi thao tác</td><td>Khi máy báo lỗi (Math ERROR, Syntax ERROR…) sau khi bấm =, bấm nút này: khung hiện nguyên nhân, chỉ chỗ sai (ví dụ chia cho 0, dùng (−) thay cho phím trừ, ô phân số còn trống) và các bước sửa. Phím cần bấm sáng lần lượt trên máy; bấm đúng phím đang sáng thì phím kế tiếp sáng lên.</td></tr>
+      <tr><td>Gửi sang ToánPad</td><td>Gửi số liệu đang có trên máy: phép tính, bảng giá trị (vẽ đường f(x) và các điểm), số liệu thống kê, phương trình (đồ thị đa thức, đường thẳng, mặt phẳng và nghiệm), bất phương trình (miền nghiệm).</td></tr>
+      <tr><td>Nhật ký phím</td><td>Trong menu Tiện ích của máy: xem các phím đã bấm, sao chép chuỗi phím để gửi góp ý hoặc chiếu cho lớp.</td></tr>
+      <tr><td>Trong NoteMath</td><td>Mở máy tính ở khung bên phải NoteMath (nhóm Công thức) để vừa bấm máy vừa ghi bài.</td></tr>
+    </tbody></table></div>
+</section>
+
+<!-- ===== AI ===== -->
+<section class="card mod" id="ai" style="--mc:var(--c-ai)" aria-labelledby="h-ai">
+  <div class="mod-h"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h.01M15 13h.01M9.5 16h5"/></svg></span><h2 id="h-ai">AI hướng dẫn</h2><span class="where">Công cụ · chạy trên claude.ai</span></div>
+  <p class="what"><b>Là gì:</b> trợ lý AI kiểm tra lời giải của học sinh: chỉ ra bước sai đầu tiên, giải thích vì sao và gợi ý để học sinh tự sửa, không giải hộ.</p>
+  <figure><img src="img/12-ai.jpg" alt="AI hướng dẫn với bài làm mẫu: giải phương trình bậc hai, lời giải từng dòng" width="2160" height="1350" loading="lazy"><figcaption>Ba chế độ ở trên: Kiểm tra lời giải, Gợi ý từng bước, Hỏi đáp.</figcaption></figure>
+  <div class="tbl"><table class="feat">
+    <thead><tr><th>Tính năng</th><th>Cách dùng</th></tr></thead>
+    <tbody>
+      <tr><td>Kiểm tra lời giải</td><td>Chọn môn (Toán, Vật lý, Hóa học, Sinh học), dán đề bài, gõ lời giải mỗi bước một dòng (hoặc chụp ảnh bài làm), bấm <span class="btn">Kiểm tra</span>. Phần Nhận xét đánh dấu bước đúng, bước sai. Đánh dấu “Cho xem đáp số đúng” nếu muốn biết đáp số.</td></tr>
+      <tr><td>Gợi ý từng bước</td><td>AI hỏi lại từng bước để học sinh tự nghĩ, thay vì đưa lời giải.</td></tr>
+      <tr><td>Hỏi đáp</td><td>Trò chuyện, hỏi kiến thức; <span class="btn">Cuộc trò chuyện mới</span> để bắt đầu lại.</td></tr>
+      <tr><td>Bài làm mẫu</td><td><span class="btn">Nạp bài làm mẫu</span> để xem thử cách AI chỉ lỗi.</td></tr>
+      <tr><td>Từ phân hệ khác</td><td>NoteMath gửi trang viết tay sang đây; Phiếu học tập cho hỏi AI về câu làm sai.</td></tr>
+    </tbody></table></div>
+  <p class="tip warn"><b>Lưu ý.</b> AI chỉ chạy khi mở Phòng Học Số trên claude.ai. AI có thể nhầm, hãy đối chiếu với sách giáo khoa hoặc hỏi thầy cô khi chưa chắc.</p>
+</section>
+
+<!-- ===== Phiếu học tập ===== -->
+<section class="card mod" id="phieu" style="--mc:var(--c-ph)" aria-labelledby="h-ph">
+  <div class="mod-h"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5C5.5 4 9 4 12 6c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/></svg></span><h2 id="h-ph">Phiếu học tập</h2><span class="where">Công cụ</span></div>
+  <p class="what"><b>Là gì:</b> phiếu bài tập trực tuyến theo cấu trúc đề thi từ năm 2025. Học sinh làm và nộp để được chấm ngay, xem giải thích; giáo viên xem kết quả của lớp.</p>
+  <figure><img src="img/13-phieu.jpg" alt="Phiếu học tập Hàm số bậc hai và đồ thị, phần trắc nghiệm nhiều phương án" width="2160" height="1350" loading="lazy"><figcaption>Chọn phiếu ở hàng trên, nhập họ tên, đồng hồ đếm giờ ở góc phải.</figcaption></figure>
+  <div class="tbl"><table class="feat">
+    <thead><tr><th>Tính năng</th><th>Cách dùng</th></tr></thead>
+    <tbody>
+      <tr><td>Làm phiếu (học sinh)</td><td>Chọn phiếu, nhập họ tên, làm 3 phần: chọn một phương án; chọn Đúng / Sai cho từng ý; gõ đáp số. Bấm Nộp bài để xem điểm, đáp án và giải thích; hỏi AI về câu làm sai.</td></tr>
+      <tr><td>Soạn phiếu bằng AI (giáo viên)</td><td>Chọn môn, lớp (Toán 10–12, Vật lý 10–11, Hóa học 10–11, Sinh học 12), bấm <span class="btn">Soạn phiếu</span>. Đọc lại đáp án trước khi giao cho học sinh.</td></tr>
+      <tr><td>Phiếu từ Soạn đề</td><td>Đề phát từ Soạn đề hiện ở đây, có công thức và hình; giáo viên bấm <span class="btn">Mở đề gốc</span> để sửa đề.</td></tr>
+      <tr><td>Kết quả của lớp</td><td>Giáo viên xem bảng điểm từng học sinh theo phiếu.</td></tr>
+    </tbody></table></div>
+</section>
+
+<section class="card" id="lien-ket" aria-labelledby="h-lk">
+  <h2 id="h-lk">Dùng các phân hệ cùng nhau</h2>
+  <ul class="flow">
+    <li><span class="ar">ToánPad → NoteMath</span><span>Bấm Gửi sang NoteMath để đưa đồ thị, hình vẽ vào sổ.</span></li>
+    <li><span class="ar">Thí nghiệm → NoteMath</span><span>Bấm Chụp vào NoteMath để lưu hình bàn thí nghiệm vào bài ghi.</span></li>
+    <li><span class="ar">Máy tính → ToánPad</span><span>Bấm Gửi sang ToánPad để vẽ bảng giá trị, phương trình, số liệu thống kê.</span></li>
+    <li><span class="ar">NoteMath → AI</span><span>Gửi trang viết tay cho AI hướng dẫn kiểm tra.</span></li>
+    <li><span class="ar">NoteMath, ToánPad → Soạn đề</span><span>Bảng ⇄ Đề, kéo hình vào câu hỏi.</span></li>
+    <li><span class="ar">Soạn đề → Phiếu học tập</span><span>Phát cho học sinh để làm và chấm trực tuyến.</span></li>
+  </ul>
+</section>
+
+<section class="card" id="luu-y" aria-labelledby="h-ly">
+  <h2 id="h-ly">Lưu dữ liệu và lưu ý</h2>
+  <div class="grid2">
+    <div class="mini"><h3>Dữ liệu lưu ở đâu</h3><p>Sổ NoteMath, đề Soạn đề, bài thí nghiệm đã lưu nằm trong trình duyệt của máy đang dùng. Đổi máy, đổi trình duyệt hoặc xóa dữ liệu trình duyệt thì không còn. Hãy lưu ra tệp (<kbd>.nmath</kbd>, <kbd>.phsde</kbd>) để giữ lâu dài hoặc chép sang máy khác.</p></div>
+    <div class="mini"><h3>Phiếu và video dùng chung</h3><p>Phiếu học tập, kết quả của lớp, thư viện video lưu trên trang nên mọi người mở trang đều thấy. Chỉ giáo viên (người sửa được trang) mới phát phiếu và xem kết quả.</p></div>
+    <div class="mini"><h3>Tải tệp</h3><p>Nút tải (PDF, Word, PNG, sổ) mở hộp lưu tệp của trình duyệt. Trên claude.ai có thể cần bấm xác nhận cho phép tải.</p></div>
+    <div class="mini"><h3>Khi gặp lỗi</h3><p>Tải lại trang. Trong NoteMath, bấm Kiểm tra module để xem phần nào đang lỗi. Một phân hệ gặp lỗi không làm hỏng các phân hệ khác.</p></div>
+  </div>
+</section>
+</main>
+</div>
+
+</body></html>
