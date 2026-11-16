@@ -59,4 +59,4 @@ Cập nhật ngày 16/11/2026, sau phiên bản 57, theo quyết định của g
 
 ## Tài liệu cho người dùng
 
-- Hướng dẫn sử dụng (16/11/2026): artifact riêng `https://claude.ai/artifact/Vnd4XBbkX1eQevnPQmYwxJ`, bản sao `docs/huong-dan/index.html` + `docs/huong-dan/img/`. Ảnh chụp bằng `plat/tools/chup_huong_dan.js` (cần bản MathJax, JSXGraph cục bộ; sửa đường dẫn đầu tệp). Thêm hoặc đổi tính năng lớn thì cập nhật hướng dẫn.
+- Hướng dẫn sử dụng (16/11/2026): artifact riêng `https://claude.ai/artifact/Vnd4XBbkX1eQevnPQmYwxJ`, bản sao `docs/huong-dan/index.html` + `docs/huong-dan/img/`, bản PDF `docs/huong-dan/Huong-dan-Phong-Hoc-So.pdf` (18 trang, in từ trang bằng Playwright, phông Inter). Ảnh chụp bằng `plat/tools/chup_huong_dan.js` (cần bản MathJax, JSXGraph cục bộ; sửa đường dẫn đầu tệp). Thêm hoặc đổi tính năng lớn thì cập nhật hướng dẫn.

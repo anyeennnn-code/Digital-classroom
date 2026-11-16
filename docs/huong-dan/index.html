@@ -84,6 +84,25 @@ a{color:var(--accent)}
   .card{padding:16px;border-radius:14px}
   .phone{grid-template-columns:1fr}
 }
+@media print{
+  @page{size:A4;margin:14mm 13mm}
+  :root{--bg:#ffffff;--shadow:none}
+  body{font-size:11pt;background:#fff}
+  .wrap{display:block;max-width:none;padding:0}
+  nav.toc{display:none}
+  main{gap:14px}
+  .card{box-shadow:none;break-inside:auto;padding:14px 16px}
+  .mod-h,figure,tr,.mini,.tip{break-inside:avoid}
+  h2{break-after:avoid}
+  .mod{break-before:page}
+  .phone{grid-template-columns:minmax(0,1fr) 180px}
+  .phone img{max-width:180px}
+  figure img{max-height:105mm;width:auto;max-width:100%;margin:0 auto}
+  figcaption{text-align:center}
+  .feat{font-size:10pt}
+  .feat th,.feat td{padding:5px 8px}
+  a{color:inherit;text-decoration:none}
+}
 @media (prefers-reduced-motion: no-preference){ html{scroll-behavior:smooth} }
 </style></head><body>
 
@@ -107,7 +126,6 @@ a{color:var(--accent)}
     <li><a href="#phieu" style="--mc:var(--c-ph)"><span class="dot"></span>Phiếu học tập</a></li>
     <li class="grp">Thêm</li>
     <li><a href="#lien-ket"><span class="dot"></span>Dùng các phân hệ cùng nhau</a></li>
-    <li><a href="#luu-y"><span class="dot"></span>Lưu dữ liệu, lưu ý</a></li>
   </ol>
 </nav>
 
@@ -323,15 +341,6 @@ a{color:var(--accent)}
   </ul>
 </section>
 
-<section class="card" id="luu-y" aria-labelledby="h-ly">
-  <h2 id="h-ly">Lưu dữ liệu và lưu ý</h2>
-  <div class="grid2">
-    <div class="mini"><h3>Dữ liệu lưu ở đâu</h3><p>Sổ NoteMath, đề Soạn đề, bài thí nghiệm đã lưu nằm trong trình duyệt của máy đang dùng. Đổi máy, đổi trình duyệt hoặc xóa dữ liệu trình duyệt thì không còn. Hãy lưu ra tệp (<kbd>.nmath</kbd>, <kbd>.phsde</kbd>) để giữ lâu dài hoặc chép sang máy khác.</p></div>
-    <div class="mini"><h3>Phiếu và video dùng chung</h3><p>Phiếu học tập, kết quả của lớp, thư viện video lưu trên trang nên mọi người mở trang đều thấy. Chỉ giáo viên (người sửa được trang) mới phát phiếu và xem kết quả.</p></div>
-    <div class="mini"><h3>Tải tệp</h3><p>Nút tải (PDF, Word, PNG, sổ) mở hộp lưu tệp của trình duyệt. Trên claude.ai có thể cần bấm xác nhận cho phép tải.</p></div>
-    <div class="mini"><h3>Khi gặp lỗi</h3><p>Tải lại trang. Trong NoteMath, bấm Kiểm tra module để xem phần nào đang lỗi. Một phân hệ gặp lỗi không làm hỏng các phân hệ khác.</p></div>
-  </div>
-</section>
 </main>
 </div>
 
