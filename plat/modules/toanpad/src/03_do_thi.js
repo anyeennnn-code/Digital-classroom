@@ -514,7 +514,9 @@ function graphImport(d){
   const lists=(d.points||[]).map(L=>(L||[]).filter(p=>p&&isFinite(p[0])&&isFinite(p[1])&&p[0]!==null&&p[1]!==null)).filter(L=>L.length);
   /* danh sách còn đúng hai hàm mẫu lúc mở ToánPad thì bỏ đi để hình chỉ có số liệu vừa gửi; hàm người dùng đã nhập thì giữ */
   if(funcs.length===2&&funcs[0].expr==='x^3-3x+1'&&funcs[1].expr==='x+1'){ funcs.length=0; an.fi=0; }
-  (d.funcs||[]).forEach(e=>{ if(e) addFunc(String(e)); });
+  /* thiếu chỗ (tối đa MAXF dòng) thì bỏ các dòng cũ nhất trước, để lần gửi mới có đủ đường và điểm (addFunc khi đầy lại bỏ dòng mới nhất) */
+  const fs0=(d.funcs||[]).filter(Boolean), need=Math.min(MAXF,fs0.length+lists.length); while(funcs.length&&funcs.length+need>MAXF) funcs.shift(); an.fi=0;
+  fs0.forEach(e=>addFunc(String(e)));
   lists.forEach(L=>addFunc('['+L.map(p=>'['+numTxt(p[0])+','+numTxt(p[1])+']').join(',')+']'));
   const all=[].concat.apply([],lists); if(!all.length) return;
   let x0=Math.min.apply(null,all.map(p=>+p[0])), x1=Math.max.apply(null,all.map(p=>+p[0])), y0=Math.min.apply(null,all.map(p=>+p[1])), y1=Math.max.apply(null,all.map(p=>+p[1]));

@@ -1,7 +1,9 @@
 /* ===== Giả lập máy tính → ToánPad: chuyển dữ liệu của cổng xuất (bridge.js của bản giả lập) thành lệnh ToánPad =====
    Hàm thuần, không đụng DOM (kiểm thử bằng Node: tests/t_calc_link.mjs). Đặc tả cổng xuất: docs/may-tinh/CONG-XUAT-DU-LIEU.md; tình trạng: docs/may-tinh/LIEN-KET-TOANPAD.md.
    plan(data) → { ok:true, msgs:[lệnh ToánPad…], tab, note } hoặc { ok:false, why:'format'|'empty'|'mode', mode }.
-   Tính toán → {toanpad:'cas'}; Bảng giá trị → {toanpad:'graphData'} (đường f, g và các điểm); Thống kê → {toanpad:'stat'}. */
+   Tính toán → {toanpad:'cas'}; Bảng giá trị → {toanpad:'graphData'} (đường f, g và các điểm); Thống kê → {toanpad:'stat'};
+   Phương trình: đa thức → {toanpad:'graphData'} (đồ thị y = đa thức, điểm nghiệm thực trên Ox, đỉnh / cực trị); hệ 2 ẩn → hai đường thẳng
+   và giao điểm; hệ 3 ẩn → {toanpad:'solid'} (ba mặt phẳng và giao điểm trong Hình không gian); hệ 4 ẩn → why:'dim'. */
 (function(){
 /* tên hồi quy của máy → khóa REGS của ToánPad (08_thong_ke.js) */
 const REG={ linear:'lin', quad:'quad', log:'log', 'exp-e':'exp', 'exp-ab':'abexp', power:'pow', inverse:'inv' };
@@ -27,6 +29,31 @@ function toTP(expr,unit){
 /** làm gọn cho dễ đọc trong ToánPad: bỏ cặp ngoặc bọc cả biểu thức ((2*x) → 2*x), số nhân x viết liền (2*x → 2x) */
 function tidy(s){ while(s.length>1&&s[0]==='('&&close(s,0)===s.length-1) s=s.slice(1,-1); return s.replace(/(^|[^A-Za-z0-9_.])(\d+(?:\.\d+)?)\*x(?![A-Za-z0-9_(])/g,'$1$2x'); }
 const fin=v=>typeof v==='number'&&isFinite(v);
+/* số gọn: bỏ sai số dấu phẩy động (0.30000000000000004 → 0.3), không viết dạng 1e-7 */
+function num(v){ const r=+(+v).toPrecision(12); if(Math.abs(r)<1e-12) return '0'; let t=String(r); if(/e/i.test(t)) t=r.toFixed(12).replace(/0+$/,'').replace(/\.$/,''); return t; }
+/* tổng các hạng c·v (bỏ hạng 0, hệ số 1 viết liền): poly([1,-3,2],['x^2','x','']) → 'x^2-3x+2' */
+function terms(cs,vs){ let out=''; cs.forEach((c,i)=>{ if(!fin(c)||Math.abs(c)<1e-12) return; const v=vs[i], neg=c<0, a=Math.abs(c), k=v&&Math.abs(a-1)<1e-12?'':num(a);
+  out+=(neg?'-':out?'+':'')+k+(v&&k&&/^\d/.test(v)?'*':'')+v; }); return out; }
+function equation(d){
+  const C=Array.isArray(d.coefficients)?d.coefficients:[], sol=(Array.isArray(d.solutions)?d.solutions:[]).filter(r=>r&&fin(r.re));
+  const note=!d.solved?'unsolved':d.message?'msg':'';
+  if(d.group==='poly'){
+    const n=C.length-1; if(n<1||!C.every(fin)) return { ok:false, why:'empty' };
+    const f=terms(C,C.map((_,i)=>n-i>1?'x^'+(n-i):n-i===1?'x':'')); if(!f) return { ok:false, why:'empty' };
+    const roots=sol.filter(r=>!fin(r.im)||Math.abs(r.im)<1e-9).map(r=>[r.re,0]);
+    const ext=(Array.isArray(d.extrema)?d.extrema:[]).filter(e=>e&&fin(e.x)&&fin(e.y)).map(e=>[e.x,e.y]);
+    return { ok:true, tab:'graph', msgs:[{ toanpad:'graphData', funcs:[f], points:[roots,ext].filter(L=>L.length) }], note:note }; }
+  if(d.group==='simul'){
+    const k=d.unknowns, V=['x','y','z'].slice(0,k);
+    if(k===4) return { ok:false, why:'dim' };
+    if(!(k===2||k===3)||C.length!==k||!C.every(r=>Array.isArray(r)&&r.length===k+1&&r.every(fin))) return { ok:false, why:'empty' };
+    const eqs=C.map(r=>{ const l=terms(r.slice(0,k),V); return l?l+'='+num(r[k]):null; }).filter(Boolean); if(!eqs.length) return { ok:false, why:'empty' };
+    const pt=!d.message&&sol.length===k?sol.map(r=>r.re):null;
+    if(k===2) return { ok:true, tab:'graph', msgs:[{ toanpad:'graphData', funcs:eqs, points:pt?[[pt]]:[] }], note:note };
+    const cmds=C.map((r,i)=>{ const l=terms(r.slice(0,3),V); return l?'('+'PQR'[i]+'): '+l+' = '+num(r[3]):null; }).filter(Boolean);
+    if(pt) cmds.push('I = ('+pt.map(num).join('; ')+')');
+    return { ok:true, tab:'solid', msgs:[{ toanpad:'solid', fresh:true, cmds:cmds }], note:note }; }
+  return { ok:false, why:'empty' }; }
 function plan(d){
   if(!d||typeof d!=='object'||d.v!==1) return { ok:false, why:'format' };
   if(d.mode==='calculate'){
@@ -46,6 +73,7 @@ function plan(d){
       .map(r=>[r.x,two?r.y:0,d.frequency&&fin(r.f)?r.f:1]);
     if(!rows.length) return { ok:false, why:'empty' };
     return { ok:true, tab:'stat', msgs:[{ toanpad:'stat', kind:two?'two':'one', rows:rows, reg:two?(REG[d.type]||'lin'):null }], note:'' }; }
+  if(d.mode==='equation') return d.unsupported?{ ok:false, why:'eqport' }:equation(d);
   return { ok:false, why:'mode', mode:d.mode }; }
 window.EMU_LINK={ plan:plan, toTP:toTP };
 })();

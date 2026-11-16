@@ -14,10 +14,18 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const patched = fs.mkdtempSync(path.join(os.tmpdir(), 'emu_patched_'));
 fs.cpSync(path.resolve('modules/calc/emu/fx580vnx'), patched, { recursive: true });
 if (!fs.existsSync(path.join(patched, 'bridge.js'))) { console.log('Bản giả lập trong calc/emu/fx580vnx chưa có bridge.js (cổng xuất dữ liệu): chạy python3 tools/emu_sync.py fx580vnx'); process.exit(1); }
-let usePatched = false;
+// Phương trình: cổng của BITEX (681e677) chưa xuất mode Phương trình → áp bản vá đề xuất docs/may-tinh/emulator580-xuat-phuong-trinh.patch
+// (chỉ engine.js, bridge.js) vào bản sao tạm. Khi BITEX đưa vào repo và đã đồng bộ lại thì bỏ qua bước này.
+// bản như đang chạy (cổng mở, chưa có bản vá Phương trình): Phương trình phải báo cần bản cập nhật của BITEX
+const plain = fs.mkdtempSync(path.join(os.tmpdir(), 'emu_plain_'));
+fs.cpSync(path.resolve('modules/calc/emu/fx580vnx'), plain, { recursive: true });
+const EQ_PATCH = path.resolve('../docs/may-tinh/emulator580-xuat-phuong-trinh.patch');
+if (!/'equation'/.test(fs.readFileSync(path.join(patched, 'bridge.js'), 'utf8')))
+  execFileSync('git', ['apply', '--include=engine.js', '--include=bridge.js', EQ_PATCH], { cwd: patched });
+let usePatched = false, usePlain = false;
 const root = path.resolve('dist');
 const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); let f = path.join(root, u);
-  if (usePatched && u.startsWith('/emu/fx580vnx/')) f = path.join(patched, u.slice('/emu/fx580vnx/'.length));
+  if ((usePatched || usePlain) && u.startsWith('/emu/fx580vnx/')) f = path.join(usePlain ? plain : patched, u.slice('/emu/fx580vnx/'.length));
   if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
 
@@ -26,7 +34,7 @@ const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split
   // mở cổng cho đúng origin của máy chủ kiểm thử (bản thật đóng gói bằng BITEX_EXPORT_ORIGINS, xem tools/emu_sync.py)
   const ix = path.join(patched, 'index.html'), html = fs.readFileSync(ix, 'utf8');
   if (!/name="bitex-export-origins" content="[^"]*"/.test(html)) { console.log('Không thấy thẻ meta bitex-export-origins trong bản giả lập'); process.exit(1); }
-  fs.writeFileSync(ix, html.replace(/name="bitex-export-origins" content="[^"]*"/, `name="bitex-export-origins" content="${base.slice(0, -1)}"`));
+  for (const dir of [patched, plain]) { const fi = path.join(dir, 'index.html'); fs.writeFileSync(fi, fs.readFileSync(fi, 'utf8').replace(/name="bitex-export-origins" content="[^"]*"/, `name="bitex-export-origins" content="${base.slice(0, -1)}"`)); }
   const b = await chromium.launch();
   const open = async (lang) => { const ctx = await b.newContext({ viewport: { width: 1400, height: 950 } }); const p = await ctx.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(e.message));
     await p.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
@@ -44,6 +52,15 @@ const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split
   await p.click('#emuSend'); await p.waitForTimeout(1900);
   check('Cổng chưa mở cho địa chỉ trang (origin máy chủ kiểm thử không có trong danh sách khai báo): báo rõ kèm địa chỉ trang, vẫn ở Giả lập máy tính', /cổng xuất dữ liệu của BITEX chưa mở/.test(await toastText(p)) && (await toastText(p)).includes(base.slice(0, -1)) && (await p.evaluate(() => location.hash)) === '#may-tinh', await toastText(p));
   await p.context().close();
+
+  // ===== bản như đang chạy: cổng mở, chưa xuất Phương trình =====
+  if (!/'equation'/.test(fs.readFileSync(path.join(plain, 'bridge.js'), 'utf8'))) {
+    usePlain = true; p = await open(); let f0 = await ready(p);
+    await f0.evaluate(() => { engine.setCalcMode('equation'); engine.setEquationType('poly2'); });
+    await p.click('#emuSend'); await p.waitForTimeout(1300);
+    check('Bản giả lập chưa có bản vá: mode Phương trình báo cần bản cập nhật cổng của BITEX, giữ nguyên trang', /chưa xuất dữ liệu Phương trình/.test(await toastText(p)) && (await p.evaluate(() => location.hash)) === '#may-tinh', await toastText(p));
+    await p.context().close(); usePlain = false;
+  }
 
   // ===== bản giả lập có cổng =====
   usePatched = true;
@@ -89,6 +106,35 @@ const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split
   await p.evaluate(() => { location.hash = 'may-tinh'; }); await p.waitForTimeout(400); f = await ready(p);
   await f.evaluate(() => engine.setCalcMode('matrix')); await p.click('#emuSend'); await p.waitForTimeout(600);
   check('Mode Ma trận: báo chưa gửi được, giữ nguyên trang', /Chế độ đang mở chưa gửi được/.test(await toastText(p)) && (await p.evaluate(() => location.hash)) === '#may-tinh', await toastText(p));
+
+  // ===== Phương trình (MENU → Equation/Func) =====
+  const eqSend = async (fn) => { await p.evaluate(() => { location.hash = 'may-tinh'; }); await p.waitForTimeout(400); f = await ready(p);
+    await f.evaluate(fn); await p.click('#emuSend'); await p.waitForTimeout(1300); };
+  const fx = () => t.evaluate(() => ({ tab: (document.querySelector('.tab[aria-selected="true"]') || {}).dataset?.tab, fx: [...document.querySelectorAll('#flist input[type=text]')].map((i) => i.value),
+    err: [...document.querySelectorAll('#flist .err')].filter((e) => !e.hidden).map((e) => e.textContent) }));
+  const flist0 = (await fx()).fx.length;
+  // nhập hệ số: (−) cho số âm, "=" sang ô kế; "=" thêm một lần ở ô cuối thì giải
+  const COEF = `(vals, solve) => { const en = engine; for (const v of vals) { const s = String(v); if (s[0] === '-') en.inputNegative(); for (const ch of s.replace('-', '')) ch === '.' ? en.inputDot() : en.inputDigit(ch); en.equals(); } if (solve) en.equals(); }`;
+  const eq = (type, vals, solve = true) => eqSend(new Function(`engine.setCalcMode('equation'); engine.setEquationType('${type}'); (${COEF})(${JSON.stringify(vals)}, ${solve});`));
+  await eq('poly2', [1, -3, 2]);
+  let e = await fx();
+  check('Phương trình bậc 2 x² − 3x + 2 = 0 (đã giải): ToánPad vẽ y = x^2-3x+2, điểm nghiệm (2;0), (1;0) và đỉnh (1,5;−0,25)', e.tab === 'graph' && e.fx.includes('x^2-3x+2') && e.fx.includes('[[2,0],[1,0]]') && e.fx.includes('[[1.5,-0.25]]') && !e.err.length && /Đã gửi sang ToánPad/.test(await toastText(p)), JSON.stringify(e) + ' ' + await toastText(p));
+  await eq('poly3', [1, 0, -4, 1], false);
+  e = await fx();
+  check('Bậc 3 chưa bấm giải: vẽ đường y = x^3-4x+1, nhắc bấm = để có điểm nghiệm', e.fx.includes('x^3-4x+1') && /Bấm = trên máy để giải/.test(await toastText(p)), JSON.stringify(e.fx) + ' ' + await toastText(p));
+  await eq('poly3', [1, -6, 11, -6]);
+  e = await fx();
+  check('Bậc 3 đã giải: điểm nghiệm 1, 3, 2 trên Ox và hai điểm cực trị', e.fx.includes('x^3-6x^2+11x-6') && e.fx.includes('[[1,0],[3,0],[2,0]]') && e.fx.some((v) => /^\[\[1\.42\d*,0\.38\d*\],\[2\.57\d*,-0\.38\d*\]\]$/.test(v)), JSON.stringify(e.fx));
+  await eq('simul2', [1, 1, 3, 1, -1, 1]);
+  e = await fx();
+  check('Hệ 2 ẩn x + y = 3, x − y = 1: hai đường thẳng và giao điểm (2;1), ToánPad đọc được (không báo lỗi)', e.tab === 'graph' && e.fx.includes('x+y=3') && e.fx.includes('x-y=1') && e.fx.includes('[[2,1]]') && !e.err.length, JSON.stringify(e));
+  await eq('simul3', [1, 1, 1, 6, 1, -1, 0, -1, 0, 2, -1, 1]);
+  const sd = await t.evaluate(() => ({ tab: (document.querySelector('.tab[aria-selected="true"]') || {}).dataset?.tab, list: (document.getElementById('solidList') || {}).innerText || '', msg: (document.getElementById('solidMsg') || {}).textContent || '' }));
+  check('Hệ 3 ẩn: Hình không gian có ba mặt phẳng (P), (Q), (R) và giao điểm I(1; 2; 3)', sd.tab === 'solid' && /\(P\)/.test(sd.list) && /\(Q\)/.test(sd.list) && /\(R\)/.test(sd.list) && /I\s*\(1\s*;\s*2\s*;\s*3\)/.test(sd.list) && /Đã dựng 4/.test(sd.msg), JSON.stringify(sd));
+  await p.screenshot({ path: path.join(os.tmpdir(), 'shot_link_solid.png') });
+  await eq('simul4', [1, 0, 0, 0, 1, 0, 1, 0, 0, 2, 0, 0, 1, 0, 3, 0, 0, 0, 1, 4]);
+  check('Hệ 4 ẩn: báo không vẽ được, giữ nguyên trang', /4 ẩn không vẽ được/.test(await toastText(p)) && (await p.evaluate(() => location.hash)) === '#may-tinh', await toastText(p));
+  void flist0;
   check('Không lỗi JavaScript', p.errs.length === 0, p.errs.join(' | '));
   await p.context().close();
 
@@ -109,6 +155,6 @@ const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split
   check('English: nút Send to ToánPad', (await p.textContent('#emuSend')).trim() === 'Send to ToánPad');
   await p.click('#emuSend'); await p.waitForTimeout(1900);
   check('English: thông báo chưa có cổng bằng tiếng Anh', /export port is not enabled for this page address/.test(await toastText(p)), await toastText(p));
-  await b.close(); srv.close(); fs.rmSync(patched, { recursive: true, force: true });
+  await b.close(); srv.close(); fs.rmSync(patched, { recursive: true, force: true }); fs.rmSync(plain, { recursive: true, force: true });
   const ok = results.filter(Boolean).length; console.log(`\n${ok}/${results.length} kiểm tra đạt`); process.exit(ok === results.length ? 0 : 1);
 })().catch((e) => { console.error(e); srv.close(); process.exit(1); });

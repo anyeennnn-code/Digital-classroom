@@ -72,7 +72,8 @@ window.addEventListener('message',e=>{ const d=e.data; if(!d||typeof d!=='object
     else if(d.toanpad==='cas'){ show('cas'); const i=$('#casIn'); if(i) i.value=String(d.cmd); runCmd(String(d.cmd)); }
     else if(d.toanpad==='tab'){ show(String(d.tab)); }
     else if(d.toanpad==='graphData'){ show('graph'); graphImport(d); }
-    else if(d.toanpad==='stat'){ show('stat'); statImport(d); } }catch(err){ console.error(err); } });
+    else if(d.toanpad==='stat'){ show('stat'); statImport(d); }
+    else if(d.toanpad==='solid'){ show('solid'); solidImport(d); } }catch(err){ console.error(err); } });
 
 '@
 $k=$tp.LastIndexOf('})();'); $tp=$tp.Substring(0,$k)+$hook.Replace("`r`n","`n")+$tp.Substring($k)

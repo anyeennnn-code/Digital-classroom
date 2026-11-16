@@ -58,3 +58,36 @@ test('plan: trống, sai định dạng, mode chưa hỗ trợ', () => {
   assert.equal(plan(null).why, 'format');
   assert.deepEqual(J(plan({ v: 1, mode: 'matrix', unsupported: true })), { ok: false, why: 'mode', mode: 'matrix' });
 });
+
+// Phương trình: dữ liệu theo docs/may-tinh/CONG-XUAT-DU-LIEU.md (mục Phương trình, bản vá emulator580-xuat-phuong-trinh.patch)
+const EQ = (o) => ({ v: 1, mode: 'equation', angleUnit: 'deg', message: null, solutions: [], extrema: [], solved: true, ...o });
+test('plan phương trình bậc 2: đồ thị y = đa thức, nghiệm trên Ox, đỉnh parabol', () => {
+  const p = J(plan(EQ({ type: 'poly2', group: 'poly', degree: 2, coefficients: [1, -3, 2],
+    solutions: [{ label: 'x₁', re: 2, im: 0 }, { label: 'x₂', re: 1, im: 0 }], extrema: [{ kind: 'min', x: 1.5, y: -0.25 }] })));
+  assert.equal(p.ok, true); assert.equal(p.tab, 'graph'); assert.equal(p.note, '');
+  assert.deepEqual(p.msgs, [{ toanpad: 'graphData', funcs: ['x^2-3x+2'], points: [[[2, 0], [1, 0]], [[1.5, -0.25]]] }]);
+});
+test('plan đa thức: hệ số thập phân, âm, bằng 0; nghiệm phức không vẽ; chưa giải thì chỉ có đường', () => {
+  let p = J(plan(EQ({ type: 'poly3', group: 'poly', degree: 3, coefficients: [-1, 0, 0.5, -2],
+    solutions: [{ label: 'x₁', re: -1.5, im: 0 }, { label: 'x₂', re: 0.2, im: 0.9 }, { label: 'x₃', re: 0.2, im: -0.9 }] })));
+  assert.deepEqual(p.msgs[0].funcs, ['-x^3+0.5x-2']); assert.deepEqual(p.msgs[0].points, [[[-1.5, 0]]]);
+  p = J(plan(EQ({ type: 'poly4', group: 'poly', degree: 4, coefficients: [2, 0, -1, 0, 0.1], solved: false })));
+  assert.deepEqual(p.msgs[0], { toanpad: 'graphData', funcs: ['2x^4-x^2+0.1'], points: [] }); assert.equal(p.note, 'unsolved');
+  assert.equal(plan(EQ({ type: 'poly2', group: 'poly', degree: 2, coefficients: [0, 0, 0], solved: false })).why, 'empty');
+});
+test('plan hệ 2 ẩn: hai đường thẳng (cả đường thẳng đứng) và giao điểm; vô nghiệm thì không có điểm', () => {
+  let p = J(plan(EQ({ type: 'simul2', group: 'simul', unknowns: 2, coefficients: [[1, 1, 3], [2, 0, 1]],
+    solutions: [{ label: 'x', re: 0.5, im: 0 }, { label: 'y', re: 2.5, im: 0 }] })));
+  assert.deepEqual(p.msgs, [{ toanpad: 'graphData', funcs: ['x+y=3', '2x=1'], points: [[[0.5, 2.5]]] }]);
+  p = J(plan(EQ({ type: 'simul2', group: 'simul', unknowns: 2, coefficients: [[1, 1, 1], [2, 2, 3]], message: 'No Solution' })));
+  assert.deepEqual(p.msgs[0].points, []); assert.equal(p.note, 'msg');
+});
+test('plan hệ 3 ẩn: ba mặt phẳng và giao điểm trong Hình không gian; hệ 4 ẩn không vẽ', () => {
+  const p = J(plan(EQ({ type: 'simul3', group: 'simul', unknowns: 3, coefficients: [[1, 1, 1, 6], [1, -1, 0, -1], [0, 2, -1, 1]],
+    solutions: [{ label: 'x', re: 1, im: 0 }, { label: 'y', re: 2, im: 0 }, { label: 'z', re: 3, im: 0 }] })));
+  assert.equal(p.tab, 'solid');
+  assert.deepEqual(p.msgs, [{ toanpad: 'solid', fresh: true, cmds: ['(P): x+y+z = 6', '(Q): x-y = -1', '(R): 2y-z = 1', 'I = (1; 2; 3)'] }]);
+  assert.equal(plan({ v: 1, mode: 'equation', angleUnit: 'deg', unsupported: true }).why, 'eqport', 'bản giả lập chưa có bản vá');
+  assert.equal(plan(EQ({ type: 'simul4', group: 'simul', unknowns: 4, coefficients: [] })).why, 'dim');
+  assert.equal(J(plan(EQ({ type: 'simul3', group: 'simul', unknowns: 3, coefficients: [[0.1 + 0.2, 0, 0, 1], [0, 1, 0, 0], [0, 0, 1, 0]] }))).msgs[0].cmds[0], '(P): 0.3x = 1');
+});
