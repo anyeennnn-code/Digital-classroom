@@ -25,8 +25,8 @@ const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const base = `http://127.0.0.1:${srv.address().port}/`;
   // mở cổng cho đúng origin của máy chủ kiểm thử (bản thật đóng gói bằng BITEX_EXPORT_ORIGINS, xem tools/emu_sync.py)
   const ix = path.join(patched, 'index.html'), html = fs.readFileSync(ix, 'utf8');
-  if (!/name="bitex-export-origins" content=""/.test(html)) { console.log('Không thấy thẻ meta bitex-export-origins trống trong bản giả lập'); process.exit(1); }
-  fs.writeFileSync(ix, html.replace('name="bitex-export-origins" content=""', `name="bitex-export-origins" content="${base.slice(0, -1)}"`));
+  if (!/name="bitex-export-origins" content="[^"]*"/.test(html)) { console.log('Không thấy thẻ meta bitex-export-origins trong bản giả lập'); process.exit(1); }
+  fs.writeFileSync(ix, html.replace(/name="bitex-export-origins" content="[^"]*"/, `name="bitex-export-origins" content="${base.slice(0, -1)}"`));
   const b = await chromium.launch();
   const open = async (lang) => { const ctx = await b.newContext({ viewport: { width: 1400, height: 950 } }); const p = await ctx.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(e.message));
     await p.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
@@ -42,7 +42,7 @@ const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split
   let p = await open(); await ready(p);
   check('Có nút Gửi sang ToánPad trên thanh của Giả lập máy tính', await p.isVisible('#emuSend'));
   await p.click('#emuSend'); await p.waitForTimeout(1900);
-  check('Cổng chưa mở cho địa chỉ trang (bản đóng gói không khai báo origin): báo rõ kèm địa chỉ trang, vẫn ở Giả lập máy tính', /cổng xuất dữ liệu của BITEX chưa mở/.test(await toastText(p)) && (await toastText(p)).includes(base.slice(0, -1)) && (await p.evaluate(() => location.hash)) === '#may-tinh', await toastText(p));
+  check('Cổng chưa mở cho địa chỉ trang (origin máy chủ kiểm thử không có trong danh sách khai báo): báo rõ kèm địa chỉ trang, vẫn ở Giả lập máy tính', /cổng xuất dữ liệu của BITEX chưa mở/.test(await toastText(p)) && (await toastText(p)).includes(base.slice(0, -1)) && (await p.evaluate(() => location.hash)) === '#may-tinh', await toastText(p));
   await p.context().close();
 
   // ===== bản giả lập có cổng =====

@@ -6,7 +6,7 @@ Cập nhật ngày 13/11/2026, sau phiên bản 49, theo quyết định của g
 
 | # | Việc | Hiện trạng | Ưu tiên |
 |---|---|---|---|
-| 1.1 | Cổng xuất dữ liệu cho nút “Gửi sang ToánPad” | BITEX đã đưa cổng vào repo (commit `681e677`), Phòng Học Số đã đồng bộ và kiểm thử (phiên bản 50). **Còn: khai báo origin của trang trên claude.ai** khi đóng gói (`BITEX_EXPORT_ORIGINS`, xem `docs/may-tinh/LIEN-KET-TOANPAD.md`): giáo viên bấm Gửi sang ToánPad trên trang thật, gửi lại “Địa chỉ trang” trong thông báo; báo BITEX địa chỉ này | Cao |
+| 1.1 | Cổng xuất dữ liệu cho nút “Gửi sang ToánPad” | Xong phía kỹ thuật (phiên bản 51): bản giả lập đã đóng gói với origin của trang `https://557b50d1-da9b-4161-a92c-fc68e415b0e7.frame.claudeusercontent.com`. **Còn:** giáo viên thử nút trên trang thật; báo BITEX địa chỉ trang đã khai báo (tài liệu BITEX: origin “được BITEX phê duyệt”) | Cao |
 | 1.2 | Gửi ma trận, vectơ, phương trình, bất phương trình, phân phối, Base-N sang ToánPad | Chưa hỗ trợ (cổng trả `unsupported`) | Thấp, làm sau 1.1 |
 | 1.3 | Nhánh `cong-xuat-du-lieu` (1 commit) trong bản clone `/home/user/bitexedu/emulator580` | Không cần nữa: BITEX đã tự đưa cổng vào repo | Bỏ |
 

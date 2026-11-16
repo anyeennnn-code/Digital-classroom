@@ -7,7 +7,7 @@ Ngày 10/11/2026 (phiên bản 42). Giáo viên chọn hướng (a): **BITEX th�
 | Giai đoạn | Nội dung | Tình trạng |
 |---|---|---|
 | 1. Dạng dữ liệu trao đổi | `CONG-XUAT-DU-LIEU.md` (phiên bản định dạng `v: 1`) | Xong |
-| 2. Cổng xuất trên bản giả lập | BITEX đã đưa vào repo (PR #1, commit `681e677`): `bridge.js`, `engine.exportData`, lệnh `hello`; cổng chỉ mở cho origin khai báo lúc đóng gói (`BITEX_EXPORT_ORIGINS`) | Xong phía BITEX; Phòng Học Số đã đồng bộ (phiên bản 50). **Còn: khai báo origin của trang Phòng Học Số trên claude.ai** khi đóng gói |
+| 2. Cổng xuất trên bản giả lập | BITEX đã đưa vào repo (PR #1, commit `681e677`): `bridge.js`, `engine.exportData`, lệnh `hello`; cổng chỉ mở cho origin khai báo lúc đóng gói (`BITEX_EXPORT_ORIGINS`) | Xong phía BITEX; Phòng Học Số đã đồng bộ (phiên bản 50) và khai báo origin của trang trên claude.ai `https://557b50d1-da9b-4161-a92c-fc68e415b0e7.frame.claudeusercontent.com` (phiên bản 51) |
 | 3. Chuyển cách viết | `plat/modules/calc/link.js` (`EMU_LINK.toTP`, `plan`): log cơ số, log10, căn, lượng giác theo độ/grad đổi về radian | Xong |
 | 4. Nút Gửi sang ToánPad | Thanh của Giả lập máy tính; ToánPad nhận `graphData` (đường f, g và các điểm, khung nhìn vừa điểm), `stat` (một biến, hai biến, dạng hồi quy), `cas` (biểu thức) | Xong |
 | 5. Hiển thị song song | Trong NoteMath, gửi từ khung Máy tính thì khung bên cạnh chuyển sang ToánPad | Xong |
@@ -24,6 +24,8 @@ BITEX_EXPORT_ORIGINS='https://…' python3 tools/emu_sync.py fx580vnx
 ```
 
 Tài liệu của BITEX ghi danh sách này là các origin “được BITEX phê duyệt”, nên báo BITEX địa chỉ đã khai báo. Danh sách đang dùng ghi ở `plat/modules/calc/emu/fx580vnx/NGUON.json` (mục `exportOrigins`).
+
+Origin đang khai báo (16/11/2026): `https://557b50d1-da9b-4161-a92c-fc68e415b0e7.frame.claudeusercontent.com` (origin của artifact Phòng Học Số; mỗi artifact có origin riêng, không đổi khi xuất bản lại cùng đường dẫn). Lần sau đồng bộ bản giả lập phải đặt lại biến này, nếu không cổng sẽ tắt.
 
 ## Việc của BITEX (đã xong 11/11/2026)
 
