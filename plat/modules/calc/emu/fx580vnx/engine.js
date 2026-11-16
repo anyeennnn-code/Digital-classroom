@@ -9556,7 +9556,6 @@ function createEngine(options = {}) {
       if (modeHandler && typeof modeHandler.exportData === 'function') {
         return { ...base, ...modeHandler.exportData() };
       }
-      if (mode === 'error') return base;
       if (calcMode === 'calculate') {
         if (calcSession?.phase === 'form' || calcSession?.operation === 'solve') {
           return { ...base, unsupported: true };
