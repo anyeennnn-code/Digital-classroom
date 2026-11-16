@@ -1,6 +1,6 @@
 # Cổng xuất dữ liệu (bridge.js)
 
-*Bản sao của `docs/CONG-XUAT-DU-LIEU.md` trong repo `bitexedu/emulator580`, nhánh `xuat-phuong-trinh-bat-phuong-trinh` (commit `c4d8af8`: Phương trình, Bất phương trình, thông tin lỗi, tô sáng phím; chưa có trên GitHub của BITEX).*
+*Bản sao của `docs/CONG-XUAT-DU-LIEU.md` trong repo `bitexedu/emulator580`: nhánh `codex/xuat-nghiem-keylog` của BITEX (`ac46553`: Phương trình, Bất phương trình, nhật ký phím) cộng commit `645311d` của Phòng Học Số (thông tin lỗi, tô sáng phím – tệp vá `emulator580-cach-sua-loi.patch`, chưa có trên GitHub của BITEX).*
 
 Cho phép trang web chứa bản giả lập trong khung (`<iframe>`) **đọc** dữ liệu đang có trên máy để dùng ở ứng dụng khác, ví dụ Phòng Học Số gửi sang ToánPad để vẽ đồ thị, làm thống kê. Cổng chỉ đọc trạng thái: không bấm phím, không đổi màn hình, không đổi phép tính. Mở bản giả lập riêng (không nằm trong khung) thì cổng không làm gì.
 
@@ -96,6 +96,12 @@ Mọi kết quả có `v: 1` (phiên bản định dạng), `mode` (mode đang m
 Một dòng, chỉ ký tự ASCII, dấu chấm thập phân: số, `x`, `+ - * / ^ ( ) ,`, hằng `pi`, `e`, hàm `sqrt cbrt root(x,n) abs ln log10 logb(b,x) sin cos tan asin acos atan sinh cosh tanh asinh acosh atanh`. Phân số viết `((tử)/(mẫu))`, hỗn số `(nguyên+(tử)/(mẫu))`, Ký pháp khoa học có phần số đứng trước được nhóm thành một toán hạng, ví dụ `1÷2×10³` xuất thành `1/(2*10^(3))`. Dấu nhân ẩn được ghi thành dấu `*` và nhóm bằng ngoặc để giữ đúng thứ tự tính. Đối số lượng giác theo `angleUnit`.
 
 Biểu thức có thành phần không dịch được (Σ, ∫, d/dx, Ans, biến nhớ A–F, M, hằng số khoa học, đổi đơn vị, GCD, Pol…) thì giá trị là `null`; bên nhận khi đó chỉ dùng số liệu (`value`, `rows`), vẫn có `text` / `fText` để hiển thị.
+
+## Nhật ký phím cho người kiểm thử
+
+Mở **Tiện ích → Nhật ký phím** để xem 500 thao tác gần nhất của phiên đang mở, gồm phím trên máy giả lập và phím máy tính đã được gán. **Sao chép phím** tạo chuỗi như `[AC] [1] [+] [2] [=]` để dán trực tiếp vào phiếu góp ý. **Tải ảnh PNG** đưa toàn bộ phím đang lưu vào một ảnh có thể đính kèm. **Tải JSON** giữ số thứ tự, mã phím, nhãn, chế độ, phím bổ trợ và phiên bản. **Xóa nhật ký** bắt đầu lại từ bước 1 và giữ nguyên phép tính đang hiển thị.
+
+Nhật ký chỉ nằm trong bộ nhớ trang và được xuất khi người dùng chọn. Trang nhúng chỉ đọc các loại dữ liệu trong `features`.
 
 ## Mở rộng
 

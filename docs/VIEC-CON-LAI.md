@@ -1,13 +1,13 @@
 # Việc còn lại của Phòng Học Số
 
-Cập nhật ngày 16/11/2026, sau phiên bản 52, theo quyết định của giáo viên. Sửa tệp này mỗi khi xong hoặc bỏ một việc.
+Cập nhật ngày 16/11/2026, sau phiên bản 55, theo quyết định của giáo viên. Sửa tệp này mỗi khi xong hoặc bỏ một việc.
 
 ## 1. Đang chờ BITEX
 
 | # | Việc | Hiện trạng | Ưu tiên |
 |---|---|---|---|
 | 1.1 | Cổng xuất dữ liệu cho nút “Gửi sang ToánPad” | Xong phía kỹ thuật (phiên bản 51): bản giả lập đã đóng gói với origin của trang `https://557b50d1-da9b-4161-a92c-fc68e415b0e7.frame.claudeusercontent.com`. Giáo viên đã thử trên trang thật: chạy được (16/11/2026). **Còn:** báo BITEX địa chỉ trang đã khai báo (tài liệu BITEX: origin “được BITEX phê duyệt”) | Trung bình |
-| 1.2 | Gửi Phương trình, Bất phương trình sang ToánPad; cổng lỗi và tô sáng phím cho nút Cách sửa lỗi thao tác | Chạy trên trang (phiên bản 53), bản giả lập đóng gói từ nhánh `xuat-phuong-trinh-bat-phuong-trinh` của bản clone. **Còn:** đẩy nhánh lên repo BITEX — bị từ chối vì chưa cài Claude GitHub App cho `bitexedu` (chủ repo cài) hoặc kết nối lại GitHub; hoặc BITEX tự `git am docs/may-tinh/emulator580-xuat-phuong-trinh-bat-phuong-trinh.patch` (3 commit) | Trung bình |
+| 1.2 | Cổng thông tin lỗi và tô sáng phím (cho nút Cách sửa lỗi thao tác) vào repo BITEX | Phương trình, Bất phương trình BITEX đã tự làm (nhánh `codex/xuat-nghiem-keylog`, `ac46553`, chưa gộp vào `main`). Phần còn lại tách thành tệp vá riêng `docs/may-tinh/emulator580-cach-sua-loi.patch` (1 commit, áp lên nhánh `codex/xuat-nghiem-keylog`). **Còn:** BITEX `git am` tệp vá đó và gộp cả nhánh vào `main` | Trung bình |
 | 1.3 | Nhánh `cong-xuat-du-lieu` (1 commit) trong bản clone `/home/user/bitexedu/emulator580` | Không cần nữa: BITEX đã tự đưa cổng vào repo | Bỏ |
 
 ## 2. Chờ giáo viên đưa phương án
