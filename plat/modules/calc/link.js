@@ -14,7 +14,7 @@ function toTP(expr,unit){
   if(/[^0-9A-Za-z.+\-*/^(),]/.test(s)) return null;
   if(/\b(asinh|acosh|atanh)\(/.test(s)) return null;                 // ToánPad chưa có hàm hyperbolic ngược
   s=s.replace(/\blogb\(/g,'log(').replace(/\blog10\(/g,'log(');      // ToánPad: log(b, x) cơ số b, log(x) cơ số 10
-  const F=DEG[unit]; if(!F) return s;
+  const F=DEG[unit]; if(!F) return tidy(s);
   /* lượng giác thuận: sin(u) → sin((F)*(u)); lượng giác ngược: asin(u) → ((1/(F))*asin(u)) */
   let out='', i=0;
   while(i<s.length){
@@ -23,7 +23,9 @@ function toTP(expr,unit){
       const inner=toTP(s.slice(open+1,end),unit); if(inner===null) return null;
       out+=m[1]?'((1/('+F+'))*'+m[1]+m[2]+'('+inner+'))':m[2]+'(('+F+')*('+inner+'))'; i=end+1; continue; }
     out+=s[i]; i++; }
-  return out; }
+  return tidy(out); }
+/** làm gọn cho dễ đọc trong ToánPad: bỏ cặp ngoặc bọc cả biểu thức ((2*x) → 2*x), số nhân x viết liền (2*x → 2x) */
+function tidy(s){ while(s.length>1&&s[0]==='('&&close(s,0)===s.length-1) s=s.slice(1,-1); return s.replace(/(^|[^A-Za-z0-9_.])(\d+(?:\.\d+)?)\*x(?![A-Za-z0-9_(])/g,'$1$2x'); }
 const fin=v=>typeof v==='number'&&isFinite(v);
 function plan(d){
   if(!d||typeof d!=='object'||d.v!==1) return { ok:false, why:'format' };

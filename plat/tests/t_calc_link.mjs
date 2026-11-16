@@ -11,13 +11,13 @@ const J = (o) => JSON.parse(JSON.stringify(o));
 test('toTP: phân số, căn, log, lũy thừa giữ nguyên cú pháp ToánPad', () => {
   assert.equal(toTP('((1)/(2))+sqrt(x)', 'rad'), '((1)/(2))+sqrt(x)');
   assert.equal(toTP('logb(2,x)+log10(x)+ln(x)', 'rad'), 'log(2,x)+log(x)+ln(x)');
-  assert.equal(toTP('x^(2)-2*x+1', 'deg'), 'x^(2)-2*x+1');
+  assert.equal(toTP('x^(2)-2*x+1', 'deg'), 'x^(2)-2x+1'); // làm gọn: 2*x → 2x
   assert.equal(toTP('root(x,3)+cbrt(8)', 'rad'), 'root(x,3)+cbrt(8)');
 });
 test('toTP: lượng giác ở chế độ độ đổi về radian, cả lồng nhau và hàm ngược', () => {
   assert.equal(toTP('sin(x)', 'deg'), 'sin((pi/180)*(x))');
   assert.equal(toTP('2*cos(x+30)', 'deg'), '2*cos((pi/180)*(x+30))');
-  assert.equal(toTP('asin(x)', 'deg'), '((1/(pi/180))*asin(x))');
+  assert.equal(toTP('asin(x)', 'deg'), '(1/(pi/180))*asin(x)'); // bỏ cặp ngoặc bọc cả biểu thức
   assert.equal(toTP('sin(cos(x))', 'deg'), 'sin((pi/180)*(cos((pi/180)*(x))))');
   assert.equal(toTP('tan(x)', 'grad'), 'tan((pi/200)*(x))');
   assert.equal(toTP('sin(x)', 'rad'), 'sin(x)');

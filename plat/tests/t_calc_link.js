@@ -1,8 +1,9 @@
 // Giả lập máy tính → ToánPad trên trình duyệt: nút "Gửi sang ToánPad" với bản giả lập CÓ cổng xuất dữ liệu
-// (bản vá docs/may-tinh/emulator580-cong-xuat-du-lieu.patch áp vào bản sao tạm của calc/emu/fx580vnx)
+// (cổng bridge.js của BITEX đã có trong calc/emu/fx580vnx từ commit 681e677; cổng chỉ mở cho origin khai báo lúc đóng gói,
+// nên kiểm thử dùng bản sao tạm có thẻ meta bitex-export-origins = origin của máy chủ kiểm thử)
 // và bản giả lập CHƯA có cổng (bản đang dùng). Bảng giá trị → đường f(x) và các điểm; Thống kê → số liệu và hồi quy;
 // Tính toán → ô lệnh; khung bên cạnh NoteMath; English.
-// Chạy trong thư mục plat sau khi dựng: node tests/t_calc_link.js (cần git để áp bản vá).
+// Chạy trong thư mục plat sau khi dựng: node tests/t_calc_link.js
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
 const results = [];
@@ -12,7 +13,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 // bản sao tạm có cổng xuất
 const patched = fs.mkdtempSync(path.join(os.tmpdir(), 'emu_patched_'));
 fs.cpSync(path.resolve('modules/calc/emu/fx580vnx'), patched, { recursive: true });
-execFileSync('git', ['apply', '--include=engine.js', '--include=index.html', '--include=bridge.js', path.resolve('../docs/may-tinh/emulator580-cong-xuat-du-lieu.patch')], { cwd: patched });
+if (!fs.existsSync(path.join(patched, 'bridge.js'))) { console.log('Bản giả lập trong calc/emu/fx580vnx chưa có bridge.js (cổng xuất dữ liệu): chạy python3 tools/emu_sync.py fx580vnx'); process.exit(1); }
 let usePatched = false;
 const root = path.resolve('dist');
 const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); let f = path.join(root, u);
@@ -22,6 +23,10 @@ const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split
 
 (async () => {
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const base = `http://127.0.0.1:${srv.address().port}/`;
+  // mở cổng cho đúng origin của máy chủ kiểm thử (bản thật đóng gói bằng BITEX_EXPORT_ORIGINS, xem tools/emu_sync.py)
+  const ix = path.join(patched, 'index.html'), html = fs.readFileSync(ix, 'utf8');
+  if (!/name="bitex-export-origins" content=""/.test(html)) { console.log('Không thấy thẻ meta bitex-export-origins trống trong bản giả lập'); process.exit(1); }
+  fs.writeFileSync(ix, html.replace('name="bitex-export-origins" content=""', `name="bitex-export-origins" content="${base.slice(0, -1)}"`));
   const b = await chromium.launch();
   const open = async (lang) => { const ctx = await b.newContext({ viewport: { width: 1400, height: 950 } }); const p = await ctx.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(e.message));
     await p.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
@@ -37,7 +42,7 @@ const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split
   let p = await open(); await ready(p);
   check('Có nút Gửi sang ToánPad trên thanh của Giả lập máy tính', await p.isVisible('#emuSend'));
   await p.click('#emuSend'); await p.waitForTimeout(1900);
-  check('Bản giả lập chưa có cổng: báo chờ bản cập nhật của BITEX, vẫn ở Giả lập máy tính', /chưa hỗ trợ gửi số liệu/.test(await toastText(p)) && (await p.evaluate(() => location.hash)) === '#may-tinh', await toastText(p));
+  check('Cổng chưa mở cho địa chỉ trang (bản đóng gói không khai báo origin): báo rõ kèm địa chỉ trang, vẫn ở Giả lập máy tính', /cổng xuất dữ liệu của BITEX chưa mở/.test(await toastText(p)) && (await toastText(p)).includes(base.slice(0, -1)) && (await p.evaluate(() => location.hash)) === '#may-tinh', await toastText(p));
   await p.context().close();
 
   // ===== bản giả lập có cổng =====
@@ -103,7 +108,7 @@ const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split
   usePatched = false; p = await open('en'); await ready(p);
   check('English: nút Send to ToánPad', (await p.textContent('#emuSend')).trim() === 'Send to ToánPad');
   await p.click('#emuSend'); await p.waitForTimeout(1900);
-  check('English: thông báo chưa có cổng bằng tiếng Anh', /cannot send data to ToánPad yet/.test(await toastText(p)), await toastText(p));
+  check('English: thông báo chưa có cổng bằng tiếng Anh', /export port is not enabled for this page address/.test(await toastText(p)), await toastText(p));
   await b.close(); srv.close(); fs.rmSync(patched, { recursive: true, force: true });
   const ok = results.filter(Boolean).length; console.log(`\n${ok}/${results.length} kiểm tra đạt`); process.exit(ok === results.length ? 0 : 1);
 })().catch((e) => { console.error(e); srv.close(); process.exit(1); });

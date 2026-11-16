@@ -5,7 +5,7 @@ I18N.add({
   'Chưa có bản giả lập nào.':'No emulator is available yet.'
 ,
   'Gửi sang ToánPad':'Send to ToánPad', 'Gửi số liệu đang có trên máy (Tính toán, Bảng giá trị, Thống kê) sang ToánPad':'Send the data on the calculator (Calculate, Table, Statistics) to ToánPad',
-  'Bản giả lập này chưa hỗ trợ gửi số liệu sang ToánPad (cần bản cập nhật của BITEX).':'This emulator cannot send data to ToánPad yet (it needs an update from BITEX).',
+  'Chưa đọc được số liệu từ bản giả lập: cổng xuất dữ liệu của BITEX chưa mở cho địa chỉ của trang này.':'Could not read data from the emulator: the BITEX export port is not enabled for this page address.','Địa chỉ trang':'Page address',
   'Trên máy chưa có số liệu để gửi: hãy tính, sinh bảng giá trị hoặc nhập số liệu thống kê trước.':'There is no data to send yet: calculate, generate a table or enter statistics data first.',
   'Chế độ đang mở chưa gửi được sang ToánPad. Hãy dùng Tính toán, Bảng giá trị hoặc Thống kê.':'This mode cannot be sent to ToánPad. Use Calculate, Table or Statistics.',
   'Bản giả lập trả số liệu ở định dạng chưa đọc được.':'The emulator returned data in a format that cannot be read.',

@@ -6,9 +6,9 @@ Cập nhật ngày 13/11/2026, sau phiên bản 49, theo quyết định của g
 
 | # | Việc | Hiện trạng | Ưu tiên |
 |---|---|---|---|
-| 1.1 | Cổng xuất dữ liệu cho nút “Gửi sang ToánPad” | Phía Phòng Học Số xong, đã kiểm thử. Bản vá `docs/may-tinh/emulator580-cong-xuat-du-lieu.patch` chờ BITEX đưa vào repo `emulator580`. Sau đó: `python3 tools/emu_sync.py fx580vnx`, dựng, chạy `t_calc_emu.js`, `t_calc_link.js`, xuất bản | Cao |
+| 1.1 | Cổng xuất dữ liệu cho nút “Gửi sang ToánPad” | BITEX đã đưa cổng vào repo (commit `681e677`), Phòng Học Số đã đồng bộ và kiểm thử (phiên bản 50). **Còn: khai báo origin của trang trên claude.ai** khi đóng gói (`BITEX_EXPORT_ORIGINS`, xem `docs/may-tinh/LIEN-KET-TOANPAD.md`): giáo viên bấm Gửi sang ToánPad trên trang thật, gửi lại “Địa chỉ trang” trong thông báo; báo BITEX địa chỉ này | Cao |
 | 1.2 | Gửi ma trận, vectơ, phương trình, bất phương trình, phân phối, Base-N sang ToánPad | Chưa hỗ trợ (cổng trả `unsupported`) | Thấp, làm sau 1.1 |
-| 1.3 | Nhánh `cong-xuat-du-lieu` (1 commit) trong bản clone `/home/user/bitexedu/emulator580` | Chưa đẩy: phiên làm việc chỉ có quyền đọc repo BITEX | Chỉ khi BITEX cấp quyền ghi |
+| 1.3 | Nhánh `cong-xuat-du-lieu` (1 commit) trong bản clone `/home/user/bitexedu/emulator580` | Không cần nữa: BITEX đã tự đưa cổng vào repo | Bỏ |
 
 ## 2. Chờ giáo viên đưa phương án
 

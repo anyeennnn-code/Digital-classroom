@@ -13,7 +13,7 @@ sel.addEventListener('change',()=>{ store.set('calc.model',sel.value); load(); }
 info();
 ONSHOW['may-tinh']=()=>{ try{ load(); }catch(e){ PHS.err('calc',e,'nạp bản giả lập'); } };
 /* ---- Gửi sang ToánPad: hỏi cổng xuất dữ liệu của bản giả lập (bridge.js, {bitex:'export'}), đổi bằng EMU_LINK.plan rồi gửi lệnh ToánPad ---- */
-const MSG={ port:'Bản giả lập này chưa hỗ trợ gửi số liệu sang ToánPad (cần bản cập nhật của BITEX).', empty:'Trên máy chưa có số liệu để gửi: hãy tính, sinh bảng giá trị hoặc nhập số liệu thống kê trước.',
+const MSG={ port:'Chưa đọc được số liệu từ bản giả lập: cổng xuất dữ liệu của BITEX chưa mở cho địa chỉ của trang này.', empty:'Trên máy chưa có số liệu để gửi: hãy tính, sinh bảng giá trị hoặc nhập số liệu thống kê trước.',
   mode:'Chế độ đang mở chưa gửi được sang ToánPad. Hãy dùng Tính toán, Bảng giá trị hoặc Thống kê.', format:'Bản giả lập trả số liệu ở định dạng chưa đọc được.',
   ok:'Đã gửi sang ToánPad.', expr:'Đã gửi số liệu sang ToánPad; biểu thức có thành phần ToánPad chưa đọc được nên không vẽ lại đường.', noTp:'Chưa có phân hệ ToánPad để nhận số liệu.' };
 let seq=0;
@@ -31,7 +31,7 @@ function deliver(msgs){
   if(!window.TOANPAD){ return false; } msgs.forEach(m=>TOANPAD.send(m)); return true; }
 async function send(){ const b=$('#emuSend'); b.disabled=true;
   try{ const r=await ask();
-    if(!r){ toast(I18N.t(MSG.port)); return; }
+    if(!r){ toast(I18N.t(MSG.port)+' '+I18N.t('Địa chỉ trang')+': '+location.origin); return; } /* bridge.js chỉ trả lời origin khai báo lúc đóng gói (BITEX_EXPORT_ORIGINS, tools/emu_sync.py) */
     if(!r.ok){ toast(I18N.t(MSG.format)); return; }
     const p=window.EMU_LINK?EMU_LINK.plan(r.data):{ ok:false, why:'format' };
     if(!p.ok){ toast(I18N.t(MSG[p.why]||MSG.format)); return; }
