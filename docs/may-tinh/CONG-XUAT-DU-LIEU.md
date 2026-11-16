@@ -1,6 +1,6 @@
 # Cổng xuất dữ liệu (bridge.js)
 
-*Bản sao của `docs/CONG-XUAT-DU-LIEU.md` trong repo `bitexedu/emulator580`, nhánh `codex/xuat-nghiem-keylog` (commit `9979ae8`, PR #2 – chưa gộp vào `main`).*
+*Bản sao của `docs/CONG-XUAT-DU-LIEU.md` trong repo `bitexedu/emulator580`, nhánh `main` (commit `4060792`, đã gộp PR #2).*
 
 Cho phép trang web chứa bản giả lập trong khung (`<iframe>`) đọc dữ liệu và tô sáng các phím cần bấm. Người dùng tự thực hiện các bước trên máy. Cổng chỉ hoạt động khi máy nằm trong khung của một trang đã được cấp quyền.
 

@@ -1,13 +1,12 @@
 # Việc còn lại của Phòng Học Số
 
-Cập nhật ngày 16/11/2026, sau phiên bản 56, theo quyết định của giáo viên. Sửa tệp này mỗi khi xong hoặc bỏ một việc.
+Cập nhật ngày 16/11/2026, sau phiên bản 57, theo quyết định của giáo viên. Sửa tệp này mỗi khi xong hoặc bỏ một việc.
 
 ## 1. Đang chờ BITEX
 
 | # | Việc | Hiện trạng | Ưu tiên |
 |---|---|---|---|
 | 1.1 | Cổng xuất dữ liệu cho nút “Gửi sang ToánPad” | Xong phía kỹ thuật (phiên bản 51): bản giả lập đã đóng gói với origin của trang `https://557b50d1-da9b-4161-a92c-fc68e415b0e7.frame.claudeusercontent.com`. Giáo viên đã thử trên trang thật: chạy được (16/11/2026). **Còn:** báo BITEX địa chỉ trang đã khai báo (tài liệu BITEX: origin “được BITEX phê duyệt”) | Trung bình |
-| 1.2 | Gộp nhánh `codex/xuat-nghiem-keylog` của BITEX vào `main` (PR #2) | BITEX đã tự làm đủ: Phương trình, Bất phương trình, Nhật ký phím, thông tin lỗi và tô sáng phím (`9979ae8`). Phòng Học Số đang dùng bản đóng gói từ nhánh này (phiên bản 56). **Còn:** BITEX gộp PR #2 vào `main`, rồi đồng bộ lại từ `main` (nội dung như hiện tại) | Thấp |
 | 1.3 | Nhánh `cong-xuat-du-lieu` (1 commit) trong bản clone `/home/user/bitexedu/emulator580` | Không cần nữa: BITEX đã tự đưa cổng vào repo | Bỏ |
 
 ## 2. Chờ giáo viên đưa phương án
@@ -44,6 +43,7 @@ Cập nhật ngày 16/11/2026, sau phiên bản 56, theo quyết định của g
 
 ## Đã xong hoặc đã quyết định không làm (13/11/2026)
 
+- 1.2 (16/11/2026) BITEX đã gộp PR #2 vào `main` (`4060792`): Phương trình, Bất phương trình, Nhật ký phím, thông tin lỗi, tô sáng phím. Bản giả lập đồng bộ thẳng từ `main` (phiên bản 57).
 - 2.1 (16/11/2026) Thay “Kiểm tra thao tác” bằng nút **Cách sửa lỗi thao tác** (giáo viên quyết định): đã làm, phiên bản 54.
 - 1.4 (16/11/2026) Không gửi ma trận, vectơ, phân phối, Base-N sang ToánPad.
 

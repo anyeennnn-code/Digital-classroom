@@ -74,6 +74,10 @@ BITEX đã tự làm phần Phương trình, Bất phương trình (cùng địn
 
 BITEX đã tự đưa phần thông tin lỗi và tô sáng phím vào nhánh `codex/xuat-nghiem-keylog` (commit `9979ae8` “Bổ sung dữ liệu lỗi và hướng dẫn sửa theo từng phím”, mở PR #2), cùng hiển thị nhật ký phím song song để trình chiếu (`72729e8`). So với tệp vá của Phòng Học Số: cùng giao thức, cùng dữ liệu; BITEX chỉ tìm phím trong `#keypad`, bỏ qua tên phím không hợp lệ, và ở mode Tính toán khi lỗi vẫn trả thêm `expr`/`text` rỗng. Tệp vá `emulator580-cach-sua-loi.patch` đã bỏ. Bản giả lập đóng gói thẳng từ nhánh của BITEX (bản clone `/home/user/emulator580`, nhánh `bitex-keylog` = `9979ae8`, không sửa gì), giữ `BITEX_EXPORT_ORIGINS`. Khi PR #2 gộp vào `main` thì đồng bộ bằng `emu_sync.py fx580vnx` không cần đường dẫn bản clone.
 
+## Đồng bộ 16/11/2026 (phiên bản 57)
+
+BITEX gộp PR #2 vào `main` (commit `4060792`, cùng nội dung `9979ae8`). Bản giả lập đồng bộ thẳng từ `main` trên GitHub (`BITEX_EXPORT_ORIGINS='…' python3 tools/emu_sync.py fx580vnx`, không cần bản clone); tệp bản giả lập không đổi, chỉ `NGUON.json`. Từ nay cập nhật theo cách thường lệ.
+
 ## Giới hạn
 
 - Biểu thức có Σ, ∫, d/dx, Ans, biến nhớ, hằng số khoa học, hàm hyperbolic ngược: chỉ gửi số liệu (các điểm, giá trị), không vẽ lại đường; trang báo rõ.
