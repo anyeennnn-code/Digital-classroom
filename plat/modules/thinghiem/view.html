@@ -4,7 +4,7 @@
 @media (max-width:1599px){ .bwrap{grid-template-columns:250px minmax(0,1fr);grid-template-rows:auto 1fr} .bwrap>.bcatbox{grid-row:1 / span 2} .bwrap>.bside{grid-column:2;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start} }
 @media (max-width:1100px){ .bwrap>.bside{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:760px){ .bwrap{grid-template-columns:minmax(0,1fr);grid-template-rows:none} .bwrap>.bcatbox{order:-1;max-height:55vh;grid-row:auto} .bwrap>.bside{grid-column:1;grid-row:auto;grid-template-columns:minmax(0,1fr)} }
-.bcatbox{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 120px);overflow:auto;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
+.bcatbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 120px);overflow:auto;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
 @media (max-width:760px){ .bcatbox{position:static} }
 .bcat summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:13px;color:var(--ink);padding:6px 4px;cursor:pointer;text-transform:uppercase;letter-spacing:.05em}
 .bcat summary::-webkit-details-marker{display:none}
@@ -58,7 +58,7 @@
 #bdBench button{flex:none;border:1px solid var(--line2);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:13.5px;color:var(--ink);font-weight:500}
 #bdBench button:hover{border-color:var(--accent)}
 #bdBench button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:none}
-#bdMain{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px}
+#bdMain{background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:12px}
 #bdMain .btool{padding:2px 4px 10px;border-bottom:1px solid var(--line)}
 .bside .card{padding:14px}
 .bside .card h3{display:flex;align-items:center;gap:8px}
@@ -80,6 +80,11 @@
 .byc-c{color:var(--muted);font-size:12.5px}
 .byc-d ul{margin:6px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:3px}
 #bdStop{min-width:84px}
+/* Giao diện khoa học (phiên bản 58): thẻ phẳng viền nhẹ, bo 8–10 px */
+.bcatbox,#bdMain{border-radius:10px;box-shadow:none}
+#bdBench button{border-radius:8px}
+.bitem{border-radius:8px;background:var(--surface)}
+.byc,.bhelp{border-radius:8px}
 </style>
 <section class="view" id="v-thi-nghiem" hidden>
   <div class="vhead labhead"><div><h1>Thí nghiệm ảo</h1><p>Chọn một bài trong thư viện để làm ngay, hoặc mở danh mục thiết bị để tự lắp thí nghiệm của riêng mình. Bài lắp trên bàn có thể chỉnh, thêm, bớt thiết bị tùy ý.</p></div><div class="seg" id="bdSubj" aria-label="Môn học"></div></div>

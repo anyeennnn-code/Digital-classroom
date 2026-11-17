@@ -1,23 +1,23 @@
 <title>ToánPad</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Serif:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <style>
 /* Bố cục: thanh tên + 4 thẻ công cụ; mỗi thẻ là bảng điều khiển bên trái, "tờ giấy kẻ ô" bên phải */
 :root{
-  --bg:#F2F4F8; --surface:#FFFFFF; --paper:#FBFCFE; --ink:#152033; --muted:#596679;
-  --line:#D3DBE6; --accent:#1F5FD1; --accent-ink:#FFFFFF; --accent-soft:#E1EBFB;
-  --panel:#E9EDF3; --raise:#FFFFFF; --line2:#C9D2DE;
-  --warn:#B4541A; --s1:#2F6FE4; --s2:#D9482B; --s3:#1E9E6A; --s4:#9A4BD6;
-  --ui:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --bg:#F5F7FA; --surface:#FFFFFF; --paper:#FCFDFE; --ink:#0F1D30; --muted:#56667D;
+  --line:#DCE3EC; --accent:#1A63D6; --accent-ink:#FFFFFF; --accent-soft:#E7EFFC;
+  --panel:#EEF2F7; --raise:#FFFFFF; --line2:#CBD5E1;
+  --warn:#B4541A; --s1:#1A63D6; --s2:#D2492F; --s3:#14946A; --s4:#7448CC;
+  --ui:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#0D1420; --surface:#151E2D; --paper:#111927; --ink:#E6ECF5; --muted:#93A1B8;
-  --line:#2C3A50; --accent:#6EA2FF; --accent-ink:#0B1220; --accent-soft:#1C2C4A;
-  --warn:#F0A36B; --panel:#1B2638; --raise:#25334A; --line2:#33425C; color-scheme:dark } }
+  --bg:#0B1220; --surface:#111A2B; --paper:#0F1726; --ink:#E5ECF6; --muted:#97A6BC;
+  --line:#26354F; --accent:#5C9BFF; --accent-ink:#081120; --accent-soft:#16294A;
+  --warn:#F0A36B; --panel:#172236; --raise:#22304A; --line2:#2F3F5C; color-scheme:dark } }
 :root[data-theme="dark"]{
-  --bg:#0D1420; --surface:#151E2D; --paper:#111927; --ink:#E6ECF5; --muted:#93A1B8;
-  --line:#2C3A50; --accent:#6EA2FF; --accent-ink:#0B1220; --accent-soft:#1C2C4A;
-  --warn:#F0A36B; --panel:#1B2638; --raise:#25334A; --line2:#33425C; color-scheme:dark }
+  --bg:#0B1220; --surface:#111A2B; --paper:#0F1726; --ink:#E5ECF6; --muted:#97A6BC;
+  --line:#26354F; --accent:#5C9BFF; --accent-ink:#081120; --accent-soft:#16294A;
+  --warn:#F0A36B; --panel:#172236; --raise:#22304A; --line2:#2F3F5C; color-scheme:dark }
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -397,6 +397,15 @@ input[type=text],input[type=number],textarea,select{border-color:var(--line2)}
 .tp-bgask{position:fixed;z-index:200;display:flex;flex-direction:column;gap:6px;padding:10px;min-width:200px;background:var(--surface);color:var(--ink);border:1px solid var(--line2,var(--line));border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
 .tp-bgask p{margin:0 0 2px;font-size:13px;color:var(--muted)}
 .tp-bgask .btn{justify-content:flex-start;text-align:left}
+/* ===== Giao diện khoa học (phiên bản 58): thẻ phẳng viền nhẹ, nút bo 8 px, không đổ bóng ===== */
+body{font-feature-settings:"cv11","ss01"}
+.tabs{border-radius:10px}
+.tab[aria-selected="true"],.seg button[aria-selected="true"]{box-shadow:0 0 0 1px var(--line2)}
+.seg{border-radius:8px}
+.panel,.sheet{border-radius:10px;box-shadow:none}
+button.btn{border-radius:8px}
+button.btn.primary{box-shadow:none}
+input[type=text],input[type=number],textarea,select{border-radius:8px}
 /* thanh cuộn ngang (HSX trong 09_khoi_dong.js): thẻ, chip, nút chọn không đủ chỗ thì cuộn, kéo được */
 .hsx{overflow-x:auto;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 55%,transparent) transparent}
 .hsx.hsx-more{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent 100%)}

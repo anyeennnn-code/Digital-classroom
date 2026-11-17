@@ -1,30 +1,31 @@
 <title>Phòng Học Số</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lexend:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
 /* Bố cục: thanh phân hệ cố định bên trái + vùng làm việc; trang chủ là bảng ô như bản phác "Nền tảng số". */
 :root{
-  --bg:#F2F4F8; --surface:#FFFFFF; --panel:#E9EDF3; --raise:#FFFFFF; --ink:#152033; --muted:#596679; --line:#DDE3EB; --line2:#C9D2DE;
-  --accent:#1F5FD1; --accent-ink:#FFFFFF; --accent-soft:#E3ECFC; --warm:#FCEBDD; --warm-ink:#94461A;
-  --good:#1D8456; --bad:#BE3F2B; --warn:#AD7414; --good-soft:#DDF1E7; --bad-soft:#F8E1DC;
-  --c1:#2F6FE4; --c2:#D9482B; --c3:#1E9E6A; --c4:#9A4BD6; --c5:#C77700; --c6:#0E8F9E;
-  --shadow:0 1px 2px rgba(21,32,51,.05),0 8px 24px -12px rgba(21,32,51,.14); --shadow-lg:0 2px 4px rgba(21,32,51,.05),0 18px 40px -18px rgba(21,32,51,.28);
+  --bg:#F5F7FA; --surface:#FFFFFF; --panel:#EEF2F7; --raise:#FFFFFF; --ink:#0F1D30; --muted:#56667D; --line:#E2E8F0; --line2:#CBD5E1;
+  --navy:#0F2A4C; --navy2:#16385F; --accent:#1A63D6; --accent-ink:#FFFFFF; --accent-soft:#E7EFFC; --warm:#FBEEDF; --warm-ink:#8A4A12;
+  --good:#16805A; --bad:#C23B2A; --warn:#A86A0C; --good-soft:#E1F3EA; --bad-soft:#FBE6E2;
+  --c1:#1A63D6; --c2:#D2492F; --c3:#14946A; --c4:#7448CC; --c5:#BF7608; --c6:#0B879B;
+  --shadow:0 1px 2px rgba(15,29,48,.04); --shadow-lg:0 1px 3px rgba(15,29,48,.06),0 16px 36px -16px rgba(15,29,48,.24);
   --ring:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent);
-  --f-display:"Lexend","Be Vietnam Pro",system-ui,sans-serif; --f-body:"Be Vietnam Pro",system-ui,"Segoe UI",sans-serif;
-  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace; --f-math:"Noto Serif",Cambria,"Times New Roman",serif;
+  --f-display:"Inter",system-ui,"Segoe UI",sans-serif; --f-body:"Inter",system-ui,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace; --f-math:"STIX Two Text","STIX Two Math","Cambria Math",Cambria,"Times New Roman",serif;
+  --r-sm:6px; --r:8px; --r-card:10px;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#0D1420; --surface:#151E2D; --panel:#1B2638; --raise:#25334A; --ink:#E6ECF5; --muted:#95A3B8; --line:#26334A; --line2:#33425C;
-  --accent:#6EA2FF; --accent-ink:#0B1220; --accent-soft:#1C2C4A; --warm:#38261A; --warm-ink:#F1B489;
-  --good:#4CC28B; --bad:#F07C66; --warn:#E3B04F; --good-soft:#163428; --bad-soft:#3A1F1A;
-  --c1:#6C9CF2; --c2:#F07A5F; --c3:#43C08C; --c4:#B98AF0; --c5:#E8A33D; --c6:#3CC3D1;
-  --shadow:0 1px 2px rgba(0,0,0,.35); --shadow-lg:0 2px 4px rgba(0,0,0,.3),0 18px 40px -18px rgba(0,0,0,.6); color-scheme:dark } }
+  --bg:#0B1220; --surface:#111A2B; --panel:#172236; --raise:#22304A; --ink:#E5ECF6; --muted:#97A6BC; --line:#223049; --line2:#2F3F5C;
+  --navy:#0A1830; --navy2:#12264A; --accent:#5C9BFF; --accent-ink:#081120; --accent-soft:#16294A; --warm:#352416; --warm-ink:#EFB07E;
+  --good:#43BE86; --bad:#F0796A; --warn:#E1AB4A; --good-soft:#12301F; --bad-soft:#3A1D18;
+  --c1:#5C9BFF; --c2:#F07A5F; --c3:#3FBF8A; --c4:#A88BF2; --c5:#E5A33D; --c6:#37BFD0;
+  --shadow:0 1px 2px rgba(0,0,0,.3); --shadow-lg:0 1px 3px rgba(0,0,0,.3),0 16px 36px -16px rgba(0,0,0,.6); color-scheme:dark } }
 :root[data-theme="dark"]{
-  --bg:#0D1420; --surface:#151E2D; --panel:#1B2638; --raise:#25334A; --ink:#E6ECF5; --muted:#95A3B8; --line:#26334A; --line2:#33425C;
-  --accent:#6EA2FF; --accent-ink:#0B1220; --accent-soft:#1C2C4A; --warm:#38261A; --warm-ink:#F1B489;
-  --good:#4CC28B; --bad:#F07C66; --warn:#E3B04F; --good-soft:#163428; --bad-soft:#3A1F1A;
-  --c1:#6C9CF2; --c2:#F07A5F; --c3:#43C08C; --c4:#B98AF0; --c5:#E8A33D; --c6:#3CC3D1;
-  --shadow:0 1px 2px rgba(0,0,0,.35); --shadow-lg:0 2px 4px rgba(0,0,0,.3),0 18px 40px -18px rgba(0,0,0,.6); color-scheme:dark }
+  --bg:#0B1220; --surface:#111A2B; --panel:#172236; --raise:#22304A; --ink:#E5ECF6; --muted:#97A6BC; --line:#223049; --line2:#2F3F5C;
+  --navy:#0A1830; --navy2:#12264A; --accent:#5C9BFF; --accent-ink:#081120; --accent-soft:#16294A; --warm:#352416; --warm-ink:#EFB07E;
+  --good:#43BE86; --bad:#F0796A; --warn:#E1AB4A; --good-soft:#12301F; --bad-soft:#3A1D18;
+  --c1:#5C9BFF; --c2:#F07A5F; --c3:#3FBF8A; --c4:#A88BF2; --c5:#E5A33D; --c6:#37BFD0;
+  --shadow:0 1px 2px rgba(0,0,0,.3); --shadow-lg:0 1px 3px rgba(0,0,0,.3),0 16px 36px -16px rgba(0,0,0,.6); color-scheme:dark }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 28px}
@@ -172,6 +173,65 @@ details>summary{cursor:pointer;color:var(--accent);font-size:14px}
 .hsx::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muted) 55%,transparent);border-radius:6px}
 .hsx::-webkit-scrollbar-track{background:transparent}
 .hsx.hsx-drag{cursor:grabbing;user-select:none;-webkit-user-select:none}
+
+/* ===== Giao diện khoa học (phiên bản 58): navy – xanh khoa học, Inter, thẻ phẳng viền nhẹ, biểu tượng nét đồng nhất ===== */
+.rail,.vhead,.card,.btn,.seg{font-feature-settings:"cv11","ss01"}
+h1,h2,h3{font-weight:650;letter-spacing:-.018em}
+/* thanh phân hệ navy: định nghĩa lại token trong phạm vi để mọi khối con (nút chọn ngôn ngữ, giao diện) tự đổi theo */
+.rail{--surface:var(--navy);--panel:rgba(255,255,255,.07);--raise:rgba(255,255,255,.16);--ink:#E8EEF7;--muted:#A3B4CC;--line:rgba(255,255,255,.10);--line2:rgba(255,255,255,.18);--accent:#8DBBFF;--accent-soft:rgba(141,187,255,.14);--warm:rgba(255,196,140,.16);--warm-ink:#FFC48C;
+  background:var(--navy);color:var(--ink);border:1px solid var(--navy2);border-radius:12px;box-shadow:none}
+.brand .mk{width:36px;height:36px;border-radius:8px;background:var(--accent);color:var(--navy);box-shadow:none}
+.brand b{font-size:16.5px;font-weight:700;letter-spacing:-.02em}
+.side .grp{font-size:10.5px;letter-spacing:.1em;color:#8095B2;padding:14px 10px 6px}
+.side a{gap:10px;padding:7px 10px;border-radius:8px;font-size:14px;color:#D5DFED}
+.side a .ic{width:22px;height:22px;border-radius:0;background:none;color:#A9BBD4}
+.side a .ic svg{width:19px;height:19px;stroke-width:1.7}
+.side a:hover{background:rgba(255,255,255,.06);color:#fff}
+.side a:hover .ic{color:#fff}
+.side a[aria-current="page"]{background:rgba(141,187,255,.14);color:#fff;font-weight:600}
+.side a[aria-current="page"] .ic{background:none;color:var(--accent)}
+.side a[aria-current="page"]::before{left:-10px;top:8px;bottom:8px;background:var(--accent)}
+.menub{border-color:var(--line2);background:transparent;color:var(--ink)}
+.rfoot .seg button[aria-selected="true"]{color:#fff;box-shadow:none}
+.pill{border-radius:4px;letter-spacing:.06em}
+@media (max-width:900px){ .rail{border-radius:10px} .rbody{background:var(--navy);border-color:var(--navy2);border-radius:10px} }
+/* đầu phân hệ: biểu tượng nét một màu trong ô viền */
+.vhead h1{font-size:23px;font-weight:650}
+.vhead>.vic{width:42px;height:42px;border-radius:var(--r);color:var(--accent);background:var(--surface);border:1px solid var(--line)}
+.vhead>.vic svg{width:22px;height:22px}
+/* thẻ phẳng, viền nhẹ */
+.card{border-radius:var(--r-card);box-shadow:none}
+.stats div{border-radius:var(--r-card);box-shadow:none}
+.stats b{font-weight:650;font-variant-numeric:tabular-nums}
+.win{border-radius:var(--r-card);box-shadow:none}
+.tile{border-radius:var(--r-card);border:1px solid var(--line);background:var(--surface)}
+.tile:hover{transform:none;box-shadow:none;border-color:var(--accent)}
+.tpframe{border-radius:var(--r-card);box-shadow:none}
+.stage{border-radius:var(--r)}
+.kv div{border-radius:var(--r);background:var(--surface)}
+.kv span{font-size:11.5px;letter-spacing:.02em}
+.kv b{font-size:17.5px}
+.simb{border-radius:var(--r)}
+.simb:hover{box-shadow:none;background:color-mix(in srgb,var(--accent) 4%,var(--surface))}
+.empty{border-radius:var(--r-card);border-width:1px}
+/* nút bo vừa, không đổ bóng */
+.btn{border-radius:var(--r);font-weight:500}
+.btn:hover{background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
+.btn.pri{box-shadow:none}
+.btn.pri:hover{filter:none;background:color-mix(in srgb,var(--accent) 88%,#000)}
+input[type=text],input[type=number],input[type=url],input[type=search],select,textarea{border-radius:var(--r)}
+.seg{border-radius:var(--r);background:var(--panel)}
+.seg button{border-radius:6px}
+.seg button[aria-selected="true"]{box-shadow:0 0 0 1px var(--line2)}
+.tag{border-radius:4px;font-weight:600}
+/* bảng số liệu kiểu bảng tính: tiêu đề nền nhạt, số canh phải, dòng xen màu */
+table.t{font-size:13.5px}
+table.t th{background:var(--panel);color:var(--muted);font-size:11.5px;letter-spacing:.05em;border-bottom:1px solid var(--line2)}
+table.t tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--panel) 45%,transparent)}
+table.t td{font-variant-numeric:tabular-nums}
+/* công thức: phông toán chuyên dụng */
+math{font-family:"STIX Two Math","Cambria Math","Latin Modern Math","Noto Sans Math",math}
+.math{font-family:var(--f-math)}
 </style>
 
 <div class="wrap">

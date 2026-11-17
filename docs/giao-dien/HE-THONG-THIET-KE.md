@@ -1,0 +1,37 @@
+# Hệ thống thiết kế Phòng Học Số (phiên bản 58, 17/11/2026)
+
+Bốn nguyên tắc (giáo viên đặt ra): **Khoa học** (chính xác, rõ ràng), **Chuyên nghiệp** (có cấu trúc, hợp môi trường giáo dục), **Dễ dùng** (không phải làm quen lâu), **Trực quan** (ưu tiên đồ thị, biểu đồ, bảng tính, mô hình).
+
+## Màu (token trong `plat/shell.html`, đồng bộ ở `toanpad/src/trang.html`)
+
+| Token | Sáng | Tối | Dùng cho |
+|---|---|---|---|
+| `--navy` / `--navy2` | #0F2A4C / #16385F | #0A1830 / #12264A | Thanh phân hệ (màu chủ đạo Navy Blue) |
+| `--accent` | #1A63D6 | #5C9BFF | Màu nhấn Scientific Blue: nút chính, mục đang chọn, liên kết |
+| `--accent-soft` | #E7EFFC | #16294A | Nền mục đang chọn |
+| `--bg` | #F5F7FA | #0B1220 | Nền trang (xám rất nhạt) |
+| `--surface` | #FFFFFF | #111A2B | Thẻ, ô nhập |
+| `--panel` | #EEF2F7 | #172236 | Nền nhóm nút, tiêu đề bảng |
+| `--ink` / `--muted` | #0F1D30 / #56667D | #E5ECF6 / #97A6BC | Chữ chính / chữ phụ (đều đạt WCAG AA trên `--bg`) |
+| `--line` / `--line2` | #E2E8F0 / #CBD5E1 | #223049 / #2F3F5C | Viền thẻ / viền nút, ô nhập |
+| `--good` `--bad` `--warn` | #16805A #C23B2A #A86A0C | … | Đạt / Chưa đạt / Lưu ý |
+| `--c1…--c6` | xanh, đỏ cam, lục, tím, hổ phách, lam ngọc | bản sáng hơn | Bảng màu dãy số liệu của đồ thị, biểu đồ |
+
+Thanh phân hệ định nghĩa lại các token trong phạm vi `.rail` (chữ sáng trên nền navy), nên khối con (nút chọn ngôn ngữ, giao diện) tự đổi theo.
+
+## Chữ
+
+- Giao diện: **Inter** (Google Fonts, có tiếng Việt), số dùng `tabular-nums` để cột số thẳng hàng.
+- Công thức: MathJax (phông TeX, đủ phân số, căn, tích phân, ma trận); chữ toán ngoài MathJax (`.math`, số đo trong `.kv`) dùng `--f-math` = STIX Two Text → STIX Two Math → Cambria Math; thẻ `<math>` dùng STIX Two Math / Cambria Math / Latin Modern Math.
+- Mã, ô lệnh: JetBrains Mono.
+
+## Hình khối
+
+- Bo góc: `--r-sm` 6 px (nút trong nhóm), `--r` 8 px (nút, ô nhập, ô số liệu), `--r-card` 10 px (thẻ, khung). Không dùng bo 12–16 px.
+- Thẻ phẳng: nền `--surface`, viền 1 px `--line`, **không đổ bóng**; chỉ hộp nổi (thả xuống, hộp thoại) dùng `--shadow-lg`.
+- Nút: cao 36 px (nhỏ 30 px), nút chính nền `--accent` không bóng; di chuột đổi viền sang `--accent`.
+- Bảng số liệu: tiêu đề nền `--panel`, chữ hoa nhỏ; dòng chẵn tô nhạt; số `tabular-nums`.
+
+## Biểu tượng
+
+Biểu tượng nét (line icon) SVG 24 × 24, nét 1,7–1,8 px, đầu tròn, **một màu** theo chữ (`currentColor`); không dùng emoji (trừ sticker là nội dung của NoteMath). Mục đang chọn trên thanh phân hệ: biểu tượng màu `--accent`, vạch nhấn bên trái.

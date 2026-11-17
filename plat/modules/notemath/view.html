@@ -2,7 +2,7 @@
 /* NoteMath: CSS chỉ áp dụng trong phân hệ (#v-notemath) và hộp thoại của nó (.nr-dialog). Màu lấy từ token của Phòng Học Số nên đúng cả sáng lẫn tối. */
 #v-notemath, .nr-dialog { --text: var(--ink); --border: var(--line); --surface-2: var(--panel); --ok: var(--good); --radius: 8px; --shadow: 0 6px 24px rgba(15, 23, 42, 0.16); }
 #v-notemath .nm-app, .nr-dialog { font-size: 14px; line-height: 1.4; }
-#v-notemath .nm-app { height: max(560px, calc(100vh - 150px)); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--bg); }
+#v-notemath .nm-app { height: max(560px, calc(100vh - 150px)); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--bg); }
 #v-notemath .nm-app *, .nr-dialog * { box-sizing: border-box; }
 #v-notemath .nm-ico, .nr-dialog .nm-ico { vertical-align: -0.15em; flex: none; }
 #v-notemath .nm-app { display: flex; flex-direction: column; }
@@ -247,7 +247,7 @@
 #v-notemath .pen-slot:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 
 /* ===== Đồng bộ với khung trang Phòng Học Số (phiên bản 31) ===== */
-#v-notemath .nm-app { border-radius: 14px; box-shadow: var(--shadow); }
+#v-notemath .nm-app { border-radius: 10px; box-shadow: var(--shadow); }
 #v-notemath #nm-toolbar { padding: 6px 8px; gap: 4px; }
 #v-notemath .tb-group { padding: 2px 8px; gap: 2px; }
 #v-notemath .tb-label { font-size: 10.5px; font-weight: 600; letter-spacing: .06em; padding: 0 3px 2px; }
@@ -259,7 +259,7 @@
 /* Khung bên cạnh: ToánPad, Giả lập máy tính mở ở bên phải, chiếm 1/3; NoteMath giữ 2/3 */
 #v-notemath .nm-split { display: flex; gap: 12px; align-items: stretch; min-width: 0; }
 #v-notemath .nm-split > .nm-app { flex: 2 1 0; min-width: 0; }
-#v-notemath .nm-dock { flex: 1 1 0; min-width: 300px; display: flex; flex-direction: column; height: max(560px, calc(100vh - 150px)); border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; outline: none; }
+#v-notemath .nm-dock { flex: 1 1 0; min-width: 300px; display: flex; flex-direction: column; height: max(560px, calc(100vh - 150px)); border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; outline: none; }
 #v-notemath .nm-dock[hidden] { display: none; }
 #v-notemath .nm-dockbar { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
 #v-notemath .nm-dockgap { flex: 1; }
@@ -278,7 +278,7 @@
   #v-notemath .nm-dock { min-width: 0; height: 75vh; }
 }
 /* Sơ đồ tư duy: thanh định dạng nổi cạnh nhánh đang chọn */
-#v-notemath .mm-pop { position: absolute; z-index: 15; display: flex; flex-direction: column; gap: 4px; padding: 6px; max-width: calc(100% - 8px); background: var(--surface); color: var(--ink); border: 1px solid var(--line2, var(--line)); border-radius: 12px; box-shadow: var(--shadow-lg, 0 10px 30px rgba(0,0,0,.18)); font-size: 13px; }
+#v-notemath .mm-pop { position: absolute; z-index: 15; display: flex; flex-direction: column; gap: 4px; padding: 6px; max-width: calc(100% - 8px); background: var(--surface); color: var(--ink); border: 1px solid var(--line2, var(--line)); border-radius: 10px; box-shadow: var(--shadow-lg, 0 10px 30px rgba(0,0,0,.18)); font-size: 13px; }
 #v-notemath .mm-pop[hidden] { display: none; }
 #v-notemath .mm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
 #v-notemath .mm-pal { padding-top: 4px; border-top: 1px solid var(--line); }
@@ -292,6 +292,8 @@
 #v-notemath .mm-sep { width: 1px; height: 20px; background: var(--line); margin: 0 3px; }
 #v-notemath .mm-lab { color: var(--muted); font-size: 12px; margin: 0 2px 0 4px; }
 #v-notemath .mm-size { min-height: 28px; padding: 2px 4px; border-radius: 7px; font: inherit; }
+/* Giao diện khoa học (phiên bản 58): khung phẳng, viền nhẹ */
+#v-notemath .nm-app, #v-notemath .nm-dock { border-radius: 10px; box-shadow: none; border: 1px solid var(--line); }
 </style>
 <section class="view" id="v-notemath" hidden>
   <div class="vhead"><div><h1>NoteMath</h1><p>Sổ ghi chép, bảng giảng: viết tay, chữ, đường kẻ, ảnh, nhiều trang và thư viện sổ. Hình có sẵn, dựng hình và đồ thị hàm số dùng phân hệ ToánPad; máy tính dùng phân hệ Giả lập máy tính.</p></div></div>
