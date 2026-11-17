@@ -6,7 +6,7 @@ Bốn nguyên tắc (giáo viên đặt ra): **Khoa học** (chính xác, rõ r�
 
 | Token | Sáng | Tối | Dùng cho |
 |---|---|---|---|
-| `--navy` / `--navy2` | #0F2A4C / #16385F | #0A1830 / #12264A | Thanh phân hệ (màu chủ đạo Navy Blue) |
+| `--navy` / `--navy2` | #0F2A4C / #16385F | #1A4385 / #22529E (xanh hoàng gia, tách khỏi nền tối) | Thanh phân hệ (màu chủ đạo Navy Blue) |
 | `--accent` | #1A63D6 | #5C9BFF | Màu nhấn Scientific Blue: nút chính, mục đang chọn, liên kết |
 | `--accent-soft` | #E7EFFC | #16294A | Nền mục đang chọn |
 | `--bg` | #EDF1F6 | #0B1220 | Nền trang (xám rất nhạt) |
@@ -80,3 +80,7 @@ Lần đầu mở mỗi phân hệ: 2–4 gợi ý (khung sáng quanh vùng, h�
 - Thanh đầu khung bên cạnh NoteMath nền navy; “Toàn trang” nút nổi bật xanh nhạt, “Đóng” viền trắng; nút liên kết trong khung cũng xanh lá.
 - Chip, nhãn (badge) bo 6 px; màu riêng từng phân hệ của bàn thí nghiệm (`--bcol`) thống nhất về màu nhấn.
 - Bản dịch tiếng Anh: ToánPad → **MathPad**, THCS → **Secondary School**, THPT → **High School**.
+
+## Phiên bản 62
+
+Giao diện tối: `--navy` đổi từ #0A1830 (gần trùng nền #0B1220) sang #1A4385, `--navy2` #22529E, để thanh phân hệ, đầu phân hệ, đầu khung bên cạnh nổi rõ trên nền tối; chữ trắng 9,6:1. Nhãn nhóm thanh phân hệ dùng token `--rail-grp` (sáng #8095B2, tối #B9C8DE).
