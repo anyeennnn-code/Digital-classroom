@@ -84,3 +84,7 @@ Lần đầu mở mỗi phân hệ: 2–4 gợi ý (khung sáng quanh vùng, h�
 ## Phiên bản 62
 
 Giao diện tối: `--navy` đổi từ #0A1830 (gần trùng nền #0B1220) sang #1A4385, `--navy2` #22529E, để thanh phân hệ, đầu phân hệ, đầu khung bên cạnh nổi rõ trên nền tối; chữ trắng 9,6:1. Nhãn nhóm thanh phân hệ dùng token `--rail-grp` (sáng #8095B2, tối #B9C8DE).
+
+## Phiên bản 63
+
+Mục đang chọn luôn **tô đặc màu nhấn** (chữ `--accent-ink`) ở cả hai giao diện: phân hệ đang mở trên thanh phân hệ (nền xanh sáng #8DBBFF, chữ navy), bài đang mở trong thư viện Thí nghiệm ảo / STEM, nút bật (`aria-pressed`), lựa chọn trong danh sách (`.simb`), nút bật của NoteMath (`.btn.on`, sơ đồ tư duy), ToánPad (nút bật, thẻ bàn phím, bước dựng). Mục trong danh sách đối tượng ToánPad: nền `--accent-soft` kèm vạch màu nhấn trái. `--accent-soft` tối đổi #16294A → #234A85 cho rõ trên nền tối.

@@ -16,13 +16,13 @@
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#0B1220; --surface:#111A2B; --panel:#172236; --raise:#22304A; --ink:#E5ECF6; --muted:#97A6BC; --line:#223049; --line2:#2F3F5C;
-  --navy:#1A4385; --navy2:#22529E; --rail-grp:#B9C8DE; --title:#F2F6FC; --work:#070C16; --bar:#152037; --btn-ink:#8DBBFF; --go:#2FB27A; --go-ink:#06140D; --tb:#16233A; --accent:#5C9BFF; --accent-ink:#081120; --accent-soft:#16294A; --warm:#352416; --warm-ink:#EFB07E;
+  --navy:#1A4385; --navy2:#22529E; --rail-grp:#B9C8DE; --title:#F2F6FC; --work:#070C16; --bar:#152037; --btn-ink:#8DBBFF; --go:#2FB27A; --go-ink:#06140D; --tb:#16233A; --accent:#5C9BFF; --accent-ink:#081120; --accent-soft:#234A85; --warm:#352416; --warm-ink:#EFB07E;
   --good:#43BE86; --bad:#F0796A; --warn:#E1AB4A; --good-soft:#12301F; --bad-soft:#3A1D18;
   --c1:#5C9BFF; --c2:#F07A5F; --c3:#3FBF8A; --c4:#A88BF2; --c5:#E5A33D; --c6:#37BFD0;
   --shadow:0 1px 2px rgba(0,0,0,.3); --shadow-lg:0 1px 3px rgba(0,0,0,.3),0 16px 36px -16px rgba(0,0,0,.6); color-scheme:dark } }
 :root[data-theme="dark"]{
   --bg:#0B1220; --surface:#111A2B; --panel:#172236; --raise:#22304A; --ink:#E5ECF6; --muted:#97A6BC; --line:#223049; --line2:#2F3F5C;
-  --navy:#1A4385; --navy2:#22529E; --rail-grp:#B9C8DE; --title:#F2F6FC; --work:#070C16; --bar:#152037; --btn-ink:#8DBBFF; --go:#2FB27A; --go-ink:#06140D; --tb:#16233A; --accent:#5C9BFF; --accent-ink:#081120; --accent-soft:#16294A; --warm:#352416; --warm-ink:#EFB07E;
+  --navy:#1A4385; --navy2:#22529E; --rail-grp:#B9C8DE; --title:#F2F6FC; --work:#070C16; --bar:#152037; --btn-ink:#8DBBFF; --go:#2FB27A; --go-ink:#06140D; --tb:#16233A; --accent:#5C9BFF; --accent-ink:#081120; --accent-soft:#234A85; --warm:#352416; --warm-ink:#EFB07E;
   --good:#43BE86; --bad:#F0796A; --warn:#E1AB4A; --good-soft:#12301F; --bad-soft:#3A1D18;
   --c1:#5C9BFF; --c2:#F07A5F; --c3:#3FBF8A; --c4:#A88BF2; --c5:#E5A33D; --c6:#37BFD0;
   --shadow:0 1px 2px rgba(0,0,0,.3); --shadow-lg:0 1px 3px rgba(0,0,0,.3),0 16px 36px -16px rgba(0,0,0,.6); color-scheme:dark }
@@ -259,6 +259,13 @@ math{font-family:"STIX Two Math","Cambria Math","Latin Modern Math","Noto Sans M
 .seg button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:none}
 .btn.go{background:var(--go);border-color:var(--go);color:var(--go-ink)}
 .btn.go:hover{background:color-mix(in srgb,var(--go) 86%,#000);border-color:var(--go);color:var(--go-ink)}
+/* ===== Phiên bản 63: ô / nút đang chọn luôn tô đặc màu nhấn (rõ ở cả giao diện sáng và tối) ===== */
+.btn[aria-pressed="true"],.btn[aria-pressed="true"]:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.simb[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.simb[aria-pressed="true"] b,.simb[aria-pressed="true"] span{color:var(--accent-ink)}
+.side a[aria-current="page"]{background:#8DBBFF;color:var(--navy)}
+.side a[aria-current="page"] .ic{color:var(--navy)}
+.side a[aria-current="page"]::before{background:#fff}
 </style>
 
 <div class="wrap">

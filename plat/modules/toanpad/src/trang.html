@@ -12,11 +12,11 @@
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#0B1220; --surface:#111A2B; --paper:#0F1726; --title:#F2F6FC; --btn-ink:#8DBBFF; --go:#2FB27A; --go-ink:#06140D; --ink:#E5ECF6; --muted:#97A6BC;
-  --line:#26354F; --accent:#5C9BFF; --accent-ink:#081120; --accent-soft:#16294A;
+  --line:#26354F; --accent:#5C9BFF; --accent-ink:#081120; --accent-soft:#234A85;
   --warn:#F0A36B; --panel:#172236; --raise:#22304A; --line2:#2F3F5C; color-scheme:dark } }
 :root[data-theme="dark"]{
   --bg:#0B1220; --surface:#111A2B; --paper:#0F1726; --title:#F2F6FC; --btn-ink:#8DBBFF; --go:#2FB27A; --go-ink:#06140D; --ink:#E5ECF6; --muted:#97A6BC;
-  --line:#26354F; --accent:#5C9BFF; --accent-ink:#081120; --accent-soft:#16294A;
+  --line:#26354F; --accent:#5C9BFF; --accent-ink:#081120; --accent-soft:#234A85;
   --warn:#F0A36B; --panel:#172236; --raise:#22304A; --line2:#2F3F5C; color-scheme:dark }
 
 *{box-sizing:border-box}
@@ -426,6 +426,9 @@ button.btn.primary,button.btn.primary:hover{color:var(--accent-ink);background:v
 .chart text.cl{font-size:12.5px;font-weight:500}
 .badge{border-radius:6px}
 .chips button{border-radius:6px}
+/* Phiên bản 63: nút, thẻ đang chọn tô đặc; mục danh sách đang chọn nền xanh rõ */
+button.btn[aria-pressed="true"],.gsteps .btn[aria-pressed="true"],.slrow .btn[aria-pressed="true"],.kbtabs button[aria-selected="true"],.proto li.on button{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.gobj.on,#nlList .item.on{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
 /* thanh cuộn ngang (HSX trong 09_khoi_dong.js): thẻ, chip, nút chọn không đủ chỗ thì cuộn, kéo được */
 .hsx{overflow-x:auto;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 55%,transparent) transparent}
 .hsx.hsx-more{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent 100%)}

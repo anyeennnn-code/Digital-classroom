@@ -91,6 +91,9 @@
 #bdBench button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 /* Phiên bản 61: thống nhất màu nhấn (bỏ màu riêng từng phân hệ cho vạch tiêu đề, thẻ mục tiêu) */
 #v-thi-nghiem,#v-stem{--bcol:var(--accent)}
+/* Phiên bản 63: bài đang mở trong thư viện tô đặc màu nhấn */
+.litem[aria-current="true"]{background:var(--accent);color:var(--accent-ink);border-left-color:var(--title)}
+.litem[aria-current="true"] *{color:var(--accent-ink)!important}
 </style>
 <section class="view" id="v-thi-nghiem" hidden>
   <div class="vhead labhead"><div><h1>Thí nghiệm ảo</h1><p>Chọn một bài trong thư viện để làm ngay, hoặc mở danh mục thiết bị để tự lắp thí nghiệm của riêng mình. Bài lắp trên bàn có thể chỉnh, thêm, bớt thiết bị tùy ý.</p></div><div class="seg" id="bdSubj" aria-label="Môn học"></div></div>
