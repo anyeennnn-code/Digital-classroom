@@ -14,6 +14,8 @@ Bốn nguyên tắc (giáo viên đặt ra): **Khoa học** (chính xác, rõ r�
 | `--work` | #DDE4ED | #070C16 | Vùng làm việc quanh trang giấy (NoteMath) – đậm hơn nền để trang nổi lên |
 | `--bar` | #F4F7FC | #152037 | Thanh tùy chọn (dưới thanh công cụ) |
 | `--btn-ink` | #1550B0 | #8DBBFF | Chữ nút thao tác (nút viền xanh) |
+| `--go` / `--go-ink` | #13855C / trắng | #2FB27A / #06140D | Nút liên kết sang phân hệ khác (`.btn.go`) |
+| `--tb` | #E4ECF7 | #16233A | Nền thanh công cụ NoteMath |
 | `--surface` | #FFFFFF | #111A2B | Thẻ, ô nhập |
 | `--panel` | #EEF2F7 | #172236 | Nền nhóm nút, tiêu đề bảng |
 | `--ink` / `--muted` | #0F1D30 / #56667D | #E5ECF6 / #97A6BC | Chữ chính / chữ phụ (đều đạt WCAG AA trên `--bg`) |
@@ -47,3 +49,11 @@ Mỗi màn hình có bốn lớp, mỗi lớp một màu để mắt phân biệ
 - **Đầu phân hệ** (`.vhead`): dải trắng có vạch màu nhấn 4 px bên trái, tên phân hệ 25 px đậm màu `--title`, ô biểu tượng nền màu nhấn, biểu tượng trắng.
 - **Nút thao tác** (`.btn`): viền xanh nhạt, chữ xanh đậm `--btn-ink`, đậm 600; di chuột thì nền `--accent-soft`. Nút chính (`.btn.pri`) nền đặc màu nhấn. Nút đang bật (`aria-pressed`) nền đặc màu nhấn.
 - **Thẻ đang chọn** (thanh thẻ ToánPad): nền đặc màu nhấn, chữ trắng.
+
+## Phiên bản 60
+
+- **Đầu phân hệ** (`.vhead`) nền navy chuyển sang navy sáng hơn, chữ trắng, vạch xanh nhạt bên trái; token được định nghĩa lại trong `.vhead` nên nút, ô chọn, nhóm nút bên trong tự đổi màu sáng.
+- **Nhóm nút chọn** (`.seg`: Vật lý / Hóa học…, Bài thí nghiệm / Thiết bị, Radian / Độ): mục đang chọn tô đặc màu nhấn, chữ trắng (trên nền navy: chữ navy).
+- **Chip chủ đề** (`#bdBench`): nền xanh nhạt, viền xanh, chữ đậm; chip đang chọn tô đặc.
+- **NoteMath**: thanh công cụ nền `--tb`, mỗi nút là ô trắng có viền, nút đang dùng tô đặc; thanh tùy chọn nền trắng, nút đang chọn tô đặc.
+- **Nút liên kết phân hệ** (`.btn.go`, xanh lá): Chụp vào NoteMath, Gửi sang ToánPad, Gửi sang NoteMath, Gửi vào đề, Cách sửa lỗi thao tác, Mở Hình không gian / Vẽ hàm này trong ToánPad. Thêm nút đưa dữ liệu sang phân hệ khác → dùng lớp `go`.

@@ -5,7 +5,7 @@
 /* Bố cục: thanh phân hệ cố định bên trái + vùng làm việc; trang chủ là bảng ô như bản phác "Nền tảng số". */
 :root{
   --bg:#EDF1F6; --surface:#FFFFFF; --panel:#EEF2F7; --raise:#FFFFFF; --ink:#0F1D30; --muted:#56667D; --line:#E2E8F0; --line2:#CBD5E1;
-  --navy:#0F2A4C; --navy2:#16385F; --title:#0F2A4C; --work:#DDE4ED; --bar:#F4F7FC; --btn-ink:#1550B0; --accent:#1A63D6; --accent-ink:#FFFFFF; --accent-soft:#E7EFFC; --warm:#FBEEDF; --warm-ink:#8A4A12;
+  --navy:#0F2A4C; --navy2:#16385F; --title:#0F2A4C; --work:#DDE4ED; --bar:#F4F7FC; --btn-ink:#1550B0; --go:#13855C; --go-ink:#FFFFFF; --tb:#E4ECF7; --accent:#1A63D6; --accent-ink:#FFFFFF; --accent-soft:#E7EFFC; --warm:#FBEEDF; --warm-ink:#8A4A12;
   --good:#16805A; --bad:#C23B2A; --warn:#A86A0C; --good-soft:#E1F3EA; --bad-soft:#FBE6E2;
   --c1:#1A63D6; --c2:#D2492F; --c3:#14946A; --c4:#7448CC; --c5:#BF7608; --c6:#0B879B;
   --shadow:0 1px 2px rgba(15,29,48,.04); --shadow-lg:0 1px 3px rgba(15,29,48,.06),0 16px 36px -16px rgba(15,29,48,.24);
@@ -16,13 +16,13 @@
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#0B1220; --surface:#111A2B; --panel:#172236; --raise:#22304A; --ink:#E5ECF6; --muted:#97A6BC; --line:#223049; --line2:#2F3F5C;
-  --navy:#0A1830; --navy2:#12264A; --title:#F2F6FC; --work:#070C16; --bar:#152037; --btn-ink:#8DBBFF; --accent:#5C9BFF; --accent-ink:#081120; --accent-soft:#16294A; --warm:#352416; --warm-ink:#EFB07E;
+  --navy:#0A1830; --navy2:#12264A; --title:#F2F6FC; --work:#070C16; --bar:#152037; --btn-ink:#8DBBFF; --go:#2FB27A; --go-ink:#06140D; --tb:#16233A; --accent:#5C9BFF; --accent-ink:#081120; --accent-soft:#16294A; --warm:#352416; --warm-ink:#EFB07E;
   --good:#43BE86; --bad:#F0796A; --warn:#E1AB4A; --good-soft:#12301F; --bad-soft:#3A1D18;
   --c1:#5C9BFF; --c2:#F07A5F; --c3:#3FBF8A; --c4:#A88BF2; --c5:#E5A33D; --c6:#37BFD0;
   --shadow:0 1px 2px rgba(0,0,0,.3); --shadow-lg:0 1px 3px rgba(0,0,0,.3),0 16px 36px -16px rgba(0,0,0,.6); color-scheme:dark } }
 :root[data-theme="dark"]{
   --bg:#0B1220; --surface:#111A2B; --panel:#172236; --raise:#22304A; --ink:#E5ECF6; --muted:#97A6BC; --line:#223049; --line2:#2F3F5C;
-  --navy:#0A1830; --navy2:#12264A; --title:#F2F6FC; --work:#070C16; --bar:#152037; --btn-ink:#8DBBFF; --accent:#5C9BFF; --accent-ink:#081120; --accent-soft:#16294A; --warm:#352416; --warm-ink:#EFB07E;
+  --navy:#0A1830; --navy2:#12264A; --title:#F2F6FC; --work:#070C16; --bar:#152037; --btn-ink:#8DBBFF; --go:#2FB27A; --go-ink:#06140D; --tb:#16233A; --accent:#5C9BFF; --accent-ink:#081120; --accent-soft:#16294A; --warm:#352416; --warm-ink:#EFB07E;
   --good:#43BE86; --bad:#F0796A; --warn:#E1AB4A; --good-soft:#12301F; --bad-soft:#3A1D18;
   --c1:#5C9BFF; --c2:#F07A5F; --c3:#3FBF8A; --c4:#A88BF2; --c5:#E5A33D; --c6:#37BFD0;
   --shadow:0 1px 2px rgba(0,0,0,.3); --shadow-lg:0 1px 3px rgba(0,0,0,.3),0 16px 36px -16px rgba(0,0,0,.6); color-scheme:dark }
@@ -245,6 +245,20 @@ math{font-family:"STIX Two Math","Cambria Math","Latin Modern Math","Noto Sans M
 .rail .btn{color:var(--ink)}
 .stage{background:var(--surface)}
 @media (max-width:600px){ .vhead{padding:12px 14px} .vhead h1{font-size:22px} }
+/* ===== Phiên bản 60: đầu phân hệ nền navy, nút chọn nhóm và chip đang chọn tô đặc, nút liên kết phân hệ màu xanh lá ===== */
+.vhead{--surface:var(--navy);--panel:rgba(255,255,255,.08);--raise:rgba(255,255,255,.16);--ink:#F2F6FC;--muted:#B9C7DB;--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.24);--title:#FFFFFF;--accent:#8DBBFF;--accent-ink:#0F2A4C;--accent-soft:rgba(141,187,255,.18);--btn-ink:#DCE8FA;
+  background:linear-gradient(115deg,var(--navy) 0%,var(--navy2) 100%);color:var(--ink);border:0;border-left:4px solid #8DBBFF}
+.vhead>.vic{background:#8DBBFF;border-color:#8DBBFF;color:var(--navy)}
+.vhead .btn{background:rgba(255,255,255,.06)}
+.vhead select,.vhead input{background:rgba(255,255,255,.08);color:var(--ink)}
+.vhead select option{color:#0F1D30;background:#fff}
+.rail{--accent-ink:var(--navy);--title:#E8EEF7;--btn-ink:#DCE8FA}
+.rail .seg button[aria-selected="true"],.vhead .seg button[aria-selected="true"]{color:var(--navy)!important;font-weight:700}
+.seg{border:1px solid var(--line2);background:var(--panel)}
+.seg button{color:var(--title)}
+.seg button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+.btn.go{background:var(--go);border-color:var(--go);color:var(--go-ink)}
+.btn.go:hover{background:color-mix(in srgb,var(--go) 86%,#000);border-color:var(--go);color:var(--go-ink)}
 </style>
 
 <div class="wrap">
