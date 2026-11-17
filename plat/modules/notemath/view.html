@@ -314,6 +314,16 @@
 #v-notemath #nm-tool-options .btn:hover { border-color: var(--accent); color: var(--accent); }
 #v-notemath #nm-tool-options .btn.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 #v-notemath .pen-slot.sel { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+/* Phiên bản 61: thanh đầu khung bên cạnh nền navy như đầu phân hệ; nút trong khung theo kiểu chung (nút liên kết xanh lá) */
+#v-notemath .nm-dockbar { background: linear-gradient(115deg, var(--navy), var(--navy2)); border-bottom: 0; }
+#v-notemath .nm-docktitle { color: #fff; font-size: 15px; font-weight: 700; }
+#v-notemath .nm-dockbar .btn { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.32); color: #fff; font-weight: 600; border-radius: var(--r); }
+#v-notemath .nm-dockbar .btn:hover { background: rgba(255,255,255,.18); border-color: #fff; }
+#v-notemath .nm-dockbar .btn.pri { background: #8DBBFF; border-color: #8DBBFF; color: var(--navy); }
+#v-notemath .nm-dockbar .btn.pri:hover { background: #fff; }
+#v-notemath .btn.go { background: var(--go); border-color: var(--go); color: var(--go-ink); font-weight: 600; border-radius: var(--r); }
+#v-notemath .btn.go:hover { background: color-mix(in srgb, var(--go) 86%, #000); }
+#v-notemath .chip, #v-notemath .badge { border-radius: 6px; }
 </style>
 <section class="view" id="v-notemath" hidden>
   <div class="vhead"><div><h1>NoteMath</h1><p>Sổ ghi chép, bảng giảng: viết tay, chữ, đường kẻ, ảnh, nhiều trang và thư viện sổ. Hình có sẵn, dựng hình và đồ thị hàm số dùng phân hệ ToánPad; máy tính dùng phân hệ Giả lập máy tính.</p></div></div>
@@ -338,7 +348,7 @@
     <div class="nm-dockbar">
       <b class="nm-docktitle" id="nmDockTitle"></b>
       <span class="nm-dockgap"></span>
-      <button type="button" class="btn sm" id="nmDockFull" title="Mở phân hệ này toàn trang">Toàn trang</button>
+      <button type="button" class="btn sm pri" id="nmDockFull" title="Mở phân hệ này toàn trang">Toàn trang</button>
       <button type="button" class="btn sm" id="nmDockClose" title="Đóng khung bên cạnh" aria-label="Đóng khung bên cạnh">Đóng</button>
     </div>
     <div class="nm-dockbody" id="nmDockBody">

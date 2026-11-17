@@ -57,3 +57,26 @@ Mỗi màn hình có bốn lớp, mỗi lớp một màu để mắt phân biệ
 - **Chip chủ đề** (`#bdBench`): nền xanh nhạt, viền xanh, chữ đậm; chip đang chọn tô đặc.
 - **NoteMath**: thanh công cụ nền `--tb`, mỗi nút là ô trắng có viền, nút đang dùng tô đặc; thanh tùy chọn nền trắng, nút đang chọn tô đặc.
 - **Nút liên kết phân hệ** (`.btn.go`, xanh lá): Chụp vào NoteMath, Gửi sang ToánPad, Gửi sang NoteMath, Gửi vào đề, Cách sửa lỗi thao tác, Mở Hình không gian / Vẽ hàm này trong ToánPad. Thêm nút đưa dữ liệu sang phân hệ khác → dùng lớp `go`.
+
+## Phiên bản 61
+
+### Chuẩn đồ thị chung (Thí nghiệm ảo, STEM, ToánPad)
+
+| Thành phần | Quy định | Ở đâu |
+|---|---|---|
+| Màu dãy số liệu | 6 màu theo thứ tự `--c1…--c6` (xanh #1A63D6, đỏ cam #D2492F, lục #14946A, tím #7448CC, hổ phách #BF7608, lam ngọc #0B879B); dãy không ghi màu tự lấy màu theo thứ tự | `drawChart` (core/app.js), `GCOL`, `CCOL`, `--s1…--s6` (ToánPad) |
+| Lưới | `--line`, 1 px | cả hai |
+| Trục | `--ink`, 1,3 px | cả hai |
+| Số trên trục | 12 px, `--muted`, dấu phẩy thập phân (`vn()`), chữ số thẳng cột | cả hai |
+| Tên trục | 12,5 px, `--ink`, dạng **“đại lượng (đơn vị)”** – vd. `F (N)`, `t (s)`, `t (ngày)`; trục ngang ghi giữa, dưới số; trục đứng xoay dọc bên trái | cả hai |
+
+Thêm đồ thị mới: dùng `drawChart` (canvas) hoặc `chartFrame` (SVG, ToánPad), không tự vẽ trục riêng; ghi tên trục kèm đơn vị trong ngoặc.
+
+### Hướng dẫn lần đầu (module `tour`)
+
+Lần đầu mở mỗi phân hệ: 2–4 gợi ý (khung sáng quanh vùng, hộp chữ có Bước i/n, Bỏ qua, Trước, Tiếp/Xong; Esc, ←/→). Nút “Hướng dẫn nhanh” ở chân thanh phân hệ xem lại. Thêm nút chính mới cho phân hệ → thêm gợi ý vào `STEPS` trong `tour/tour.js` và bản dịch vào `tour/en.js`.
+
+### Khác
+- Thanh đầu khung bên cạnh NoteMath nền navy; “Toàn trang” nút nổi bật xanh nhạt, “Đóng” viền trắng; nút liên kết trong khung cũng xanh lá.
+- Chip, nhãn (badge) bo 6 px; màu riêng từng phân hệ của bàn thí nghiệm (`--bcol`) thống nhất về màu nhấn.
+- Bản dịch tiếng Anh: ToánPad → **MathPad**, THCS → **Secondary School**, THPT → **High School**.

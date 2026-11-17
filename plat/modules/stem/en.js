@@ -626,7 +626,7 @@ I18N.add({'Tải KHBD (Word)':'Download lesson plan (Word)','I. Mục tiêu':'I.
  'Các bước thực hiện':'Steps','Mô phỏng thiết kế':'Design simulation','Chạy thử trước khi làm thật':'Try it before building','Bảng số liệu đo':'Measurement table','+ Thêm dòng':'+ Add row','Điền số liệu mẫu':'Fill sample data','Xóa bảng':'Clear table','Dự đoán':'Prediction','Câu hỏi đánh giá':'Assessment questions','Ghi chép của nhóm (lưu trên máy này)':'Group notes (saved on this device)',
  'Trình bày theo Phụ lục IV – Khung kế hoạch bài dạy, Công văn 5512/BGDĐT-GDTrH. Phần mô phỏng, các bước và bảng số liệu dùng được ngay trong giờ học.':'Laid out as Appendix IV – Lesson plan framework, Official Letter 5512/BGDĐT-GDTrH. The simulation, steps and data table can be used directly in class.'});
 /* Bài THPT riêng (phiên bản 43): cùng đề tài với THCS, đề bài định lượng */
-I18N.add({'Yêu cầu nâng cao (THPT)':'Advanced requirement (upper secondary)',
+I18N.add({'Yêu cầu nâng cao (THPT)':'Advanced requirement (High School)',
 'Hộp giữ nhiệt: hệ số truyền nhiệt, giữ ấm 5 giờ':'Insulated box: heat-transfer coefficient, keep warm for 5 hours',
 'Pin mặt trời: góc nghiêng tối ưu, sạc pin dự phòng':'Solar panel: optimal tilt angle, charging a power bank',
 'Tua-bin gió: tối ưu hệ số công suất Cp':'Wind turbine: optimising the power coefficient Cp',

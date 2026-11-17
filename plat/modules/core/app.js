@@ -62,7 +62,7 @@ function fitCanvas(cv,h){ const r=cv.getBoundingClientRect(), d=window.devicePix
 function nice(raw){ const p=Math.pow(10,Math.floor(Math.log10(raw))), m=raw/p; return (m<=1?1:m<=2?2:m<=5?5:10)*p; }
 /* drawChart: series = [{pts:[[x,y]], color, type:'line'|'dot'|'bar', w, dash}] */
 function drawChart(cv,o){ const f=fitCanvas(cv), c=f.c, W=f.W, H=f.H, ink=css('--ink'), mut=css('--muted'), ln=css('--line');
-  c.clearRect(0,0,W,H); const L=46, R=12, T=12, B=34; let {x0,x1,y0,y1}=o;
+  c.clearRect(0,0,W,H); const L=o.ylab?62:46, R=12, T=12, B=o.xlab&&!o.cats?50:34; let {x0,x1,y0,y1}=o;
   if(y0===undefined||y1===undefined){ let lo=1e300, hi=-1e300; o.series.forEach(s=>s.pts.forEach(p=>{ if(isFinite(p[1])){ lo=Math.min(lo,p[1]); hi=Math.max(hi,p[1]); } })); if(lo>hi){ lo=0; hi=1; } if(o.zero!==false){ lo=Math.min(lo,0); } if(hi-lo<1e-9){ hi+=1; lo-=o.zero===false?1:0; } const pad=(hi-lo)*(o.legend?0.16:0.08); y0=y0===undefined?lo-(o.zero!==false&&lo===0?0:pad):y0; y1=y1===undefined?hi+pad:y1; }
   const X=x=>L+(x-x0)/(x1-x0)*(W-L-R), Y=y=>H-B-(y-y0)/(y1-y0)*(H-T-B);
   c.font='12px '+css('--f-body'); c.lineWidth=1; c.strokeStyle=ln; c.fillStyle=mut;
@@ -72,11 +72,13 @@ function drawChart(cv,o){ const f=fitCanvas(cv), c=f.c, W=f.W, H=f.H, ink=css('-
   c.textAlign='center'; c.textBaseline='top';
   if(!o.cats) for(let v=Math.ceil(x0/sx)*sx; v<=x1+1e-9; v+=sx){ const xx=X(v); c.fillText(vn(+v.toPrecision(10),4),xx,H-B+6); }
   else o.cats.forEach((t,i)=>c.fillText(t,X(i),H-B+6));
-  c.strokeStyle=ink; c.lineWidth=1.2; c.beginPath(); c.moveTo(L,T); c.lineTo(L,H-B); c.lineTo(W-R,H-B); c.stroke();
-  if(o.xlab){ c.textAlign='right'; c.textBaseline='bottom'; c.fillStyle=mut; c.fillText(o.xlab,W-R,H-B-4); }
-  if(o.ylab){ c.textAlign='left'; c.textBaseline='top'; c.fillStyle=mut; c.fillText(o.ylab,L+6,T); }
+  c.strokeStyle=ink; c.lineWidth=1.3; c.beginPath(); c.moveTo(L,T); c.lineTo(L,H-B); c.lineTo(W-R,H-B); c.stroke();
+  c.font='500 12.5px '+css('--f-body'); c.fillStyle=ink;
+  if(o.xlab){ c.textAlign='center'; c.textBaseline='bottom'; c.fillText(o.xlab,L+(W-L-R)/2,H-4); }
+  if(o.ylab){ c.save(); c.translate(14,T+(H-T-B)/2); c.rotate(-Math.PI/2); c.textAlign='center'; c.textBaseline='middle'; c.fillText(o.ylab,0,0); c.restore(); }
+  c.font='12px '+css('--f-body');
   c.save(); c.beginPath(); c.rect(L,T-2,W-L-R,H-T-B+4); c.clip();
-  o.series.forEach(s=>{ const col=s.color||css('--c1'); c.strokeStyle=col; c.fillStyle=col; c.lineWidth=s.w||2; c.setLineDash(s.dash?[6,4]:[]);
+  o.series.forEach((s,si)=>{ const col=s.color||css('--c'+(si%6+1)); c.strokeStyle=col; c.fillStyle=col; c.lineWidth=s.w||2; c.setLineDash(s.dash?[6,4]:[]);
     if(s.type==='bar'){ const bw=s.bw||(W-L-R)/(x1-x0)*0.6; s.pts.forEach(p=>{ const xx=X(p[0])+(s.off||0)*bw, yy=Y(p[1]); c.globalAlpha=s.alpha||.85; c.fillRect(xx-bw/2,yy,bw,Y(Math.max(y0,0))-yy); c.globalAlpha=1; }); }
     else if(s.type==='dot'){ s.pts.forEach(p=>{ c.beginPath(); c.arc(X(p[0]),Y(p[1]),s.r||3.5,0,7); c.fill(); }); }
     else { c.beginPath(); let pen=false; s.pts.forEach(p=>{ if(!isFinite(p[1])){ pen=false; return; } if(pen) c.lineTo(X(p[0]),Y(p[1])); else c.moveTo(X(p[0]),Y(p[1])); pen=true; }); c.stroke(); }

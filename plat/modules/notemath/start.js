@@ -61,7 +61,7 @@ function link(a){
     onClick:()=>{ if(!window.AI||!window.AI.checkImage){ coreUI.toast(a.i18n.t('Chưa có phân hệ AI hướng dẫn'),'warn'); return; }
       a.canvas.renderPage(a.store.currentPageIndex(),1.3).toBlob(b=>{ if(b) window.AI.checkImage(b,{ de:'Bài làm viết tay trên trang NoteMath "'+a.store.getDoc().name+'" (xem ảnh).' }); },'image/png'); } });
   // NoteMath → ToánPad, Giả lập máy tính mở ở khung bên phải (1/3 màn hình)
-  a.i18n.add({ en:{ 'Máy tính':'Calculator', 'Mở ToánPad ở khung bên phải, vẫn viết tiếp trong NoteMath':'Open ToánPad in a panel on the right and keep writing in NoteMath',
+  a.i18n.add({ en:{ 'Máy tính':'Calculator', 'Mở ToánPad ở khung bên phải, vẫn viết tiếp trong NoteMath':'Open MathPad in a panel on the right and keep writing in NoteMath', 'ToánPad':'MathPad',
     'Mở Giả lập máy tính ở khung bên phải, vẫn viết tiếp trong NoteMath':'Open the calculator in a panel on the right and keep writing in NoteMath' } });
   // nút đặt trong nhóm Công thức (phân hệ formula); phân hệ đó không chạy thì để ở nhóm Hệ thống
   const fxOn=(()=>{ try{ return !!(a.registry.isActive&&a.registry.isActive('formula')); }catch(e){ return false; } })();

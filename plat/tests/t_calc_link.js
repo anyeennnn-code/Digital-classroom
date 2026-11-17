@@ -163,7 +163,7 @@ const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split
 
   // ===== English =====
   usePatched = false; p = await open('en'); await ready(p);
-  check('English: nút Send to ToánPad', (await p.textContent('#emuSend')).trim() === 'Send to ToánPad');
+  check('English: nút Send to MathPad', (await p.textContent('#emuSend')).trim() === 'Send to MathPad');
   await p.click('#emuSend'); await p.waitForTimeout(1900);
   check('English: thông báo chưa có cổng bằng tiếng Anh', /export port is not enabled for this page address/.test(await toastText(p)), await toastText(p));
   await b.close(); srv.close(); fs.rmSync(patched, { recursive: true, force: true }); fs.rmSync(plain, { recursive: true, force: true });

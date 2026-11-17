@@ -1,0 +1,18 @@
+{
+    "id": "tour",
+    "name": "Hướng dẫn lần đầu",
+    "order": 95,
+    "desc": "Lần đầu mở mỗi phân hệ: 2–4 gợi ý ngắn chỉ vào các nút chính (Tiếp, Trước, Bỏ qua). Nút “Hướng dẫn nhanh” ở chân thanh phân hệ xem lại hướng dẫn của phân hệ đang mở. window.TOUR.",
+    "view": null,
+    "html": null,
+    "files": [
+        "tour.js",
+        "en.js"
+    ],
+    "deps": [
+        "core"
+    ],
+    "tests": [
+        "tests/t_tour.js"
+    ]
+}

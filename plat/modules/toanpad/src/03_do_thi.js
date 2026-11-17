@@ -1,5 +1,5 @@
 /* ================= ĐỒ THỊ ================= */
-const SUBS='₁₂₃₄₅₆₇₈', MAXF=8, GCOL=['#2F6FE4','#D9482B','#1E9E6A','#9A4BD6','#C77700','#0E8FA3','#C2337B','#5B6A82'];
+const SUBS='₁₂₃₄₅₆₇₈', MAXF=8, GCOL=['#1A63D6','#D2492F','#14946A','#7448CC','#BF7608','#0B879B','#B8336F','#56667D'];
 let funcs=[{expr:'x^3-3x+1'},{expr:'x+1'}], marks=[], pl=null, pins=[], spts=[], gHit=null, gpSig='';
 const gpar={}, gset={grid:true,axes:true,nums:true,pi:false,trace:true,spec:true,ineq:'sgk'};
 const an={fi:0,tab:'pts',show:{zero:true,yint:true,ext:true,infl:false,inter:true},x0:1,yq:0,a:0,b:2,g:-1,tan:true,norm:false,asym:true,shade:true,rs:'none',rn:8,tA:-3,tB:3,tS:1,tf:{d1:false,d2:false,inv:false,absf:false,fabs:false,neg:false,mir:false}};

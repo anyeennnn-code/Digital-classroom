@@ -1,5 +1,5 @@
 /* ----- biểu đồ SVG dùng chung (Dãy số, Thống kê, Tài chính): khung, lưới, trục, số trên trục, nhãn ----- */
-const CCOL=['#2F6FE4','#D9482B','#1E9E6A','#9A4BD6','#C77700','#0E8FA3','#C2337B','#5B6A82'];
+const CCOL=['#1A63D6','#D2492F','#14946A','#7448CC','#BF7608','#0B879B','#B8336F','#56667D'];
 const cf1=v=>(+v).toFixed(1);
 function cNice(lo,hi,n){ if(!(hi>lo)){ const c=isFinite(lo)?lo:0; lo=c-1; hi=c+1; } const raw=(hi-lo)/Math.max(1,n), p=Math.pow(10,Math.floor(Math.log10(raw))), st=[1,2,2.5,5,10].map(m=>m*p).find(x=>x>=raw*0.999)||raw; const t=[]; for(let k=Math.ceil(lo/st-1e-9);k*st<=hi+st*1e-9&&t.length<60;k++) t.push(+(k*st).toPrecision(12)); return {st:st,t:t}; }
 function cNum(v){ const a=Math.abs(v); return a!==0&&(a>=1e7||a<1e-4)?v.toExponential(2).replace('.',',').replace('-','−'):fmt(v,4); }

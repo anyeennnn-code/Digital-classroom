@@ -127,7 +127,7 @@ const scr = (page, x, y) => page.evaluate(([x, y]) => { const c = document.getEl
   // ===== English, giao diện tối, 400 px =====
   ({ ctx, page, errs } = await open(b, { en: true, dark: true }));
   const tb = await page.evaluate(() => [...document.querySelectorAll('#nm-toolbar .tb-btn')].map((x) => x.getAttribute('aria-label')));
-  check('English: nút Mind map, Calculator trên thanh công cụ', tb.includes('Mind map') && tb.includes('Calculator') && tb.includes('ToánPad'), tb.join(', '));
+  check('English: nút Mind map, Calculator, MathPad trên thanh công cụ', tb.includes('Mind map') && tb.includes('Calculator') && tb.includes('MathPad'), tb.join(', '));
   await page.click('[data-id="mindmap.mindmap"]'); p = await scr(page, 300, 300); await page.mouse.click(p.x, p.y);
   const dlg = await page.textContent('dialog[open]'); await submitDialog(page, null);
   m = await mapData(page);

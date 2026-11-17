@@ -6,7 +6,7 @@
   --bg:#EDF1F6; --surface:#FFFFFF; --paper:#FCFDFE; --title:#0F2A4C; --btn-ink:#1550B0; --go:#13855C; --go-ink:#FFFFFF; --ink:#0F1D30; --muted:#56667D;
   --line:#DCE3EC; --accent:#1A63D6; --accent-ink:#FFFFFF; --accent-soft:#E7EFFC;
   --panel:#EEF2F7; --raise:#FFFFFF; --line2:#CBD5E1;
-  --warn:#B4541A; --s1:#1A63D6; --s2:#D2492F; --s3:#14946A; --s4:#7448CC;
+  --warn:#B4541A; --s1:#1A63D6; --s2:#D2492F; --s3:#14946A; --s4:#7448CC; --s5:#BF7608; --s6:#0B879B;
   --ui:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
 }
@@ -420,6 +420,12 @@ button.btn.primary,button.btn.primary:hover{color:var(--accent-ink);background:v
 .seg button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:none}
 .tp-send-nm,.tp-deins{background:var(--go)!important;border-color:var(--go)!important;color:var(--go-ink)!important;font-weight:600!important}
 .tp-send-nm:hover,.tp-deins:hover{filter:brightness(.92)}
+/* Phiên bản 61 – chuẩn đồ thị chung với Phòng Học Số: lưới --line 1 px, trục --ink 1,3 px, số trên trục 12 px --muted, tên trục 12,5 px --ink dạng "đại lượng (đơn vị)" */
+.ca{stroke:var(--ink);stroke-width:1.3}
+.chart text{font-size:12px;font-variant-numeric:tabular-nums}
+.chart text.cl{font-size:12.5px;font-weight:500}
+.badge{border-radius:6px}
+.chips button{border-radius:6px}
 /* thanh cuộn ngang (HSX trong 09_khoi_dong.js): thẻ, chip, nút chọn không đủ chỗ thì cuộn, kéo được */
 .hsx{overflow-x:auto;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 55%,transparent) transparent}
 .hsx.hsx-more{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent 100%)}

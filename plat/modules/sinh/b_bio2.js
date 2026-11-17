@@ -249,7 +249,7 @@ H.st={own:true,tip:'Chọn thiết bị để đổi thông số; thao tác lấ
   on('tkGo',()=>{ s.x.tk_st={on:true,d:0,o2:7,dead:0,pts:[[0,7]]}; BENCH.change(true); });
   on('moGo',()=>{ let f=mo.p.f0; const pts=[[0,f]], sw=mo.p.env==='dark'?0.45:0.9, sd=mo.p.env==='dark'?0.9:0.55; for(let g=1;g<=20;g++){ const D=f*sd, W=(1-f)*sw; f=D/(D+W); pts.push([g,f]); } s.x.mo_st={f:pts}; BENCH.change(); });
   const a=$('#tkCh',el); if(a) tkChart(s,a); const b=$('#moCh',el); if(b) drawChart(b,{x0:0,x1:20,y0:0,y1:1,series:[{pts:s.x.mo_st.f,color:css('--c1')}],xlab:'thế hệ',ylab:'tỉ lệ bướm đen'}); }};
-function tkChart(s,cv){ const q=s.x.tk_st; if(!q||!q.pts) return; drawChart(cv,{x0:0,x1:30,y0:0,y1:10,series:[{pts:q.pts,color:css('--c1')}],marks:[],xlab:'ngày',ylab:'O₂ (mg/L)'}); }
+function tkChart(s,cv){ const q=s.x.tk_st; if(!q||!q.pts) return; drawChart(cv,{x0:0,x1:30,y0:0,y1:10,series:[{pts:q.pts,color:css('--c1')}],marks:[],xlab:'t (ngày)',ylab:'O₂ (mg/L)'}); }
 /* ---------- danh mục và mẫu ---------- */
 D.cats.push({n:'Thành phần hóa học',bench:'tb',items:['biochem']},{n:'Tiêu bản cố định',bench:'tb',items:['mslide','perm']},
  {n:'Nuôi cấy',bench:'vs',items:['culture','petri']},{n:'Lên men',bench:'vs',items:['ferment']},
