@@ -3,7 +3,7 @@
 <style>
 /* Bố cục: thanh tên + 4 thẻ công cụ; mỗi thẻ là bảng điều khiển bên trái, "tờ giấy kẻ ô" bên phải */
 :root{
-  --bg:#F5F7FA; --surface:#FFFFFF; --paper:#FCFDFE; --ink:#0F1D30; --muted:#56667D;
+  --bg:#EDF1F6; --surface:#FFFFFF; --paper:#FCFDFE; --title:#0F2A4C; --btn-ink:#1550B0; --ink:#0F1D30; --muted:#56667D;
   --line:#DCE3EC; --accent:#1A63D6; --accent-ink:#FFFFFF; --accent-soft:#E7EFFC;
   --panel:#EEF2F7; --raise:#FFFFFF; --line2:#CBD5E1;
   --warn:#B4541A; --s1:#1A63D6; --s2:#D2492F; --s3:#14946A; --s4:#7448CC;
@@ -11,11 +11,11 @@
   --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#0B1220; --surface:#111A2B; --paper:#0F1726; --ink:#E5ECF6; --muted:#97A6BC;
+  --bg:#0B1220; --surface:#111A2B; --paper:#0F1726; --title:#F2F6FC; --btn-ink:#8DBBFF; --ink:#E5ECF6; --muted:#97A6BC;
   --line:#26354F; --accent:#5C9BFF; --accent-ink:#081120; --accent-soft:#16294A;
   --warn:#F0A36B; --panel:#172236; --raise:#22304A; --line2:#2F3F5C; color-scheme:dark } }
 :root[data-theme="dark"]{
-  --bg:#0B1220; --surface:#111A2B; --paper:#0F1726; --ink:#E5ECF6; --muted:#97A6BC;
+  --bg:#0B1220; --surface:#111A2B; --paper:#0F1726; --title:#F2F6FC; --btn-ink:#8DBBFF; --ink:#E5ECF6; --muted:#97A6BC;
   --line:#26354F; --accent:#5C9BFF; --accent-ink:#081120; --accent-soft:#16294A;
   --warn:#F0A36B; --panel:#172236; --raise:#22304A; --line2:#2F3F5C; color-scheme:dark }
 
@@ -406,6 +406,14 @@ body{font-feature-settings:"cv11","ss01"}
 button.btn{border-radius:8px}
 button.btn.primary{box-shadow:none}
 input[type=text],input[type=number],textarea,select{border-radius:8px}
+/* Phiên bản 59: thanh thẻ nền trắng, thẻ đang chọn tô màu nhấn; nút thao tác viền xanh, chữ đậm */
+.tabs{background:var(--surface);border:1px solid var(--line2)}
+.tab{color:var(--title)}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+.tab[aria-selected="true"] svg{color:var(--accent-ink)}
+button.btn{border-color:color-mix(in srgb,var(--accent) 38%,var(--line2));color:var(--btn-ink);font-weight:600}
+button.btn:hover{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+button.btn.primary,button.btn.primary:hover{color:var(--accent-ink);background:var(--accent)}
 /* thanh cuộn ngang (HSX trong 09_khoi_dong.js): thẻ, chip, nút chọn không đủ chỗ thì cuộn, kéo được */
 .hsx{overflow-x:auto;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 55%,transparent) transparent}
 .hsx.hsx-more{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent 100%)}

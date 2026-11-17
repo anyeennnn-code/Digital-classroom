@@ -9,7 +9,11 @@ Bốn nguyên tắc (giáo viên đặt ra): **Khoa học** (chính xác, rõ r�
 | `--navy` / `--navy2` | #0F2A4C / #16385F | #0A1830 / #12264A | Thanh phân hệ (màu chủ đạo Navy Blue) |
 | `--accent` | #1A63D6 | #5C9BFF | Màu nhấn Scientific Blue: nút chính, mục đang chọn, liên kết |
 | `--accent-soft` | #E7EFFC | #16294A | Nền mục đang chọn |
-| `--bg` | #F5F7FA | #0B1220 | Nền trang (xám rất nhạt) |
+| `--bg` | #EDF1F6 | #0B1220 | Nền trang (xám rất nhạt) |
+| `--title` | #0F2A4C | #F2F6FC | Tên phân hệ, chữ trên nút công cụ |
+| `--work` | #DDE4ED | #070C16 | Vùng làm việc quanh trang giấy (NoteMath) – đậm hơn nền để trang nổi lên |
+| `--bar` | #F4F7FC | #152037 | Thanh tùy chọn (dưới thanh công cụ) |
+| `--btn-ink` | #1550B0 | #8DBBFF | Chữ nút thao tác (nút viền xanh) |
 | `--surface` | #FFFFFF | #111A2B | Thẻ, ô nhập |
 | `--panel` | #EEF2F7 | #172236 | Nền nhóm nút, tiêu đề bảng |
 | `--ink` / `--muted` | #0F1D30 / #56667D | #E5ECF6 / #97A6BC | Chữ chính / chữ phụ (đều đạt WCAG AA trên `--bg`) |
@@ -35,3 +39,11 @@ Thanh phân hệ định nghĩa lại các token trong phạm vi `.rail` (chữ 
 ## Biểu tượng
 
 Biểu tượng nét (line icon) SVG 24 × 24, nét 1,7–1,8 px, đầu tròn, **một màu** theo chữ (`currentColor`); không dùng emoji (trừ sticker là nội dung của NoteMath). Mục đang chọn trên thanh phân hệ: biểu tượng màu `--accent`, vạch nhấn bên trái.
+
+## Phân lớp (phiên bản 59)
+
+Mỗi màn hình có bốn lớp, mỗi lớp một màu để mắt phân biệt ngay: **nền trang** (`--bg`) → **thẻ, thanh công cụ** (`--surface`, viền `--line`/`--line2`) → **thanh tùy chọn** (`--bar`, xanh rất nhạt) → **vùng làm việc** (`--work`, xám đậm hơn; trang giấy, bảng vẽ màu trắng nằm trên đó).
+
+- **Đầu phân hệ** (`.vhead`): dải trắng có vạch màu nhấn 4 px bên trái, tên phân hệ 25 px đậm màu `--title`, ô biểu tượng nền màu nhấn, biểu tượng trắng.
+- **Nút thao tác** (`.btn`): viền xanh nhạt, chữ xanh đậm `--btn-ink`, đậm 600; di chuột thì nền `--accent-soft`. Nút chính (`.btn.pri`) nền đặc màu nhấn. Nút đang bật (`aria-pressed`) nền đặc màu nhấn.
+- **Thẻ đang chọn** (thanh thẻ ToánPad): nền đặc màu nhấn, chữ trắng.

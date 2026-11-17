@@ -294,6 +294,14 @@
 #v-notemath .mm-size { min-height: 28px; padding: 2px 4px; border-radius: 7px; font: inherit; }
 /* Giao diện khoa học (phiên bản 58): khung phẳng, viền nhẹ */
 #v-notemath .nm-app, #v-notemath .nm-dock { border-radius: 10px; box-shadow: none; border: 1px solid var(--line); }
+/* Phiên bản 59: thanh công cụ trắng, thanh tùy chọn xanh nhạt, vùng làm việc xám đậm hơn để trang giấy nổi lên */
+#v-notemath #nm-toolbar { background: var(--surface); border-bottom: 1px solid var(--line2); }
+#v-notemath .tb-label { color: var(--accent); }
+#v-notemath .tb-btn { color: var(--title); }
+#v-notemath .tb-btn svg { stroke-width: 2; }
+#v-notemath #nm-tool-options { background: var(--bar); border-bottom: 1px solid var(--line2); }
+#v-notemath #nm-stage { background: var(--work); }
+#v-notemath .nm-app { background: var(--work); border-color: var(--line2); }
 </style>
 <section class="view" id="v-notemath" hidden>
   <div class="vhead"><div><h1>NoteMath</h1><p>Sổ ghi chép, bảng giảng: viết tay, chữ, đường kẻ, ảnh, nhiều trang và thư viện sổ. Hình có sẵn, dựng hình và đồ thị hàm số dùng phân hệ ToánPad; máy tính dùng phân hệ Giả lập máy tính.</p></div></div>

@@ -4,8 +4,8 @@
 <style>
 /* Bố cục: thanh phân hệ cố định bên trái + vùng làm việc; trang chủ là bảng ô như bản phác "Nền tảng số". */
 :root{
-  --bg:#F5F7FA; --surface:#FFFFFF; --panel:#EEF2F7; --raise:#FFFFFF; --ink:#0F1D30; --muted:#56667D; --line:#E2E8F0; --line2:#CBD5E1;
-  --navy:#0F2A4C; --navy2:#16385F; --accent:#1A63D6; --accent-ink:#FFFFFF; --accent-soft:#E7EFFC; --warm:#FBEEDF; --warm-ink:#8A4A12;
+  --bg:#EDF1F6; --surface:#FFFFFF; --panel:#EEF2F7; --raise:#FFFFFF; --ink:#0F1D30; --muted:#56667D; --line:#E2E8F0; --line2:#CBD5E1;
+  --navy:#0F2A4C; --navy2:#16385F; --title:#0F2A4C; --work:#DDE4ED; --bar:#F4F7FC; --btn-ink:#1550B0; --accent:#1A63D6; --accent-ink:#FFFFFF; --accent-soft:#E7EFFC; --warm:#FBEEDF; --warm-ink:#8A4A12;
   --good:#16805A; --bad:#C23B2A; --warn:#A86A0C; --good-soft:#E1F3EA; --bad-soft:#FBE6E2;
   --c1:#1A63D6; --c2:#D2492F; --c3:#14946A; --c4:#7448CC; --c5:#BF7608; --c6:#0B879B;
   --shadow:0 1px 2px rgba(15,29,48,.04); --shadow-lg:0 1px 3px rgba(15,29,48,.06),0 16px 36px -16px rgba(15,29,48,.24);
@@ -16,13 +16,13 @@
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#0B1220; --surface:#111A2B; --panel:#172236; --raise:#22304A; --ink:#E5ECF6; --muted:#97A6BC; --line:#223049; --line2:#2F3F5C;
-  --navy:#0A1830; --navy2:#12264A; --accent:#5C9BFF; --accent-ink:#081120; --accent-soft:#16294A; --warm:#352416; --warm-ink:#EFB07E;
+  --navy:#0A1830; --navy2:#12264A; --title:#F2F6FC; --work:#070C16; --bar:#152037; --btn-ink:#8DBBFF; --accent:#5C9BFF; --accent-ink:#081120; --accent-soft:#16294A; --warm:#352416; --warm-ink:#EFB07E;
   --good:#43BE86; --bad:#F0796A; --warn:#E1AB4A; --good-soft:#12301F; --bad-soft:#3A1D18;
   --c1:#5C9BFF; --c2:#F07A5F; --c3:#3FBF8A; --c4:#A88BF2; --c5:#E5A33D; --c6:#37BFD0;
   --shadow:0 1px 2px rgba(0,0,0,.3); --shadow-lg:0 1px 3px rgba(0,0,0,.3),0 16px 36px -16px rgba(0,0,0,.6); color-scheme:dark } }
 :root[data-theme="dark"]{
   --bg:#0B1220; --surface:#111A2B; --panel:#172236; --raise:#22304A; --ink:#E5ECF6; --muted:#97A6BC; --line:#223049; --line2:#2F3F5C;
-  --navy:#0A1830; --navy2:#12264A; --accent:#5C9BFF; --accent-ink:#081120; --accent-soft:#16294A; --warm:#352416; --warm-ink:#EFB07E;
+  --navy:#0A1830; --navy2:#12264A; --title:#F2F6FC; --work:#070C16; --bar:#152037; --btn-ink:#8DBBFF; --accent:#5C9BFF; --accent-ink:#081120; --accent-soft:#16294A; --warm:#352416; --warm-ink:#EFB07E;
   --good:#43BE86; --bad:#F0796A; --warn:#E1AB4A; --good-soft:#12301F; --bad-soft:#3A1D18;
   --c1:#5C9BFF; --c2:#F07A5F; --c3:#3FBF8A; --c4:#A88BF2; --c5:#E5A33D; --c6:#37BFD0;
   --shadow:0 1px 2px rgba(0,0,0,.3); --shadow-lg:0 1px 3px rgba(0,0,0,.3),0 16px 36px -16px rgba(0,0,0,.6); color-scheme:dark }
@@ -232,6 +232,19 @@ table.t td{font-variant-numeric:tabular-nums}
 /* công thức: phông toán chuyên dụng */
 math{font-family:"STIX Two Math","Cambria Math","Latin Modern Math","Noto Sans Math",math}
 .math{font-family:var(--f-math)}
+/* ===== Phiên bản 59: tách lớp rõ ràng (nền trang / thanh công cụ / vùng làm việc), nút thao tác và tên phân hệ nổi bật ===== */
+.vhead{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--r-card);padding:14px 18px;gap:12px 16px}
+.vhead h1{color:var(--title);font-size:25px;font-weight:700;letter-spacing:-.022em}
+.vhead p{margin-top:3px}
+.vhead>.vic{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn{border-color:color-mix(in srgb,var(--accent) 38%,var(--line2));color:var(--btn-ink);font-weight:600}
+.btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.btn.pri{color:var(--accent-ink)}
+.btn.pri:hover{color:var(--accent-ink)}
+.btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.rail .btn{color:var(--ink)}
+.stage{background:var(--surface)}
+@media (max-width:600px){ .vhead{padding:12px 14px} .vhead h1{font-size:22px} }
 </style>
 
 <div class="wrap">
