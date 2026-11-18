@@ -50,7 +50,7 @@ const V3={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross:(a,b)=>[a[1]*b[2]-a[2
 const add3=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], mul3=(a,t)=>[a[0]*t,a[1]*t,a[2]*t], lerp3=(a,b,t)=>add3(a,mul3(V3.sub(b,a),t)), dist3=(a,b)=>V3.len(V3.sub(a,b));
 const nrmOf=(p,q,r)=>V3.cross(V3.sub(q,p),V3.sub(r,p));
 const YAW0=-2.0, PITCH0=0.3;
-let so={kind:'box',d:{},yaw:YAW0,pitch:PITCH0,sel:[],m:null,tool:'sel',grp:'pt',up:[],us:[],uf:[],ms:[],hide:{},pick:null,uid:0,c:[0,0,0],k:40,zoom:1,undo:[],redo:[],res:'',paint:{},lab:15,fsz:{},pcol:0};
+let so={kind:'box',d:{},yaw:YAW0,pitch:PITCH0,sel:[],m:null,tool:'sel',grp:'pt',up:[],us:[],uf:[],ms:[],hide:{},pick:null,uid:0,c:[0,0,0],k:40,zoom:1,undo:[],redo:[],res:'',paint:{},lab:15,fsz:{},pcol:0,num:[]};
 const nid=p=>p+(++so.uid);
 const c3=p=>'('+fmt(p[0],2)+' ; '+fmt(p[1],2)+' ; '+fmt(p[2],2)+')';
 function areaVec(V,f){ let s=[0,0,0]; for(let i=0;i<f.length;i++){ const c=V3.cross(V[f[i]],V[f[(i+1)%f.length]]); s[0]+=c[0]/2;s[1]+=c[1]/2;s[2]+=c[2]/2; } return s; }
@@ -504,9 +504,9 @@ function solidRun(){ const inp=$('#solidCmd'), s=inp.value.trim(); if(!s) return
 
 /* ----- trạng thái: hoàn tác, lưu ----- */
 const SKEY='toanpad.solid';
-const ser3=()=>JSON.stringify({kind:so.kind,d:so.d,up:so.up,us:so.us,uf:so.uf,ms:so.ms,uid:so.uid,hide:so.hide,paint:so.paint,lab:so.lab,fsz:so.fsz});
+const ser3=()=>JSON.stringify({kind:so.kind,d:so.d,up:so.up,us:so.us,uf:so.uf,ms:so.ms,uid:so.uid,hide:so.hide,paint:so.paint,lab:so.lab,fsz:so.fsz,num:so.num||[]});
 function solidSnap(){ const j=ser3(); if(so.undo[so.undo.length-1]!==j){ so.undo.push(j); if(so.undo.length>100) so.undo.shift(); so.redo=[]; } }
-function solidLoad(j){ const d=JSON.parse(j); if(!d||!SOL[d.kind]) return false; so.kind=d.kind; so.d=d.d||{}; so.up=d.up||[]; so.us=d.us||[]; so.uf=d.uf||[]; so.ms=d.ms||[]; so.uid=d.uid||0; so.hide=d.hide||{}; so.paint=d.paint||{}; so.lab=d.lab>=12&&d.lab<=32?d.lab:15; so.fsz=d.fsz||{}; so.sel=[]; if(so.pick&&!JSON.stringify(d).includes('"'+so.pick+'"')) so.pick=null;
+function solidLoad(j){ const d=JSON.parse(j); if(!d||!SOL[d.kind]) return false; so.kind=d.kind; so.d=d.d||{}; so.up=d.up||[]; so.us=d.us||[]; so.uf=d.uf||[]; so.ms=d.ms||[]; so.uid=d.uid||0; so.hide=d.hide||{}; so.paint=d.paint||{}; so.lab=d.lab>=12&&d.lab<=32?d.lab:15; so.fsz=d.fsz||{}; so.num=Array.isArray(d.num)?d.num:[]; so.sel=[]; if(so.pick&&!JSON.stringify(d).includes('"'+so.pick+'"')) so.pick=null;
   so.us.forEach(u=>{ if(!u.id) u.id=nid('g'); }); so.uf.forEach(f=>{ if(!f.id) f.id=nid('f'); }); renderDims(); solidModel(); return true; }
 const save3=()=>{ clearTimeout(refresh3.t); refresh3.t=0; try{ localStorage.setItem(SKEY,ser3()); }catch(e){} };
 function refresh3(){ solidInfo(); solidDraw(); netDraw3(); if(window.TPDE) TPDE.changed('solid'); if(typeof solidLab3==='function') solidLab3(); clearTimeout(refresh3.t); refresh3.t=setTimeout(save3,400); }

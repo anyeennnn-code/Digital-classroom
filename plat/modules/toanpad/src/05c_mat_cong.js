@@ -46,7 +46,7 @@ function meshDraw3(G,X,f){ const out={h:'',hits:'',pk:''}, L0=Array.isArray(G)?G
       side[i+','+j]=nn[1]<0?1:-1; const ctr=lerp3(lerp3(P[i][j],P[i+1][j+1],.5),lerp3(P[i+1][j],P[i][j+1],.5),.5);
       const hf=[ctr,P[i][j],P[i+1][j],P[i+1][j+1],P[i][j+1]].reduce((t,q)=>t+(X.cut(q)?1:0),0)/5;
       const gk=ms.flat?0:Math.max(2,Math.round(Math.max(nu,nv)/8)), gl=[]; if(gk){ if(i%gk===0) gl.push([S[i][j],S[i][j+1]]); if((i+1)===nu&&nu%gk===0) gl.push([S[nu][j],S[nu][j+1]]); if(j%gk===0) gl.push([S[i][j],S[i+1][j]]); }
-      Q.push({q:[S[i][j],S[i+1][j],S[i+1][j+1],S[i][j+1]],gl:gl,base:base,dep:dep,k:Math.abs(V3.dot(nn,Lt)),hid:hf,flat:!!ms.flat}); }
+      Q.push({q:[S[i][j],S[i+1][j],S[i+1][j+1],S[i][j+1]],gl:gl,base:base,dep:dep,k:Math.abs(V3.dot(nn,Lt)),hid:ms.sec?0:hf,flat:!!ms.flat,sec:!!ms.sec}); }
     // biên của lưới (bỏ cạnh khép kín) và đường viền ngoài
     const same=(p,q)=>p&&q&&dist3(p,q)<1e-7, closedU=P[0].every((p,j)=>same(p,P[nu][j])), closedV=P.every(r=>same(r[0],r[nv]));
     if(!closedU&&!ms.noU) [0,nu].forEach(i=>{ if(!P[i].every(p=>p&&same(p,P[i][0]))) edges.push(curve3(P[i],'umsh',X)); });
@@ -57,7 +57,7 @@ function meshDraw3(G,X,f){ const out={h:'',hits:'',pk:''}, L0=Array.isArray(G)?G
     for(let i=0;i<nu;i++) for(let j=closedV?0:1;j<nv;j++){ const s1=sd(i,j-1), s2=sd(i,j); if(s1&&s2&&s1!==s2) sil(P[i][j],P[i+1][j]); }
     for(let i=closedU?0:1;i<nu;i++) for(let j=0;j<nv;j++){ const s1=sd(i-1,j), s2=sd(i,j); if(s1&&s2&&s1!==s2) sil(P[i][j],P[i][j+1]); } });
   Q.sort((p,q)=>q.dep-p.dep);
-  Q.forEach(o=>{ const k=0.5+0.5*o.k, b=o.base, col=rgb3(b.map(v=>v*k+(255-v)*0.18*(1-k))), edge=rgb3(b.map(v=>v*0.55)), op=o.flat?0.72:0.62;
+  Q.forEach(o=>{ const k=0.5+0.5*o.k, b=o.base, col=rgb3(b.map(v=>v*k+(255-v)*0.18*(1-k))), edge=rgb3(b.map(v=>v*0.55)), op=o.sec?0.88:o.flat?0.72:0.62;
     const fo=fill?(op-0.3*o.hid):0;
     out.h+='<polygon class="umesh" points="'+o.q.map(q=>X.f1(q[0])+','+X.f1(q[1])).join(' ')+'" style="fill:'+col+';fill-opacity:'+fo.toFixed(2)+';stroke:'+(fill?col:edge)+';stroke-opacity:'+(fill?fo*0.35:0.3).toFixed(2)+'"/>';
     if(o.gl.length) out.h+='<path class="ugl" d="'+o.gl.map(e=>'M'+X.f1(e[0][0])+' '+X.f1(e[0][1])+'L'+X.f1(e[1][0])+' '+X.f1(e[1][1])).join('')+'" style="stroke:'+edge+';stroke-opacity:'+(0.42-0.25*o.hid).toFixed(2)+'"/>'; });
@@ -78,8 +78,10 @@ function axesOver3(X,L,loC){ let h=''; for(let k=0;k<3;k++){ const e=[0,0,0]; e[
 MESHT3.RV3=1; EXT3.RV3=1; NM3.RV3=['K'];
 const RVCUT='#F2A65A';
 function fx3(e){ if(e==null||String(e).trim()==='') return null; try{ const c=compileF(parse(String(e).replace(/−/g,'-'),{keep:['x']}),['x']); return x=>{ const v=Number(c([x])); return isFinite(v)?v:NaN; }; }catch(er){ return null; } }
-function rvProf3(f){ const F=fx3(f.f); if(!F) return null; const t=f.ax.t, c=f.ax.c, G0=f.g!=null&&String(f.g).trim()!==''?fx3(f.g):null; if(f.g&&!G0) return null;
-  const G=G0||(t==='y'?(()=>c):(()=>0)); return {F:F,G:G,t:t,c:c,lo:f.lo,hi:f.hi,ang:Math.max(1,Math.min(360,f.ang||360))}; }
+function rvProf3(f){ const F=fx3(subst3(f.f)); if(!F) return null; const t=f.ax.t, c=f.ax.cS!=null?val(subst3(f.ax.cS)):f.ax.c, G0=f.g!=null&&String(f.g).trim()!==''?fx3(subst3(f.g)):null; if(f.g&&!G0) return null; if(!isFinite(c)) return null;
+  let lo=f.loS!=null?val(subst3(f.loS)):f.lo, hi=f.hiS!=null?val(subst3(f.hiS)):f.hi; if(!isFinite(lo)||!isFinite(hi)||Math.abs(hi-lo)<1e-9) return null; if(lo>hi){ const q=lo; lo=hi; hi=q; }
+  const ang=f.angS!=null?val(subst3(f.angS)):f.ang; if(!isFinite(ang)) return null;
+  const G=G0||(t==='y'?(()=>c):(()=>0)); return {F:F,G:G,t:t,c:c,lo:lo,hi:hi,ang:Math.max(0.5,Math.min(360,ang||360))}; }
 function rvT3(P,x,y,th){ const ct=Math.cos(th), st=Math.sin(th); return P.t==='y'?[x,P.c+(y-P.c)*ct,(y-P.c)*st]:[P.c+(x-P.c)*ct,y,(x-P.c)*st]; }
 const rvR3=(P,x,y)=>Math.abs(P.t==='y'?y-P.c:x-P.c);
 function rvMesh3(f){ const P=rvProf3(f); if(!P) return null; const N=32, nv=Math.max(6,Math.round(40*P.ang/360)), A=P.ang*PI_/180, xs=Array.from({length:N+1},(_,i)=>P.lo+(P.hi-P.lo)*i/N);
@@ -127,19 +129,21 @@ const drawExt3Old=drawExt3; drawExt3=function(f,X){ if(f.type!=='RV3') return dr
   if(!onAx){ const L=X.rad*1.1, pts=[]; for(let i=0;i<=60;i++){ const s=-L+2*L*i/60; pts.push(P.t==='y'?[s,P.c,0]:[P.c,s,0]); } out.h+=curve3(pts,'urvax',X); }
   return out; };
 /* lệnh TronXoay(f, a, b), TronXoay(f, g, a, b); thêm tùy chọn trục (Ox, Oy, y = k, x = k) và góc (270°, goc = 270) */
-function rvArgs3(raw){ const parts=raw.indexOf(';')>=0?raw.split(';').map(s=>s.trim().replace(/(\d),(\d)/g,'$1.$2')):splitArgs3(raw); const pos=[]; let ax={t:'y',c:0}, ang=360;
+function rvArgs3(raw){ const parts=args3raw(raw); const pos=[]; let ax={t:'y',c:0}, ang=360, angS=null;
   parts.forEach(s=>{ const t=s.trim(); let m;
     if(/^(truc\s*=\s*|axis\s*=\s*)?O[xX]$/.test(t)){ ax={t:'y',c:0}; return; }
     if(/^(truc\s*=\s*|axis\s*=\s*)?O[yY]$/.test(t)){ ax={t:'x',c:0}; return; }
-    if((m=t.match(/^(?:truc\s*=\s*|axis\s*=\s*)?([xy])\s*=\s*(.+)$/))){ const v=val(m[2]); need3(isFinite(v),'Trục quay chưa hợp lệ: '+t+'.'); ax={t:m[1],c:v}; return; }
-    if((m=t.match(/^(?:goc|góc|angle)\s*=\s*(.+?)\s*°?$/i))||(m=t.match(/^(.+?)\s*°$/))){ const v=val(m[1]); need3(isFinite(v)&&v>0&&v<=360,'Góc quay từ 0° đến 360°.'); ang=v; return; }
+    if((m=t.match(/^(?:truc\s*=\s*|axis\s*=\s*)?([xy])\s*=\s*(.+)$/))){ const v=val(subst3(m[2])); need3(isFinite(v),'Trục quay chưa hợp lệ: '+t+'.'); ax={t:m[1],c:v,cS:m[2].trim()}; return; }
+    if((m=t.match(/^(?:goc|góc|angle)\s*=\s*(.+?)\s*°?$/i))||(m=t.match(/^(.+?)\s*°$/))){ const v=val(subst3(m[1])); need3(isFinite(v)&&v>0&&v<=360,'Góc quay từ 0° đến 360°.'); ang=v; angS=m[1].trim(); return; }
     pos.push(t); });
   need3(pos.length===3||pos.length===4,'Cú pháp: TronXoay(f, a, b) hoặc TronXoay(f, g, a, b); thêm Oy, y = k, x = k, 270°.');
-  const f=pos[0], g=pos.length===4?pos[1]:null, aS=pos[pos.length-2], bS=pos[pos.length-1], a=val(aS), b=val(bS);
-  need3(fx3(f),'Không đọc được hàm số y = '+f+' (biến là x).'); need3(!g||fx3(g),'Không đọc được hàm số y = '+g+' (biến là x).');
+  const f=pos[0], g=pos.length===4?pos[1]:null, aS=pos[pos.length-2], bS=pos[pos.length-1], a=val(subst3(aS)), b=val(subst3(bS));
+  need3(fx3(subst3(f)),'Không đọc được hàm số y = '+f+' (biến là x).'); need3(!g||fx3(subst3(g)),'Không đọc được hàm số y = '+g+' (biến là x).');
   need3(isFinite(a)&&isFinite(b)&&Math.abs(a-b)>1e-9,'Hai cận a, b phải là hai số khác nhau.'); need3(Math.abs(b-a)<=200,'Đoạn [a; b] quá dài.');
   const lo=Math.min(a,b), hi=Math.max(a,b);
-  return {f:f,g:g,lo:lo,hi:hi,loS:a<b?aS:bS,hiS:a<b?bS:aS,ax:ax,ang:ang}; }
+  const r={f:f,g:g,lo:lo,hi:hi,loS:a<b?aS:bS,hiS:a<b?bS:aS,ax:ax,ang:ang}; if(angS!=null&&!/^[0-9.]+$/.test(angS)) r.angS=angS; return r; }
+/* tách đối số: có dấu chấm phẩy thì chỉ tách theo dấu chấm phẩy (số thập phân viết dấu phẩy được) */
+function args3raw(raw){ return raw.indexOf(';')>=0?raw.split(';').map(s=>s.trim().replace(/(\d),(\d)/g,'$1.$2')).filter(Boolean):splitArgs3(raw); }
 function rvAdd3(raw,n){ const o=rvArgs3(raw), f=Object.assign({id:nid('f'),type:'RV3',n:n||objName3New('RV3')},o);
   need3(rvMesh3(f),'Hàm số không xác định tại một số điểm trên đoạn ['+o.loS+'; '+o.hiS+'].');
   if(so.kind!=='free'&&!so.up.length&&!so.us.length&&!so.uf.length&&!so.ms.length){ so.kind='free'; so.d={}; renderDims(); solidModel(); }
@@ -155,3 +159,147 @@ function rvAdd3(raw,n){ const o=rvArgs3(raw), f=Object.assign({id:nid('f'),type:
     const parts=[f].concat(g?[g]:[],[a,b],[ax==='Ox'||ax==='Oy'?ax:ax+' = '+k],[+ang.replace(',','.')===360?'':'goc = '+ang]).filter(Boolean);
     $('#solidCmd').value='TronXoay('+parts.join('; ')+')'; solidRun(); const m=$('#solidMsg'); $('#rvMsg').textContent=m.textContent; $('#rvMsg').style.color=m.style.color; });
 })();
+
+/* ================= Bước 3 (phiên bản 70): THANH TRƯỢT SỐ, KHỐI THEO THIẾT DIỆN (CS3), NHÃN CHỮ (TX3) =================
+   Thanh trượt so.num = [{n, v, min, max, step}]: tạo bằng a = 2 hoặc a = ThanhTruot(0, 5, 0.1); tên một chữ thường (trừ e, t, x, y, z), có thể kèm một chữ số.
+   Tên thanh trượt dùng được trong hàm số, cận, trục, góc của TronXoay và KhoiThietDien (thay bằng giá trị lúc vẽ – subst3).
+   Khối theo thiết diện: đáy trong mặt Oxy (miền giữa y = g(x) và y = f(x), x ∈ [a; b]; hình tròn tâm O bán kính R; elip tâm O bán trục p, q);
+   thiết diện vuông góc với Ox dựng trên dây cung a(x) = f(x) − g(x), nằm phía z ≥ 0: hình vuông, tam giác đều, tam giác vuông cân (cạnh huyền hoặc
+   cạnh góc vuông là dây cung), nửa hình tròn, hình chữ nhật cao k·a, viên phân parabol cao k·a. Thiết diện tại x = xs tô vàng (kéo bằng thanh #csX),
+   chú thích A, B, M, S(x), V trên hình; V = ∫ S(x) dx (ẩn được: “V = ?”). Nhãn chữ: NhanChu("V = ?", x, y, z). */
+MESHT3.CS3=1; EXT3.CS3=1; EXT3.TX3=1; NM3.CS3=['H']; NM3.TX3=['n'];
+const CSBASE='#9CC8EE', CSSEC='#F2B33D';
+/* ----- thanh trượt số ----- */
+const NUMOK3=/^[a-df-su-w][0-9]?$/;
+function subst3(s){ s=String(s==null?'':s); const L=so.num||[]; if(!L.length) return s; return s.replace(/[A-Za-z_][A-Za-z0-9_]*/g,w=>{ const n=L.find(q=>q.n===w); return n?'('+n.v+')':w; }); }
+function numAdd3(n,v,min,max,step){ need3(NUMOK3.test(n),'Tên thanh trượt là một chữ cái thường (trừ e, t, x, y, z), có thể kèm một chữ số, ví dụ a, b, k1.'); need3(!so.uf.some(f=>f.n===n),'Tên “'+n+'” đã được dùng.');
+  need3([v,min,max].every(isFinite)&&min<max,'Thanh trượt cần min < max.'); step=step>0?step:+((max-min)/100).toPrecision(2); v=Math.max(min,Math.min(max,v));
+  so.num=so.num||[]; const o=so.num.find(q=>q.n===n); if(o) Object.assign(o,{v:v,min:min,max:max,step:step}); else so.num.push({n:n,v:v,min:min,max:max,step:step});
+  so.res='<span>Thanh trượt <b>'+esc(n)+'</b> = '+fmt(v,4)+' (từ '+fmt(min,4)+' đến '+fmt(max,4)+', bước '+fmt(step,4)+').</span>'; }
+const tryEq3Old=tryEq3; tryEq3=function(s){ const m=String(s).trim().match(/^([a-z][0-9]?)\s*=\s*([^=]+)$/); if(m&&NUMOK3.test(m[1])&&!/[xyz;]/.test(m[2].replace(/sqrt|pi/g,''))){ const v=val(subst3(m[2].replace(/(\d),(\d)/g,'$1.$2'))); if(isFinite(v)){ numAdd3(m[1],v,Math.min(0,Math.floor(v)-5),Math.max(5,Math.ceil(v)+5),0.1); so.pick=null; return true; } } return tryEq3Old(s); };
+let numAnim3=null;
+function numPanel3(){ const box=$('#numBox'); if(!box) return; const L=so.num||[]; $('#numList').innerHTML=L.length?L.map(n=>'<div class="row numrow" data-num="'+esc(n.n)+'"><b class="numn">'+esc(n.n)+'</b><input type="range" min="'+n.min+'" max="'+n.max+'" step="'+n.step+'" value="'+n.v+'" aria-label="Thanh trượt '+esc(n.n)+'" class="grow"><span class="numv">'+fmt(n.v,3)+'</span><button type="button" class="btn sm" data-nplay aria-pressed="'+(numAnim3&&numAnim3.n===n.n)+'">'+(numAnim3&&numAnim3.n===n.n?'Dừng':'Chạy')+'</button><button type="button" class="btn sm" data-ndel title="Xóa thanh trượt">Xóa</button></div>').join(''):'<p class="hint">Chưa có thanh trượt. Gõ a = 2 hoặc a = ThanhTruot(0, 5, 0.1) vào ô lệnh rồi dùng a trong TronXoay, KhoiThietDien.</p>'; }
+(function(){ const box=$('#numBox'); if(!box) return; const list=$('#numList');
+  const setV=(row,v)=>{ const n=(so.num||[]).find(q=>q.n===row.dataset.num); if(!n) return; n.v=+v; row.querySelector('.numv').textContent=fmt(n.v,3); solidDraw(); };
+  list.addEventListener('pointerdown',e=>{ if(e.target.type==='range') solidSnap(); });
+  list.addEventListener('input',e=>{ if(e.target.type!=='range') return; setV(e.target.closest('[data-num]'),e.target.value); });
+  list.addEventListener('change',e=>{ if(e.target.type==='range') refresh3(); });
+  list.addEventListener('click',e=>{ const row=e.target.closest('[data-num]'); if(!row) return; const nm=row.dataset.num;
+    if(e.target.closest('[data-ndel]')){ solidSnap(); so.num=(so.num||[]).filter(q=>q.n!==nm); if(numAnim3&&numAnim3.n===nm) numAnim3=null; refresh3(); return; }
+    if(e.target.closest('[data-nplay]')){ if(numAnim3&&numAnim3.n===nm){ numAnim3=null; refresh3(); return; } const n=so.num.find(q=>q.n===nm); numAnim3={n:nm,d:1}; numPanel3();
+      const tick=()=>{ if(!numAnim3||numAnim3.n!==nm) return; const L=so.num.find(q=>q.n===nm); if(!L){ numAnim3=null; return; } let v=L.v+numAnim3.d*(L.max-L.min)/150; if(v>=L.max){ v=L.max; numAnim3.d=-1; } if(v<=L.min){ v=L.min; numAnim3.d=1; } L.v=v;
+        const r=$('#numList [data-num="'+nm+'"]'); if(r){ r.querySelector('input').value=v; r.querySelector('.numv').textContent=fmt(v,3); } solidDraw(); requestAnimationFrame(tick); }; requestAnimationFrame(tick); } });
+  $('#numAdd').addEventListener('click',()=>{ const used=new Set((so.num||[]).map(q=>q.n)); const n='abcdfghkmnpqrs'.split('').find(c=>!used.has(c)&&!so.uf.some(f=>f.n===c))||'k1'; solidSnap(); numAdd3(n,1,0,5,0.1); refresh3(); });
+})();
+/* ----- khối theo thiết diện ----- */
+const CSSH3={
+  vuong:{t:'hình vuông',S:'<i>a</i>²(<i>x</i>)',f:a=>a*a,o:(y1,y2,s)=>[[y1,0],[y1,s],[y2,s],[y2,0]],cr:[1,2]},
+  tamgiacdeu:{t:'tam giác đều',S:'(√3/4)·<i>a</i>²(<i>x</i>)',f:a=>Math.sqrt(3)/4*a*a,o:(y1,y2,s)=>[[y1,0],[(y1+y2)/2,s*Math.sqrt(3)/2],[y2,0]],cr:[1]},
+  vuongcan_huyen:{t:'tam giác vuông cân có cạnh huyền là dây cung',S:'<i>a</i>²(<i>x</i>)/4',f:a=>a*a/4,o:(y1,y2,s)=>[[y1,0],[(y1+y2)/2,s/2],[y2,0]],cr:[1]},
+  vuongcan_canh:{t:'tam giác vuông cân có một cạnh góc vuông là dây cung',S:'<i>a</i>²(<i>x</i>)/2',f:a=>a*a/2,o:(y1,y2,s)=>[[y1,0],[y1,s],[y2,0]],cr:[1]},
+  nuatron:{t:'nửa hình tròn đường kính là dây cung',S:'π·<i>a</i>²(<i>x</i>)/8',f:a=>PI_*a*a/8,o:(y1,y2,s)=>Array.from({length:17},(_,i)=>{ const th=PI_*(1-i/16); return [(y1+y2)/2+s/2*Math.cos(th),s/2*Math.sin(th)]; }),cr:[]},
+  chunhat:{t:'hình chữ nhật có chiều cao h = k·a',S:'K·<i>a</i>²(<i>x</i>)',f:(a,k)=>k*a*a,o:(y1,y2,s,k)=>[[y1,0],[y1,k*s],[y2,k*s],[y2,0]],cr:[1,2]},
+  vienphan:{t:'viên phân parabol có chiều cao h = k·a',S:'(2/3)·<i>a</i>(<i>x</i>)·<i>h</i>(<i>x</i>) = K2·<i>a</i>²(<i>x</i>)',f:(a,k)=>2/3*k*a*a,o:(y1,y2,s,k)=>Array.from({length:17},(_,i)=>{ const u=i/16; return [y1+s*u,k*s*(1-(2*u-1)*(2*u-1))]; }),cr:[]}};
+const CSAL3={square:'vuong',hinhvuong:'vuong',equilateral:'tamgiacdeu',deu:'tamgiacdeu',isosceles_hyp:'vuongcan_huyen',vuongcan:'vuongcan_huyen',isosceles_leg:'vuongcan_canh',semicircle:'nuatron',rectangle:'chunhat',parabola:'vienphan'};
+function csProf3(f){ const B=f.base||{}; let G1,G2,lo,hi;
+  if(B.t==='tron'){ const R=val(subst3(B.R)); if(!(R>0)) return null; G2=x=>Math.sqrt(Math.max(0,R*R-x*x)); G1=x=>-G2(x); lo=-R; hi=R; }
+  else if(B.t==='elip'){ const p=val(subst3(B.p)), q=val(subst3(B.q)); if(!(p>0&&q>0)) return null; G2=x=>q*Math.sqrt(Math.max(0,1-x*x/(p*p))); G1=x=>-G2(x); lo=-p; hi=p; }
+  else { const F=fx3(subst3(B.f)); if(!F) return null; const G=B.g?fx3(subst3(B.g)):(()=>0); if(!G) return null; G1=x=>Math.min(F(x),G(x)); G2=x=>Math.max(F(x),G(x)); lo=val(subst3(f.loS)); hi=val(subst3(f.hiS)); if(!isFinite(lo)||!isFinite(hi)||Math.abs(hi-lo)<1e-9) return null; if(lo>hi){ const t=lo; lo=hi; hi=t; } }
+  const k=f.kS!=null?val(subst3(f.kS)):1, sh=CSSH3[f.sh]; if(!sh||!isFinite(k)||k<=0) return null;
+  let xs=f.xsS!=null?val(subst3(f.xsS)):f.xs; if(!isFinite(xs)) xs=(lo+hi)/2; xs=Math.max(lo,Math.min(hi,xs));
+  return {G1:G1,G2:G2,lo:lo,hi:hi,k:k,sh:sh,xs:xs,S:x=>{ const a=G2(x)-G1(x); return isFinite(a)?sh.f(Math.max(0,a),k):NaN; }}; }
+function csSec3(P,x){ const y1=P.G1(x), y2=P.G2(x); if(!isFinite(y1)||!isFinite(y2)) return null; return P.sh.o(y1,y2,Math.max(0,y2-y1),P.k).map(q=>[x,q[0],q[1]]); }
+function csMesh3(f){ const P=csProf3(f); if(!P) return null; const N=36, xs=Array.from({length:N+1},(_,i)=>P.lo+(P.hi-P.lo)*i/N), rows=xs.map(x=>csSec3(P,x)); if(rows.some(r=>!r)) return null;
+  const G=[{P:rows,nu:N,nv:rows[0].length-1,cols:P.sh.cr}];
+  const cap=r=>({P:r.map(p=>[p,[p[0],p[1],0]]),nu:r.length-1,nv:1,noU:true,noV:true,flat:true});
+  G.push(cap(rows[0]),cap(rows[N]));
+  G.push({P:xs.map(x=>Array.from({length:5},(_,j)=>{ const y1=P.G1(x), y2=P.G2(x); return [x,y1+(y2-y1)*j/4,0]; })),nu:N,nv:4,col:CSBASE,noU:true,noV:true,flat:true});
+  const sec=csSec3(P,P.xs); if(sec){ const m=cap(sec); m.col=CSSEC; m.sec=true; G.push(m); }
+  return G; }
+function csBox3(f){ const P=csProf3(f); if(!P) return null; let hi=[-Infinity,-Infinity,-Infinity], lo=[Infinity,Infinity,Infinity];
+  for(let i=0;i<=40;i++){ const r=csSec3(P,P.lo+(P.hi-P.lo)*i/40); if(r) r.forEach(p=>{ for(let k=0;k<3;k++){ hi[k]=Math.max(hi[k],p[k]); lo[k]=Math.min(lo[k],p[k]); } }); }
+  return isFinite(hi[0])?{hi:hi,lo:lo}:null; }
+function csVol3(P){ const n=2000, h=(P.hi-P.lo)/n; let s=0; for(let i=0;i<=n;i++){ const v=P.S(P.lo+h*i); if(!isFinite(v)) return NaN; s+=(i===0||i===n?1:i%2?4:2)*v; } return s*h/3; }
+const valPi3=v=>{ const e1=exactForm(v), e2=exactForm(v/PI_); return e2&&e2!=='0'&&(!e1||e2.length<e1.length)?fePi(v):fe(v); };
+function csAx3(f){ const B=f.base||{}; return B.t==='tron'?'2√('+pe3(B.R)+'² − <i>x</i>²)':B.t==='elip'?'2·'+pe3(B.q)+'·√(1 − <i>x</i>²/'+pe3(B.p)+'²)':(B.g?pe3(B.f)+' − ('+pe3(B.g)+')':pe3(B.f)); }
+function csSText3(f,P){ const w=v=>{ const t=frac3(v); return t.indexOf('/')>=0?'('+t+')':t; }; return P.sh.S.replace('K2',w(2/3*P.k)).replace('K',w(P.k)); }
+function csDesc3(f){ const P=csProf3(f), nm='<b>'+esc(f.n||'H')+'</b>'; if(!P) return 'Khối '+nm+' <span class="hint">hàm số không xác định trên đoạn đã cho</span>'; const B=f.base||{};
+  const bd=B.t==='tron'?'hình tròn tâm O bán kính '+pe3(B.R):B.t==='elip'?'elip tâm O, bán trục '+pe3(B.p)+' (theo Ox) và '+pe3(B.q):'miền giới hạn bởi <i>y</i> = '+pe3(B.f)+', <i>y</i> = '+(B.g?pe3(B.g):'0')+', <i>x</i> = '+pe3(f.loS)+', <i>x</i> = '+pe3(f.hiS);
+  const V=csVol3(P), Sx=P.S(P.xs), ax=P.G2(P.xs)-P.G1(P.xs);
+  return 'Khối '+nm+': đáy là '+bd+'; thiết diện vuông góc với Ox là '+P.sh.t.replace('k·a',frac3(P.k)+'·a')+' dựng trên dây cung <i>a</i>(<i>x</i>) = '+csAx3(f)+'; <i>S</i>(<i>x</i>) = '+csSText3(f,P)+
+    '; tại <i>x</i> = '+fmt(P.xs,3)+': <i>a</i> = '+fe(ax)+', <i>S</i> = '+valPi3(Sx)+'; <i>V</i> = ∫<sub>'+fmt(P.lo,3)+'</sub><sup>'+fmt(P.hi,3)+'</sup> <i>S</i>(<i>x</i>) d<i>x</i> = <b>'+(f.hideV?'?':isFinite(V)?valPi3(V):'—')+'</b>'; }
+function csArgs3(raw){ const parts=args3raw(raw); need3(parts.length>=2,'Cú pháp: KhoiThietDien(dạng, f, a, b), KhoiThietDien(dạng, f, g, a, b), KhoiThietDien(dạng, tron(R)), KhoiThietDien(dạng, elip(p, q)).');
+  let key=parts[0].trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/\s+/g,'_'); key=CSAL3[key]||key;
+  need3(CSSH3[key],'Dạng thiết diện: vuong, tamgiacdeu, vuongcan_huyen, vuongcan_canh, nuatron, chunhat, vienphan.');
+  const o={sh:key,base:{t:'mien'}}, pos=[]; let m;
+  parts.slice(1).forEach(s=>{ const t=s.trim();
+    if((m=t.match(/^k\s*=\s*(.+)$/))){ o.kS=m[1].trim(); return; }
+    if((m=t.match(/^x\s*=\s*(.+)$/))){ o.xsS=m[1].trim(); return; }
+    if(/^(anv|an_v|v\s*=\s*\?|hidev)$/i.test(t.replace(/\s+/g,''))||/^v=\?$/i.test(t.replace(/\s+/g,''))){ o.hideV=true; return; }
+    if((m=t.match(/^(?:tron|circle)\s*\((.+)\)$/i))){ o.base={t:'tron',R:m[1].trim()}; return; }
+    if((m=t.match(/^(?:elip|ellipse)\s*\((.+)\)$/i))){ const q=splitArgs3(m[1]); need3(q.length===2,'Cú pháp: elip(p, q).'); o.base={t:'elip',p:q[0],q:q[1]}; return; }
+    pos.push(t); });
+  if(o.base.t==='mien'){ need3(pos.length===3||pos.length===4,'Đáy là miền: KhoiThietDien(dạng, f, a, b) hoặc KhoiThietDien(dạng, f, g, a, b).'); o.base.f=pos[0]; if(pos.length===4) o.base.g=pos[1]; o.loS=pos[pos.length-2]; o.hiS=pos[pos.length-1];
+    need3(fx3(subst3(o.base.f)),'Không đọc được hàm số y = '+o.base.f+' (biến là x).'); need3(!o.base.g||fx3(subst3(o.base.g)),'Không đọc được hàm số y = '+o.base.g+' (biến là x).'); }
+  else need3(!pos.length,'Đáy là hình tròn hoặc elip thì không cần thêm hàm số, cận.');
+  if(o.kS==null&&(key==='vienphan')) o.kS='1/2'; if(o.xsS!=null&&/^[-0-9.,\/]+$/.test(o.xsS)){ o.xs=val(o.xsS.replace(',','.')); delete o.xsS; }
+  return o; }
+function csAdd3(raw,n){ const o=csArgs3(raw), f=Object.assign({id:nid('f'),type:'CS3',n:n||objName3New('CS3'),lab:true},o);
+  const P=csProf3(f); need3(P,'Không dựng được khối: kiểm tra hàm số, cận, bán kính và k.'); need3(csMesh3(f),'Hàm số không xác định tại một số điểm trên đoạn đáy.');
+  if(f.xs==null&&f.xsS==null) f.xs=+((P.lo+P.hi)/2).toFixed(4);
+  if(so.kind!=='free'&&!so.up.length&&!so.us.length&&!so.uf.length&&!so.ms.length){ so.kind='free'; so.d={}; renderDims(); solidModel(); }
+  so.uf.push(f); so.pick=f.id; so.res='<span>'+csDesc3(f)+'</span>';
+  if(so.uf.filter(x=>MESHT3[x.type]).length===1){ so.yaw=-0.62; so.pitch=0.42; so.zoom=1; }
+  return ''; }
+/* ----- nhãn chữ ----- */
+function txArgs3(raw){ const m=String(raw).match(/^\s*["“”']([^"“”']*)["“”']\s*[,;]\s*(.+)$/); need3(m,'Cú pháp: NhanChu("V = ?", x, y, z) hoặc NhanChu("S(x)", (1; 2; 3)).');
+  let rest=m[2].trim(); rest=rest.replace(/^\((.*)\)$/,'$1'); const c=coordsOf(rest); need3(c,'Nhãn cần ba tọa độ x, y, z.'); return {s:m[1],p:c}; }
+/* ----- gắn vào các hàm chung ----- */
+const meshList3S2=meshList3; meshList3=function(M,rad){ const out=meshList3S2(M,rad); so.uf.forEach(f=>{ if(f.type==='CS3'&&!so.hide[f.id]){ const g=csMesh3(f); if(g) out[f.id]=g; } }); return out; };
+const meshBox3S2=meshBox3; meshBox3=function(hiC,loC){ let any=meshBox3S2(hiC,loC); so.uf.forEach(f=>{ if(so.hide[f.id]) return; const b=f.type==='CS3'?csBox3(f):f.type==='TX3'?{hi:f.p,lo:f.p}:null; if(!b) return; any=true; for(let k=0;k<3;k++){ hiC[k]=Math.max(hiC[k],b.hi[k]); loC[k]=Math.min(loC[k],b.lo[k]); } }); return any; };
+const descExt3S2=descExt3; descExt3=function(f,M){ return f.type==='CS3'?csDesc3(f):f.type==='TX3'?'Nhãn chữ <b>“'+esc(f.s)+'”</b> tại '+c3(f.p):descExt3S2(f,M); };
+const extentExt3S2=extentExt3; extentExt3=function(f,M){ if(f.type==='TX3') return dist3(f.p,so.c)+0.5; if(f.type!=='CS3') return extentExt3S2(f,M); const b=csBox3(f); if(!b) return 0; let r=0; for(let i=0;i<8;i++) r=Math.max(r,dist3([i&1?b.hi[0]:b.lo[0],i&2?b.hi[1]:b.lo[1],i&4?b.hi[2]:b.lo[2]],so.c)); return r; };
+const facePoly3S2=facePoly3; facePoly3=function(f,M){ return f.type==='TX3'?null:facePoly3S2(f,M); };
+const faceName3S2=faceName3; faceName3=function(key,M){ const f=so.uf.find(x=>x.id===key); return f&&f.type==='TX3'?'Nhãn “'+f.s+'”':faceName3S2(key,M); };
+const drawExt3S2=drawExt3; drawExt3=function(f,X){
+  if(f.type==='TX3'){ const q=X.pr(f.p); return {h:'<text class="utx" x="'+X.f1(q[0])+'" y="'+X.f1(q[1])+'" text-anchor="middle">'+esc(f.s)+'</text>',hits:'<circle class="ohit" data-o="'+f.id+'" cx="'+X.f1(q[0])+'" cy="'+X.f1(q[1]-6)+'" r="14"/>',pk:'<circle class="usc pk" cx="'+X.f1(q[0])+'" cy="'+X.f1(q[1]-6)+'" r="14" style="fill:none"/>'}; }
+  if(f.type!=='CS3') return drawExt3S2(f,X); const G=X.mesh&&X.mesh[f.id], P=csProf3(f); if(!G||!P) return {h:'',hits:'',pk:''};
+  const out=meshDraw3(G,X,f), sec=csSec3(P,P.xs);
+  if(sec){ if(X.fill!==false) out.h+=X.poly(sec.map(X.pr),'usecf',' style="fill:'+CSSEC+';fill-opacity:.45;stroke:none"'); out.h+=curve3(sec.concat([sec[0]]),'umsh usecl',X); }
+  if(f.lab!==false){ const T=(p,t,dy,cls)=>{ const q=X.pr(p); return '<text class="'+(cls||'utx')+'" x="'+X.f1(q[0])+'" y="'+X.f1(q[1]+(dy||0))+'" text-anchor="middle">'+t+'</text>'; }, D=p=>{ const q=X.pr(p); return '<circle class="utxd" cx="'+X.f1(q[0])+'" cy="'+X.f1(q[1])+'" r="3.2"/>'; };
+    const yA=(P.G1(P.lo)+P.G2(P.lo))/2, yB=(P.G1(P.hi)+P.G2(P.hi))/2, A=[P.lo,isFinite(yA)?yA:0,0], B=[P.hi,isFinite(yB)?yB:0,0], Mm=[P.xs,(P.G1(P.xs)+P.G2(P.xs))/2,0];
+    out.h+=D(A)+T(A,'A',18)+D(B)+T(B,'B',18)+D(Mm)+T(Mm,'M',18);
+    if(sec){ let top=sec[0]; sec.forEach(p=>{ if(p[2]>top[2]) top=p; }); out.h+=T(top,'<tspan font-style="italic">S</tspan>(<tspan font-style="italic">x</tspan>) = '+csSText3(f,P).replace(/<\/?i>/g,''),-12,'utx utxs'); }
+    const all=[]; G.forEach(m=>m.P.forEach(r=>r.forEach(p=>{ if(p) all.push(X.pr(p)); }))); const yb=Math.max(...all.map(q=>q[1])), xc=(Math.min(...all.map(q=>q[0]))+Math.max(...all.map(q=>q[0])))/2;
+    const V=csVol3(P); out.h+='<text class="utx utxv" x="'+X.f1(xc)+'" y="'+X.f1(yb+30)+'" text-anchor="middle"><tspan font-style="italic">V</tspan> = '+(f.hideV?'?':isFinite(V)?esc(valPi3(V).split(' ≈ ')[0]):'—')+'</text>'; }
+  return out; };
+/* meshDraw3: thêm cạnh gãy (cols) của lưới thiết diện đa giác */
+const meshDraw3S2=meshDraw3; meshDraw3=function(G,X,f){ const out=meshDraw3S2(G,X,f); (Array.isArray(G)?G:[G]).forEach(ms=>{ (ms.cols||[]).forEach(j=>{ out.h+=curve3(ms.P.map(r=>r[j]),'umsh',X); }); }); return out; };
+/* lệnh */
+(function(){ const add=(names,syn,desc,fn)=>{ const C=[names,syn,desc,fn]; C.raw=true; SC.push(C); };
+  add(['KhoiThietDien','CrossSectionSolid'],'KhoiThietDien(dạng, f, a, b)','Khối có đáy là miền giới hạn bởi y = f(x), y = 0 (hoặc y = g(x): KhoiThietDien(dạng, f, g, a, b)), x = a, x = b, hoặc hình tròn tron(R), elip elip(p, q); thiết diện vuông góc với Ox: vuong, tamgiacdeu, vuongcan_huyen, vuongcan_canh, nuatron, chunhat, vienphan (thêm k = … cho chunhat, vienphan); x = … vị trí thiết diện tô màu; V = ? để ẩn thể tích.',(a,n)=>csAdd3(a,n&&objNameOk3(n)));
+  add(['NhanChu','Text'],'NhanChu("V = ?", x, y, z)','Nhãn chữ đặt tại điểm (x; y; z) trên hình, ví dụ NhanChu("V = ?", 2, 0, -1).',(a,n)=>{ const o=txArgs3(a), f=Object.assign({id:nid('f'),type:'TX3',n:n?objNameOk3(n):objName3New('TX3')},o); so.uf.push(f); so.pick=f.id; so.res='<span>Đã thêm nhãn “'+esc(o.s)+'”.</span>'; return ''; });
+  add(['ThanhTruot','Slider'],'a = ThanhTruot(0, 5, 0.1)','Thanh trượt số (min, max, bước); tên dùng được trong TronXoay, KhoiThietDien. Gõ a = 2 cũng tạo thanh trượt.',(a,n)=>{ need3(n,'Đặt tên thanh trượt: a = ThanhTruot(0, 5, 0.1).'); const q=args3raw(a).map(s=>val(s)); need3(q.length>=2&&q.every(isFinite),'Cú pháp: a = ThanhTruot(min, max, bước).'); numAdd3(n,q[1],q[0],q[1],q[2]); so.pick=null; return ''; });
+})();
+/* ô nhập nhanh khối theo thiết diện và thanh kéo thiết diện */
+function csCur3(){ const p=so.uf.find(f=>f.id===so.pick&&f.type==='CS3'); if(p) return p; const L=so.uf.filter(f=>f.type==='CS3'); return L[L.length-1]||null; }
+function csSync3(){ const row=$('#csXRow'); if(!row) return; const f=csCur3(), P=f?csProf3(f):null; row.hidden=!P; if(!P) return; const r=$('#csX'); r.min=P.lo; r.max=P.hi; r.step=(P.hi-P.lo)/200; if(document.activeElement!==r) r.value=P.xs; $('#csXV').textContent=fmt(P.xs,3); $('#csXN').textContent=f.n||''; }
+let csAnim3=null;
+(function(){ const box=$('#csBox'); if(!box) return; const bt=$('#csBase'), sh=$('#csSh');
+  const sync=()=>{ $('#csMien').hidden=bt.value!=='mien'; $('#csTron').hidden=bt.value!=='tron'; $('#csElip').hidden=bt.value!=='elip'; $('#csKRow').hidden=!(sh.value==='chunhat'||sh.value==='vienphan'); }; bt.addEventListener('change',sync); sh.addEventListener('change',sync); sync();
+  $('#csGo').addEventListener('click',()=>{ const v=id=>$(id).value.trim(); let base;
+    if(bt.value==='tron') base=['tron('+(v('#csR')||'3')+')']; else if(bt.value==='elip') base=['elip('+(v('#csP')||'3')+'; '+(v('#csQ')||'2')+')'];
+    else base=[v('#csF')||'sqrt(x)'].concat(v('#csG')?[v('#csG')]:[],[v('#csA')||'0',v('#csB')||'4']);
+    const parts=[sh.value].concat(base,(sh.value==='chunhat'||sh.value==='vienphan')&&v('#csK')?['k = '+v('#csK')]:[],$('#csHideV').checked?['V = ?']:[]);
+    $('#solidCmd').value='KhoiThietDien('+parts.join('; ').replace('elip('+(v('#csP')||'3')+'; ','elip('+(v('#csP')||'3')+', ')+')'; solidRun(); const f=csCur3(); if(f&&!$('#csLab').checked){ f.lab=false; refresh3(); }
+    const m=$('#solidMsg'); $('#csMsg').textContent=m.textContent; $('#csMsg').style.color=m.style.color; });
+  const r=$('#csX'); r.addEventListener('pointerdown',()=>solidSnap()); r.addEventListener('keydown',()=>solidSnap());
+  r.addEventListener('input',()=>{ const f=csCur3(); if(!f) return; delete f.xsS; f.xs=+r.value; $('#csXV').textContent=fmt(f.xs,3); solidDraw(); });
+  r.addEventListener('change',()=>refresh3());
+  $('#csPlay').addEventListener('click',()=>{ if(csAnim3){ csAnim3=null; $('#csPlay').textContent='Chạy'; $('#csPlay').setAttribute('aria-pressed','false'); refresh3(); return; } const f=csCur3(); if(!f) return; csAnim3={id:f.id,d:1}; $('#csPlay').textContent='Dừng'; $('#csPlay').setAttribute('aria-pressed','true');
+    const tick=()=>{ if(!csAnim3) return; const g=so.uf.find(x=>x.id===csAnim3.id), P=g&&csProf3(g); if(!P){ csAnim3=null; return; } let x=P.xs+csAnim3.d*(P.hi-P.lo)/160; if(x>=P.hi){ x=P.hi; csAnim3.d=-1; } if(x<=P.lo){ x=P.lo; csAnim3.d=1; } delete g.xsS; g.xs=x; r.value=x; $('#csXV').textContent=fmt(x,3); solidDraw(); requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+  $('#csHideV').addEventListener('change',()=>{ const f=csCur3(); if(!f) return; solidSnap(); f.hideV=$('#csHideV').checked; refresh3(); });
+  $('#csLab').addEventListener('change',()=>{ const f=csCur3(); if(!f) return; solidSnap(); f.lab=$('#csLab').checked; refresh3(); });
+})();
+const refresh3S2=refresh3; refresh3=function(){ refresh3S2(); numPanel3(); csSync3(); };
+numPanel3(); csSync3();

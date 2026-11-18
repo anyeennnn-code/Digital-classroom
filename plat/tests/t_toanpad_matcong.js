@@ -1,4 +1,6 @@
 // Kiểm thử ToánPad – Hình không gian, mặt cong (kế hoạch 4 bước từ 18/11/2026).
+// Bước 3: khối theo thiết diện (KhoiThietDien / ô nhập nhanh): thể tích các dạng thiết diện, đáy miền / tròn / elip, thanh kéo thiết diện, V = ?, chú thích,
+// nhãn chữ NhanChu, thanh trượt số dùng trong lệnh khối (kéo đổi hình, chạy tự động), lưu khi tải lại.
 // Bước 2: khối tròn xoay (TronXoay / ô nhập nhanh): thể tích quanh Ox, Oy, y = k, miền giữa hai đồ thị, góc quay < 360° có mặt cắt, lỗi, tải lại trang, tiếng Anh.
 // Bước 1: lưới tô bóng (sắp xa trước gần sau), nét khuất bằng bộ đệm độ sâu: đoạn, trục đi sau mặt cong thành nét đứt,
 // tắt Nét đứt / Tô mặt, giao diện tối, tốc độ vẽ. Chạy trong plat sau python3 build.py:  node tests/t_toanpad_matcong.js
@@ -72,6 +74,48 @@ const D = path.resolve('dist');
     check('Tải lại trang: khối tròn xoay còn nguyên và vẽ được', (await cnt('polygon.umesh')) >= 1000 && (await page.locator('#solidList').innerText()).includes('Khối tròn xoay'), String(nRV));
     await page.click('#tpLang'); await page.waitForTimeout(200);
     check('Tiếng Anh: ô nhập nhanh Solid of revolution', (await page.textContent('#rvBox')).includes('Solid of revolution') && (await page.textContent('#rvGo')).includes('Build solid'));
+    await page.click('#tpLang'); await page.waitForTimeout(100);
+    // ===== bước 3: khối theo thiết diện, nhãn chữ, thanh trượt =====
+    await page.click('#solidClear'); await page.waitForTimeout(60);
+    t = await V('KhoiThietDien(vuong, sqrt(x), 0, 4)'); check('Thiết diện hình vuông trên miền dưới y = √x, 0 ≤ x ≤ 4: V = ∫x dx = 8', /V = ∫.*= 8(?![0-9])/.test(t) && t.includes('hình vuông'), t);
+    check('Vẽ khối: mặt tô bóng, đáy xanh, thiết diện tại M tô vàng, chú thích A, B, M, S(x), V', (await cnt('polygon.umesh')) > 150 && (await page.evaluate(() => [...document.querySelectorAll('#solidSvg text.utx')].map((x) => x.textContent).join('|'))).match(/A\|B\|M\|S\(x\) = a²\(x\)\|V = 8/) !== null, await page.evaluate(() => [...document.querySelectorAll('#solidSvg text.utx')].map((x) => x.textContent).join('|')));
+    t = await V('KhoiThietDien(tamgiacdeu, tron(3))'); check('Đáy hình tròn R = 3, thiết diện tam giác đều: V = 36√3', t.includes('36√3'), t);
+    t = await V('KhoiThietDien(nuatron, sqrt(x), -sqrt(x), 0, 4)'); check('Miền giữa √x và −√x, thiết diện nửa hình tròn: V = 4π', t.includes('= 4π'), t);
+    t = await V('KhoiThietDien(vienphan, tron(3), V = ?)'); check('Viên phân parabol h = a/2 (k mặc định 1/2), V = ?: ẩn thể tích ở mô tả và trên hình', t.includes('= ?') && (await page.evaluate(() => [...document.querySelectorAll('#solidSvg text.utxv')].some((x) => x.textContent.trim() === 'V = ?'))), t);
+    t = await V('KhoiThietDien(chunhat, elip(3, 2), k = 2)'); check('Đáy elip 3, 2, thiết diện hình chữ nhật cao 2a: S = 2a², V = 2·∫16(1 − x²/9) dx = 128', /= 128(?![0-9])/.test(t), t);
+    t = await V('KhoiThietDien(vuongcan_huyen, x, 0, 3)'); check('Tam giác vuông cân cạnh huyền là dây cung: S = a²/4, a = x trên [0; 3] → V = 9/4', t.includes('9/4'), t);
+    t = await V('KhoiThietDien(vuongcan_canh, x, 0, 3)'); check('Tam giác vuông cân cạnh góc vuông là dây cung: S = a²/2 → V = 9/2', t.includes('9/2'), t);
+    t = await V('KhoiThietDien(hinh_thang, x, 0, 3)'); check('Dạng thiết diện không có: báo các dạng dùng được', t.includes('Dạng thiết diện'), t);
+    check('Thanh kéo thiết diện hiện khi có khối', await page.isVisible('#csX'));
+    const sec0 = await page.evaluate(() => [...document.querySelectorAll('#solidSvg .usecl')].map((e) => e.getAttribute('points')).join('|'));
+    await page.evaluate(() => { const r = document.querySelector('#csX'); r.value = String(+r.min + 0.8 * (+r.max - +r.min)); r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); });
+    await page.waitForTimeout(60);
+    check('Kéo thanh thiết diện: thiết diện tô vàng dời chỗ, mô tả đổi vị trí x', (await page.evaluate(() => [...document.querySelectorAll('#solidSvg .usecl')].map((e) => e.getAttribute('points')).join('|'))) !== sec0 && (await page.locator('#solidList').innerText()).includes('tại x = 2,4'), (await page.locator('#solidList').innerText()).slice(-300));
+    await page.click('#csPlay'); await page.waitForTimeout(400); const p1 = await page.evaluate(() => [...document.querySelectorAll('#solidSvg .usecl')].map((e) => e.getAttribute('points')).join('|')); await page.waitForTimeout(300);
+    const p2 = await page.evaluate(() => [...document.querySelectorAll('#solidSvg .usecl')].map((e) => e.getAttribute('points')).join('|')); await page.click('#csPlay'); await page.waitForTimeout(100);
+    check('Nút Chạy: thiết diện tự di chuyển, bấm Dừng thì dừng', p1 !== p2 && (await page.textContent('#csPlay')) === 'Chạy');
+    // ô nhập nhanh
+    await page.selectOption('#csBase', 'tron'); await page.fill('#csR', '2'); await page.selectOption('#csSh', 'vuong'); await page.check('#csHideV'); await page.click('#csGo'); await page.waitForTimeout(100);
+    t = await page.textContent('#csMsg'); check('Ô nhập nhanh: đáy tròn R = 2, thiết diện vuông, ẩn V', t.includes('hình tròn tâm O bán kính 2') && t.includes('= ?'), t);
+    await page.uncheck('#csHideV'); await page.waitForTimeout(80);
+    check('Bỏ “Ẩn thể tích”: hiện V = 128/3', (await page.locator('#solidList').innerText()).includes('128/3'));
+    // nhãn chữ
+    t = await V('NhanChu("V = ?", 0, 0, 3)'); check('Nhãn chữ NhanChu("V = ?", 0, 0, 3) hiện trên hình', t.includes('Nhãn chữ') && (await page.evaluate(() => [...document.querySelectorAll('#solidSvg text.utx')].some((x) => x.textContent === 'V = ?'))), t);
+    // thanh trượt
+    await page.click('#solidClear'); await page.waitForTimeout(60);
+    await V('b = 4'); check('Gõ b = 4: tạo thanh trượt b trong nhóm Thanh trượt', (await page.locator('#numList [data-num="b"]').count()) === 1);
+    t = await V('TronXoay(sqrt(x), 0, b)'); check('Dùng thanh trượt trong lệnh: TronXoay(sqrt(x), 0, b) → 8π', t.includes('= 8π'), t);
+    await page.evaluate(() => { const r = document.querySelector('#numList [data-num="b"] input'); r.value = '2'; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); });
+    await page.waitForTimeout(80);
+    check('Kéo b = 2: khối cập nhật, V = 2π', (await page.locator('#solidList').innerText()).includes('= 2π'), (await page.locator('#solidList').innerText()).slice(0, 300));
+    t = await V('g = ThanhTruot(0, 360, 10)'); t = await V('TronXoay(1, 0, 1, y = 0, goc = g)'); check('Góc quay theo thanh trượt g (ThanhTruot(0, 360, 10), bắt đầu ở 360°)', t.includes('= π'), t);
+    await page.click('#numList [data-num="g"] [data-nplay]'); await page.waitForTimeout(500); await page.click('#numList [data-num="g"] [data-nplay]'); await page.waitForTimeout(100);
+    check('Nút Chạy của thanh trượt: giá trị thay đổi rồi dừng', await page.evaluate(() => JSON.parse(localStorage.getItem('toanpad.solid')).num.find((n) => n.n === 'g').v < 360));
+    t = await V('e = 2'); check('Tên thanh trượt không hợp lệ (e) thì không tạo', (await page.locator('#numList [data-num="e"]').count()) === 0, t);
+    await page.waitForTimeout(500); await page.reload(); await page.waitForTimeout(600);
+    check('Tải lại trang: thanh trượt và khối theo thanh trượt còn nguyên', (await page.locator('#numList [data-num="b"]').count()) === 1 && (await page.locator('#solidList').innerText()).includes('= 2π'));
+    await page.click('#tpLang'); await page.waitForTimeout(200);
+    check('Tiếng Anh: Solid with known cross-sections, Sliders', (await page.textContent('#csBox')).includes('Solid with known cross-sections') && (await page.textContent('#numBox')).includes('Sliders'));
     await page.click('#tpLang'); await page.waitForTimeout(100);
     await page.evaluate(() => { localStorage.setItem('phs.theme', '"dark"'); }); await page.reload(); await page.waitForTimeout(500);
     check('Giao diện tối: mặt cong vẫn vẽ, lưu lại sau khi tải lại trang', (await cnt('polygon.umesh')) >= 600);
