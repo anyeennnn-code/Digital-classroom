@@ -33,6 +33,7 @@
             "src/04_hinh_hoc.js",
             "src/05_hinh_khong_gian.js",
             "src/05b_oxyz.js",
+            "src/05c_mat_cong.js",
             "src/06_truc_so.js",
             "src/07_day_so.js",
             "src/08_thong_ke.js",

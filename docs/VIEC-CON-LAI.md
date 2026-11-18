@@ -41,6 +41,17 @@ Cập nhật ngày 16/11/2026, sau phiên bản 57, theo quyết định của g
 | 5.3 | PDF chữ thật: chép chữ trong công thức còn bị tách (“x 2”, “vớ i”); chữ thường chép đủ | Thấp |
 | 5.4 | Tiếng Anh: chưa dịch nội dung bài giảng, câu hỏi Phiếu học tập, chữ vẽ trên bàn thí nghiệm, câu nhận xét có số liệu, thẻ mục tiêu – yêu cầu cần đạt | Thấp |
 
+## 6. ToánPad – Hình không gian: mặt cong và khối theo thiết diện (giáo viên duyệt 18/11/2026, làm lần lượt, xuất bản sau mỗi bước để giáo viên xem)
+
+Mục tiêu: vẽ được các hình tính thể tích của Toán 12 (khối tròn xoay, khối biết diện tích thiết diện S(x), cắt trụ / nón / cầu, giao hai trụ) như GeoGebra 3D. Giữ bộ vẽ SVG hiện có (không dùng WebGL).
+
+| Bước | Việc | Tình trạng |
+|---|---|---|
+| 1 | Tô mặt cong có đổ bóng, nét khuất bằng bộ đệm độ sâu (`toanpad/src/05c_mat_cong.js`), áp dụng cho mặt z = f(x, y) | Xong (phiên bản 68) |
+| 2 | Khối tròn xoay mở rộng: đồ thị y = f(x) trong không gian, quay quanh Ox / Oy / đường song song trục, miền giữa hai đường (có lỗ), góc quay < 360°, thể tích V = π∫f² | Chưa làm |
+| 3 | Khối theo thiết diện: đáy là miền giữa hai đường hoặc hình tròn / elip; thiết diện vuông, tam giác đều, tam giác vuông cân, nửa tròn, chữ nhật cao k·a, viên phân parabol; thanh trượt thiết diện tại x, nhãn S(x), V = ∫S(x)dx (ẩn được “V = ?”); nhãn chữ trên hình; thanh trượt số | Chưa làm |
+| 4 | Cắt trụ, nón, cầu bằng mặt phẳng (thiết diện elip, khối nêm); mẫu giao hai trụ; mặt tham số `BeMat` / `Surface`, đường cong `DuongCong` / `Curve` | Chưa làm |
+
 ## Đã xong hoặc đã quyết định không làm (13/11/2026)
 
 - 1.2 (16/11/2026) BITEX đã gộp PR #2 vào `main` (`4060792`): Phương trình, Bất phương trình, Nhật ký phím, thông tin lỗi, tô sáng phím. Bản giả lập đồng bộ thẳng từ `main` (phiên bản 57).

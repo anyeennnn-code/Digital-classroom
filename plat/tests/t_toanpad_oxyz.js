@@ -71,7 +71,7 @@ const D = path.resolve('dist');
     check('Hình trụ trục CD, r = 1: V = 2√2π', (await R('HinhTru(C, D, 1)')).includes('2√2π'));
     check('Hình nón đỉnh A, đáy tâm C', (await R('HinhNon(C, A, 1.5)')).includes('Hình nón đỉnh A'));
     check('Lăng trụ đứng từ tam giác BCD, chiều cao 2', (await R('LangTru(BCD, 2)')).includes('h = 2'));
-    check('Vẽ trụ, nón, mặt cầu, đường tròn, vectơ, mặt cong lên hình', (await page.locator('#solidSvg .ucy').count()) > 10 && (await page.locator('#solidSvg .usvh').count()) >= 3 && (await page.locator('#solidSvg .usurf').count()) > 50 && (await page.locator('#solidSvg .usc2').count()) > 50);
+    check('Vẽ trụ, nón, mặt cầu, đường tròn, vectơ, mặt cong (lưới tô bóng) lên hình', (await page.locator('#solidSvg .ucy').count()) > 10 && (await page.locator('#solidSvg .usvh').count()) >= 3 && (await page.locator('#solidSvg polygon.umesh').count()) > 50 && (await page.locator('#solidSvg .usc2').count()) > 50);
     // ===== xóa theo phụ thuộc =====
     const before = (await list()).includes('Điểm I(');
     await page.locator('#solidList .gobj', { hasText: 'Mặt phẳng (P):' }).locator('[data-del]').click(); await page.waitForTimeout(60);

@@ -208,7 +208,7 @@ function solidDraw(){
   const pr=p=>{ const r=rot(p); return [300+r[0]*so.k,225-r[2]*so.k]; };
   const seg=(a,b,c,ex)=>'<line class="'+c+'" x1="'+f1(a[0])+'" y1="'+f1(a[1])+'" x2="'+f1(b[0])+'" y2="'+f1(b[1])+'"'+(ex||'')+'/>';
   const poly=(P,c,ex)=>'<polygon class="'+c+'" points="'+P.map(q=>f1(q[0])+','+f1(q[1])).join(' ')+'"'+(ex||'')+'/>';
-  const occ=makeOcc(m);
+  const MS3=meshList3(M,rad), MSL=Object.keys(MS3).map(k=>MS3[k]), zb=MSL.length?zbuf3(MSL):null, occ0=makeOcc(m), occ=zb?(p=>occ0(p)||zb(p)):occ0;
   const seg3=(a,b,cls)=>segParts(a,b,occ).map(s=>s.h&&!showH?'':seg(pr(s.a),pr(s.b),cls+(s.h?' h':''))).join('');
   const lineExt=(a,b)=>{ const u=V3.sub(b,a), w=V3.sub(a,so.c), A=V3.dot(u,u), Bq=2*V3.dot(u,w), R=rad*1.12, C=V3.dot(w,w)-R*R, D=Bq*Bq-4*A*C; if(A<1e-18) return [a,b]; if(D<=0) return [lerp3(a,b,-1),lerp3(a,b,2)]; const s=Math.sqrt(D); return [lerp3(a,b,(-Bq-s)/(2*A)),lerp3(a,b,(-Bq+s)/(2*A))]; };
   const hid=id=>!!so.hide[id];
@@ -219,8 +219,8 @@ function solidDraw(){
     const O=pr([0,0,0]);
     ex.forEach((e,k)=>{
       const tip=pr(mul3(e,L)), lo=Math.floor(loC[k]);
-      if(lo<0) h+=seg(pr(mul3(e,lo)),O,'axn');
-      h+=seg(O,tip,'axl');
+      if(!zb){ if(lo<0) h+=seg(pr(mul3(e,lo)),O,'axn');
+      h+=seg(O,tip,'axl'); }
       const dx=tip[0]-O[0], dy=tip[1]-O[1], d=Math.hypot(dx,dy);
       if(d>8){ const ux=dx/d, uy=dy/d; h+='<path class="axt" d="M'+f1(tip[0])+' '+f1(tip[1])+' L'+f1(tip[0]-ux*11-uy*4)+' '+f1(tip[1]-uy*11+ux*4)+' L'+f1(tip[0]-ux*11+uy*4)+' '+f1(tip[1]-uy*11-ux*4)+' Z"/>';
         h+='<text class="axx" x="'+f1(tip[0]+ux*14)+'" y="'+f1(tip[1]+uy*14+5)+'" text-anchor="middle">'+'xyz'[k]+'</text>'; }
@@ -243,7 +243,7 @@ function solidDraw(){
   const fHits=so.tool==='paint'&&!m.round?m.F.map((f,i)=>({i:i,f:f,v:vis[i]})).sort((a,b)=>a.v-b.v).map(o=>poly(o.f.map(v=>VP[v]),'fhit',' data-pf="b:'+o.f.join(',')+'"')).join(''):'';
   const eHits=(so.tool==='mid'||so.tool==='div')?m.E.filter(e=>!e.smooth&&m.names[e.a]&&m.names[e.b]).map(e=>seg(VP[e.a],VP[e.b],'ohit',' data-e="v'+e.a+',v'+e.b+'"')).join(''):'';
   // mặt vẽ thêm
-  const X3={pr:pr,seg:seg,seg3:seg3,poly:poly,lineExt:lineExt,f1:f1,showH:showH,M:M,rad:rad,cut:occ};
+  const X3={pr:pr,seg:seg,seg3:seg3,poly:poly,lineExt:lineExt,f1:f1,showH:showH,M:M,rad:rad,cut:occ,mesh:MS3,fill:fill};
   so.uf.forEach(f=>{ if(hid(f.id)) return; const xd=drawExt3(f,X3); if(xd){ h+=xd.h; hits+=xd.hits; if(so.pick===f.id) pk+=xd.pk; return; } const ok=f.ids.every(i=>M[i]); if(!ok) return; const ps=f.ids.map(i=>M[i].p);
     if(f.type==='plane'){ const q=planePatch(ps); if(q){ const Q=q.map(pr); h+=poly(Q,'uplane'); hits+=poly(Q,'fhit',' data-o="'+f.id+'"'); if(so.pick===f.id) pk+=poly(Q,'uplane pk'); } }
     else if(f.type==='sph'){ const s=sphOf(f,M); if(!s) return; const c=pr(s.c), r=s.r*so.k, cd=rot(s.c)[1], eq=Array.from({length:73},(_,i)=>{ const t=2*PI_*i/72; return add3(s.c,[s.r*Math.cos(t),s.r*Math.sin(t),0]); });
@@ -253,6 +253,7 @@ function solidDraw(){
     else if(f.type==='pyr'){ const base=ps.slice(1), Q=base.map(pr); h+=poly(Q,'uface'); base.forEach((p,i)=>{ h+=seg3(p,base[(i+1)%base.length],'usf'); h+=seg3(ps[0],p,'us'); }); hits+=poly(Q,'fhit',' data-o="'+f.id+'"'); base.forEach(p=>{ hits+=seg(pr(ps[0]),pr(p),'ohit',' data-o="'+f.id+'"'); }); if(so.pick===f.id){ pk+=poly(Q,'uface pk'); base.forEach(p=>{ pk+=seg(pr(ps[0]),pr(p),'us pk'); }); } }
     else { const Q=ps.map(pr); h+=poly(Q,'uface'); ps.forEach((p,i)=>{ h+=seg3(p,ps[(i+1)%ps.length],'usf'); }); hits+=poly(Q,'fhit',' data-o="'+f.id+'"'); if(so.pick===f.id) pk+=poly(Q,'uface pk'); }
   });
+  if(zb&&axes) h+=axesOver3(X3,L,loC);
   m.E.forEach(e=>{ if(e.smooth){ if(vis[e.f[0]]!==vis[e.f[1]]) h+=seg(VP[e.a],VP[e.b],'e'); } else if(e.f.some(i=>vis[i])) h+=seg(VP[e.a],VP[e.b],'e'); });
   // đoạn, đường thẳng vẽ thêm
   so.us.forEach(u=>{ if(hid(u.id)||!M[u.a]||!M[u.b]) return; const a=M[u.a].p, b=M[u.b].p;
@@ -272,7 +273,7 @@ function solidDraw(){
   });
   h+=fHits+hits+eHits;
   pts.forEach(o=>{ if(hid(o.id)) return; const p=P[o.id]; h+='<circle class="hit" data-i="'+o.id+'" cx="'+f1(p[0])+'" cy="'+f1(p[1])+'" r="15"/>'; });
-  if(!pts.length&&!m.V.length) h+='<text x="300" y="420" text-anchor="middle" style="font-weight:400">Thêm điểm theo tọa độ hoặc gõ lệnh, ví dụ A = (1; 2; 3).</text>';
+  if(!pts.length&&!m.V.length&&!so.uf.length) h+='<text x="300" y="420" text-anchor="middle" style="font-weight:400">Thêm điểm theo tọa độ hoặc gõ lệnh, ví dụ A = (1; 2; 3).</text>';
   $('#solidSvg').innerHTML=h;
 }
 /* ---- F-D1, F-D2, F-D3 ---- */

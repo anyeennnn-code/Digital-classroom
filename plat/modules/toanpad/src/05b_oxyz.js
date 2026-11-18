@@ -156,9 +156,7 @@ function drawExt3(f,X){
     if(cone){ const ap=pr(g.b); let best=[0,0], am=[Infinity,-Infinity]; const ang=P.map(q=>{ const s=pr(q); return Math.atan2(s[1]-ap[1],s[0]-ap[0]); }), a0=ang[0]; ang.forEach((t,i)=>{ let d=t-a0; while(d>PI_) d-=2*PI_; while(d<-PI_) d+=2*PI_; if(d<am[0]){ am[0]=d; best[0]=i; } if(d>am[1]){ am[1]=d; best[1]=i; } }); best.forEach(i=>{ out.h+=seg(ap,pr(P[i]),'ucy'); }); }
     else [1,-1].forEach(s=>{ const o=mul3(sv,s*g.r); out.h+=seg(pr(add3(g.a,o)),pr(add3(g.b,o)),'ucy'); });
     const hull=hull2(P.map(pr).concat(top?top.map(pr):[pr(g.b)])); out.h=X.poly(hull,'ucyf')+out.h; out.hits=X.poly(hull,'fhit',' data-o="'+f.id+'"'); out.pk=X.poly(hull,'ucyf pk'); return out; }
-  if(f.type==='SF3'){ const fn=sfFn3(f.e); if(!fn) return out; const L=Math.max(2.5,Math.min(8,X.rad*0.6)), N=16, zc=3*L;
-    for(let dir=0;dir<2;dir++) for(let i=0;i<=N;i++){ const a=-L+2*L*i/N; let prev=null; for(let j=0;j<=N*2;j++){ const b=-L+2*L*j/(N*2), x=dir?a:b, y=dir?b:a, z=fn(x,y), p=isFinite(z)&&Math.abs(z)<=zc?pr([x,y,z]):null; if(p&&prev) out.h+=seg(prev,p,'usurf'); prev=p; } }
-    const c=pr([0,0,isFinite(fn(0,0))?fn(0,0):0]); out.hits='<circle class="ohit" data-o="'+f.id+'" cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="30"/>'; return out; }
+  if(f.type==='SF3'){ const ms=X.mesh&&X.mesh[f.id]; return ms?meshDraw3(ms,X,f):out; }
   if(f.type==='SEC3'){ const P=secPts3(f,M); if(!P) return out; const Q=P.map(pr); out.h=X.poly(Q,'usec'); P.forEach((p,i)=>{ out.h+=X.seg3(p,P[(i+1)%P.length],'usc'); }); out.hits=X.poly(Q,'fhit',' data-o="'+f.id+'"'); out.pk=X.poly(Q,'usec pk'); return out; }
   if(f.type==='PR3'){ const ps=f.ids.map(i=>M[i]&&M[i].p); if(ps.some(p=>!p)) return out; const nb=f.nb, B=ps.slice(0,nb), T=ps.slice(nb);
     out.h=X.poly(B.map(pr),'uface')+X.poly(T.map(pr),'uface'); B.forEach((p,i)=>{ const j=(i+1)%nb; out.h+=X.seg3(p,B[j],'usf')+X.seg3(T[i],T[j],'usf')+X.seg3(p,T[i],'us'); hitL(p,T[i]); });
