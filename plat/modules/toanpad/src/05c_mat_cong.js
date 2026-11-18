@@ -23,7 +23,7 @@ function zbuf3(list){ const W=300,H=225, Z=new Float32Array(W*H).fill(Infinity);
     const x0=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0]))), x1=Math.min(W-1,Math.ceil(Math.max(a[0],b[0],c[0]))), y0=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1]))), y1=Math.min(H-1,Math.ceil(Math.max(a[1],b[1],c[1])));
     for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){ const px=x+.5, py=y+.5, w1=((b[1]-c[1])*(px-c[0])+(c[0]-b[0])*(py-c[1]))/den, w2=((c[1]-a[1])*(px-c[0])+(a[0]-c[0])*(py-c[1]))/den, w3=1-w1-w2;
       if(w1<-.05||w2<-.05||w3<-.05) continue; const z=w1*a[2]+w2*b[2]+w3*c[2], k=y*W+x; if(z<Z[k]){ Z[k]=z; any=true; } } };
-  [].concat(...list.map(x=>Array.isArray(x)?x:[x])).forEach(ms=>{ const S=ms.P.map(r=>r.map(p=>{ if(!p) return null; const q=rot(p); return [(300+q[0]*so.k)/2,(225-q[2]*so.k)/2,q[1]]; }));
+  [].concat(...list.map(x=>Array.isArray(x)?x:[x])).filter(ms=>!ms.ghost).forEach(ms=>{ const S=ms.P.map(r=>r.map(p=>{ if(!p) return null; const q=rot(p); return [(300+q[0]*so.k)/2,(225-q[2]*so.k)/2,q[1]]; }));
     for(let i=0;i<ms.nu;i++) for(let j=0;j<ms.nv;j++){ const a=S[i][j], b=S[i+1][j], c=S[i+1][j+1], d=S[i][j+1]; if(a&&b&&c) tri(a,b,c); if(a&&c&&d) tri(a,c,d); } });
   if(!any) return null;
   const eps=0.035*(so.rad||1);
@@ -45,19 +45,20 @@ function meshDraw3(G,X,f){ const out={h:'',hits:'',pk:''}, L0=Array.isArray(G)?G
       const n=V3.cross(V3.sub(c,a),V3.sub(d,b)), l=V3.len(n); if(l<1e-12) continue; const nn=mul3(n,1/l), dep=(a[1]+b[1]+c[1]+d[1])/4;
       side[i+','+j]=nn[1]<0?1:-1; const ctr=lerp3(lerp3(P[i][j],P[i+1][j+1],.5),lerp3(P[i+1][j],P[i][j+1],.5),.5);
       const hf=[ctr,P[i][j],P[i+1][j],P[i+1][j+1],P[i][j+1]].reduce((t,q)=>t+(X.cut(q)?1:0),0)/5;
-      const gk=ms.flat?0:Math.max(2,Math.round(Math.max(nu,nv)/8)), gl=[]; if(gk){ if(i%gk===0) gl.push([S[i][j],S[i][j+1]]); if((i+1)===nu&&nu%gk===0) gl.push([S[nu][j],S[nu][j+1]]); if(j%gk===0) gl.push([S[i][j],S[i+1][j]]); }
-      Q.push({q:[S[i][j],S[i+1][j],S[i+1][j+1],S[i][j+1]],gl:gl,base:base,dep:dep,k:Math.abs(V3.dot(nn,Lt)),hid:ms.sec?0:hf,flat:!!ms.flat,sec:!!ms.sec}); }
+      const gk=ms.flat||ms.ghost?0:Math.max(2,Math.round(Math.max(nu,nv)/8)), gl=[]; if(gk){ if(i%gk===0) gl.push([S[i][j],S[i][j+1]]); if((i+1)===nu&&nu%gk===0) gl.push([S[nu][j],S[nu][j+1]]); if(j%gk===0) gl.push([S[i][j],S[i+1][j]]); }
+      Q.push({q:[S[i][j],S[i+1][j],S[i+1][j+1],S[i][j+1]],gl:gl,base:base,dep:dep,k:Math.abs(V3.dot(nn,Lt)),hid:ms.sec||ms.ghost?0:hf,flat:!!ms.flat,sec:!!ms.sec,ghost:!!ms.ghost}); }
     // biên của lưới (bỏ cạnh khép kín) và đường viền ngoài
     const same=(p,q)=>p&&q&&dist3(p,q)<1e-7, closedU=P[0].every((p,j)=>same(p,P[nu][j])), closedV=P.every(r=>same(r[0],r[nv]));
-    if(!closedU&&!ms.noU) [0,nu].forEach(i=>{ if(!P[i].every(p=>p&&same(p,P[i][0]))) edges.push(curve3(P[i],'umsh',X)); });
-    if(!closedV&&!ms.noV) [0,nv].forEach(j=>{ const col=P.map(r=>r[j]); if(!col.every(p=>p&&same(p,col[0]))) edges.push(curve3(col,'umsh',X)); });
+    const ec=ms.ghost?'umsh ugh':'umsh';
+    if(!closedU&&!ms.noU) [0,nu].forEach(i=>{ if(!P[i].every(p=>p&&same(p,P[i][0]))) edges.push(curve3(P[i],ec,X)); });
+    if(!closedV&&!ms.noV) [0,nv].forEach(j=>{ const col=P.map(r=>r[j]); if(!col.every(p=>p&&same(p,col[0]))) edges.push(curve3(col,ec,X)); });
     if(ms.flat) return;
-    const sil=(a,b)=>{ if(!a||!b||(X.cut(lerp3(a,b,.5))&&X.cut(a)&&X.cut(b))) return; const p=X.pr(a), q=X.pr(b); edges.push('<line class="umsh" x1="'+X.f1(p[0])+'" y1="'+X.f1(p[1])+'" x2="'+X.f1(q[0])+'" y2="'+X.f1(q[1])+'"/>'); };
+    const sil=(a,b)=>{ if(!a||!b||(X.cut(lerp3(a,b,.5))&&X.cut(a)&&X.cut(b))) return; const p=X.pr(a), q=X.pr(b); edges.push('<line class="'+ec+'" x1="'+X.f1(p[0])+'" y1="'+X.f1(p[1])+'" x2="'+X.f1(q[0])+'" y2="'+X.f1(q[1])+'"/>'); };
     const sd=(i,j)=>{ if(closedU) i=(i+nu)%nu; if(closedV) j=(j+nv)%nv; return side[i+','+j]; };
     for(let i=0;i<nu;i++) for(let j=closedV?0:1;j<nv;j++){ const s1=sd(i,j-1), s2=sd(i,j); if(s1&&s2&&s1!==s2) sil(P[i][j],P[i+1][j]); }
     for(let i=closedU?0:1;i<nu;i++) for(let j=0;j<nv;j++){ const s1=sd(i-1,j), s2=sd(i,j); if(s1&&s2&&s1!==s2) sil(P[i][j],P[i][j+1]); } });
   Q.sort((p,q)=>q.dep-p.dep);
-  Q.forEach(o=>{ const k=0.5+0.5*o.k, b=o.base, col=rgb3(b.map(v=>v*k+(255-v)*0.18*(1-k))), edge=rgb3(b.map(v=>v*0.55)), op=o.sec?0.88:o.flat?0.72:0.62;
+  Q.forEach(o=>{ const k=0.5+0.5*o.k, b=o.base, col=rgb3(b.map(v=>v*k+(255-v)*0.18*(1-k))), edge=rgb3(b.map(v=>v*0.55)), op=o.ghost?0.13:o.sec?0.88:o.flat?0.72:0.62;
     const fo=fill?(op-0.3*o.hid):0;
     out.h+='<polygon class="umesh" points="'+o.q.map(q=>X.f1(q[0])+','+X.f1(q[1])).join(' ')+'" style="fill:'+col+';fill-opacity:'+fo.toFixed(2)+';stroke:'+(fill?col:edge)+';stroke-opacity:'+(fill?fo*0.35:0.3).toFixed(2)+'"/>';
     if(o.gl.length) out.h+='<path class="ugl" d="'+o.gl.map(e=>'M'+X.f1(e[0][0])+' '+X.f1(e[0][1])+'L'+X.f1(e[1][0])+' '+X.f1(e[1][1])).join('')+'" style="stroke:'+edge+';stroke-opacity:'+(0.42-0.25*o.hid).toFixed(2)+'"/>'; });
@@ -171,14 +172,22 @@ MESHT3.CS3=1; EXT3.CS3=1; EXT3.TX3=1; NM3.CS3=['H']; NM3.TX3=['n'];
 const CSBASE='#9CC8EE', CSSEC='#F2B33D';
 /* ----- thanh trượt số ----- */
 const NUMOK3=/^[a-df-su-w][0-9]?$/;
-function subst3(s){ s=String(s==null?'':s); const L=so.num||[]; if(!L.length) return s; return s.replace(/[A-Za-z_][A-Za-z0-9_]*/g,w=>{ const n=L.find(q=>q.n===w); return n?'('+n.v+')':w; }); }
+function subst3(s,skip){ s=String(s==null?'':s).replace(/π/g,'pi'); const L=so.num||[]; if(!L.length) return s; s=fnExpand3(s,L.filter(q=>q.fx));
+  return s.replace(/[A-Za-z_][A-Za-z0-9_]*/g,w=>{ if(skip&&skip.indexOf(w)>=0) return w; const n=L.find(q=>!q.fx&&q.n===w); return n?'('+n.v+')':w; }); }
+/* hàm tự đặt f(x) = …: thay f(biểu thức) bằng thân hàm (tối đa 6 lớp lồng nhau) */
+function fnExpand3(s,F){ if(!F.length) return s; for(let k=0;k<6;k++){ let ch=false;
+    F.forEach(fn=>{ const re=new RegExp('(^|[^A-Za-z0-9_])'+fn.n+'\\s*\\(','g'); let m, out='', last=0;
+      while((m=re.exec(s))){ const st=m.index+m[1].length, open=re.lastIndex-1; let d=0, i=open; for(;i<s.length;i++){ if(s[i]==='(') d++; else if(s[i]===')'){ d--; if(!d) break; } } if(d) break;
+        const arg=s.slice(open+1,i); out+=s.slice(last,st)+'('+fn.e.replace(new RegExp('\\b'+fn.a+'\\b','g'),'('+arg+')')+')'; last=i+1; re.lastIndex=i+1; ch=true; }
+      s=out+s.slice(last); });
+    if(!ch) break; } return s; }
 function numAdd3(n,v,min,max,step){ need3(NUMOK3.test(n),'Tên thanh trượt là một chữ cái thường (trừ e, t, x, y, z), có thể kèm một chữ số, ví dụ a, b, k1.'); need3(!so.uf.some(f=>f.n===n),'Tên “'+n+'” đã được dùng.');
   need3([v,min,max].every(isFinite)&&min<max,'Thanh trượt cần min < max.'); step=step>0?step:+((max-min)/100).toPrecision(2); v=Math.max(min,Math.min(max,v));
   so.num=so.num||[]; const o=so.num.find(q=>q.n===n); if(o) Object.assign(o,{v:v,min:min,max:max,step:step}); else so.num.push({n:n,v:v,min:min,max:max,step:step});
   so.res='<span>Thanh trượt <b>'+esc(n)+'</b> = '+fmt(v,4)+' (từ '+fmt(min,4)+' đến '+fmt(max,4)+', bước '+fmt(step,4)+').</span>'; }
 const tryEq3Old=tryEq3; tryEq3=function(s){ const m=String(s).trim().match(/^([a-z][0-9]?)\s*=\s*([^=]+)$/); if(m&&NUMOK3.test(m[1])&&!/[xyz;]/.test(m[2].replace(/sqrt|pi/g,''))){ const v=val(subst3(m[2].replace(/(\d),(\d)/g,'$1.$2'))); if(isFinite(v)){ numAdd3(m[1],v,Math.min(0,Math.floor(v)-5),Math.max(5,Math.ceil(v)+5),0.1); so.pick=null; return true; } } return tryEq3Old(s); };
 let numAnim3=null;
-function numPanel3(){ const box=$('#numBox'); if(!box) return; const L=so.num||[]; $('#numList').innerHTML=L.length?L.map(n=>'<div class="row numrow" data-num="'+esc(n.n)+'"><b class="numn">'+esc(n.n)+'</b><input type="range" min="'+n.min+'" max="'+n.max+'" step="'+n.step+'" value="'+n.v+'" aria-label="Thanh trượt '+esc(n.n)+'" class="grow"><span class="numv">'+fmt(n.v,3)+'</span><button type="button" class="btn sm" data-nplay aria-pressed="'+(numAnim3&&numAnim3.n===n.n)+'">'+(numAnim3&&numAnim3.n===n.n?'Dừng':'Chạy')+'</button><button type="button" class="btn sm" data-ndel title="Xóa thanh trượt">Xóa</button></div>').join(''):'<p class="hint">Chưa có thanh trượt. Gõ a = 2 hoặc a = ThanhTruot(0, 5, 0.1) vào ô lệnh rồi dùng a trong TronXoay, KhoiThietDien.</p>'; }
+function numPanel3(){ const box=$('#numBox'); if(!box) return; const L=so.num||[]; $('#numList').innerHTML=L.length?L.map(n=>n.fx?'<div class="row numrow" data-num="'+esc(n.n)+'"><span class="grow"><b>'+esc(n.n)+'('+esc(n.a)+')</b> = '+pe3(n.e)+'</span><button type="button" class="btn sm" data-ndel title="Xóa hàm số">Xóa</button></div>':'<div class="row numrow" data-num="'+esc(n.n)+'"><b class="numn">'+esc(n.n)+'</b><input type="range" min="'+n.min+'" max="'+n.max+'" step="'+n.step+'" value="'+n.v+'" aria-label="Thanh trượt '+esc(n.n)+'" class="grow"><span class="numv">'+fmt(n.v,3)+'</span><button type="button" class="btn sm" data-nplay aria-pressed="'+(numAnim3&&numAnim3.n===n.n)+'">'+(numAnim3&&numAnim3.n===n.n?'Dừng':'Chạy')+'</button><button type="button" class="btn sm" data-ndel title="Xóa thanh trượt">Xóa</button></div>').join(''):'<p class="hint">Chưa có thanh trượt. Gõ a = 2 hoặc a = ThanhTruot(0, 5, 0.1) vào ô lệnh rồi dùng a trong TronXoay, KhoiThietDien, BeMat; đặt hàm số: f(x) = sqrt(x).</p>'; }
 (function(){ const box=$('#numBox'); if(!box) return; const list=$('#numList');
   const setV=(row,v)=>{ const n=(so.num||[]).find(q=>q.n===row.dataset.num); if(!n) return; n.v=+v; row.querySelector('.numv').textContent=fmt(n.v,3); solidDraw(); };
   list.addEventListener('pointerdown',e=>{ if(e.target.type==='range') solidSnap(); });
@@ -303,3 +312,150 @@ let csAnim3=null;
 })();
 const refresh3S2=refresh3; refresh3=function(){ refresh3S2(); numPanel3(); csSync3(); };
 numPanel3(); csSync3();
+
+/* ================= Bước 4 (phiên bản 71): CẮT TRỤ / NÓN / CẦU (KC3), GIAO HAI TRỤ, MẶT THAM SỐ (PS3), ĐƯỜNG CONG (CV3), HÀM TỰ ĐẶT =================
+   KC3 {src:{o}|{t:'cyl'|'cone'|'sph', aS…}, pl:{spec}|{eq}, part:'nho'|'lon'|'ca'}: khối nguồn (hình trụ, hình nón, mặt cầu đã dựng, hoặc tru(r, h), non(r, h),
+   cau(R) đặt tại O, trục Oz) bị mặt phẳng cắt; giữ phần nhỏ hơn (mặc định), phần lớn hơn, hoặc cả hai (phần kia vẽ mờ). Mỗi đường sinh (trụ, nón) hoặc
+   vĩ tuyến (cầu, trục theo pháp tuyến mặt phẳng) bị cắt thành một đoạn nên lưới phần giữ lại là đúng; thiết diện tô vàng. Thể tích: trụ và cầu theo công
+   thức đúng (trụ: tích phân từng phần của chiều dài đường sinh trên đáy; cầu: chỏm cầu), nón theo tích phân số.
+   GiaoHaiTru(r): khối CS3 dạng vuongtam trên đáy tròn bán kính r (thiết diện vuông có tâm trên Ox), vẽ thêm hai hình trụ mờ.
+   BeMat(x(u,v), y(u,v), z(u,v), u, a, b, v, c, d) như GeoGebra (Surface); DuongCong(x(t), y(t), z(t), t, a, b) (Curve); hàm tự đặt f(x) = … dùng trong mọi lệnh. */
+MESHT3.KC3=1; MESHT3.PS3=1; EXT3.KC3=1; EXT3.PS3=1; EXT3.CV3=1; NM3.KC3=['W']; NM3.PS3=['c']; NM3.CV3=['k'];
+CSSH3.vuongtam={t:'hình vuông có tâm nằm trên đáy',S:'<i>a</i>²(<i>x</i>)',f:a=>a*a,o:(y1,y2,s)=>[[y1,-s/2],[y1,s/2],[y2,s/2],[y2,-s/2],[y1,-s/2]],cr:[1,2,3]};
+CSAL3.centered_square='vuongtam';
+/* ----- hàm tự đặt ----- */
+const tryEq3S4=tryEq3; tryEq3=function(s){ const m=String(s).trim().match(/^([a-df-su-w][0-9]?)\s*\(\s*([a-z])\s*\)\s*=\s*(.+)$/); if(m){ const e=m[3].trim();
+    need3(!so.uf.some(f=>f.n===m[1])&&!(so.num||[]).some(q=>!q.fx&&q.n===m[1]),'Tên “'+m[1]+'” đã được dùng.');
+    try{ compileF(parse(subst3(e).replace(/−/g,'-'),{keep:[m[2]]}),[m[2]]); }catch(er){ throw new Error('Không đọc được hàm số '+m[1]+'('+m[2]+') = '+e+'.'); }
+    so.num=(so.num||[]).filter(q=>q.n!==m[1]); so.num.push({n:m[1],fx:true,a:m[2],e:e}); so.pick=null; so.res='<span>Hàm số <b>'+esc(m[1])+'('+esc(m[2])+')</b> = '+pe3(e)+'.</span>'; return true; }
+  return tryEq3S4(s); };
+/* ----- mặt tham số, đường cong ----- */
+function fuv3(e,names){ try{ const c=compileF(parse(subst3(e,names).replace(/−/g,'-'),{keep:names}),names); return (...a)=>{ const v=Number(c(a)); return isFinite(v)?v:NaN; }; }catch(er){ return null; } }
+function psMesh3(f){ const U=f.u, W=f.v, F=f.ex.map(e=>fuv3(e,[U.n,W.n])); if(F.some(x=>!x)) return null; const a=val(subst3(U.a)), b=val(subst3(U.b)), c=val(subst3(W.a)), d=val(subst3(W.b));
+  if(![a,b,c,d].every(isFinite)||a===b||c===d) return null; const m=meshOf3((u,v)=>F.map(g=>g(u,v)),a,b,30,c,d,36); return m.P.some(r=>r.some(Boolean))?[m]:null; }
+function cvPts3(f){ const F=f.ex.map(e=>fuv3(e,[f.t.n])); if(F.some(x=>!x)) return null; const a=val(subst3(f.t.a)), b=val(subst3(f.t.b)); if(!isFinite(a)||!isFinite(b)||a===b) return null;
+  return Array.from({length:241},(_,i)=>{ const t=a+(b-a)*i/240, p=F.map(g=>g(t)); return p.every(isFinite)?p:null; }); }
+function ptsBox3(P){ let hi=[-Infinity,-Infinity,-Infinity], lo=[Infinity,Infinity,Infinity]; P.forEach(p=>{ if(p) for(let k=0;k<3;k++){ hi[k]=Math.max(hi[k],p[k]); lo[k]=Math.min(lo[k],p[k]); } }); return isFinite(hi[0])?{hi:hi,lo:lo}:null; }
+function psArgs3(raw,nArgs){ const p=args3raw(raw); return p; }
+/* ----- cắt trụ / nón / cầu ----- */
+function kcSrc3(f){ const S=f.src; if(S.o){ const o=so.uf.find(x=>x.id===S.o); if(!o) return null; const g=objG(S.o,solidPts().map); if(!g) return null;
+    if(o.type==='CY3') return {t:'cyl',a:g.a,b:g.b,r:g.r}; if(o.type==='CO3') return {t:'cone',a:g.a,b:g.b,r:g.r}; if(g.k===3) return {t:'sph',c:g.c,r:g.r}; return null; }
+  const r=val(subst3(S.r)), h=S.h!=null?val(subst3(S.h)):NaN; if(!(r>0)) return null;
+  if(S.t==='sph') return {t:'sph',c:[0,0,0],r:r}; if(!(h>0)) return null; return {t:S.t,a:[0,0,0],b:[0,0,h],r:r}; }
+function kcPlane3(f){ const L=f.pl; if(L.eq){ const m=String(L.eq).split('='); if(m.length!==2) return null; const g=fuv3('('+m[0]+')-('+m[1]+')',['x','y','z']); if(!g) return null;
+    const g0=g(0,0,0), n=[g(1,0,0)-g0,g(0,1,0)-g0,g(0,0,1)-g0], l=V3.len(n); if(!(l>1e-9)||!isFinite(g0)) return null; if(Math.abs(g(1.7,-2.3,0.9)-(g0+n[0]*1.7-n[1]*2.3+n[2]*0.9))>1e-6*(1+Math.abs(g0))) return null;
+    return {n:mul3(n,1/l),d:-g0/l}; }
+  const G=GG3(L.spec,solidPts().map); if(!G||G.k!==2) return null; const n=unit3(G.n); return {n:n,d:V3.dot(n,G.a)}; }
+const segA3=(rho,h)=>{ if(h>=rho) return PI_*rho*rho; if(h<=-rho) return 0; return rho*rho*Math.acos(-h/rho)+h*Math.sqrt(rho*rho-h*h); };
+/* thể tích phần sgn·(n·p − d) ≤ 0 của khối nguồn */
+function kcVol3(S,Pl,sgn){ const n=mul3(Pl.n,sgn), d=Pl.d*sgn;
+  if(S.t==='sph'){ const del=V3.dot(n,S.c)-d, R=S.r; if(del>=R) return 0; if(del<=-R) return 4/3*PI_*R*R*R; const h=R-del; return PI_*h*h*(3*R-h)/3; }
+  const W=V3.sub(S.b,S.a), H=V3.len(W), w=mul3(W,1/H), nw=V3.dot(n,w), np=V3.sub(n,mul3(w,nw)), pl=V3.len(np), r=S.r;
+  if(S.t==='cyl'){ const base=PI_*r*r*H;
+    if(Math.abs(nw)<1e-12){ const h=(d-V3.dot(n,S.a))/(pl||1e-18); return pl<1e-12?(V3.dot(n,S.a)<=d?base:0):H*segA3(r,h); }
+    const al=(d-V3.dot(n,S.a))/(H*nw), be=-pl/(H*nw); // t*(x) = al + be·x; giữ t ≤ t* nếu nw > 0
+    const F0=x=>x*Math.sqrt(Math.max(0,r*r-x*x))+r*r*Math.asin(Math.max(-1,Math.min(1,x/r))), F1=x=>-2/3*Math.pow(Math.max(0,r*r-x*x),1.5);
+    const cuts=[-r,r]; if(Math.abs(be)>1e-15){ [(0-al)/be,(1-al)/be].forEach(x=>{ if(x>-r&&x<r) cuts.push(x); }); } cuts.sort((p,q)=>p-q);
+    let L=0; for(let i=0;i+1<cuts.length;i++){ const x0=cuts[i], x1=cuts[i+1], tm=al+be*(x0+x1)/2; if(tm>=1) L+=F0(x1)-F0(x0); else if(tm>0) L+=al*(F0(x1)-F0(x0))+be*(F1(x1)-F1(x0)); }
+    const Vlow=H*L; return nw>0?Vlow:base-Vlow; }
+  // nón: mặt phẳng vuông góc với trục thì tính đúng (khối nón cụt / nón nhỏ), còn lại tích phân số theo chiều cao
+  if(pl<1e-12){ const ts=Math.max(0,Math.min(1,(d-V3.dot(n,S.a))/(nw*H))), low=PI_*r*r*H/3*(1-Math.pow(1-ts,3)); return nw>0?low:PI_*r*r*H/3-low; }
+  const N=4000; let s=0; for(let i=0;i<=N;i++){ const t=i/N, rho=r*(1-t), c=d-V3.dot(n,S.a)-nw*H*t, A=pl<1e-12?(c>=0?PI_*rho*rho:0):segA3(rho,c/pl); s+=(i===0||i===N?1:i%2?4:2)*A; } return s*H/N/3; }
+function kcFull3(S){ if(S.t==='sph') return 4/3*PI_*S.r**3; const H=dist3(S.a,S.b); return S.t==='cyl'?PI_*S.r*S.r*H:PI_*S.r*S.r*H/3; }
+/* lưới phần giữ lại và các điểm nằm trên mặt phẳng (để dựng thiết diện) */
+function kcPart3(S,Pl,sgn){ const n=mul3(Pl.n,sgn), d=Pl.d*sgn, G=[], on=[], NT=24, NC=48;
+  const clip=(P0,P1)=>{ const s0=V3.dot(n,P0)-d, s1=V3.dot(n,P1)-d; if(s0<=0&&s1<=0) return [0,1]; if(s0>0&&s1>0) return null; const tc=s0/(s0-s1); return s0<=0?[0,tc]:[tc,1]; };
+  if(S.t==='sph'){ const del=V3.dot(n,S.c)-d, R=S.r, B=basis3(n); if(del>=R) return {G:[],on:[]}; const ph0=del<=-R?0:Math.acos(Math.max(-1,Math.min(1,-del/R)));
+    const pt=(ph,th)=>add3(S.c,add3(add3(mul3(B[0],R*Math.sin(ph)*Math.cos(th)),mul3(B[1],R*Math.sin(ph)*Math.sin(th))),mul3(n,R*Math.cos(ph))));
+    G.push({P:Array.from({length:NT+1},(_,i)=>{ const ph=ph0+(PI_-ph0)*i/NT; return Array.from({length:NC+1},(_,j)=>pt(ph,2*PI_*j/NC)); }),nu:NT,nv:NC});
+    if(ph0>0) for(let j=0;j<NC;j++) on.push(pt(ph0,2*PI_*j/NC)); return {G:G,on:on}; }
+  const W=V3.sub(S.b,S.a), B=basis3(unit3(W)), dir=th=>add3(mul3(B[0],Math.cos(th)),mul3(B[1],Math.sin(th))), cone=S.t==='cone';
+  // mặt xung quanh: đường sinh tại góc θ
+  const lat=Array.from({length:NC+1},(_,j)=>{ const th=2*PI_*j/NC, P0=add3(S.a,mul3(dir(th),S.r)), P1=cone?S.b:add3(S.b,mul3(dir(th),S.r)), iv=clip(P0,P1); if(!iv) return null;
+    if(iv[0]>1e-9) on.push(lerp3(P0,P1,iv[0])); if(iv[1]<1-1e-9) on.push(lerp3(P0,P1,iv[1])); return Array.from({length:NT+1},(_,i)=>lerp3(P0,P1,iv[0]+(iv[1]-iv[0])*i/NT)); });
+  G.push({P:Array.from({length:NT+1},(_,i)=>lat.map(c=>c?c[i]:null)),nu:NT,nv:NC});
+  // đáy (trụ: hai đáy): bán kính tại góc θ
+  (cone?[S.a]:[S.a,S.b]).forEach(C=>{ const rad=Array.from({length:NC+1},(_,j)=>{ const P1=add3(C,mul3(dir(2*PI_*j/NC),S.r)), iv=clip(C,P1); if(!iv) return null;
+      if(iv[0]>1e-9) on.push(lerp3(C,P1,iv[0])); if(iv[1]<1-1e-9) on.push(lerp3(C,P1,iv[1])); return Array.from({length:9},(_,i)=>lerp3(C,P1,iv[0]+(iv[1]-iv[0])*i/8)); });
+    G.push({P:Array.from({length:9},(_,i)=>rad.map(c=>c?c[i]:null)),nu:8,nv:NC,noU:true,flat:true}); });
+  return {G:G,on:on}; }
+function kcSection3(on,Pl){ if(on.length<3) return null; const c=on.reduce((s,p)=>add3(s,mul3(p,1/on.length)),[0,0,0]), B=basis3(Pl.n), uniq=[];
+  on.forEach(p=>{ if(!uniq.some(q=>dist3(p,q)<1e-7)) uniq.push(p); }); if(uniq.length<3) return null;
+  uniq.sort((p,q)=>{ const a=V3.sub(p,c), b=V3.sub(q,c); return Math.atan2(V3.dot(a,B[1]),V3.dot(a,B[0]))-Math.atan2(V3.dot(b,B[1]),V3.dot(b,B[0])); }); return uniq; }
+function kcInfo3(f){ const S=kcSrc3(f), Pl=kcPlane3(f); if(!S||!Pl) return null; const v1=kcVol3(S,Pl,1), full=kcFull3(S), v2=full-v1;
+  const sgn=f.part==='lon'?(v1>=v2?1:-1):(v1<=v2?1:-1); return {S:S,Pl:Pl,sgn:sgn,V:sgn===1?v1:v2,full:full}; }
+function kcMesh3(f){ const I=kcInfo3(f); if(!I) return null; const A=kcPart3(I.S,I.Pl,I.sgn), G=A.G.slice(), sec=kcSection3(A.on,I.Pl);
+  if(f.part==='ca'){ const B=kcPart3(I.S,I.Pl,-I.sgn); B.G.forEach(m=>{ m.ghost=true; m.col='#9AA7BD'; G.push(m); }); }
+  if(sec){ const c=sec.reduce((s,p)=>add3(s,mul3(p,1/sec.length)),[0,0,0]), ring=sec.concat([sec[0]]); G.push({P:ring.map(p=>[p,c]),nu:ring.length-1,nv:1,noU:true,noV:true,flat:true,sec:true,col:CSSEC}); }
+  return G; }
+function kcSecInfo3(I){ const S=I.S, n=I.Pl.n, d=I.Pl.d;
+  if(S.t==='sph'){ const del=V3.dot(n,S.c)-d; if(Math.abs(del)>=S.r) return null; return {k:'hình tròn bán kính '+fe(Math.sqrt(S.r*S.r-del*del)),A:PI_*(S.r*S.r-del*del)}; }
+  const W=V3.sub(S.b,S.a), H=V3.len(W), w=mul3(W,1/H), nw=V3.dot(n,w), np=V3.sub(n,mul3(w,nw)), pl=V3.len(np), r=S.r;
+  if(S.t==='cyl'){ if(Math.abs(nw)<1e-12){ const h=Math.abs((d-V3.dot(n,S.a))/(pl||1)); if(h>=r) return null; return {k:'hình chữ nhật',A:2*Math.sqrt(r*r-h*h)*H}; }
+    const al=(d-V3.dot(n,S.a))/(H*nw), be=-pl/(H*nw), F0=x=>x*Math.sqrt(Math.max(0,r*r-x*x))+r*r*Math.asin(Math.max(-1,Math.min(1,x/r)));
+    const lo=Math.abs(be)<1e-15?(al>=0&&al<=1?-r:r):Math.max(-r,Math.min((0-al)/be,(1-al)/be)), hi=Math.abs(be)<1e-15?(al>=0&&al<=1?r:-r):Math.min(r,Math.max((0-al)/be,(1-al)/be));
+    if(hi<=lo) return null; const A=(F0(hi)-F0(lo))/Math.abs(nw), full=lo<=-r+1e-12&&hi>=r-1e-12; return {k:pl<1e-12?'hình tròn':full?'elip':'một phần elip (giới hạn bởi cung elip và dây cung trên đáy)',A:A}; }
+  if(pl<1e-12){ const ts=(d-V3.dot(n,S.a))/(nw*H); if(ts<=0||ts>=1) return null; const rho=r*(1-ts); return {k:'hình tròn bán kính '+fe(rho),A:PI_*rho*rho}; }
+  const A=kcPart3(S,I.Pl,I.sgn), sec=kcSection3(A.on,I.Pl); if(!sec) return null; const area=polyArea(sec), lat=A.on.length, ang=Math.asin(Math.min(1,Math.abs(nw))), half=Math.atan(r/H);
+  const base=sec.some(p=>Math.abs(V3.dot(V3.sub(p,S.a),w))<1e-7), kind=pl<1e-12?'hình tròn':base?'giới hạn bởi một cung '+(ang>PI_/2-half+1e-9?'elip':Math.abs(ang-(PI_/2-half))<1e-9?'parabol':'hypebol')+' và dây cung trên đáy':'elip';
+  return {k:kind,A:area,approx:true}; }
+function kcDesc3(f){ const I=kcInfo3(f), nm='<b>'+esc(f.n||'W')+'</b>'; if(!I) return 'Khối '+nm+' <span class="hint">khối nguồn hoặc mặt phẳng không xác định</span>';
+  const srcN=f.src.o?objName3(f.src.o):f.src.t==='cyl'?'hình trụ bán kính '+pe3(f.src.r)+', chiều cao '+pe3(f.src.h)+' (trục Oz)':f.src.t==='cone'?'hình nón bán kính '+pe3(f.src.r)+', chiều cao '+pe3(f.src.h)+' (trục Oz)':'khối cầu tâm O bán kính '+pe3(f.src.r);
+  const plN=f.pl.eq?'('+pe3(f.pl.eq)+')':objName3(Array.isArray(f.pl.spec)?null:f.pl.spec)||'mặt phẳng', si=kcSecInfo3(I), kind=I.S.t==='sph'?'khối cầu':I.S.t==='cyl'?'khối trụ':'khối nón';
+  if(I.V<=1e-12) return 'Khối '+nm+': mặt phẳng '+plN+' không cắt '+kind+'.';
+  return 'Khối '+nm+': '+(f.part==='ca'?'hai phần':'phần '+(f.part==='lon'?'lớn':'nhỏ')+' hơn')+' của '+(f.src.o?kind+' '+srcN:srcN)+' bị mặt phẳng '+plN+' cắt; '+(si?'thiết diện: '+si.k+(isFinite(si.A)?', <i>S</i> '+(si.approx?'≈ '+fmt(si.A,3):'= '+valPi3(si.A)):'')+'; ':'')+'<i>V</i> = <b>'+valPi3(I.V)+'</b> (cả khối '+valPi3(I.full)+')'; }
+function kcArgs3(raw){ const p=args3raw(raw); need3(p.length>=2,'Cú pháp: CatKhoi(khối, mặt phẳng), ví dụ CatKhoi(tru(2, 4), z = x), CatKhoi(Tr, (P)), CatKhoi(cau(3), (P), phan = lon).');
+  const o={part:'nho'}; let m; const src=p[0].trim();
+  if((m=src.match(/^(tru|cylinder)\s*\((.+)\)$/i))){ const q=splitArgs3(m[2]); need3(q.length===2,'tru(r, h)'); o.src={t:'cyl',r:q[0],h:q[1]}; }
+  else if((m=src.match(/^(non|cone)\s*\((.+)\)$/i))){ const q=splitArgs3(m[2]); need3(q.length===2,'non(r, h)'); o.src={t:'cone',r:q[0],h:q[1]}; }
+  else if((m=src.match(/^(cau|sphere)\s*\((.+)\)$/i))){ o.src={t:'sph',r:m[2].trim()}; }
+  else { const a=argOf3(src); need3(a.o,'Khối cần cắt là hình trụ, hình nón, mặt cầu đã dựng (gọi bằng tên) hoặc tru(r, h), non(r, h), cau(R).'); const t=(so.uf.find(x=>x.id===a.o)||{}).type; need3(t==='CY3'||t==='CO3'||t==='S3'||t==='sph','Chỉ cắt được hình trụ, hình nón, mặt cầu.'); o.src={o:a.o}; }
+  const pl=p[1].trim(); if(/=/.test(pl)&&!/^\(?[A-Za-zα-ω]\)?\s*$/.test(pl)) o.pl={eq:pl.replace(/^\((.*)\)$/,'$1')}; else { const a=argOf3(pl); need3(kind3(a)===2,'Đối số thứ hai là mặt phẳng: (P), (ABC) hoặc phương trình như z = x.'); o.pl={spec:spec3(a)}; }
+  p.slice(2).forEach(s=>{ const t=s.trim().toLowerCase().replace(/\s+/g,''); if(/^(phan|part)=(lon|large|larger)$/.test(t)) o.part='lon'; else if(/^(phan|part)=(nho|small|smaller)$/.test(t)) o.part='nho'; else if(/^(phan|part)=(ca|both)$/.test(t)) o.part='ca'; else need3(false,'Tùy chọn: phan = nho | lon | ca.'); });
+  return o; }
+/* ----- gắn vào các hàm chung ----- */
+const meshList3S3=meshList3; meshList3=function(M,rad){ const out=meshList3S3(M,rad); so.uf.forEach(f=>{ if(so.hide[f.id]) return; const g=f.type==='KC3'?kcMesh3(f):f.type==='PS3'?psMesh3(f):null; if(g) out[f.id]=g; }); return out; };
+const meshBox3S3=meshBox3; meshBox3=function(hiC,loC){ let any=meshBox3S3(hiC,loC); so.uf.forEach(f=>{ if(so.hide[f.id]) return; let b=null;
+    if(f.type==='KC3'||f.type==='PS3'){ const G=f.type==='KC3'?kcMesh3(f):psMesh3(f); if(G) b=ptsBox3([].concat(...G.map(m=>[].concat(...m.P)))); } else if(f.type==='CV3'){ const P=cvPts3(f); if(P) b=ptsBox3(P); }
+    if(!b) return; any=true; for(let k=0;k<3;k++){ hiC[k]=Math.max(hiC[k],b.hi[k]); loC[k]=Math.min(loC[k],b.lo[k]); } }); return any; };
+const csMesh3S3=csMesh3; csMesh3=function(f){ const G=csMesh3S3(f); if(!G||!f.st) return G; const P=csProf3(f); if(!P) return G; const r=P.hi, L=1.35*r;
+  G.push({P:Array.from({length:13},(_,i)=>Array.from({length:49},(_,j)=>{ const th=2*PI_*j/48; return [r*Math.cos(th),r*Math.sin(th),-L+2*L*i/12]; })),nu:12,nv:48,ghost:true,col:'#8FA3C4'});
+  G.push({P:Array.from({length:13},(_,i)=>Array.from({length:49},(_,j)=>{ const th=2*PI_*j/48; return [r*Math.cos(th),-L+2*L*i/12,r*Math.sin(th)]; })),nu:12,nv:48,ghost:true,col:'#C49A8F'}); return G; };
+const descExt3S3=descExt3; descExt3=function(f,M){
+  if(f.type==='KC3') return kcDesc3(f);
+  if(f.type==='PS3') return 'Mặt tham số <b>'+esc(f.n||'c')+'</b>: (<i>x</i>; <i>y</i>; <i>z</i>) = ('+f.ex.map(pe3).join('; ')+'), '+esc(f.u.n)+' ∈ ['+pe3(f.u.a)+'; '+pe3(f.u.b)+'], '+esc(f.v.n)+' ∈ ['+pe3(f.v.a)+'; '+pe3(f.v.b)+']'+(psMesh3(f)?'':' <span class="hint">chưa vẽ được: kiểm tra biểu thức, khoảng</span>');
+  if(f.type==='CV3') return 'Đường cong <b>'+esc(f.n||'k')+'</b>: (<i>x</i>; <i>y</i>; <i>z</i>) = ('+f.ex.map(pe3).join('; ')+'), '+esc(f.t.n)+' ∈ ['+pe3(f.t.a)+'; '+pe3(f.t.b)+']';
+  if(f.type==='CS3'&&f.st) return descExt3S3(f,M).replace(/^Khối (<b>[^<]*<\/b>): đáy là hình tròn tâm O bán kính ([^;]+); thiết diện vuông góc với Ox là hình vuông có tâm nằm trên đáy/,'Khối $1 là giao của hai hình trụ <i>x</i>² + <i>y</i>² ≤ R², <i>x</i>² + <i>z</i>² ≤ R² (R = $2); thiết diện vuông góc với Ox là hình vuông');
+  return descExt3S3(f,M); };
+const extentExt3S3=extentExt3; extentExt3=function(f,M){ if(f.type!=='KC3'&&f.type!=='PS3'&&f.type!=='CV3') return extentExt3S3(f,M); const hi=[-1e9,-1e9,-1e9], lo=[1e9,1e9,1e9]; if(!meshBox3S3) return 0;
+  let b=null; if(f.type==='CV3'){ const P=cvPts3(f); b=P&&ptsBox3(P); } else { const G=f.type==='KC3'?kcMesh3(f):psMesh3(f); b=G&&ptsBox3([].concat(...G.map(m=>[].concat(...m.P)))); }
+  if(!b) return 0; let r=0; for(let i=0;i<8;i++) r=Math.max(r,dist3([i&1?b.hi[0]:b.lo[0],i&2?b.hi[1]:b.lo[1],i&4?b.hi[2]:b.lo[2]],so.c)); return r; };
+const facePoly3S3=facePoly3; facePoly3=function(f,M){ return f.type==='CV3'?null:facePoly3S3(f,M); };
+const drawExt3S3=drawExt3; drawExt3=function(f,X){
+  if(f.type==='CV3'){ const P=cvPts3(f); if(!P) return {h:'',hits:'',pk:''}; const S=P.filter(Boolean).map(X.pr); return {h:curve3(P,'ucurve',X),hits:S.length>1?'<polyline class="ohit" data-o="'+f.id+'" points="'+S.map(q=>X.f1(q[0])+','+X.f1(q[1])).join(' ')+'" style="fill:none;stroke-width:12"/>':'',pk:S.length>1?'<polyline class="usl pk" points="'+S.map(q=>X.f1(q[0])+','+X.f1(q[1])).join(' ')+'" style="fill:none"/>':''}; }
+  if(f.type==='KC3'||f.type==='PS3'){ const G=X.mesh&&X.mesh[f.id]; if(!G) return {h:'',hits:'',pk:''}; const out=meshDraw3(G,X,f);
+    if(f.type==='KC3'){ const sec=G.find(m=>m.sec); if(sec){ const ring=sec.P.map(r=>r[0]); out.h+=curve3(ring,'umsh usecl',X); if(X.fill!==false) out.h+=X.poly(ring.map(X.pr),'usecf',' style="fill:'+CSSEC+';fill-opacity:.45;stroke:none"'); } }
+    return out; }
+  return drawExt3S3(f,X); };
+/* ----- lệnh ----- */
+(function(){ const add=(names,syn,desc,fn)=>{ const C=[names,syn,desc,fn]; C.raw=true; SC.push(C); };
+  add(['CatKhoi','CutSolid'],'CatKhoi(khối, mặt phẳng)','Cắt hình trụ, hình nón, mặt cầu bằng một mặt phẳng: CatKhoi(Tr, (P)), CatKhoi(tru(2, 4), z = x) (trụ đáy tại O, trục Oz), CatKhoi(non(2, 4), (P)), CatKhoi(cau(3), z = 1); giữ phần nhỏ hơn, thêm phan = lon hoặc phan = ca (cả hai phần, phần kia vẽ mờ). Thiết diện tô vàng, thể tích phần giữ lại.',
+    (a,n)=>{ const o=kcArgs3(a), f=Object.assign({id:nid('f'),type:'KC3',n:n?objNameOk3(n):objName3New('KC3')},o); need3(kcInfo3(f),'Không xác định được khối hoặc mặt phẳng (phương trình mặt phẳng phải bậc nhất).'); if(o.src.o) so.hide[o.src.o]=true;
+      if(so.kind!=='free'&&!so.up.length&&!so.us.length&&!so.uf.length&&!so.ms.length){ so.kind='free'; so.d={}; renderDims(); solidModel(); }
+      so.uf.push(f); so.pick=f.id; so.res='<span>'+kcDesc3(f)+'</span>'; return ''; });
+  add(['GiaoHaiTru','TwoCylinders'],'GiaoHaiTru(r)','Khối là giao của hai hình trụ bán kính r có trục Oz và Oy (x² + y² ≤ r², x² + z² ≤ r²): thiết diện vuông góc với Ox là hình vuông, V = 16r³/3; vẽ kèm hai hình trụ mờ.',
+    (a,n)=>{ const q=args3raw(a); need3(q.length>=1&&val(subst3(q[0]))>0,'Cú pháp: GiaoHaiTru(r), r > 0.'); const e=csAdd3('vuongtam; tron('+q[0]+')'+(q.slice(1).length?'; '+q.slice(1).join('; '):''),n&&objNameOk3(n)); const f=so.uf[so.uf.length-1]; f.st=true; so.res='<span>'+descExt3(f)+'</span>'; return e; });
+  add(['BeMat','BềMặt','Surface'],'BeMat(x(u,v), y(u,v), z(u,v), u, a, b, v, c, d)','Mặt tham số như GeoGebra, ví dụ BeMat(u, sqrt(u) cos(v), sqrt(u) sin(v), u, 0, 4, v, 0, 2pi); dùng được hàm tự đặt f(x) = … và thanh trượt.',
+    (a,n)=>{ const p=args3raw(a); need3(p.length===9,'Cú pháp: BeMat(x(u,v), y(u,v), z(u,v), u, a, b, v, c, d).'); const un=p[3].trim(), vn=p[6].trim(); need3(/^[a-z]$/.test(un)&&/^[a-z]$/.test(vn)&&un!==vn,'Tên hai tham số là hai chữ cái thường khác nhau, ví dụ u, v.');
+      const f={id:nid('f'),type:'PS3',n:n?objNameOk3(n):objName3New('PS3'),ex:p.slice(0,3),u:{n:un,a:p[4],b:p[5]},v:{n:vn,a:p[7],b:p[8]}}; need3(psMesh3(f),'Không vẽ được mặt: kiểm tra biểu thức (biến '+un+', '+vn+') và khoảng.');
+      if(so.kind!=='free'&&!so.up.length&&!so.us.length&&!so.uf.length&&!so.ms.length){ so.kind='free'; so.d={}; renderDims(); solidModel(); }
+      so.uf.push(f); so.pick=f.id; so.res='<span>'+descExt3(f)+'</span>'; if(so.uf.filter(x=>MESHT3[x.type]).length===1){ so.yaw=-0.5; so.pitch=0.38; so.zoom=1; } return ''; });
+  add(['DuongCong','ĐườngCong','Curve'],'DuongCong(x(t), y(t), z(t), t, a, b)','Đường cong tham số trong không gian, ví dụ DuongCong(t, sqrt(t), 0, t, 0, 4) (đồ thị y = √x trong mặt Oxy), DuongCong(cos(t), sin(t), t/4, t, 0, 4pi).',
+    (a,n)=>{ const p=args3raw(a); need3(p.length===6,'Cú pháp: DuongCong(x(t), y(t), z(t), t, a, b).'); const tn=p[3].trim(); need3(/^[a-z]$/.test(tn),'Tên tham số là một chữ cái thường, ví dụ t.');
+      const f={id:nid('f'),type:'CV3',n:n?objNameOk3(n):objName3New('CV3'),ex:p.slice(0,3),t:{n:tn,a:p[4],b:p[5]}}; const P=cvPts3(f); need3(P&&P.filter(Boolean).length>1,'Không vẽ được đường cong: kiểm tra biểu thức và khoảng.');
+      so.uf.push(f); so.pick=f.id; so.res='<span>'+descExt3(f)+'</span>'; return ''; });
+})();
+/* nhóm Hình mẫu mặt cong: dựng trên hình trống (hoàn tác được về hình trước) */
+(function(){ const box=$('#tplBox'); if(!box) return; box.addEventListener('click',e=>{ const b=e.target.closest('[data-tpl3]'); if(!b) return; let cmds=[]; try{ cmds=JSON.parse(b.dataset.tpl3); }catch(er){ return; }
+  solidSnap(); solidSet('free'); so.num=[]; const bad=[]; cmds.forEach(c=>{ try{ runSolid(c); }catch(er){ bad.push(c+': '+er.message); } }); refresh3();
+  const M=solidPts().map, t=so.pick?objDesc(so.pick,M):''; smsg(bad.length?'Không dựng được: '+bad.join(' ; '):'Đã dựng: '+String(t||'').replace(/<[^>]+>/g,''),!!bad.length); }); })();

@@ -50,7 +50,7 @@ Mục tiêu: vẽ được các hình tính thể tích của Toán 12 (khối t
 | 1 | Tô mặt cong có đổ bóng, nét khuất bằng bộ đệm độ sâu (`toanpad/src/05c_mat_cong.js`), áp dụng cho mặt z = f(x, y) | Xong (phiên bản 68) |
 | 2 | Khối tròn xoay mở rộng: đồ thị y = f(x) trong không gian, quay quanh Ox / Oy / đường song song trục, miền giữa hai đường (có lỗ), góc quay < 360°, thể tích V = π∫f² | Xong (phiên bản 69) |
 | 3 | Khối theo thiết diện: đáy là miền giữa hai đường hoặc hình tròn / elip; thiết diện vuông, tam giác đều, tam giác vuông cân, nửa tròn, chữ nhật cao k·a, viên phân parabol; thanh trượt thiết diện tại x, nhãn S(x), V = ∫S(x)dx (ẩn được “V = ?”); nhãn chữ trên hình; thanh trượt số | Xong (phiên bản 70) |
-| 4 | Cắt trụ, nón, cầu bằng mặt phẳng (thiết diện elip, khối nêm); mẫu giao hai trụ; mặt tham số `BeMat` / `Surface`, đường cong `DuongCong` / `Curve` | Chưa làm |
+| 4 | Cắt trụ, nón, cầu bằng mặt phẳng (thiết diện elip, khối nêm); mẫu giao hai trụ; mặt tham số `BeMat` / `Surface`, đường cong `DuongCong` / `Curve` | Xong (phiên bản 71) |
 
 ## Đã xong hoặc đã quyết định không làm (13/11/2026)
 

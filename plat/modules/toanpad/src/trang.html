@@ -709,6 +709,11 @@ button.btn[aria-pressed="true"],.gsteps .btn[aria-pressed="true"],.slrow .btn[ar
         <div class="row" id="csXRow" hidden><label class="lab" for="csX">Thiết diện tại x =</label><input type="range" id="csX" class="grow" min="0" max="1" step="0.01" value="0.5"><span id="csXV" class="hint"></span><button type="button" class="btn sm" id="csPlay" aria-pressed="false">Chạy</button><span class="hint">khối <span id="csXN"></span></span></div>
         <p class="hint" id="csMsg" aria-live="polite">Đáy nằm trong mặt Oxy; thiết diện vuông góc với Ox dựng trên dây cung a(x). Gõ lệnh cũng được: KhoiThietDien(tamgiacdeu, tron(3)).</p>
       </div>
+      <div class="group" id="tplBox">
+        <h2>Hình mẫu mặt cong</h2>
+        <div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn sm" data-tpl3='["CatKhoi(tru(2, 4), z = x)"]'>Khối nêm (trụ cắt qua đường kính đáy)</button><button type="button" class="btn sm" data-tpl3='["CatKhoi(tru(2, 4), z = 2 + 0.5x, phan = ca)"]'>Thiết diện elip của hình trụ</button><button type="button" class="btn sm" data-tpl3='["CatKhoi(cau(3), z = 1, phan = ca)"]'>Chỏm cầu</button><button type="button" class="btn sm" data-tpl3='["GiaoHaiTru(2)"]'>Giao hai hình trụ</button><button type="button" class="btn sm" data-tpl3='["CatKhoi(non(2, 4), z = 1 + 0.4x, phan = ca)"]'>Nón cắt bởi mặt phẳng nghiêng</button><button type="button" class="btn sm" data-tpl3='["f(x) = sqrt(x)", "a = 0", "b = 4", "c = BeMat(u, f(u) cos(v), f(u) sin(v), u, a, b, v, 0, 2pi)", "DuongCong(t, f(t), 0, t, a, b + 1)"]'>Mặt tròn xoay bằng BeMat (như GeoGebra)</button><button type="button" class="btn sm" data-tpl3='["DuongCong(2cos(t), 2sin(t), t/3, t, 0, 6pi)"]'>Đường xoắn ốc</button></div>
+        <p class="hint">Mỗi hình mẫu dựng trên hình trống; xem lệnh đã dùng trong Danh sách đối tượng để sửa lại. Lệnh: CatKhoi, GiaoHaiTru, BeMat, DuongCong, f(x) = ….</p>
+      </div>
       <div class="group" id="numBox">
         <h2>Thanh trượt</h2>
         <div id="numList"></div>

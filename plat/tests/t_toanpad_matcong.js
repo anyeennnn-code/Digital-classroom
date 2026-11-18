@@ -1,4 +1,6 @@
 // Kiểm thử ToánPad – Hình không gian, mặt cong (kế hoạch 4 bước từ 18/11/2026).
+// Bước 4: CatKhoi (trụ, nón, cầu cắt bởi mặt phẳng: khối nêm, thiết diện elip, chỏm cầu, phần lớn / cả hai, khối đã dựng), GiaoHaiTru, BeMat như GeoGebra
+// (hàm tự đặt f(x), thanh trượt), DuongCong, nhóm Hình mẫu mặt cong.
 // Bước 3: khối theo thiết diện (KhoiThietDien / ô nhập nhanh): thể tích các dạng thiết diện, đáy miền / tròn / elip, thanh kéo thiết diện, V = ?, chú thích,
 // nhãn chữ NhanChu, thanh trượt số dùng trong lệnh khối (kéo đổi hình, chạy tự động), lưu khi tải lại.
 // Bước 2: khối tròn xoay (TronXoay / ô nhập nhanh): thể tích quanh Ox, Oy, y = k, miền giữa hai đồ thị, góc quay < 360° có mặt cắt, lỗi, tải lại trang, tiếng Anh.
@@ -116,6 +118,34 @@ const D = path.resolve('dist');
     check('Tải lại trang: thanh trượt và khối theo thanh trượt còn nguyên', (await page.locator('#numList [data-num="b"]').count()) === 1 && (await page.locator('#solidList').innerText()).includes('= 2π'));
     await page.click('#tpLang'); await page.waitForTimeout(200);
     check('Tiếng Anh: Solid with known cross-sections, Sliders', (await page.textContent('#csBox')).includes('Solid with known cross-sections') && (await page.textContent('#numBox')).includes('Sliders'));
+    await page.click('#tpLang'); await page.waitForTimeout(100);
+    // ===== bước 4: cắt khối, giao hai trụ, mặt tham số, đường cong =====
+    await page.click('#solidClear'); await page.waitForTimeout(60);
+    t = await V('CatKhoi(tru(2, 4), z = x)'); check('Khối nêm: trụ r = 2 cắt bởi z = x qua đường kính đáy → V = 16/3, thiết diện một phần elip S = 2√2π', t.includes('V = 16/3') && t.includes('2√2π') && t.includes('một phần elip'), t);
+    check('Khối nêm vẽ mặt tô bóng và thiết diện tô vàng', (await cnt('polygon.umesh')) > 300 && (await cnt('.usecl')) >= 1);
+    t = await V('CatKhoi(tru(2, 4), z = 2 + 0.5x)'); check('Mặt phẳng nghiêng cắt hết trụ: thiết diện elip S = 2√5π, V = 8π', t.includes('elip, ') && t.includes('2√5π') && t.includes('V = 8π'), t);
+    t = await V('CatKhoi(cau(3), z = 1)'); check('Chỏm cầu: R = 3, mặt phẳng z = 1 → thiết diện tròn r = 2√2, S = 8π, V = 28π/3', t.includes('2√2') && t.includes('S = 8π') && t.includes('V = 28π/3'), t);
+    t = await V('CatKhoi(cau(3), z = 1, phan = lon)'); check('phan = lon: phần lớn hơn V = 80π/3', t.includes('80π/3'), t);
+    t = await V('CatKhoi(non(2, 4), z = 1)'); check('Nón cắt bởi mặt phẳng vuông góc trục: thiết diện tròn r = 3/2, phần nhỏ V = 9π/4', t.includes('3/2') && t.includes('V = 9π/4'), t);
+    t = await V('CatKhoi(cau(3), z = 1, phan = ca)'); check('phan = ca: vẽ cả phần kia (mờ)', t.includes('hai phần') && (await page.evaluate(() => [...document.querySelectorAll('#solidSvg polygon.umesh')].some((p) => +p.style.fillOpacity > 0 && +p.style.fillOpacity < 0.2))), t);
+    await V('A1 = (0; 0; 0)'); await V('B1 = (0; 0; 3)'); await V('Tr = HinhTru(A1, B1, 1)'); await V('(P): z = 1.5');
+    t = await V('CatKhoi(Tr, (P))'); check('Cắt hình trụ đã dựng bằng mặt phẳng (P): V = 3π/2, ẩn hình trụ gốc', t.includes('V = 3π/2') && (await cnt('.ucy')) === 0, t);
+    t = await V('CatKhoi(tru(2, 4), x^2 = 1)'); check('Phương trình không bậc nhất: báo lỗi', t.includes('bậc nhất') || t.includes('Không xác định'), t);
+    t = await V('GiaoHaiTru(2)'); check('Giao hai hình trụ r = 2: V = 128/3, vẽ hai trụ mờ', t.includes('giao của hai hình trụ') && t.includes('128/3'), t);
+    t = await V('f(x) = sqrt(x)'); check('Hàm tự đặt f(x) = sqrt(x): hiện trong nhóm Thanh trượt', (await page.textContent('#numList')).includes('f(x)'), t);
+    await V('a = 0'); await V('b = 4');
+    t = await V('c = BeMat(u, f(u) cos(v), f(u) sin(v), u, a, b, v, 0, 2π)'); check('BeMat như GeoGebra (hàm f, thanh trượt a, b, 2π): vẽ mặt tham số', t.includes('Mặt tham số c') && (await cnt('polygon.umesh')) > 600, t);
+    t = await V('DuongCong(t, f(t), 0, t, 0, 6)'); check('DuongCong: đồ thị y = √x trong không gian', t.includes('Đường cong') && (await cnt('polyline.ucurve')) >= 1, t);
+    t = await V('Surface(u, v, u^2 - v^2, u, -1, 1, v, -1, 1)'); check('Tên tiếng Anh Surface: yên ngựa z = u² − v²', t.includes('Mặt tham số'), t);
+    t = await V('BeMat(u, v, w, u, 0, 1, v, 0, 1)'); check('BeMat có biến lạ: báo lỗi', t.includes('Không vẽ được') || t.includes('Không'), t);
+    await page.click('#tplBox [data-tpl3]:nth-child(1)'); await page.waitForTimeout(150);
+    t = await page.textContent('#solidMsg'); check('Hình mẫu “Khối nêm”: dựng trên hình trống, V = 16/3', t.includes('16/3') && (await page.locator('#solidList').innerText()).split('Khối ').length - 1 === 1, t);
+    await page.click('#tplBox [data-tpl3]:nth-child(6)'); await page.waitForTimeout(200);
+    t = await page.textContent('#solidMsg'); check('Hình mẫu BeMat như GeoGebra dựng đủ (hàm, thanh trượt, mặt, đường cong)', !t.includes('Không dựng được') && (await page.locator('#numList [data-num]').count()) === 3, t);
+    await page.waitForTimeout(500); await page.reload(); await page.waitForTimeout(600);
+    check('Tải lại trang: mặt tham số, đường cong, hàm tự đặt còn nguyên', (await cnt('polygon.umesh')) > 600 && (await cnt('polyline.ucurve')) >= 1 && (await page.textContent('#numList')).includes('f(x)'));
+    await page.click('#tpLang'); await page.waitForTimeout(200);
+    check('Tiếng Anh: Curved-solid templates', (await page.textContent('#tplBox')).includes('Curved-solid templates'));
     await page.click('#tpLang'); await page.waitForTimeout(100);
     await page.evaluate(() => { localStorage.setItem('phs.theme', '"dark"'); }); await page.reload(); await page.waitForTimeout(500);
     check('Giao diện tối: mặt cong vẫn vẽ, lưu lại sau khi tải lại trang', (await cnt('polygon.umesh')) >= 600);

@@ -169,4 +169,13 @@ enAdd({"Tô mặt":"Paint faces","Điểm chia theo tỉ số":"Point dividing a
 "khối":"solid",
 "Xóa thanh trượt":"Delete slider",
 "Đáy nằm trong mặt Oxy; thiết diện vuông góc với Ox dựng trên dây cung a(x). Gõ lệnh cũng được: KhoiThietDien(tamgiacdeu, tron(3)).":"The base lies in the Oxy plane; cross-sections perpendicular to Ox stand on the chord a(x). You can also type CrossSectionSolid(equilateral, circle(3)).",
-"Chưa có thanh trượt. Gõ a = 2 hoặc a = ThanhTruot(0, 5, 0.1) vào ô lệnh rồi dùng a trong TronXoay, KhoiThietDien.":"No sliders yet. Type a = 2 or a = Slider(0, 5, 0.1) in the command box, then use a in Revolve or CrossSectionSolid."});
+"Chưa có thanh trượt. Gõ a = 2 hoặc a = ThanhTruot(0, 5, 0.1) vào ô lệnh rồi dùng a trong TronXoay, KhoiThietDien.":"No sliders yet. Type a = 2 or a = Slider(0, 5, 0.1) in the command box, then use a in Revolve or CrossSectionSolid.",
+"Hình mẫu mặt cong":"Curved-solid templates",
+"Khối nêm (trụ cắt qua đường kính đáy)":"Wedge (cylinder cut through a base diameter)",
+"Thiết diện elip của hình trụ":"Elliptical section of a cylinder",
+"Chỏm cầu":"Spherical cap",
+"Giao hai hình trụ":"Intersection of two cylinders",
+"Nón cắt bởi mặt phẳng nghiêng":"Cone cut by an oblique plane",
+"Mặt tròn xoay bằng BeMat (như GeoGebra)":"Surface of revolution with Surface (as in GeoGebra)",
+"Đường xoắn ốc":"Helix",
+"Mỗi hình mẫu dựng trên hình trống; xem lệnh đã dùng trong Danh sách đối tượng để sửa lại. Lệnh: CatKhoi, GiaoHaiTru, BeMat, DuongCong, f(x) = ….":"Each template starts from an empty figure; see the Object list to edit it. Commands: CutSolid, TwoCylinders, Surface, Curve, f(x) = …."});
