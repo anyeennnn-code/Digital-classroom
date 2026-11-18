@@ -171,7 +171,14 @@ th{color:var(--muted);font-weight:500}
 .svgbox .utxd{fill:var(--ink)}
 .svgbox .usecl{stroke:#B5651D;stroke-width:1.8}
 .numrow .numn{min-width:22px}.numrow .numv{min-width:44px;font-variant-numeric:tabular-nums}
-.tpllist{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tpldd{border:1px solid var(--line2,var(--line));border-radius:8px;background:var(--surface)}
+.tpldd>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;font-weight:600;color:var(--title,var(--ink))}
+.tpldd>summary::-webkit-details-marker{display:none}
+.tpldd>summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.tpldd[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
+.tpldd>summary .tplcnt{font-weight:400;color:var(--muted);font-size:.9em}
+.tpldd[open]>summary{border-bottom:1px solid var(--line)}
+.tpllist{list-style:none;margin:0;padding:0;overflow:hidden}
 .tpllist li+li{border-top:1px solid var(--line)}
 .tpllist button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 12px;font:inherit;color:var(--ink);cursor:pointer}
 .tpllist button:hover,.tpllist button:focus-visible{background:var(--accent-soft);color:var(--accent)}
@@ -714,9 +721,12 @@ button.btn[aria-pressed="true"],.gsteps .btn[aria-pressed="true"],.slrow .btn[ar
         <p class="hint" id="csMsg" aria-live="polite">Đáy nằm trong mặt Oxy; thiết diện vuông góc với Ox dựng trên dây cung a(x). Gõ lệnh cũng được: KhoiThietDien(tamgiacdeu, tron(3)).</p>
       </div>
       <div class="group" id="tplBox">
-        <h2>Hình mẫu mặt cong</h2>
+        <details class="tpldd" id="tplDD">
+        <summary><span>Hình mẫu mặt cong</span><span class="tplcnt">7 hình</span></summary>
         <ul class="tpllist" role="list"><li><button type="button" data-tpl3='["CatKhoi(tru(2, 4), z = x)"]'>Khối nêm (trụ cắt qua đường kính đáy)</button></li><li><button type="button" data-tpl3='["CatKhoi(tru(2, 4), z = 2 + 0.5x, phan = ca)"]'>Thiết diện elip của hình trụ</button></li><li><button type="button" data-tpl3='["CatKhoi(cau(3), z = 1, phan = ca)"]'>Chỏm cầu</button></li><li><button type="button" data-tpl3='["GiaoHaiTru(2)"]'>Giao hai hình trụ</button></li><li><button type="button" data-tpl3='["CatKhoi(non(2, 4), z = 1 + 0.4x, phan = ca)"]'>Nón cắt bởi mặt phẳng nghiêng</button></li><li><button type="button" data-tpl3='["f(x) = sqrt(x)", "a = 0", "b = 4", "c = BeMat(u, f(u) cos(v), f(u) sin(v), u, a, b, v, 0, 2pi)", "DuongCong(t, f(t), 0, t, a, b + 1)"]'>Mặt tròn xoay bằng BeMat</button></li><li><button type="button" data-tpl3='["DuongCong(2cos(t), 2sin(t), t/3, t, 0, 6pi)"]'>Đường xoắn ốc</button></li></ul>
-        <p class="hint">Mỗi hình mẫu dựng trên hình trống; xem lệnh đã dùng trong Danh sách đối tượng để sửa lại. Lệnh: CatKhoi, GiaoHaiTru, BeMat, DuongCong, f(x) = ….</p>
+        <p class="hint" style="margin:8px 12px">Mỗi hình mẫu dựng trên hình trống; xem lệnh đã dùng trong Danh sách đối tượng để sửa lại. Lệnh: CatKhoi, GiaoHaiTru, BeMat, DuongCong, f(x) = ….</p>
+        </details>
+
       </div>
       <div class="group" id="numBox">
         <h2>Thanh trượt</h2>
