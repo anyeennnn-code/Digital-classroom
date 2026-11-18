@@ -445,7 +445,7 @@ const drawExt3S3=drawExt3; drawExt3=function(f,X){
       so.uf.push(f); so.pick=f.id; so.res='<span>'+kcDesc3(f)+'</span>'; return ''; });
   add(['GiaoHaiTru','TwoCylinders'],'GiaoHaiTru(r)','Khối là giao của hai hình trụ bán kính r có trục Oz và Oy (x² + y² ≤ r², x² + z² ≤ r²): thiết diện vuông góc với Ox là hình vuông, V = 16r³/3; vẽ kèm hai hình trụ mờ.',
     (a,n)=>{ const q=args3raw(a); need3(q.length>=1&&val(subst3(q[0]))>0,'Cú pháp: GiaoHaiTru(r), r > 0.'); const e=csAdd3('vuongtam; tron('+q[0]+')'+(q.slice(1).length?'; '+q.slice(1).join('; '):''),n&&objNameOk3(n)); const f=so.uf[so.uf.length-1]; f.st=true; so.res='<span>'+descExt3(f)+'</span>'; return e; });
-  add(['BeMat','BềMặt','Surface'],'BeMat(x(u,v), y(u,v), z(u,v), u, a, b, v, c, d)','Mặt tham số như GeoGebra, ví dụ BeMat(u, sqrt(u) cos(v), sqrt(u) sin(v), u, 0, 4, v, 0, 2pi); dùng được hàm tự đặt f(x) = … và thanh trượt.',
+  add(['BeMat','BềMặt','Surface'],'BeMat(x(u,v), y(u,v), z(u,v), u, a, b, v, c, d)','Mặt tham số, ví dụ BeMat(u, sqrt(u) cos(v), sqrt(u) sin(v), u, 0, 4, v, 0, 2pi); dùng được hàm tự đặt f(x) = … và thanh trượt.',
     (a,n)=>{ const p=args3raw(a); need3(p.length===9,'Cú pháp: BeMat(x(u,v), y(u,v), z(u,v), u, a, b, v, c, d).'); const un=p[3].trim(), vn=p[6].trim(); need3(/^[a-z]$/.test(un)&&/^[a-z]$/.test(vn)&&un!==vn,'Tên hai tham số là hai chữ cái thường khác nhau, ví dụ u, v.');
       const f={id:nid('f'),type:'PS3',n:n?objNameOk3(n):objName3New('PS3'),ex:p.slice(0,3),u:{n:un,a:p[4],b:p[5]},v:{n:vn,a:p[7],b:p[8]}}; need3(psMesh3(f),'Không vẽ được mặt: kiểm tra biểu thức (biến '+un+', '+vn+') và khoảng.');
       if(so.kind!=='free'&&!so.up.length&&!so.us.length&&!so.uf.length&&!so.ms.length){ so.kind='free'; so.d={}; renderDims(); solidModel(); }

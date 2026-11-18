@@ -176,6 +176,6 @@ enAdd({"Tô mặt":"Paint faces","Điểm chia theo tỉ số":"Point dividing a
 "Chỏm cầu":"Spherical cap",
 "Giao hai hình trụ":"Intersection of two cylinders",
 "Nón cắt bởi mặt phẳng nghiêng":"Cone cut by an oblique plane",
-"Mặt tròn xoay bằng BeMat (như GeoGebra)":"Surface of revolution with Surface (as in GeoGebra)",
+"Mặt tròn xoay bằng BeMat":"Surface of revolution with Surface",
 "Đường xoắn ốc":"Helix",
 "Mỗi hình mẫu dựng trên hình trống; xem lệnh đã dùng trong Danh sách đối tượng để sửa lại. Lệnh: CatKhoi, GiaoHaiTru, BeMat, DuongCong, f(x) = ….":"Each template starts from an empty figure; see the Object list to edit it. Commands: CutSolid, TwoCylinders, Surface, Curve, f(x) = …."});
