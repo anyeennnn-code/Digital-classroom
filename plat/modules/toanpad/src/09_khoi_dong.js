@@ -130,6 +130,7 @@ if(window.parent===window){ const nav=$('nav.tabs'); if(nav){ const b=document.c
   b.textContent=tpLang==='en'?'Tiếng Việt':'English'; b.title='Đổi ngôn ngữ / Change language';
   b.addEventListener('click',()=>{ const l=tpLang==='en'?'vi':'en'; setTpLang(l); try{ localStorage.setItem('phs.lang',JSON.stringify(l)); }catch(e){} }); nav.appendChild(b); } }
 if(window.parent!==window){
+  document.documentElement.classList.add('embed');
   const nav=$('nav.tabs');
   if(nav){
     const b=document.createElement('button'); b.type='button'; b.className='tp-send-nm'; b.id='tpSendNM';

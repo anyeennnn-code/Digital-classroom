@@ -98,3 +98,7 @@ Bản mẫu duyệt: 4 nguyên tắc Scientific, Professional, Intuitive, Visual
 - **Không dùng chữ hoa toàn bộ** cho nhãn (bảng, nhóm thư viện, Mục tiêu / Yêu cầu cần đạt, nhãn nhóm thanh công cụ NoteMath).
 - **Bàn thí nghiệm (Thí nghiệm ảo, STEM)**: thanh 3 bước `#bdSteps` (`thinghiem/steps.js`) đầu `.bwrap` – Thí nghiệm ảo: Chọn bài → Đo và ghi số liệu → Kết luận; STEM: Chọn đề tài → Lắp và chạy thử → Đánh giá, cải tiến; bước tự suy ra (chưa mở bài / đã mở bài hoặc có thiết bị / khung kết quả có “Đạt” hoặc “Chưa đạt”). Ba cột 240 | bàn | 330 px từ 1200 px; ô thiết bị dạng thẻ viền, 3 cột (4 cột trên điện thoại); số đo `.kv b` 22 px.
 - **NoteMath**: nút mở ToánPad / Máy tính viền xanh lá (liên kết phân hệ).
+
+## Phiên bản 65
+
+ToánPad đồng bộ giao diện C: khi chạy trong Phòng Học Số (`html.embed`, gắn ở `09_khoi_dong.js`) nội dung trải hết bề rộng, nền trong suốt, canh lề theo trang chính (`.tpframe` bỏ viền, nền); ≤ 700 px (khung bên cạnh NoteMath) lề 10 px. Nhãn `.panel h2` (Dòng lệnh, Kết quả, Đơn vị góc…) viết thường 15 px chữ đậm; nhãn kết quả, nhóm, danh sách đối tượng viết thường. Mở riêng `toanpad.html` vẫn như cũ (khung 1180 px giữa trang).

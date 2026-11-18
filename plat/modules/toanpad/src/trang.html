@@ -429,6 +429,13 @@ button.btn.primary,button.btn.primary:hover{color:var(--accent-ink);background:v
 /* Phiên bản 63: nút, thẻ đang chọn tô đặc; mục danh sách đang chọn nền xanh rõ */
 button.btn[aria-pressed="true"],.gsteps .btn[aria-pressed="true"],.slrow .btn[aria-pressed="true"],.kbtabs button[aria-selected="true"],.proto li.on button{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .gobj.on,#nlList .item.on{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+/* Phiên bản 65 – đồng bộ giao diện C: trong Phòng Học Số (html.embed) nội dung trải hết bề rộng, canh lề theo trang chính; bỏ chữ hoa toàn bộ ở nhãn */
+.embed body{background:transparent}
+.embed .wrap{max-width:none;padding:0 0 20px;gap:16px}
+@media (max-width:700px){ .embed .wrap{padding-inline:10px} }
+.panel h2{text-transform:none;letter-spacing:0;font-size:15px;font-weight:600;color:var(--ink)}
+.entry .op,.fsec,.res .ttl,#geoList .ttl,#solidList .ttl,.badge{text-transform:none;letter-spacing:0;font-size:12.5px}
+.panel,.sheet{border-radius:10px;border-color:var(--line)}
 /* thanh cuộn ngang (HSX trong 09_khoi_dong.js): thẻ, chip, nút chọn không đủ chỗ thì cuộn, kéo được */
 .hsx{overflow-x:auto;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 55%,transparent) transparent}
 .hsx.hsx-more{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent 100%)}
