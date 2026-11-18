@@ -44,13 +44,19 @@ const SHELL=(function(){ const rail=$('#rail'), btn=$('#menuBtn');
   if(btn) btn.addEventListener('click',e=>{ e.stopPropagation(); menu(); });
   document.addEventListener('click',e=>{ if(rail&&rail.classList.contains('open')&&!rail.contains(e.target)) menu(false); });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&rail&&rail.classList.contains('open')){ menu(false); if(btn) btn.focus(); } });
+  /* hộp Cài đặt (ngôn ngữ, giao diện) ở chân thanh phân hệ hẹp */
+  const setBtn=$('#setBtn'), rpop=$('#rpop');
+  function setPop(open){ if(!rail||!setBtn) return; if(open==null) open=!rail.classList.contains('setopen'); rail.classList.toggle('setopen',open); setBtn.setAttribute('aria-expanded',String(open)); }
+  if(setBtn) setBtn.addEventListener('click',e=>{ e.stopPropagation(); setPop(); });
+  document.addEventListener('click',e=>{ if(rail&&rail.classList.contains('setopen')&&!(rpop&&rpop.contains(e.target))) setPop(false); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&rail&&rail.classList.contains('setopen')){ setPop(false); setBtn.focus(); } });
   function icons(){ $$('#side a[data-v]').forEach(a=>{ const sec=$('#v-'+a.dataset.v), hd=sec&&$('.vhead',sec), ic=$('.ic svg',a); if(!hd||!ic||$('.vic',hd)) return;
     const s=document.createElement('span'); s.className='vic'; s.setAttribute('aria-hidden','true'); s.style.setProperty('--mc',a.style.getPropertyValue('--mc')); s.appendChild(ic.cloneNode(true)); hd.insertBefore(s,hd.firstChild); }); }
   function start(){ const tb=$('#themeSeg'); if(tb&&!tb.childElementCount){ seg(tb,[['system','Tự động'],['light','Sáng'],['dark','Tối']],THEME.get(),k=>THEME.set(k));
       THEME.on(v=>$$('button',tb).forEach(b=>b.setAttribute('aria-selected',String(b.dataset.k===v)))); }
     icons(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
-  return { menu:menu, start:start }; })();
+  return { menu:menu, start:start, settings:setPop }; })();
 window.SHELL=SHELL;
 
 /* ----- phân đoạn (seg) dùng chung ----- */

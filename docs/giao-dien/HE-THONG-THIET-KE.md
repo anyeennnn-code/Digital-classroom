@@ -88,3 +88,13 @@ Giao diện tối: `--navy` đổi từ #0A1830 (gần trùng nền #0B1220) san
 ## Phiên bản 63
 
 Mục đang chọn luôn **tô đặc màu nhấn** (chữ `--accent-ink`) ở cả hai giao diện: phân hệ đang mở trên thanh phân hệ (nền xanh sáng #8DBBFF, chữ navy), bài đang mở trong thư viện Thí nghiệm ảo / STEM, nút bật (`aria-pressed`), lựa chọn trong danh sách (`.simb`), nút bật của NoteMath (`.btn.on`, sơ đồ tư duy), ToánPad (nút bật, thẻ bàn phím, bước dựng). Mục trong danh sách đối tượng ToánPad: nền `--accent-soft` kèm vạch màu nhấn trái. `--accent-soft` tối đổi #16294A → #234A85 cho rõ trên nền tối.
+
+## Phiên bản 64 – giao diện C (giáo viên duyệt 18/11/2026)
+
+Bản mẫu duyệt: 4 nguyên tắc Scientific, Professional, Intuitive, Visual Learning.
+
+- **Thanh phân hệ hẹp 84 px**: biểu tượng nét trên, tên dưới (11 px); nhóm cách nhau bằng vạch mảnh (không còn nhãn chữ hoa). Chân thanh: nút **Hướng dẫn** (`#tourAgain`, module tour) và **Cài đặt** (`#setBtn`) mở hộp nổi `#rpop` (Ngôn ngữ, Giao diện, Bản minh họa); Esc hoặc bấm ra ngoài thì đóng (`SHELL.settings(open)`). ≤ 900 px giữ thanh trên cùng + menu thả xuống, hộp Cài đặt hiện thẳng trong menu.
+- **Đầu phân hệ**: dải trắng sát mép trên, viền dưới, tên 21 px đậm, mô tả 13,5 px; bỏ ô biểu tượng. Phân hệ canh lề 24 px (`#main>.view{padding-inline:24px}`, dải đầu kéo ra sát mép bằng lề âm).
+- **Không dùng chữ hoa toàn bộ** cho nhãn (bảng, nhóm thư viện, Mục tiêu / Yêu cầu cần đạt, nhãn nhóm thanh công cụ NoteMath).
+- **Bàn thí nghiệm (Thí nghiệm ảo, STEM)**: thanh 3 bước `#bdSteps` (`thinghiem/steps.js`) đầu `.bwrap` – Thí nghiệm ảo: Chọn bài → Đo và ghi số liệu → Kết luận; STEM: Chọn đề tài → Lắp và chạy thử → Đánh giá, cải tiến; bước tự suy ra (chưa mở bài / đã mở bài hoặc có thiết bị / khung kết quả có “Đạt” hoặc “Chưa đạt”). Ba cột 240 | bàn | 330 px từ 1200 px; ô thiết bị dạng thẻ viền, 3 cột (4 cột trên điện thoại); số đo `.kv b` 22 px.
+- **NoteMath**: nút mở ToánPad / Máy tính viền xanh lá (liên kết phân hệ).

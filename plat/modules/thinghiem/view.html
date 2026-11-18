@@ -94,6 +94,28 @@
 /* Phiên bản 63: bài đang mở trong thư viện tô đặc màu nhấn */
 .litem[aria-current="true"]{background:var(--accent);color:var(--accent-ink);border-left-color:var(--title)}
 .litem[aria-current="true"] *{color:var(--accent-ink)!important}
+.bcat summary,.lgrp summary,.byc-k{text-transform:none!important;letter-spacing:0!important}
+/* ===== Phiên bản 64 – giao diện C: thanh 3 bước, 3 cột từ 1200 px, ô thiết bị dạng thẻ, số đo chữ lớn ===== */
+.bsteps{grid-column:1 / -1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:14px}
+.bsteps .bs{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:500}
+.bsteps .bs i{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:600}
+.bsteps .bs.done{color:var(--ink)} .bsteps .bs.done i{background:var(--good);border-color:var(--good);color:#fff}
+.bsteps .bs.now{color:var(--ink);font-weight:600} .bsteps .bs.now i{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.bsteps .bs-line{width:36px;height:1.5px;background:var(--line2)}
+.bwrap{grid-template-columns:240px minmax(0,1fr) 330px;gap:16px}
+@media (max-width:1599px){ .bwrap{grid-template-columns:240px minmax(0,1fr) 330px;grid-template-rows:auto} .bwrap>.bcatbox{grid-row:auto} .bwrap>.bside{grid-column:auto;grid-row:auto;display:flex} }
+@media (max-width:1199px){ .bwrap{grid-template-columns:240px minmax(0,1fr);grid-template-rows:auto auto 1fr} .bwrap>.bcatbox{grid-row:2 / span 2} .bwrap>.bside{grid-column:2;grid-row:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:900px){ .bwrap>.bside{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:760px){ .bwrap{grid-template-columns:minmax(0,1fr);grid-template-rows:none} .bwrap>.bcatbox{order:0;grid-row:auto} .bwrap>.bsteps{order:-1} .bwrap>.bside{grid-column:1;grid-row:auto} .bsteps .bs-line{width:14px} }
+.bitems{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:760px){ .bitems{grid-template-columns:repeat(4,minmax(0,1fr))} }
+.bitem{border:1px solid var(--line2);background:var(--surface);border-radius:8px;padding:8px 4px 7px;font-size:11.5px}
+.bitem:hover{border-color:var(--accent);background:var(--accent-soft)}
+.bcur .eyebrow{text-transform:none;letter-spacing:0;font-size:12.5px}
+.bside .kv div{background:var(--panel);border-radius:8px}
+.bside .kv span{font-size:12px}
+.bside .kv b{font-family:var(--f-body);font-size:22px;font-weight:650;letter-spacing:-.02em}
+.bside .card h3::before{display:none}
 </style>
 <section class="view" id="v-thi-nghiem" hidden>
   <div class="vhead labhead"><div><h1>Thí nghiệm ảo</h1><p>Chọn một bài trong thư viện để làm ngay, hoặc mở danh mục thiết bị để tự lắp thí nghiệm của riêng mình. Bài lắp trên bàn có thể chỉnh, thêm, bớt thiết bị tùy ý.</p></div><div class="seg" id="bdSubj" aria-label="Môn học"></div></div>

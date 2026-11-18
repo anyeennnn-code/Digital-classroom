@@ -81,7 +81,7 @@ const D = path.resolve('dist');
     await page.mouse.move(sp.x, sp.y); await page.mouse.down(); await page.mouse.move(sp.x + 60, sp.y + 40, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(200);
     const moved = await objs(), i1 = moved.find((o) => o.id === i0.id), c1 = moved.find((o) => o.id === c0.id);
     check('Kéo được ngay hình vừa chèn, chú thích đi theo', i1.x - i0.x > 20 && Math.abs((c1.x - c0.x) - (i1.x - i0.x)) < 0.5 && Math.abs((c1.y - c0.y) - (i1.y - i0.y)) < 0.5, JSON.stringify([i0, i1].map((o) => [o.x, o.y])));
-    for (let i = 0; i < 8; i++) { await ev((s) => window.NOTEMATH.insertImage(s, { w: 300, h: 200, source: { app: 'toanpad', tab: 'graph' } }), red); await page.waitForTimeout(150); }
+    for (let i = 0; i < 16; i++) { await ev((s) => window.NOTEMATH.insertImage(s, { w: 300, h: 200, source: { app: 'toanpad', tab: 'graph' } }), red); await page.waitForTimeout(150); }
     const pagesN = await ev(() => window.NoteMath.store.getDoc().pages.length);
     const allPages = await ev(() => window.NoteMath.store.getDoc().pages.map((p) => p.objects.map((o) => ({ id: o.id, x: o.x, y: o.y, w: o.w, h: o.h }))));
     const ovAll = allPages.map((L) => L.filter((o) => o.id !== i0.id && o.id !== c0.id)).reduce((n, L) => n + L.reduce((m, a, i) => m + L.slice(i + 1).filter((b) => overlap(a, b)).length, 0), 0);

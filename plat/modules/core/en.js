@@ -21,3 +21,5 @@ I18N.add({
   // thông báo lỗi phân hệ (khối cuối của trang)
   'Các phân hệ khác vẫn hoạt động bình thường.':'Other modules keep working normally.'
 });
+
+I18N.add({'Cài đặt':'Settings','Ngôn ngữ, giao diện sáng hoặc tối':'Language, light or dark theme','Hướng dẫn':'Guide'});

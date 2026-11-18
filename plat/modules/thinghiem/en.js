@@ -13,3 +13,5 @@ I18N.add({
   'Bàn thí nghiệm đang trống':'The bench is empty', 'Chụp vào NoteMath':'Snap into NoteMath', 'Chưa có hình để chụp.':'There is nothing to snap yet.'
 });
 I18N.add({'Mục tiêu':'Objective','Yêu cầu cần đạt':'Learning outcomes','Chương trình GDPT 2018':'2018 national curriculum','Dừng':'Stop','Tiếp tục':'Resume','Đã dừng':'Stopped','Dừng hoặc chạy tiếp quá trình đang đo trên bàn':'Stop or resume the measurement running on the bench','Đã dừng: số liệu giữ nguyên tại thời điểm dừng. Bấm Tiếp tục để chạy tiếp.':'Stopped: readings are kept as at the moment of stopping. Click Resume to continue.'});
+
+I18N.add({'Tiến trình bài thí nghiệm':'Lab progress','Chọn bài':'Choose a lesson','Đo và ghi số liệu':'Measure and record','Kết luận':'Conclusion','Chọn đề tài':'Choose a project','Lắp và chạy thử':'Build and test','Đánh giá, cải tiến':'Evaluate and improve'});

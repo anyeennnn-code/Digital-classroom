@@ -10,6 +10,7 @@
         "benchify.js",
         "labtabs.js",
         "nm_link.js",
+        "steps.js",
         "en.js"
     ],
     "deps": [

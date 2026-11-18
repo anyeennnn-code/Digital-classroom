@@ -92,8 +92,8 @@ addEventListener('resize',()=>place()); addEventListener('scroll',()=>place(),tr
 document.addEventListener('keydown',e=>{ if(!cur) return; if(e.key==='Escape'){ e.stopPropagation(); stop(true); } else if(e.key==='ArrowRight'&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||''))) { box.querySelector('.tour-next').click(); } else if(e.key==='ArrowLeft'&&cur.i>0&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||''))) go(cur.i-1,-1); },true);
 /* nút xem lại ở chân thanh phân hệ */
 const foot=$('#rail .rfoot');
-if(foot){ const b=document.createElement('button'); b.type='button'; b.className='btn sm tour-again'; b.id='tourAgain'; b.textContent='Hướng dẫn nhanh'; b.title='Xem lại hướng dẫn của phân hệ đang mở';
-  b.onclick=()=>{ if(window.SHELL&&SHELL.menu) try{ SHELL.menu(false); }catch(e){} start(curView,true); }; foot.insertBefore(b,foot.querySelector('.ver')); }
+if(foot){ const b=document.createElement('button'); b.type='button'; b.className='btn sm tour-again'; b.id='tourAgain'; b.textContent='Hướng dẫn'; b.title='Xem lại hướng dẫn của phân hệ đang mở';
+  b.onclick=()=>{ if(window.SHELL&&SHELL.menu) try{ SHELL.menu(false); }catch(e){} start(curView,true); }; foot.insertBefore(b,foot.querySelector('#setBtn')||foot.querySelector('.ver')); }
 const st=document.createElement('style'); st.textContent=
  '.tour-ring{position:fixed;z-index:900;border-radius:10px;box-shadow:0 0 0 3px var(--accent),0 0 0 9999px rgba(10,24,48,.38);pointer-events:none;transition:all .18s ease}'
 +'.tour-box{position:fixed;z-index:901;background:var(--surface);color:var(--ink);border:1px solid var(--line2);border-top:4px solid var(--accent);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;gap:6px;font-size:14px}'
