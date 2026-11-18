@@ -198,8 +198,9 @@ function solidDraw(){
   pts.forEach(o=>{ for(let k=0;k<3;k++){ hiC[k]=Math.max(hiC[k],o.p[k]); loC[k]=Math.min(loC[k],o.p[k]); } });
   m.V.forEach(v=>{ for(let k=0;k<3;k++){ hiC[k]=Math.max(hiC[k],v[k]); loC[k]=Math.min(loC[k],v[k]); } });
   if(m.sphere) for(let k=0;k<3;k++){ hiC[k]=Math.max(hiC[k],m.sphere.c[k]+m.sphere.r); loC[k]=Math.min(loC[k],m.sphere.c[k]-m.sphere.r); }
+  const hasBox=meshBox3(hiC,loC);
   const L=Math.max(3,Math.ceil(Math.max(hiC[0],hiC[1],hiC[2])+1)), ex=[0,1,2].map(k=>{ const e=[0,0,0]; e[k]=1; return e; });
-  so.c=m.V.length?m.c:pts.length?[0,1,2].map(k=>(hiC[k]+loC[k])/2):[L/4,L/4,L/4];
+  so.c=m.V.length?m.c:pts.length||hasBox?[0,1,2].map(k=>(hiC[k]+loC[k])/2):[L/4,L/4,L/4];
   let rad=1; pts.forEach(o=>{ rad=Math.max(rad,dist3(o.p,so.c)); }); m.V.forEach(v=>{ rad=Math.max(rad,dist3(v,so.c)); });
   if(m.sphere) rad=Math.max(rad,dist3(m.sphere.c,so.c)+m.sphere.r);
   so.uf.forEach(f=>{ if(f.type==='sph'){ const s=sphOf(f,M); if(s) rad=Math.max(rad,dist3(s.c,so.c)+s.r); } else { const e=extentExt3(f,M); if(e) rad=Math.max(rad,e); } });
@@ -491,6 +492,7 @@ function runSolid(s){
   if(!(m=s.match(/^([A-Za-zÀ-ỹ]+)\s*\((.*)\)$/))) throw new Error('Không hiểu lệnh. Ví dụ: A = (1; 2; 3), TrungDiem(A, B), KhoangCach(S, (ABC)).');
   const C=findCmd(m[1]); if(!C) throw new Error('Không có lệnh “'+m[1]+'”. Gõ vài chữ cái đầu để xem gợi ý.');
   if(!C[3]){ const p=coordsOf(m[2]); if(!p) throw new Error('Cú pháp: Diem(x, y, z).'); const n=cleanName(name)||solidName(); so.up.push({id:nid('u'),name:n,t:'xyz',p:p}); so.pick='u'+so.uid; so.res='<span>Đã thêm điểm <b>'+esc(n)+'</b>'+c3(p)+'.</span>'; return; }
+  if(C.raw){ const e=C[3](m[2],name); if(e) throw new Error(e); return; }
   const args=splitArgs3(m[2]).map(argOf3); const e=C[3](args,OBJCMD3.indexOf(C[0][0])>=0?objNameOk3(name):cleanName(name)); if(e) throw new Error(e);
 }
 function solidSuggest(){ const inp=$('#solidCmd'), s=inp.value, box=$('#solidSug'), full=s.match(/(?:^|=\s*)([A-Za-z]+)\s*\(/), mm=s.match(/(?:^|=\s*)([A-Za-z]+)$/);

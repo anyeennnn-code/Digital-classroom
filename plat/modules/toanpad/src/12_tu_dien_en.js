@@ -132,4 +132,16 @@ enAdd({"Tô mặt":"Paint faces","Điểm chia theo tỉ số":"Point dividing a
 "Bấm một cạnh, hoặc bấm hai điểm, để dựng trung điểm.":"Click an edge, or two points, to construct the midpoint.",
 "Nhập tỉ số k ở ô bên dưới (ví dụ 2/3), rồi bấm hai điểm A, B (hoặc một cạnh): dựng điểm M với AM = k·AB.":"Enter the ratio k below (e.g. 2/3), then click two points A, B (or an edge) to construct M with AM = k·AB.",
 "Chọn màu, rồi bấm vào một mặt hoặc thiết diện để tô; bấm lại để bỏ tô. Mặt bị khuất chọn trong danh sách bên dưới.":"Choose a colour, then click a face or cross-section to paint it; click again to remove. Pick hidden faces from the list below.",
-"Tỉ số k chưa hợp lệ: nhập một số hoặc phân số, ví dụ 2/3.":"Invalid ratio k: enter a number or fraction, e.g. 2/3."});
+"Tỉ số k chưa hợp lệ: nhập một số hoặc phân số, ví dụ 2/3.":"Invalid ratio k: enter a number or fraction, e.g. 2/3.",
+"Khối tròn xoay":"Solid of revolution",
+"x từ":"x from",
+"Quay quanh":"Rotate about",
+"trục Ox":"the Ox axis",
+"trục Oy":"the Oy axis",
+"đường thẳng y = k":"the line y = k",
+"đường thẳng x = k":"the line x = k",
+"Góc quay":"Angle",
+"Dựng khối":"Build solid",
+"Để trống: miền sát trục quay":"Leave empty: region next to the axis",
+"Miền phẳng giới hạn bởi y = f(x), y = g(x), x = a, x = b. Góc quay nhỏ hơn 360° để thấy mặt cắt. Gõ lệnh cũng được: TronXoay(sqrt(x), 0, 4).":"The plane region bounded by y = f(x), y = g(x), x = a, x = b. Use an angle below 360° to see the cut. You can also type the command Revolve(sqrt(x), 0, 4).",
+"Khối tròn xoay: miền giới hạn bởi y = f(x), trục quay, x = a, x = b quay quanh Ox; TronXoay(f, g, a, b): miền giữa hai đồ thị; thêm Oy, y = k, x = k (trục quay), 270° (góc quay). Ví dụ TronXoay(sqrt(x), 0, 4).":"Solid of revolution: the region bounded by y = f(x), the axis, x = a, x = b rotated about Ox; Revolve(f, g, a, b): region between two graphs; add Oy, y = k, x = k (axis), 270° (angle). Example: Revolve(sqrt(x), 0, 4)."});

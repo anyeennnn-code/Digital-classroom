@@ -154,11 +154,17 @@ th{color:var(--muted);font-weight:500}
 .svgbox .usvh{fill:var(--s2);stroke:none}
 .svgbox .usc2{stroke:var(--s4);stroke-width:2;fill:none;stroke-linecap:round}
 .svgbox .usc2.h{stroke-dasharray:5 4;stroke-width:1.3}
-.svgbox .umesh{stroke-width:.5;stroke-linejoin:round}
+.svgbox .umesh{stroke-width:.6;stroke-linejoin:round}
+.svgbox .ugl{stroke-width:.6;fill:none}
 .svgbox .umsh{stroke:var(--ink);stroke-width:1.4;fill:none;stroke-linejoin:round;stroke-linecap:round}
 .svgbox .umsh.h{stroke-dasharray:6 5;stroke-width:1.1;stroke-opacity:.75}
 .svgbox polyline.axl{fill:none}
 .svgbox .axl.h{stroke-dasharray:5 4;stroke-opacity:.7}
+.svgbox polyline.ucurve{stroke:#1F6FD6;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.svgbox polyline.ucurve.g2{stroke:#D9534F}
+.svgbox polyline.ucurve.h{stroke-dasharray:7 5;stroke-width:2}
+.svgbox polyline.urvax{stroke:var(--ink);stroke-width:1.2;fill:none;stroke-dasharray:10 4 2 4;stroke-opacity:.8}
+.svgbox polyline.urvax.h{stroke-opacity:.45}
 .svgbox .usurf{stroke:var(--accent);stroke-opacity:.55;stroke-width:1;fill:none}
 .svgbox .ucy{stroke:var(--s3);stroke-width:2;fill:none;stroke-linecap:round}
 .svgbox .ucy.h{stroke-dasharray:6 5;stroke-width:1.3}
@@ -670,6 +676,15 @@ button.btn[aria-pressed="true"],.gsteps .btn[aria-pressed="true"],.slrow .btn[ar
       <div class="row" style="justify-content:space-between;align-items:flex-start"><p class="hint" id="solidHint" aria-live="polite" style="margin:0"></p><button class="btn primary" id="solidDone" hidden style="flex:none">Hoàn tất</button></div>
       <div class="res" id="solidDist"></div>
       <span class="err" id="solidErr" hidden></span>
+      </div>
+      <div class="group" id="rvBox">
+        <h2>Khối tròn xoay</h2>
+        <div class="row"><label class="lab" for="rvF">y = f(x)</label><input type="text" id="rvF" class="grow" value="sqrt(x)" autocomplete="off" spellcheck="false"></div>
+        <div class="row"><label class="lab" for="rvG">y = g(x)</label><input type="text" id="rvG" class="grow" placeholder="Để trống: miền sát trục quay" autocomplete="off" spellcheck="false"></div>
+        <div class="row"><label class="lab" for="rvA">x từ</label><input type="text" id="rvA" class="num" value="0" inputmode="decimal"><label class="lab" for="rvB">đến</label><input type="text" id="rvB" class="num" value="4" inputmode="decimal"></div>
+        <div class="row"><label class="lab" for="rvAx">Quay quanh</label><select id="rvAx"><option value="Ox">trục Ox</option><option value="Oy">trục Oy</option><option value="y">đường thẳng y = k</option><option value="x">đường thẳng x = k</option></select><span id="rvKRow" hidden><label class="lab" for="rvK">k</label> <input type="text" id="rvK" class="num" value="0" inputmode="decimal"></span></div>
+        <div class="row"><label class="lab" for="rvAng">Góc quay</label><input type="text" id="rvAng" class="num" value="360" inputmode="decimal"><span class="hint">độ</span><button class="btn primary" id="rvGo">Dựng khối</button></div>
+        <p class="hint" id="rvMsg" aria-live="polite">Miền phẳng giới hạn bởi y = f(x), y = g(x), x = a, x = b. Góc quay nhỏ hơn 360° để thấy mặt cắt. Gõ lệnh cũng được: TronXoay(sqrt(x), 0, 4).</p>
       </div>
       <div class="group">
         <h2>Nhập bằng lệnh</h2>
