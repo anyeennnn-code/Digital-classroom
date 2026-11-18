@@ -15,18 +15,17 @@ Mỗi thư mục con là một module độc lập: có mã, giao diện, khai b
 | 70 | `toanpad` | ToánPad | toan | core |
 | 72 | `notemath` | NoteMath – lõi sổ ghi chép (`NM`, `NOTEMATH`) | notemath | core |
 | 73–79 | `nm_notebook` `nm_library` `nm_pen` `nm_shapes` `nm_edit` `nm_media` `nm_settings` | Phân hệ con của NoteMath | notemath | core, notemath |
-| 80–83 | `video` `calc` `ai` `sheet` | Video, Máy tính, AI, Phiếu học tập | video, may-tinh, ai, phieu | core |
+| 80–83 | `video` `calc` `sheet` | Video, Máy tính, Phiếu học tập | video, may-tinh, phieu | core |
 
 Ảnh hưởng khi một module lỗi:
 
 - `core` lỗi → cả trang dừng (vì vậy `core` chỉ giữ tiện ích chung, không chứa nội dung môn học).
-- `thinghiem` lỗi → 4 môn và STEM tạm dừng, có thông báo rõ lý do; Video, Máy tính, AI, Phiếu, ToánPad vẫn chạy.
+- `thinghiem` lỗi → 4 môn và STEM tạm dừng, có thông báo rõ lý do; Video, Máy tính, Phiếu, ToánPad vẫn chạy.
 - `tinhtoan` lỗi → chỉ Giả lập máy tính tạm dừng. (`tinhtoan` lấy lõi từ `toanpad/src/01_loi_tinh_toan.js`: lỗi trong tệp đó ảnh hưởng cả Máy tính lẫn ToánPad.)
 - `mophong` lỗi → thư viện Bài thí nghiệm chỉ còn bài lắp trên bàn.
 - Một môn (`ly`, `hoa`, `sinh`, `toan`) lỗi → môn đó biến mất khỏi danh sách môn, các môn khác và STEM vẫn chạy.
 - `toanpad` lỗi → nút “Gửi sang ToánPad” ở module khác chỉ hiện thông báo.
 - `notemath` lỗi → cả 7 phân hệ con NoteMath tạm dừng, có thông báo; các phân hệ khác vẫn chạy. Một `nm_<id>` lỗi → NoteMath vẫn mở, chỉ phân hệ con đó "Khởi tạo lỗi" (xem nút Kiểm tra module trong NoteMath).
-- `ai` lỗi → nút “Hỏi AI vì sao sai” ở Phiếu không làm gì, Phiếu vẫn chấm điểm.
 
 ## Khai báo `module.json`
 
@@ -51,7 +50,7 @@ Bộ dựng kiểm tra: id trùng tên thư mục, đủ tệp, phụ thuộc t�
 ## Quy tắc để module thật sự độc lập
 
 1. **Mã bọc trong `(function(){ … })();`**, không khai báo biến toàn cục. Chỉ mở ra ngoài đúng một đối tượng `window.TÊN` (ví dụ `window.PHYS`, `window.LAB`, `window.AI`, `window.TOANPAD`).
-2. **Gọi sang module khác luôn kiểm tra trước**: `if(window.AI) window.AI.explain(…)`, `if(window.LAB) …`. Không giả định module khác có mặt, trừ các module ghi trong `deps`.
+2. **Gọi sang module khác luôn kiểm tra trước**: `if(window.SHEET) window.SHEET.add(…)`, `if(window.LAB) …`. Không giả định module khác có mặt, trừ các module ghi trong `deps`.
 3. **Chỉ được gọi trực tiếp vào module có trong `deps`.** Cần thêm phụ thuộc thì khai báo vào `module.json`.
 4. **Lỗi lúc chạy**: dùng `PHS.err('id', lỗi, 'nơi xảy ra')` để ghi; `PHS.guard('id', hàm)` để bọc hàm xử lý sự kiện. `loop(fn, 'id')` tự bắt lỗi trong vòng lặp hoạt hình (lỗi 3 khung hình liền thì chỉ dừng vòng lặp đó).
 5. **Bàn thí nghiệm**: mọi hàm của một môn (`sim`, `tick`, `panel`, `init`, mẫu, `drop`, `tap`…) được khung `thinghiem` gọi qua lớp bảo vệ. Hàm lỗi → môn đó hiện thông báo, phần lỗi tạm dừng; mở lại mẫu thì được thử lại. Bài đã lưu có thiết bị không còn tồn tại thì thiết bị đó được bỏ qua.

@@ -77,10 +77,6 @@ const info = {};
   // Video
   p = await open('bai-mau'); await shot(p, '11-video'); info.videoHash = await p.evaluate(() => location.hash);
   await p.context().close();
-  // AI
-  p = await open('ai'); await p.evaluate(() => { const b = [...document.querySelectorAll('#v-ai button')].find((x) => /Nạp bài làm mẫu/.test(x.textContent)); b && b.click(); }); await p.waitForTimeout(600);
-  await shot(p, '12-ai'); info.aiHash = await p.evaluate(() => location.hash);
-  await p.context().close();
   // Phiếu
   p = await open('phieu'); await shot(p, '13-phieu'); info.sheetHash = await p.evaluate(() => location.hash);
   info.sheetList = await p.evaluate(() => [...document.querySelectorAll('#v-phieu .simbar button, .simbar button')].map((e) => e.textContent.trim()).slice(0, 20));

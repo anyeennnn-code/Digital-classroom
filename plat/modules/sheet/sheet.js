@@ -39,7 +39,7 @@ const BUILTIN=[
   sa:[['Một vật được ném ngang từ độ cao 45 m với v₀ = 10 m/s. Tầm xa của vật là bao nhiêu mét?',30,'t = √(2 · 45/10) = 3 s; L = 10 · 3 = 30 m.'],
       ['Ném xiên một vật từ mặt đất với v₀ = 10 m/s, α = 45°. Tầm xa của vật là bao nhiêu mét?',10,'L = v₀² sin 90°/g = 100/10 = 10 m.']]}];
 const LOCAL=()=>{ const l=store.get('sheet.local',[]); return Array.isArray(l)?l:[]; };
-const S={sheets:BUILTIN.concat(LOCAL()),cur:null,ans:{},done:false,t0:0,db:null,user:null,uid:null,canEdit:false,sample:null,timer:0};
+const S={sheets:BUILTIN.concat(LOCAL()),cur:null,ans:{},done:false,t0:0,db:null,user:null,uid:null,canEdit:false,timer:0};
 const L4='ABCD', LT='abcd';
 /* Phiếu từ Soạn đề có thêm trường rich ở cuối mỗi câu (công thức, hình). Phiếu cũ không có rich thì in chữ như trước. */
 const RICH=(sec,q)=>{ const r=q[sec==='mc'?4:3]; return r&&typeof r==='object'&&!Array.isArray(r)?r:null; };
@@ -81,36 +81,25 @@ async function submit(){ const sh=S.cur, d=collect(), unans=sh.mc.filter((q,i)=>
     fb(box,g.res.tf[i]===4,'Đúng '+g.res.tf[i]+'/4 ý. '+q[2],q[0]+' '+q[1].map((it,j)=>LT[j]+') '+it[0]).join(' '),'Em chọn: '+q[1].map((it,j)=>{ const v=d['tf'+i+'_'+j]; return LT[j]+') '+(v===undefined?'bỏ trống':v==='1'?'Đúng':'Sai'); }).join(', '),solHTML('tf',q,'Đúng '+g.res.tf[i]+'/4 ý. ')); });
   sh.sa.forEach((q,i)=>{ const box=$('[data-q="sa'+i+'"]'); fb(box,g.res.sa[i],'Đáp số '+vn(q[1],4)+'. '+q[2],q[0],'Đáp số của em: '+(d['sa'+i]||'bỏ trống'),solHTML('sa',q,'Đáp số '+vn(q[1],4)+'. ')); });
   const wrong=g.res.mc.filter(x=>!x).length+g.res.tf.filter(x=>x<4).length+g.res.sa.filter(x=>!x).length;
-  $('#shScore').innerHTML='<div class="score"><b>'+vn(g.score,1)+'</b><span>/ 10 điểm</span></div><p class="hint">Phần I: '+g.res.mc.filter(Boolean).length+'/'+sh.mc.length+' câu đúng · Phần II: '+g.res.tf.reduce((a,b)=>a+b,0)+'/'+(sh.tf.length*4)+' ý đúng · Phần III: '+g.res.sa.filter(Boolean).length+'/'+sh.sa.length+' câu đúng. Cách tính điểm theo cấu trúc đề thi từ năm 2025, quy về thang 10.'+(wrong?' Các câu chưa đúng có nút hỏi AI giải thích.':'')+'</p><p class="hint" id="shSent"></p>';
+  $('#shScore').innerHTML='<div class="score"><b>'+vn(g.score,1)+'</b><span>/ 10 điểm</span></div><p class="hint">Phần I: '+g.res.mc.filter(Boolean).length+'/'+sh.mc.length+' câu đúng · Phần II: '+g.res.tf.reduce((a,b)=>a+b,0)+'/'+(sh.tf.length*4)+' ý đúng · Phần III: '+g.res.sa.filter(Boolean).length+'/'+sh.sa.length+' câu đúng. Cách tính điểm theo cấu trúc đề thi từ năm 2025, quy về thang 10.'+'</p><p class="hint" id="shSent"></p>';
   store.set('sheet.draft.'+sh.id,{});
   if(S.db&&S.uid){ try{ const ref=S.db.collection('submissions').doc(S.uid); const snap=await ref.get(); const prev=snap.exists?(snap.data().results||{}):{}; prev[sh.id]={score:g.score,at:Date.now(),title:sh.t,secs:S.t0?Math.round((Date.now()-S.t0)/1000):0}; await ref.set({name:($('#shName').value||'').trim()||'Chưa ghi tên',results:prev,at:Date.now()}); $('#shSent').textContent='Đã gửi điểm cho giáo viên.'; }catch(e){ $('#shSent').textContent='Chưa gửi được điểm cho giáo viên; điểm vẫn hiện ở đây.'; } } }
 function solHTML(sec,q,lead){ const r=RICH(sec,q); if(!r||!((r.sol&&r.sol.length)||(r.solFigures&&r.solFigures.length))) return null; return esc(lead)+RT(r.sol)+FG(r.solFigures); }
-function fb(box,ok,text,qtext,mine,html){ const f=$('.fb',box); box.classList.add(ok?'ok':'no'); f.innerHTML='<span class="tag '+(ok?'good':'bad')+'">'+(ok?'Đúng':'Chưa đúng')+'</span> <span class="fbt">'+(html!=null?html:esc(text))+'</span>'+(ok?'':' <button class="btn sm" data-why>Hỏi AI vì sao sai</button>'); typeset(f); const w=$('[data-why]',f); if(w) w.addEventListener('click',()=>window.AI&&window.AI.explain(qtext,mine+'\n(Lời giải đúng theo phiếu: '+text+')')); }
+function fb(box,ok,text,qtext,mine,html){ const f=$('.fb',box); box.classList.add(ok?'ok':'no'); f.innerHTML='<span class="tag '+(ok?'good':'bad')+'">'+(ok?'Đúng':'Chưa đúng')+'</span> <span class="fbt">'+(html!=null?html:esc(text))+'</span>'; typeset(f); }
 function pick(){ $('#shPick').innerHTML=S.sheets.map(sh=>'<button type="button" class="simb" data-sh="'+esc(sh.id)+'" aria-pressed="'+(S.cur&&S.cur.id===sh.id)+'"><b>'+esc(sh.t)+'</b><span>'+esc(sh.g)+' · '+(sh.mc.length+sh.tf.length+sh.sa.length)+' câu · '+sh.min+' phút'+(sh.ai?' · do AI soạn':'')+'</span></button>').join(''); }
 $('#v-phieu').addEventListener('click',e=>{ const b=e.target.closest('[data-srcdoc]'); if(b) openSrc(b.dataset.srcdoc); });
 $('#shPick').addEventListener('click',e=>{ const b=e.target.closest('[data-sh]'); if(b){ store.set('sheet.cur',b.dataset.sh); open(b.dataset.sh); } });
-/* ----- giáo viên: kết quả lớp và soạn phiếu bằng AI ----- */
+/* ----- giáo viên: kết quả lớp ----- */
 function classView(){ if(!S.db) return; const tb=$('#shClass'); let tm=setTimeout(()=>{ tb.innerHTML='<tr><td class="hint">Chưa tải được kết quả.</td></tr>'; },10000);
   S.db.collection('submissions').onSnapshot(s=>{ clearTimeout(tm); const rows=[]; s.docs.forEach(d=>{ const v=d.data()||{}; Object.keys(v.results||{}).forEach(k=>{ const r=v.results[k]; rows.push([v.name||'Chưa ghi tên',r.title||k,r.score,r.at,r.secs,k]); }); }); rows.sort((a,b)=>b[3]-a[3]);
     tb.innerHTML=rows.length?'<thead><tr><th>Học sinh</th><th>Phiếu</th><th>Điểm</th><th>Thời gian làm</th><th>Nộp lúc</th><th></th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td><b>'+vn(r[2],1)+'</b></td><td>'+(r[4]?Math.floor(r[4]/60)+' phút '+r[4]%60+' giây':'—')+'</td><td>'+new Date(r[3]).toLocaleString('vi-VN')+'</td><td>'+(()=>{ const sh=S.sheets.find(x=>x.id===r[5]); return sh?srcBtn(sh):''; })()+'</td></tr>').join('')+'</tbody>':'<tbody><tr><td class="hint">Chưa có học sinh nộp bài. Khi học sinh mở trang này qua đường liên kết chia sẻ và nộp phiếu, điểm sẽ hiện ở đây.</td></tr></tbody>'; },()=>{ clearTimeout(tm); tb.innerHTML='<tbody><tr><td class="hint">Không đọc được kết quả.</td></tr></tbody>'; }); }
-async function aiMake(){ const topic=$('#gnT').value.trim(), g=$('#gnG').value, msg=$('#gnMsg'); if(!topic){ msg.className='msg bad'; msg.textContent='Nhập chủ đề.'; return; } if(!S.sample){ msg.className='msg bad'; msg.textContent='AI chỉ chạy khi trang mở trên claude.ai.'; return; }
-  $('#gnGo').disabled=true; msg.className='msg'; msg.textContent='AI đang soạn phiếu…';
-  const prompt='Soạn một phiếu học tập '+g+' về chủ đề: "'+topic+'" theo chương trình GDPT 2018 và cấu trúc đề thi tốt nghiệp THPT từ năm 2025. Viết tiếng Việt, ký hiệu theo SGK Việt Nam (dấu phẩy thập phân, không dùng LaTeX, dùng ký tự Unicode như ², √, π, ≤). Mọi đáp án phải chính xác; tự kiểm tra lại từng câu.\n'
-   +'Gồm 4 câu trắc nghiệm 4 phương án, 2 câu đúng/sai (mỗi câu 4 ý), 2 câu trả lời ngắn có đáp số là một số.\nChỉ trả về JSON theo mẫu: {"t":"tên phiếu","min":20,"mc":[["đề",["A","B","C","D"],chỉ_số_đúng_0_đến_3,"giải thích ngắn"]],"tf":[["đề dẫn",[["ý a",true],["ý b",false],["ý c",true],["ý d",false]],"giải thích"]],"sa":[["đề",đáp_số_dạng_số,"giải thích"]]}';
-  try{ const r=await S.sample.json(prompt,{modelTier:'complex'}); if(!r||!Array.isArray(r.mc)||!Array.isArray(r.tf)||!Array.isArray(r.sa)) throw {message:'AI trả về phiếu không đúng định dạng.'};
-    const sh={id:'ai-'+Date.now(),t:String(r.t||topic),g:g,min:+r.min||20,mc:r.mc.filter(q=>Array.isArray(q[1])&&q[1].length===4),tf:r.tf.filter(q=>Array.isArray(q[1])&&q[1].length===4),sa:r.sa.filter(q=>isFinite(+q[1])).map(q=>[q[0],+q[1],q[2]]),ai:true};
-    if(S.db) await S.db.collection('sheets').doc(sh.id).set(Object.assign({at:Date.now()},JSON.parse(JSON.stringify(sh)))); else { S.sheets.push(sh); pick(); }
-    msg.className='msg good'; msg.textContent='Đã thêm phiếu “'+sh.t+'”'+(S.db?' cho cả lớp.':' trên máy này.'); $('#gnT').value=''; setTimeout(()=>open(sh.id),400);
-  }catch(e){ msg.className='msg bad'; msg.textContent='Chưa soạn được: '+(e&&e.message?e.message:'lỗi không rõ'); }
-  $('#gnGo').disabled=false; }
-$('#gnGo').addEventListener('click',aiMake);
 /* Soạn đề (de_publish) thêm phiếu khi không có quyền db (mở ngoài claude.ai): lưu trên máy này */
 window.SHEET={ add:sh=>{ const l=LOCAL().filter(x=>x.id!==sh.id); l.push(sh); store.set('sheet.local',l); if(!S.db){ S.sheets=BUILTIN.concat(l); pick(); if(S.cur&&S.cur.id===sh.id) open(sh.id); } },
   open:id=>open(id), list:()=>S.sheets.slice() };
 let init=false;
 ONSHOW.phieu=async()=>{ if(!S.cur){ pick(); open(store.get('sheet.cur',BUILTIN[0].id)); if(!S.cur) open(BUILTIN[0].id); } if(init) return; init=true;
-  const [db,user,sample]=await Promise.all([cap('db'),cap('user'),cap('sample')]); S.db=db; S.user=user; S.sample=sample;
+  const [db,user]=await Promise.all([cap('db'),cap('user')]); S.db=db; S.user=user;
   if(user){ try{ S.uid=await user.id(); S.canEdit=await user.canEdit(); }catch(e){} }
-  $('#shTeach').hidden=!(S.canEdit||!db); $$('#v-phieu [data-srcdoc]').forEach(b=>{ b.hidden=!teacher(); }); $('#gnBox').hidden=false; $('#shClassBox').hidden=!(db&&S.canEdit);
+  $('#shTeach').hidden=!(db&&S.canEdit); $$('#v-phieu [data-srcdoc]').forEach(b=>{ b.hidden=!teacher(); }); $('#shClassBox').hidden=!(db&&S.canEdit);
   if(db){ db.collection('sheets').orderBy('at','desc').onSnapshot(s=>{ const extra=s.docs.map(d=>Object.assign({},d.data(),{id:d.id})); S.sheets=BUILTIN.concat(extra); pick(); },()=>{}); if(S.canEdit) classView(); } };
 })();

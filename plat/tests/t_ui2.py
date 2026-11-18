@@ -31,9 +31,6 @@ async def main():
         # Giả lập máy tính: chỉ có khung bản giả lập (bấm phím kiểm ở tests/t_calc_emu.js)
         await go('may-tinh'); await pg.wait_for_timeout(400)
         print('CALC emu:',await pg.get_attribute('#emuFrame','src'),'| model:',await pg.inner_text('#emuModel'))
-        # AI
-        await go('ai'); await pg.wait_for_timeout(600); await pg.click('#aiGo'); await pg.wait_for_timeout(200); print('AI:',(await pg.inner_text('#aiOut'))[:120],'|',await pg.inner_text('#aiState'))
-        await pg.screenshot(path='s_ai.png',full_page=True)
         # PHIEU
         await go('phieu'); await pg.wait_for_timeout(500)
         await pg.click('[data-q="mc0"] .opt >> nth=0'); await pg.click('[data-q="mc1"] .opt >> nth=2'); 
@@ -42,8 +39,8 @@ async def main():
         await pg.click('#shSubmit'); await pg.wait_for_timeout(100); print('PH msg:',await pg.inner_text('#shMsg'))
         await pg.click('#shSubmit'); await pg.wait_for_timeout(300); print('PH score:',(await pg.inner_text('#shScore')).replace('\n',' '))
         await pg.screenshot(path='s_phieu.png',full_page=True)
-        await pg.click('[data-q="mc1"] [data-why]'); await pg.wait_for_timeout(800); print('WHY ->',await pg.evaluate('location.hash'),(await pg.input_value('#aiDe'))[:80])
-        for v in ['stem','video','may-tinh','ai','phieu','thi-nghiem']:
+        print('WHY btn (đã bỏ):',await pg.locator('[data-why]').count())
+        for v in ['stem','video','may-tinh','phieu','thi-nghiem']:
             await go(v); await pg.wait_for_timeout(400)
             await pg.set_viewport_size({'width':400,'height':860}); await pg.wait_for_timeout(300)
             sw=await pg.evaluate('document.documentElement.scrollWidth'); 

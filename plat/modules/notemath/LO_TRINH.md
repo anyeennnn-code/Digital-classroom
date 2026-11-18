@@ -123,7 +123,7 @@ Lý do: giáo viên dùng NoteMath chủ yếu để viết; đây là khác bi�
 | Thước kẻ, ê-ke, thước đo độ, thước tròn, thước parabol, compa; nét bút bám mép | 27 | phân hệ con mới `nm_ruler` | L |
 
 ### Giai đoạn 6 – Liên kết với các phân hệ khác (thay cho việc làm lại) — ĐÃ XONG (phiên bản 18, 04/11/2026)
-Đã làm: nút "Gửi sang NoteMath" trong ToánPad (chụp bảng vẽ thẻ đang mở, kèm thẻ và hàm số), nút "Chụp vào NoteMath" ở Thí nghiệm ảo và Xưởng STEM (bàn thí nghiệm hoặc mô phỏng hoàn chỉnh, kèm số liệu đo dưới hình), nút "Mở lại ở …" trên thanh chọn của NoteMath (về đúng thẻ, hàm số trong ToánPad; đúng bài, đúng mô phỏng trong Thí nghiệm ảo), đồ thị trong sổ cũ tự gắn nguồn để mở lại bằng ToánPad, nút "Gửi trang cho AI kiểm tra" (ảnh trang sang AI hướng dẫn). Chèn kết quả máy tính đã có từ trước. API: `NOTEMATH.insertImage(dataURL, {w, h, source, caption})`, sự kiện `content:insert-image`, `content:open-source`, `AI.checkImage(blob, {de})`. Kiểm thử: `tests/t_notemath_gd6.js`.
+Đã làm: nút "Gửi sang NoteMath" trong ToánPad (chụp bảng vẽ thẻ đang mở, kèm thẻ và hàm số), nút "Chụp vào NoteMath" ở Thí nghiệm ảo và Xưởng STEM (bàn thí nghiệm hoặc mô phỏng hoàn chỉnh, kèm số liệu đo dưới hình), nút "Mở lại ở …" trên thanh chọn của NoteMath (về đúng thẻ, hàm số trong ToánPad; đúng bài, đúng mô phỏng trong Thí nghiệm ảo), đồ thị trong sổ cũ tự gắn nguồn để mở lại bằng ToánPad. Chèn kết quả máy tính đã có từ trước. API: `NOTEMATH.insertImage(dataURL, {w, h, source, caption})`, sự kiện `content:insert-image`, `content:open-source`. (Nút “Gửi trang cho AI kiểm tra” đã bỏ ngày 18/11/2026 cùng phân hệ AI hướng dẫn.) Kiểm thử: `tests/t_notemath_gd6.js`.
 
 #### Kế hoạch ban đầu
 | Việc | Phân hệ liên quan | Cỡ |
@@ -131,7 +131,7 @@ Lý do: giáo viên dùng NoteMath chủ yếu để viết; đây là khác bi�
 | Chèn hình, đồ thị từ ToánPad vào trang (ảnh kèm dữ liệu để bấm “Sửa trong ToánPad” là mở lại đúng hình) | ToánPad, nm_media | M |
 | Chèn ảnh chụp bàn thí nghiệm ảo, sản phẩm STEM, kèm bảng số đo | Thí nghiệm ảo, STEM | M |
 | Chèn kết quả máy tính: đã có (nút “Chèn vào NoteMath” ở Giả lập máy tính) | Giả lập máy tính | – |
-| Gửi trang sổ sang AI hướng dẫn để kiểm tra bài viết tay (ảnh trang) | AI hướng dẫn | S |
+| ~~Gửi trang sổ sang AI hướng dẫn để kiểm tra bài viết tay (ảnh trang)~~ – đã bỏ ngày 18/11/2026 cùng phân hệ AI hướng dẫn | AI hướng dẫn | – |
 | Chuyển đổi hình, đồ thị trong sổ cũ sang ToánPad | ToánPad | S |
 
 ### Giai đoạn 7 – Tài liệu và bài giảng — ĐÃ XONG (phiên bản 19, 04/11/2026)

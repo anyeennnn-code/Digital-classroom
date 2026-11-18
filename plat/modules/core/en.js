@@ -5,11 +5,11 @@ I18N.add({
   'Bản minh họa':'Demo',
   'Nền tảng học tập GDPT 2018':'K-12 learning platform', 'Ngôn ngữ':'Language', 'Giao diện':'Theme', 'Tự động':'Auto', 'Sáng':'Light', 'Tối':'Dark',
   'Mở danh sách phân hệ':'Open the module list', 'Giao diện sáng hoặc tối':'Light or dark theme',
-  'Thí nghiệm, toán học, video bài mẫu và AI hướng dẫn trên một nền tảng':'Experiments, mathematics, sample lessons and AI tutoring on one platform',
+  'Thí nghiệm, toán học, soạn đề và video bài mẫu trên một nền tảng':'Experiments, mathematics, test writing and sample lessons on one platform',
   'Ngôn ngữ giao diện':'Interface language',
   'Phân hệ':'Modules', 'Soạn đề':'Exam editor', 'Học và làm':'Learn and do', 'Công cụ':'Tools',
   'Thí nghiệm ảo':'Virtual lab', 'Thí nghiệm STEM':'STEM lab', 
-  'Video, bài mẫu':'Videos, sample lessons', 'Giả lập máy tính':'Calculator', 'AI hướng dẫn':'AI tutor', 'Phiếu học tập':'Worksheets',
+  'Video, bài mẫu':'Videos, sample lessons', 'Giả lập máy tính':'Calculator', 'Phiếu học tập':'Worksheets',
   // môn, lớp
   'Toán':'Mathematics', 'Vật lý':'Physics', 'Hóa học':'Chemistry', 'Sinh học':'Biology', 'STEM':'STEM',
   'Toán 8':'Mathematics 8', 'Toán 9':'Mathematics 9', 'Toán 10':'Mathematics 10', 'Toán 11':'Mathematics 11', 'Toán 12':'Mathematics 12',

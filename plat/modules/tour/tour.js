@@ -38,14 +38,10 @@ const STEPS={
     ['#emuFrame','Máy tính','Bấm phím bằng chuột hoặc gõ bàn phím như máy thật.'],
     ['#emuFixBtn','Cách sửa lỗi thao tác','Máy báo lỗi sau khi bấm =? Bấm nút này để xem nguyên nhân và các phím cần bấm lại.'],
     ['#emuSend','Gửi sang ToánPad','Gửi bảng giá trị, thống kê, phương trình sang ToánPad để vẽ đồ thị.']],
-  'ai':[
-    ['#aiMode','Cách dùng AI','Kiểm tra lời giải của học sinh hoặc trò chuyện hỏi đáp.'],
-    ['#aiDe','Đề bài','Gõ hoặc dán đề bài, rồi lời giải cần kiểm tra.'],
-    ['#aiGo','Gửi','AI nhận xét từng bước và chỉ chỗ sai.']],
   'phieu':[
     ['#shPick','Chọn phiếu','Các phiếu học tập của lớp, cả phiếu phát từ Soạn đề.'],
     ['#shBody','Làm bài','Học sinh làm bài, nộp và xem kết quả ngay.'],
-    ['#shTeach','Giáo viên','Tạo phiếu mới, xem kết quả của cả lớp.']]
+    ['#shTeach','Giáo viên','Xem kết quả của cả lớp.']]
 };
 const seen=()=>store.get('tour.seen',{})||{};
 function markSeen(v){ const o=seen(); o[v]=true; store.set('tour.seen',o); }

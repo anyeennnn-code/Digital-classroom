@@ -54,12 +54,7 @@ function link(a){
 
   // ----- Giai đoạn 6: liên kết thay cho làm lại -----
   const coreUI=a.ui.forModule('core',a.registry.helpersFor('core'));
-  a.i18n.add({ en:{ 'Gửi trang cho AI kiểm tra':'Send page to the AI tutor', 'Gửi trang đang mở (ảnh) sang AI hướng dẫn để kiểm tra bài làm viết tay':'Send the current page (as an image) to the AI tutor to check handwritten work',
-    'Chưa có phân hệ AI hướng dẫn':'The AI tutor module is not available', 'Không tìm thấy bài thí nghiệm "{t}"':'Experiment "{t}" not found' } });
-  // NoteMath → AI hướng dẫn: ảnh trang đang mở để AI kiểm tra bài viết tay
-  coreUI.addButton({ id:'ai', icon:'🤖', label:'Gửi trang cho AI kiểm tra', title:'Gửi trang đang mở (ảnh) sang AI hướng dẫn để kiểm tra bài làm viết tay',
-    onClick:()=>{ if(!window.AI||!window.AI.checkImage){ coreUI.toast(a.i18n.t('Chưa có phân hệ AI hướng dẫn'),'warn'); return; }
-      a.canvas.renderPage(a.store.currentPageIndex(),1.3).toBlob(b=>{ if(b) window.AI.checkImage(b,{ de:'Bài làm viết tay trên trang NoteMath "'+a.store.getDoc().name+'" (xem ảnh).' }); },'image/png'); } });
+  a.i18n.add({ en:{ 'Không tìm thấy bài thí nghiệm "{t}"':'Experiment "{t}" not found' } });
   // NoteMath → ToánPad, Giả lập máy tính mở ở khung bên phải (1/3 màn hình)
   a.i18n.add({ en:{ 'Máy tính':'Calculator', 'Mở ToánPad ở khung bên phải, vẫn viết tiếp trong NoteMath':'Open MathPad in a panel on the right and keep writing in NoteMath', 'ToánPad':'MathPad',
     'Mở Giả lập máy tính ở khung bên phải, vẫn viết tiếp trong NoteMath':'Open the calculator in a panel on the right and keep writing in NoteMath' } });

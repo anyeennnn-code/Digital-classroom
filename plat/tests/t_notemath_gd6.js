@@ -1,5 +1,5 @@
 // Kiểm thử NoteMath giai đoạn 6 (liên kết thay cho làm lại): Thí nghiệm ảo → NoteMath, ToánPad → NoteMath, mở lại ở nơi tạo,
-// đồ thị trong sổ cũ mở bằng ToánPad, gửi trang NoteMath sang AI hướng dẫn. Chạy trong plat sau python3 build.py:  node tests/t_notemath_gd6.js
+// đồ thị trong sổ cũ mở bằng ToánPad. Chạy trong plat sau python3 build.py:  node tests/t_notemath_gd6.js
 const { chromium } = require('playwright');
 const path = require('path');
 const D = path.resolve('dist');
@@ -87,9 +87,8 @@ const D = path.resolve('dist');
     const ovAll = allPages.map((L) => L.filter((o) => o.id !== i0.id && o.id !== c0.id)).reduce((n, L) => n + L.reduce((m, a, i) => m + L.slice(i + 1).filter((b) => overlap(a, b)).length, 0), 0);
     check('Trang kín: hình tiếp theo sang trang mới, vẫn không chồng nhau', pagesN >= 2 && ovAll === 0, JSON.stringify([pagesN, ovAll]));
 
-    // ===== NoteMath → AI =====
-    await page.click('[data-id="core.ai"]'); await page.waitForTimeout(800);
-    check('Gửi trang cho AI: sang phân hệ AI, nhận ảnh trang', (await hash()) === '#ai' && (await page.locator('#aiImgN').innerText()).includes('NoteMath') && (await page.inputValue('#aiDe')).includes('NoteMath'));
+    // ===== NoteMath không còn nút gửi trang cho AI (bỏ tính năng AI ngày 18/11/2026) =====
+    check('Không còn nút Gửi trang cho AI', (await page.locator('[data-id="core.ai"]').count()) === 0);
     check('Không có lỗi JavaScript', errors.length === 0, errors.join(' | '));
   } finally { await browser.close(); }
   const bad = results.filter((x) => !x).length;

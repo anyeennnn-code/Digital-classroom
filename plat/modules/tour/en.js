@@ -27,8 +27,7 @@ I18N.add({
 'Gửi bảng giá trị, thống kê, phương trình sang ToánPad để vẽ đồ thị.':'Send tables, statistics and equations to MathPad to graph them.',
 'Kiểm tra lời giải của học sinh hoặc trò chuyện hỏi đáp.':'Check a student solution or chat with questions.',
 'Gõ hoặc dán đề bài, rồi lời giải cần kiểm tra.':'Type or paste the problem, then the solution to check.',
-'AI nhận xét từng bước và chỉ chỗ sai.':'The AI comments on each step and points out mistakes.',
 'Chọn phiếu':'Choose a worksheet','Các phiếu học tập của lớp, cả phiếu phát từ Soạn đề.':'Class worksheets, including ones published from Test builder.',
 'Làm bài':'Do the worksheet','Học sinh làm bài, nộp và xem kết quả ngay.':'Students answer, submit and see their result straight away.',
-'Giáo viên':'Teacher','Tạo phiếu mới, xem kết quả của cả lớp.':'Create a worksheet and see the whole class results.'
+'Giáo viên':'Teacher','Xem kết quả của cả lớp.':'See the whole class results.'
 });

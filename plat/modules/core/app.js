@@ -19,7 +19,7 @@ const PHS=(function(){ const E={}, seen={};
   return {err:err,guard:guard,status:status,errors:m=>m?(E[m]||[]):E}; })();
 
 /* ----- điều hướng theo #hash ----- */
-const VIEWS=['notemath','soan-de','thi-nghiem','stem','toan','video','may-tinh','ai','phieu'], ONSHOW={}, ONHIDE={};
+const VIEWS=['notemath','soan-de','thi-nghiem','stem','toan','video','may-tinh','phieu'], ONSHOW={}, ONHIDE={};
 let curView='';
 function route(){ let h=(location.hash||'').slice(1); if(VIEWS.indexOf(h)<0||!$('#v-'+h)) h=VIEWS[0];
   if(h===curView) return; if(curView&&ONHIDE[curView]) try{ ONHIDE[curView](); }catch(e){ PHS.err(curView,e,'rời phân hệ'); }
