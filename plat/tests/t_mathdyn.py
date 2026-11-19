@@ -8,8 +8,8 @@ async def main():
         errs=[]; pg.on('pageerror',lambda e:errs.append('PE:'+str(e)))
         await pg.route('**/*',lambda r: r.continue_() if r.request.url.startswith('file') else r.abort())
         await pg.goto('file://'+D+'/w.html'); await pg.wait_for_timeout(400)
-        await pg.evaluate("location.hash='thi-nghiem'"); await pg.wait_for_timeout(300)
-        await pg.click('#bdSubj [data-k=toan]'); await pg.wait_for_timeout(300)
+        await pg.evaluate("location.hash='mo-phong'"); await pg.wait_for_timeout(500)  # bàn Toán ở Mô phỏng từ phiên bản 79
+        await pg.click('#mpSubj [data-k=toan]'); await pg.wait_for_timeout(400)
         names=await pg.evaluate("BENCH.def('toan').templates.map(t=>t[0])")
         for k,(sub,steps) in enumerate(P):
             i=[j for j,n in enumerate(names) if sub.lower() in n.lower()][0]

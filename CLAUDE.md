@@ -73,7 +73,7 @@ node --test tests/t_notemath.mjs           # NoteMath: kiểm thử đơn vị (
 node tests/t_notemath.js                   # NoteMath trên trình duyệt: vẽ, hình, đồ thị, chữ, chọn, hoàn tác, thư viện, PDF, cách ly, English, 400 px
 node tests/t_notemath_mm.js                # NoteMath: khung bên cạnh (ToánPad, Máy tính) và Sơ đồ tư duy, English, tối, 400 px
 node tests/t_mophong.js                    # Mô phỏng: 66 mục, nhãn Đang chuyển đổi, nhãn lớp Toán đã sửa, Thí nghiệm ảo không còn mục đã chuyển / môn Toán, chuyển bài đã lưu, NoteMath mở lại đúng chỗ, không có nút ToánPad / Giả lập, STEM vẫn mượn bàn, English, tối, 400 px
-node tests/t_tour.js                       # Hướng dẫn lần đầu: hiện lần đầu, Tiếp/Trước/Bỏ qua/Esc, không hiện lại, Hướng dẫn nhanh, 9 phân hệ, English, tối, 400 px
+node tests/t_tour.js                       # Hướng dẫn lần đầu: hiện lần đầu, Tiếp/Trước/Bỏ qua/Esc, không hiện lại, Hướng dẫn nhanh, 9 phân hệ (cả Mô phỏng), English, tối, 400 px
 node tests/t_hsx.js                        # Thanh cuộn ngang: thẻ ToánPad trong khung NoteMath, hàng chủ đề Thí nghiệm ảo (kéo, lăn chuột, thẻ đang chọn, 400 px)
 node tests/t_video.js                      # Video: thêm bằng liên kết, tải tệp (loại, 20 MB, mã lỗi), sửa, thay tệp, xóa (giả lập window.claude)
 node tests/t_calc_emu.js                   # Giả lập máy tính: khung bản giả lập, bấm phím / gõ bàn phím, ô chọn model, khung bên cạnh NoteMath, English, 400 px (tự mở máy chủ http cho dist/)

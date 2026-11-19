@@ -34,11 +34,15 @@ const D = path.resolve('dist');
     check('Thanh chọn: nút "Mở lại ở Thí nghiệm ảo"', (await page.locator('#nm-tool-options [data-opensource]').innerText()).includes('Thí nghiệm ảo'));
     await page.click('#nm-tool-options [data-opensource]'); await page.waitForTimeout(800);
     check('Mở lại: về đúng bài trên bàn thí nghiệm', (await hash()) === '#thi-nghiem' && (await page.locator('#bdTitle').innerText()).trim() === title);
-    await ev(() => { const b = document.querySelector('#bdLib [data-lk=sim][data-li=pend]'); b.closest('details') && (b.closest('details').open = true); b.click(); });
-    await page.waitForTimeout(600);
+    // con lắc đơn: từ phiên bản 79 ở phân hệ Mô phỏng
+    await ev(() => { location.hash = 'mo-phong'; }); await page.waitForTimeout(600);
+    await page.click('#mpSubj [data-k=ly]'); await page.waitForTimeout(300);
+    await page.click('#v-mo-phong #bdLib [data-id="ly.song.con-lac-don"]'); await page.waitForTimeout(600);
     await page.click('#bdNM2'); await page.waitForTimeout(800);
     img = (await objs()).filter((o) => o.type === 'image').pop();
-    check('Chụp mô phỏng hoàn chỉnh (con lắc đơn)', img.data.source?.sim === true && img.data.source.title === 'Con lắc đơn', JSON.stringify(img.data.source));
+    check('Chụp mô phỏng hoàn chỉnh (con lắc đơn) ở Mô phỏng: nguồn là Mô phỏng', img.data.source?.sim === true && img.data.source.title === 'Con lắc đơn' && img.data.source.app === 'mophong', JSON.stringify(img.data.source));
+    await selectObj(img.id);
+    check('Thanh chọn: nút "Mở lại ở Mô phỏng"', (await page.locator('#nm-tool-options [data-opensource]').innerText()).includes('Mô phỏng'));
 
     // ===== ToánPad → NoteMath =====
     await ev(() => window.TOANPAD.send({ toanpad: 'graph', expr: 'x^2-1' }));
