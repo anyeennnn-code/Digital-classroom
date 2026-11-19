@@ -587,6 +587,22 @@ html.tpui[data-theme=dark] .tphint{background:#2F4AB8}
 .tpui .tphint::before{background-color:#fff}
 .tpui .tphint button{color:var(--mod)}
 .tpui .tphint .tppaint [data-pc][aria-pressed=true]{box-shadow:0 0 0 3px var(--mod),0 0 0 5px #fff}
+
+/* ===== Phiên bản 78: bên trong ToánPad theo màu phân hệ (giống NoteMath cách 1) – nút nhóm trên thanh của hình là ô xanh lam rất nhạt, chữ và biểu tượng
+   xanh lam, nhóm đang dùng tô đặc; tiêu đề mục ở cột trái màu xanh lam có vạch nhỏ phía trước, cột trái viền xanh lam trên cùng; khung hình viền xanh lam nhạt. ===== */
+html.tpui .tpbar{background:var(--surface);border-color:color-mix(in srgb,var(--mod) 25%,var(--line))}
+html.tpui .tpbar .tpb:not(.tpgear):not(.on):not(.tplib){color:var(--accent);background:color-mix(in srgb,var(--mod) 8%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mod) 20%,var(--line2))}
+html.tpui .tpbar .tpb:not(.tpgear):not(.on):not(.tplib):hover{background:color-mix(in srgb,var(--mod) 14%,var(--surface))}
+html.tpui .tpbar .tpb.tplib{color:var(--accent);border-color:color-mix(in srgb,var(--mod) 40%,var(--line2))}
+html.tpui .tpbar .tpb.on{background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 10px color-mix(in srgb,var(--mod) 35%,transparent)}
+html.tpui .tpbar .btn{border-color:color-mix(in srgb,var(--mod) 35%,var(--line2));color:var(--accent)}
+html.tpui .tpbar .btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+html.tpui .panel>.group>h2,html.tpui .panel>.group>.row>h2,html.tpui .panel>details>summary,html.tpui .tpsh{color:var(--accent);font-weight:700}
+html.tpui .panel>.group>h2::before{content:"";display:inline-block;width:4px;height:15px;border-radius:2px;background:var(--accent);margin-right:8px;vertical-align:-2px}
+html.tpui .panel{border-top:3px solid var(--accent)}
+html.tpui .sheet{border-color:color-mix(in srgb,var(--mod) 25%,var(--line))}
+html.tpui #solidList .ttl{color:var(--accent);font-weight:700}
+html.tpui .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 </style>
 
 <div class="wrap">

@@ -350,6 +350,24 @@
 #v-notemath .tb-btn.active,#v-notemath .tb-btn.on{background:var(--mod-ink)!important;color:#fff!important;border-color:var(--mod-ink)!important;box-shadow:0 4px 10px color-mix(in srgb,var(--mod) 35%,transparent)!important}
 /* sửa (phiên bản 77): ≤ 900 px khung xếp dọc – flex:2 1 0 làm chiều cao vùng làm việc thành 0 (điện thoại thấy NoteMath trống) */
 @media (max-width:900px){ #v-notemath .nm-split > .nm-app, #v-notemath .nm-dock { flex: none; } }
+
+/* ===== Phiên bản 78: đầu khung bên cạnh (ToánPad, Giả lập máy tính) theo màu phân hệ đang mở – vạch màu trên cùng, nền chuyển nhẹ, ô biểu tượng màu,
+   nút Toàn trang tô đặc, Đóng viền; Giả lập trong khung dùng màu xanh dầu của phân hệ Giả lập (không lấy màu tím NoteMath). ===== */
+#v-notemath .nm-dock{--dm:#3B5BDB}
+#v-notemath .nm-dock[data-k="calc"]{--dm:#0B7285}
+#v-notemath .nm-dockbar{background:linear-gradient(90deg,color-mix(in srgb,var(--dm) 16%,var(--surface)),var(--surface) 80%);border-top:4px solid var(--dm);border-bottom:1px solid var(--line);padding:8px 10px}
+#v-notemath .nm-docktitle{color:var(--title);display:flex;align-items:center;gap:9px;font-weight:800}
+#v-notemath .nm-dic{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--dm);color:#fff;flex:none;box-shadow:0 3px 8px color-mix(in srgb,var(--dm) 35%,transparent)}
+#v-notemath .nm-dic svg{width:17px;height:17px}
+#v-notemath .nm-dockbar .btn{background:var(--surface);color:var(--dm);border:1.5px solid color-mix(in srgb,var(--dm) 40%,var(--line2));border-radius:999px}
+#v-notemath .nm-dockbar .btn:hover{background:color-mix(in srgb,var(--dm) 10%,var(--surface));border-color:var(--dm)}
+#v-notemath .nm-dockbar .btn.pri{background:var(--dm);color:#fff;border-color:var(--dm)}
+#v-notemath .nm-dockbar .btn.pri:hover{background:var(--dm);filter:brightness(.92)}
+#nmDockCalc{--mod:#0B7285;--mod-ink:#0B7285;--accent:#0B7285;--btn-ink:#0B7285;--accent-soft:color-mix(in srgb,#0B7285 12%,var(--surface));--tint:color-mix(in srgb,#0B7285 20%,var(--surface))}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #v-notemath .nm-dock{--dm:#7C95F2} :root:not([data-theme="light"]) #v-notemath .nm-dock[data-k="calc"]{--dm:#3FA6B8} :root:not([data-theme="light"]) #nmDockCalc{--mod-ink:#5EC3D4;--accent:#5EC3D4;--btn-ink:#5EC3D4} }
+:root[data-theme="dark"] #v-notemath .nm-dock{--dm:#7C95F2}
+:root[data-theme="dark"] #v-notemath .nm-dock[data-k="calc"]{--dm:#3FA6B8}
+:root[data-theme="dark"] #nmDockCalc{--mod-ink:#5EC3D4;--accent:#5EC3D4;--btn-ink:#5EC3D4}
 </style>
 <section class="view" id="v-notemath" hidden>
   <div class="vhead"><div><h1>NoteMath</h1><p>Sổ ghi chép, bảng giảng: viết tay, chữ, đường kẻ, ảnh, nhiều trang và thư viện sổ. Hình có sẵn, dựng hình và đồ thị hàm số dùng phân hệ ToánPad; máy tính dùng phân hệ Giả lập máy tính.</p></div></div>

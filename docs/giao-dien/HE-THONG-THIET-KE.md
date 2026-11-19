@@ -133,3 +133,8 @@ Trong mỗi phân hệ, `--accent`, `--accent-soft`, `--btn-ink` (và các biế
 ## Phiên bản 77 – bên trong NoteMath (giáo viên chọn cách 1)
 
 Khối CSS “Phiên bản 77” cuối `plat/modules/notemath/view.html`, dùng `--mod`, `--mod-ink`, `--tint` của khung trang (tím NoteMath). Thanh công cụ nền trắng; nhãn nhóm và biểu tượng màu tím; mỗi nút là ô tím rất nhạt viền tím nhạt; công cụ đang dùng ô tím đặc, biểu tượng trắng. Thanh tùy chọn (`#nm-tool-options`) và hàng thẻ trang (`#nm-bar-bottom .nm-tab`) là viên thuốc trên dải tím nhạt như hàng thẻ chung; chỉ áp cho nút `.btn` – ô màu bút `.pen-slot`, chấm màu `.dot`, chấm cỡ nét `.size-dot` giữ nguyên. Nền quanh trang giấy ngả tím rất nhẹ. Không chọn cách tô màu theo từng nhóm công cụ.
+
+## Phiên bản 78 – khung bên cạnh NoteMath, bên trong ToánPad, hướng dẫn ToánPad
+
+- **Khung bên cạnh NoteMath** (`notemath/view.html` khối “Phiên bản 78”; `start.js` gắn `data-k` = `toan` | `calc` cho `.nm-dock` và chép ô biểu tượng `.nm-dic` từ thanh phân hệ): đầu khung như đầu phân hệ thu nhỏ theo màu công cụ đang mở – ToánPad xanh lam #3B5BDB, Giả lập xanh dầu #0B7285 (`--dm`): vạch màu 4 px trên cùng, nền chuyển nhẹ, ô biểu tượng 30 px, Toàn trang tô đặc, Đóng viền viên thuốc. Giả lập trong khung dùng màu xanh dầu (`#nmDockCalc` đặt lại `--mod`, `--accent`…), không lấy màu tím của NoteMath.
+- **Bên trong ToánPad** (`trang.html` khối “Phiên bản 78”, giống NoteMath cách 1): nút nhóm trên thanh của hình (`.tpbar .tpb`) ô xanh lam rất nhạt, chữ và biểu tượng xanh lam, nhóm đang dùng tô đặc; tiêu đề mục cột trái màu xanh lam có vạch 4 px phía trước; cột trái viền xanh lam 3 px trên cùng; khung hình viền xanh lam nhạt; nút chính tô xanh lam.

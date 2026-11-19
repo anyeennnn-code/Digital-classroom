@@ -38,8 +38,10 @@ const URL = 'file://' + path.resolve('dist/index.html');
   check('Nút “Hướng dẫn nhanh” ở chân thanh phân hệ: mở lại hướng dẫn của phân hệ đang mở', s.shown && s.a.view === 'thi-nghiem' && s.a.i === 0, JSON.stringify(s));
   await p.click('.tour-skip');
   const cover = await p.evaluate(async () => { const out = {}; for (const v of Object.keys(TOUR.steps)) { location.hash = '#' + v; await new Promise((r) => setTimeout(r, 900)); TOUR.stop();
-      const found = TOUR.steps[v].filter((st) => st[0].split(',').some((q) => { const e = document.querySelector(q.trim()); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4; })).length; out[v] = found + '/' + TOUR.steps[v].length; }
+      if (v === 'toan') await new Promise((r) => setTimeout(r, 1500)); // vùng bên trong khung ToánPad: hỏi vị trí qua tin nhắn
+      const found = await TOUR.count(v); out[v] = found + '/' + TOUR.steps[v].length; }
     return out; });
+  check('ToánPad: hướng dẫn chỉ đúng 5 vùng bên trong khung (thẻ, nhập liệu, thanh trên hình, Hiển thị, Gửi sang NoteMath)', cover.toan === '5/5', cover.toan);
   check('Mọi phân hệ (8): tìm được vùng cho ít nhất 2 gợi ý', Object.keys(cover).length === 8 && Object.values(cover).every((x) => +x.split('/')[0] >= 2), JSON.stringify(cover));
   await p.close();
 

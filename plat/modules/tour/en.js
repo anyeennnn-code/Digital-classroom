@@ -31,3 +31,8 @@ I18N.add({
 'Làm bài':'Do the worksheet','Học sinh làm bài, nộp và xem kết quả ngay.':'Students answer, submit and see their result straight away.',
 'Giáo viên':'Teacher','Xem kết quả của cả lớp.':'See the whole class results.'
 });
+I18N.add({'Chọn thẻ':'Choose a tab','8 thẻ: Tính toán, Đồ thị, Hình học, Hình không gian, Trục số, Dãy số, Thống kê, Tài chính. Thẻ đang mở tô màu xanh.':'8 tabs: Calculate, Graphs, Geometry, 3D Geometry, Number line, Sequences, Statistics, Finance. The open tab is filled blue.',
+'Nhập liệu':'Input','Gõ lệnh, nhập hàm số hoặc số liệu ở cột bên trái; kết quả và hình hiện bên phải.':'Type commands, functions or data in the left column; results and figures appear on the right.',
+'Thanh công cụ trên hình':'Toolbar above the figure','Các nút trên vùng kết quả hoặc hình vẽ: danh mục lệnh, nhóm công cụ (Điểm, Đường, Mặt, khối…), ví dụ. Bấm để mở danh sách. Ở Hình học, Hình không gian, dải xanh bên dưới nói bước tiếp theo.':'Buttons above the result or figure area: command catalog, tool groups (Point, Line, Face, solid…), examples. Click to open a list. In Geometry and 3D Geometry, the blue strip below tells you the next step.',
+'Hiển thị, cài đặt':'Display, settings','Nút bánh răng: trục, lưới, nét khuất, đơn vị góc và các tùy chọn khác của thẻ đang mở.':'Gear button: axes, grid, hidden lines, angle unit and other options of the open tab.',
+'Nút xanh lá đưa hình đang xem vào trang NoteMath.':'The green button puts the current figure onto your NoteMath page.'});

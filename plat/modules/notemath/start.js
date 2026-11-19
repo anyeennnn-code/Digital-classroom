@@ -18,7 +18,10 @@ const DOCK=(function(){
     s.hidden=false; if(ONSHOW['may-tinh']) try{ ONSHOW['may-tinh'](); }catch(e){ PHS.err('calc',e,'mở bên cạnh NoteMath'); } return true; }
   function calcOut(){ const s=document.getElementById('v-may-tinh'); if(s&&home&&s.parentNode===C()){ home.parentNode.insertBefore(s,home); s.hidden=curView!=='may-tinh'; } }
   function pressed(){ ['toan','calc'].forEach(k=>{ const b=document.querySelector('#v-notemath [data-id$=".dock-'+k+'"]'); if(b){ b.classList.toggle('on',cur===k); b.setAttribute('aria-pressed',String(cur===k)); } });
-    const ti=document.getElementById('nmDockTitle'); if(ti) ti.textContent=cur?I18N.t(cur==='toan'?'ToánPad':'Giả lập máy tính'):''; }
+    const ti=document.getElementById('nmDockTitle'); if(ti){ ti.textContent=cur?I18N.t(cur==='toan'?'ToánPad':'Giả lập máy tính'):'';
+      // phiên bản 78: ô biểu tượng màu của phân hệ (chép từ thanh phân hệ), màu đầu khung theo data-k
+      const ic=cur&&document.querySelector('#side a[data-v="'+(cur==='toan'?'toan':'may-tinh')+'"] .ic svg'); if(ic){ const sp=document.createElement('span'); sp.className='nm-dic'; sp.setAttribute('aria-hidden','true'); sp.appendChild(ic.cloneNode(true)); ti.prepend(sp); } }
+    const dk=D(); if(dk){ if(cur) dk.dataset.k=cur; else delete dk.dataset.k; } }
   function fit(){ if(app) requestAnimationFrame(()=>{ try{ app.canvas.resize(); app.canvas.invalidate(); }catch(e){} }); }
   function wire(){ if(wired) return; wired=true; const d=D();
     document.getElementById('nmDockClose').addEventListener('click',()=>close());
