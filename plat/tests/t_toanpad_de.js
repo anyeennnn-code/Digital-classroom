@@ -5,7 +5,7 @@ const path = require('path');
 const results = [];
 const check = (name, pass, detail = '') => { results.push(pass); console.log(`${pass ? '✔' : '✘'} ${name}${detail && !pass ? ' — ' + detail : ''}`); };
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1300, height: 900 } }); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1300, height: 900 } }); await p.addInitScript(() => { try { localStorage.setItem('toanpad.ui.expand', '1'); } catch (e) {} }); /* bố cục cũ */ const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.route('**/*', (r) => (/^(file|data|blob):/.test(r.request().url()) ? r.continue() : r.abort()));
   await p.goto('file://' + path.resolve('dist/toanpad.html')); await p.waitForTimeout(800);
   await p.click('.tab[data-tab=solid]'); await p.waitForTimeout(300);

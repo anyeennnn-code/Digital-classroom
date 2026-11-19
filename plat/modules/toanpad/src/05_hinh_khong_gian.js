@@ -351,9 +351,15 @@ function solidInfo(){
   const box=$('#solidList'); let h='', n=0;
   const row=(id,color,text,del)=>{ n++; return '<div class="gobj'+(so.pick===id?' on':'')+(so.hide[id]?' off':'')+'" data-o="'+id+'"><span class="dot" style="background:'+color+'"></span><span class="t">'+text+'</span><button class="eyeb" data-eye="'+id+'" aria-label="'+(so.hide[id]?'Hiện':'Ẩn')+'" title="'+(so.hide[id]?'Hiện':'Ẩn')+'">'+eyeSvg(!so.hide[id])+'</button>'+(del?'<button class="x" data-del="'+id+'" aria-label="Xóa" title="Xóa">×</button>':'')+'</div>'; };
   const sec=(t,rows)=>{ if(rows) h+='<div class="ttl">'+t+'</div>'+rows; };
+  if(window.TPUI&&!window.TPUI.expand){ // bố cục gọn (14_bo_cuc.js): sổ dựng hình Giả thiết / Dựng thêm / Số đo
+    const r=u=>{ const t=objDesc(u.id,M); return t?row(u.id,u.col,t,true):''; };
+    sec('Giả thiết',pts.filter(o=>!o.user).map(o=>row(o.id,'var(--ink)',objDesc(o.id,M),false)).join(''));
+    sec('Dựng thêm',pts.filter(o=>o.user).map(o=>row(o.id,COL[1],objDesc(o.id,M),true)).join('')+so.us.map(u=>r({id:u.id,col:COL[1]})).join('')+so.uf.map(f=>r({id:f.id,col:LINE3.has(f.type)?COL[1]:f.type==='plane'||f.type==='sph'?COL[3]:f.type==='sec'?'var(--warn)':COL[2]})).join(''));
+  } else {
   sec('Điểm',pts.slice().map(o=>row(o.id,o.user?COL[1]:'var(--ink)',objDesc(o.id,M),o.user)).join(''));
   sec('Đoạn thẳng, đường thẳng, vectơ',so.us.map(u=>{ const t=objDesc(u.id,M); return t?row(u.id,COL[1],t,true):''; }).join('')+so.uf.filter(f=>LINE3.has(f.type)).map(f=>{ const t=objDesc(f.id,M); return t?row(f.id,COL[1],t,true):''; }).join(''));
   sec('Mặt, khối',so.uf.filter(f=>!LINE3.has(f.type)).map(f=>{ const t=objDesc(f.id,M); return t?row(f.id,f.type==='plane'||f.type==='sph'?COL[3]:f.type==='sec'?'var(--warn)':COL[2],t,true):''; }).join(''));
+  }
   sec('Số đo',so.ms.map(o=>{ const t=objDesc(o.id,M); return t?row(o.id,'var(--accent)',t,true):''; }).join(''));
   box.innerHTML=h||'<span class="hint">Chưa có đối tượng nào.</span>';
   $('#solidCnt').textContent=n?'('+n+')':'';

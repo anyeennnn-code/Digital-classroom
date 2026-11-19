@@ -9,6 +9,7 @@ const D = path.resolve('dist');
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ viewport: { width: 1300, height: 1000 } });
+    await page.addInitScript(() => { try { localStorage.setItem('toanpad.ui.expand', '1'); } catch (e) {} }); // bố cục cũ (kiểm thử bố cục mới: t_toanpad_ui.js)
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('net::') && !m.text().includes('JXG is not defined')) errors.push(m.text()); });
@@ -148,6 +149,7 @@ const D = path.resolve('dist');
 
     // ===== trong Phòng Học Số: theo ngôn ngữ trang chính =====
     const p2 = await browser.newPage({ viewport: { width: 1300, height: 1000 } });
+    await p2.addInitScript(() => { try { localStorage.setItem('toanpad.ui.expand', '1'); } catch (e) {} }); // bố cục cũ (kiểm thử bố cục mới: t_toanpad_ui.js)
     p2.on('pageerror', (e) => errors.push('PHS: ' + e.message));
     await p2.route('**/*', (r) => (r.request().url().startsWith('file') ? r.continue() : r.abort()));
     await p2.goto('file://' + D + '/index.html#toan');

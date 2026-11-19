@@ -180,3 +180,12 @@ enAdd({"Tô mặt":"Paint faces","Điểm chia theo tỉ số":"Point dividing a
 "Đường xoắn ốc":"Helix",
 "Mỗi hình mẫu dựng trên hình trống; xem lệnh đã dùng trong Danh sách đối tượng để sửa lại. Lệnh: CatKhoi, GiaoHaiTru, BeMat, DuongCong, f(x) = ….":"Each template starts from an empty figure; see the Object list to edit it. Commands: CutSolid, TwoCylinders, Surface, Curve, f(x) = ….",
 "7 hình":"7 figures"});
+/* bố cục gọn (14_bo_cuc.js, phiên bản 74) */
+enAdd({
+"Khối, mặt cong":"Solids, surfaces","Hình mẫu":"Templates","Danh mục lệnh":"Command catalog","Bàn phím":"Keyboard","Cài đặt: đơn vị góc":"Settings: angle unit",
+"Giả thiết":"Given","Dựng thêm":"Constructed","Sổ dựng hình":"Construction log","Quay lại":"Back","Cắt khối bằng mặt phẳng":"Cut a solid with a plane",
+"Mặt cong z = f(x, y)":"Surface z = f(x, y)","Mặt tham số":"Parametric surface","Đường cong tham số":"Parametric curve","Thanh trượt số":"Number slider",
+"Đồ thị: trục, lưới, khoảng hiển thị":"Graph: axes, grid, view range","Đóng":"Close","Quay miền phẳng quanh một trục":"Rotate a plane region about an axis",
+"Biết diện tích thiết diện S(x)":"Known cross-section area S(x)","Trụ, nón, cầu: khối nêm, chỏm cầu":"Cylinder, cone, sphere: wedge, spherical cap",
+"Gõ hàm hai biến":"Type a function of two variables","Dùng tên thanh trượt trong lệnh khối":"Use slider names in solid commands","7 hình dựng sẵn":"7 ready-made figures","Hình mẫu…":"Templates…"
+});

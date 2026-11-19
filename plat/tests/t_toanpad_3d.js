@@ -12,6 +12,7 @@ const D = path.resolve('dist'), JSX = process.env.JSXGRAPH_FILE && fs.existsSync
   try {
     const ctx = await browser.newContext({ viewport: { width: 1300, height: 1000 }, acceptDownloads: true });
     const page = await ctx.newPage();
+    await ctx.addInitScript(() => { try { localStorage.setItem('toanpad.ui.expand', '1'); } catch (e) {} }); // bố cục cũ (kiểm thử bố cục mới: t_toanpad_ui.js)
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('net::') && (JSX || !m.text().includes('JXG is not defined'))) errors.push(m.text()); });   // không có JSXGraph: ToánPad ghi lỗi bảng vẽ ra Console (đã có từ trước)
