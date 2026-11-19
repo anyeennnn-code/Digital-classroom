@@ -48,6 +48,16 @@ const TABS = ['tinh-toan', 'do-thi', 'hinh-hoc', 'hinh-khong-gian', 'truc-so', '
     const esc1 = !(await vis(p, '.tptools:not([hidden])'));
     await p.click('#solidBar .tpb[data-tpg=ln]'); await p.waitForTimeout(80); await p.mouse.click(200, 860); await p.waitForTimeout(80);
     check('Esc và bấm ra ngoài đều đóng khung xổ xuống', esc1 && !(await vis(p, '.tptools:not([hidden])')));
+    // tô mặt: khung màu nằm trên dải hướng dẫn, đổi được màu
+    await p.click('#solidBar .tpb[data-tpg=fc]'); await p.waitForTimeout(80); await p.click('.tptools [data-st=paint]'); await p.waitForTimeout(120);
+    check('Tô mặt: bảng màu hiện trong dải hướng dẫn trên hình', (await vis(p, '.tphint #solidPaint [data-pc]')));
+    await p.click('#solidPaint [data-pc="2"]'); await p.click('#solidPaint [data-pfl]'); await p.waitForTimeout(100);
+    const f1 = await p.$$eval('#solidSvg .paintf', (a) => a.map((x) => x.style.fill).join());
+    await p.click('#solidPaint [data-pc="3"]'); await p.click('#solidPaint [data-pfl]'); await p.waitForTimeout(100);
+    const f2 = await p.$$eval('#solidSvg .paintf', (a) => a.map((x) => x.style.fill).join());
+    check('Tô mặt: đổi màu được', f1 && f2 && f1 !== f2 && (await p.getAttribute('#solidPaint [data-pc="3"]', 'aria-pressed')) === 'true', f1 + ' → ' + f2);
+    check('Dải hướng dẫn nằm giữa thanh công cụ và hình, không che hình', await p.evaluate(() => { const h = document.querySelector('#pane-solid .tphint').getBoundingClientRect(), s = document.querySelector('#solidSvg').getBoundingClientRect(); return h.bottom <= s.top + 1; }));
+    await p.click('#solidUndo'); await p.click('#solidUndo'); await p.click('#solidBar [data-st=sel]'); await p.waitForTimeout(80);
     // sổ dựng hình
     await p.fill('#solidCmd', 'M = TrungDiem(A, B)'); await p.press('#solidCmd', 'Enter'); await p.waitForTimeout(120);
     const ttl = await p.$$eval('#solidList .ttl', (t) => t.map((x) => x.textContent));
@@ -62,7 +72,7 @@ const TABS = ['tinh-toan', 'do-thi', 'hinh-hoc', 'hinh-khong-gian', 'truc-so', '
     await p.keyboard.press('Escape');
     // khối, mặt cong
     await p.click('#solidBar .tpb:has-text("Khối, mặt cong")'); await p.waitForTimeout(100);
-    check('Menu Khối, mặt cong có 9 mục', (await p.locator('.tpit:visible').count()) === 9);
+    check('Menu Khối, mặt cong có 8 mục (Hình mẫu là nút riêng)', (await p.locator('.tpit:visible').count()) === 8);
     await p.click('.tpit[data-tpi="0"]'); await p.waitForTimeout(150);
     check('Khối tròn xoay mở thành trang thay cột trái (có Quay lại)', (await vis(p, '#rvGo')) && (await vis(p, '.tpsheet .tpback')) && !(await vis(p, '#solidCmd')));
     await p.fill('#rvF', 'sqrt(x)'); await p.fill('#rvA', '0'); await p.fill('#rvB', '4'); await p.click('#rvGo'); await p.waitForTimeout(200);
@@ -93,8 +103,8 @@ const TABS = ['tinh-toan', 'do-thi', 'hinh-hoc', 'hinh-khong-gian', 'truc-so', '
     check('Tính toán: Danh mục lệnh là hộp thoại', (await vis(p, '.tpdlg #catalog')));
     await p.keyboard.press('Escape'); await p.waitForTimeout(80);
     check('Esc đóng hộp thoại', !(await vis(p, '.tpscrim')));
-    await p.click('#pane-cas .tpb:has-text("Bàn phím")'); await p.waitForTimeout(100);
-    check('Bàn phím trong khung xổ xuống', await vis(p, '.tpdd #keys'));
+    check('Bàn phím mở sẵn ngay dưới dòng lệnh', (await vis(p, '#keys')) && await p.evaluate(() => document.getElementById('casIn').closest('.row').nextElementSibling === document.getElementById('keys')));
+    check('Nút bánh răng có chữ và viền màu nhấn', /Cài đặt/.test(await p.textContent('#pane-cas .tpgear')) && await p.$eval('#pane-cas .tpgear', (b) => getComputedStyle(b).borderTopWidth !== '0px'));
     await p.goto('file://' + D + '/toanpad.html#do-thi'); await p.reload(); await p.waitForTimeout(400);
     await p.click('#pane-graph .tpb:has-text("Phân tích đồ thị")'); await p.waitForTimeout(100);
     check('Đồ thị: Phân tích đồ thị trong khung xổ xuống', await vis(p, '.tpdd #anCtl'));

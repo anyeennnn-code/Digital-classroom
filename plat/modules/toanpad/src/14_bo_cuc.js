@@ -75,8 +75,8 @@ const TPUI=(function(){
   const hideH2=g=>{ if(g){ const h=g.querySelector(':scope>h2'); if(h) h.classList.add('tpvh'); } return g; };
   /* dải hướng dẫn công cụ ở đáy hình vẽ */
   function hintOverlay(sheetEl,nodes,isIdle){ if(!sheetEl) return null; sheetEl.classList.add('tpstage'); const ov=document.createElement('div'); ov.className='tphint'; ov.setAttribute('aria-live','polite');
-    nodes.forEach(n=>{ if(n) ov.appendChild(n); }); sheetEl.appendChild(ov);
-    const upd=()=>{ ov.hidden=isIdle(); }; upd(); new MutationObserver(upd).observe(sheetEl.closest('.pane')||document.body,{subtree:true,attributes:true,attributeFilter:['aria-pressed','aria-selected']});
+    nodes.forEach(n=>{ if(n) ov.appendChild(n); }); sheetEl.parentNode.insertBefore(ov,sheetEl); // dải nằm giữa thanh công cụ và hình, không che hình
+    let last=''; const upd=()=>{ const was=ov.hidden; ov.hidden=isIdle(); const t=ov.textContent; if(!ov.hidden&&(was||t!==last)){ ov.classList.remove('flash'); void ov.offsetWidth; ov.classList.add('flash'); } last=t; }; upd(); new MutationObserver(upd).observe(sheetEl.closest('.pane')||document.body,{subtree:true,attributes:true,attributeFilter:['aria-pressed','aria-selected']});
     return {el:ov,update:upd}; }
   return {expand:expand,IC:IC,menu:menu,dialog:dialog,sheet:sheet,bar:bar,grp:grp,hideH2:hideH2,close:close,hintOverlay:hintOverlay,get open(){ return cur; }};
 })();
@@ -104,13 +104,13 @@ window.TPUI=TPUI;
     const dlg=TPUI.dialog({title:'Danh mục lệnh',nodes:[cat],wide:true});
     const b1=document.createElement('button'); b1.type='button'; b1.className='tpb'; b1.innerHTML=TPUI.IC.book+'<span class="tpl">Danh mục lệnh</span>'; b1.addEventListener('click',()=>dlg.open()); B.lead.appendChild(b1);
     TPUI.menu(B.lead,{label:'Đã định nghĩa',icon:'def',nodes:[defs]});
-    if(keys){ const w=document.createElement('div'); w.className='group'; w.appendChild(keys); TPUI.menu(B.lead,{label:'Bàn phím',icon:'kb',nodes:[w],wide:true}); }
-    TPUI.menu(B.bar,{title:'Cài đặt: đơn vị góc',icon:'cog',nodes:[ang],right:true,caret:false,cls:'tpgear'});
+    const ci=document.getElementById('casIn'); if(keys&&ci){ const row=ci.closest('.row'); row.parentNode.insertBefore(keys,row.nextSibling); keys.classList.add('tpkeys'); }
+    TPUI.menu(B.bar,{label:'Cài đặt',title:'Cài đặt: đơn vị góc',icon:'cog',nodes:[ang],right:true,caret:false,cls:'tpgear'});
   });
   /* ===== Đồ thị ===== */
   safe('graph',()=>{ const p=P('graph'), [L,R]=cols(p); const B=TPUI.bar(R,R.querySelector('.gbar'));
     TPUI.menu(B.lead,{label:'Phân tích đồ thị',icon:'an',nodes:[TPUI.hideH2(G('Phân tích đồ thị'))],wide:true});
-    TPUI.menu(B.bar,{title:'Hiển thị',icon:'cog',nodes:[G('Hiển thị')],right:true,caret:false,cls:'tpgear'});
+    TPUI.menu(B.bar,{label:'Hiển thị',title:'Hiển thị',icon:'cog',nodes:[G('Hiển thị')],right:true,caret:false,cls:'tpgear'});
   });
   /* ===== Hình học ===== */
   safe('geo',()=>{ const p=P('geo'), [L,R]=cols(p); const B=TPUI.bar(R,document.getElementById('geoBar'));
@@ -120,7 +120,7 @@ window.TPUI=TPUI;
     const hintRow=document.getElementById('geoHint').parentNode; TPUI.hintOverlay(R.querySelector('.sheet'),[document.getElementById('geoOpt'),hintRow],idle);
     tools.hidden=true; L.appendChild(tools); L.insertBefore(cmd,L.firstChild);
     TPUI.menu(B.lead,{label:'Các bước dựng',icon:'list',nodes:[TPUI.hideH2(G('Các bước dựng'))],wide:true});
-    TPUI.menu(B.bar,{title:'Hiển thị',icon:'cog',nodes:[G('Hiển thị')],right:true,caret:false,cls:'tpgear'});
+    TPUI.menu(B.bar,{label:'Hiển thị',title:'Hiển thị',icon:'cog',nodes:[G('Hiển thị')],right:true,caret:false,cls:'tpgear'});
   });
   /* ===== Hình không gian ===== */
   safe('solid',()=>{ const p=P('solid'), [L,R]=cols(p); const B=TPUI.bar(R,document.getElementById('solidBar'));
@@ -130,13 +130,13 @@ window.TPUI=TPUI;
     // khung Tô mặt / tỉ số k của công cụ: đặt sẵn ở cột trái (paintPanel3 dùng lại phần tử có sẵn)
     let pb=document.getElementById('solidPaint'); if(!pb){ pb=document.createElement('div'); pb.id='solidPaint'; pb.className='group'; pb.hidden=true; }
     toolsMenu(B,document.getElementById('solidGroups'),GROUPS3,'sg',document.getElementById('solidTools'),idle);
-    const hintRow=document.getElementById('solidHint').parentNode; TPUI.hintOverlay(R.querySelector('.sheet'),[hintRow],idle);
+    const hintRow=document.getElementById('solidHint').parentNode; TPUI.hintOverlay(R.querySelector('.sheet'),[hintRow,pb],idle); pb.classList.add('tppaint');
     const dist=document.getElementById('solidDist'), err=document.getElementById('solidErr'); const st=R.querySelector('.sheet'); const res=document.createElement('div'); res.className='tpres'; res.appendChild(dist); res.appendChild(err); st.appendChild(res);
     const resUpd=()=>{ res.hidden=!dist.textContent.trim()&&err.hidden; }; new MutationObserver(resUpd).observe(dist,{childList:true,subtree:true,characterData:true}); new MutationObserver(resUpd).observe(err,{attributes:true}); resUpd();
     tools.hidden=true;
     // cột trái: ô lệnh, giả thiết (hình ban đầu), thanh trượt, thêm điểm theo tọa độ (thu gọn), sổ dựng hình
     const det=document.createElement('details'); det.className='group tpdet'; det.innerHTML='<summary>Thêm điểm theo tọa độ</summary>'; TPUI.hideH2(addPt); det.appendChild(addPt);
-    [cmd,pb,init,nb,det,list,tools].forEach(n=>{ if(n) L.appendChild(n); }); const sh2=init.querySelector('h2'); if(sh2) sh2.textContent='Giả thiết';
+    [cmd,init,nb,det,list,tools].forEach(n=>{ if(n) L.appendChild(n); }); const sh2=init.querySelector('h2'); if(sh2) sh2.textContent='Giả thiết';
     // hình mẫu: hộp thoại (mở sẵn danh sách)
     const dt=document.getElementById('tplDD'); if(dt){ dt.open=true; dt.classList.add('tpflat'); }
     const dlg=TPUI.dialog({title:'Hình mẫu mặt cong',nodes:[tpl]}); tpl.addEventListener('click',e=>{ if(e.target.closest('[data-tpl3]')) setTimeout(()=>dlg.close(),0); });
@@ -146,12 +146,12 @@ window.TPUI=TPUI;
     const items=[['Khối tròn xoay','Quay miền phẳng quanh một trục',()=>sRv.open()],['Khối theo thiết diện','Biết diện tích thiết diện S(x)',()=>sCs.open()],
       ['Cắt khối bằng mặt phẳng','Trụ, nón, cầu: khối nêm, chỏm cầu',()=>fill('CatKhoi(tru(2, 4), z = x)')],['Giao hai hình trụ','x² + y² ≤ r², x² + z² ≤ r²',()=>fill('GiaoHaiTru(2)')],
       ['Mặt cong z = f(x, y)','Gõ hàm hai biến',()=>fill('z = 0.25(x^2 + y^2)')],['Mặt tham số','BeMat(x(u,v), y(u,v), z(u,v), u, a, b, v, c, d)',()=>fill('BeMat(u, sqrt(u) cos(v), sqrt(u) sin(v), u, 0, 4, v, 0, 2pi)')],
-      ['Đường cong tham số','DuongCong(x(t), y(t), z(t), t, a, b)',()=>fill('DuongCong(cos(t), sin(t), t/4, t, 0, 4pi)')],['Thanh trượt số','Dùng tên thanh trượt trong lệnh khối',()=>{ document.getElementById('numAdd').click(); }],['Hình mẫu…','7 hình dựng sẵn',()=>dlg.open()]];
+      ['Đường cong tham số','DuongCong(x(t), y(t), z(t), t, a, b)',()=>fill('DuongCong(cos(t), sin(t), t/4, t, 0, 4pi)')],['Thanh trượt số','Dùng tên thanh trượt trong lệnh khối',()=>{ document.getElementById('numAdd').click(); }]];
     const box=document.createElement('div'); box.className='tpitems'; box.innerHTML=items.map((it,i)=>'<button type="button" class="tpit" data-tpi="'+i+'"><b>'+it[0]+'</b><small>'+it[1]+'</small></button>').join('');
     box.addEventListener('click',e=>{ const b=e.target.closest('[data-tpi]'); if(!b) return; TPUI.close(); items[+b.dataset.tpi][2](); });
     TPUI.menu(B.lead,{label:'Khối, mặt cong',icon:'sol',nodes:[box]});
     const bl=document.createElement('button'); bl.type='button'; bl.className='tpb tplib'; bl.innerHTML=TPUI.IC.lib+'<span class="tpl">Hình mẫu</span>'; bl.addEventListener('click',()=>dlg.open()); B.bar.insertBefore(bl,B.lead.nextSibling);
-    TPUI.menu(B.bar,{title:'Hiển thị',icon:'cog',nodes:[disp],right:true,caret:false,cls:'tpgear'});
+    TPUI.menu(B.bar,{label:'Hiển thị',title:'Hiển thị',icon:'cog',nodes:[disp],right:true,caret:false,cls:'tpgear'});
     // thanh trượt: chỉ hiện khi có
     const nbUpd=()=>{ nb.hidden=!(so.num&&so.num.length); }; nbUpd(); new MutationObserver(nbUpd).observe(document.getElementById('numList'),{childList:true});
     // đối tượng đang chọn mở rộng ngay dưới dòng của nó trong sổ dựng hình
@@ -163,13 +163,13 @@ window.TPUI=TPUI;
   /* ===== Trục số ===== */
   safe('nl',()=>{ const p=P('nl'), [L,R]=cols(p); const head=R.querySelector('.row'); const B=TPUI.bar(R,null); if(head) R.insertBefore(B.bar,head.nextSibling);
     const zb=head&&head.querySelector('.row'); if(zb){ [...zb.children].forEach(c=>B.bar.appendChild(c)); zb.remove(); }
-    TPUI.menu(B.bar,{title:'Cấu hình trục số',icon:'cog',nodes:[G('Cấu hình trục số')],right:true,caret:false,cls:'tpgear'});
+    TPUI.menu(B.bar,{label:'Cấu hình',title:'Cấu hình trục số',icon:'cog',nodes:[G('Cấu hình trục số')],right:true,caret:false,cls:'tpgear'});
   });
   /* ===== Dãy số ===== */
   safe('seq',()=>{ const p=P('seq'), [L,R]=cols(p); const B=TPUI.bar(R,null);
     TPUI.menu(B.lead,{label:'Ví dụ',icon:'ex',nodes:[TPUI.hideH2(G('Ví dụ'))]});
     const tbl=G('Bảng số hạng'); tbl.classList.add('panel','tpcard'); R.appendChild(tbl);
-    TPUI.menu(B.bar,{title:'Đồ thị: trục, lưới, khoảng hiển thị',icon:'cog',nodes:[G('Đồ thị')],right:true,caret:false,cls:'tpgear'});
+    TPUI.menu(B.bar,{label:'Hiển thị',title:'Đồ thị: trục, lưới, khoảng hiển thị',icon:'cog',nodes:[G('Đồ thị')],right:true,caret:false,cls:'tpgear'});
   });
   /* ===== Thống kê (một biến): chọn loại biểu đồ trên khung biểu đồ ===== */
   safe('stat',()=>{ const v=document.querySelector('#pane-stat .stv[data-v="one"]'); if(!v) return; const [L,R]=[...v.children]; const B=TPUI.bar(R,null); const h=R.querySelector('h2'); if(h) R.insertBefore(B.bar,h.nextSibling);
@@ -184,6 +184,6 @@ window.TPUI=TPUI;
     const lab=()=>{ m.btn.querySelector('.tpl').textContent=title.textContent||'Loại tính toán'; }; new MutationObserver(lab).observe(title,{childList:true,characterData:true,subtree:true}); lab();
     document.getElementById('finList').addEventListener('click',e=>{ if(e.target.closest('[data-fin]')) setTimeout(()=>TPUI.close(),0); });
     const set=document.getElementById('finSetBox'); set.open=true; set.classList.add('tpflat');
-    TPUI.menu(top,{title:'Cài đặt tài chính',icon:'cog',nodes:[set],right:true,caret:false,cls:'tpgear'}); title.classList.add('tpvh');
+    TPUI.menu(top,{label:'Cài đặt',title:'Cài đặt tài chính',icon:'cog',nodes:[set],right:true,caret:false,cls:'tpgear'}); title.classList.add('tpvh');
   });
 })();

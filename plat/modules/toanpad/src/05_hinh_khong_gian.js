@@ -288,7 +288,8 @@ function faceName3(key,M){ if(key.indexOf('b:')===0) return '('+nameCyc3(key.sli
 function paintToggle3(key){ solidSnap(); if(so.paint[key]===so.pcol) delete so.paint[key]; else so.paint[key]=so.pcol; refresh3(); paintPanel3(); }
 function divK3(){ const el=$('#solidK'); const v=el?String(el.value).trim().replace(/(\d),(\d)/g,'$1.$2'):'1/2'; if(!v) return null; try{ const k=/^-?\d+(\.\d+)?\s*\/\s*-?\d+(\.\d+)?$/.test(v)?v.split('/').reduce((a,b)=>+a/+b):+v; return isFinite(k)?k:null; }catch(e){ return null; } }
 /** Bảng của công cụ Tô mặt và Điểm chia (hiện dưới các nút công cụ) */
-function paintPanel3(){ let box=$('#solidPaint'); if(!box){ box=document.createElement('div'); box.id='solidPaint'; box.className='group'; const t=$('#solidTools'); t.parentNode.insertBefore(box,t.nextSibling);
+function paintPanel3(){ let box=$('#solidPaint'); if(!box){ box=document.createElement('div'); box.id='solidPaint'; box.className='group'; const t=$('#solidTools'); t.parentNode.insertBefore(box,t.nextSibling); }
+  if(!box.dataset.wired){ box.dataset.wired='1'; // khung có thể do bố cục gọn (14) tạo sẵn: luôn gắn trình nghe một lần
     box.addEventListener('click',e=>{ const c=e.target.closest('[data-pc]'), f=e.target.closest('[data-pfl]'); if(c){ so.pcol=+c.dataset.pc; paintPanel3(); } if(f) paintToggle3(f.dataset.pfl); }); }
   if(so.tool==='div'){ box.hidden=false; if(!$('#solidK')) box.innerHTML='<label class="lab" for="solidK">Tỉ số k = AM / AB</label><input id="solidK" type="text" class="num" value="1/3" style="width:90px">'; return; }
   if(so.tool!=='paint'){ box.hidden=true; box.innerHTML=''; return; } box.hidden=false; const M=solidPts().map, keys=(so.m&&!so.m.round?so.m.F.map(f=>'b:'+f.join(',')):[]).concat(so.uf.filter(f=>f.type!=='sph'&&f.type!=='plane'||f.type==='plane').map(f=>f.id));

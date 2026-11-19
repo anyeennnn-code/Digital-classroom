@@ -545,6 +545,30 @@ button.btn[aria-pressed="true"],.gsteps .btn[aria-pressed="true"],.slrow .btn[ar
 }
 html.tpui[data-theme=dark] .tphint{background:#1A4385}
 @media (prefers-color-scheme:dark){html.tpui:not([data-theme=light]) .tphint{background:#1A4385}}
+
+/* ===== Phiên bản 75: bánh răng nổi bật, dải hướng dẫn rõ, khung Tô mặt trên hình, bàn phím mở sẵn ===== */
+.tpui .tpb.tpgear{border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600;padding:0 12px 0 10px}
+.tpui .tpb.tpgear svg{width:19px;height:19px;stroke-width:1.9}
+.tpui .tpb.tpgear:hover,.tpui .tpb.tpgear.open{background:var(--accent);color:#fff}
+.tpui .tpleft>.tpgear{width:auto}
+.tpui .tphint{position:static;transform:none;margin:0 0 8px;max-width:none!important;box-shadow:0 0 0 3px rgba(26,99,214,.18)!important;background:#1A63D6;color:#fff;font-size:14.5px;font-weight:500;line-height:1.45;padding:10px 12px 10px 14px;border-radius:10px;box-shadow:0 10px 28px rgba(15,42,76,.32),0 0 0 3px rgba(26,99,214,.22);max-width:min(640px,calc(100% - 24px))}
+.tpui .tphint::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='6' r='1.4' fill='%231A63D6'/%3E%3Cpath d='M10 9v6' stroke='%231A63D6' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.tpui .tphint .hint{font-size:14.5px;color:#fff}
+.tpui .tphint button{background:#fff;color:#1A63D6;font-weight:600}
+.tpui .tphint.flash{animation:tpflash .9s ease-out 1}
+@keyframes tpflash{0%{filter:brightness(1.35)}100%{filter:none}}
+@media (prefers-reduced-motion:reduce){.tpui .tphint.flash{animation:none}}
+.tpui .tphint>.tppaint{flex-basis:100%;border:0;padding:8px 0 0;margin:0;background:none;box-shadow:none;border-top:1px solid rgba(255,255,255,.3)}
+.tpui .tphint>.tppaint[hidden]{display:none}
+.tpui .tphint .tppaint .fsec,.tpui .tphint .tppaint .lab{color:#fff;font-weight:600}
+.tpui .tphint .tppaint [data-pc]{width:30px;height:30px;padding:0;border:2px solid #fff!important}
+.tpui .tphint .tppaint [data-pc][aria-pressed=true]{box-shadow:0 0 0 3px #1A63D6,0 0 0 5px #fff}
+.tpui .tphint .tppaint [data-pfl]{color:#1B2433;background:#fff}
+.tpui .tphint .tppaint [data-pfl][aria-pressed=true]{color:#1B2433;outline:2px solid #fff;outline-offset:1px}
+.tpui .tphint .tppaint input{color:#1B2433;background:#fff}
+.tpui .tpkeys{margin:2px 0 4px}
+.tpui .tphint>.row{flex:1 1 0;min-width:0}
+.tpui .tphint .tppaint .fsec{margin:6px 0 2px}
 </style>
 
 <div class="wrap">

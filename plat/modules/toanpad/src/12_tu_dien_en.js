@@ -187,5 +187,5 @@ enAdd({
 "Mặt cong z = f(x, y)":"Surface z = f(x, y)","Mặt tham số":"Parametric surface","Đường cong tham số":"Parametric curve","Thanh trượt số":"Number slider",
 "Đồ thị: trục, lưới, khoảng hiển thị":"Graph: axes, grid, view range","Đóng":"Close","Quay miền phẳng quanh một trục":"Rotate a plane region about an axis",
 "Biết diện tích thiết diện S(x)":"Known cross-section area S(x)","Trụ, nón, cầu: khối nêm, chỏm cầu":"Cylinder, cone, sphere: wedge, spherical cap",
-"Gõ hàm hai biến":"Type a function of two variables","Dùng tên thanh trượt trong lệnh khối":"Use slider names in solid commands","7 hình dựng sẵn":"7 ready-made figures","Hình mẫu…":"Templates…"
+"Gõ hàm hai biến":"Type a function of two variables","Dùng tên thanh trượt trong lệnh khối":"Use slider names in solid commands","7 hình dựng sẵn":"7 ready-made figures","Hình mẫu…":"Templates…","Cài đặt":"Settings","Cấu hình":"Configure"
 });
