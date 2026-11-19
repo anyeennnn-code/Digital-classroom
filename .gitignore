@@ -7,6 +7,7 @@ _saoluu/
 # Ảnh chụp, tệp tạm do kịch bản kiểm thử tạo ra
 plat/s_*.png
 plat/z_*.png
+plat/dm_*.png
 plat/zz.png
 plat/tests/s_*.png
 plat/tests/z_*.png
