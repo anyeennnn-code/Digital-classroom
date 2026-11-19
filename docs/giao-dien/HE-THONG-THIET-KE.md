@@ -102,3 +102,30 @@ Bản mẫu duyệt: 4 nguyên tắc Scientific, Professional, Intuitive, Visual
 ## Phiên bản 65
 
 ToánPad đồng bộ giao diện C: khi chạy trong Phòng Học Số (`html.embed`, gắn ở `09_khoi_dong.js`) nội dung trải hết bề rộng, nền trong suốt, canh lề theo trang chính (`.tpframe` bỏ viền, nền); ≤ 700 px (khung bên cạnh NoteMath) lề 10 px. Nhãn `.panel h2` (Dòng lệnh, Kết quả, Đơn vị góc…) viết thường 15 px chữ đậm; nhãn kết quả, nhóm, danh sách đối tượng viết thường. Mở riêng `toanpad.html` vẫn như cũ (khung 1180 px giữa trang).
+
+## Phiên bản 76 – mỗi phân hệ một màu (giáo viên chọn 19/11/2026)
+
+Giáo viên chọn qua 4 vòng bản mẫu: phương án A (màu riêng từng phân hệ), đầu phân hệ kiểu A2, thanh phân hệ cách 3, hàng thẻ viên thuốc (hàng thẻ 1) trên nền 1. Mã ở khối CSS “Phiên bản 76” cuối `plat/shell.html` và cuối `toanpad/src/trang.html`.
+
+**Phông chữ**: Be Vietnam Pro (giao diện, tiêu đề – `--f-body`, `--f-display`, ToánPad `--ui`); công thức vẫn STIX Two.
+
+**Màu phân hệ** (`#v-<id>{--mod, --mod-ink}`; `--mod` để trang trí, `--mod-ink` cho chữ và nút có chữ trắng, đủ tương phản):
+
+| Phân hệ | `--mod` | `--mod-ink` |
+|---|---|---|
+| NoteMath | #6E56CF tím | #6E56CF |
+| Soạn đề | #C2255C đỏ mận | #C2255C |
+| Thí nghiệm ảo | #2B9348 xanh lá | #237A3B |
+| Thí nghiệm STEM | #D9480F cam | #C03E0B |
+| ToánPad | #3B5BDB xanh lam | #3B5BDB |
+| Video, bài mẫu | #F59F00 vàng nghệ | #B35C00 |
+| Giả lập máy tính | #0B7285 xanh dầu | #0B7285 |
+| Phiếu học tập | #E64980 hồng | #C92A6B |
+
+Trong mỗi phân hệ, `--accent`, `--accent-soft`, `--btn-ink` (và các biến `--*-main` của đầu phân hệ) lấy theo màu phân hệ, nên nút chính, mục đang chọn, dải hướng dẫn… đổi màu theo phân hệ mà không phải sửa CSS của module. Giao diện tối: `--mod-ink` = màu phân hệ pha 38 % trắng, chữ trên nút màu là #10162E. Nút đưa dữ liệu sang phân hệ khác giữ màu xanh lá `.btn.go`.
+
+**Thanh phân hệ** (cách 3): nền sáng (`--rsurf` #FFFFFF; tối #141B2E), bóng nhẹ bên phải; mỗi liên kết có ô biểu tượng 38 px tô đặc màu riêng của phân hệ (`--mc` trong `style` của `a[data-v]`), biểu tượng trắng; phân hệ đang mở: nền màu phân hệ nhạt 14 %, vạch trái 4 px, chữ đậm, vòng viền quanh ô. Logo nền chuyển xanh lam → tím.
+
+**Đầu phân hệ** (A2): vạch màu phân hệ 5 px trên cùng, nền chuyển từ màu phân hệ 14 % sang trắng, ô biểu tượng 52 px màu đặc (`.vic`, do `SHELL` chép từ thanh phân hệ), tên 24 px đậm 800.
+
+**Hàng thẻ** (viên thuốc, nền 1): `#bdBench`, `#stemTab`, nhóm nút trong đầu phân hệ (`.vhead .seg`) và thanh thẻ ToánPad (`.tabs`): dải nền màu phân hệ khoảng 20 % (`--tint`), bo 14 px; mỗi thẻ là viên thuốc nền trắng viền nhạt; thẻ đang chọn tô đặc `--mod-ink`, chữ trắng, bóng màu. Thêm hàng thẻ mới cho một phân hệ → dùng cùng quy tắc (thêm bộ chọn vào khối Phiên bản 76).

@@ -150,7 +150,7 @@ const TABS = ['tinh-toan', 'do-thi', 'hinh-hoc', 'hinh-khong-gian', 'truc-so', '
     await p.evaluate(() => localStorage.setItem('phs.theme', '"dark"')); await p.reload(); await p.waitForTimeout(500);
     await p.click('#solidBar .tpb[data-tpg=pt]'); await p.waitForTimeout(80); await p.click('.tptools [data-st=mid]'); await p.waitForTimeout(120);
     const dark = await p.evaluate(() => [getComputedStyle(document.querySelector('#solidBar')).backgroundColor, getComputedStyle(document.querySelector('#pane-solid .tphint')).backgroundColor]);
-    check('Giao diện tối: thanh nền tối, dải hướng dẫn xanh hoàng gia', !/255, 255, 255/.test(dark[0]) && /26, 67, 133/.test(dark[1]), dark.join(' / '));
+    check('Giao diện tối: thanh nền tối, dải hướng dẫn màu ToánPad', !/255, 255, 255/.test(dark[0]) && /47, 74, 184/.test(dark[1]), dark.join(' / '));
     await p.close();
 
     // ===== cờ giữ bố cục cũ =====

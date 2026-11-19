@@ -1,5 +1,5 @@
 <title>ToánPad</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <style>
 /* Bố cục: thanh tên + 4 thẻ công cụ; mỗi thẻ là bảng điều khiển bên trái, "tờ giấy kẻ ô" bên phải */
 :root{
@@ -569,6 +569,24 @@ html.tpui[data-theme=dark] .tphint{background:#1A4385}
 .tpui .tpkeys{margin:2px 0 4px}
 .tpui .tphint>.row{flex:1 1 0;min-width:0}
 .tpui .tphint .tppaint .fsec{margin:6px 0 2px}
+
+/* ===== Phiên bản 76: màu phân hệ ToánPad (xanh lam #3B5BDB), phông Be Vietnam Pro, hàng thẻ viên thuốc trên dải màu đậm khoảng 20 % ===== */
+:root{--ui:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif;--mod:#3B5BDB;--accent:#3B5BDB;--accent-ink:#FFFFFF;--btn-ink:#3B5BDB;--accent-soft:color-mix(in srgb,#3B5BDB 12%,#fff);--tint:color-mix(in srgb,#3B5BDB 20%,#fff)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--accent:#8EA6FF;--accent-ink:#10162E;--btn-ink:#8EA6FF;--accent-soft:color-mix(in srgb,#3B5BDB 30%,#111A2B);--tint:color-mix(in srgb,#3B5BDB 32%,#111A2B)} }
+:root[data-theme="dark"]{--accent:#8EA6FF;--accent-ink:#10162E;--btn-ink:#8EA6FF;--accent-soft:color-mix(in srgb,#3B5BDB 30%,#111A2B);--tint:color-mix(in srgb,#3B5BDB 32%,#111A2B)}
+html body{font-family:var(--ui)}
+html .tabs{background:var(--tint);border:0;border-radius:14px;padding:6px;gap:6px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mod) 22%,transparent);backdrop-filter:none;-webkit-backdrop-filter:none}
+html .tab{border-radius:999px;background:var(--surface);color:var(--title);font-weight:600;padding:8px 16px;box-shadow:0 0 0 1px color-mix(in srgb,var(--mod) 18%,var(--line2)),0 1px 2px rgba(27,37,64,.08)}
+html .tab svg{color:var(--accent)}
+html .tab:hover{color:var(--accent);box-shadow:0 0 0 1.5px var(--accent)}
+html .tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:0 6px 14px color-mix(in srgb,var(--mod) 35%,transparent)}
+html .tab[aria-selected="true"] svg{color:var(--accent-ink)}
+.tpui .tphint{background:var(--mod)}
+html.tpui[data-theme=dark] .tphint{background:#2F4AB8}
+@media (prefers-color-scheme:dark){html.tpui:not([data-theme=light]) .tphint{background:#2F4AB8}}
+.tpui .tphint::before{background-color:#fff}
+.tpui .tphint button{color:var(--mod)}
+.tpui .tphint .tppaint [data-pc][aria-pressed=true]{box-shadow:0 0 0 3px var(--mod),0 0 0 5px #fff}
 </style>
 
 <div class="wrap">
