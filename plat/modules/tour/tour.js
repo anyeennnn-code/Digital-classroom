@@ -17,8 +17,12 @@ const STEPS={
     ['#dePages','Trang đề','Gõ như trong Word: “Câu 1.” tự đánh số, “A. … B. … C. … D. …” tự thẳng cột, công thức viết trong $…$.'],
     ['#deCheck','Kiểm tra đề','Tìm câu thiếu đáp án, phương án trùng trước khi in hoặc phát.'],
     ['#deExp','Tải và phát đề','Tải PDF, Word bản giáo viên hoặc học sinh, hoặc phát cho học sinh làm trực tuyến.']],
+  'mo-phong':[
+    ['#mpSubj','Chọn môn','KHTN (lớp 6–9), Vật lí, Hóa học, Sinh học hoặc Toán.'],
+    ['#v-mo-phong #bdLib','Danh sách mô phỏng','Mỗi mục là một hiện tượng: bấm để mở, đổi từng đại lượng rồi quan sát.'],
+    ['#v-mo-phong #bdMain:not([hidden]) #bdCv || #v-mo-phong #simHost','Vùng mô phỏng','Hiện tượng diễn ra ở đây; số liệu và nhận xét ở khung bên cạnh.']],
   'thi-nghiem':[
-    ['#bdSubj','Chọn môn','Vật lý, Hóa học, Sinh học hoặc Toán.'],
+    ['#bdSubj','Chọn môn','Vật lý, Hóa học hoặc Sinh học.'],
     ['#bdBench','Chọn chủ đề','Mỗi chủ đề là một bàn thí nghiệm có thiết bị riêng.'],
     ['#bdLib','Thư viện bài','Bấm một bài để mở ngay; thẻ Thiết bị để tự lắp thí nghiệm.'],
     ['#bdNM','Ghi bài','Chụp bàn thí nghiệm và số liệu sang NoteMath.']],

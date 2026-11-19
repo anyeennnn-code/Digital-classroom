@@ -12,11 +12,14 @@ async def main():
             await pg.evaluate("location.hash='thi-nghiem'"); await pg.wait_for_timeout(600)
             await pg.screenshot(path=f'u_{tag}1.png')
             sw=await pg.evaluate("document.documentElement.scrollWidth")
-            # mở mô phỏng con lắc đơn
-            await pg.click('#bdBench [data-k=song]'); await pg.wait_for_timeout(200)
-            await pg.click('#bdLib [data-li=pend]'); await pg.wait_for_timeout(800)
+            # mô phỏng con lắc đơn: từ phiên bản 79 nằm ở phân hệ Mô phỏng
+            await pg.evaluate("location.hash='mo-phong'"); await pg.wait_for_timeout(600)
+            await pg.click('#mpSubj [data-k=ly]'); await pg.wait_for_timeout(300)
+            await pg.click('#v-mo-phong #bdLib [data-id="ly.song.con-lac-don"]'); await pg.wait_for_timeout(800)
+            sw=max(sw,await pg.evaluate("document.documentElement.scrollWidth"))
             await pg.screenshot(path=f'u_{tag}2.png')
-            await pg.click('#bdBack'); await pg.wait_for_timeout(300)
+            await pg.evaluate("location.hash='thi-nghiem'"); await pg.wait_for_timeout(600)
+            await pg.click('#bdBench [data-k=song]'); await pg.wait_for_timeout(200)
             await pg.click('#bdLib .lgrp.cur [data-lk=tpl]'); await pg.wait_for_timeout(400)
             t=await pg.inner_text('#bdTitle')
             await pg.click('#bdSubj [data-k=hoa]'); await pg.wait_for_timeout(400)

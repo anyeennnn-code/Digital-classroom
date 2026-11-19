@@ -9,7 +9,7 @@ I18N.add({
 'Trang đề':'Test pages','Gõ như trong Word: “Câu 1.” tự đánh số, “A. … B. … C. … D. …” tự thẳng cột, công thức viết trong $…$.':'Type as in Word: “Câu 1.” numbers questions, “A. … B. … C. … D. …” lines up options, write formulas inside $…$.',
 'Tìm câu thiếu đáp án, phương án trùng trước khi in hoặc phát.':'Find questions without answers or with duplicate options before printing or publishing.',
 'Tải và phát đề':'Download and publish','Tải PDF, Word bản giáo viên hoặc học sinh, hoặc phát cho học sinh làm trực tuyến.':'Download PDF or Word (teacher or student copy), or publish it for students to take online.',
-'Chọn môn':'Choose a subject','Vật lý, Hóa học, Sinh học hoặc Toán.':'Physics, Chemistry, Biology or Maths.',
+'Chọn môn':'Choose a subject','Vật lý, Hóa học hoặc Sinh học.':'Physics, Chemistry or Biology.','KHTN (lớp 6–9), Vật lí, Hóa học, Sinh học hoặc Toán.':'Natural Science (grades 6–9), Physics, Chemistry, Biology or Maths.','Danh sách mô phỏng':'Simulation list','Mỗi mục là một hiện tượng: bấm để mở, đổi từng đại lượng rồi quan sát.':'Each item is one phenomenon: open it, change one quantity at a time and watch.','Vùng mô phỏng':'Simulation area','Hiện tượng diễn ra ở đây; số liệu và nhận xét ở khung bên cạnh.':'The phenomenon runs here; data and comments are in the panel beside it.',
 'Chọn chủ đề':'Choose a topic','Mỗi chủ đề là một bàn thí nghiệm có thiết bị riêng.':'Each topic is a lab bench with its own equipment.',
 'Thư viện bài':'Lesson library','Bấm một bài để mở ngay; thẻ Thiết bị để tự lắp thí nghiệm.':'Click a lesson to open it; use the Equipment tab to build your own experiment.',
 'Ghi bài':'Take notes','Chụp bàn thí nghiệm và số liệu sang NoteMath.':'Capture the bench and its data into NoteMath.',

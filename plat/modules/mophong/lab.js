@@ -26,7 +26,7 @@ build(root){ const S={L:1,a0:20,g:9.8,b:0,t:0,y:[0,0],run:false,hist:[],cross:[]
   $('#pReset',root).addEventListener('click',reset);
   const Tm=()=>{ const c=S.cross; if(c.length<3) return NaN; const n=Math.min(c.length-1,10); return 2*(c[c.length-1]-c[c.length-1-n])/n; };
   $('#pRec',root).addEventListener('click',()=>{ const T=Tm(); if(!isFinite(T)){ toast('Chưa đo được chu kì. Hãy thả con lắc và chờ ít nhất hai dao động.'); return; } S.rows.push([S.L,T,2*Math.PI*Math.sqrt(S.L/S.g)]); table(); });
-  $('#pTP',root).addEventListener('click',()=>toToanPad({toanpad:'graph',expr:'2*pi*sqrt(x/'+S.g+') | 0<x<3'}));
+  $('#pTP',root).hidden=!PHS_FLAGS.mophong_toanpad; $('#pTP',root).addEventListener('click',()=>toToanPad({toanpad:'graph',expr:'2*pi*sqrt(x/'+S.g+') | 0<x<3'}));
   function table(){ $('#pTb',root).innerHTML=S.rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+vn(r[0])+'</td><td>'+vn(r[1],3)+'</td><td>'+vn(r[1]*r[1],3)+'</td><td>'+vn(r[2],3)+'</td></tr>').join('')||'<tr><td colspan="5" class="hint">Chưa có lần đo nào.</td></tr>';
     const pts=S.rows.map(r=>[r[0],r[1]*r[1]]); let note='', line=[];
     if(pts.length>=2){ const n=pts.length, sx=pts.reduce((a,p)=>a+p[0],0), sy=pts.reduce((a,p)=>a+p[1],0), sxx=pts.reduce((a,p)=>a+p[0]*p[0],0), sxy=pts.reduce((a,p)=>a+p[0]*p[1],0), k=(n*sxy-sx*sy)/(n*sxx-sx*sx), b=(sy-k*sx)/n; line=[[0,b],[2.1,b+k*2.1]]; note='Đường thẳng khớp nhất: T² ≈ '+vn(k,3)+'·l '+(b<0?'− ':'+ ')+vn(Math.abs(b),3)+'. Suy ra g ≈ 4π²/'+vn(k,3)+' = '+vn(4*Math.PI*Math.PI/k,2)+' m/s².'; }
@@ -77,7 +77,7 @@ build(root){ const S={v:20,a:45,h:0,g:9.8,fly:null,traces:[]}, COLS=['--c1','--c
   $('#jGo',root).addEventListener('click',()=>{ S.fly={p:calc(),t:0}; S.pause=false; const b=$('#jStop',root); b.hidden=false; b.textContent=I18N.t('Dừng'); });
   $('#jStop',root).addEventListener('click',e=>{ S.pause=!S.pause; e.currentTarget.textContent=I18N.t(S.pause?'Tiếp tục':'Dừng'); });
   $('#jClr',root).addEventListener('click',()=>{ S.traces=[]; table(); draw(); });
-  $('#jTP',root).addEventListener('click',()=>{ const p=calc(), k=S.g/(2*S.v*S.v*Math.cos(p.a)**2), r=v=>String(+v.toFixed(5)); const tn=Math.tan(p.a); let e=(S.h?r(S.h)+' + ':'')+(Math.abs(tn-1)<1e-9?'x':r(tn)+'*x')+' - '+r(k)+'*x^2'; toToanPad({toanpad:'graph',expr:e+' | 0<x<'+r(p.L)}); });
+  $('#jTP',root).hidden=!PHS_FLAGS.mophong_toanpad; $('#jTP',root).addEventListener('click',()=>{ const p=calc(), k=S.g/(2*S.v*S.v*Math.cos(p.a)**2), r=v=>String(+v.toFixed(5)); const tn=Math.tan(p.a); let e=(S.h?r(S.h)+' + ':'')+(Math.abs(tn-1)<1e-9?'x':r(tn)+'*x')+' - '+r(k)+'*x^2'; toToanPad({toanpad:'graph',expr:e+' | 0<x<'+r(p.L)}); });
   this.lp=loop(dt=>{ if(S.fly&&!S.pause){ const q=S.fly; q.t+=dt*Math.max(1,q.p.T/3); if(q.t>=q.p.T){ $('#jStop',root).hidden=true; S.traces.push({v:S.v,a:S.a,h:S.h,L:q.p.L,H:q.p.H,T:q.p.T,pts:path(q.p,S.g,S.h,q.p.T)}); if(S.traces.length>5) S.traces.shift(); S.fly=null; table(); } } draw(); });
   info(); table(); draw(); },
 start(){ this.lp.start(); }, stop(){ this.lp.stop(); }});

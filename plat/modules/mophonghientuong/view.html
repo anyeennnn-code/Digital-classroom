@@ -1,0 +1,15 @@
+<style>
+/* Mô phỏng: dùng lại khung bàn của Thí nghiệm ảo; cột trái là danh mục mô phỏng (không có tab Thiết bị, không có hàng chủ đề) */
+#v-mo-phong #bdBench,#v-mo-phong #bdLeft,#v-mo-phong .bhelp,#v-mo-phong #bdSteps,#v-mo-phong #bdBack{display:none!important}
+#v-mo-phong .mpbadges{display:inline-flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+#v-mo-phong .mpb{font-size:11px;font-weight:650;line-height:1;padding:3px 6px;border-radius:5px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+#v-mo-phong .mpb.conv{background:color-mix(in srgb,var(--c5,#D9480F) 14%,var(--surface));color:color-mix(in srgb,var(--c5,#D9480F) 80%,var(--ink))}
+#v-mo-phong .mpb.ext{background:var(--panel);color:var(--muted);border:1px solid var(--line)}
+#v-mo-phong .litem small{display:block}
+#v-mo-phong .litem[aria-current="true"] .mpb{background:rgba(255,255,255,.2);color:inherit;border-color:transparent}
+#v-mo-phong .mpnote{font-size:12.5px;color:var(--muted);margin:2px 0 0}
+</style>
+<section class="view" id="v-mo-phong" hidden>
+  <div class="vhead"><div><h1>Mô phỏng</h1><p>Quan sát hiện tượng, đổi từng đại lượng để thấy mối liên hệ, xem quá trình diễn ra theo thời gian rồi tự giải thích. Có KHTN, Vật lí, Hóa học, Sinh học và Toán. Muốn đo bằng dụng cụ và làm đúng quy trình, dùng phân hệ Thí nghiệm ảo.</p></div><div class="seg" id="mpSubj" aria-label="Môn học"></div></div>
+  <div id="mpHost"></div>
+</section>

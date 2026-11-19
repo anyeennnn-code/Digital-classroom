@@ -8,8 +8,12 @@ async def main():
         errs=[]; pg.on('pageerror',lambda e:errs.append('PE:'+str(e))); pg.on('console',lambda m: errs.append('C:'+m.text[:300]) if m.type=='error' and 'net::' not in m.text else None)
         await pg.route('**/*',lambda r: r.continue_() if r.request.url.startswith('file') else r.abort())
         await pg.goto('file://'+D+'/w.html'); await pg.wait_for_timeout(400)
-        await pg.evaluate("location.hash='thi-nghiem'"); await pg.wait_for_timeout(300)
-        await pg.click(f'#bdSubj [data-k={subj}]'); await pg.wait_for_timeout(300)
+        if subj=='toan':  # từ phiên bản 79 bàn Toán nằm ở phân hệ Mô phỏng
+            await pg.evaluate("location.hash='mo-phong'"); await pg.wait_for_timeout(500)
+            await pg.click('#mpSubj [data-k=toan]'); await pg.wait_for_timeout(400)
+        else:
+            await pg.evaluate("location.hash='thi-nghiem'"); await pg.wait_for_timeout(300)
+            await pg.click(f'#bdSubj [data-k={subj}]'); await pg.wait_for_timeout(300)
         opts=await pg.evaluate(f"(()=>{{ const d=BENCH.def('{subj}'); return d.templates.map((t,i)=>[i,t[0],((d.benches||[]).find(b=>b[0]===t[2])||[0,''])[1]]); }})()")
         print('BENCHES',await pg.evaluate(f"BENCH.def('{subj}').benches.map(b=>b[1]).join(' | ')"))
         for v,t,g in opts:

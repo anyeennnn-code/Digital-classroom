@@ -8,13 +8,14 @@ function capture(){
   if(!cv){ toast(I18N.t('Chưa có hình để chụp.')); return; }
   const title=(sim?$('#bdSimTitle'):$('#bdTitle')).textContent.trim();
   const cur=document.querySelector('#bdSubj [aria-selected="true"]');
-  const subj=curView==='stem'?'stem':(cur&&cur.dataset.k)||'';
+  const subj=curView==='stem'?'stem':curView==='mo-phong'?BENCH.cur:(cur&&cur.dataset.k)||'';
+  const app=curView==='mo-phong'?'mophong':'lab';
   // vẽ lên nền trắng để hình rõ trên trang sổ ở cả giao diện tối
   const c=document.createElement('canvas'); c.width=cv.width; c.height=cv.height; const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(cv,0,0);
   const box=sim?$('#simHost'):$('#bdOut');
   const lines=(box?box.innerText:'').split('\n').map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean).slice(0,10);
   const r=cv.getBoundingClientRect();
-  window.NOTEMATH.insertImage(c.toDataURL('image/png'),{ w:r.width, h:r.height, source:{ app:'lab', subj:subj, title:title, sim:sim||undefined }, caption:[title].concat(lines).join('\n') });
+  window.NOTEMATH.insertImage(c.toDataURL('image/png'),{ w:r.width, h:r.height, source:{ app:app, subj:subj, title:title, sim:sim||undefined }, caption:[title].concat(lines).join('\n') });
 }
 function wire(){ if(!window.NOTEMATH) return; document.querySelectorAll('[data-tonm]').forEach(b=>{ b.hidden=false; b.addEventListener('click',PHS.guard('thinghiem',capture,'chụp vào NoteMath')); }); }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',wire); else setTimeout(wire);
