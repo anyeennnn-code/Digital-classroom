@@ -21,7 +21,7 @@ const OLD = { // dữ liệu của người dùng trước khi tách: bài đã 
   let r = await p.evaluate(() => ({ rail: Array.from(document.querySelectorAll('#side a[data-v]')).map((a) => a.dataset.v), cur: document.querySelector('#side a[aria-current]')?.dataset.v,
     h1: document.querySelector('#v-mo-phong .vhead h1').textContent, intro: document.querySelector('#v-mo-phong .vhead p').textContent, subj: Array.from(document.querySelectorAll('#mpSubj button')).map((x) => x.textContent),
     mod: getComputedStyle(document.querySelector('#v-mo-phong')).getPropertyValue('--mod').trim(), mc: document.querySelector('#side a[data-v="mo-phong"]').style.getPropertyValue('--mc'), n: MOPHONG.items.length }));
-  check('Thanh phân hệ: Mô phỏng đứng sau Soạn đề, trước Thí nghiệm ảo, màu xanh chàm #4C6EF5, đang mở', r.rail.slice(0, 4).join() === 'notemath,soan-de,mo-phong,thi-nghiem' && r.cur === 'mo-phong' && /4C6EF5/i.test(r.mc) && /4C6EF5/i.test(r.mod), JSON.stringify(r));
+  check('Thanh phân hệ: Mô phỏng đứng sau Soạn đề, trước Thí nghiệm ảo, màu tím hoa cà #AE3EC9, đang mở', r.rail.slice(0, 4).join() === 'notemath,soan-de,mo-phong,thi-nghiem' && r.cur === 'mo-phong' && /AE3EC9/i.test(r.mc) && /AE3EC9/i.test(r.mod), JSON.stringify(r));
   check('Đầu phân hệ: tên Mô phỏng, lời giới thiệu theo đặc tả, nút chọn KHTN · Vật lí · Hóa học · Sinh học · Toán', r.h1 === 'Mô phỏng' && /^Quan sát hiện tượng, đổi từng đại lượng/.test(r.intro) && /dùng phân hệ Thí nghiệm ảo\.$/.test(r.intro) && r.subj.join('|') === 'KHTN|Vật lí|Hóa học|Sinh học|Toán', JSON.stringify(r));
   check('Danh mục có đủ 66 mục', r.n === 66, String(r.n));
   const per = {}; let all = []; const want = { ly: 12, hoa: 7, sinh: 13, toan: 34 };

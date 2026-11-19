@@ -141,7 +141,7 @@ Khối CSS “Phiên bản 77” cuối `plat/modules/notemath/view.html`, dùng
 
 ## Phiên bản 79 – phân hệ Mô phỏng
 
-- Màu phân hệ: xanh chàm `--mod:#4C6EF5` (trang trí, ô biểu tượng, vạch đầu trang), `--mod-ink:#4263EB` (chữ, nút chữ trắng – tương phản 5,0 : 1). Giáo viên chọn thay cho màu mận của kế hoạch.
+- Màu phân hệ (phiên bản 80): tím hoa cà `--mod:#AE3EC9` (trang trí, ô biểu tượng, vạch đầu trang), `--mod-ink:#9C36B5` (chữ, nút chữ trắng – tương phản 5,8 : 1). Giáo viên chọn sau khi so sánh 4 phương án (xanh chàm ban đầu gần trùng ToánPad; mận trùng họ Soạn đề, Phiếu; xanh lơ trùng sắc Giả lập máy tính).
 - Biểu tượng: quỹ đạo quanh hạt nhân (ba elip xoay 0°, 60°, 120° và chấm tâm), nét 1,8 như các biểu tượng khác.
 - Mục trong danh mục: tên, nhãn lớp, hàng huy hiệu nhỏ 11 px – `MP` (màu phân hệ nhạt), `Đang chuyển đổi` (cam nhạt), `Mở rộng` (viền xám). Mục đang mở tô đặc, huy hiệu nền trắng mờ.
 - Thanh phân hệ có 9 phân hệ: ở màn hình rộng ô biểu tượng 34 px, đệm dọc 6/5 px.
