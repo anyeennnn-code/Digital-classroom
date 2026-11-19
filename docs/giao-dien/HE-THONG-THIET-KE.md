@@ -138,3 +138,10 @@ Khối CSS “Phiên bản 77” cuối `plat/modules/notemath/view.html`, dùng
 
 - **Khung bên cạnh NoteMath** (`notemath/view.html` khối “Phiên bản 78”; `start.js` gắn `data-k` = `toan` | `calc` cho `.nm-dock` và chép ô biểu tượng `.nm-dic` từ thanh phân hệ): đầu khung như đầu phân hệ thu nhỏ theo màu công cụ đang mở – ToánPad xanh lam #3B5BDB, Giả lập xanh dầu #0B7285 (`--dm`): vạch màu 4 px trên cùng, nền chuyển nhẹ, ô biểu tượng 30 px, Toàn trang tô đặc, Đóng viền viên thuốc. Giả lập trong khung dùng màu xanh dầu (`#nmDockCalc` đặt lại `--mod`, `--accent`…), không lấy màu tím của NoteMath.
 - **Bên trong ToánPad** (`trang.html` khối “Phiên bản 78”, giống NoteMath cách 1): nút nhóm trên thanh của hình (`.tpbar .tpb`) ô xanh lam rất nhạt, chữ và biểu tượng xanh lam, nhóm đang dùng tô đặc; tiêu đề mục cột trái màu xanh lam có vạch 4 px phía trước; cột trái viền xanh lam 3 px trên cùng; khung hình viền xanh lam nhạt; nút chính tô xanh lam.
+
+## Phiên bản 79 – phân hệ Mô phỏng
+
+- Màu phân hệ: xanh chàm `--mod:#4C6EF5` (trang trí, ô biểu tượng, vạch đầu trang), `--mod-ink:#4263EB` (chữ, nút chữ trắng – tương phản 5,0 : 1). Giáo viên chọn thay cho màu mận của kế hoạch.
+- Biểu tượng: quỹ đạo quanh hạt nhân (ba elip xoay 0°, 60°, 120° và chấm tâm), nét 1,8 như các biểu tượng khác.
+- Mục trong danh mục: tên, nhãn lớp, hàng huy hiệu nhỏ 11 px – `MP` (màu phân hệ nhạt), `Đang chuyển đổi` (cam nhạt), `Mở rộng` (viền xám). Mục đang mở tô đặc, huy hiệu nền trắng mờ.
+- Thanh phân hệ có 9 phân hệ: ở màn hình rộng ô biểu tượng 34 px, đệm dọc 6/5 px.

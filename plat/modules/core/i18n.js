@@ -14,7 +14,9 @@ const I18N=(function(){
   function textNode(n){ const o=orig.get(n); const src=o!==undefined?o:n.nodeValue; const k=key(src); if(!k) return;
     if(lang==='en'){ const v=EN[k]; if(v!=null){ if(o===undefined) orig.set(n,src); const lead=src.match(/^\s*/)[0], tail=src.match(/\s*$/)[0], nv=lead+v+tail; if(n.nodeValue!==nv) n.nodeValue=nv; } }
     else if(o!==undefined){ if(n.nodeValue!==o) n.nodeValue=o; orig.delete(n); } }
-  function attrs(el){ let o=orig.get(el); ATTRS.forEach(a=>{ if(!el.hasAttribute(a)) return; const cur=el.getAttribute(a), src=o&&o[a]!=null?o[a]:cur;
+  function attrs(el){ let o=orig.get(el); ATTRS.forEach(a=>{ if(!el.hasAttribute(a)) return; const cur=el.getAttribute(a);
+      if(o&&o[a]!=null&&lang==='en'&&cur!==EN[key(o[a])]) delete o[a]; // mã của trang đã đặt chữ mới (lúc trình theo dõi chưa kịp ghi nhận): lấy chữ mới làm gốc
+      const src=o&&o[a]!=null?o[a]:cur;
       if(lang==='en'){ const v=EN[key(src)]; if(v!=null){ if(!o){ o={}; orig.set(el,o); } if(o[a]==null) o[a]=src; if(cur!==v) el.setAttribute(a,v); } }
       else if(o&&o[a]!=null){ if(cur!==o[a]) el.setAttribute(a,o[a]); delete o[a]; } }); }
   function apply(root){ if(!root) return; busy=true;

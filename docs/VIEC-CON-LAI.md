@@ -52,6 +52,14 @@ Mục tiêu: vẽ được các hình tính thể tích của Toán 12 (khối t
 | 3 | Khối theo thiết diện: đáy là miền giữa hai đường hoặc hình tròn / elip; thiết diện vuông, tam giác đều, tam giác vuông cân, nửa tròn, chữ nhật cao k·a, viên phân parabol; thanh trượt thiết diện tại x, nhãn S(x), V = ∫S(x)dx (ẩn được “V = ?”); nhãn chữ trên hình; thanh trượt số | Xong (phiên bản 70) |
 | 4 | Cắt trụ, nón, cầu bằng mặt phẳng (thiết diện elip, khối nêm); mẫu giao hai trụ; mặt tham số `BeMat` / `Surface`, đường cong `DuongCong` / `Curve` | Xong (phiên bản 71) |
 
+## 7. Tách hai phân hệ Thí nghiệm ảo và Mô phỏng (kế hoạch bản 3, giáo viên duyệt 19/11/2026; mỗi giai đoạn một nhánh, xong thì gộp main và xuất bản để giáo viên xem)
+
+| Giai đoạn | Việc | Tình trạng |
+|---|---|---|
+| 0–1 | Thêm phân hệ Mô phỏng (`mophonghientuong`), chuyển 66 mục chạy bằng bàn cũ, nhãn “Đang chuyển đổi”, bỏ Toán khỏi Thí nghiệm ảo, sửa nhãn lớp Toán, bí danh NoteMath, chuyển bài đã lưu, `PHS_FLAGS` | Xong (phiên bản 79), chờ giáo viên xem |
+| 1.2 | Tách `BENCH` thành LabCore / LabView / LabShell | Chưa làm (để tới khi viết lại Mô phỏng, giai đoạn 6) |
+| 2–9 | Sửa lỗi nền tảng, lõi đo lường, quy trình – an toàn – báo cáo, thiết bị, Mô phỏng viết mới (màn 9 vùng), STEM, tích hợp cặp song sinh | Chờ giáo viên duyệt giai đoạn 1 |
+
 ## Đã xong hoặc đã quyết định không làm (13/11/2026)
 
 - 1.2 (16/11/2026) BITEX đã gộp PR #2 vào `main` (`4060792`): Phương trình, Bất phương trình, Nhật ký phím, thông tin lỗi, tô sáng phím. Bản giả lập đồng bộ thẳng từ `main` (phiên bản 57).
