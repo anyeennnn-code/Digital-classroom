@@ -329,6 +329,27 @@
 /* Phiên bản 64 – giao diện C: nhãn nhóm viết thường; nút mở ToánPad / Máy tính viền xanh lá */
 #v-notemath .tb-label { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 500; color: var(--muted); }
 #v-notemath .tb-btn[data-id$="dock-toan"], #v-notemath .tb-btn[data-id$="dock-calc"] { border-color: var(--go); color: var(--go); }
+
+/* ===== Phiên bản 77 (giáo viên chọn cách 1, 19/11/2026): bên trong NoteMath theo màu phân hệ (tím, --mod / --mod-ink / --tint của khung trang).
+   Thanh công cụ trắng, nhãn nhóm và biểu tượng tím, nút ô tím rất nhạt, công cụ đang dùng ô tím đặc; thanh tùy chọn và hàng thẻ trang: viên thuốc trên dải tím nhạt
+   (chỉ nút .btn – ô màu bút .pen-slot, chấm màu .dot, cỡ nét .size-dot giữ nguyên); nền quanh trang giấy ngả tím rất nhẹ. ===== */
+
+#v-notemath #nm-tool-options{background:var(--tint)!important;border:0!important;box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--mod) 22%,transparent)}
+#v-notemath #nm-tool-options button.btn{border:0!important;border-radius:999px!important;background:var(--surface)!important;color:var(--title)!important;font-weight:600;box-shadow:0 0 0 1px color-mix(in srgb,var(--mod) 18%,var(--line2)),0 1px 2px rgba(27,37,64,.08)!important}
+#v-notemath #nm-tool-options button.btn.on,#v-notemath #nm-tool-options button.btn.active,#v-notemath #nm-tool-options button.btn[aria-pressed="true"]{background:var(--mod-ink)!important;color:#fff!important;box-shadow:0 4px 12px color-mix(in srgb,var(--mod) 35%,transparent)!important}
+#v-notemath #nm-tool-options .pen-slot.sel{background:var(--surface)!important;box-shadow:0 0 0 2px var(--mod-ink)!important;border-radius:10px!important}
+#v-notemath #nm-tool-options .opt-label{color:color-mix(in srgb,var(--mod-ink) 80%,var(--ink));font-weight:600}
+#v-notemath #nm-bar-bottom{background:var(--tint);border-top:0;padding:6px 8px;gap:6px}
+#v-notemath #nm-bar-bottom .nm-tab{border:0!important;border-radius:999px!important;background:var(--surface);box-shadow:0 0 0 1px color-mix(in srgb,var(--mod) 18%,var(--line2));color:var(--title);font-weight:600}
+#v-notemath #nm-bar-bottom .nm-tab.on{background:var(--mod-ink);color:#fff}
+#v-notemath #nm-workspace,#v-notemath #nm-stage{background:color-mix(in srgb,var(--mod) 6%,#EEF1F7)}
+
+#v-notemath #nm-toolbar{background:var(--surface)!important;border-bottom:1px solid var(--line)}
+#v-notemath .tb-label{color:var(--mod-ink)!important;font-weight:700!important}
+#v-notemath .tb-btn{color:var(--mod-ink)!important;background:color-mix(in srgb,var(--mod) 8%,var(--surface))!important;border-color:color-mix(in srgb,var(--mod) 20%,var(--line2))!important;border-radius:9px!important}
+#v-notemath .tb-btn.active,#v-notemath .tb-btn.on{background:var(--mod-ink)!important;color:#fff!important;border-color:var(--mod-ink)!important;box-shadow:0 4px 10px color-mix(in srgb,var(--mod) 35%,transparent)!important}
+/* sửa (phiên bản 77): ≤ 900 px khung xếp dọc – flex:2 1 0 làm chiều cao vùng làm việc thành 0 (điện thoại thấy NoteMath trống) */
+@media (max-width:900px){ #v-notemath .nm-split > .nm-app, #v-notemath .nm-dock { flex: none; } }
 </style>
 <section class="view" id="v-notemath" hidden>
   <div class="vhead"><div><h1>NoteMath</h1><p>Sổ ghi chép, bảng giảng: viết tay, chữ, đường kẻ, ảnh, nhiều trang và thư viện sổ. Hình có sẵn, dựng hình và đồ thị hàm số dùng phân hệ ToánPad; máy tính dùng phân hệ Giả lập máy tính.</p></div></div>

@@ -263,6 +263,8 @@ try {
   const sw4 = await page.evaluate(() => document.documentElement.scrollWidth);
   await page.screenshot({ path: `${shots}/s_nm_m.png` });
   check('Rộng 400 px: trang không cuộn ngang', sw4 <= 400, String(sw4));
+  const h4 = await page.evaluate(() => Math.round(document.getElementById('nm-stage').getBoundingClientRect().height));
+  check('Rộng 400 px: vùng viết đủ cao (khung xếp dọc không bị thu về 0)', h4 > 300, String(h4));
   await page.evaluate(() => window.I18N && window.I18N.set('vi'));
 
   check('Không có lỗi JavaScript trên trang', errors.length === 0, errors.join(' | '));

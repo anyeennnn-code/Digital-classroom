@@ -129,3 +129,7 @@ Trong mỗi phân hệ, `--accent`, `--accent-soft`, `--btn-ink` (và các biế
 **Đầu phân hệ** (A2): vạch màu phân hệ 5 px trên cùng, nền chuyển từ màu phân hệ 14 % sang trắng, ô biểu tượng 52 px màu đặc (`.vic`, do `SHELL` chép từ thanh phân hệ), tên 24 px đậm 800.
 
 **Hàng thẻ** (viên thuốc, nền 1): `#bdBench`, `#stemTab`, nhóm nút trong đầu phân hệ (`.vhead .seg`) và thanh thẻ ToánPad (`.tabs`): dải nền màu phân hệ khoảng 20 % (`--tint`), bo 14 px; mỗi thẻ là viên thuốc nền trắng viền nhạt; thẻ đang chọn tô đặc `--mod-ink`, chữ trắng, bóng màu. Thêm hàng thẻ mới cho một phân hệ → dùng cùng quy tắc (thêm bộ chọn vào khối Phiên bản 76).
+
+## Phiên bản 77 – bên trong NoteMath (giáo viên chọn cách 1)
+
+Khối CSS “Phiên bản 77” cuối `plat/modules/notemath/view.html`, dùng `--mod`, `--mod-ink`, `--tint` của khung trang (tím NoteMath). Thanh công cụ nền trắng; nhãn nhóm và biểu tượng màu tím; mỗi nút là ô tím rất nhạt viền tím nhạt; công cụ đang dùng ô tím đặc, biểu tượng trắng. Thanh tùy chọn (`#nm-tool-options`) và hàng thẻ trang (`#nm-bar-bottom .nm-tab`) là viên thuốc trên dải tím nhạt như hàng thẻ chung; chỉ áp cho nút `.btn` – ô màu bút `.pen-slot`, chấm màu `.dot`, chấm cỡ nét `.size-dot` giữ nguyên. Nền quanh trang giấy ngả tím rất nhẹ. Không chọn cách tô màu theo từng nhóm công cụ.
