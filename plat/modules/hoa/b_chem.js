@@ -148,16 +148,17 @@ BENCH.reg('hoa',{n:'Hóa học',T:T,
    if(tp.tool){ const g=s.x.gas[o.id], recent=g&&s.time-g.t<40;
      if(t==='splint') return !recent?'Que đóm vẫn cháy bình thường: chưa có khí đặc biệt thoát ra.':{O2:'Que đóm bùng cháy mạnh: khí thoát ra là O₂, khí duy trì sự cháy.',H2:'Có tiếng nổ nhỏ lách tách: khí H₂ cháy trong không khí.',CO2:'Que đóm tắt: khí CO₂ không duy trì sự cháy.',NH3:'Que đóm tắt.',NO:'Que đóm tắt; khí hóa nâu ngoài không khí.',SO2:'Que đóm tắt; khí có mùi hắc.',C2H4:'Khí cháy với ngọn lửa sáng.',C2H2:'Khí cháy với ngọn lửa sáng, nhiều muội than.'}[g.g]||'Que đóm tắt.';
      return !recent?'Giấy quỳ ẩm không đổi màu.':g.g==='SO2'?'Giấy quỳ ẩm hóa đỏ: SO₂ là oxit axit.':g.g==='CH3NH2'?'Giấy quỳ ẩm hóa xanh: metylamin có tính bazơ.':g.g==='NH3'?'Giấy quỳ ẩm hóa xanh: khí NH₃ có tính bazơ.':g.g==='CO2'?'Giấy quỳ ẩm chuyển hồng nhạt: CO₂ tan trong nước tạo axit yếu.':'Giấy quỳ ẩm không đổi màu.'; }
-   const mult=+(o.p&&o.p.mult)||1, cap=T[o.t].cap, v=(o.c.__vol||0)+tp.vol*mult; if(v>cap+1e-9){ toast('Dụng cụ đã đầy. Hãy đổ bớt hoặc dùng dụng cụ lớn hơn.'); return null; }
-   o.c.__vol=v; for(const k in tp.add) o.c[k]=(o.c[k]||0)+tp.add[k]*mult; BENCH.note('Thêm '+lc(tp.n)+(tp.vol?' ('+vn(tp.vol*mult,1)+' mL)':'')+' vào '+lc(T[o.t].n)+'.');
+   /* lượng mỗi lần thả: 1 giọt (0,05 mL, chỉ với chất lỏng), lượng chuẩn của chất (×1) hoặc ×5; nhật kí ghi số thứ tự lần thêm vào từng dụng cụ */
+   const md=o.p&&o.p.mult, drop1=md==='g'&&tp.vol>0, mult=drop1?0.05/tp.vol:(+md||1), cap=T[o.t].cap, v=(o.c.__vol||0)+tp.vol*mult; if(v>cap+1e-9){ toast('Dụng cụ đã đầy. Hãy đổ bớt hoặc dùng dụng cụ lớn hơn.'); return null; }
+   const sq=(o.c.__seq||0)+1; o.c.__seq=sq; o.c.__vol=v; for(const k in tp.add) o.c[k]=(o.c[k]||0)+tp.add[k]*mult; BENCH.note('Lần '+sq+': thêm '+lc(tp.n)+(tp.vol?' ('+(drop1?'1 giọt, 0,05 mL':vn(tp.vol*mult,1)+' mL')+')':'')+' vào '+lc(T[o.t].n)+'.');
    react(s,o,heated(s,o)); return null; },
  sim(s){ s.x.fx=s.x.fx||{}; s.x.gas=s.x.gas||{}; },
  tick(s,dt){ s.time+=dt; let ch=false; if(s.items.some(o=>o.t==='lamp'&&o.p.lit)) ch=true; Object.keys(s.x.fx||{}).forEach(id=>{ const f=s.x.fx[id]; ['bub','hot','ppt','na'].forEach(k=>{ if(f[k]>0){ f[k]=Math.max(0,f[k]-dt); ch=true; } }); });
    s._h=(s._h||0)+dt; if(s._h>0.6){ s._h=0; s.items.forEach(o=>{ if(o.c&&T[o.t].accepts&&heated(s,o)){ if(react(s,o,true)) ch=true; } }); } return ch; },
  tap(s,o){ if(o.t==='lamp'){ o.p.lit=!o.p.lit; BENCH.note('Đèn cồn '+(o.p.lit?'được thắp.':'đã tắt.')); return true; } return false; },
  added(s,o){ if(T[o.t].accepts) o.p.mult=1; },
- actions(o){ return T[o.t].accepts?[['empty','Đổ bỏ, rửa sạch'],['m1',(o.p.mult||1)===1?'Lượng mỗi lần: ×1 ✓':'Lượng mỗi lần: ×1'],['m5',(o.p.mult||1)===5?'×5 ✓':'×5']]:o.t==='lamp'?[['lit',o.p.lit?'Tắt đèn':'Thắp đèn']]:[]; },
- act(s,o,a){ if(a==='empty'){ o.c={}; if(s.x.fx) delete s.x.fx[o.id]; if(s.x.gas) delete s.x.gas[o.id]; BENCH.note(T[o.t].n+' đã được rửa sạch.'); } if(a==='m1') o.p.mult=1; if(a==='m5') o.p.mult=5; if(a==='lit') o.p.lit=!o.p.lit; },
+ actions(o){ const md=o.p.mult||1; return T[o.t].accepts?[['empty','Đổ bỏ, rửa sạch'],['mg',md==='g'?'Mỗi lần 1 giọt ✓':'Mỗi lần 1 giọt'],['m1',md===1?'Lượng chuẩn ×1 ✓':'Lượng chuẩn ×1'],['m5',md===5?'×5 ✓':'×5']]:o.t==='lamp'?[['lit',o.p.lit?'Tắt đèn':'Thắp đèn']]:[]; },
+ act(s,o,a){ if(a==='empty'){ o.c={}; if(s.x.fx) delete s.x.fx[o.id]; if(s.x.gas) delete s.x.gas[o.id]; BENCH.note(T[o.t].n+' đã được rửa sạch.'); } if(a==='mg') o.p.mult='g'; if(a==='m1') o.p.mult=1; if(a==='m5') o.p.mult=5; if(a==='lit') o.p.lit=!o.p.lit; },
  bg(c){ c.fillStyle=css('--panel'); c.fillRect(0,470,1000,130); c.strokeStyle=css('--line'); c.beginPath(); c.moveTo(0,470); c.lineTo(1000,470); c.stroke(); },
  panel(s,el,light){ const o=BENCH.byId(s.sel), sel=o&&T[o.t].accepts&&o.bench===s.bench?o:s.items.find(x=>T[x.t].accepts&&x.bench===s.bench); let h='';
    if(sel){ const c=sel.c, v=c.__vol||0, ks=Object.keys(c).filter(k=>SP[k]&&c[k]>1e-7), p=pH(sel), col=color(sel);

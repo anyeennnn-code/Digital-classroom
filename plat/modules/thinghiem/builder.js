@@ -11,6 +11,17 @@ let MODE='tna', MPS=null; const HOOK={};
 function isMP(k,e){ const m=MPS&&MPS[k]; if(!m) return false; if(m==='*') return true; return e.k==='sim'?(m.sim||[]).indexOf(e.id)>=0:(m.tpl||[]).indexOf(e.n)>=0; }
 function keep(e){ return MODE==='mp'?isMP(cur,e):!isMP(cur,e); }
 const SK=()=>MODE==='mp'?'bench.mp.':'bench.', SAVED=()=>MODE==='mp'?'mophong.saved':'bench.saved';
+/* ---- Kết thúc và xem đáp án (giai đoạn 2 kế hoạch tách hai phân hệ). Mỗi bàn của Thí nghiệm ảo có cờ s.x['done_'+bàn].
+   Nguyên tắc: không có dụng cụ thì không có số; chưa kết thúc thì không có đáp án (giá trị tham khảo, đường lí thuyết, nồng độ ẩn) – môn đọc BENCH.done().
+   Sau khi kết thúc, bàn khóa lại: không thêm, kéo, nối dây, xóa, chỉnh thiết bị, không chạy tiếp quá trình; nút đổi thành Mở khóa để làm tiếp (giữ số liệu). ---- */
+function finKey(s){ return 'done_'+((s&&DEF[s.subj]&&DEF[s.subj].benches)?s.bench:''); }
+function canFinish(){ return MODE==='tna'&&!!cur&&cur!=='stem'; }
+function isDone(s){ s=s||S(); return !!(s&&canFinish()&&s.x&&s.x[finKey(s)]); }
+function locked(){ if(!isDone()) return false; toast(I18N.t('Bài đã kết thúc nên không sửa được số liệu. Bấm “Mở khóa để làm tiếp” nếu cần đo thêm.')); return true; }
+function lockUI(){ const d=isDone(); ['#bdProps','#bdOut'].forEach(sel=>{ const el=$(sel); if(!el) return; el.classList.toggle('bdlocked',d); if(d) el.querySelectorAll('button,input,select,textarea').forEach(x=>{ if(!x.closest('[data-keep]')) x.disabled=true; }); });
+  const b=$('#bdDone'); if(b){ b.hidden=!canFinish(); const want=d?'Mở khóa để làm tiếp':'Kết thúc và xem đáp án'; if(b.dataset.vi!==want){ b.dataset.vi=want; b.textContent=want; } b.classList.toggle('pri',!d); b.setAttribute('aria-pressed',String(d)); }
+  const n=$('#bdDoneNote'); if(n) n.hidden=!d; }
+function setDone(v){ const s=S(); if(!s||!canFinish()) return; if(v){ s.x[finKey(s)]=Date.now(); HALT=false; note('Đã kết thúc bài: số liệu khóa lại, đáp án và giá trị tham khảo hiện ở khung kết quả.','good'); } else { delete s.x[finKey(s)]; note('Đã mở khóa bài để làm tiếp.'); } s.sel=null; s.selW=null; change(); }
 let cur=null, cv=null, ctx=null, K=1, lp=null, drag=null, wiring=null, hover=null;
 const uid=()=>Math.random().toString(36).slice(2,9);
 function S(){ return ST[cur]; }
@@ -34,13 +45,14 @@ function addItem(t,x,y){ const s=S(), tp=T(t); const o={id:uid(),t:t,x:x,y:y,rot
   const b=bbox(o); o.x=Math.max(b.x1-b.x0>LW?LW/2:(b.x1-b.x0)/2+6,Math.min(LW-(b.x1-b.x0)/2-6,o.x)); o.y=Math.max((b.y1-b.y0)/2+6,Math.min(LH-(b.y1-b.y0)/2-6,o.y));
   s.items.push(o); s.sel=o.id; s.selW=null; run('added',s,o); change(); return o; }
 function freeSpot(t){ const s=S(), tp=T(t), n=s.items.filter(o=>o.bench===s.bench).length; return [160+(n%5)*170+Math.random()*10,150+Math.floor(n/5)%3*170]; }
-function drop(t,x,y,clicked){ const s=S(), d=DEF[cur], tp=T(t);
+function drop(t,x,y,clicked){ if(locked()) return; const s=S(), d=DEF[cur], tp=T(t);
   if(tp.kind==='subst'){ let target=x==null?null:itemAt(x,y,o=>acc(t,o,s));
     if(!target&&clicked){ const sel=byId(s.sel); if(sel&&acc(t,sel,s)) target=sel; else { const cs=s.items.filter(o=>o.bench===s.bench&&acc(t,o,s)); if(cs.length===1) target=cs[0]; } }
     if(!target){ toast((d.noTarget&&run('noTarget',t))||'Hãy thả '+lc(tp.n)+' vào một dụng cụ chứa trên bàn.'); return; }
+    const warn=run('safety',s,{k:'drop',t:t,target:target}); if(warn) note(warn,'bad'); /* móc luật an toàn (giai đoạn 4): môn trả về câu cảnh báo */
     const msg=run('drop',s,t,target); s.sel=target.id; if(msg) note(msg); change(); return; }
   if(x==null){ const p=freeSpot(t); x=p[0]; y=p[1]; } addItem(t,x,y); }
-function del(){ const s=S(); if(s.selW){ s.wires=s.wires.filter(w=>w.id!==s.selW); s.selW=null; change(); return; } const o=byId(s.sel); if(!o) return; s.items=s.items.filter(x=>x!==o); s.wires=s.wires.filter(w=>w.a[0]!==o.id&&w.b[0]!==o.id); s.sel=null; change(); }
+function del(){ if(locked()) return; const s=S(); if(s.selW){ s.wires=s.wires.filter(w=>w.id!==s.selW); s.selW=null; change(); return; } const o=byId(s.sel); if(!o) return; s.items=s.items.filter(x=>x!==o); s.wires=s.wires.filter(w=>w.a[0]!==o.id&&w.b[0]!==o.id); s.sel=null; change(); }
 function note(m,cls){ const s=S(); s.log.unshift({m:m,t:s.time,cls:cls||''}); if(s.log.length>60) s.log.pop(); }
 function change(noSave){ const s=S(); run('sim',s); props(); panel(); draw(); if(!noSave) save(); }
 function save(){ const s=S(); store.set(SK()+cur,{bench:s.bench,items:s.items,wires:s.wires,x:s.x}); }
@@ -59,18 +71,18 @@ function draw(){ if(!cv||!cur) return; const f=fitCanvas(cv), c=f.c; K=f.W/LW; c
 /* ---- tương tác trên bàn ---- */
 function lpos(e){ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*LW,(e.clientY-r.top)/r.height*LH]; }
 function bindCanvas(){ cv.addEventListener('pointerdown',e=>{ const s=S(), p=lpos(e); cv.setPointerCapture(e.pointerId);
-    const tm=termAt(p[0],p[1]); if(tm){ const o=byId(tm[0]); wiring={from:tm,p:terms(o)[tm[1]],m:p}; return; }
+    const tm=termAt(p[0],p[1]); if(tm&&!isDone()){ const o=byId(tm[0]); wiring={from:tm,p:terms(o)[tm[1]],m:p}; return; }
     const o=itemAt(p[0],p[1]); if(o){ s.sel=o.id; s.selW=null; drag={o:o,dx:p[0]-o.x,dy:p[1]-o.y,moved:false,x0:p[0],y0:p[1]}; props(); panel(); draw(); return; }
     const w=wireAt(p[0],p[1]); s.sel=null; s.selW=w?w.id:null; props(); panel(); draw(); });
   cv.addEventListener('pointermove',e=>{ const p=lpos(e);
     if(wiring){ wiring.m=p; hover=termAt(p[0],p[1]); draw(); return; }
-    if(drag){ if(!drag.moved&&Math.hypot(p[0]-drag.x0,p[1]-drag.y0)<4) return; drag.moved=true; const o=drag.o, d=DEF[cur]; let nx=p[0]-drag.dx, ny=p[1]-drag.dy; if(T(o.t).axis) ny=o.y; o.x=Math.max(10,Math.min(LW-10,nx)); o.y=Math.max(10,Math.min(LH-10,ny)); run('moved',S(),o); run('sim',S()); draw(); panel(true); return; }
+    if(drag){ if(!drag.moved&&Math.hypot(p[0]-drag.x0,p[1]-drag.y0)<4) return; if(isDone()){ drag=null; locked(); return; } drag.moved=true; const o=drag.o, d=DEF[cur]; let nx=p[0]-drag.dx, ny=p[1]-drag.dy; if(T(o.t).axis) ny=o.y; o.x=Math.max(10,Math.min(LW-10,nx)); o.y=Math.max(10,Math.min(LH-10,ny)); run('moved',S(),o); run('sim',S()); draw(); panel(true); return; }
     const h=termAt(p[0],p[1]); if((h&&(!hover||h[0]!==hover[0]||h[1]!==hover[1]))||(!h&&hover)){ hover=h; draw(); } cv.style.cursor=h?'crosshair':itemAt(p[0],p[1])?'move':'default'; });
   cv.addEventListener('pointerup',e=>{ const s=S(), p=lpos(e);
     if(wiring){ const tm=termAt(p[0],p[1]); if(tm&&!(tm[0]===wiring.from[0]&&tm[1]===wiring.from[1])){ const dup=s.wires.some(w=>(w.a+''===wiring.from+''&&w.b+''===tm+'')||(w.b+''===wiring.from+''&&w.a+''===tm+'')); if(!dup) s.wires.push({id:uid(),a:wiring.from,b:tm,bench:s.bench}); } else if(!tm) toast('Kéo dây từ một cực tới cực của thiết bị khác.'); wiring=null; hover=null; change(); return; }
-    if(drag){ const o=drag.o, moved=drag.moved; drag=null; if(moved){ run('placed',s,o); change(); } else { if(run('tap',s,o,p[0]-o.x,p[1]-o.y)) change(); } } });
+    if(drag){ const o=drag.o, moved=drag.moved; drag=null; if(moved){ run('placed',s,o); change(); } else if(!isDone()){ if(run('tap',s,o,p[0]-o.x,p[1]-o.y)) change(); } } });
   cv.addEventListener('dblclick',e=>{ const p=lpos(e), o=itemAt(p[0],p[1]); if(o&&DEF[cur].dbl){ run('dbl',S(),o); change(); } });
-  document.addEventListener('keydown',e=>{ if((curView!=='thi-nghiem'&&curView!=='stem'&&curView!=='mo-phong')||!cur||$('#bdWrap').hidden) return; const tg=e.target; if(tg&&/INPUT|TEXTAREA|SELECT/.test(tg.tagName)) return; if(e.key==='Delete'||e.key==='Backspace'){ e.preventDefault(); del(); } if(e.key==='r'||e.key==='R'){ const o=byId(S().sel); if(o&&T(o.t).rot){ o.rot=(o.rot+90)%360; change(); } } }); }
+  document.addEventListener('keydown',e=>{ if((curView!=='thi-nghiem'&&curView!=='stem'&&curView!=='mo-phong')||!cur||$('#bdWrap').hidden) return; const tg=e.target; if(tg&&/INPUT|TEXTAREA|SELECT/.test(tg.tagName)) return; if(e.key==='Delete'||e.key==='Backspace'){ e.preventDefault(); del(); } if(e.key==='r'||e.key==='R'){ const o=byId(S().sel); if(o&&T(o.t).rot&&!locked()){ o.rot=(o.rot+90)%360; change(); } } }); }
 /* ---- danh mục thiết bị ---- */
 function icon(t){ const tp=T(t), c=document.createElement('canvas'), sz=44, d=window.devicePixelRatio||1; c.width=sz*d; c.height=sz*d; c.style.width=c.style.height=sz+'px'; const g=c.getContext('2d'); g.scale(d,d); const k=Math.min((sz-6)/tp.w,(sz-6)/tp.h,1); g.translate(sz/2,sz/2); g.scale(k,k); try{ tp.draw(g,{t:t,x:0,y:0,rot:0,p:JSON.parse(JSON.stringify(tp.p||{})),c:tp.accepts?{}:undefined,icon:true},S()); }catch(e){} return c; }
 function catalog(){ const s=S(), d=DEF[cur], box=$('#bdCat'), q=($('#bdQ').value||'').trim().toLowerCase(); box.innerHTML='';
@@ -99,8 +111,8 @@ function props(){ const s=S(), box=$('#bdProps'), o=byId(s.sel);
   const acts=(run('actions',o,s)||[]).concat(tp.rot?[['rot','Xoay 90°']]:[]).concat([['del','Xóa khỏi bàn']]);
   h+='<div class="row">'+acts.map(a=>'<button class="btn sm" data-act="'+a[0]+'">'+esc(a[1])+'</button>').join('')+'</div>'; box.innerHTML=h;
   $$('[data-pk]',box).forEach(el=>el.addEventListener(el.type==='range'?'input':'change',()=>{ const pr=tp.props.find(x=>x.k===el.dataset.pk); o.p[pr.k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:(isFinite(+el.value)&&pr.num?+el.value:el.value); if(el.type==='range') el.nextElementSibling.textContent=vn(+el.value,pr.dec==null?2:pr.dec)+(pr.u?' '+pr.u:''); if(el.type!=='range') change(); else { run('sim',s); draw(); panel(true); clearTimeout(props.t); props.t=setTimeout(save,300); } })); }
-function bindProps(){ $('#bdProps').addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b) return; const s=S(), o=byId(s.sel), a=b.dataset.act; if(a==='del'){ del(); return; } if(a==='rot'&&o){ o.rot=(o.rot+90)%360; change(); return; } if(DEF[cur].act&&o){ run('act',s,o,a); change(); } }); }
-function panel(light){ const s=S(), el=$('#bdOut'); run('panel',s,el,light); }
+function bindProps(){ $('#bdProps').addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b||locked()) return; const s=S(), o=byId(s.sel), a=b.dataset.act; if(a==='del'){ del(); return; } if(a==='rot'&&o){ o.rot=(o.rot+90)%360; change(); return; } if(DEF[cur].act&&o){ run('act',s,o,a); change(); } }); }
+function panel(light){ const s=S(), el=$('#bdOut'); run('panel',s,el,light); if(!light) lockUI(); }
 /* ---- chọn môn, bàn, mẫu, lưu ---- */
 /* bài đã lưu có thể chứa thiết bị mà môn không còn (hoặc phần đó đang lỗi): bỏ đi để không làm hỏng cả bàn */
 function known(k,s){ const TT=DEF[k].T||{}; s.items=s.items.filter(o=>o&&TT[o.t]); return s; }
@@ -113,7 +125,7 @@ function open(k){ cur=k; HALT=false; if(!ST[k]){ ST[k]=fresh(k); const sv=store.
 function loadTpl(i){ const tpl=DEF[cur].templates[+i]; let s; HALT=false;
   if(tpl[2]){ s=S(); s.items=s.items.filter(o=>o.bench!==tpl[2]); s.wires=s.wires.filter(w=>w.bench!==tpl[2]); s.bench=tpl[2]; s.sel=null; s.selW=null; s.log=[]; run('clearBench',s,tpl[2]); }
   else { s=fresh(cur); ST[cur]=s; }
-  FAULT[cur]={}; try{ tpl[1](s); }catch(e){ fault(cur,'mẫu “'+tpl[0]+'”',e); } s.x['title_'+(tpl[2]||'')]=tpl[0]; run('init',s); exitSim(); open(cur); toast(I18N.lang()==='en'?'Opened “'+I18N.t(tpl[0])+'”.':'Đã mở “'+tpl[0]+'”.'); toMain('#bdMain'); }
+  delete s.x[finKey(s)]; FAULT[cur]={}; try{ tpl[1](s); }catch(e){ fault(cur,'mẫu “'+tpl[0]+'”',e); } s.x['title_'+(tpl[2]||'')]=tpl[0]; run('init',s); exitSim(); open(cur); toast(I18N.lang()==='en'?'Opened “'+I18N.t(tpl[0])+'”.':'Đã mở “'+tpl[0]+'”.'); toMain('#bdMain'); }
 function toMain(sel){ try{ if(matchMedia('(max-width:760px)').matches) $(sel).scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }
 /* ---- thư viện "Bài thí nghiệm": mẫu lắp trên bàn + mô phỏng hoàn chỉnh + bài đã lưu ---- */
 const SIMB={pend:'song',proj:'co',titr:'td',bal:'pu',mend:'dt',pop:'st',prob:'xs',pi:'xs'};
@@ -160,9 +172,10 @@ function bindTop(){
     if(k==='mp'){ openMP(b.dataset.s,b.dataset.t,b.dataset.n); return; } if(k==='tpl') loadTpl(i); else if(k==='sim') enterSim(i); else { const it=store.get(SAVED(),[])[+i]; if(!it) return; const s=fresh(it.subj); Object.assign(s,JSON.parse(JSON.stringify(it.d))); known(it.subj,s); ST[it.subj]=s; s.x['title_'+(DEF[it.subj].benches?s.bench:'')]=it.n; run('init',s); exitSim(); open(it.subj); $('#bdName').value=it.n; } });
   $('#bdBack').addEventListener('click',exitSim);
   $('#bdStop').addEventListener('click',()=>setHalt(!HALT));
+  $('#bdDone').addEventListener('click',()=>setDone(!isDone()));
   ['#bdProps','#bdOut'].forEach(sel=>$(sel).addEventListener('click',e=>{ const b=e.target.closest('button'); if(HALT&&b&&START_RE.test(b.textContent.trim())) setHalt(false); },true));
   $('#bdQ').addEventListener('input',()=>{ if(leftTab==='lib') library(); });
-  $('#bdClear').addEventListener('click',e=>{ const b=e.currentTarget; if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='Bấm lần nữa để xóa'; setTimeout(()=>{ b.dataset.sure=''; b.textContent='Xóa bàn'; },2500); return; } b.dataset.sure=''; b.textContent='Xóa bàn'; HALT=false; const s=S(); s.items=s.items.filter(o=>o.bench!==s.bench); s.wires=s.wires.filter(w=>w.bench!==s.bench); s.sel=null; s.log=[]; if(DEF[cur].clearBench) run('clearBench',s,s.bench); else s.x={}; delete s.x['title_'+(DEF[cur].benches?s.bench:'')]; FAULT[cur]={}; run('init',s); change(); library(); updTitle(); });
+  $('#bdClear').addEventListener('click',e=>{ const b=e.currentTarget; if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='Bấm lần nữa để xóa'; setTimeout(()=>{ b.dataset.sure=''; b.textContent='Xóa bàn'; },2500); return; } b.dataset.sure=''; b.textContent='Xóa bàn'; HALT=false; const s=S(); s.items=s.items.filter(o=>o.bench!==s.bench); s.wires=s.wires.filter(w=>w.bench!==s.bench); s.sel=null; s.log=[]; if(DEF[cur].clearBench) run('clearBench',s,s.bench); else s.x={}; delete s.x['title_'+(DEF[cur].benches?s.bench:'')]; delete s.x[finKey(s)]; FAULT[cur]={}; run('init',s); change(); library(); updTitle(); });
   $('#bdSave').addEventListener('click',()=>{ const nm=$('#bdName').value.trim(); if(!nm){ toast('Đặt tên cho thí nghiệm trước khi lưu.'); $('#bdName').focus(); return; } const s=S(), all=store.get(SAVED(),[]); all.unshift({n:nm,subj:cur,at:Date.now(),d:{bench:s.bench,items:s.items,wires:s.wires,x:s.x}}); store.set(SAVED(),all.slice(0,40)); s.x['title_'+(DEF[cur].benches?s.bench:'')]=nm; library(); updTitle(); toast('Đã lưu “'+nm+'”.'); });
 }
 let started=false;
@@ -171,7 +184,7 @@ const subjects=()=>[['ly','Vật lý'],['hoa','Hóa học'],['sinh','Sinh học'
 function noSubj(){ const w=$('#bdWrap'); w.hidden=true; $('#bdBench').hidden=true; if(!$('#bdNone')) w.insertAdjacentHTML('beforebegin','<p class="msg bad" id="bdNone" role="alert">Các bàn thí nghiệm Vật lý, Hóa học, Sinh học, Toán đang gặp lỗi và tạm thời không dùng được. Thí nghiệm STEM và các phân hệ khác vẫn hoạt động bình thường.</p>'); }
 function start(){ const none=!subjects().length;
   if(!started){ started=true; cv=$('#bdCv'); bindCanvas(); bindCatalog(); bindProps(); bindTop();
-    lp=loop(dt=>{ const s=S(); if(!s||(FAULT[cur]&&FAULT[cur].tick)) return; if(HALT){ stopUI(); return; } if(run('tick',s,dt)) { lastRun=performance.now(); draw(); panel(true); } stopUI(); },'thinghiem'); if(typeof ResizeObserver!=='undefined') new ResizeObserver(()=>draw()).observe(cv);
+    lp=loop(dt=>{ const s=S(); if(!s||(FAULT[cur]&&FAULT[cur].tick)) return; if(HALT||isDone()){ stopUI(); return; } if(run('tick',s,dt)) { lastRun=performance.now(); draw(); panel(true); } stopUI(); },'thinghiem'); if(typeof ResizeObserver!=='undefined') new ResizeObserver(()=>draw()).observe(cv);
     if(!none){ const SUBJ=subjects(); if(!SUBJ.some(x=>x[0]===store.get('bench.subj','ly'))) store.set('bench.subj',SUBJ[0][0]); seg($('#bdSubj'),SUBJ,store.get('bench.subj','ly'),k=>{ store.set('bench.subj',k); exitSim(); open(k); });
       open(store.get('bench.subj','ly')); setLeft(leftTab); const sk=store.get(SK()+'simk.'+cur,null); if(sk&&window.LAB&&keep({k:'sim',id:sk})){ enterSim(sk); return; } } }
   else if(cur) change(true); /* khung kết quả có thể đã dựng lúc phân hệ ẩn: dựng lại theo kích thước thật */
@@ -191,7 +204,7 @@ function openMP(k,t,n){ if(!DEF[k]) return false; if(t==='sim'){ if(!window.LAB|
   const i=(DEF[k].templates||[]).findIndex(x=>x[0]===n); if(i<0) return false; if(cur!==k){ exitSim(); open(k); } loadTpl(i); return true; }
 function refresh(){ if(!cur) return; catalog(); library(); updTitle(); change(true); }
 function gotoBench(b){ const s=S(); if(!s) return; s.bench=b; s.sel=null; s.selW=null; open(cur); }
-return {yc:(k,m)=>{ YC[k]=Object.assign(YC[k]||{},m); if(k===cur) updTitle(); }, ycOf:(k,t)=>(YC[k]||{})[t]||null, halted:()=>HALT, setHalt:setHalt, def:k=>DEF[k], mount:mount, unmount:unmount, openMP:openMP, mp:m=>{ MPS=m||null; }, isMP:isMP, hook:(n,f)=>{ HOOK[n]=f; }, get mode(){ return MODE; }, simK:()=>simK, library:()=>library(), refresh:refresh, gotoBench:gotoBench, setLeftTab:k=>setLeft(k), loadTpl:loadTpl, enterSim:enterSim, exitSim:exitSim, setLeft:setLeft, reg:(k,d)=>{ DEF[k]=d; }, start:start, stop:stop, note:note, change:change, addItem:(s,t,x,y,p)=>{ const tp=DEF[s.subj].T[t]; const o={id:uid(),t:t,x:x,y:y,rot:0,bench:s.bench,p:Object.assign(JSON.parse(JSON.stringify(tp.p||{})),p||{}),c:tp.accepts?{}:undefined}; s.items.push(o); return o; },
+return {yc:(k,m)=>{ YC[k]=Object.assign(YC[k]||{},m); if(k===cur) updTitle(); }, ycOf:(k,t)=>(YC[k]||{})[t]||null, halted:()=>HALT, setHalt:setHalt, done:s=>isDone(s), setDone:setDone, def:k=>DEF[k], mount:mount, unmount:unmount, openMP:openMP, mp:m=>{ MPS=m||null; }, isMP:isMP, hook:(n,f)=>{ HOOK[n]=f; }, get mode(){ return MODE; }, simK:()=>simK, library:()=>library(), refresh:refresh, gotoBench:gotoBench, setLeftTab:k=>setLeft(k), loadTpl:loadTpl, enterSim:enterSim, exitSim:exitSim, setLeft:setLeft, reg:(k,d)=>{ DEF[k]=d; }, start:start, stop:stop, note:note, change:change, addItem:(s,t,x,y,p)=>{ const tp=DEF[s.subj].T[t]; const o={id:uid(),t:t,x:x,y:y,rot:0,bench:s.bench,p:Object.assign(JSON.parse(JSON.stringify(tp.p||{})),p||{}),c:tp.accepts?{}:undefined}; s.items.push(o); return o; },
   wire:(s,a,ka,b,kb)=>{ s.wires.push({id:uid(),a:[a.id,ka],b:[b.id,kb],bench:s.bench}); }, byId:id=>S().items.find(o=>o.id===id), bbox:bbox, LW:LW, LH:LH, get cur(){ return cur; }, S:S, get ST(){ return ST; }};
 })();
 if(window.HSX) HSX.add('#bdBench');

@@ -2,7 +2,7 @@
    Đặt đầu .bwrap (#bdWrap) nên đi theo bàn khi bàn được gắn sang phân hệ STEM.
    Thí nghiệm ảo: Chọn bài → Đo và ghi số liệu → Kết luận; STEM: Chọn đề tài → Lắp và chạy thử → Đánh giá, cải tiến.
    Bước tự suy ra: chưa mở bài, bàn trống → bước 1; đã mở bài hoặc có thiết bị trên bàn → bước 2;
-   khung kết quả (#bdOut) có kết luận “Đạt” / “Chưa đạt” → bước 3. Chỉ đọc DOM và BENCH.S(), không đổi trạng thái bàn. */
+   khung kết quả (#bdOut) có kết luận “Đạt” / “Chưa đạt”, hoặc đã bấm Kết thúc và xem đáp án (BENCH.done()) → bước 3. Chỉ đọc DOM và BENCH.S(), không đổi trạng thái bàn. */
 (function(){
 const wrap=$('#bdWrap'); if(!wrap) return;
 const bar=document.createElement('div'); bar.className='bsteps'; bar.id='bdSteps'; bar.setAttribute('aria-label','Tiến trình bài thí nghiệm');
@@ -12,9 +12,10 @@ const t=s=>(window.I18N?I18N.t(s):s);
 let last='';
 function stage(){
   const title=($('#bdTitle')||{}).textContent||'', out=($('#bdOut')||{}).textContent||'';
-  let items=0; try{ const s=window.BENCH&&BENCH.S&&BENCH.S(); items=s&&s.items?s.items.length:0; }catch(e){}
+  let items=0; try{ const s=typeof BENCH!=='undefined'&&BENCH.S&&BENCH.S(); items=s&&s.items?s.items.length:0; }catch(e){}
   const opened=(title&&title!=='Thí nghiệm tự lắp'&&title!==t('Thí nghiệm tự lắp'))||items>0;
   if(!opened) return 1;
+  try{ if(typeof BENCH!=='undefined'&&BENCH.done&&BENCH.done()) return 3; }catch(e){} /* đã bấm Kết thúc và xem đáp án */
   return /(^|[\s(:.])(Đạt|Chưa đạt|Pass|Not yet)([\s.:,)]|$)/.test(out)?3:2;
 }
 function render(){

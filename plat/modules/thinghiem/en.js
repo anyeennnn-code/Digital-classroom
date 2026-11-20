@@ -14,4 +14,8 @@ I18N.add({
 });
 I18N.add({'Mục tiêu':'Objective','Yêu cầu cần đạt':'Learning outcomes','Chương trình GDPT 2018':'2018 national curriculum','Dừng':'Stop','Tiếp tục':'Resume','Đã dừng':'Stopped','Dừng hoặc chạy tiếp quá trình đang đo trên bàn':'Stop or resume the measurement running on the bench','Đã dừng: số liệu giữ nguyên tại thời điểm dừng. Bấm Tiếp tục để chạy tiếp.':'Stopped: readings are kept as at the moment of stopping. Click Resume to continue.'});
 
-I18N.add({'Tiến trình bài thí nghiệm':'Lab progress','Chọn bài':'Choose a lesson','Đo và ghi số liệu':'Measure and record','Kết luận':'Conclusion','Chọn đề tài':'Choose a project','Lắp và chạy thử':'Build and test','Đánh giá, cải tiến':'Evaluate and improve'});
+I18N.add({'Tiến trình bài thí nghiệm':'Lab progress','Chọn bài':'Choose a lesson','Đo và ghi số liệu':'Measure and record','Kết luận':'Conclusion','Chọn đề tài':'Choose a project','Lắp và chạy thử':'Build and test','Đánh giá, cải tiến':'Evaluate and improve',
+  'Kết thúc và xem đáp án':'Finish and show answers','Mở khóa để làm tiếp':'Unlock to continue','Đã kết thúc':'Finished','Khóa số liệu đã đo rồi hiện đáp án, giá trị tham khảo để so sánh':'Lock the measured data, then show the answers and reference values to compare with',
+  'Bài đã kết thúc nên không sửa được số liệu. Bấm “Mở khóa để làm tiếp” nếu cần đo thêm.':'This experiment is finished, so its data cannot be changed. Press Unlock to continue if you need more measurements.',
+  'Đã kết thúc bài: số liệu khóa lại, đáp án và giá trị tham khảo hiện ở khung kết quả.':'Experiment finished: data are locked; answers and reference values are shown in the results panel.','Đã mở khóa bài để làm tiếp.':'Experiment unlocked to continue.'
+});
