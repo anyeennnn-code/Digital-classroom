@@ -109,9 +109,9 @@ BENCH.yc('ly',{
  'Nhiệt dung riêng kim loại (cân bằng nhiệt)':E('Vật lí 12 – Vật lí nhiệt','Đo nhiệt độ cân bằng khi thả khối kim loại nóng vào nước; tính nhiệt dung riêng của kim loại.',
   'Vận dụng phương trình cân bằng nhiệt để đo nhiệt dung riêng của vật rắn.','Nêu được nhiệt lượng tỏa ra bằng nhiệt lượng thu vào.'),
  'Định luật Boyle (nhiệt độ không đổi)':E('Vật lí 12 – Khí lí tưởng','Đo áp suất và thể tích của lượng khí xác định khi nhiệt độ không đổi.',
-  'Thực hiện thí nghiệm minh họa được định luật Boyle (pV = hằng số).','Vẽ và giải thích được đường đẳng nhiệt.'),
+  'Thực hiện thí nghiệm khảo sát được định luật Boyle: Khi giữ không đổi nhiệt độ của một khối lượng khí xác định thì áp suất gây ra bởi khí tỉ lệ nghịch với thể tích của nó.','Vẽ và giải thích được đường đẳng nhiệt.'),
  'Định luật Charles (áp suất không đổi)':E('Vật lí 12 – Khí lí tưởng','Đo thể tích và nhiệt độ của lượng khí xác định khi áp suất không đổi.',
-  'Thực hiện thí nghiệm minh họa được định luật Charles (V/T = hằng số).','Nêu được nhiệt độ không tuyệt đối (thang Kelvin).'),
+  'Thực hiện thí nghiệm minh hoạ được định luật Charles: Khi giữ không đổi áp suất của một khối lượng khí xác định thì thể tích của khí tỉ lệ với nhiệt độ tuyệt đối của nó.','Nêu được nhiệt độ không tuyệt đối (thang Kelvin).'),
  'Chuyển động Brown':E('Vật lí 12 – Cấu trúc của chất; KHTN 6 – Chất','Quan sát chuyển động hỗn loạn không ngừng của các hạt nhỏ lơ lửng trong chất lỏng.',
   'Giải thích được chuyển động Brown là bằng chứng các phân tử chuyển động hỗn loạn không ngừng.','Nêu được mô hình động học phân tử.'),
  /* ---- Lượng tử, hạt nhân ---- */

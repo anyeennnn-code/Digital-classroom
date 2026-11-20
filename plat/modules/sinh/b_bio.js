@@ -92,7 +92,7 @@ BENCH.reg('sinh',{n:'Sinh học',T:T,
  sim(s){ s.items.forEach(o=>{ if(o.t==='beaker'&&o.c){ o.c.rate=photoRate(s,o).rate; } if(o.t==='tube'&&o.c&&o.c.h2o2){ const T0=tempOf(s,o); if(T0>=95&&o.c.potato) o.c.catD=1; o.c.bub=o.c.potato&&!o.c.catD?CAT(T0):0; } if(o.t==='tube'&&o.c&&o.c.amy&&tempOf(s,o)>=95) o.c.amyD=1; }); },
  placed(s,o){ if(o.t==='slide'){ const sc=s.items.find(x=>x.t==='scope'); if(sc&&Math.abs(o.x-(sc.x-10))<90&&Math.abs(o.y-(sc.y+25))<60){ o.x=sc.x-10; o.y=sc.y+25; BENCH.note('Đặt lam kính lên bàn kính của kính hiển vi.'); } } },
  tick(s,dt){ s.time+=dt; let ch=s.items.some(o=>(o.t==='slide'&&o.c&&(o.c.spec==='leaf'||o.c.spec==='pond'))||(o.t==='tube'&&o.c&&o.c.bub>0)||(o.t==='beaker'&&o.c&&o.c.rate>0));
-   if(s.x.clock){ const min=dt*1; s.x.min=(s.x.min||0)+min; s.items.forEach(o=>{ if(o.t==='tube'&&o.c&&o.c.starch&&o.c.amy&&!o.c.amyD){ const k=KT(tempOf(s,o))*(o.c.hcl?0.05:1); const before=o.c.dig||0; o.c.dig=Math.min(1,before+k*min); if(before<0.85&&o.c.dig>=0.85) BENCH.note('Ống nghiệm ở '+tempOf(s,o)+' °C: tinh bột đã bị thủy phân gần hết (nhỏ lugol để kiểm tra).','good'); } if(o.t==='beaker'&&o.c&&o.c.rate>0){ o.c.cnt=(o.c.cnt||0)+o.c.rate*min; } }); ch=true; }
+   if(s.x.clock){ const min=dt*1; s.x.min=(s.x.min||0)+min; s.items.forEach(o=>{ if(o.t==='tube'&&o.c&&o.c.starch&&o.c.amy&&!o.c.amyD){ const k=KT(tempOf(s,o))*(o.c.hcl?0.05:1); const before=o.c.dig||0; o.c.dig=Math.min(1,before+k*min); } if(o.t==='beaker'&&o.c&&o.c.rate>0){ o.c.cnt=(o.c.cnt||0)+o.c.rate*min; } }); ch=true; }
    if(ch&&$('#bioMic')) { const m=micro($('#bioMic'),s); const el=$('#bioMsg'); if(el&&el.textContent!==m) el.textContent=m; } return ch; },
  tap(s,o){ if(o.t==='light'){ o.p.on=!o.p.on; return true; } return false; },
  actions(o){ return o.t==='slide'||o.t==='tube'||o.t==='beaker'?[['empty','Rửa sạch']]:o.t==='light'?[['tog',o.p.on?'Tắt đèn':'Bật đèn']]:[]; },
@@ -121,5 +121,5 @@ BENCH.reg('sinh',{n:'Sinh học',T:T,
   ['Enzyme catalase trong khoai tây',s=>{ const A=BENCH.addItem; A(s,'bath',300,470,{temp:37}); A(s,'tube',260,420).c={v:0,potato:1}; A(s,'tube',340,420).c={v:0,potatoC:1}; }],
   ['Ảnh hưởng của ánh sáng đến quang hợp',s=>{ const A=BENCH.addItem; const b=A(s,'beaker',560,400); b.c={v:50,rong:1,nahco3:1}; A(s,'light',380,380); }]]
 });
-function BENCH_tickMinutes(s,m){ s.x.min=(s.x.min||0)+m; s.items.forEach(o=>{ if(o.t==='tube'&&o.c&&o.c.starch&&o.c.amy&&!o.c.amyD){ const k=KT(tempOf(s,o))*(o.c.hcl?0.05:1); const before=o.c.dig||0; o.c.dig=Math.min(1,before+k*m); if(before<0.85&&o.c.dig>=0.85) BENCH.note('Ống nghiệm ở '+tempOf(s,o)+' °C: tinh bột đã bị thủy phân gần hết.','good'); } }); }
+function BENCH_tickMinutes(s,m){ s.x.min=(s.x.min||0)+m; s.items.forEach(o=>{ if(o.t==='tube'&&o.c&&o.c.starch&&o.c.amy&&!o.c.amyD){ const k=KT(tempOf(s,o))*(o.c.hcl?0.05:1); const before=o.c.dig||0; o.c.dig=Math.min(1,before+k*m); } }); }
 })();

@@ -354,7 +354,8 @@ I18N.add({
 "Điện cực bên trái": "Left electrode",
 "Chiết iot bằng hexan": "Extracting iodine with hexane",
 "Chuẩn độ axit yếu CH₃COOH": "Titrating the weak acid CH₃COOH",
-"Chuẩn độ dung dịch HCl bằng NaOH": "Titrating HCl with NaOH",
+"Chuẩn độ dung dịch HCl bằng NaOH (mở rộng)": "Titrating HCl with NaOH (extension)",
+"Chuẩn độ dung dịch NaOH bằng dung dịch HCl": "Titrating NaOH solution with HCl solution",
 "Chưng cất rượu 40°": "Distilling 40 % alcohol",
 "Chất xúc tác MnO₂ phân hủy H₂O₂": "MnO₂ catalyses the decomposition of H₂O₂",
 "Cân bằng 2NO₂ ⇌ N₂O₄ và thủy phân CH₃COONa": "The 2NO₂ ⇌ N₂O₄ equilibrium and hydrolysis of CH₃COONa",
@@ -417,3 +418,5 @@ I18N.add({'Pha chế dung dịch theo nồng độ':'Preparing a solution of giv
 'Không chảy, sợi co lại.':'Does not melt, fibres shrink.','Cháy chậm, mùi khét như tóc cháy, tro vón cục dễ bóp vụn (protein).':'Burns slowly, smells like burnt hair, ash forms brittle beads (protein).','Bị thủy phân, sợi yếu và tan dần (liên kết peptit kém bền trong kiềm).':'Hydrolysed, fibres weaken and dissolve (peptide bonds are unstable in alkali).','Bền, giãn ít.':'Strong, stretches a little.',
 'Không chảy; nóng quá thì hóa vàng, cháy sém.':'Does not melt; scorches yellow when overheated.','Cháy nhanh, mùi giấy cháy, tro mịn màu xám (xenlulozơ).':'Burns quickly, smells like burning paper, fine grey ash (cellulose).','Bền, gần như không giãn.':'Strong, hardly stretches.',
 'Co lại và chảy thành giọt: polime nhiệt dẻo.':'Shrinks and melts into drops: thermoplastic polymer.','Cháy chảy thành giọt nóng, mùi cần tây; giọt nguội cứng.':'Burns and drips hot drops with a celery smell; drops harden on cooling.','Đun lâu bị thủy phân một phần (liên kết amit).':'Partly hydrolysed on prolonged boiling (amide bonds).','Bền, giãn nhiều.':'Strong, stretches a lot.'});
+/* giai đoạn 2: lượng mỗi lần thả, bài chuẩn độ theo chương trình */
+I18N.add({'Mỗi lần 1 giọt':'1 drop each time','Mỗi lần 1 giọt ✓':'1 drop each time ✓','Lượng chuẩn ×1':'Standard amount ×1','Lượng chuẩn ×1 ✓':'Standard amount ×1 ✓'});

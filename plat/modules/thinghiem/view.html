@@ -1,4 +1,7 @@
 <style>
+/* bài đã kết thúc: điều khiển khóa lại (giai đoạn 2) */
+#v-stem #bdDone,#v-mo-phong #bdDone,#v-stem #bdDoneNote,#v-mo-phong #bdDoneNote{display:none!important}
+.bdlocked button:disabled,.bdlocked input:disabled,.bdlocked select:disabled{opacity:.55;cursor:not-allowed}
 /* nhãn “Đang chuyển đổi”: chỉ hiện khi bàn được gắn vào phân hệ Mô phỏng */
 .bdconv{display:none} #v-mo-phong .bdconv{display:inline-flex;align-self:flex-start;margin-top:4px}
 /* bàn thí nghiệm tự xây dựng */
@@ -130,7 +133,7 @@
       <div id="bdCat" hidden></div>
     </aside>
     <div class="view" id="bdMain" style="gap:10px">
-      <div class="row btool"><div class="bcur"><span class="eyebrow" id="bdKind">Bàn thí nghiệm</span><b id="bdTitle">Thí nghiệm tự lắp</b><span class="tag bdconv">Đang chuyển đổi</span></div><div class="row"><span class="tag warm" id="bdHalted" hidden>Đã dừng</span><button class="btn sm" id="bdStop" type="button" hidden aria-pressed="false" title="Dừng hoặc chạy tiếp quá trình đang đo trên bàn">Dừng</button><input type="text" id="bdName" placeholder="Tên để lưu" aria-label="Tên thí nghiệm" style="width:170px"><button class="btn sm go" id="bdNM" data-tonm hidden>Chụp vào NoteMath</button><button class="btn sm" id="bdSave">Lưu</button><button class="btn sm" id="bdClear">Xóa bàn</button></div></div>
+      <div class="row btool"><div class="bcur"><span class="eyebrow" id="bdKind">Bàn thí nghiệm</span><b id="bdTitle">Thí nghiệm tự lắp</b><span class="tag bdconv">Đang chuyển đổi</span></div><div class="row"><span class="tag warm" id="bdHalted" hidden>Đã dừng</span><span class="tag good" id="bdDoneNote" hidden>Đã kết thúc</span><button class="btn sm" id="bdStop" type="button" hidden aria-pressed="false" title="Dừng hoặc chạy tiếp quá trình đang đo trên bàn">Dừng</button><button class="btn sm pri" id="bdDone" type="button" hidden title="Khóa số liệu đã đo rồi hiện đáp án, giá trị tham khảo để so sánh">Kết thúc và xem đáp án</button><input type="text" id="bdName" placeholder="Tên để lưu" aria-label="Tên thí nghiệm" style="width:170px"><button class="btn sm go" id="bdNM" data-tonm hidden>Chụp vào NoteMath</button><button class="btn sm" id="bdSave">Lưu</button><button class="btn sm" id="bdClear">Xóa bàn</button></div></div>
       <div class="byc" id="bdYC" hidden></div>
       <canvas id="bdCv" aria-label="Bàn thí nghiệm"></canvas>
       <div class="bhelp"><span>Kéo thiết bị từ tab Thiết bị vào bàn, hoặc bấm tên thiết bị.</span><span>Kéo trên bàn để di chuyển.</span><span>Phím Delete để xóa, R để xoay.</span></div>

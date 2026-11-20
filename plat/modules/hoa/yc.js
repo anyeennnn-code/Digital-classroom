@@ -60,7 +60,9 @@ BENCH.yc('hoa',{
  'Chiết iot bằng hexan':E('Hóa học 11 – Phương pháp tách, tinh chế','Quan sát iot chuyển từ lớp nước sang lớp hexan có màu tím hồng.',
   'Thực hiện được thí nghiệm tách chất bằng phương pháp chiết; nêu được nguyên tắc dựa vào độ tan khác nhau.',''),
  /* ---- Chuẩn độ, pH ---- */
- 'Chuẩn độ dung dịch HCl bằng NaOH':E('Hóa học 11 – Cân bằng trong dung dịch nước','Đo thể tích NaOH chuẩn cần dùng đến điểm đổi màu chỉ thị; tính nồng độ HCl.',
+ 'Chuẩn độ dung dịch NaOH bằng dung dịch HCl':E('Hóa học 11 – Cân bằng trong dung dịch nước','Đo thể tích dung dịch HCl chuẩn cần dùng đến khi màu hồng của phenolphtalein vừa mất; tính nồng độ NaOH.',
+  'Thực hiện được thí nghiệm chuẩn độ acid – base: Chuẩn độ dung dịch base mạnh (sodium hydroxide) bằng acid mạnh (hydrochloric acid).','Tính được nồng độ dung dịch từ thể tích chuẩn độ.'),
+ 'Chuẩn độ dung dịch HCl bằng NaOH (mở rộng)':E('Hóa học 11 – Cân bằng trong dung dịch nước (mở rộng)','Đo thể tích NaOH chuẩn cần dùng đến điểm đổi màu chỉ thị; tính nồng độ HCl. Làm ngược thứ tự so với bài chính trong chương trình.',
   'Thực hiện được thí nghiệm chuẩn độ acid – base: chuẩn độ dung dịch base mạnh vào dung dịch acid mạnh (hoặc ngược lại).','Tính được nồng độ dung dịch từ thể tích chuẩn độ.'),
  'Chuẩn độ axit yếu CH₃COOH':E('Hóa học 11 – Cân bằng trong dung dịch nước','Đo đường cong pH khi chuẩn độ axit yếu; xác định điểm tương đương.',
   'Thực hiện được thí nghiệm chuẩn độ và giải thích được sự khác nhau của đường chuẩn độ acid mạnh và acid yếu.',''),
