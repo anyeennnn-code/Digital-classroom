@@ -60,6 +60,8 @@ const T={
 };
 const AX=300; /* trục chính của bàn quang học */
 /* ---------- quang học ---------- */
+const thCfg=s=>({cols:[{k:'d',l:'d',u:'cm',dec:1,err:0.05},{k:'d2',l:'d′',u:'cm',dec:1,err:0.3}],level:window.MEAS?MEAS.level('ly',s.x.title_quang):'thpt',repeat:false,x:'d',y:'d2',example:'d*d2/(d+d2)',
+  hint:'Mỗi lần: đặt thấu kính ở vị trí khác, dịch màn tới khi ảnh rõ nét rồi ghi. Thêm cột tính f = d*d2/(d+d2) để tìm tiêu cự.'});
 function optics(s){ const it=s.items.filter(o=>o.bench==='quang'), obj=it.find(o=>o.t==='obj'), lenses=it.filter(o=>o.t==='lensC'||o.t==='lensD').sort((a,b)=>a.x-b.x), scr=it.find(o=>o.t==='screen'); const out={steps:[],img:null,obj:obj,scr:scr};
   if(!obj){ s.x.opt=out; return; } let xo=obj.x, h=obj.p.h*20, real=true;
   lenses.filter(l=>l.x>obj.x+2).forEach(l=>{ const f=(l.t==='lensC'?1:-1)*l.p.f*10, d=l.x-xo; if(Math.abs(d-f)<0.5){ out.steps.push({l:l,d:d,f:f,inf:true}); xo=NaN; return; } if(!isFinite(xo)) return; const d2=d*f/(d-f), k=-d2/d; out.steps.push({l:l,d:d,f:f,d2:d2,k:k,xo:xo,h:h}); xo=l.x+d2; h=h*k; real=d2>0; });
@@ -92,11 +94,12 @@ const D={n:'Vật lý',benches:[['dien','Mạch điện'],['quang','Quang học'
    c.strokeStyle=css('--muted'); c.lineWidth=1.2; c.beginPath(); c.moveTo(0,AX); c.lineTo(1000,AX); c.stroke(); c.fillStyle=css('--muted'); c.font='11px '+css('--f-body'); c.textAlign='center'; for(let x=0;x<=1000;x+=10){ c.fillRect(x,AX+(x%100?2:0),1,x%100?4:8); if(x%100===0) c.fillText((x/10)+' cm',x+(x===0?16:x===1000?-18:0),AX+22); } },
  over(c,s){ if(s.bench==='quang') drawOptics(c,s); },
  panel(s,el,light){ if(s.bench==='quang'){ const o=s.x.opt||{}; let h='<h3>Kết quả tạo ảnh</h3>'; if(!o.obj) h+='<p class="hint">Đặt một vật sáng AB và ít nhất một thấu kính lên trục chính.</p>'; else if(!o.steps||!o.steps.length) h+='<p class="hint">Đặt thấu kính ở bên phải vật sáng.</p>';
-     else { o.steps.forEach((st,i)=>{ h+='<div class="kv"><div><span>'+(st.l.t==='lensC'?'Thấu kính hội tụ':'Thấu kính phân kì')+(o.steps.length>1?' '+(i+1):'')+': khoảng cách vật d</span><b>'+vn(st.d/10,1)+' cm</b></div>'+(st.inf?'<div><span>Ảnh</span><b>ở vô cực (d = f)</b></div>':'<div><span>Khoảng cách ảnh d′</span><b>'+vn(st.d2/10,1)+' cm</b></div><div><span>Số phóng đại k</span><b>'+vn(st.k,2)+'</b></div>')+'</div>'; });
-       if(o.img){ const k=o.img.k; h+='<p><b>Ảnh cuối cùng:</b> ảnh '+(o.img.real?'thật':'ảo')+', '+(k<0?'ngược chiều':'cùng chiều')+' với vật, '+(Math.abs(k)>1.02?'lớn hơn':Math.abs(k)<0.98?'nhỏ hơn':'bằng')+' vật; cao '+vn(Math.abs(o.img.h)/20,2)+' cm.</p>'; }
-       if(o.scr) h+='<p class="msg '+(o.sharp?'good':'')+'">'+(o.sharp?'Ảnh hiện rõ nét trên màn.':o.img&&o.img.real?'Ảnh trên màn còn mờ: dịch màn tới vị trí '+vn(o.img.x/10,1)+' cm trên thước.':'Ảnh ảo không hứng được trên màn.')+'</p>';
-       h+='<p class="hint">Công thức thấu kính: 1/f = 1/d + 1/d′; k = −d′/d.</p>'; }
-     el.innerHTML=h; return; }
+     else { o.steps.forEach((st,i)=>{ h+='<div class="kv"><div><span>'+(st.l.t==='lensC'?'Thấu kính hội tụ':'Thấu kính phân kì')+(o.steps.length>1?' '+(i+1):'')+': khoảng cách vật d</span><b>'+vn(st.d/10,1)+' cm</b></div>'+(st.inf?'<div><span>Ảnh</span><b>ở vô cực (d = f)</b></div>':BENCH.done(s)?'<div><span>Đáp án: khoảng cách ảnh d′</span><b>'+vn(st.d2/10,1)+' cm</b></div><div><span>Số phóng đại k</span><b>'+vn(st.k,2)+'</b></div>':'')+'</div>'; });
+       if(o.img){ const k=o.img.k; h+='<p><b>Ảnh cuối cùng:</b> ảnh '+(o.img.real?'thật':'ảo')+', '+(k<0?'ngược chiều':'cùng chiều')+' với vật, '+(Math.abs(k)>1.02?'lớn hơn':Math.abs(k)<0.98?'nhỏ hơn':'bằng')+' vật'+(o.sharp&&window.MEAS?'; chiều cao ảnh trên màn (thước milimét) '+MEAS.r(s,'ruler',Math.abs(o.img.h)/20,'imgh').text:'')+'.</p>'; }
+       if(o.scr) h+='<p class="msg '+(o.sharp?'good':'')+'">'+(o.sharp?'Ảnh hiện rõ nét trên màn. Màn ở vị trí '+vn(o.scr.x/10,1)+' cm trên thước.':o.img&&o.img.real?'Ảnh trên màn còn mờ: dịch màn tới khi ảnh rõ nét nhất.'+(BENCH.done(s)?' Đáp án: ảnh rõ nét ở vị trí '+vn(o.img.x/10,1)+' cm trên thước.':''):'Ảnh ảo không hứng được trên màn.')+'</p>';
+       h+='<p class="hint">Công thức thấu kính: 1/f = 1/d + 1/d′; k = −d′/d. Đọc d, d′ trên thước của giá quang học.</p>';
+       if(o.steps.length===1&&o.scr&&window.NOTEBOOK){ h+='<div class="row"><button class="btn sm pri" id="thRec"'+(o.sharp?'':' disabled')+'>Ghi d, d′ khi ảnh rõ nét</button></div>'+NOTEBOOK.html(s,'th_quang',thCfg(s)); } }
+     el.innerHTML=h; const tb=el.querySelector('#thRec'); if(tb) tb.onclick=()=>{ const q=s.x.opt; if(!q||!q.sharp) return; const l=q.steps[0].l; NOTEBOOK.add(s,'th_quang',{d:Math.round((l.x-q.obj.x))/10,d2:Math.round((q.scr.x-l.x))/10}); BENCH.change(); }; if(el.querySelector('.nb')&&window.NOTEBOOK) NOTEBOOK.bind(el,s,'th_quang',thCfg(s)); return; }
    const r=s.x.res||{el:{}}, items=s.items.filter(o=>o.bench==='dien'&&r.el[o.id]&&o.t!=='switch');
    let h='<h3>Số liệu mạch điện</h3>'; const src=s.items.some(o=>o.bench==='dien'&&/battery|dcsrc/.test(o.t));
    if(!src) h+='<p class="hint">Mạch chưa có nguồn điện.</p>';

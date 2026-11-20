@@ -64,17 +64,39 @@ Mỗi dụng cụ được mô tả bằng các trường sau:
 | **Pha chế dung dịch theo nồng độ** | Cân 0,01 g, ống đong 0,1 mL | Lượng thật lấy được lệch nhẹ so với lượng định lấy. Màn cân hiện số chỉ của dụng cụ |
 | **Đo khối lượng riêng bằng cân và bình chia độ** | Cân 0,1 g, bình chia độ 1 mL | Mỗi lần đo ghi m, V₁, V₂ vào sổ. Bỏ ρ tính sẵn. Bảng tra hiện sau khi kết thúc |
 
-## 4. Còn lại cho các đợt sau
+## 4. Các bài đã áp dụng (đợt 2, phiên bản 83)
 
-Kế hoạch mục 3.6 xếp thứ tự áp dụng như sau. Các mục chưa làm:
+Dụng cụ chuẩn dùng chung: `MEAS.LIB` và `MEAS.r(s, loại, giá trị thật, khóa, ghi đè)` (đồng hồ đo thời gian 0,001 s, cảm biến vận tốc 0,001 m/s, thước milimét 0,1 cm, thước mét 0,001 m, nhiệt kế 0,1 °C, jun kế 1 J, cân 0,1 g / 0,01 g, áp kế 0,5 kPa, xi lanh 0,5 cm³, thước đo góc 1°, lực kế 0,05 N, lực kế điện tử 0,1 mN, ampe kế 0,1 A, milivôn kế 0,1 mV, cảm biến áp suất 0,01 kPa). Số chỉ giữ đủ chữ số theo ĐCNN (“0,50 A”, “103,30 kPa”). Bỏ nhiễu `Math.random` cũ (`rnd`, `jit`): nhiễu đo chỉ còn của `MEAS`, nên mở lại bài ra đúng chuỗi số. Cột tính có thêm `sind`, `cosd`, `tand` (theo độ).
 
-- **12 bài đo trùng danh mục thực hành CT Vật lí** (tr. 38). Mới có các bài thuộc bàn mạch một chiều.
-  - Còn: đo tốc độ, gia tốc bằng cổng quang điện, định luật II Newton, va chạm, gia tốc rơi tự do, định luật Hooke, nhiệt dung riêng, nhiệt nóng chảy, nhiệt hóa hơi, Boyle, Charles, cảm ứng từ, tốc độ truyền âm, suất điện động (đã có), chiết suất.
-  - Các bài này còn hiện số trực tiếp (nhiệt kế, đồng hồ, lực kế, áp kế lí tưởng) và cần đổi sang `MEAS` + sổ thí nghiệm.
-- **Các bài dụng cụ đo KHTN 6** (CT KHTN, tr. 23): thước, nhiệt kế, đồng hồ bấm giây, lực kế. Mới có cân và bình chia độ (bài khối lượng riêng).
-- **Bàn Xoay chiều** vẫn hiện bảng U, I, P của mọi thiết bị, và tổng trở, cos φ, tần số cộng hưởng tính sẵn.
-- **Bàn Thấu kính** hiện d′, k và vị trí màn cần đặt (“dịch màn tới …”).
-- **Tụ điện** trên bàn Mạch một chiều hiện Q, W tính sẵn.
+| Bài | Dụng cụ, sổ | Đáp án chỉ hiện sau khi kết thúc |
+|---|---|---|
+| Đo tốc độ, gia tốc bằng cổng quang điện; Định luật II Newton | Δt₁, Δt₂, t₁₂ trên đồng hồ đo thời gian; sổ `co_g` (m xe, m treo, Δt₁, Δt₂, t₁₂). Học sinh tự thêm v₁, v₂, a, F | Gia tốc lí thuyết |
+| Va chạm hai xe | Vận tốc trước, sau va chạm đọc trên cảm biến chuyển động | Tổng động lượng, động năng trước – sau |
+| Đo gia tốc rơi tự do | h₂ (thước mét), t₁, t₂; sổ `co_fr` (h, t) | — (bỏ bảng và đường khớp g tính sẵn) |
+| Định luật Hooke | Khối lượng treo, Δl trên thước milimét; sổ `co_hk` | — (bỏ k tính sẵn) |
+| Con lắc lò xo, dao động cưỡng bức | Đồ thị li độ của cảm biến | Động năng, thế năng; vạch tần số riêng f₀ |
+| Tốc độ truyền âm (ống cộng hưởng) | Vị trí pít-tông trên thước; sổ `tl_song` | Giá trị tham khảo theo nhiệt độ |
+| Nhiệt dung riêng nước, nóng chảy, hóa hơi; nhiệt dung riêng kim loại | Nhiệt kế, jun kế, đồng hồ, cân; sổ `cal_nhiet` (t, T, Q, m) | Giá trị tham khảo c<sub>kl</sub>; bỏ “Từ hai lần ghi cuối” |
+| Boyle, Charles | Xi lanh, áp kế, nhiệt kế (°C); sổ `gas_nhiet` (V, p, t) | — (bỏ đồ thị tính sẵn) |
+| Đo cảm ứng từ bằng cân dòng điện | Ampe kế, lực kế điện tử; sổ `bl_truong` (I, L, θ, F) | B của nam châm |
+| Cảm ứng điện từ | Milivôn kế | Từ thông Φ |
+| Hiện tượng quang điện, hằng số Planck | Vôn kế 0,01 V, micrôampe kế 0,001 µA; sổ `pc_hn` (λ, U_AK, I). Học sinh tự tìm U hãm (I = 0); đặc tuyến vẽ từ các lần đo | ε, A, λ₀, U hãm lí thuyết; kết luận có / không có hiện tượng quang điện |
+| Chu kì bán rã | Số xung của máy đếm | T½ làm khớp |
+| Phản xạ, khúc xạ, phản xạ toàn phần, lăng kính | Góc trên thước đo góc 1°; sổ `nb_tia` (i, r) | Chiết suất, góc giới hạn |
+| Tĩnh học: đòn bẩy, hợp lực song song, mặt phẳng nghiêng | Lực kế 0,05 N (cả số trên hình); sổ `in_tinh` (α, m, F) | Cột momen, tổng momen, hợp lực; P₁, P₂ |
+| Lực đẩy Archimedes | Lực kế khi ở ngoài không khí và khi chìm, V chìm; sổ `ar_luu` (ρ lỏng, V, P, F) | F_A, khối lượng riêng của vật |
+| Áp suất chất lỏng | Cảm biến áp suất 0,01 kPa (số trên hình khớp); sổ `pr_luu` (ρ lỏng, h, p) | Δp = ρgh |
+| Đo tần số âm bằng dao động kí | Số ô một chu kì đọc tới 0,2 ô; sổ `os_am` (n, ms/ô) | T, f |
+| Bàn Xoay chiều | Chỉ số chỉ ampe kế, vôn kế (như mạch một chiều) | Tổng trở, cos φ, f₀; U₁, U₂ của máy biến áp |
+| Bàn Thấu kính | Vị trí màn khi ảnh rõ nét, chiều cao ảnh trên thước; sổ `th_quang` (d, d′) | d′, k, vị trí ảnh rõ nét |
+| Tụ điện (mạch một chiều) | Vôn kế | Q, W |
+
+Kiểm thử: `tests/t_gd3b.js` (40).
+
+## 5. Còn lại cho các đợt sau
+
+- **Hình vẽ tia sáng của bàn Thấu kính** vẫn vẽ ảnh và đường truyền tia (là phần minh họa của bài vẽ ảnh); muốn bài đo tiêu cự “không có đáp án” thì cần chế độ ẩn ảnh trên hình.
+- **Dụng cụ đo KHTN 6** (thước, nhiệt kế, đồng hồ bấm giây, lực kế): chưa có bàn riêng. Đề xuất: một bàn “Dụng cụ đo” với chế độ Làm quen dụng cụ, chờ giáo viên duyệt.
+- **Cân dòng điện**: khung Thuộc tính vẫn cho xem B của nam châm (ghi ở giai đoạn 5).
+- Một số màn số vẽ trên hình (nhiệt kế, jun kế của nhiệt lượng kế) vẫn hiện giá trị thật; khung kết quả là số chỉ chuẩn.
 - **Mục 3.5** (bàn giao sang fx-580VN X) chưa làm, vì cờ `thinghiem_casio` đang tắt theo quyết định của giáo viên.
-
-Kiểm thử: `tests/t_gd3.js` (27).
