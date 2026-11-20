@@ -61,8 +61,8 @@ const check = (name, pass, detail = '') => { results.push(pass); console.log(`${
   await p.evaluate(() => { const o = BENCH.S().items.find((x) => x.t === 'press'); o.p.h = 20; BENCH.change(); }); await p.waitForTimeout(150);
   check('Áp suất chất lỏng: nước, h = 20 cm → Δp ≈ 1,96 kPa', /1,96 kPa/.test(await p.evaluate(() => document.getElementById('bdOut').innerText)));
   await open('ly', 'khối lượng riêng bằng cân');
-  await p.click('#dnW'); await p.click('#dnC'); await p.waitForTimeout(150);
-  check('Khối lượng riêng: tính ρ = m/V và so với bảng tra', /ρ = m\/\(V₂ − V₁\)/.test(await p.evaluate(() => document.getElementById('bdOut').innerText)));
+  await p.click('#dnW'); await p.click('#dnC'); await p.click('#dnRec'); await p.waitForTimeout(150);
+  check('Khối lượng riêng: ghi m, V₁, V₂ từ cân và bình chia độ vào sổ thí nghiệm, nhắc công thức ρ = m/V (từ giai đoạn 3 học sinh tự tính)', await p.evaluate(() => /ρ = m\/V/.test(document.getElementById('bdOut').innerText) && NOTEBOOK.state(BENCH.S(), 'dn_luu').rows.length === 1));
   await open('ly', 'dao động kí');
   check('Dao động kí: âm thoa 440 Hz, 0,5 ms/ô → 4,5 ô một chu kì', /4,5 ô/.test(await p.evaluate(() => document.getElementById('bdOut').innerText)));
   await open('ly', 'Định luật Hooke');
