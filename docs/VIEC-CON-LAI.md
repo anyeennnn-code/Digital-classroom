@@ -61,7 +61,8 @@ Mục tiêu: vẽ được các hình tính thể tích của Toán 12 (khối t
 | 2 | Sửa lỗi nền tảng: Kết thúc và xem đáp án, bỏ chỗ lộ đáp án (`docs/lo-dap-an.md`), chuẩn độ NaOH bằng HCl, YCCĐ Boyle, thanh 3 bước, lượng và thứ tự hóa chất, móc an toàn | Xong (phiên bản 81), chờ giáo viên xem |
 | 3 (đợt 1) | Lõi đo lường `MEAS`, sổ thí nghiệm `NOTEBOOK`; áp dụng cho mạch một chiều, chuẩn độ, pha dung dịch, khối lượng riêng (`docs/thi-nghiem/LOI-DO-LUONG.md`) | Xong (phiên bản 82), chờ giáo viên xem |
 | 3 (đợt 2) | Lõi đo lường cho các bài Vật lí còn lại: cổng quang điện, rơi tự do, Hooke, nhiệt, chất khí, cân dòng điện, quang điện, khúc xạ, tĩnh học, chất lỏng, dao động kí, xoay chiều, thấu kính, tụ điện | Xong (phiên bản 83), chờ giáo viên xem; còn bàn Dụng cụ đo KHTN 6 (đề xuất) |
-| 4–9 | Quy trình – an toàn – báo cáo, thiết bị, Mô phỏng viết mới (màn 9 vùng), STEM, tích hợp cặp song sinh | Chờ giáo viên duyệt |
+| 4 | Quy trình, an toàn, báo cáo; kịch bản Hóa 10.3; trình diễn; bàn Phòng thực hành, dụng cụ đo (`docs/thi-nghiem/QUY-TRINH-AN-TOAN-BAO-CAO.md`) | Xong (phiên bản 84), chờ giáo viên xem |
+| 5–9 | Thiết bị, Mô phỏng viết mới (màn 9 vùng), STEM, tích hợp cặp song sinh | Chờ giáo viên duyệt |
 
 ## Đã xong hoặc đã quyết định không làm (13/11/2026)
 

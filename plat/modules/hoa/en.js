@@ -421,3 +421,41 @@ I18N.add({'Pha chế dung dịch theo nồng độ':'Preparing a solution of giv
 /* giai đoạn 2: lượng mỗi lần thả, bài chuẩn độ theo chương trình */
 I18N.add({'Mỗi lần 1 giọt':'1 drop each time','Mỗi lần 1 giọt ✓':'1 drop each time ✓','Lượng chuẩn ×1':'Standard amount ×1','Lượng chuẩn ×1 ✓':'Standard amount ×1 ✓'});
 I18N.add({'Ghi số chỉ buret ở điểm cuối':'Record the burette reading at the end point','Số chỉ ống đong':'Cylinder reading','Số chỉ cân':'Balance reading'});
+/* giai đoạn 4: luật an toàn Hóa học, quy trình chuẩn độ */
+I18N.add({
+"Đậy nút cao su": "Rubber stopper on",
+"Hướng miệng ống nghiệm": "Test tube mouth points",
+"Về phía không có người": "Away from people",
+"Về phía bạn ngồi cạnh": "Towards your neighbour",
+"miệng ống hướng về người": "mouth points at a person",
+"Đã vỡ": "Broken",
+"Dụng cụ này đã vỡ. Bỏ nó khỏi bàn và lấy dụng cụ khác.": "This item is broken. Remove it and take another one.",
+"Rót nước vào axit đặc": "Pouring water into concentrated acid",
+"Bạn rót nước vào axit sunfuric đặc. Dung dịch sôi bùng lên và bắn ra ngoài.": "You poured water into concentrated sulfuric acid. The mixture boiled violently and spattered.",
+"Nước nhẹ hơn axit đặc nên nổi trên mặt, nhiệt tỏa ra tức thì làm nước sôi và bắn axit ra. Pha loãng đúng cách: rót từ từ axit đặc vào nước, vừa rót vừa khuấy.": "Water floats on the denser acid, and the heat released boils it at once and spatters acid. Dilute correctly: pour the concentrated acid slowly into water while stirring.",
+"Thả kim loại kiềm vào ống nghiệm có nước": "Dropping an alkali metal into a test tube of water",
+"Bạn thả mẩu natri vào ống nghiệm có nước. Hỗn hợp nóng phụt mạnh ra miệng ống.": "You dropped sodium into a test tube of water. The hot mixture shot out of the tube.",
+"Natri phản ứng mãnh liệt với nước, tỏa nhiều nhiệt và sinh khí hiđro; trong ống nghiệm hẹp, hỗn hợp nóng bị đẩy ra ngoài. Chỉ thả mẩu natri nhỏ bằng hạt đậu xanh vào cốc hoặc chậu nước rộng, đứng xa và đeo kính bảo hộ.": "Sodium reacts violently with water, releasing heat and hydrogen; in a narrow tube the hot mixture is forced out. Only drop a pea-sized piece into a wide beaker or trough, stand back and wear goggles.",
+"Lấy hóa chất nguy hiểm khi chưa đeo kính bảo hộ": "Handling hazardous chemicals without goggles",
+"Bạn lấy hóa chất nguy hiểm khi chưa đeo kính bảo hộ. Một giọt dung dịch bắn lên mặt bạn.": "You handled a hazardous chemical without goggles. A drop splashed onto your face.",
+"Axit, kiềm, kim loại kiềm bắn vào mắt gây bỏng giác mạc. Bấm nút “Chưa đeo kính bảo hộ” ở thanh Quy trình để đeo kính trước khi lấy hóa chất.": "Acids, alkalis and alkali metals burn the cornea. Press “Safety goggles off” in the Procedure bar to put goggles on before handling chemicals.",
+"Đun ống nghiệm đậy kín": "Heating a stoppered test tube",
+"Bạn đun ống nghiệm đang đậy kín nút cao su. Áp suất khí tăng làm ống nghiệm vỡ.": "You heated a test tube sealed with a rubber stopper. The gas pressure rose and the tube broke.",
+"Khi đun, hơi và khí sinh ra không thoát được, áp suất trong ống tăng nhanh. Không bao giờ đun dụng cụ đậy kín; muốn dẫn khí thì dùng nút có ống dẫn khí.": "When heated, vapour and gas cannot escape and the pressure rises fast. Never heat a sealed vessel; to collect gas, use a stopper with a delivery tube.",
+"Đun ống nghiệm hướng miệng ống về phía người": "Heating a test tube pointing at a person",
+"Bạn đun ống nghiệm mà miệng ống hướng về phía bạn ngồi cạnh. Chất lỏng sôi đột ngột phụt ra ngoài.": "You heated a test tube pointing at your neighbour. The liquid bumped and shot out.",
+"Chất lỏng trong ống nghiệm hẹp dễ sôi bùng. Luôn hướng miệng ống nghiệm về phía không có người, kẹp ống nghiệm ở 1/3 từ miệng ống, hơ nóng đều rồi mới đun tập trung.": "Liquid in a narrow tube bumps easily. Always point the mouth away from people, hold the tube a third of the way from the mouth, warm it evenly before heating one spot.",
+"Tráng buret bằng dung dịch chuẩn": "Rinse the burette with the standard solution",
+"Nạp dung dịch, đuổi bọt khí, chỉnh vạch 0": "Fill, remove air bubbles, set to zero",
+"Đã tráng buret: rót một ít dung dịch chuẩn vào buret, nghiêng và xoay cho thấm ướt đều thành buret rồi xả bỏ qua khóa.": "Burette rinsed: a little standard solution was poured in, swirled to wet the walls, then drained through the tap.",
+"Đã nạp dung dịch chuẩn vào buret, mở khóa cho chảy nhanh để đuổi hết bọt khí ở đầu buret, chỉnh mặt khum về vạch 0.": "Burette filled; the tap was opened briefly to clear air bubbles from the tip and the meniscus set to zero.",
+"Buret chưa được tráng bằng dung dịch chuẩn.": "The burette was not rinsed with the standard solution.",
+"Tráng buret bằng dung dịch HCl": "Rinse the burette with HCl solution",
+"Nạp HCl vào buret, đuổi bọt khí, chỉnh về vạch 0": "Fill the burette with HCl, remove bubbles, set to zero",
+"Nạp trước khi tráng thì nước còn đọng trong buret làm loãng dung dịch HCl.": "Filling before rinsing leaves water in the burette, which dilutes the HCl.",
+"Nhỏ từ từ HCl xuống bình tam giác, lắc đều": "Add HCl slowly to the flask, swirling",
+"Dừng khi dung dịch vừa mất màu hồng, ghi số chỉ buret": "Stop when the pink colour just disappears, record the burette reading",
+"Làm lại để có ít nhất 3 lần chuẩn độ": "Repeat for at least 3 titrations",
+"Tính nồng độ NaOH và nhập vào ô Kết quả": "Calculate the NaOH concentration and enter it",
+"Nồng độ dung dịch NaOH": "NaOH concentration"
+});

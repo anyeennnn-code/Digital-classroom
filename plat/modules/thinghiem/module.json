@@ -8,6 +8,9 @@
     "files": [
         "notebook.js",
         "measure.js",
+        "flow.js",
+        "report.js",
+        "scenario.js",
         "builder.js",
         "benchify.js",
         "labtabs.js",
@@ -23,6 +26,7 @@
         "tests/t_bench2.py",
         "tests/t_ui.py",
         "tests/t_thinghiem_yc.js",
-        "tests/t_gd3.js"
+        "tests/t_gd3.js",
+        "tests/t_gd4.js"
     ]
 }
