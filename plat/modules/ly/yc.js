@@ -129,6 +129,19 @@ BENCH.yc('ly',{
  'Lực đẩy Archimedes':E('KHTN 8 – Áp suất, lực đẩy Archimedes','Đo số chỉ lực kế khi vật chìm một phần, chìm hoàn toàn trong các chất lỏng; tính lực đẩy F_A.',
   'Thực hiện thí nghiệm khởi động để nêu được: khi vật chìm trong chất lỏng thì chất lỏng tác dụng lực đẩy hướng thẳng đứng lên trên.','Thực hiện thí nghiệm để rút ra được độ lớn lực đẩy Archimedes bằng trọng lượng phần chất lỏng bị vật chiếm chỗ (F_A = d·V).'),
  'Áp suất chất lỏng theo độ sâu':E('KHTN 8 – Áp suất chất lỏng; Vật lí 10 – Khối lượng riêng, áp suất chất lỏng','Đo áp suất tại các độ sâu khác nhau trong các chất lỏng khác nhau.',
-  'Thực hiện thí nghiệm khẳng định được áp suất chất lỏng tác dụng theo mọi phương và tăng theo độ sâu.','Thành lập và vận dụng được phương trình Δp = ρgΔh (Vật lí 10).')
+  'Thực hiện thí nghiệm khẳng định được áp suất chất lỏng tác dụng theo mọi phương và tăng theo độ sâu.','Thành lập và vận dụng được phương trình Δp = ρgΔh (Vật lí 10).'),
+ /* ---- Phòng thực hành, dụng cụ đo (giai đoạn 4, mục 4.3). Câu chữ theo CT KHTN 6, phần Mở đầu và Các phép đo; chưa đối chiếu số trang trên bản PDF ---- */
+ 'Kí hiệu cảnh báo và quy định an toàn trong phòng thực hành':E('KHTN 6 – Mở đầu: an toàn trong phòng thực hành','Phân biệt các kí hiệu cảnh báo, nhận biết nội quy an toàn của phòng thực hành.',
+  'Nêu được các quy định an toàn khi học trong phòng thực hành.','Phân biệt được các kí hiệu cảnh báo trong phòng thực hành.','Đọc và phân biệt được các hình ảnh quy định an toàn phòng thực hành.'),
+ 'Đo chiều dài bằng thước':E('KHTN 6 – Các phép đo: đo chiều dài','Ước lượng, chọn thước phù hợp và đo chiều dài của vật; nhận ra thao tác đặt thước, đặt mắt sai.',
+  'Nêu được cách đo, đơn vị đo và dụng cụ thường dùng để đo khối lượng, chiều dài, thời gian.','Dùng thước, cân, đồng hồ để chỉ ra một số thao tác sai khi đo và nêu được cách khắc phục một số thao tác sai đó.','Đo được chiều dài, khối lượng, thời gian bằng thước, cân, đồng hồ (thực hiện đúng thao tác, không yêu cầu tìm sai số).','Hiểu được tầm quan trọng của việc ước lượng trước khi đo; ước lượng được khối lượng, chiều dài, thời gian, nhiệt độ trong một số trường hợp đơn giản.'),
+ 'Đo khối lượng bằng cân':E('KHTN 6 – Các phép đo: đo khối lượng','Ước lượng, chọn cân phù hợp và đo khối lượng của vật; nhận ra thao tác chưa chỉnh số 0, đặt vật lệch.',
+  'Nêu được cách đo, đơn vị đo và dụng cụ thường dùng để đo khối lượng, chiều dài, thời gian.','Dùng thước, cân, đồng hồ để chỉ ra một số thao tác sai khi đo và nêu được cách khắc phục một số thao tác sai đó.','Đo được chiều dài, khối lượng, thời gian bằng thước, cân, đồng hồ (thực hiện đúng thao tác, không yêu cầu tìm sai số).'),
+ 'Đo thời gian bằng đồng hồ bấm giây':E('KHTN 6 – Các phép đo: đo thời gian','Dùng đồng hồ bấm giây đo thời gian dao động của con lắc; đo nhiều dao động để giảm ảnh hưởng của thời gian phản ứng.',
+  'Nêu được cách đo, đơn vị đo và dụng cụ thường dùng để đo khối lượng, chiều dài, thời gian.','Đo được chiều dài, khối lượng, thời gian bằng thước, cân, đồng hồ (thực hiện đúng thao tác, không yêu cầu tìm sai số).','Hiểu được tầm quan trọng của việc ước lượng trước khi đo; ước lượng được khối lượng, chiều dài, thời gian, nhiệt độ trong một số trường hợp đơn giản.'),
+ 'Đo nhiệt độ bằng nhiệt kế':E('KHTN 6 – Các phép đo: đo nhiệt độ','Chọn nhiệt kế phù hợp, đo nhiệt độ của nước; đọc khi cột chất lỏng đứng yên và bầu nhiệt kế còn trong nước.',
+  'Phát biểu được: Nhiệt độ là số đo độ “nóng”, “lạnh” của vật.','Nêu được cách xác định nhiệt độ trong thang nhiệt độ Celsius.','Nêu được sự nở vì nhiệt của chất lỏng được dùng làm cơ sở để đo nhiệt độ.','Đo được nhiệt độ bằng nhiệt kế (thực hiện đúng thao tác, không yêu cầu tìm sai số).'),
+ 'Đo lực bằng lực kế lò xo':E('KHTN 6 – Lực: đo lực','Chọn lực kế có GHĐ phù hợp, chỉnh kim về vạch 0, cầm thẳng đứng và đọc độ lớn của lực.',
+  'Đo được lực bằng lực kế lò xo, đơn vị là niutơn (N) (không yêu cầu giải thích nguyên lí đo).')
 });
 })();

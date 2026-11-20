@@ -6,7 +6,7 @@ D.benches.push(['luu','Khối lượng riêng, chất lỏng'],['am','Âm thanh,
 const its=(s,b,t)=>s.items.filter(o=>o.bench===b&&(!t||o.t===t));
 const MAT=[['al','Nhôm',2700],['fe','Sắt',7800],['cu','Đồng',8900],['st','Đá',2600],['pl','Nhựa PVC',1400]];
 const LIQ=[[1000,'Nước (1000 kg/m³)'],[800,'Dầu ăn (800 kg/m³)'],[1100,'Nước muối (1100 kg/m³)'],[13600,'Thủy ngân (13 600 kg/m³)']];
-const matOf=k=>MAT.find(m=>m[0]===k)||MAT[0];
+const matOf=k=>MAT.find(m=>m[0]===k)||MAT[0]; P.matOf=matOf; /* dùng cho đáp án tự chấm (ly/an_toan.js) */
 const liqName=r=>((LIQ.find(l=>l[0]===r)||[0,''])[1]).replace(/ \(.*\)$/,'');
 const liqCol=r=>r>=13000?'rgba(170,175,185,.9)':r>=1050?'rgba(120,180,225,.55)':r<=850?'rgba(232,196,90,.55)':'rgba(90,160,230,.45)';
 function rec(s,key,row){ (s.x[key]=s.x[key]||[]).push(row); BENCH.change(); }

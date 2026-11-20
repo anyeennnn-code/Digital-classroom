@@ -29,7 +29,7 @@ function compile(src,names){ const t=tokens(src); let p=0; const peek=()=>t[p], 
 function evalExpr(src,vars){ return compile(src,Object.keys(vars))(vars); }
 /* ---- dữ liệu ---- */
 function st(s,key){ const k='nb_'+key; return s.x[k]||(s.x[k]={rows:[],calc:[],ax:null,fit:{on:false,a:1,b:0}}); }
-function add(s,key,vals){ const d=st(s,key); d.rows.push(Object.assign({},vals)); if(window.MEAS) MEAS.tick(s); }
+function add(s,key,vals){ const d=st(s,key); d.rows.push(Object.assign({},vals)); if(window.MEAS) MEAS.tick(s); if(window.LABFLOW) LABFLOW.ev(s,{k:'rec',key:key}); }
 function colsOf(d,cfg){ return cfg.cols.map(c=>({k:c.k,l:c.l||c.k,u:c.u||'',dec:c.dec==null?3:c.dec,err:c.err||0,meas:true})).concat(d.calc.map(c=>({k:c.k,l:c.k+' = '+c.e,u:'',dec:4,calc:c.e}))); }
 function rowVals(d,cfg,r){ const v=Object.assign({},r); d.calc.forEach(c=>{ try{ const x=compile(c.e,Object.keys(v))(v); v[c.k]=isFinite(x)?x:null; }catch(e){ v[c.k]=null; } }); return v; }
 const fmt=(x,dec)=>typeof x==='number'&&isFinite(x)?vn(x,dec):'—';

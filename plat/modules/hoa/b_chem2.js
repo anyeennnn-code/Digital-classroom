@@ -161,13 +161,16 @@ H.hc={tip:'Thả hóa chất (khung nét đứt) vào ống nghiệm hoặc cố
 function dsChart(s,cv){ const q=s.x.dist_hc; if(!q) return; drawChart(cv,{x0:0,x1:Math.max(10,q.V*1.1),y0:60,y1:105,series:[{pts:q.pts,color:css('--c1')}],xlab:'V phần cất (mL)',ylab:'T (°C)'}); }
 /* ========== CHUẨN ĐỘ, pH ========== */
 const TIT={NaOH:['NaOH',-1],HCl:['HCl',1],KMnO4:['KMnO₄',0]}, ANA={HCl:'HCl',AcOH:'CH₃COOH',NaOH:'NaOH',Fe2:'FeSO₄ (trong H₂SO₄)'};
-function titState(s){ const b=one(s,'td','burette'), f=one(s,'td','tflask'); if(!b||!f) return null; const q=s.x.ti_td||(s.x.ti_td={V:0,pts:[],auto:false}); let Ca=f.p.Ca==='x'?(s.x.hid_td||(s.x.hid_td=+(0.06+Math.random()*0.1).toFixed(3))):+f.p.Ca; return {b:b,f:f,q:q,Ca:Ca}; }
-function titPH(st,V){ const {b,f,Ca}=st, Cb=+b.p.C, Va=+f.p.Va, Vt=(Va+V)/1000, na=Ca*Va/1000, nb=Cb*V/1000;
+function titState(s){ const b=one(s,'td','burette'), f=one(s,'td','tflask'); if(!b||!f) return null; const q=s.x.ti_td||(s.x.ti_td={V:0,pts:[],auto:false}); let Ca=f.p.Ca==='x'?(s.x.hid_td||(s.x.hid_td=+(0.06+(window.MEAS?MEAS.rng('hid|'+(s.x.tpl_td||s.x.title_td||''))():Math.random())*0.1).toFixed(3))):+f.p.Ca;
+  /* giai đoạn 4: ẩn số theo mã máy (mỗi máy một nồng độ). Quy trình buret (s.x.bu_td): chưa tráng buret bằng dung dịch chuẩn thì nước còn đọng làm loãng dung dịch chuẩn khoảng 3 %;
+     chưa đuổi bọt khí ở đầu buret thì 0,3 mL bọt khí bị tính vào số chỉ buret. Cả hai làm thể tích đọc được lớn hơn thật, nồng độ tính ra lớn hơn. */
+  const bu=s.x.bu_td||{}; return {b:b,f:f,q:q,Ca:Ca,cf:bu.rinse?1:0.97,bub:bu.fill?0:0.3}; }
+function titPH(st,V){ const {b,f,Ca}=st, Cb=+b.p.C*(st.cf||1); V=Math.max(0,V-(st.bub||0)); const Va=+f.p.Va, Vt=(Va+V)/1000, na=Ca*Va/1000, nb=Cb*V/1000;
   if(f.p.an==='HCl'&&b.p.tit==='NaOH'){ const d=(na-nb)/Vt; return d>1e-7?-Math.log10(d):d<-1e-7?14+Math.log10(-d):7; }
   if(f.p.an==='NaOH'&&b.p.tit==='HCl'){ const d=(nb-na)/Vt; return d>1e-7?-Math.log10(d):d<-1e-7?14+Math.log10(-d):7; }
   if(f.p.an==='AcOH'&&b.p.tit==='NaOH'){ const Ka=1.8e-5; if(nb<1e-12){ const c=na/Vt; return -Math.log10((-Ka+Math.sqrt(Ka*Ka+4*Ka*c))/2); } if(nb<na-1e-9) return 4.74+Math.log10(nb/(na-nb)); if(Math.abs(nb-na)<1e-9){ const c=na/Vt, Kb=1e-14/Ka; return 14+Math.log10(Math.sqrt(Kb*c)); } return 14+Math.log10((nb-na)/Vt); }
   return null; }
-function titEq(st){ const {b,f,Ca}=st; return f.p.an==='Fe2'?Ca*f.p.Va/(5*b.p.C):Ca*f.p.Va/b.p.C; }
+function titEq(st){ const {b,f,Ca}=st, Cb=b.p.C*(st.cf||1); return (f.p.an==='Fe2'?Ca*f.p.Va/(5*Cb):Ca*f.p.Va/Cb)+(st.bub||0); }
 function indColor(ind,p){ if(ind==='pp'){ if(p<8.2) return null; return ['#E0218A',Math.min(.75,0.15+(p-8.2)*0.35),'hồng']; } if(ind==='mo'){ return p<3.1?['#D9342B',.65,'đỏ']:p<4.4?['#F08A24',.6,'da cam']:['#F2C230',.55,'vàng']; } return null; }
 function flaskColor(st){ const {b,f,q}=st; if(f.p.an==='Fe2'){ const ve=titEq(st); return q.V>ve+0.02?['#C2187F',Math.min(.6,0.15+(q.V-ve)*0.6),'hồng tím']:['#E8DFA8',.35,'vàng rất nhạt']; } const p=titPH(st,q.V); return p==null?null:indColor(f.p.ind,p); }
 Object.assign(T,{
