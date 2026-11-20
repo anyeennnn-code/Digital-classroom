@@ -18,8 +18,8 @@ Object.assign(T,{
  /* ---------- Khối lượng riêng: cân và bình chia độ ---------- */
  dens:{n:'Cân điện tử, bình chia độ và vật rắn',kind:'equip',w:420,h:300,d:'Cân khối lượng vật, thả vật chìm trong bình chia độ có sẵn 50 mL nước để đo thể tích, rồi tính khối lượng riêng ρ = m/V.',p:{mat:'al',V:20,on:false,inCyl:false},
   props:[{k:'mat',l:'Vật',type:'select',o:MAT.map(m=>[m[0],m[1]])},{k:'V',l:'Cỡ vật',type:'select',num:true,o:[[12,'Nhỏ'],[20,'Vừa'],[32,'Lớn']]}],
-  draw(c,o){ const m=densM(o); c.fillStyle='#D8DEE6'; c.strokeStyle=css('--ink'); c.lineWidth=1.2; c.fillRect(-200,80,150,24); c.strokeRect(-200,80,150,24); c.fillStyle='#BFC7D1'; c.fillRect(-180,66,110,14);
-   c.fillStyle='#10202A'; c.fillRect(-170,86,90,14); c.fillStyle='#7CFC9A'; c.font='600 11px '+css('--f-mono'); c.textAlign='right'; if(!o.icon) c.fillText(o.p.on&&!o.p.inCyl?vn(m,1)+' g':'0,0 g',-84,97);
+  draw(c,o,s){ const m=densM(o); c.fillStyle='#D8DEE6'; c.strokeStyle=css('--ink'); c.lineWidth=1.2; c.fillRect(-200,80,150,24); c.strokeRect(-200,80,150,24); c.fillStyle='#BFC7D1'; c.fillRect(-180,66,110,14);
+   c.fillStyle='#10202A'; c.fillRect(-170,86,90,14); c.fillStyle='#7CFC9A'; c.font='600 11px '+css('--f-mono'); c.textAlign='right'; if(!o.icon) c.fillText(o.p.on&&!o.p.inCyl?(s&&typeof dnRead==='function'?dnRead(s,o,'m').text:vn(m,1)+' g'):'0,0 g',-84,97);
    const V1=50, V2=V1+(o.p.inCyl?o.p.V:0), sc=2; c.strokeStyle=css('--ink'); c.fillStyle='rgba(255,255,255,.35)'; c.fillRect(60,-110,70,214); c.strokeRect(60,-110,70,214); c.fillStyle='rgba(90,160,230,.45)'; c.fillRect(61,104-V2*sc,68,V2*sc);
    c.fillStyle=css('--ink'); c.font='8px '+css('--f-body'); c.textAlign='left'; for(let v=0;v<=100;v+=5){ const y=104-v*sc; c.beginPath(); c.moveTo(60,y); c.lineTo(v%10?66:72,y); c.stroke(); if(v%10===0&&!o.icon) c.fillText(String(v),134,y+3); } if(!o.icon) c.fillText('mL',134,-118);
    const col={al:'#BFC5CC',fe:'#6B6F75',cu:'#B5652E',st:'#9A8F80',pl:'#E6E2D6'}[o.p.mat], sz=8+o.p.V*0.5; c.fillStyle=col; c.strokeStyle='rgba(0,0,0,.35)';
@@ -61,12 +61,16 @@ function pressP(o){ return 101325+o.p.liq*g0*o.p.h/100; }
 function oscF(o){ return o.p.src==='gen'?o.p.f:+o.p.src.slice(2); }
 
 /* ---------- bảng điều khiển ---------- */
+const BAL={range:[0,500],unit:'g',div:0.1,dec:1,noise:0.04,overrange:'OL',name:'Cân điện tử'}, CYL={range:[0,100],unit:'mL',div:1,dec:0,noise:0.3,overrange:'pin',name:'Bình chia độ'};
+const dnCfg=s=>({cols:[{k:'m',l:'m',u:'g',dec:1,err:0.05},{k:'V1',l:'V₁',u:'mL',dec:0,err:0.5},{k:'V2',l:'V₂',u:'mL',dec:0,err:0.5}],level:window.MEAS?MEAS.level('ly',s.x.title_luu):'k79',x:'m',y:'V2',example:'m/(V2-V1)',
+  hint:'Mỗi lần đo: đặt vật lên cân, rồi thả vật vào bình chia độ; bấm Ghi lần đo để chép số chỉ cân và bình chia độ vào sổ. Thêm cột tính để tự tính khối lượng riêng.'});
+function dnRead(s,o,what){ if(!window.MEAS) return what==='m'?{v:densM(o),text:vn(densM(o),1)+' g'}:{v:what==='V1'?50:50+o.p.V,text:''}; return what==='m'?MEAS.read(BAL,densM(o),{s:s,key:'bal',kind:'balance'}):MEAS.read(CYL,what==='V1'?50:50+o.p.V,{s:s,key:'cyl'+what,kind:'cylinder'}); }
 function luuPanel(s,el){ let h='';
  its(s,'luu','dens').forEach(o=>{ s._dn=o; const m=densM(o), rho=matOf(o.p.mat)[2];
   h+='<h3>Đo khối lượng riêng</h3><div class="row"><button class="btn sm" id="dnW">Đặt vật lên cân</button><button class="btn sm" id="dnC">Thả vật vào bình chia độ</button><button class="btn sm" id="dnR">Lấy vật ra</button></div>'
-   +'<div class="kv"><div><span>Khối lượng vật m</span><b>'+(s.x.dnm_luu!=null?vn(s.x.dnm_luu,1)+' g':'chưa cân')+'</b></div><div><span>Thể tích nước ban đầu V₁</span><b>50 mL</b></div><div><span>Thể tích nước và vật V₂</span><b>'+(o.p.inCyl?vn(50+o.p.V,0)+' mL':'—')+'</b></div></div>';
-  if(s.x['dnm_luu']!=null&&s.x['dnv_luu']!=null){ const r=s.x['dnm_luu']/s.x['dnv_luu']; h+='<p class="msg good">Khối lượng riêng ρ = m/(V₂ − V₁) = '+vn(s.x['dnm_luu'],1)+' g / '+vn(s.x['dnv_luu'],0)+' cm³ ≈ '+vn(r,2)+' g/cm³ = '+vn(r*1000,0)+' kg/m³.'+(BENCH.done(s)?' Bảng tra: '+matOf(o.p.mat)[1].toLowerCase()+' '+vn(rho,0)+' kg/m³, kết quả lệch '+vn(Math.abs(r*1000-rho)/rho*100,1)+' %.':'')+'</p>'; }
-  else h+='<p class="hint">Cân vật trước (m), sau đó thả vật vào bình chia độ để đọc V₂; thể tích vật V = V₂ − V₁.</p>'; });
+   +'<div class="kv"><div><span>Số chỉ cân</span><b>'+(o.p.on?dnRead(s,o,'m').text:'0,0 g')+'</b></div><div><span>Mực nước ban đầu V₁ (bình chia độ)</span><b>'+dnRead(s,o,'V1').text+'</b></div><div><span>Mực nước khi thả vật V₂</span><b>'+(o.p.inCyl?dnRead(s,o,'V2').text:'—')+'</b></div></div><div class="row"><button class="btn sm pri" id="dnRec">Ghi lần đo</button></div>'+(window.NOTEBOOK?NOTEBOOK.html(s,'dn_luu',dnCfg(s)):'');
+  h+='<p class="hint">Khối lượng riêng ρ = m/V, với thể tích vật V = V₂ − V₁ (1 mL = 1 cm³).</p>';
+  if(BENCH.done(s)) h+='<p class="msg">Bảng tra: '+matOf(o.p.mat)[1].toLowerCase()+' có khối lượng riêng '+vn(rho,0)+' kg/m³ = '+vn(rho/1000,2)+' g/cm³.</p>'; });
  its(s,'luu','arch').forEach(o=>{ s._ar=o; const r=archR(o), rows=s.x.rows_ar_luu||[];
   h+='<h3>Lực đẩy Archimedes</h3><div class="kv"><div><span>Trọng lượng vật trong không khí P</span><b>'+vn(r.P,2)+' N</b></div><div><span>Số chỉ lực kế F</span><b>'+vn(r.F,2)+' N</b></div><div><span>Lực đẩy F_A = P − F</span><b>'+vn(r.FA,2)+' N</b></div><div><span>Thể tích phần chìm V</span><b>'+vn(r.Vs,0)+' cm³</b></div><div><span>Trọng lượng chất lỏng bị chiếm chỗ d·V</span><b>'+vn(o.p.liq*g0*r.Vs*1e-6,2)+' N</b></div></div>'
    +'<div class="row"><button class="btn sm" id="arRec">Ghi số đo</button><button class="btn sm" id="arClr">Xóa bảng</button></div>';
@@ -81,8 +85,10 @@ function luuPanel(s,el){ let h='';
  if(!h) h='<h3>Khối lượng riêng, chất lỏng</h3><p class="hint">Mở mẫu gợi ý: khối lượng riêng, lực đẩy Archimedes, áp suất chất lỏng.</p>';
  el.innerHTML=h;
  const on=(id,fn)=>{ const b=el.querySelector('#'+id); if(b) b.onclick=fn; };
- on('dnW',()=>{ const o=s._dn; o.p.inCyl=false; o.p.on=true; s.x['dnm_luu']=jit(densM(o),0.005); BENCH.change(); });
- on('dnC',()=>{ const o=s._dn; o.p.on=false; o.p.inCyl=true; s.x['dnv_luu']=o.p.V*(1+(Math.random()-0.5)*0.04); BENCH.change(); });
+ on('dnW',()=>{ const o=s._dn; o.p.inCyl=false; o.p.on=true; s.x.dnseen_luu=Object.assign(s.x.dnseen_luu||{},{m:dnRead(s,o,'m').v}); BENCH.change(); });
+ on('dnC',()=>{ const o=s._dn; o.p.on=false; o.p.inCyl=true; s.x.dnseen_luu=Object.assign(s.x.dnseen_luu||{},{V2:dnRead(s,o,'V2').v}); BENCH.change(); });
+ on('dnRec',()=>{ const o=s._dn, z=s.x.dnseen_luu||{}; if(z.m==null||z.V2==null){ toast('Cân vật và thả vật vào bình chia độ trước khi ghi.'); return; } if(window.NOTEBOOK) NOTEBOOK.add(s,'dn_luu',{m:z.m,V1:dnRead(s,o,'V1').v,V2:z.V2}); delete s.x.dnseen_luu; o.p.on=false; o.p.inCyl=false; BENCH.change(); });
+ if(s._dn&&window.NOTEBOOK) NOTEBOOK.bind(el,s,'dn_luu',dnCfg(s));
  on('dnR',()=>{ const o=s._dn; o.p.on=false; o.p.inCyl=false; BENCH.change(); });
  on('arRec',()=>{ const o=s._ar, r=archR(o); rec(s,'rows_ar_luu',[o.p.liq,r.Vs,jit(r.FA,0.02)]); }); on('arClr',()=>{ s.x.rows_ar_luu=[]; BENCH.change(); });
  on('prRec',()=>{ const o=s._pr; rec(s,'rows_pr_luu',[o.p.liq,o.p.h,jit(pressP(o)-101325,0.015)]); }); on('prClr',()=>{ s.x.rows_pr_luu=[]; BENCH.change(); });

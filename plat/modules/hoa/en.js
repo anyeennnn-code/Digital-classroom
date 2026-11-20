@@ -420,3 +420,4 @@ I18N.add({'Pha chế dung dịch theo nồng độ':'Preparing a solution of giv
 'Co lại và chảy thành giọt: polime nhiệt dẻo.':'Shrinks and melts into drops: thermoplastic polymer.','Cháy chảy thành giọt nóng, mùi cần tây; giọt nguội cứng.':'Burns and drips hot drops with a celery smell; drops harden on cooling.','Đun lâu bị thủy phân một phần (liên kết amit).':'Partly hydrolysed on prolonged boiling (amide bonds).','Bền, giãn nhiều.':'Strong, stretches a lot.'});
 /* giai đoạn 2: lượng mỗi lần thả, bài chuẩn độ theo chương trình */
 I18N.add({'Mỗi lần 1 giọt':'1 drop each time','Mỗi lần 1 giọt ✓':'1 drop each time ✓','Lượng chuẩn ×1':'Standard amount ×1','Lượng chuẩn ×1 ✓':'Standard amount ×1 ✓'});
+I18N.add({'Ghi số chỉ buret ở điểm cuối':'Record the burette reading at the end point','Số chỉ ống đong':'Cylinder reading','Số chỉ cân':'Balance reading'});

@@ -19,3 +19,14 @@ I18N.add({'Tiến trình bài thí nghiệm':'Lab progress','Chọn bài':'Choos
   'Bài đã kết thúc nên không sửa được số liệu. Bấm “Mở khóa để làm tiếp” nếu cần đo thêm.':'This experiment is finished, so its data cannot be changed. Press Unlock to continue if you need more measurements.',
   'Đã kết thúc bài: số liệu khóa lại, đáp án và giá trị tham khảo hiện ở khung kết quả.':'Experiment finished: data are locked; answers and reference values are shown in the results panel.','Đã mở khóa bài để làm tiếp.':'Experiment unlocked to continue.'
 });
+/* giai đoạn 3: dụng cụ đo, sổ thí nghiệm */
+I18N.add({'Hỏng':'Broken','Sổ thí nghiệm':'Lab notebook','Lần đo':'Trial','Xóa cột tính':'Remove calculated column','Chưa có lần đo nào. Bấm Ghi số đo sau mỗi lần đọc dụng cụ.':'No trials yet. Press Record after each reading.',
+ 'Độ lặp lại (lớn nhất − nhỏ nhất)':'Repeatability (max − min)','Trung bình':'Mean','Δ = sai số ngẫu nhiên trung bình + sai số dụng cụ. Viết kết quả dạng x̄ ± Δ.':'Δ = mean random error + instrument error. Write the result as x̄ ± Δ.',
+ 'Đọc đúng số chỉ của dụng cụ theo độ chia nhỏ nhất; lớp 6 không yêu cầu tính sai số.':'Read the instrument correctly to its smallest division; grade 6 does not require error calculation.',
+ 'Tên cột':'Column name','Tên cột tính':'Calculated column name','Công thức, ví dụ':'Formula, e.g.','Công thức của cột tính':'Formula of the calculated column','Thêm cột tính':'Add calculated column',
+ 'Xóa lần đo cuối':'Delete last trial','Sao chép bảng':'Copy table','Làm quen dụng cụ (tắt nhiễu)':'Practice mode (no noise)','Trục ngang':'Horizontal axis','Trục đứng':'Vertical axis','Đồ thị số đo':'Graph of measurements',
+ 'Khớp đường thẳng từ lần':'Fit a straight line from trial','đến lần':'to trial','Đường thẳng khớp':'Fitted line','Cần ít nhất hai điểm khác nhau trong vùng khớp.':'At least two distinct points are needed in the fit range.',
+ 'Tên cột chỉ gồm chữ và số, bắt đầu bằng chữ (ví dụ R, k1).':'Column names use letters and digits and start with a letter (e.g. R, k1).','Tên cột đã có, hãy chọn tên khác.':'That column name exists; choose another.',
+ 'Công thức dùng tên chưa có trong bảng':'The formula uses a name not in the table','Công thức chưa đúng. Dùng tên cột, số, + − * / ^, ngoặc và sqrt, ln, log, sin, cos, tan.':'The formula is not valid. Use column names, numbers, + − * / ^, brackets and sqrt, ln, log, sin, cos, tan.',
+ 'Đã sao chép bảng (dán vào Excel, Word hoặc NoteMath).':'Table copied (paste into Excel, Word or NoteMath).','Không sao chép được. Hãy chọn bảng rồi bấm Ctrl+C.':'Could not copy. Select the table and press Ctrl+C.',
+ 'Bài này không có nguồn sai số hệ thống ẩn.':'This experiment has no hidden systematic error.','Nguồn sai số hệ thống ẩn':'Hidden systematic error','chỉ lớn hơn giá trị thật':'reads higher than the true value','chỉ nhỏ hơn giá trị thật':'reads lower than the true value','độ chia nhỏ nhất (lệch vạch số 0)':'smallest division (zero offset)'});

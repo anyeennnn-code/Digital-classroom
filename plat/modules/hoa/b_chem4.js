@@ -42,13 +42,17 @@ H.ddc={own:true,tip:'Chọn nhiệm vụ pha chế ở khung Thuộc tính; tín
    +'<li>'+(t.k==='dil'?'Đong':'Cân')+' <input type="text" inputmode="decimal" id="ddW" style="width:90px" value="'+(q.weigh!=null?String(q.weigh).replace('.',','):'')+'" aria-label="Lượng cân"> '+u+' <button class="btn sm" id="ddPut">'+(t.k==='dil'?'Đong và cho vào bình định mức':'Cân và cho vào '+(t.k==='pct'?'cốc':'bình định mức'))+'</button></li>'
    +'<li>'+(t.k==='pct'?'Thêm nước cất (khối lượng nước, g): <input type="text" inputmode="decimal" id="ddWa" style="width:90px" aria-label="Khối lượng nước"> <button class="btn sm" id="ddAdd">Thêm nước, khuấy tan</button>':'Thêm nước cất đến vạch '+t.V+' mL, lắc đều: <button class="btn sm" id="ddFill">Thêm nước đến vạch</button>')+'</li></ol>'
    +'<div class="row"><button class="btn sm" id="ddRe">Làm lại</button></div>';
-  h+=kv([['Chất tan (hoặc dung dịch đặc) đã cho vào',q.sol!=null?vn(q.sol,2)+' '+u:'—'],[t.k==='pct'?'Khối lượng dung dịch':'Thể tích dung dịch',t.k==='pct'?(q.sol!=null&&q.water?vn(q.sol+q.water,1)+' g':'—'):(q.vol?vn(q.vol,0)+' mL':'—')],['Nồng độ thu được',res!=null?(t.k==='pct'?vn(res,2)+' %':vn(res,3)+' M'):'—'],['Nồng độ cần pha',t.k==='pct'?vn(t.C,1)+' %':vn(t.C,2)+' M']]);
+  h+=kv([[t.k==='dil'?'Số chỉ ống đong':'Số chỉ cân',q.weigh!=null?vn(q.weigh,t.k==='dil'?1:2)+' '+u:'—'],[t.k==='pct'?'Khối lượng dung dịch':'Thể tích dung dịch',t.k==='pct'?(q.sol!=null&&q.water?vn(q.sol+q.water,1)+' g':'—'):(q.vol?vn(q.vol,0)+' mL':'—')],['Nồng độ thu được',res!=null?(t.k==='pct'?vn(res,2)+' %':vn(res,3)+' M'):'—'],['Nồng độ cần pha',t.k==='pct'?vn(t.C,1)+' %':vn(t.C,2)+' M']]);
   if(res!=null){ const ok=Math.abs(res-t.C)/t.C<=0.03; h+=verdict(ok,ok?'dung dịch đúng nồng độ cần pha (sai lệch không quá 3 %).':'nồng độ thu được lệch '+vn(Math.abs(res-t.C)/t.C*100,1)+' % so với yêu cầu.',
    t.k==='pct'?'C% = m_ct / m_dd × 100 %, trong đó m_dd = m_ct + m_nước. Cần '+vn(nd,2)+' g chất tan và '+vn(t.mdd-nd,1)+' g nước.':t.k==='cm'?'C_M = n / V (V tính bằng lít). Cần '+vn(nd,2)+' g '+t.f+'; cho vào bình định mức, thêm nước đến vạch chứ không đong sẵn '+t.V+' mL nước.':'Khi pha loãng, số mol chất tan không đổi: C₁V₁ = C₂V₂. Cần '+vn(nd,0)+' mL dung dịch 1 M, thêm nước đến vạch '+t.V+' mL.'); }
   el.innerHTML=h;
   const on=(id,f)=>{ const b=el.querySelector('#'+id); if(b) b.onclick=f; };
   on('ddChk',()=>{ q.calc=num(el.querySelector('#ddCalc').value); BENCH.change(); });
-  on('ddPut',()=>{ const v=num(el.querySelector('#ddW').value); if(!(v>0)) { toast(I18N.t('Nhập lượng cần cân (lớn hơn 0).')); return; } q.weigh=v; q.sol=v; q.vol=0; q.water=0; BENCH.change(); });
+  on('ddPut',()=>{ const v=num(el.querySelector('#ddW').value); if(!(v>0)) { toast(I18N.t('Nhập lượng cần cân (lớn hơn 0).')); return; }
+    /* giai đoạn 3: cân (ĐCNN 0,01 g) hoặc ống đong (0,1 mL) – lượng thật lấy được lệch nhẹ so với lượng định lấy; màn cân hiện số chỉ của dụng cụ */
+    const dil=t.k==='dil', sp=dil?{range:[0,100],unit:'mL',div:0.1,dec:1,noise:0.05,name:'Ống đong'}:{range:[0,200],unit:'g',div:0.01,dec:2,noise:0.004,name:'Cân điện tử'};
+    let real=v; if(window.MEAS){ const r=MEAS.rng('lay|'+(s.x.title_ddc||'')+'|'+((s.x.rn_ddc||0))); real=Math.max(0,v+(r()-0.5)*2*(dil?0.15:0.01)); const rd=MEAS.read(sp,real,{s:s,key:dil?'ong':'can',kind:dil?'cylinder':'balance'}); q.weigh=rd.v; MEAS.tick(s); } else q.weigh=v;
+    q.sol=real; q.vol=0; q.water=0; BENCH.change(); });
   on('ddAdd',()=>{ const v=num(el.querySelector('#ddWa').value); if(!(v>0)||q.sol==null){ toast(I18N.t('Cân chất tan trước, rồi nhập khối lượng nước.')); return; } q.water=v; BENCH.change(); });
   on('ddFill',()=>{ if(q.sol==null){ toast(I18N.t('Cân hoặc đong chất tan trước khi thêm nước.')); return; } q.vol=t.V; BENCH.change(); });
   on('ddRe',()=>{ m[o.id]={}; BENCH.change(); }); }};
