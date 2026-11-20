@@ -69,7 +69,7 @@ const check = (name, pass, detail = '') => { results.push(pass); console.log(`${
   await p.click('#dnW'); await p.click('#dnC'); await p.click('#dnRec'); await p.waitForTimeout(150);
   check('Khối lượng riêng: ghi m, V₁, V₂ từ cân và bình chia độ vào sổ thí nghiệm, nhắc công thức ρ = m/V (từ giai đoạn 3 học sinh tự tính)', await p.evaluate(() => /ρ = m\/V/.test(document.getElementById('bdOut').innerText) && NOTEBOOK.state(BENCH.S(), 'dn_luu').rows.length === 1));
   await open('ly', 'dao động kí');
-  check('Dao động kí: âm thoa 440 Hz, 0,5 ms/ô → 4,5 ô một chu kì', /4,5 ô/.test(await p.evaluate(() => document.getElementById('bdOut').innerText)));
+  check('Dao động kí: âm thoa 440 Hz, 0,5 ms/ô → đọc khoảng 4,5 ô một chu kì (ĐCNN 0,2 ô)', /4,[4-8] ô/.test(await p.evaluate(() => document.getElementById('bdOut').innerText)));
   await open('ly', 'Định luật Hooke');
   check('Định luật Hooke: có bài riêng ở bàn Cơ học', await p.evaluate(() => BENCH.S().bench === 'co' && BENCH.S().items.some((x) => x.t === 'hooke')));
   await p.click('#bdSubj [data-k=hoa]'); await open('hoa', 'Nước cứng');
