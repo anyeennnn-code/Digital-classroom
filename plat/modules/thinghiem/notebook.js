@@ -9,7 +9,8 @@
    Dữ liệu: s.x['nb_'+key] = { rows:[{U:…, I:…}], calc:[{k, e}], ax:{x, y}, fit:{on, a, b} } */
 (function(){
 /* ---- bộ tính công thức an toàn: số (dấu phẩy hoặc chấm), tên cột, + − × / ^, ngoặc, sqrt ln log exp abs sin cos tan, pi ---- */
-const FN={sqrt:Math.sqrt,ln:Math.log,log:Math.log10,exp:Math.exp,abs:Math.abs,sin:Math.sin,cos:Math.cos,tan:Math.tan};
+const D2R=Math.PI/180;
+const FN={sind:x=>Math.sin(x*D2R),cosd:x=>Math.cos(x*D2R),tand:x=>Math.tan(x*D2R),sqrt:Math.sqrt,ln:Math.log,log:Math.log10,exp:Math.exp,abs:Math.abs,sin:Math.sin,cos:Math.cos,tan:Math.tan};
 function tokens(src){ const t=[], re=/\s*(?:(\d+(?:[.,]\d+)?(?:e[+-]?\d+)?)|([A-Za-zÀ-ỹ_][A-Za-zÀ-ỹ_0-9]*)|(π)|([-+*/^()×·÷−]))/gy; let m, i=0; src=String(src).trim();
   while(i<src.length){ re.lastIndex=i; m=re.exec(src); if(!m||m.index!==i) throw new Error('char'); i=re.lastIndex;
     if(m[1]) t.push({n:+m[1].replace(',','.')}); else if(m[2]) t.push({id:m[2]}); else if(m[3]) t.push({id:'pi'}); else t.push({op:({'×':'*','·':'*','÷':'/','−':'-'})[m[4]]||m[4]}); } return t; }
@@ -62,7 +63,7 @@ function bind(el,s,key,cfg){ const box=el.querySelector('.nb[data-nb="'+(window.
   box.querySelector('[data-nb-add]').onclick=()=>{ const n=box.querySelector('.nbn').value.trim(), e=box.querySelector('.nbe').value.trim(); const C=colsOf(d,cfg);
     if(!/^[A-Za-zÀ-ỹ_][A-Za-zÀ-ỹ_0-9]*$/.test(n)){ msg(T('Tên cột chỉ gồm chữ và số, bắt đầu bằng chữ (ví dụ R, k1).')); return; }
     if(C.some(c=>c.k===n)||FN[n.toLowerCase()]||n.toLowerCase()==='pi'){ msg(T('Tên cột đã có, hãy chọn tên khác.')); return; }
-    try{ compile(e,C.map(c=>c.k)); }catch(err){ const nm=/^name:(.*)/.exec(err.message); msg(nm?T('Công thức dùng tên chưa có trong bảng')+': '+nm[1]+'.':T('Công thức chưa đúng. Dùng tên cột, số, + − * / ^, ngoặc và sqrt, ln, log, sin, cos, tan.')); return; }
+    try{ compile(e,C.map(c=>c.k)); }catch(err){ const nm=/^name:(.*)/.exec(err.message); msg(nm?T('Công thức dùng tên chưa có trong bảng')+': '+nm[1]+'.':T('Công thức chưa đúng. Dùng tên cột, số, + − * / ^, ngoặc và sqrt, ln, log, sin, cos, tan (radian), sind, cosd, tand (độ).')); return; }
     d.calc.push({k:n,e:e}); redraw(); };
   box.querySelectorAll('[data-nbdel]').forEach(b=>b.onclick=()=>{ const k=b.dataset.nbdel; d.calc=d.calc.filter(c=>c.k!==k); if(d.ax&&(d.ax.x===k||d.ax.y===k)) d.ax=null; redraw(); });
   const un=box.querySelector('[data-nb-undo]'); if(un) un.onclick=()=>{ d.rows.pop(); redraw(); };

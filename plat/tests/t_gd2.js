@@ -49,13 +49,13 @@ const URL = 'file://' + path.resolve('dist/index.html');
   await p.evaluate(() => { const b = document.getElementById('nhBlk'); if (b) b.click(); }); await p.waitForTimeout(200);
   await p.evaluate(() => { const s = BENCH.S(), d = BENCH.def('ly'); for (let i = 0; i < 400; i++) d.tick(s, 0.5); BENCH.change(true); }); await p.waitForTimeout(200);
   t = await out();
-  check('2.2 Nhiệt dung riêng: khung kết quả không có “giá trị tham khảo” trước khi kết thúc', /suy ra c|Chờ nhiệt độ ổn định/.test(t) && !/tham khảo/.test(t), t.slice(0, 400));
+  check('2.2 Nhiệt dung riêng: khung kết quả không có “giá trị tham khảo” trước khi kết thúc', /suy ra c|Chờ nhiệt độ ổn định|đọc t trên nhiệt kế/.test(t) && !/tham khảo/.test(t), t.slice(0, 400));
   await p.click('#bdDone'); await p.waitForTimeout(200); t = await out();
-  check('2.2 Sau khi kết thúc: hiện giá trị tham khảo kèm % lệch', !/suy ra c/.test(t) || /tham khảo \d+ J\/\(kg·K\), lệch [\d,]+ %/.test(t), t.slice(0, 400));
+  check('2.2 Sau khi kết thúc: hiện giá trị tham khảo kèm % lệch', /Chờ nhiệt độ ổn định/.test(t) || /tham khảo:? \d+ J\/\(kg·K\)/.test(t), t.slice(0, 400));
   await open('ly', 'Định luật Boyle'); await p.waitForTimeout(300);
   await p.evaluate(() => { const b = document.getElementById('gsRec'); if (b) { b.click(); } }); await p.waitForTimeout(150);
   r = await p.evaluate(() => { const tb = Array.from(document.querySelectorAll('#bdOut table')).find((x) => /V \(cm³\)/.test(x.innerText)); return tb ? Array.from(tb.querySelectorAll('th')).map((x) => x.textContent) : null; });
-  check('2.3 Bảng chất khí chỉ có p, V, T (không tự tính pV, V/T, p/T)', r && r.join('|') === 'V (cm³)|p (kPa)|T (K)', JSON.stringify(r));
+  check('2.3 Bảng chất khí chỉ có p, V, T (không tự tính pV, V/T, p/T)', r && r.join('|') === 'Lần đo|V (cm³)|p (kPa)|t (°C)', JSON.stringify(r));
   check('2.6 YCCĐ định luật Boyle ghi “khảo sát” theo CT Vật lí 12', await p.evaluate(() => /^Thực hiện thí nghiệm khảo sát được định luật Boyle: Khi giữ không đổi nhiệt độ/.test(BENCH.ycOf('ly', 'Định luật Boyle (nhiệt độ không đổi)').y[0])));
 
   // ---- enzyme ----

@@ -56,10 +56,15 @@ const check = (name, pass, detail = '') => { results.push(pass); console.log(`${
   await open('ly', 'Archimedes');
   await p.evaluate(() => { const o = BENCH.S().items.find((x) => x.t === 'arch'); o.p.dep = 100; BENCH.change(); }); await p.waitForTimeout(150);
   const fa = await p.evaluate(() => document.getElementById('bdOut').innerText);
-  check('Lực đẩy Archimedes: vật nhôm 100 cm³ chìm hẳn trong nước, F_A ≈ 0,98 N', /F_A = P − F\s*0,98 N/.test(fa), fa.slice(0, 200));
+  check('Lực đẩy Archimedes: trước khi kết thúc chỉ có số chỉ lực kế (P ≈ 2,65 N), không có F_A tính sẵn', /lực kế khi vật ở ngoài không khí P\s*2,(60|65|70) N/.test(fa) && !/Đáp án/.test(fa), fa.slice(0, 300));
+  await p.click('#bdDone'); await p.waitForTimeout(150);
+  check('Lực đẩy Archimedes: sau khi kết thúc có đáp án F_A ≈ 0,98 N', /Đáp án: F_A = 0,98\d? N/.test(await p.evaluate(() => document.getElementById('bdOut').innerText)));
   await open('ly', 'Áp suất chất lỏng');
   await p.evaluate(() => { const o = BENCH.S().items.find((x) => x.t === 'press'); o.p.h = 20; BENCH.change(); }); await p.waitForTimeout(150);
-  check('Áp suất chất lỏng: nước, h = 20 cm → Δp ≈ 1,96 kPa', /1,96 kPa/.test(await p.evaluate(() => document.getElementById('bdOut').innerText)));
+  const pt = await p.evaluate(() => document.getElementById('bdOut').innerText);
+  check('Áp suất chất lỏng: nước, h = 20 cm → cảm biến chỉ ≈ 103,29 kPa, chưa có Δp tính sẵn', /cảm biến áp suất p\s*103,(2\d|3\d) kPa/.test(pt) && !/Đáp án/.test(pt), pt.slice(0, 300));
+  await p.click('#bdDone'); await p.waitForTimeout(150);
+  check('Áp suất chất lỏng: sau khi kết thúc có đáp án Δp = ρgh = 1,96 kPa', /Δp = ρgh = 1,96 kPa/.test(await p.evaluate(() => document.getElementById('bdOut').innerText)));
   await open('ly', 'khối lượng riêng bằng cân');
   await p.click('#dnW'); await p.click('#dnC'); await p.click('#dnRec'); await p.waitForTimeout(150);
   check('Khối lượng riêng: ghi m, V₁, V₂ từ cân và bình chia độ vào sổ thí nghiệm, nhắc công thức ρ = m/V (từ giai đoạn 3 học sinh tự tính)', await p.evaluate(() => /ρ = m\/V/.test(document.getElementById('bdOut').innerText) && NOTEBOOK.state(BENCH.S(), 'dn_luu').rows.length === 1));

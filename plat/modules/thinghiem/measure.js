@@ -28,6 +28,8 @@ function sysOffset(s,kind,inst){ if(!s||!s.x) return 0; const k='sys_'+benchKey(
   return c.kind===kind?c.off*inst.div:0; }
 function sysInfo(s){ const c=s&&s.x&&s.x['sys_'+benchKey(s)]; if(!c) return I18N.t('Bài này không có nguồn sai số hệ thống ẩn.'); return I18N.t('Nguồn sai số hệ thống ẩn')+': '+(c.name||c.kind)+' '+I18N.t(c.off>0?'chỉ lớn hơn giá trị thật':'chỉ nhỏ hơn giá trị thật')+' '+Math.abs(c.off)+' '+I18N.t('độ chia nhỏ nhất (lệch vạch số 0)')+'.'; }
 function round(v,div){ const k=Math.round(v/div); return +(k*div).toFixed(Math.max(0,-Math.floor(Math.log10(div))+1)); }
+/* số chỉ giữ đủ chữ số theo ĐCNN (0,50 A chứ không phải 0,5 A) */
+const fx=(v,d)=>{ let t=(Object.is(+v.toFixed(d),-0)?0:v).toFixed(d); if(/^-0(\.0*)?$/.test(t)) t=t.slice(1); return t.replace('.',',').replace('-','−'); };
 function decOf(inst){ if(inst.dec!=null) return inst.dec; return Math.max(0,-Math.floor(Math.log10(inst.div)+1e-9)); }
 /* đọc dụng cụ: trả về {v, text, over, damaged, inst}. peek=true: xem số đang hiện (cùng nhiễu với lần ghi kế tiếp), không tăng bộ đếm */
 function read(inst,val,ctx){ ctx=ctx||{}; const s=ctx.s, key=ctx.key||inst.unit||'m';
@@ -42,7 +44,7 @@ function read(inst,val,ctx){ ctx=ctx||{}; const s=ctx.s, key=ctx.key||inst.unit|
     if(ov==='OL') return {v:null,text:'OL',over:true,inst:inst};
     v=v>hi?hi:lo; }
   v=round(v,inst.div); if(Object.is(v,-0)) v=0;
-  return {v:v,text:vn(v,decOf(inst))+(inst.unit?' '+inst.unit:''),over:over,err:err,inst:inst}; }
+  return {v:v,text:fx(v,decOf(inst))+(inst.unit?(inst.unit==='°'?'':' ')+inst.unit:''),over:over,err:err,inst:inst}; }
 /* ghi một lần đọc: tăng bộ đếm lần đọc của bàn (lần ghi sau có nhiễu khác) */
 function tick(s){ if(!s||!s.x) return; const k='rn_'+benchKey(s); s.x[k]=(s.x[k]||0)+1; }
 /* mức trình bày theo cấp học (CT GDPT 2018): KHTN 6 chỉ đọc đúng, không tính sai số; KHTN 7–9 đo lặp, lấy trung bình;
@@ -56,6 +58,27 @@ function level(subj,ttl){ const y=typeof BENCH!=='undefined'&&BENCH.ycOf?BENCH.y
 /* thống kê một cột số đo: trung bình, Δ (sai số tuyệt đối trung bình + sai số dụng cụ), độ lặp lại (max − min) */
 function stats(vals,err){ const a=vals.filter(v=>typeof v==='number'&&isFinite(v)); if(!a.length) return null; const n=a.length, m=a.reduce((x,y)=>x+y,0)/n;
   const dr=a.reduce((x,y)=>x+Math.abs(y-m),0)/n; return {n:n,mean:m,dRand:dr,delta:dr+(err||0),spread:Math.max(...a)-Math.min(...a)}; }
-window.MEAS={ sysInfo:sysInfo, device:device, rng:rng, hash:hash, read:read, tick:tick, quiet:quiet, level:level, stats:stats, round:round, dec:decOf,
+/* thư viện dụng cụ chuẩn dùng chung (giai đoạn 3, đợt 2). Mỗi bài có thể ghi đè bằng tham số thứ năm của MEAS.r */
+const LIB={
+  timer:{range:[0,99.999],unit:'s',div:0.001,dec:3,noise:0.0004,overrange:'OL',display:'digital',name:'Đồng hồ đo thời gian hiện số'},
+  vsensor:{range:[-5,5],unit:'m/s',div:0.001,dec:3,noise:0.002,overrange:'pin',display:'digital',name:'Cảm biến chuyển động'},
+  ruler:{range:[0,100],unit:'cm',div:0.1,dec:1,noise:0.04,overrange:'pin',display:'scale',name:'Thước có vạch chia milimét'},
+  meter:{range:[0,2],unit:'m',div:0.001,dec:3,noise:0.0004,overrange:'pin',display:'scale',name:'Thước mét'},
+  thermo:{range:[-10,110],unit:'°C',div:0.1,dec:1,noise:0.05,overrange:'pin',display:'digital',name:'Nhiệt kế điện tử'},
+  joule:{range:[0,99999],unit:'J',div:1,dec:0,noise:0.6,overrange:'OL',display:'digital',name:'Jun kế'},
+  bal:{range:[0,500],unit:'g',div:0.1,dec:1,noise:0.04,overrange:'OL',display:'digital',name:'Cân điện tử'},
+  balmg:{range:[0,100],unit:'g',div:0.01,dec:2,noise:0.004,overrange:'OL',display:'digital',name:'Cân điện tử (0,01 g)'},
+  pgauge:{range:[0,400],unit:'kPa',div:0.5,dec:1,noise:0.15,overrange:'pin',display:'needle',name:'Áp kế'},
+  syringe:{range:[0,60],unit:'cm³',div:0.5,dec:1,noise:0.1,overrange:'pin',display:'scale',name:'Xi lanh có vạch chia'},
+  protractor:{range:[-90,90],unit:'°',div:1,dec:0,noise:0.3,overrange:'pin',display:'scale',name:'Thước đo góc'},
+  force:{range:[0,5],unit:'N',div:0.05,dec:2,noise:0.015,overrange:'pin',display:'scale',name:'Lực kế'},
+  mN:{range:[0,50],unit:'mN',div:0.1,dec:1,noise:0.04,overrange:'pin',display:'digital',name:'Lực kế điện tử'},
+  amp:{range:[0,5],unit:'A',div:0.1,dec:1,noise:0.03,overrange:'pin',display:'needle',name:'Ampe kế'},
+  mV:{range:[-500,500],unit:'mV',div:0.1,dec:1,noise:0.05,overrange:'pin',display:'digital',name:'Milivôn kế'},
+  manom:{range:[-10,10],unit:'kPa',div:0.01,dec:2,noise:0.004,overrange:'pin',display:'digital',name:'Cảm biến áp suất'}
+};
+/* đọc nhanh bằng dụng cụ chuẩn: MEAS.r(s, 'timer', giá trị thật, khóa, {ghi đè}) */
+function rd(s,kind,val,key,over){ const sp=Object.assign({},LIB[kind],over||{}); return read(sp,val,{s:s,key:kind+'|'+(key||''),kind:kind}); }
+window.MEAS={ LIB:LIB, r:rd, sysInfo:sysInfo, device:device, rng:rng, hash:hash, read:read, tick:tick, quiet:quiet, level:level, stats:stats, round:round, dec:decOf,
   setQuiet:(s,v)=>{ if(s&&s.x){ if(v) s.x['quiet_'+benchKey(s)]=1; else delete s.x['quiet_'+benchKey(s)]; } } };
 })();
