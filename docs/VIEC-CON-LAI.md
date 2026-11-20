@@ -59,7 +59,9 @@ Mục tiêu: vẽ được các hình tính thể tích của Toán 12 (khối t
 | 0–1 | Thêm phân hệ Mô phỏng (`mophonghientuong`), chuyển 66 mục chạy bằng bàn cũ, nhãn “Đang chuyển đổi”, bỏ Toán khỏi Thí nghiệm ảo, sửa nhãn lớp Toán, bí danh NoteMath, chuyển bài đã lưu, `PHS_FLAGS` | Xong (phiên bản 79), chờ giáo viên xem |
 | 1.2 | Tách `BENCH` thành LabCore / LabView / LabShell | Chưa làm (để tới khi viết lại Mô phỏng, giai đoạn 6) |
 | 2 | Sửa lỗi nền tảng: Kết thúc và xem đáp án, bỏ chỗ lộ đáp án (`docs/lo-dap-an.md`), chuẩn độ NaOH bằng HCl, YCCĐ Boyle, thanh 3 bước, lượng và thứ tự hóa chất, móc an toàn | Xong (phiên bản 81), chờ giáo viên xem |
-| 3–9 | Lõi đo lường, quy trình – an toàn – báo cáo, thiết bị, Mô phỏng viết mới (màn 9 vùng), STEM, tích hợp cặp song sinh | Chờ giáo viên duyệt giai đoạn 2 |
+| 3 (đợt 1) | Lõi đo lường `MEAS`, sổ thí nghiệm `NOTEBOOK`; áp dụng cho mạch một chiều, chuẩn độ, pha dung dịch, khối lượng riêng (`docs/thi-nghiem/LOI-DO-LUONG.md`) | Xong (phiên bản 82), chờ giáo viên xem |
+| 3 (đợt 2) | Các bài đo còn lại của CT Vật lí (cổng quang điện, Newton II, rơi tự do, Hooke, nhiệt, khí, cảm ứng từ, âm, chiết suất), dụng cụ đo KHTN 6, bàn Xoay chiều, Thấu kính, tụ điện | Chưa làm |
+| 4–9 | Quy trình – an toàn – báo cáo, thiết bị, Mô phỏng viết mới (màn 9 vùng), STEM, tích hợp cặp song sinh | Chờ giáo viên duyệt |
 
 ## Đã xong hoặc đã quyết định không làm (13/11/2026)
 

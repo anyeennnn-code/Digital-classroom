@@ -6,6 +6,8 @@
     "view": "thi-nghiem",
     "html": "view.html",
     "files": [
+        "notebook.js",
+        "measure.js",
         "builder.js",
         "benchify.js",
         "labtabs.js",
@@ -20,6 +22,7 @@
         "tests/t_bench.py",
         "tests/t_bench2.py",
         "tests/t_ui.py",
-        "tests/t_thinghiem_yc.js"
+        "tests/t_thinghiem_yc.js",
+        "tests/t_gd3.js"
     ]
 }
