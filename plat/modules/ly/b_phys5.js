@@ -177,4 +177,5 @@ D.templates=D.templates.concat([
  ['Tổng hợp hai lực đồng quy (bàn lực)',s=>{ s.bench='tinh'; A(s,'ftable',500,300,{F1:2,a1:0,F2:2,a2:90,F3:2,a3:200,par:true}); },'tinh'],
  ['Xác định trọng tâm bản mỏng',s=>{ s.bench='tinh'; A(s,'plate',500,330,{hole:1}); },'tinh'],
  ['Phân tích lực trên mặt phẳng nghiêng',s=>{ s.bench='tinh'; A(s,'incl',500,330,{al:30,m:0.3,mu:0,comp:true}); },'tinh']]);
+P.lever={solve:levSolve,LK:LK,holeW:holeW,one:one};
 })();

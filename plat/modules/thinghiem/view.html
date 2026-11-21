@@ -177,6 +177,12 @@ body.bdpresent #v-thi-nghiem #bdMain,body.bdpresent #v-thi-nghiem .bside{grid-co
 body.bdpresent #bdOut{font-size:19px} body.bdpresent #bdOut h3{font-size:22px} body.bdpresent .bside .kv b{font-size:30px} body.bdpresent #bdTitle{font-size:24px} body.bdpresent .lflow{font-size:16px} body.bdpresent .lf-steps li{font-size:16px}
 @media (max-width:900px){ body.bdpresent #v-thi-nghiem .bwrap{grid-template-columns:1fr!important} }
 .ptn-q{display:flex;flex-direction:column;gap:6px;font-size:13px}.ptn-q label{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.ptn-r span{flex:1 1 220px}.ptn-q b.good{color:var(--good)}.ptn-q b.bad{color:var(--bad)}.ptn-est label{font-size:13px}.ptn-est input{width:110px}
+/* giai đoạn 5: dòng thông số trong kho dụng cụ, ô Cận cảnh */
+.bitem .bspec{display:block;font-size:10.5px;line-height:1.25;color:var(--muted);font-weight:400;margin-top:1px}
+.lzoom{width:min(760px,100%)} .lzoom-body{display:flex;gap:10px;align-items:stretch} .lzoom-cv{flex:1;min-width:0;width:100%;height:auto;aspect-ratio:640/380;border-radius:8px;border:1px solid var(--line);touch-action:none;cursor:ns-resize}
+.lzoom-eye{display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted);gap:4px;width:60px} .lzoom-eye input{writing-mode:vertical-lr;direction:ltr;flex:1;width:28px;min-height:160px}
+.lzoom-st{margin:0;font-weight:600} .lzoom-st.good{color:var(--good)} .lzoom-st.bad{color:var(--bad)}
+@media (max-width:560px){ .lzoom-eye{width:44px} }
 </style>
 <section class="view" id="v-thi-nghiem" hidden>
   <div class="vhead labhead"><div><h1>Thí nghiệm ảo</h1><p>Chọn một bài trong thư viện để làm ngay, hoặc mở danh mục thiết bị để tự lắp thí nghiệm của riêng mình. Bài lắp trên bàn có thể chỉnh, thêm, bớt thiết bị tùy ý.</p></div><div class="seg" id="bdSubj" aria-label="Môn học"></div></div>

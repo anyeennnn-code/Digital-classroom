@@ -252,4 +252,6 @@ D.templates=D.templates.concat([
  ['Khả năng đâm xuyên của tia phóng xạ',s=>{ s.bench='hn'; A(s,'source',250,300,{iso:'sr'}); A(s,'shield',360,300,{mat:'al',th:1}); A(s,'geiger',520,300); },'hn'],
  ['Đo chu kì bán rã',s=>{ s.bench='hn'; A(s,'source',300,300,{iso:'sim',t0:s.x.clk_hn||0}); A(s,'geiger',420,300); },'hn'],
  ['Mô hình phân rã phóng xạ',s=>{ s.bench='hn'; A(s,'decay',500,300,{T:10}); },'hn']]);
+/* dùng cho phần vẽ lại thiết bị (giai đoạn 5, ly/thiet_bi_1.js) */
+P.nhiet={NHT:NHT,gasT:gasT,gasP:gasP,gasV:gasV,one:one};
 })();

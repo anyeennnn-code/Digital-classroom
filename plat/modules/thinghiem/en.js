@@ -173,3 +173,25 @@ I18N.add({
 "Tệp này không phải kịch bản thí nghiệm của Phòng Học Số.": "This file is not a Phòng Học Số experiment scenario.",
 "Nồng độ dung dịch cần chuẩn độ (M)": "Concentration of the solution to titrate (M)"
 });
+/* giai đoạn 5: ô Cận cảnh, thị sai */
+I18N.add({
+"Đọc (cận cảnh)": "Read (close-up)",
+"Cận cảnh": "Close-up",
+"Mắt cao": "Eye high",
+"Mắt thấp": "Eye low",
+"Vị trí mắt": "Eye position",
+"Mặt dụng cụ phóng to": "Magnified instrument face",
+"Kéo thanh “Vị trí mắt” hoặc kéo lên xuống trên hình. Đặt mắt ngang vạch (nhìn vuông góc) thì kim trùng ảnh của nó trong gương, mặt khum nằm đúng vạch.": "Drag the “Eye position” slider or drag up and down on the picture. With your eye level with the mark (looking straight on), the pointer covers its mirror image and the meniscus sits on the mark.",
+"Ghi nhận cách đọc": "Record how you read",
+"Mắt đang ngang vạch: đọc được đúng số chỉ.": "Eye level with the mark: you read the correct value.",
+"Mắt đang cao hơn vạch: số đọc bị lệch.": "Eye above the mark: the reading is off.",
+"Mắt đang thấp hơn vạch: số đọc bị lệch.": "Eye below the mark: the reading is off.",
+"Đã ghi: mắt đặt đúng, nhìn vuông góc với vạch chia.": "Recorded: eye placed correctly, looking straight at the scale.",
+"Đã ghi: mắt đặt lệch nên số đọc bị sai do thị sai.": "Recorded: eye off-level, so the reading has a parallax error.",
+"Dụng cụ hiện số: đọc trực tiếp số trên màn hình, không có thị sai.": "Digital instrument: read the display directly; there is no parallax.",
+"Đọc dụng cụ với mắt đặt ngang vạch": "Read the instrument with the eye level with the mark",
+"Đọc dụng cụ với mắt đặt lệch (thị sai)": "Read the instrument with the eye off-level (parallax)",
+"Đọc dụng cụ": "Read the instrument",
+"Đặt mắt ngang vạch, nhìn vuông góc khi đọc dụng cụ": "Eye level with the mark, looking straight on, when reading",
+"Đọc sai tư thế": "Wrong reading posture"
+});

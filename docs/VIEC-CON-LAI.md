@@ -62,7 +62,9 @@ Mục tiêu: vẽ được các hình tính thể tích của Toán 12 (khối t
 | 3 (đợt 1) | Lõi đo lường `MEAS`, sổ thí nghiệm `NOTEBOOK`; áp dụng cho mạch một chiều, chuẩn độ, pha dung dịch, khối lượng riêng (`docs/thi-nghiem/LOI-DO-LUONG.md`) | Xong (phiên bản 82), chờ giáo viên xem |
 | 3 (đợt 2) | Lõi đo lường cho các bài Vật lí còn lại: cổng quang điện, rơi tự do, Hooke, nhiệt, chất khí, cân dòng điện, quang điện, khúc xạ, tĩnh học, chất lỏng, dao động kí, xoay chiều, thấu kính, tụ điện | Xong (phiên bản 83), chờ giáo viên xem; còn bàn Dụng cụ đo KHTN 6 (đề xuất) |
 | 4 | Quy trình, an toàn, báo cáo; kịch bản Hóa 10.3; trình diễn; bàn Phòng thực hành, dụng cụ đo (`docs/thi-nghiem/QUY-TRINH-AN-TOAN-BAO-CAO.md`) | Xong (phiên bản 84), chờ giáo viên xem |
-| 5–9 | Thiết bị, Mô phỏng viết mới (màn 9 vùng), STEM, tích hợp cặp song sinh | Chờ giáo viên duyệt |
+| 5 (đợt 1) | Bộ vẽ “Phòng thực hành”, dụng cụ đo dùng chung, ô Cận cảnh có thị sai, thông số kho dụng cụ (`docs/thi-nghiem/QUY-CHUAN-HINH-ANH.md`, `THONG-SO-THIET-BI.md`) | Xong (phiên bản 85), chờ giáo viên xem; chờ đối chiếu thông số TT 38/39 |
+| 5 (đợt 2–5) | Đồng hồ vạn năng, cân đòn, ống đong; thiết bị Vật lí, Hóa học, Sinh học, STEM; mặt bàn | Chưa làm |
+| 6–9 | Mô phỏng viết mới (màn 9 vùng), STEM, tích hợp cặp song sinh | Chờ giáo viên duyệt |
 
 ## Đã xong hoặc đã quyết định không làm (13/11/2026)
 
