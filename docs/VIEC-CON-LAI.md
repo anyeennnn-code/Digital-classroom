@@ -62,8 +62,9 @@ Mục tiêu: vẽ được các hình tính thể tích của Toán 12 (khối t
 | 3 (đợt 1) | Lõi đo lường `MEAS`, sổ thí nghiệm `NOTEBOOK`; áp dụng cho mạch một chiều, chuẩn độ, pha dung dịch, khối lượng riêng (`docs/thi-nghiem/LOI-DO-LUONG.md`) | Xong (phiên bản 82), chờ giáo viên xem |
 | 3 (đợt 2) | Lõi đo lường cho các bài Vật lí còn lại: cổng quang điện, rơi tự do, Hooke, nhiệt, chất khí, cân dòng điện, quang điện, khúc xạ, tĩnh học, chất lỏng, dao động kí, xoay chiều, thấu kính, tụ điện | Xong (phiên bản 83), chờ giáo viên xem; còn bàn Dụng cụ đo KHTN 6 (đề xuất) |
 | 4 | Quy trình, an toàn, báo cáo; kịch bản Hóa 10.3; trình diễn; bàn Phòng thực hành, dụng cụ đo (`docs/thi-nghiem/QUY-TRINH-AN-TOAN-BAO-CAO.md`) | Xong (phiên bản 84), chờ giáo viên xem |
-| 5 (đợt 1) | Bộ vẽ “Phòng thực hành”, dụng cụ đo dùng chung, ô Cận cảnh có thị sai, thông số kho dụng cụ (`docs/thi-nghiem/QUY-CHUAN-HINH-ANH.md`, `THONG-SO-THIET-BI.md`) | Xong (phiên bản 85), chờ giáo viên xem; chờ đối chiếu thông số TT 38/39 |
-| 5 (đợt 2–5) | Đồng hồ vạn năng, cân đòn, ống đong; thiết bị Vật lí, Hóa học, Sinh học, STEM; mặt bàn | Chưa làm |
+| 5 (đợt 1) | Bộ vẽ “Phòng thực hành”, dụng cụ đo dùng chung, ô Cận cảnh có thị sai, thông số kho dụng cụ (`docs/thi-nghiem/QUY-CHUAN-HINH-ANH.md`, `THONG-SO-THIET-BI.md`) | Xong (phiên bản 85), chờ giáo viên xem; thông số đã đối chiếu TT 38/39 ở phiên bản 86 |
+| 5 (đợt 2) | Đối chiếu thông số với TT38/2021, TT39/2021 và sửa số trên thiết bị (ampe kế 1 A / 3 A, vôn kế 6 V / 12 V, nguồn 0 – 24 V, áp kế 250 kPa, cân 240 g, lực kế 0,1 N, buret 25 mL – 0,05 mL, ống đong 1 mL, bình chia độ 250 mL – 2 mL, nhiệt kế −20 – 110 °C, đồng hồ hai thang); vẽ lại bóng đèn, biến trở, công tắc, laser, khối bán trụ, thước đo góc, xi lanh; mặt bàn | Xong (phiên bản 86), chờ giáo viên xem; cần giáo viên xác nhận ĐCNN thang 1 A và vạch xi lanh (`THONG-SO-THIET-BI.md`); chưa có TT 26/2023 |
+| 5 (đợt 3–5) | Đồng hồ đo điện đa năng, cảm biến dòng / điện thế, cân đòn, pipet; thiết bị Hóa học (cả bình cầu), Sinh học, STEM | Chưa làm |
 | 6–9 | Mô phỏng viết mới (màn 9 vùng), STEM, tích hợp cặp song sinh | Chờ giáo viên duyệt |
 
 ## Đã xong hoặc đã quyết định không làm (13/11/2026)

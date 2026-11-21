@@ -62,9 +62,12 @@ Tài liệu này áp dụng cho mọi thiết bị vẽ trên bàn của Thí ng
 |---|---|---|
 | 1 – dụng cụ đo dùng chung | Ampe kế, vôn kế (đồng hồ bảng, kim có quán tính, chốt chuyển xuống dưới), nguồn một chiều (LCD, núm), cổng quang điện, đồng hồ đo thời gian hiện số (3 màn LCD), nhiệt kế điện tử, oát kế – jun kế, cân điện tử (bàn Nhiệt), áp kế Bourdon, lực kế lò xo (bàn Tĩnh học), buret 50 mL, máy đo pH; màn LCD của cân, đồng hồ bấm giây, nhiệt kế điện tử bàn Phòng thực hành | Xong (phiên bản 85) |
 | 1 – còn lại | Đồng hồ vạn năng số (cần cả phần mạch điện: một dụng cụ đổi được giữa vôn kế và ampe kế), cân đòn, ống đong, pipet | Chưa làm |
-| 2 – Vật lí | Bóng đèn, biến trở, công tắc, laser, khối bán trụ, bàn chia độ, xi lanh, bình cầu | Chưa làm |
+| 2 – Vật lí | Bóng đèn có đui, bầu thủy tinh, dây tóc (gãy khi đứt), biến trở con chạy, công tắc cầu dao, hộp đèn laser, khối bán trụ, thước đo góc tròn (vạch 1°), xi lanh nhựa trong (vạch 1 cm³); mặt bàn phủ men / epoxy | Xong (phiên bản 86) |
+| 2 – còn lại | Bình cầu (môn Vật lí không có thiết bị này; vẽ cùng dụng cụ thủy tinh ở đợt 3) | Chuyển sang đợt 3 |
 | 3 – Hóa học | Ống nghiệm, giá, cốc, bình tam giác, đèn cồn, kẹp gỗ, phễu, giấy lọc, tủ hút, lọ hóa chất có nhãn GHS | Chưa làm |
 | 4 – Sinh học | Kính hiển vi, lam kính, lamen, bộ đo thoát hơi nước, máy đo huyết áp | Chưa làm |
 | 5 – STEM | 64 thiết bị (giai đoạn 7) | Chưa làm |
 
-Ở đợt 1, mặt bàn chưa đổi sang lớp phủ epoxy xám đen hoặc men trắng. Thay mặt bàn ảnh hưởng mọi bàn nên để làm cùng đợt 2. Ảnh tham chiếu `docs/art/` chưa có.
+**Mặt bàn** (đợt 2, `ART.benchTop`): giao diện sáng là tấm phủ men sáng (#F1F3F4 → #E4E8EB), giao diện tối là epoxy xám than (#252B33 → #1D2229); có hạt mịn, lưới 5 cm mờ để canh chỗ đặt, mép trước tối hơn. Không dùng epoxy đen ở giao diện sáng vì chữ, nhãn màu `--ink` trên thiết bị sẽ khó đọc. Bàn có nền riêng (`D.bg`, ví dụ bàn tia sáng) giữ nền đó.
+
+Thông số trên thiết bị theo TT38/2021, TT39/2021: `docs/thi-nghiem/THONG-SO-THIET-BI.md`. Ảnh tham chiếu `docs/art/` chưa có.

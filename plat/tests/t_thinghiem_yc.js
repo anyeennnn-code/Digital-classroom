@@ -56,7 +56,7 @@ const check = (name, pass, detail = '') => { results.push(pass); console.log(`${
   await open('ly', 'Archimedes');
   await p.evaluate(() => { const o = BENCH.S().items.find((x) => x.t === 'arch'); o.p.dep = 100; BENCH.change(); }); await p.waitForTimeout(150);
   const fa = await p.evaluate(() => document.getElementById('bdOut').innerText);
-  check('Lực đẩy Archimedes: trước khi kết thúc chỉ có số chỉ lực kế (P ≈ 2,65 N), không có F_A tính sẵn', /lực kế khi vật ở ngoài không khí P\s*2,(60|65|70) N/.test(fa) && !/Đáp án/.test(fa), fa.slice(0, 300));
+  check('Lực đẩy Archimedes: trước khi kết thúc chỉ có số chỉ lực kế (P ≈ 2,65 N, lực kế ĐCNN 0,1 N), không có F_A tính sẵn', /lực kế khi vật ở ngoài không khí P\s*2,[5-8] N/.test(fa) && !/Đáp án/.test(fa), fa.slice(0, 300));
   await p.click('#bdDone'); await p.waitForTimeout(150);
   check('Lực đẩy Archimedes: sau khi kết thúc có đáp án F_A ≈ 0,98 N', /Đáp án: F_A = 0,98\d? N/.test(await p.evaluate(() => document.getElementById('bdOut').innerText)));
   await open('ly', 'Áp suất chất lỏng');

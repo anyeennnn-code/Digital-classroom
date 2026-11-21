@@ -41,6 +41,17 @@ const CACHE=new Map();
 function cache(c,key,w,h,fn){ const m=c.getTransform(), sc=Math.min(4,Math.max(0.5,Math.round(Math.hypot(m.a,m.b)*4)/4)), k=key+'|'+sc+'|'+(dark()?'d':'l');
   let cv=CACHE.get(k); if(!cv){ cv=document.createElement('canvas'); cv.width=Math.ceil(w*sc); cv.height=Math.ceil(h*sc); const g=cv.getContext('2d'); g.scale(sc,sc); g.translate(w/2,h/2); fn(g); CACHE.set(k,cv); if(CACHE.size>400) CACHE.delete(CACHE.keys().next().value); }
   c.drawImage(cv,-w/2,-h/2,w,h); }
+/* ---- mặt bàn thí nghiệm: tấm phủ men (sáng) / phủ epoxy xám than (tối), hạt mịn, lưới 5 cm mờ để canh chỗ đặt, mép trước dày ----
+   Mặt bàn sáng giữ chữ, nhãn màu --ink đọc rõ; giao diện tối dùng epoxy xám than. Phần tĩnh vẽ một lần vào canvas ẩn. */
+const BENCHTOP=new Map();
+function benchTop(c,W,H){ const m=c.getTransform(), sc=Math.min(3,Math.max(0.5,Math.round(Math.hypot(m.a,m.b)*4)/4)), dk=dark(), k=W+'x'+H+'|'+sc+'|'+(dk?'d':'l');
+  let cv=BENCHTOP.get(k); if(!cv){ cv=document.createElement('canvas'); cv.width=Math.ceil(W*sc); cv.height=Math.ceil(H*sc); const g=cv.getContext('2d'); g.scale(sc,sc);
+    const gr=g.createLinearGradient(0,0,0,H); if(dk){ gr.addColorStop(0,'#252B33'); gr.addColorStop(1,'#1D2229'); } else { gr.addColorStop(0,'#F1F3F4'); gr.addColorStop(1,'#E4E8EB'); } g.fillStyle=gr; g.fillRect(0,0,W,H);
+    let x=12345; const rnd=()=>{ x=(x*1103515245+12345)&0x7fffffff; return x/0x7fffffff; }; g.fillStyle=dk?'rgba(255,255,255,.035)':'rgba(0,0,0,.035)'; for(let i=0;i<2600;i++){ g.fillRect(rnd()*W,rnd()*H,1.2,1.2); } /* hạt mịn */
+    g.strokeStyle=dk?'rgba(255,255,255,.06)':'rgba(30,50,80,.07)'; g.lineWidth=1; for(let gx=50;gx<W;gx+=50){ g.beginPath(); g.moveTo(gx,0); g.lineTo(gx,H); g.stroke(); } for(let gy=50;gy<H;gy+=50){ g.beginPath(); g.moveTo(0,gy); g.lineTo(W,gy); g.stroke(); }
+    const e=g.createLinearGradient(0,H-14,0,H); e.addColorStop(0,'rgba(0,0,0,0)'); e.addColorStop(1,dk?'rgba(0,0,0,.35)':'rgba(40,50,60,.12)'); g.fillStyle=e; g.fillRect(0,H-14,W,14); /* mép trước */
+    BENCHTOP.set(k,cv); if(BENCHTOP.size>8) BENCHTOP.delete(BENCHTOP.keys().next().value); }
+  c.drawImage(cv,0,0,W,H); }
 /* ---- kim có quán tính ---- */
 const NEEDLE=new Map(); let rafQ=0;
 function needleFrac(o,target,key){ const k=(o.id||'icon')+'|'+(key||''), now=performance.now(); let st=NEEDLE.get(k); if(!st||o.icon){ st={f:target,t:now}; NEEDLE.set(k,st); return target; }
@@ -63,5 +74,5 @@ function click(){ if(store.get('lab.sound',true)===false) return; try{ ac=ac||ne
 /* ---- dây nối rủ theo đường dây xích (catenary gần đúng bằng parabol), đầu jack chuối ---- */
 function wirePath(p,q){ const L=Math.hypot(q[0]-p[0],q[1]-p[1]), sag=Math.min(70,10+L*0.16), N=Math.max(8,Math.round(L/14)), pts=[];
   for(let i=0;i<=N;i++){ const u=i/N; pts.push([p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u+sag*4*u*(1-u)]); } return pts; }
-window.ART={ rr:rr, shadow:shadow, casing:casing, metal:metal, glass:glass, post:post, lcd:lcd, lcdText:lcdText, cache:cache, needleFrac:needleFrac, dialFace:dialFace, needle:needle, click:click, wirePath:wirePath, dark:dark, LIGHT:LIGHT };
+window.ART={ benchTop:benchTop, rr:rr, shadow:shadow, casing:casing, metal:metal, glass:glass, post:post, lcd:lcd, lcdText:lcdText, cache:cache, needleFrac:needleFrac, dialFace:dialFace, needle:needle, click:click, wirePath:wirePath, dark:dark, LIGHT:LIGHT };
 })();

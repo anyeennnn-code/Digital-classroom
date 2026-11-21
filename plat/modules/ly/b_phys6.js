@@ -19,8 +19,8 @@ Object.assign(T,{
   props:[{k:'mat',l:'Vật',type:'select',o:MAT.map(m=>[m[0],m[1]])},{k:'V',l:'Cỡ vật',type:'select',num:true,o:[[12,'Nhỏ'],[20,'Vừa'],[32,'Lớn']]}],
   draw(c,o,s){ const m=densM(o); c.fillStyle='#D8DEE6'; c.strokeStyle=css('--ink'); c.lineWidth=1.2; c.fillRect(-200,80,150,24); c.strokeRect(-200,80,150,24); c.fillStyle='#BFC7D1'; c.fillRect(-180,66,110,14);
    c.fillStyle='#10202A'; c.fillRect(-170,86,90,14); c.fillStyle='#7CFC9A'; c.font='600 11px '+css('--f-mono'); c.textAlign='right'; if(!o.icon) c.fillText(o.p.on&&!o.p.inCyl?(s&&typeof dnRead==='function'?dnRead(s,o,'m').text:vn(m,1)+' g'):'0,0 g',-84,97);
-   const V1=50, V2=V1+(o.p.inCyl?o.p.V:0), sc=2; c.strokeStyle=css('--ink'); c.fillStyle='rgba(255,255,255,.35)'; c.fillRect(60,-110,70,214); c.strokeRect(60,-110,70,214); c.fillStyle='rgba(90,160,230,.45)'; c.fillRect(61,104-V2*sc,68,V2*sc);
-   c.fillStyle=css('--ink'); c.font='8px '+css('--f-body'); c.textAlign='left'; for(let v=0;v<=100;v+=5){ const y=104-v*sc; c.beginPath(); c.moveTo(60,y); c.lineTo(v%10?66:72,y); c.stroke(); if(v%10===0&&!o.icon) c.fillText(String(v),134,y+3); } if(!o.icon) c.fillText('mL',134,-118);
+   const V1=50, V2=V1+(o.p.inCyl?o.p.V:0), sc=0.84; c.strokeStyle=css('--ink'); c.fillStyle='rgba(255,255,255,.35)'; c.fillRect(60,-110,70,214); c.strokeRect(60,-110,70,214); c.fillStyle='rgba(90,160,230,.45)'; c.fillRect(61,104-V2*sc,68,V2*sc);
+   c.fillStyle=css('--ink'); c.font='8px '+css('--f-body'); c.textAlign='left'; for(let v=0;v<=250;v+=10){ const y=104-v*sc; c.beginPath(); c.moveTo(60,y); c.lineTo(v%50?66:72,y); c.stroke(); if(v%50===0&&!o.icon) c.fillText(String(v),134,y+3); } if(!o.icon) c.fillText('mL',134,-118);
    const col={al:'#BFC5CC',fe:'#6B6F75',cu:'#B5652E',st:'#9A8F80',pl:'#E6E2D6'}[o.p.mat], sz=8+o.p.V*0.5; c.fillStyle=col; c.strokeStyle='rgba(0,0,0,.35)';
    if(o.p.inCyl){ c.fillRect(95-sz/2,104-sz-2,sz,sz); c.strokeRect(95-sz/2,104-sz-2,sz,sz); } else if(o.p.on){ c.fillRect(-125-sz/2,66-sz,sz,sz); c.strokeRect(-125-sz/2,66-sz,sz,sz); } else { c.fillRect(-20-sz/2,104-sz,sz,sz); c.strokeRect(-20-sz/2,104-sz,sz,sz); } }},
  /* ---------- Lực đẩy Archimedes ---------- */
@@ -69,7 +69,7 @@ function pressP(o){ return 101325+o.p.liq*g0*o.p.h/100; }
 function oscF(o){ return o.p.src==='gen'?o.p.f:+o.p.src.slice(2); }
 
 /* ---------- bảng điều khiển ---------- */
-const BAL={range:[0,500],unit:'g',div:0.1,dec:1,noise:0.04,overrange:'OL',name:'Cân điện tử'}, CYL={range:[0,100],unit:'mL',div:1,dec:0,noise:0.3,overrange:'pin',name:'Bình chia độ'};
+const BAL={range:[0,240],unit:'g',div:0.1,dec:1,noise:0.04,overrange:'OL',name:'Cân điện tử'}, CYL={range:[0,250],unit:'mL',div:2,dec:0,noise:0.5,overrange:'pin',name:'Bình chia độ'};
 const dnCfg=s=>({cols:[{k:'m',l:'m',u:'g',dec:1,err:0.05},{k:'V1',l:'V₁',u:'mL',dec:0,err:0.5},{k:'V2',l:'V₂',u:'mL',dec:0,err:0.5}],level:window.MEAS?MEAS.level('ly',s.x.title_luu):'k79',x:'m',y:'V2',example:'m/(V2-V1)',
   hint:'Mỗi lần đo: đặt vật lên cân, rồi thả vật vào bình chia độ; bấm Ghi lần đo để chép số chỉ cân và bình chia độ vào sổ. Thêm cột tính để tự tính khối lượng riêng.'});
 function dnRead(s,o,what){ if(!window.MEAS) return what==='m'?{v:densM(o),text:vn(densM(o),1)+' g'}:{v:what==='V1'?50:50+o.p.V,text:''}; return what==='m'?MEAS.read(BAL,densM(o),{s:s,key:'bal',kind:'balance'}):MEAS.read(CYL,what==='V1'?50:50+o.p.V,{s:s,key:'cyl'+what,kind:'cylinder'}); }

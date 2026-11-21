@@ -174,7 +174,7 @@ function titEq(st){ const {b,f,Ca}=st, Cb=b.p.C*(st.cf||1); return (f.p.an==='Fe
 function indColor(ind,p){ if(ind==='pp'){ if(p<8.2) return null; return ['#E0218A',Math.min(.75,0.15+(p-8.2)*0.35),'hồng']; } if(ind==='mo'){ return p<3.1?['#D9342B',.65,'đỏ']:p<4.4?['#F08A24',.6,'da cam']:['#F2C230',.55,'vàng']; } return null; }
 function flaskColor(st){ const {b,f,q}=st; if(f.p.an==='Fe2'){ const ve=titEq(st); return q.V>ve+0.02?['#C2187F',Math.min(.6,0.15+(q.V-ve)*0.6),'hồng tím']:['#E8DFA8',.35,'vàng rất nhạt']; } const p=titPH(st,q.V); return p==null?null:indColor(f.p.ind,p); }
 Object.assign(T,{
- burette:{n:'Buret 50 mL trên giá',kind:'equip',w:90,h:420,d:'Chứa dung dịch chuẩn đã biết nồng độ. Mở khóa ở khung bên phải để nhỏ dung dịch xuống bình tam giác.',p:{tit:'NaOH',C:0.1},props:[{k:'tit',l:'Dung dịch chuẩn',type:'select',o:[['NaOH','NaOH'],['HCl','HCl'],['KMnO4','KMnO₄']]},{k:'C',l:'Nồng độ',type:'select',num:true,o:[[0.02,'0,02 M'],[0.05,'0,05 M'],[0.1,'0,1 M'],[0.2,'0,2 M']]}],
+ burette:{n:'Buret 25 mL trên giá',kind:'equip',w:90,h:420,d:'Chứa dung dịch chuẩn đã biết nồng độ. Mở khóa ở khung bên phải để nhỏ dung dịch xuống bình tam giác.',p:{tit:'NaOH',C:0.1},props:[{k:'tit',l:'Dung dịch chuẩn',type:'select',o:[['NaOH','NaOH'],['HCl','HCl'],['KMnO4','KMnO₄']]},{k:'C',l:'Nồng độ',type:'select',num:true,o:[[0.02,'0,02 M'],[0.05,'0,05 M'],[0.1,'0,1 M'],[0.2,'0,2 M']]}],
   draw(c,o,s){ const q=(s&&s.x.ti_td)||{V:0}; c.fillStyle='#4A586A'; c.fillRect(-40,200,80,10); c.fillRect(-36,-200,6,400); c.fillRect(-36,-150,40,6); c.fillStyle='rgba(190,215,240,.35)'; c.strokeStyle=css('--ink'); c.lineWidth=1.2; c.fillRect(-8,-190,16,300); c.strokeRect(-8,-190,16,300);
    const lv=-180+Math.min(50,q.V)*5.8; c.fillStyle=o.p.tit==='KMnO4'?'rgba(142,44,154,.75)':'rgba(170,205,235,.8)'; c.fillRect(-7,lv,14,110-lv); c.fillStyle=css('--muted'); for(let i=0;i<=50;i+=5){ c.fillRect(8,-180+i*5.8,i%10?3:6,1); if(i%10===0&&!o.icon) txt(c,String(i),22,-176+i*5.8,{s:8,c:css('--muted')}); }
    c.fillStyle='#4A586A'; c.fillRect(-12,110,24,8); c.beginPath(); c.moveTo(-3,118); c.lineTo(3,118); c.lineTo(1,140); c.lineTo(-1,140); c.fill(); if(q.auto){ c.fillStyle=o.p.tit==='KMnO4'?'#8E2C9A':'#7FB3E0'; c.beginPath(); c.arc(0,148+((s.time*80)%14),2.5,0,7); c.fill(); } }},
@@ -191,7 +191,7 @@ T.phcup.props=[{k:'sm',l:'Mẫu',type:'select',o:Object.keys(SAMP).map(k=>[k,SAM
 function univ(p){ const st=[[1,'#D7263D'],[3,'#F46036'],[5,'#F9C80E'],[7,'#7BC043'],[9,'#2E86AB'],[11,'#3D348B'],[13,'#5B2A86']]; for(let i=1;i<st.length;i++) if(p<=st[i][0]) return st[i-1][1]; return st[st.length-1][1]; }
 function nearPH(s,m){ let best=null; s.items.filter(o=>o.bench==='td'&&(o.t==='tflask'||o.t==='phcup')).forEach(o=>{ const d=Math.hypot(o.x-m.x,o.y-(m.y+70)); if(d<200&&(!best||d<best.d)){ let p; if(o.t==='phcup') p=SAMP[o.p.sm][1]; else { const st=titState(s); p=st?titPH(st,st.q.V):(o.p.an==='Fe2'?1.2:o.p.an==='NaOH'?13:o.p.an==='AcOH'?2.9:1); if(p==null) p=1.2; } best={d:d,p:p,o:o}; } }); return best; }
 /* buret, máy đo pH là dụng cụ đo (giai đoạn 3): buret đọc tới 0,05 mL, máy đo pH 0,01; có nhiễu mỗi lần đọc. Điểm cuối ghi vào sổ thí nghiệm. */
-const BUR={range:[0,50],unit:'mL',div:0.05,dec:2,noise:0.02,overrange:'pin',name:'Buret'}, PHM={range:[0,14],unit:'',div:0.01,dec:2,noise:0.02,overrange:'pin',name:'Máy đo pH'};
+const BUR={range:[0,25],unit:'mL',div:0.05,dec:2,noise:0.02,overrange:'pin',name:'Buret'}, PHM={range:[0,14],unit:'',div:0.01,dec:2,noise:0.02,overrange:'pin',name:'Máy đo pH'};
 function burRead(s,st){ return window.MEAS?MEAS.read(BUR,st.q.V,{s:s,key:'bur',kind:'buret'}):{v:st.q.V,text:vn(st.q.V,2)+' mL'}; }
 function phRead(s,p,i){ if(!window.MEAS) return {v:p,text:vn(p,2)}; return MEAS.read(PHM,p,{s:s,key:'ph'+(i==null?'':'|'+i),kind:'phmeter'}); }
 function tiCfg(s,st){ const fe=st.f.p.an==='Fe2'; return {cols:[{k:'V',l:'V '+TIT[st.b.p.tit][0],u:'mL',dec:2,err:0.05}],level:window.MEAS?MEAS.level('hoa',s.x.title_td):'lap',example:(fe?'5*':'')+String(st.b.p.C)+'*V/'+st.f.p.Va,
@@ -218,13 +218,13 @@ H.td={own:true,tip:'Đặt buret, bình tam giác (ngay dưới buret) và máy 
   $('#tiEnd',el).onclick=()=>{ const r=burRead(s,st); if(window.NOTEBOOK) NOTEBOOK.add(s,'ti_td',{V:r.v}); BENCH.note('Ghi số chỉ buret: '+r.text+'.'); BENCH.change(); };
   if(window.NOTEBOOK) NOTEBOOK.bind(el,s,'ti_td',tiCfg(s,st));
   const cv=$('#tiCh',el); if(cv) tiChart(s,st,cv); }};
-function titAdd(s,st,dv){ const q=st.q, c0=flaskColor(st), n0=c0?c0[2]:'không màu'; q.V=Math.min(50,+(q.V+dv).toFixed(3)); const p=titPH(st,q.V); if(p!=null&&one(s,'td','phmeter')){ const r=phRead(s,p,q.pts.length); q.pts.push([window.MEAS?MEAS.round(q.V,0.05):q.V,r.v]); } const c1=flaskColor(st), n1=c1?c1[2]:'không màu'; if(n1!==n0) BENCH.note('Dung dịch trong bình chuyển từ '+n0+' sang '+n1+' ở V = '+vn(q.V,2)+' mL.','good'); if(q.V>=50) q.auto=false; }
+function titAdd(s,st,dv){ const q=st.q, c0=flaskColor(st), n0=c0?c0[2]:'không màu'; q.V=Math.min(25,+(q.V+dv).toFixed(3)); const p=titPH(st,q.V); if(p!=null&&one(s,'td','phmeter')){ const r=phRead(s,p,q.pts.length); q.pts.push([window.MEAS?MEAS.round(q.V,0.05):q.V,r.v]); } const c1=flaskColor(st), n1=c1?c1[2]:'không màu'; if(n1!==n0) BENCH.note('Dung dịch trong bình chuyển từ '+n0+' sang '+n1+' ở V = '+vn(q.V,2)+' mL.','good'); if(q.V>=50) q.auto=false; }
 /* đường cong chuẩn độ: trước khi kết thúc chỉ có các điểm đã đo (khung trục theo số liệu, không theo điểm tương đương ẩn);
    sau khi bấm Kết thúc và xem đáp án mới vẽ đường lí thuyết và vạch V tương đương */
 function tiChart(s,st,cv){ const q=st.q, done=BENCH.done(s), mx=q.pts.reduce((a,p)=>Math.max(a,p[0]),0), ser=[], o={y0:0,y1:14,xlab:'V (mL)',ylab:'pH'};
   let x1=Math.max(10,Math.ceil((mx*1.15+1)/5)*5);
   if(done){ const ve=titEq(st); x1=Math.max(x1,Math.ceil(ve*2/5)*5); const th=[]; for(let v=0;v<=x1;v+=x1/200){ const p=titPH(st,v); if(p!=null) th.push([v,p]); } ser.push({pts:th,color:css('--line'),w:1.2,dash:true}); o.vlines=[{x:ve,t:'V tương đương'}]; }
-  ser.push({pts:q.pts,type:'dot',color:css('--c1'),r:3}); drawChart(cv,Object.assign(o,{x0:0,x1:Math.min(50,x1),series:ser})); }
+  ser.push({pts:q.pts,type:'dot',color:css('--c1'),r:3}); drawChart(cv,Object.assign(o,{x0:0,x1:Math.min(25,x1),series:ser})); }
 /* ========== TỐC ĐỘ, CÂN BẰNG, NHIỆT ========== */
 const RSYS={caco3:['CaCO₃ + HCl','CO₂'],zn:['Zn + HCl','H₂'],h2o2:['H₂O₂ phân hủy','O₂']};
 function rateK(o){ const p=o.p; let k={caco3:0.012,zn:0.006,h2o2:0.0006}[p.sys]; if(p.sys!=='h2o2') k*=p.C; else k*=p.C/1; k*=Math.pow(2,(p.T-25)/10); if(p.sys!=='h2o2'&&p.form==='bot') k*=5; if(p.sys==='h2o2'&&p.cat) k*=60; return k; }
