@@ -129,5 +129,5 @@ function meterTable(s,bench,res,valFn){ const M=s.items.filter(o=>o.bench===benc
     if(rd&&rd.damaged) h+='<tr><td colspan="3" class="msg bad">'+esc(T[o.t].n)+' bị đứt cầu chì vì vượt quá 2 lần giới hạn đo. Chọn thang đo lớn hơn rồi bấm Thay cầu chì đồng hồ.</td></tr>';
     else if(rd&&rd.over) h+='<tr><td colspan="3" class="msg bad">Kim '+lc(T[o.t].n)+' chạm đầu thang: giá trị cần đo lớn hơn giới hạn đo. Chọn thang đo lớn hơn.</td></tr>'; });
   return h+'</tbody></table></div>'; }
-window.PHYS={T:T,D:D,AX:AX,lbl:lbl,leads:leads,fI:fI,fU:fU,H:{},meterRead:meterRead,meterSpec:meterSpec,meterTable:meterTable};
+window.PHYS={T:T,D:D,AX:AX,lbl:lbl,leads:leads,fI:fI,fU:fU,H:{},meterRead:meterRead,meterSpec:meterSpec,meterTable:meterTable,res:R_,AMR:AMR,VMR:VMR};
 })();

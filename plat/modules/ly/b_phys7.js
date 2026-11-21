@@ -84,7 +84,7 @@ function fits(o){ const v=truth(o), M=o.t==='mruler'?RU:o.t==='mscale'?SC:o.t===
 /* thao tác đúng */
 function right(o){ const p=o.p; switch(o.t){ case 'mruler': return p.zero==='ok'&&p.eye==='ok'; case 'mscale': return p.zero==='ok'&&p.place==='mid'; case 'mtherm': return p.place==='in'; case 'mforce': return p.zero==='ok'&&p.hold==='v'; case 'mwatch': return true; } return true; }
 const RD={};
-function lcd(c,x,y,w,h,txt){ c.fillStyle='#1B2A20'; c.fillRect(x,y,w,h); c.fillStyle='#9CF5A8'; c.font='600 '+Math.round(h*0.62)+'px '+css('--f-mono'); c.textAlign='right'; c.fillText(txt,x+w-6,y+h*0.74); }
+function lcd(c,x,y,w,h,txt){ if(window.ART){ ART.lcd(c,x,y,w,h,ART.lcdText(txt),{digits:5}); return; } /* giai đoạn 5: màn LCD 7 đoạn */ c.fillStyle='#1B2A20'; c.fillRect(x,y,w,h); c.fillStyle='#9CF5A8'; c.font='600 '+Math.round(h*0.62)+'px '+css('--f-mono'); c.textAlign='right'; c.fillText(txt,x+w-6,y+h*0.74); }
 Object.assign(T,{
  mruler:{n:'Thước đo chiều dài và vật cần đo',kind:'equip',w:860,h:230,d:'Chọn vật, chọn thước, đặt vạch 0 và hướng nhìn ở khung Thuộc tính, rồi đọc số chỉ ở đầu kia của vật.',p:{obj:'pencil',tool:'tape',zero:'off',eye:'tilt'},
   props:[{k:'obj',l:'Vật cần đo',type:'select',o:opts(RO)},{k:'tool',l:'Dụng cụ',type:'select',o:opts(RU)},{k:'zero',l:'Cách đặt thước',type:'select',o:[['ok','Vạch 0 trùng một đầu vật'],['off','Đầu vật đặt ở vạch 1 cm']]},{k:'eye',l:'Cách đặt mắt',type:'select',o:[['ok','Mắt nhìn vuông góc với thước, ở ngang đầu vật'],['tilt','Mắt nhìn nghiêng']]}],

@@ -394,4 +394,5 @@ D.templates.push(
  ['Hình học phân tử theo VSEPR',s=>{ s.bench='nt'; A(s,'mol3d',300,300,{m:'CH4'}); A(s,'mol3d',680,300,{m:'H2O'}); },'nt'],
  ['Tinh thể ion NaCl',s=>{ s.bench='nt'; A(s,'nacl',480,300); },'nt'],
  ['Xu hướng biến đổi trong bảng tuần hoàn',s=>{ s.bench='nt'; A(s,'ptable',500,300,{prop:'r'}); },'nt']);
+C.tit={state:titState,bur:burRead,ph:phRead,pH:titPH,one:one,near:nearPH};
 })();

@@ -459,3 +459,8 @@ I18N.add({
 "Tính nồng độ NaOH và nhập vào ô Kết quả": "Calculate the NaOH concentration and enter it",
 "Nồng độ dung dịch NaOH": "NaOH concentration"
 });
+/* giai đoạn 5: thông số buret, máy đo pH */
+I18N.add({
+"Buret 50 mL, vạch chia 0,1 mL; đọc tới 0,05 mL": "50 mL burette, 0.1 mL divisions; read to 0.05 mL",
+"pH 0,00 – 14,00, ĐCNN 0,01": "pH 0.00 – 14.00, resolution 0.01"
+});

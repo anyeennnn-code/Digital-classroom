@@ -43,7 +43,7 @@ function say(s,ev){ const N=tp=>lc(nm(s,tp));
    case 'drop': return t('Cho')+' '+N(ev.t)+' '+t('vào')+' '+N(ev.tt); case 'wire': return t('Nối dây dẫn'); case 'delwire': return t('Tháo một dây dẫn');
    case 'prop': return t('Chỉnh')+' '+lc(t(ev.l||ev.key))+' '+t('của')+' '+N(ev.t)+': '+ev.vs; case 'act': return t(ev.l||ev.a);
    case 'rec': return t('Ghi một lần đo vào sổ thí nghiệm'); case 'btn': return t('Bấm')+' “'+t(ev.l)+'”'; case 'ppe': return t(ev.v?'Đeo kính bảo hộ':'Tháo kính bảo hộ');
-   case 'step': return t('Tự đánh dấu đã làm')+': '+t(ev.l); case 'done': return t('Kết thúc bài và xem đáp án'); default: return ev.m||ev.k; } }
+   case 'step': return t('Tự đánh dấu đã làm')+': '+t(ev.l); case 'read': return t(ev.l||'Đọc dụng cụ'); case 'done': return t('Kết thúc bài và xem đáp án'); default: return ev.m||ev.k; } }
 function vio(s,v){ const L=V(s); if(L.some(x=>x.id===v.id)) return false; v.n=(J(s).slice(-1)[0]||{n:0}).n; L.push(v); BENCH.note((v.kind==='order'?'':t('Sự cố an toàn')+': ')+v.m+(v.why?' '+v.why:''),'bad'); if(v.kind!=='order') alarm(v); return true; }
 /* trước khi thao tác có hiệu lực: chạy luật an toàn của môn. Trả về câu cảnh báo (nếu có) */
 function pre(s,ev){ if(!active(s)) return ''; const rs=R.rules[s.subj]||[], c=cx(s); let out='';
@@ -62,7 +62,9 @@ function gradeText(g){ if(!g) return ''; const a=g.a, dec=a.dec==null?3:a.dec; i
   return t('Kết quả của bạn')+' '+vn(g.v,dec)+(a.u?' '+a.u:'')+'; '+t('giá trị đúng')+' '+vn(g.val,dec)+(a.u?' '+a.u:'')+'; '+t('lệch')+' '+vn(g.dev*100,1)+' % ('+t('dung sai')+' '+vn(g.tol*100,1)+' %). '+t(g.ok?'Đạt: kết quả nằm trong dung sai của dụng cụ và nhiễu đo.':'Chưa đạt: kết quả lệch quá dung sai. Xem lại các bước, cách đọc dụng cụ và phép tính.'); }
 /* bảng kiểm: bước (tự động), vi phạm an toàn, mục giáo viên thêm */
 function checklist(s){ const d=def(s), st=FS(s), rows=[]; if(d&&d.steps) d.steps.forEach(p=>{ const x=st[p.id]; rows.push({l:p.l,state:!x?'miss':x.order?'order':'ok'}); });
-  V(s).filter(v=>v.kind==='safety').forEach(v=>rows.push({l:t('An toàn')+': '+t(v.l||v.m),state:'vio'})); if(d&&d.check) d.check.forEach(l=>rows.push({l:l,state:'self'})); return rows; }
+  V(s).filter(v=>v.kind==='safety').forEach(v=>rows.push({l:t('An toàn')+': '+t(v.l||v.m),state:'vio'}));
+  /* giai đoạn 5, mục 5.3: ở KHTN 6–7 (mức k6, k79), cách đặt mắt khi đọc ở ô Cận cảnh được tính vào bảng kiểm */
+  { const rd=J(s).filter(e=>e.k==='read'), lv=window.MEAS?MEAS.level(s.subj,key(s)):''; if(rd.length&&(lv==='k6'||lv==='k79')) rows.push({l:'Đặt mắt ngang vạch, nhìn vuông góc khi đọc dụng cụ',state:rd.every(e=>e.ok)?'ok':'tech'}); } if(d&&d.check) d.check.forEach(l=>rows.push({l:l,state:'self'})); return rows; }
 /* ---------- giao diện: thanh Quy trình, chuông sự cố, trình diễn ---------- */
 let host=null, alarmEl=null, aT=0;
 function alarm(v){ const m=$('#bdMain'); if(!m) return; if(!alarmEl){ alarmEl=document.createElement('div'); alarmEl.className='lf-alarm'; alarmEl.setAttribute('role','alert'); alarmEl.addEventListener('click',()=>{ alarmEl.hidden=true; }); m.appendChild(alarmEl); }

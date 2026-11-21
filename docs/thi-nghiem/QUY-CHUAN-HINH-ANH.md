@@ -1,0 +1,70 @@
+# Quy chuẩn hình ảnh “Phòng thực hành” (giai đoạn 5)
+
+Tài liệu này áp dụng cho mọi thiết bị vẽ trên bàn của Thí nghiệm ảo và STEM (kế hoạch tách hai phân hệ, mục 5.1–5.2). Bộ vẽ dùng chung nằm ở `plat/modules/thinghiem/art.js` (`window.ART`).
+
+## 1. Nguyên tắc
+
+- **Vẽ như vật thật ở phòng thực hành trường phổ thông**, không vẽ kí hiệu sơ đồ. Không dùng biểu tượng cảm xúc, nền gradient tím – xanh, màu neon, kiểu hoạt hình tròn trịa.
+- **Một nguồn sáng** từ trên trái. Bóng đổ mềm đổ về phía dưới phải (`ART.LIGHT = {dx:4, dy:5}`).
+  - Khung bàn tự vẽ bóng elip mờ dưới mọi thiết bị (`kind:'equip'`). Thiết bị có bóng riêng thì đặt `ownShadow:true`; không muốn có bóng thì đặt `shadow:false`.
+  - Khi đang kéo, thiết bị nổi lên 3 đơn vị và bóng giãn ra.
+- **Chất liệu:**
+  - vỏ nhựa đồng hồ xám mờ, góc bo nhỏ (`ART.casing`, tông `grey`, `dark`, `blue`, `cream`, `red`);
+  - kim loại có dải sáng tối (`ART.metal`);
+  - thủy tinh trong, có vệt phản quang, mép dày (`ART.glass`);
+  - chốt cắm đỏ (+) / đen (− hoặc COM) (`ART.post`).
+- **Đồng hồ kim** (`ART.dialFace`, `ART.needle`, `ART.needleFrac`):
+  - có cung thang đo và vạch theo đúng ĐCNN của thang;
+  - có số, đơn vị, gương chống thị sai, vít chỉnh không;
+  - kim có quán tính: tiến dần tới vị trí mới với hằng số thời gian 0,12 s.
+- **Máy đo hiện số** dùng màn LCD 7 đoạn có bóng mờ của đoạn tắt (`ART.lcd`). Số hiện trên màn là số chỉ của lõi đo lường `MEAS` (cùng khóa với khung kết quả), nên hình và bảng số liệu khớp nhau.
+- **Chất lỏng có mặt khum lõm.** Đáy mặt khum nằm đúng mức chất lỏng.
+- **Dây nối rủ tự nhiên** theo đường dây xích (`ART.wirePath`, độ võng 10 + 16 % chiều dài, tối đa 70):
+  - dây nối cực âm của nguồn hoặc chốt (−) của đồng hồ màu đen, dây còn lại màu đỏ;
+  - hai đầu có jack chuối;
+  - khi đang kéo dây, cực ở gần (dưới 45 đơn vị) sáng lên.
+- **Âm “cạch”** khi đặt thiết bị (`ART.click`); tắt bằng `store 'lab.sound' = false`.
+- **Trạng thái hỏng vẽ cụ thể**: đồng hồ đứt cầu chì (chữ đỏ, kim đỏ), ống nghiệm vỡ (đường nứt), lò xo hỏng.
+- **Chữ, số trên thiết bị luôn đứng thẳng** khi thiết bị xoay. Chữ trên hình qua `I18N.t` để theo ngôn ngữ.
+
+## 2. Kĩ thuật
+
+- Giữ Canvas 2D và hợp đồng `draw(c, o, s)`. Vẽ ba lớp: bóng đổ, thân, chi tiết.
+- **Phần tĩnh** (mặt thang đo, số) vẽ một lần vào canvas ẩn: `ART.cache(c, khóa, w, h, fn)`. Khóa gồm cả tỉ lệ vẽ và giao diện sáng / tối.
+- **Phần động** (kim, mực chất lỏng, số LCD, lửa) vẽ mỗi khung hình.
+- Kim còn đang chạy thì `ART` xin vẽ lại khung sau qua `BENCH.redraw()`.
+- **Hiệu năng:** 25 thiết bị trên bàn vẽ dưới 16 ms một khung (kiểm thử `t_gd5.js`).
+
+## 3. Ô Cận cảnh (mục 5.3)
+
+- Thiết bị khai báo `T[t].zoom = {kind:'dial'|'vscale', value(s, o)}`. Hàm `value` trả về:
+  - `v`: số chỉ MEAS;
+  - `lo`, `hi`, `div` (vạch chia), `unit`;
+  - `labels`, `maj`, `mid`, `ldec`;
+  - `dir`: 1 nếu số tăng xuống dưới, −1 nếu tăng lên trên;
+  - `fill` (màu chất lỏng có mặt khum) hoặc `pointer` (con trỏ);
+  - `span`: số vạch hiện mỗi bên;
+  - `par`: độ lệch thị sai tính theo ĐCNN khi mắt ở mép.
+- Khung bàn thêm nút **Đọc (cận cảnh)** ở khung Thuộc tính. Nút vẫn bấm được sau khi bài đã kết thúc.
+- **Thị sai:** kéo thanh Vị trí mắt hoặc kéo lên xuống trên hình.
+  - Mắt ngang vạch: kim trùng ảnh của nó trong gương, đáy mặt khum nằm đúng số chỉ.
+  - Mắt lệch: số đọc lệch tối đa `par` ĐCNN.
+- **Ghi nhận cách đọc** ghi `{k:'read', t, ok}` vào nhật kí (đúng khi mắt lệch không quá 0,12). Ở KHTN 6–7 (mức `k6`, `k79`), bảng kiểm của báo cáo có dòng “Đặt mắt ngang vạch, nhìn vuông góc khi đọc dụng cụ”.
+
+## 4. Thẻ trong kho dụng cụ (mục 5.5)
+
+- Ảnh thu nhỏ sinh từ chính hàm `draw`.
+- Dưới tên có một dòng thông số `T[t].spec` (GHĐ / ĐCNN), cũng hiện trong chú thích khi rê chuột.
+
+## 5. Tiến độ vẽ lại (mục 5.4)
+
+| Đợt | Thiết bị | Tình trạng |
+|---|---|---|
+| 1 – dụng cụ đo dùng chung | Ampe kế, vôn kế (đồng hồ bảng, kim có quán tính, chốt chuyển xuống dưới), nguồn một chiều (LCD, núm), cổng quang điện, đồng hồ đo thời gian hiện số (3 màn LCD), nhiệt kế điện tử, oát kế – jun kế, cân điện tử (bàn Nhiệt), áp kế Bourdon, lực kế lò xo (bàn Tĩnh học), buret 50 mL, máy đo pH; màn LCD của cân, đồng hồ bấm giây, nhiệt kế điện tử bàn Phòng thực hành | Xong (phiên bản 85) |
+| 1 – còn lại | Đồng hồ vạn năng số (cần cả phần mạch điện: một dụng cụ đổi được giữa vôn kế và ampe kế), cân đòn, ống đong, pipet | Chưa làm |
+| 2 – Vật lí | Bóng đèn, biến trở, công tắc, laser, khối bán trụ, bàn chia độ, xi lanh, bình cầu | Chưa làm |
+| 3 – Hóa học | Ống nghiệm, giá, cốc, bình tam giác, đèn cồn, kẹp gỗ, phễu, giấy lọc, tủ hút, lọ hóa chất có nhãn GHS | Chưa làm |
+| 4 – Sinh học | Kính hiển vi, lam kính, lamen, bộ đo thoát hơi nước, máy đo huyết áp | Chưa làm |
+| 5 – STEM | 64 thiết bị (giai đoạn 7) | Chưa làm |
+
+Ở đợt 1, mặt bàn chưa đổi sang lớp phủ epoxy xám đen hoặc men trắng. Thay mặt bàn ảnh hưởng mọi bàn nên để làm cùng đợt 2. Ảnh tham chiếu `docs/art/` chưa có.

@@ -807,3 +807,24 @@ I18N.add({
 "KHTN 6 – Các phép đo: đo nhiệt độ": "Natural Science 6 – Measurement: temperature",
 "KHTN 6 – Lực: đo lực": "Natural Science 6 – Forces: measuring force"
 });
+/* giai đoạn 5: thông số dụng cụ đo, vẽ lại đợt 1 */
+I18N.add({
+"Đứt cầu chì": "Fuse blown",
+"Ampe kế": "Ammeter",
+"Vôn kế": "Voltmeter",
+"GHĐ 6 mA – 3 A (4 thang), ĐCNN 0,2 mA – 0,1 A": "Range 6 mA – 3 A (4 ranges), smallest division 0.2 mA – 0.1 A",
+"GHĐ 3 V / 15 V, ĐCNN 0,1 V / 0,5 V": "Range 3 V / 15 V, smallest division 0.1 V / 0.5 V",
+"0 – 12 V, bước 0,5 V": "0 – 12 V in 0.5 V steps",
+"Đi-ốt phát hồng ngoại và tế bào quang điện, khe 25 mm": "Infrared emitter and photocell, 25 mm gap",
+"Thang 9,999 s, ĐCNN 0,001 s": "Range 9.999 s, resolution 0.001 s",
+"−10 °C đến 110 °C, ĐCNN 0,1 °C": "−10 °C to 110 °C, resolution 0.1 °C",
+"Công suất 0 – 200 W, điện năng ĐCNN 1 J": "Power 0 – 200 W, energy resolution 1 J",
+"GHĐ 500 g, ĐCNN 0,1 g": "Range 500 g, resolution 0.1 g",
+"0 – 400 kPa, vạch chia 5 kPa": "0 – 400 kPa, 5 kPa divisions",
+"GHĐ 5 N, ĐCNN 0,05 N": "Range 5 N, smallest division 0.05 N",
+"Thước kẻ 20 cm / 30 cm (ĐCNN 1 mm), thước dây 150 cm (1 cm)": "20 cm / 30 cm ruler (1 mm), 150 cm tape (1 cm)",
+"Cân điện tử 200 g (0,1 g), 2 kg (1 g); cân đồng hồ 5 kg (20 g)": "Electronic balance 200 g (0.1 g), 2 kg (1 g); 5 kg dial scale (20 g)",
+"Đồng hồ bấm giây ĐCNN 0,01 s": "Stopwatch, 0.01 s resolution",
+"Nhiệt kế rượu (1 °C), y tế 35 – 42 °C (0,1 °C), điện tử (0,1 °C)": "Alcohol thermometer (1 °C), clinical 35 – 42 °C (0.1 °C), digital (0.1 °C)",
+"Lực kế 1 N (0,02 N), 5 N (0,1 N)": "Spring balance 1 N (0.02 N), 5 N (0.1 N)"
+});
