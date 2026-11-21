@@ -13,7 +13,7 @@ I18N.add({
 });
 /* Bản dịch tên mẫu, thiết bị, thông số và lời nhận xét (06/11/2026) */
 I18N.add({
-"Buret 50 mL trên giá": "50 mL burette on a stand",
+"Buret 25 mL trên giá": "25 mL burette on a stand",
 "Bình phản ứng nối xi lanh đo khí": "Reaction flask connected to a gas syringe",
 "Bình tam giác 100 mL": "100 mL conical flask",
 "Bình tam giác chứa dung dịch cần chuẩn độ": "Conical flask with the solution to titrate",
@@ -461,6 +461,6 @@ I18N.add({
 });
 /* giai đoạn 5: thông số buret, máy đo pH */
 I18N.add({
-"Buret 50 mL, vạch chia 0,1 mL; đọc tới 0,05 mL": "50 mL burette, 0.1 mL divisions; read to 0.05 mL",
-"pH 0,00 – 14,00, ĐCNN 0,01": "pH 0.00 – 14.00, resolution 0.01"
+"Buret 25 mL, độ chia 0,05 mL; vạch dài mỗi 1 mL": "25 mL burette, 0.05 mL resolution; long marks every 1 mL",
+"pH 0,00 – 14,00, độ phân giải 0,01": "pH 0.00 – 14.00, resolution 0.01"
 });

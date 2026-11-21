@@ -42,12 +42,12 @@ Object.assign(T,{
 /* ---------------- dụng cụ đo ---------------- */
 const RU={r20:{n:'Thước kẻ 20 cm, ĐCNN 1 mm',G:20,d:0.1,dec:1},r30:{n:'Thước kẻ 30 cm, ĐCNN 1 mm',G:30,d:0.1,dec:1},tape:{n:'Thước dây 150 cm, ĐCNN 1 cm',G:150,d:1,dec:0}};
 const RO={pencil:['Bút chì',14,18],leaf:['Chiếc lá',6,11],book:['Quyển sách giáo khoa',24,27],desk:['Mặt bàn học',100,130]};
-const SC={e200:{n:'Cân điện tử 200 g, ĐCNN 0,1 g',G:200,d:0.1,dec:1,ov:'OL',dig:1},e2k:{n:'Cân điện tử 2 kg, ĐCNN 1 g',G:2000,d:1,dec:0,ov:'OL',dig:1},dial:{n:'Cân đồng hồ 5 kg, ĐCNN 20 g',G:5000,d:20,dec:0,ov:'pin'}};
+const SC={e200:{n:'Cân điện tử 240 g, ĐCNN 0,1 g',G:240,d:0.1,dec:1,ov:'OL',dig:1},e2k:{n:'Cân điện tử 2 kg, ĐCNN 1 g',G:2000,d:1,dec:0,ov:'OL',dig:1},dial:{n:'Cân đồng hồ 5 kg, ĐCNN 20 g',G:5000,d:20,dec:0,ov:'pin'}};
 const SO={apple:['Quả táo',150,220],case:['Hộp bút',80,140],cup:['Cốc nước',250,350],bag:['Túi gạo',900,1200]};
 const WA={sw:{n:'Đồng hồ bấm giây, ĐCNN 0,01 s',d:0.01,dec:2},clock:{n:'Đồng hồ treo tường, ĐCNN 1 s',d:1,dec:0}};
-const TH={lab:{n:'Nhiệt kế rượu −10 °C đến 110 °C, ĐCNN 1 °C',lo:-10,hi:110,d:1,dec:0},med:{n:'Nhiệt kế y tế 35 °C đến 42 °C, ĐCNN 0,1 °C',lo:35,hi:42,d:0.1,dec:1},dig:{n:'Nhiệt kế điện tử −50 °C đến 150 °C, ĐCNN 0,1 °C',lo:-50,hi:150,d:0.1,dec:1}};
+const TH={lab:{n:'Nhiệt kế (lỏng) 0 °C đến 100 °C, ĐCNN 1 °C',lo:0,hi:100,d:1,dec:0},med:{n:'Nhiệt kế y tế 35 °C đến 42 °C, ĐCNN 0,1 °C',lo:35,hi:42,d:0.1,dec:1},dig:{n:'Nhiệt kế điện tử −20 °C đến 110 °C, ĐCNN 0,1 °C',lo:-20,hi:110,d:0.1,dec:1}};
 const TW={ice:['Nước đá đang tan',0,0.6],cold:['Nước lạnh',12,20],warm:['Nước ấm',35,41],hot:['Nước nóng',62,80]};
-const FK={f1:{n:'Lực kế 1 N, ĐCNN 0,02 N',G:1,d:0.02,dec:2},f5:{n:'Lực kế 5 N, ĐCNN 0,1 N',G:5,d:0.1,dec:1}};
+const FK={f1:{n:'Lực kế 1 N, ĐCNN 0,02 N',G:1,d:0.02,dec:2},f25:{n:'Lực kế 2,5 N, ĐCNN 0,05 N',G:2.5,d:0.05,dec:2},f5:{n:'Lực kế 5 N, ĐCNN 0,1 N',G:5,d:0.1,dec:1}};
 const FO={w1:['1 quả nặng 50 g',50,50],w3:['3 quả nặng 50 g',150,150],case:['Hộp bút',90,140],bag:['Túi cát',300,420]};
 const opts=m=>Object.keys(m).map(k=>[k,m[k].n||m[k][0]]);
 function truth(o){ const p=o.p; switch(o.t){

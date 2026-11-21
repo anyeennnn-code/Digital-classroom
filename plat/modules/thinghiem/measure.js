@@ -60,26 +60,27 @@ function level(subj,ttl){ const y=typeof BENCH!=='undefined'&&BENCH.ycOf?BENCH.y
 function stats(vals,err){ const a=vals.filter(v=>typeof v==='number'&&isFinite(v)); if(!a.length) return null; const n=a.length, m=a.reduce((x,y)=>x+y,0)/n;
   const dr=a.reduce((x,y)=>x+Math.abs(y-m),0)/n; return {n:n,mean:m,dRand:dr,delta:dr+(err||0),spread:Math.max(...a)-Math.min(...a)}; }
 /* thư viện dụng cụ chuẩn dùng chung (giai đoạn 3, đợt 2). Mỗi bài có thể ghi đè bằng tham số thứ năm của MEAS.r */
+/* Dụng cụ chuẩn. Thông số đối chiếu với TT38/2021 (KHTN THCS) và TT39/2021 (Vật lí, Hóa học THPT) – bảng ở docs/thi-nghiem/THONG-SO-THIET-BI.md */
 const LIB={
   timer:{range:[0,99.999],unit:'s',div:0.001,dec:3,noise:0.0004,overrange:'OL',display:'digital',name:'Đồng hồ đo thời gian hiện số'},
   vsensor:{range:[-5,5],unit:'m/s',div:0.001,dec:3,noise:0.002,overrange:'pin',display:'digital',name:'Cảm biến chuyển động'},
   ruler:{range:[0,100],unit:'cm',div:0.1,dec:1,noise:0.04,overrange:'pin',display:'scale',name:'Thước có vạch chia milimét'},
   meter:{range:[0,2],unit:'m',div:0.001,dec:3,noise:0.0004,overrange:'pin',display:'scale',name:'Thước mét'},
-  thermo:{range:[-10,110],unit:'°C',div:0.1,dec:1,noise:0.05,overrange:'pin',display:'digital',name:'Nhiệt kế điện tử'},
+  thermo:{range:[-20,110],unit:'°C',div:0.1,dec:1,noise:0.05,overrange:'pin',display:'digital',name:'Nhiệt kế điện tử'},
   joule:{range:[0,99999],unit:'J',div:1,dec:0,noise:0.6,overrange:'OL',display:'digital',name:'Jun kế'},
-  bal:{range:[0,500],unit:'g',div:0.1,dec:1,noise:0.04,overrange:'OL',display:'digital',name:'Cân điện tử'},
-  balmg:{range:[0,100],unit:'g',div:0.01,dec:2,noise:0.004,overrange:'OL',display:'digital',name:'Cân điện tử (0,01 g)'},
-  pgauge:{range:[0,400],unit:'kPa',div:0.5,dec:1,noise:0.15,overrange:'pin',display:'needle',name:'Áp kế'},
+  bal:{range:[0,240],unit:'g',div:0.1,dec:1,noise:0.04,overrange:'OL',display:'digital',name:'Cân điện tử'},
+  balmg:{range:[0,240],unit:'g',div:0.01,dec:2,noise:0.004,overrange:'OL',display:'digital',name:'Cân điện tử (0,01 g)'},
+  pgauge:{range:[0,250],unit:'kPa',div:0.5,dec:1,noise:0.15,overrange:'pin',display:'needle',name:'Áp kế'},
   syringe:{range:[0,60],unit:'cm³',div:0.5,dec:1,noise:0.1,overrange:'pin',display:'scale',name:'Xi lanh có vạch chia'},
   protractor:{range:[-90,90],unit:'°',div:1,dec:0,noise:0.3,overrange:'pin',display:'scale',name:'Thước đo góc'},
-  force:{range:[0,5],unit:'N',div:0.05,dec:2,noise:0.015,overrange:'pin',display:'scale',name:'Lực kế'},
+  force:{range:[0,5],unit:'N',div:0.1,dec:1,noise:0.03,overrange:'pin',display:'scale',name:'Lực kế'},
   mN:{range:[0,50],unit:'mN',div:0.1,dec:1,noise:0.04,overrange:'pin',display:'digital',name:'Lực kế điện tử'},
   amp:{range:[0,5],unit:'A',div:0.1,dec:1,noise:0.03,overrange:'pin',display:'needle',name:'Ampe kế'},
   mV:{range:[-500,500],unit:'mV',div:0.1,dec:1,noise:0.05,overrange:'pin',display:'digital',name:'Milivôn kế'},
   manom:{range:[-10,10],unit:'kPa',div:0.01,dec:2,noise:0.004,overrange:'pin',display:'digital',name:'Cảm biến áp suất'}
 };
 /* đọc nhanh bằng dụng cụ chuẩn: MEAS.r(s, 'timer', giá trị thật, khóa, {ghi đè}) */
-function rd(s,kind,val,key,over){ const sp=Object.assign({},LIB[kind],over||{}); return read(sp,val,{s:s,key:kind+'|'+(key||''),kind:kind}); }
+function rd(s,kind,val,key,over){ const sp=Object.assign({},LIB[kind],over||{}); if(kind==='timer'&&!over&&val>9.9995){ sp.div=0.01; sp.dec=2; } /* đồng hồ đo thời gian hiện số: thang 9,999 s (0,001 s) tự chuyển sang thang 99,99 s */ return read(sp,val,{s:s,key:kind+'|'+(key||''),kind:kind}); }
 window.MEAS={ LIB:LIB, r:rd, sysInfo:sysInfo, device:device, rng:rng, hash:hash, read:read, tick:tick, quiet:quiet, level:level, stats:stats, round:round, dec:decOf,
   setQuiet:(s,v)=>{ if(s&&s.x){ if(v) s.x['quiet_'+benchKey(s)]=1; else delete s.x['quiet_'+benchKey(s)]; } } };
 })();

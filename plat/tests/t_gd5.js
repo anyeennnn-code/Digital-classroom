@@ -27,10 +27,10 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
   await open(p, 'ly', 'Mạch nối tiếp: đo I và U'); await p.waitForTimeout(300);
   await p.evaluate(() => BENCH.setLeft('cat')); await p.waitForTimeout(100);
   r = await p.evaluate(() => { const b = document.querySelector('#bdCat .bitem[data-t=ammeter] .bspec'); return b ? b.textContent : null; });
-  check('Kho dụng cụ: thẻ Ampe kế có dòng thông số dưới tên', /GHĐ 6 mA – 3 A/.test(r || ''), r);
+  check('Kho dụng cụ: thẻ Ampe kế có dòng thông số dưới tên (thang 1 A / 3 A theo TT38)', /Thang 1 A \/ 3 A/.test(r || ''), r);
   r = await p.evaluate(() => { const s = BENCH.S(), o = s.items.find((x) => x.t === 'ammeter'); return { terms: BENCH.def('ly').T.ammeter.terms(o), z: LABZOOM.value(o), tb: Array.from(document.querySelectorAll('#bdOut table tr')).map((tr) => tr.innerText).find((x) => /^Ampe kế/.test(x)) }; });
   const vTb = r.tb ? parseFloat(r.tb.split('\t').pop().replace(',', '.')) : NaN;
-  check('Ô Cận cảnh ampe kế: số chỉ ở mắt đúng bằng số chỉ trong bảng (lệch ≤ ½ ĐCNN), đúng thang đo', r.z && Math.abs(r.z.v - vTb) <= r.z.div / 2 + 1e-9 && r.z.div === 0.02 && r.z.hi === 0.6 && r.z.unit === 'A', JSON.stringify(r));
+  check('Ô Cận cảnh ampe kế: số chỉ ở mắt đúng bằng số chỉ trong bảng (lệch ≤ ½ ĐCNN), đúng thang đo', r.z && Math.abs(r.z.v - vTb) <= r.z.div / 2 + 1e-9 && r.z.div === 0.02 && r.z.hi === 1 && r.z.unit === 'A', JSON.stringify(r));
   r = await p.evaluate(() => { const s = BENCH.S(), o = s.items.find((x) => x.t === 'ammeter'), z = LABZOOM.value(o); return { a0: LABZOOM.apparent(z, 0), z: z.v, a1: LABZOOM.apparent(z, 0.8), a2: LABZOOM.apparent(z, -0.8), div: z.div }; });
   check('Thị sai: mắt ngang vạch đọc đúng; mắt thấp / cao đọc lệch ít nhất ½ ĐCNN theo hai phía', r.a0 === r.z && r.a1 - r.z >= r.div / 2 && r.z - r.a2 >= r.div / 2, JSON.stringify(r));
   await sel(p, 'ammeter'); await p.click('#bdProps [data-act=zoom]'); await p.waitForTimeout(300);
@@ -51,7 +51,7 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
   await open(p, 'hoa', 'Chuẩn độ dung dịch NaOH bằng dung dịch HCl'); await p.waitForTimeout(300);
   await p.evaluate(() => { for (let i = 0; i < 7; i++) document.querySelector('#bdOut [data-ti="1"]').click(); document.querySelector('#bdOut [data-ti="0.05"]').click(); });
   r = await p.evaluate(() => { const s = BENCH.S(), o = s.items.find((x) => x.t === 'burette'); return { z: LABZOOM.value(o), panel: document.getElementById('tiV').textContent }; });
-  check('Ô Cận cảnh buret: đáy mặt khum đúng số chỉ buret (0,05 mL), vạch chia 0,1 mL, số tăng dần xuống dưới', r.z && Math.abs(r.z.v - parseFloat(r.panel.replace(',', '.'))) < 1e-9 && r.z.div === 0.1 && r.z.dir === 1, JSON.stringify(r));
+  check('Ô Cận cảnh buret 25 mL: đáy mặt khum đúng số chỉ buret, độ chia 0,05 mL (TT39), số tăng dần xuống dưới', r.z && Math.abs(r.z.v - parseFloat(r.panel.replace(',', '.'))) < 1e-9 && r.z.div === 0.05 && r.z.hi === 25 && r.z.dir === 1, JSON.stringify(r));
   await sel(p, 'burette'); await p.click('#bdProps [data-act=zoom]'); await p.waitForTimeout(250);
   await (await p.$('.lzoom')).screenshot({ path: '/tmp/gd5_buret.png' });
   await p.evaluate(() => LABZOOM.close());
