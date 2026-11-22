@@ -27,10 +27,11 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
   await open(p, 'ly', 'Mạch nối tiếp: đo I và U'); await p.waitForTimeout(300);
   await p.evaluate(() => BENCH.setLeft('cat')); await p.waitForTimeout(100);
   r = await p.evaluate(() => { const b = document.querySelector('#bdCat .bitem[data-t=ammeter] .bspec'); return b ? b.textContent : null; });
-  check('Kho dụng cụ: thẻ Ampe kế có dòng thông số dưới tên (thang 1 A / 3 A theo TT38)', /Thang 1 A \/ 3 A/.test(r || ''), r);
+  check('Kho dụng cụ: thẻ Ampe kế có dòng thông số dưới tên (thang 1 A hiện số, 3 A kim)', /Thang 1 A hiện số/.test(r || ''), r);
+  await p.evaluate(() => { const s = BENCH.S(); s.items.forEach((o) => { if (o.t === 'ammeter') o.p.rng = '3'; }); BENCH.change(); }); await p.waitForTimeout(150);
   r = await p.evaluate(() => { const s = BENCH.S(), o = s.items.find((x) => x.t === 'ammeter'); return { terms: BENCH.def('ly').T.ammeter.terms(o), z: LABZOOM.value(o), tb: Array.from(document.querySelectorAll('#bdOut table tr')).map((tr) => tr.innerText).find((x) => /^Ampe kế/.test(x)) }; });
   const vTb = r.tb ? parseFloat(r.tb.split('\t').pop().replace(',', '.')) : NaN;
-  check('Ô Cận cảnh ampe kế: số chỉ ở mắt đúng bằng số chỉ trong bảng (lệch ≤ ½ ĐCNN), đúng thang đo', r.z && Math.abs(r.z.v - vTb) <= r.z.div / 2 + 1e-9 && r.z.div === 0.02 && r.z.hi === 1 && r.z.unit === 'A', JSON.stringify(r));
+  check('Ô Cận cảnh ampe kế: số chỉ ở mắt đúng bằng số chỉ trong bảng (lệch ≤ ½ ĐCNN), đúng thang đo', r.z && Math.abs(r.z.v - vTb) <= r.z.div / 2 + 1e-9 && r.z.div === 0.1 && r.z.hi === 3 && r.z.unit === 'A', JSON.stringify(r));
   r = await p.evaluate(() => { const s = BENCH.S(), o = s.items.find((x) => x.t === 'ammeter'), z = LABZOOM.value(o); return { a0: LABZOOM.apparent(z, 0), z: z.v, a1: LABZOOM.apparent(z, 0.8), a2: LABZOOM.apparent(z, -0.8), div: z.div }; });
   check('Thị sai: mắt ngang vạch đọc đúng; mắt thấp / cao đọc lệch ít nhất ½ ĐCNN theo hai phía', r.a0 === r.z && r.a1 - r.z >= r.div / 2 && r.z - r.a2 >= r.div / 2, JSON.stringify(r));
   await sel(p, 'ammeter'); await p.click('#bdProps [data-act=zoom]'); await p.waitForTimeout(300);
@@ -78,7 +79,7 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
   await sel(pd, 'gauge'); await pd.click('#bdProps [data-act=zoom]'); await pd.waitForTimeout(250);
   check('Giao diện tối: áp kế vẽ được, ô Cận cảnh mở được', !!(await pd.$('.lzoom canvas')) && await pd.evaluate(() => ART.dark()));
   const pe = await mk(null, 400, 'en');
-  await open(pe, 'ly', 'Mạch nối tiếp: đo I và U'); await pe.waitForTimeout(400); await sel(pe, 'ammeter');
+  await open(pe, 'ly', 'Mạch nối tiếp: đo I và U'); await pe.waitForTimeout(400); await pe.evaluate(() => { BENCH.S().items.forEach((o) => { if (o.t === 'ammeter') o.p.rng = '3'; }); BENCH.change(); }); await sel(pe, 'ammeter');
   r = await pe.evaluate(() => document.querySelector('#bdProps [data-act=zoom]').textContent);
   await pe.click('#bdProps [data-act=zoom]'); await pe.waitForTimeout(250);
   const r2 = await pe.evaluate(() => ({ w: document.querySelector('.lzoom').getBoundingClientRect().width, sw: document.documentElement.scrollWidth, st: document.querySelector('.lzoom-st').textContent }));

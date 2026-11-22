@@ -464,3 +464,4 @@ I18N.add({
 "Buret 25 mL, độ chia 0,05 mL; vạch dài mỗi 1 mL": "25 mL burette, 0.05 mL resolution; long marks every 1 mL",
 "pH 0,00 – 14,00, độ phân giải 0,01": "pH 0.00 – 14.00, resolution 0.01"
 });
+I18N.add({"Mẫu lấy bằng pipet 10 mL, độ chia 0,1 mL (TT39 sửa bởi TT26/2023)":"Sample taken with a 10 mL pipette, 0.1 mL graduations (Circular 39 as amended by Circular 26/2023)"});

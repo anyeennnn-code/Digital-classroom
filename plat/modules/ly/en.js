@@ -533,7 +533,7 @@ I18N.add({'Khối lượng riêng, chất lỏng':'Density, liquids','Âm thanh,
  'Áp suất chất lỏng':'Liquid pressure','Áp suất tại đầu đo p':'Pressure at the probe p','Áp suất khí quyển p₀':'Atmospheric pressure p₀','Áp suất do chất lỏng Δp = p − p₀ = ρgh':'Pressure due to the liquid Δp = p − p₀ = ρgh',
  'Số ô ứng với một chu kì':'Divisions per period','Tần số f = 1/T':'Frequency f = 1/T','Biên độ tín hiệu':'Signal amplitude','Bấm Dừng ở thanh trên để giữ hình trên màn khi đếm số ô.':'Click Stop in the top bar to freeze the trace while counting divisions.'});
 /* giai đoạn 3: ampe kế, vôn kế, cân, bình chia độ */
-I18N.add({'Thang đo':'Range','0 – 6 mA (ĐCNN 0,2 mA)':'0 – 6 mA (smallest division 0.2 mA)','0 – 60 mA (ĐCNN 2 mA)':'0 – 60 mA (smallest division 2 mA)','0 – 1 A (ĐCNN 0,02 A)':'0 – 1 A (smallest division 0.02 A)','0 – 0,6 A (ĐCNN 0,02 A)':'0 – 0.6 A (smallest division 0.02 A)','0 – 3 A (ĐCNN 0,1 A)':'0 – 3 A (smallest division 0.1 A)',
+I18N.add({'Thang đo':'Range','0 – 6 mA (ĐCNN 0,2 mA)':'0 – 6 mA (smallest division 0.2 mA)','0 – 60 mA (ĐCNN 2 mA)':'0 – 60 mA (smallest division 2 mA)','0 – 1 A (hiện số, độ phân giải 1 mA)':'0 – 1 A (digital, 1 mA resolution)','0 – 0,6 A (ĐCNN 0,02 A)':'0 – 0.6 A (smallest division 0.02 A)','0 – 3 A (ĐCNN 0,1 A)':'0 – 3 A (smallest division 0.1 A)',
  '0 – 6 V (ĐCNN 0,1 V)':'0 – 6 V (smallest division 0.1 V)','0 – 12 V (ĐCNN 0,1 V)':'0 – 12 V (smallest division 0.1 V)','Thay cầu chì đồng hồ':'Replace the meter fuse','Số chỉ':'Reading','chưa nối':'not connected',
  'Chưa có ampe kế, vôn kế trên bàn nên chưa đọc được số đo. Kéo dụng cụ đo từ tab Thiết bị và mắc vào mạch.':'There is no ammeter or voltmeter on the bench, so nothing can be read. Drag a meter from the Equipment tab and connect it.',
  'Ghi lần đo':'Record trial','Số chỉ cân':'Balance reading','Mực nước ban đầu V₁ (bình chia độ)':'Initial water level V₁ (graduated cylinder)','Mực nước khi thả vật V₂':'Water level with the object V₂','Khối lượng riêng ρ = m/V, với thể tích vật V = V₂ − V₁ (1 mL = 1 cm³).':'Density ρ = m/V, where the object volume V = V₂ − V₁ (1 mL = 1 cm³).',
@@ -813,7 +813,7 @@ I18N.add({
 "Đứt cầu chì": "Fuse blown",
 "Ampe kế": "Ammeter",
 "Vôn kế": "Voltmeter",
-"Thang 1 A / 3 A (cấp chính xác 2,5), thêm 6 mA, 60 mA": "Ranges 1 A / 3 A (accuracy class 2.5), plus 6 mA, 60 mA",
+"Thang 1 A hiện số (1 mA), 3 A kim (ĐCNN 0,1 A); thêm 6 mA, 60 mA": "Ranges 1 A digital (1 mA), 3 A analog (0.1 A divisions); plus 6 mA, 60 mA",
 "Thang 6 V / 12 V, ĐCNN 0,1 V (cấp chính xác 2,5)": "Ranges 6 V / 12 V, smallest division 0.1 V (accuracy class 2.5)",
 "GHĐ 3 V / 15 V, ĐCNN 0,1 V / 0,5 V": "Range 3 V / 15 V, smallest division 0.1 V / 0.5 V",
 "Một chiều 0 – 24 V (3 A), bước 0,5 V": "DC 0 – 24 V (3 A) in 0.5 V steps",
