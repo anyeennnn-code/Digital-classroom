@@ -19,7 +19,7 @@ Tài liệu này áp dụng cho mọi thiết bị vẽ trên bàn của Thí ng
   - kim có quán tính: tiến dần tới vị trí mới với hằng số thời gian 0,12 s.
 - **Máy đo hiện số** dùng màn LCD 7 đoạn có bóng mờ của đoạn tắt (`ART.lcd`). Số hiện trên màn là số chỉ của lõi đo lường `MEAS` (cùng khóa với khung kết quả), nên hình và bảng số liệu khớp nhau.
 - **Chất lỏng có mặt khum lõm.** Đáy mặt khum nằm đúng mức chất lỏng.
-- **Dây nối rủ tự nhiên** theo đường dây xích (`ART.wirePath`, độ võng 10 + 16 % chiều dài, tối đa 70):
+- **Dây nối cố định** (giáo viên chọn 22/11/2026, thay dây rủ của phiên bản 85): đoạn thẳng nếu hai cực cùng hàng hoặc cùng cột, còn lại gấp khúc vuông góc qua điểm giữa như sơ đồ mạch (`wirePts` trong builder.js). Hàm `ART.wirePath` (dây rủ) vẫn giữ trong art.js nhưng không dùng.
   - dây nối cực âm của nguồn hoặc chốt (−) của đồng hồ màu đen, dây còn lại màu đỏ;
   - hai đầu có jack chuối;
   - khi đang kéo dây, cực ở gần (dưới 45 đơn vị) sáng lên.

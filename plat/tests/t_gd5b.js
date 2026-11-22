@@ -56,6 +56,9 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
   r = await p.evaluate(() => { const T = BENCH.def('ly').T; const t0 = performance.now(); const cv = document.createElement('canvas'); cv.width = 1000; cv.height = 600; const c = cv.getContext('2d'); for (let i = 0; i < 25; i++) { const k = ['bulb', 'rheo', 'switch', 'laser', 'half'][i % 5]; c.save(); c.translate(100 + (i % 5) * 180, 100 + Math.floor(i / 5) * 100); T[k].draw(c, { id: 'p' + i, t: k, p: JSON.parse(JSON.stringify(T[k].p)), rot: 0 }, BENCH.S()); c.restore(); } return performance.now() - t0; });
   check('25 thiết bị đợt 2 vẽ dưới 16 ms', r < 16, r.toFixed(1) + ' ms');
 
+  r = await p.evaluate(() => { const G = BENCH.wireGeom(); return G.length > 0 && G.every((P) => P.length <= 4 && P.every((q, i) => !i || Math.abs(q[0] - P[i - 1][0]) < 1e-9 || Math.abs(q[1] - P[i - 1][1]) < 1e-9)); });
+  check('Dây nối cố định: đoạn thẳng hoặc gấp khúc vuông góc (không rủ võng)', r === true, String(r));
+
   // ---- mặt bàn ----
   const px = async (pg) => pg.evaluate(() => { const cv = document.querySelector('#bdCv') || document.querySelector('#bdMain canvas'); const d = cv.getContext('2d').getImageData(6, 6, 1, 1).data; return [d[0], d[1], d[2]]; });
   await open(p, 'ly', 'Biến trở điều chỉnh độ sáng đèn'); await p.waitForTimeout(300);
