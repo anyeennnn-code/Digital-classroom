@@ -18,7 +18,7 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
 
   // ---- hạ tầng vẽ ----
   r = await p.evaluate(() => { const P = ART.wirePath([0, 0], [200, 0]); return { n: P.length, mid: P[Math.floor(P.length / 2)][1], lcd: ART.lcdText('0,045 s'), ol: ART.lcdText('OL'), neg: ART.lcdText('−1,5 °C') }; });
-  check('ART: dây rủ theo đường dây xích (điểm giữa thấp hơn hai đầu); chuỗi LCD đổi dấu phẩy thành dấu chấm, giữ OL, dấu trừ', r.n > 8 && r.mid > 20 && r.lcd === '0.045' && r.ol === 'OL' && r.neg === '-1.5', JSON.stringify(r));
+  check('ART: hàm dây rủ (giữ lại, bàn dùng dây cố định từ phiên bản 88); chuỗi LCD đổi dấu phẩy thành dấu chấm, giữ OL, dấu trừ', r.n > 8 && r.mid > 20 && r.lcd === '0.045' && r.ol === 'OL' && r.neg === '-1.5', JSON.stringify(r));
   const D1 = { ly: ['ammeter', 'voltmeter', 'dcsrc', 'timer', 'gate', 'thermo', 'joule', 'scale', 'gauge', 'sbal', 'mruler', 'mscale', 'mwatch', 'mtherm', 'mforce'], hoa: ['burette', 'phmeter'] };
   r = await p.evaluate((D1) => Object.entries(D1).flatMap(([k, L]) => L.filter((t) => !BENCH.def(k).T[t].spec).map((t) => k + ':' + t)), D1);
   check('17 dụng cụ đo đợt 1 đều có dòng thông số (GHĐ / ĐCNN) cho kho dụng cụ', r.length === 0, JSON.stringify(r));
