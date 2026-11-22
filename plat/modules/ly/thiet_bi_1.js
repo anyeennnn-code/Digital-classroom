@@ -16,6 +16,11 @@ function meterSpecOf(o){ return P.meterSpec(o); }
 function meterDraw(c,o,s){ const sp=meterSpecOf(o), am=o.t==='ammeter', unit=sp.unit, rng=o.p.rng;
   A.casing(c,-46,-38,92,74,6,'dark');
   c.save(); c.strokeStyle='#5E6670'; c.lineWidth=3; c.beginPath(); c.moveTo(-50,22); c.lineTo(-42,22); c.moveTo(42,22); c.lineTo(50,22); c.stroke(); c.restore(); /* tai chốt nối */
+  if(sp.digital){ upright(c,o,()=>{ const r=P.res(o), rd=!o.icon&&r?P.meterRead(s,o,am?r.I:r.U):null; c.fillStyle='#1E242C'; A.rr(c,-40,-33,80,36,4); c.fill();
+      A.lcd(c,-36,-29,72,24,rd?(rd.damaged?'----':A.lcdText(rd.text)):'0.000',{digits:5,unit:unit}); txt(c,'DC',-30,8,{c:'#AEB9C8',s:6});
+      A.post(c,-30,22,'red'); A.post(c,30,22,'black'); txt(c,'+',-30,11,{c:'#F2B8B5',s:8}); txt(c,'−',30,11,{c:'#D7DCE2',s:8});
+      txt(c,I18N.t('Ampe kế'),0,14,{c:'#D7DCE2',s:6.5,w:500}); txt(c,'0 – 1 A · 1 mA',0,26,{c:'#D7DCE2',s:6,w:500});
+      if(rd&&rd.damaged) txt(c,I18N.t('Đứt cầu chì'),0,46,{c:'#B3261E',s:9}); }); return; } /* thang 1 A hiện số */
   upright(c,o,()=>{ c.save(); c.translate(0,-15); A.cache(c,'dial|'+o.t+'|'+rng,78,40,g=>{ const n=TICKS(sp), lb=LAB[LKEY(o)]||['0',String(sp.range[1])], mj=n/(lb.length-1); A.dialFace(g,{w:76,h:38,cy:15,R:24,a0:-PI*0.8,a1:-PI*0.2,n:n,maj:mj,mid:mj/2,labels:lb,unit:unit,fs:6,ufs:9,sub:'DC'}); }); c.restore();
     const r=P.res(o), rd=!o.icon&&r?P.meterRead(s,o,am?r.I:r.U):null, fr=rd&&rd.v!=null?(rd.v-sp.range[0])/(sp.range[1]-sp.range[0]):rd&&rd.over?1.03:0;
     const f=A.needleFrac(o,Math.max(-0.02,Math.min(1.03,fr))), a=-PI*0.8+PI*0.6*f; A.needle(c,0,0,24,a,rd&&rd.damaged?'#B3261E':'#141414');
@@ -23,8 +28,8 @@ function meterDraw(c,o,s){ const sp=meterSpecOf(o), am=o.t==='ammeter', unit=sp.
     txt(c,I18N.t(am?'Ampe kế':'Vôn kế'),0,14,{c:'#D7DCE2',s:6.5,w:500}); txt(c,sp.l.replace(/\s*\(.*\)/,''),0,26,{c:'#D7DCE2',s:6,w:500});
     if(rd&&rd.damaged){ txt(c,I18N.t('Đứt cầu chì'),0,46,{c:'#B3261E',s:9}); } }); }
 ['ammeter','voltmeter'].forEach(k=>{ const tp=T[k]; if(!tp) return; tp.draw=meterDraw; tp.terms=()=>[[-50,22],[50,22]]; tp.ownShadow=false;
-  tp.spec=k==='ammeter'?'Thang 1 A / 3 A (cấp chính xác 2,5), thêm 6 mA, 60 mA':'Thang 6 V / 12 V, ĐCNN 0,1 V (cấp chính xác 2,5)';
-  tp.zoom={kind:'dial',value(s,o){ const sp=meterSpecOf(o), r=P.res(o), rd=r?P.meterRead(s,o,k==='ammeter'?r.I:r.U):null; return {v:rd&&rd.v!=null?rd.v:sp.range[0],lo:sp.range[0],hi:sp.range[1],div:sp.div,unit:sp.unit,labels:LAB[LKEY(o)],maj:TICKS(sp)/((LAB[LKEY(o)]||[0,0]).length-1),mid:TICKS(sp)/((LAB[LKEY(o)]||[0,0]).length-1)/2,par:0.9,text:rd?rd.text:'—'}; }}; });
+  tp.spec=k==='ammeter'?'Thang 1 A hiện số (1 mA), 3 A kim (ĐCNN 0,1 A); thêm 6 mA, 60 mA':'Thang 6 V / 12 V, ĐCNN 0,1 V (cấp chính xác 2,5)';
+  tp.zoom={kind:'dial',value(s,o){ const sp=meterSpecOf(o); if(sp.digital) return null; const r=P.res(o), rd=r?P.meterRead(s,o,k==='ammeter'?r.I:r.U):null; return {v:rd&&rd.v!=null?rd.v:sp.range[0],lo:sp.range[0],hi:sp.range[1],div:sp.div,unit:sp.unit,labels:LAB[LKEY(o)],maj:TICKS(sp)/((LAB[LKEY(o)]||[0,0]).length-1),mid:TICKS(sp)/((LAB[LKEY(o)]||[0,0]).length-1)/2,par:0.9,text:rd?rd.text:'—'}; }}; });
 /* ---- nguồn điện một chiều: vỏ máy, màn LCD, núm chỉnh, chốt đỏ / đen ---- */
 if(T.dcsrc){ T.dcsrc.spec='Một chiều 0 – 24 V (3 A), bước 0,5 V'; T.dcsrc.draw=function(c,o){ A.casing(c,-56,-38,112,76,6,'grey');
   c.save(); c.strokeStyle='#5E6670'; c.lineWidth=3; c.beginPath(); c.moveTo(-65,22); c.lineTo(-38,22); c.moveTo(38,22); c.lineTo(65,22); c.stroke(); c.restore();

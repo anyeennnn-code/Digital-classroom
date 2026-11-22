@@ -21,10 +21,16 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
   r = await p.evaluate(() => { const s = { bench: 'z', x: { title_z: 'Bài thử', quiet_z: 1 } }; return [MEAS.r(s, 'timer', 1.23456, 'a').text, MEAS.r(s, 'timer', 12.3456, 'b').text]; });
   check('Đồng hồ đo thời gian hiện số: thang 9,999 s (0,001 s), tự sang thang 99,99 s', /^1,23[45] s$/.test(r[0]) && /^12,3[45] s$/.test(r[1]), JSON.stringify(r));
   r = await p.evaluate(() => ({ a: Object.keys(PHYS.AMR), v: Object.keys(PHYS.VMR), a1: PHYS.AMR['1'], v12: PHYS.VMR['12'], old: PHYS.meterSpec({ t: 'ammeter', p: { rng: '0.6' } }).range[1], oldv: PHYS.meterSpec({ t: 'voltmeter', p: { rng: '15' } }).range[1], defA: BENCH.def('ly').T.ammeter.p.rng, defV: BENCH.def('ly').T.voltmeter.p.rng, E: BENCH.def('ly').T.dcsrc.props[0].max }));
-  check('Ampe kế thang 1 A, 3 A (thêm 6 mA, 60 mA của đồng hồ đa năng); vôn kế 6 V, 12 V ĐCNN 0,1 V (TT38 mục 22, 23)', r.a.join() === '1,3,0.06,0.006' && r.v.join() === '6,12' && r.a1.div === 0.02 && r.v12.div === 0.1 && r.defA === '1' && r.defV === '12', JSON.stringify(r));
+  check('Ampe kế thang 1 A hiện số (1 mA), 3 A kim (thêm 6 mA, 60 mA của đồng hồ đa năng); vôn kế 6 V, 12 V ĐCNN 0,1 V (TT38 mục 22, 23)', r.a.join() === '1,3,0.06,0.006' && r.v.join() === '6,12' && r.a1.div === 0.001 && r.a1.digital && r.v12.div === 0.1 && r.defA === '1' && r.defV === '12', JSON.stringify(r));
   check('Bài đã lưu với thang cũ (0,6 A, 15 V) mở ra thang gần nhất (1 A, 12 V); nguồn một chiều 0 – 24 V (biến áp nguồn)', r.old === 1 && r.oldv === 12 && r.E === 24, JSON.stringify(r));
   r = await p.evaluate(() => { const T = BENCH.def('ly').T; return { f: T.mforce.props.find((x) => x.k === 'tool').o.map((x) => x[0]), t: T.mtherm.props.find((x) => x.k === 'tool').o.map((x) => x[1]), sc: T.mscale.props.find((x) => x.k === 'tool').o.map((x) => x[1]) }; });
   check('Phòng thực hành: lực kế 1 N, 2,5 N, 5 N; nhiệt kế lỏng 0 – 100 °C (1 °C), điện tử −20 – 110 °C; cân điện tử 240 g (TT38 mục 18, 26, 52)', r.f.join() === 'f1,f25,f5' && r.t.some((x) => /0 °C đến 100 °C, ĐCNN 1 °C/.test(x)) && r.t.some((x) => /−20 °C đến 110 °C/.test(x)) && r.sc.some((x) => /240 g/.test(x)), JSON.stringify(r));
+
+  await open(p, 'ly', 'Mạch nối tiếp: đo I và U'); await p.waitForTimeout(300);
+  r = await p.evaluate(() => { const s = BENCH.S(), o = s.items.find((x) => x.t === 'ammeter'); o.p.rng = '1'; BENCH.change(); const rd = PHYS.meterRead(s, o, PHYS.res(o).I); return { z: LABZOOM.value(o), text: rd.text, tb: Array.from(document.querySelectorAll('#bdOut table tr')).map((tr) => tr.innerText).find((x) => /^Ampe kế/.test(x)) }; });
+  check('Ampe kế thang 1 A hiện số: số chỉ 3 chữ số thập phân (1 mA), không có ô Cận cảnh thị sai (dụng cụ hiện số)', r.z === null && /^0,\d{3} A$/.test(r.text) && /hiện số/.test(r.tb || ''), JSON.stringify(r));
+  r = await p.evaluate(() => BENCH.def('hoa').T.tflask.spec);
+  check('Pipet 10 mL độ chia 0,1 mL (TT39 Hóa học III.1.24 sửa bởi TT26/2023)', /pipet 10 mL, độ chia 0,1 mL/.test(r || ''), r);
 
   // ---- buret 25 mL ----
   await open(p, 'hoa', 'Chuẩn độ dung dịch NaOH bằng dung dịch HCl'); await p.waitForTimeout(300);
@@ -62,7 +68,7 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
   const pe = await mk(null, 1440, 'en'); await open(pe, 'ly', 'Biến trở điều chỉnh độ sáng đèn'); await pe.waitForTimeout(300);
   await pe.evaluate(() => BENCH.setLeft('cat')); await pe.waitForTimeout(200);
   r = await pe.evaluate(() => Array.from(document.querySelectorAll('#bdCat .bspec')).map((x) => x.textContent).join(' | '));
-  check('English: dòng thông số thiết bị đợt 2 và dụng cụ đo đã dịch', /Sliding rheostat/.test(r) && /Filament lamp/.test(r) && /Ranges 1 A \/ 3 A/.test(r) && /DC 0 – 24 V/.test(r), r.slice(0, 400));
+  check('English: dòng thông số thiết bị đợt 2 và dụng cụ đo đã dịch', /Sliding rheostat/.test(r) && /Filament lamp/.test(r) && /Ranges 1 A digital/.test(r) && /DC 0 – 24 V/.test(r), r.slice(0, 400));
 
   // ---- 400 px ----
   const pm = await mk(null, 400); await open(pm, 'ly', 'Định luật khúc xạ: đo chiết suất bằng khối bán trụ'); await pm.waitForTimeout(300);

@@ -9,10 +9,11 @@ const R_=o=>{ const s=BENCH.S(), r=s&&s.x['res_'+o.bench]; return r&&r.el?r.el[o
 /* ---- ampe kế, vôn kế là dụng cụ đo thật (giai đoạn 3): thang đo, độ chia nhỏ nhất, nhiễu mỗi lần đọc (MEAS), kim chạm đầu thang khi vượt GHĐ,
    vượt quá 2 lần GHĐ thì đứt cầu chì đồng hồ (Hỏng – bấm Thay cầu chì đồng hồ); mắc ngược cực thì kim lệch về dưới số 0 (đọc 0). ---- */
 /* thông số theo TT38/2021 (KHTN, thiết bị dùng chung mục 22, 23): ampe kế một chiều thang 1 A và 3 A, cấp chính xác 2,5; vôn kế thang 6 V và 12 V, ĐCNN 0,1 V.
+   Thang 1 A hiện số, độ phân giải 1 mA (giáo viên chọn 22/11/2026, theo cảm biến dòng điện ±1 A – 1 mA của TT38 mục 15, TT39 Vật lí mục 15 sửa bởi TT26/2023); thang 3 A dùng kim, ĐCNN 0,1 A.
    Thang 6 mA, 60 mA: theo thang mA của đồng hồ đo điện đa năng (TT38 mục 7, TT39 Vật lí mục 6), dùng cho điốt, LED, điện trở nhiệt. Chi tiết: docs/thi-nghiem/THONG-SO-THIET-BI.md */
-const AMR={'1':{range:[0,1],unit:'A',div:0.02,dec:2,k:1,l:'0 – 1 A (ĐCNN 0,02 A)'},'3':{range:[0,3],unit:'A',div:0.1,dec:1,k:1,l:'0 – 3 A (ĐCNN 0,1 A)'},'0.06':{range:[0,60],unit:'mA',div:2,dec:0,k:1000,l:'0 – 60 mA (ĐCNN 2 mA)'},'0.006':{range:[0,6],unit:'mA',div:0.2,dec:1,k:1000,l:'0 – 6 mA (ĐCNN 0,2 mA)'}};
+const AMR={'1':{range:[0,1],unit:'A',div:0.001,dec:3,k:1,digital:true,l:'0 – 1 A (hiện số, độ phân giải 1 mA)'},'3':{range:[0,3],unit:'A',div:0.1,dec:1,k:1,l:'0 – 3 A (ĐCNN 0,1 A)'},'0.06':{range:[0,60],unit:'mA',div:2,dec:0,k:1000,l:'0 – 60 mA (ĐCNN 2 mA)'},'0.006':{range:[0,6],unit:'mA',div:0.2,dec:1,k:1000,l:'0 – 6 mA (ĐCNN 0,2 mA)'}};
 const VMR={'6':{range:[0,6],unit:'V',div:0.1,dec:1,k:1,l:'0 – 6 V (ĐCNN 0,1 V)'},'12':{range:[0,12],unit:'V',div:0.1,dec:1,k:1,l:'0 – 12 V (ĐCNN 0,1 V)'}};
-function meterSpec(o){ const am=o.t==='ammeter', m=am?AMR:VMR, r=m[o.p.rng]||m[({'0.6':'1','3':'6','15':'12'})[o.p.rng]]||m[am?'1':'12']; return Object.assign({overrange:'damage',display:'needle',name:am?'Ampe kế':'Vôn kế',noise:r.div*0.35},r); }
+function meterSpec(o){ const am=o.t==='ammeter', m=am?AMR:VMR, r=m[o.p.rng]||m[({'0.6':'1','3':'6','15':'12'})[o.p.rng]]||m[am?'1':'12']; return Object.assign({overrange:'damage',display:r.digital?'digital':'needle',name:am?'Ampe kế':'Vôn kế',noise:r.div*0.35},r); }
 /* số chỉ của dụng cụ cho đại lượng thật val (A hoặc V); peek: chỉ xem, không phải một lần ghi */
 function meterRead(s,o,val){ const sp=meterSpec(o); if(!window.MEAS) return {v:val,text:o.t==='ammeter'?fI(val):fU(val)}; const key=o.t+'#'+(s&&s.items?s.items.filter(x=>x.bench===o.bench&&x.t===o.t).indexOf(o):0); /* khóa ổn định (không theo id ngẫu nhiên) để mở lại bài ra đúng chuỗi số cũ */
   const r=MEAS.read(sp,val==null?null:val*sp.k,{s:s,key:key,kind:o.t,o:o}); r.si=r.v==null?null:r.v/sp.k; return r; }
