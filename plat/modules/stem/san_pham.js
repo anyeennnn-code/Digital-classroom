@@ -73,6 +73,64 @@ wrap('cnc',null,function(c){ c.fillStyle='rgba(190,215,240,.10)'; c.fillRect(-97
 wrap('drill',null,function(c){ c.fillStyle='rgba(190,215,240,.30)'; c.strokeStyle='rgba(90,130,170,.7)'; c.lineWidth=1; A.rr(c,-18,-40,36,32,5); c.fill(); c.stroke(); estop(c,42,-75); });
 const txt=(c,t,x,y,o)=>{ o=o||{}; c.save(); c.fillStyle=o.c||'#20242A'; c.font=(o.w||600)+' '+(o.s||9)+'px '+css(o.f||'--f-body'); c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,x,y); c.restore(); };
 
+/* ---------- 8 hình còn lại: vẽ mới hoàn toàn (giữ hình học, trạng thái mô phỏng) ---------- */
+const X=STEMX, vnf=(v,d)=>vn(v,d);
+const re=(k,f)=>{ if(T[k]){ T[k].draw=f; T[k].__sp=1; } };
+/* bánh xe chủ động trên mặt dốc */
+re('wheel',function(c,o,s){ const R=o.p.D*0.4+8, sl=Math.sin(o.p.slope*D2R)*30, y0=R+8;
+  c.save(); c.beginPath(); c.moveTo(-70,y0+sl); c.lineTo(70,y0-sl); c.lineTo(70,y0-sl+10); c.lineTo(-70,y0+sl+10); c.closePath(); c.fillStyle='#B98A57'; c.fill(); c.clip(); tex(c,'wood',-70,y0-40,140,80); c.restore();
+  c.strokeStyle='#7A5A2E'; c.lineWidth=1.2; c.beginPath(); c.moveTo(-70,y0+sl); c.lineTo(70,y0-sl); c.stroke();
+  c.save(); c.rotate(X.angOf(s,o)); const g=c.createRadialGradient(-R*0.3,-R*0.3,R*0.2,0,0,R); g.addColorStop(0,'#4A4E54'); g.addColorStop(1,'#16181B'); c.fillStyle=g; c.beginPath(); c.arc(0,0,R,0,7); c.fill();
+  c.fillStyle='#2E3238'; for(let i=0;i<18;i++){ const a=i/18*2*PI; c.save(); c.rotate(a); c.fillRect(R-3,-1.6,3,3.2); c.restore(); }
+  const m=c.createLinearGradient(-R*0.6,-R*0.6,R*0.6,R*0.6); m.addColorStop(0,'#F7D774'); m.addColorStop(1,'#C9961F'); c.fillStyle=m; c.beginPath(); c.arc(0,0,R*0.6,0,7); c.fill();
+  c.strokeStyle='#8A6512'; c.lineWidth=2.4; for(let i=0;i<5;i++){ c.beginPath(); c.moveTo(Math.cos(i*2*PI/5)*R*0.18,Math.sin(i*2*PI/5)*R*0.18); c.lineTo(R*0.56*Math.cos(i*2*PI/5),R*0.56*Math.sin(i*2*PI/5)); c.stroke(); }
+  A.metal(c,-R*0.18,-R*0.18,R*0.36,R*0.36,true); c.fillStyle='#2B2F35'; c.beginPath(); c.arc(0,0,R*0.07+1,0,7); c.fill(); c.restore();
+  const r=s&&s.x.mech_ck&&s.x.mech_ck[o.id]; if(!o.icon&&r&&r.v!=null) txt(c,vnf(r.v,2)+' m/s',0,-R-9,{s:11,w:700,c:css('--ink')}); });
+/* dầm, cầu chịu tải */
+re('beam',function(c,o){ const r=X.beamOp(o), L=280, defl=Math.max(0,Math.min(60,r.d/(o.p.L/1000)*L*3)), lw=Math.max(4,Math.min(16,(o.p.mat==='nhom'?20:o.p.h*o.p.n)/2)), dd=o.p.kind==='dd';
+  const MC={que:'#D8B27A',thong:'#C9965A',mdf:'#A97C50',mica:'#BFD8EC',nhom:'#AEB6BF',xop:'#F1F0EA'}[o.p.mat]||'#B98A57';
+  if(dd){ [-L/2,L/2].forEach(x=>{ const g=c.createLinearGradient(x-12,0,x+12,0); g.addColorStop(0,'#6D757F'); g.addColorStop(0.5,'#C9CED6'); g.addColorStop(1,'#5A6068'); c.fillStyle=g; c.beginPath(); c.moveTo(x,10); c.lineTo(x-13,32); c.lineTo(x+13,32); c.closePath(); c.fill(); }); c.fillStyle='#8C949E'; c.fillRect(-L/2-30,32,L+60,5); c.strokeStyle='rgba(60,60,60,.45)'; c.lineWidth=1; for(let x=-L/2-30;x<L/2+30;x+=8){ c.beginPath(); c.moveTo(x,37); c.lineTo(x-6,44); c.stroke(); } }
+  else { c.fillStyle='#B8BEC6'; c.fillRect(-L/2-22,-46,22,92); c.strokeStyle='rgba(80,80,80,.45)'; c.lineWidth=1; for(let y=-46;y<46;y+=10){ c.beginPath(); c.moveTo(-L/2-22,y); c.lineTo(-L/2,y); c.stroke(); for(let x=-L/2-22+((y/10)%2?5:0);x<-L/2;x+=11){ c.beginPath(); c.moveTo(x,y); c.lineTo(x,y+10); c.stroke(); } } }
+  const pts=[]; for(let i=0;i<=40;i++){ const u=i/40; pts.push([-L/2+u*L, dd?defl*Math.sin(PI*u):defl*u*u*(3-u)/2]); }
+  c.lineCap='butt'; c.lineJoin='round'; c.strokeStyle=r.fail?'#B3261E':MC; c.lineWidth=lw; c.beginPath(); pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.stroke();
+  c.strokeStyle='rgba(255,255,255,.45)'; c.lineWidth=1; c.beginPath(); pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]-lw/2+1):c.moveTo(p[0],p[1]-lw/2+1)); c.stroke();
+  c.strokeStyle='rgba(0,0,0,.28)'; c.beginPath(); pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]+lw/2-1):c.moveTo(p[0],p[1]+lw/2-1)); c.stroke();
+  if(r.fail){ const p=dd?pts[20]:pts[1]; c.strokeStyle='#1B1B1B'; c.lineWidth=1.4; c.beginPath(); c.moveTo(p[0]-3,p[1]-lw/2); c.lineTo(p[0]+2,p[1]); c.lineTo(p[0]-2,p[1]+lw/2); c.stroke(); }
+  if(o.p.load>0){ const lx=dd?0:L/2, ly=defl-lw/2; c.strokeStyle='#5A6068'; c.lineWidth=1.4; c.beginPath(); c.moveTo(lx,ly); c.lineTo(lx,ly-6); c.stroke(); const g=c.createLinearGradient(lx-16,0,lx+16,0); g.addColorStop(0,'#5A6068'); g.addColorStop(0.45,'#C9CED6'); g.addColorStop(1,'#4A5058'); c.fillStyle=g; c.beginPath(); c.moveTo(lx-12,ly-32); c.lineTo(lx+12,ly-32); c.lineTo(lx+16,ly-6); c.lineTo(lx-16,ly-6); c.closePath(); c.fill(); txt(c,vnf(o.p.load,1)+' kg',lx,ly-18,{s:8.5,w:700,c:'#14181D'}); }
+  if(!o.icon) txt(c,I18N.t('võng')+' '+vnf(r.d*1000,1)+' mm · '+I18N.t('an toàn')+' ×'+vnf(r.SF,1),0,64,{s:11,w:600,c:r.fail?'#B3261E':css('--ink')}); });
+/* hộp dụng cụ cầm tay (TT86 PL2 mục 11: cưa, búa, kìm, cờ lê, tua vít…) */
+re('handtool',function(c){ c.fillStyle='#E8B32A'; A.rr(c,-46,-44,10,36,2); c.fill(); c.fillStyle='#C0392B'; A.rr(c,-49,-50,16,10,2); c.fill();
+  A.metal(c,-26,-50,8,36,true); c.fillStyle='#2F6FE4'; A.rr(c,-27,-22,10,14,2); c.fill();
+  c.save(); c.translate(18,-36); c.rotate(-0.5); A.metal(c,-4,-14,8,26,true); c.strokeStyle='#8C949E'; c.lineWidth=3; c.beginPath(); c.arc(0,-16,6,0.4,PI*2-0.4); c.stroke(); c.restore();
+  c.save(); c.translate(48,-34); c.rotate(0.35); c.fillStyle='#2B2F35'; A.rr(c,-14,-5,28,10,3); c.fill(); A.metal(c,-6,-18,12,14,true); c.restore();
+  const g=c.createLinearGradient(0,-30,0,40); g.addColorStop(0,'#E9553F'); g.addColorStop(1,'#A8311F'); c.fillStyle=g; A.rr(c,-80,-30,160,70,8); c.fill(); c.strokeStyle='#7A2214'; c.lineWidth=1.2; c.stroke();
+  c.fillStyle='rgba(0,0,0,.18)'; c.fillRect(-80,-12,160,3); [-52,52].forEach(x=>{ A.metal(c,x-8,-16,16,10,false); }); c.fillStyle='#2B2F35'; A.rr(c,-26,-40,52,10,5); c.fill(); });
+/* bảng kê vật tư, chi phí: kẹp tài liệu */
+re('bom',function(c){ c.fillStyle='#B98A57'; A.rr(c,-66,-58,132,118,6); c.fill(); tex(c,'wood',-66,-58,132,118); c.fillStyle='#FFFFFF'; A.rr(c,-58,-46,116,100,2); c.fill(); c.strokeStyle='rgba(0,0,0,.15)'; c.stroke();
+  A.metal(c,-22,-62,44,16,false); c.fillStyle='#6D757F'; A.rr(c,-8,-66,16,6,2); c.fill();
+  c.strokeStyle='rgba(60,80,110,.35)'; c.lineWidth=0.8; for(let i=0;i<7;i++){ c.beginPath(); c.moveTo(-52,-34+i*11); c.lineTo(52,-34+i*11); c.stroke(); } c.beginPath(); c.moveTo(18,-34); c.lineTo(18,32); c.stroke();
+  c.fillStyle='#8C949E'; for(let i=0;i<6;i++){ c.fillRect(-48,-30+i*11,(i%3?40:52),3); c.fillRect(24,-30+i*11,22,3); }
+  c.fillStyle='#2B2F35'; c.fillRect(-48,38,36,4); c.fillStyle='#1E9E6A'; c.fillRect(24,37,24,5); txt(c,'₫',40,24,{s:18,w:700,c:'#1E9E6A'}); });
+/* tay gắp hai khâu (servo) */
+re('arm',function(c,o,s){ const st=s&&s.x.arm_rb&&s.x.arm_rb[o.id]||{a1:-PI/3,a2:PI/2}, L1=o.p.L1*X.PX*1.2, L2=o.p.L2*X.PX*1.2, x1=L1*Math.cos(st.a1), y1=L1*Math.sin(st.a1), x2=x1+L2*Math.cos(st.a1+st.a2), y2=y1+L2*Math.sin(st.a1+st.a2);
+  c.fillStyle='#2F3B4C'; A.rr(c,-34,40,68,10,3); c.fill(); const sv=c.createLinearGradient(0,18,0,44); sv.addColorStop(0,'#3F7FE8'); sv.addColorStop(1,'#1F4FA8'); c.fillStyle=sv; A.rr(c,-22,14,44,28,4); c.fill(); c.fillStyle='rgba(255,255,255,.75)'; c.font='700 6px '+css('--f-body'); c.textAlign='center'; c.fillText('SERVO',0,34);
+  const link=(ax,ay,bx,by,w)=>{ const L=Math.hypot(bx-ax,by-ay), a=Math.atan2(by-ay,bx-ax); c.save(); c.translate(ax,ay); c.rotate(a); const g=c.createLinearGradient(0,-w/2,0,w/2); g.addColorStop(0,'#E6EAEE'); g.addColorStop(0.5,'#AEB6BF'); g.addColorStop(1,'#7D858F'); c.fillStyle=g; A.rr(c,-w/2,-w/2,L+w,w,w/2); c.fill(); c.strokeStyle='#5A6068'; c.lineWidth=0.8; c.stroke(); c.fillStyle='#4A5058'; for(let t=w;t<L-2;t+=9){ c.beginPath(); c.arc(t,0,1.4,0,7); c.fill(); } c.restore(); };
+  link(0,20,x1,20+y1,10); link(x1,20+y1,x2,20+y2,8);
+  [[0,20,7],[x1,20+y1,6]].forEach(p=>{ c.fillStyle='#F4F6F8'; c.beginPath(); c.arc(p[0],p[1],p[2],0,7); c.fill(); c.strokeStyle='#5A6068'; c.lineWidth=1; c.stroke(); c.fillStyle='#2B2F35'; c.beginPath(); c.arc(p[0],p[1],1.8,0,7); c.fill(); });
+  const a=st.a1+st.a2; c.save(); c.translate(x2,20+y2); c.rotate(a); c.fillStyle='#2B2F35'; A.rr(c,-3,-9,8,18,2); c.fill(); c.strokeStyle='#2B2F35'; c.lineWidth=3; c.lineCap='round'; c.beginPath(); c.moveTo(4,-8); c.lineTo(12,-6); c.moveTo(4,8); c.lineTo(12,6); c.stroke(); c.lineCap='butt'; c.restore(); });
+/* sa bàn đường đi: tấm bạt có vân, băng keo đen, vạch xuất phát ô cờ */
+re('track',function(c,o){ c.fillStyle=o.icon?'#EEE':'#EDEAE0'; c.fillRect(-450,-250,900,500); if(!o.icon){ c.save(); c.beginPath(); c.rect(-450,-250,900,500); c.clip(); c.strokeStyle='rgba(120,110,90,.10)'; c.lineWidth=1; for(let x=-450;x<450;x+=6){ c.beginPath(); c.moveTo(x,-250); c.lineTo(x,250); c.stroke(); } c.restore(); c.strokeStyle='rgba(120,110,90,.35)'; c.strokeRect(-449,-249,898,498); }
+  const P=X.trackPath({x:0,y:0,p:o.p}); c.lineJoin='round'; c.strokeStyle='#14161A'; c.lineWidth=o.icon?24:7; c.beginPath(); P.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.closePath(); c.stroke();
+  if(!o.icon){ c.strokeStyle='rgba(255,255,255,.18)'; c.lineWidth=1.2; c.stroke(); const p=P[0]; for(let i=0;i<8;i++){ c.fillStyle=i%2?'#14161A':'#FFFFFF'; c.fillRect(p[0]-4+(Math.floor(i/4))*4,p[1]-16+(i%4)*8,4,8); } txt(c,I18N.t('Xuất phát'),p[0],p[1]-24,{s:10,w:700,c:'#1E9E6A'}); } });
+/* màn hình phần mềm: cửa sổ trình duyệt */
+const win=(c,w,h,title)=>{ c.fillStyle='#FFFFFF'; A.rr(c,-w/2,-h/2,w,h,8); c.fill(); c.strokeStyle='#8C949E'; c.lineWidth=1.2; c.stroke(); c.fillStyle='#E9EDF2'; A.rr(c,-w/2,-h/2,w,16,8); c.fill(); c.fillRect(-w/2,-h/2+8,w,8); ['#FF5F57','#FEBC2E','#28C840'].forEach((col,i)=>{ c.fillStyle=col; c.beginPath(); c.arc(-w/2+10+i*9,-h/2+8,2.8,0,7); c.fill(); }); txt(c,title,10,-h/2+8,{s:7,w:600,c:'#4A5562'}); };
+re('dash',function(c){ win(c,180,120,I18N.t('Bảng điều khiển IoT'));
+  [[-52,-22,'°C','28,4'],[0,-22,'%','64'],[52,-22,'ppm','612']].forEach(g=>{ c.fillStyle='#F3F6FA'; A.rr(c,g[0]-24,g[1]-18,48,36,4); c.fill(); c.strokeStyle='#D4DBE4'; c.lineWidth=0.8; c.stroke(); txt(c,g[3],g[0],g[1]-3,{s:11,w:700,c:'#1F4FA8'}); txt(c,g[2],g[0],g[1]+10,{s:7,c:'#6B7480'}); });
+  c.strokeStyle='#D4DBE4'; c.lineWidth=0.8; c.beginPath(); c.moveTo(-78,48); c.lineTo(78,48); c.stroke(); c.strokeStyle='#2F6FE4'; c.lineWidth=1.6; c.beginPath(); for(let i=0;i<=30;i++){ const x=-76+i*5.1, y=34-Math.sin(i/4)*8-i*0.25; i?c.lineTo(x,y):c.moveTo(x,y); } c.stroke(); c.strokeStyle='#D9482B'; c.setLineDash([3,3]); c.beginPath(); c.moveTo(-78,22); c.lineTo(78,22); c.stroke(); c.setLineDash([]); });
+re('aiplat',function(c){ win(c,170,120,I18N.t('Phân tích dữ liệu'));
+  c.strokeStyle='#4A5562'; c.lineWidth=1; c.beginPath(); c.moveTo(-70,-36); c.lineTo(-70,44); c.lineTo(72,44); c.stroke(); c.strokeStyle='#E3E8EE'; for(let i=1;i<4;i++){ c.beginPath(); c.moveTo(-70,44-i*20); c.lineTo(72,44-i*20); c.stroke(); }
+  c.fillStyle='#2F6FE4'; for(let i=0;i<12;i++){ c.beginPath(); c.arc(-60+i*11,30-i*5+((i*37)%11)-5,2.8,0,7); c.fill(); } c.strokeStyle='#D9482B'; c.lineWidth=1.8; c.beginPath(); c.moveTo(-65,32); c.lineTo(65,-28); c.stroke(); txt(c,'r² = 0,96',44,34,{s:7,w:700,c:'#D9482B'}); });
+
 /* dòng thông số theo TT86 (chỉ định hướng chủng loại, tính năng; không quy định số đo) */
 const SPEC={tbox:'Vật liệu vách: xốp kĩ thuật, bìa, gỗ mỏng, vải nỉ, nhựa, nhôm',sbox:'Vật liệu vách: xốp, bìa, MDF, nhựa, cao su; lớp tiêu âm',incub:'Đèn sưởi, cảm biến nhiệt, điều khiển tự động',wfilter:'Chai nhựa tái chế; bông, than hoạt tính, cát, sỏi',print3d:'Đùn nhựa nhiệt dẻo; có che chắn bộ phận sinh nhiệt',laser:'Buồng kín, khóa liên động, nút dừng khẩn cấp; không gia công PVC',cnc:'Buồng che kín, khóa liên động, nút dừng khẩn cấp, hút bụi',drill:'Điều chỉnh tốc độ; che chắn, cữ chặn, nút dừng khẩn cấp',gear:'Chi tiết truyền động gá trên tấm mica',pulley:'Chi tiết truyền động gá trên tấm mica',lscrew:'Chi tiết truyền động gá trên tấm mica',winch:'Chi tiết truyền động gá trên tấm mica'};
 Object.keys(SPEC).forEach(k=>{ if(T[k]&&!T[k].spec) T[k].spec=SPEC[k]; });
