@@ -35,7 +35,10 @@ function fresh(sim,cfg){ cfg=cfg||{}; const p={}; sim.params.forEach(x=>{ p[x.k]
 const LV=()=>S.sim.levels.find(l=>l.k===S.lv)||S.sim.levels[0];
 
 /* ---- dựng khung ---- */
-function open(it,cfg){ const sim=REG[it.id]; if(!sim) return false; host=$('#mpHost'); if(!host) return false;
+function prep(sim,it){ if(!sim.yc){ const y=window.MOPHONG&&MOPHONG.ycOf?MOPHONG.ycOf(it):null; sim.yc=y?{c:y.c||'',y:(y.y||[]).filter(Boolean)}:{c:'',y:[]}; }
+  if(!sim.levels) sim.levels=[{k:'L',l:window.MOPHONG?MOPHONG.lop(it):''}];
+  if(!sim.rec) sim.rec={cols:sim.show||[]}; if(!sim.qty) sim.qty={}; if(!sim.time) sim.time='none'; if(!sim.limits) sim.limits=[]; if(!sim.explain) sim.explain=()=>[]; }
+function open(it,cfg){ const sim=REG[it.id]; if(!sim) return false; host=$('#mpHost'); if(!host) return false; prep(sim,it);
   if(typeof BENCH!=='undefined'&&BENCH.mode==='mp'){ try{ BENCH.stop(); BENCH.unmount(); }catch(e){} }
   stop(); S=fresh(sim,cfg); S.it=it; store.set('mophong.last',{id:it.id}); store.set('mophong.cur',it.s);
   host.innerHTML=layout(); wire(); renderAll(); return true; }
@@ -44,11 +47,11 @@ function stop(){ if(raf) cancelAnimationFrame(raf); raf=0; if(S) S.run=false; }
 
 function layout(){ const sim=S.sim, it=S.it;
   const scr=[['obs','Quan sát'],['exp','Giải thích'],['app','Vận dụng']], md=[['free','Khám phá tự do'],['pred','Dự đoán trước']];
-  const reps=[['macro','Hiện tượng (vĩ mô)'],['second',sim.views.secondName||'Vi mô'],['sym','Kí hiệu'],['graph','Đồ thị']];
+  const reps=[['macro','Hiện tượng (vĩ mô)']].concat(sim.views.second?[['second',sim.views.secondName||'Vi mô']]:[],sim.card?[['sym','Kí hiệu']]:[],sim.graph?[['graph','Đồ thị']]:[]);
   return '<div class="mp2" id="mp2">'
   +'<aside class="mp2-lib"><input type="search" id="mp2Q" placeholder="'+esc(T('Tìm mô phỏng…'))+'" aria-label="'+esc(T('Tìm mô phỏng…'))+'"><div id="mp2Lib"></div></aside>'
   +'<div class="mp2-main">'
-   +'<div class="mp2-head"><h2 id="mp2Title">'+esc(T(window.MOPHONG?MOPHONG.title(it):it.n))+'</h2><span class="mpbadges"><span class="mpb">MP</span>'+(it.fit==='mo_rong'?'<span class="mpb ext">'+esc(T('Mở rộng'))+'</span>':'')+'</span>'
+   +'<div class="mp2-head"><h2 id="mp2Title">'+esc(T(window.MOPHONG?MOPHONG.title(it):it.n))+'</h2><span class="mpbadges">'+(it.fit==='mo_rong'?'<span class="mpb ext">'+esc(T('Mở rộng'))+'</span>':'')+'</span>'
     +'<span class="mp2-sp"></span><button type="button" class="btn" id="mp2Save">'+esc(T('Lưu cấu hình'))+'</button>'
     +(window.NOTEMATH?'<button type="button" class="btn go" id="mp2NM">'+esc(T('Chụp vào NoteMath'))+'</button>':'')
     +'</div>'
@@ -79,7 +82,7 @@ function wire(){ const R=$('#mp2');
   $('#mp2Save').onclick=PHS.guard('mophonghientuong',save,'lưu cấu hình');
   const nm=$('#mp2NM'); if(nm) nm.onclick=PHS.guard('mophonghientuong',toNM,'chụp vào NoteMath');
   ro=new ResizeObserver(()=>draw()); [$('#mpCvA'),$('#mpCvB')].forEach(c=>ro.observe(c.parentNode)); }
-function setScreen(k){ S.screen=k; if(k==='exp'){ S.rep.second=true; S.rep.sym=true; } if(k==='obs'){ S.rep.sym=false; } renderAll(); }
+function setScreen(k){ S.screen=k; if(k==='exp'){ S.rep.second=!!S.sim.views.second; S.rep.sym=true; } if(k==='obs'){ S.rep.sym=false; } renderAll(); }
 
 /* ---- cột danh mục: dùng chung cách vẽ của mp.js ---- */
 function lib(){ const box=$('#mp2Lib'); if(!box||!window.MOPHONG) return; MOPHONG.renderLib(box,($('#mp2Q').value||'').trim().toLowerCase(),{v2:S&&S.it.id}); }
@@ -96,10 +99,10 @@ function locked(){ return S.mode==='pred'&&!S.pred; }
 
 function z1(){ const sim=S.sim, el=$('#mpZ1');
   if(S.screen==='app'&&sim.apply){ const a=sim.apply; el.innerHTML='<p class="mp2-q">'+esc(T('Vận dụng'))+': '+esc(T(a.t))+'</p>'; return; }
-  el.innerHTML='<p class="mp2-q">'+esc(T(sim.q))+'</p><p class="mp2-yc"><b>'+esc(T('Yêu cầu cần đạt'))+'</b> ('+esc(T(sim.yc.c))+'): '+sim.yc.y.map(y=>'“'+esc(T(y))+'”').join(' ')+'</p>'; }
+  el.innerHTML='<p class="mp2-q">'+esc(T(sim.q))+'</p>'+(sim.yc.y.length?'<p class="mp2-yc"><b>'+esc(T('Yêu cầu cần đạt'))+'</b>'+(sim.yc.c?' ('+esc(T(sim.yc.c))+')':'')+': '+sim.yc.y.map(y=>'“'+esc(T(y))+'”').join(' ')+'</p>':''); }
 
-function z3(){ const sim=S.sim, el=$('#mpZ3'), lk=locked(), dis=lk?' disabled':'';
-  const tl=sim.time==='gen'?T('Lần {n}',{n:S.st.n||0}):sim.time==='stage'?esc(T((sim.stages||[])[S.st.stage|0]||'')):'t = '+vn(S.st.t||0,2)+' s';
+function z3(){ const sim=S.sim, el=$('#mpZ3'), lk=locked(), dis=lk?' disabled':''; el.hidden=sim.time==='none'; if(el.hidden){ el.innerHTML=''; return; }
+  const tl=sim.time==='gen'?T('Lần {n}',{n:S.st.n||0}):sim.time==='stage'?esc(T((sim.stages||[])[S.st.stage|0]||'')):'t = '+vn(S.st.t||0,sim.tunit?1:2)+' '+(sim.tunit?T(sim.tunit):'s');
   const sp=[[0.25,'×¼'],[1,'×1'],[2,'×2']];
   el.innerHTML='<div class="mp2-time"><button type="button" class="btn pri" id="mpRun"'+dis+'>'+esc(T(S.run?'Dừng':'Chạy'))+'</button><button type="button" class="btn" id="mpStep"'+dis+'>'+esc(T(sim.time==='gen'?'Thêm một lượt':'Bước'))+'</button><button type="button" class="btn" id="mpReset">'+esc(T('Đặt lại'))+'</button>'
    +'<div class="seg mp2-sp" id="mpSpeed">'+sp.map(x=>'<button type="button" data-k="'+x[0]+'" aria-selected="'+(S.speed===x[0])+'">'+x[1]+'</button>').join('')+'</div>'
@@ -108,7 +111,7 @@ function z3(){ const sim=S.sim, el=$('#mpZ3'), lk=locked(), dis=lk?' disabled':'
   $('#mpStep').onclick=()=>{ stepOnce(sim.time==='gen'?1:(sim.stepDt||0.05)); };
   $('#mpReset').onclick=()=>{ reset(); renderAll(); };
   $$('#mpSpeed button').forEach(b=>b.onclick=()=>{ S.speed=+b.dataset.k; z3(); }); }
-function stamp(){ const sim=S.sim; if(sim.time==='gen') return T('Mỗi lượt: {n} lần',{n:batch()}); const k=(sim.tscale||1)*S.speed; if(Math.abs(k-1)<1e-9) return T('Thời gian như thực tế'); return k<1?T('Chậm {n} lần so với thực tế',{n:vn(1/k,k<0.1?0:1)}):T('Nhanh {n} lần so với thực tế',{n:vn(k,k>10?0:1)}); }
+function stamp(){ const sim=S.sim; if(sim.time==='gen') return T('Mỗi lượt: {n} lần',{n:batch()}); const k=(sim.tscale||1)*S.speed; if(sim.tunit) return T('1 giây ứng với {n} {u}',{n:vn(k,k<1?2:k<10?1:0),u:T(sim.tunit)}); if(Math.abs(k-1)<1e-9) return T('Thời gian như thực tế'); return k<1?T('Chậm {n} lần so với thực tế',{n:vn(1/k,k<0.1?0:1)}):T('Nhanh {n} lần so với thực tế',{n:vn(k,k>10?0:1)}); }
 function batch(){ return S.p.batch||S.sim.batch||1; }
 function reset(){ stop(); S.st=S.sim.model.init(S.p,S.seed); }
 function stepOnce(dt){ const sim=S.sim; if(sim.time==='gen'){ for(let i=0;i<batch();i++) sim.model.step(S.st,S.p,1); } else { const n=Math.max(1,Math.ceil(dt/0.01)); for(let i=0;i<n;i++) sim.model.step(S.st,S.p,dt/n); } after(); }
@@ -119,20 +122,21 @@ function tick(t){ if(!S||!S.run) return; const dt=last?Math.min(0.05,(t-last)/10
   after(true); raf=requestAnimationFrame(tick); }
 let lt=0;
 function after(light){ draw(); const now=performance.now(); if(light&&now-lt<200){ const c=$('#mpClock'); if(c) c.textContent=clock(); return; } lt=now; z3(); z5(); z6(); z7(); }
-function clock(){ const sim=S.sim; return sim.time==='gen'?T('Lần {n}',{n:S.st.n||0}):sim.time==='stage'?T((sim.stages||[])[S.st.stage|0]||''):'t = '+vn(S.st.t||0,2)+' s'; }
+function clock(){ const sim=S.sim; return sim.time==='gen'?T('Lần {n}',{n:S.st.n||0}):sim.time==='stage'?T((sim.stages||[])[S.st.stage|0]||''):'t = '+vn(S.st.t||0,sim.tunit?1:2)+' '+(sim.tunit?T(sim.tunit):'s'); }
 
 function z4(){ const sim=S.sim, el=$('#mpZ4'), lk=locked(); let h='<h3>'+esc(T('Bảng điều khiển'))+'</h3>';
   if(S.mode==='pred'){ const po=(sim.poe||[])[0];
     if(po){ h+='<div class="mp2-pred"><p><b>'+esc(T('Dự đoán trước'))+':</b> '+esc(T(po.q))+'</p>'+po.opts.map(o=>'<label class="mp2-opt"><input type="radio" name="mpPred" value="'+o[0]+'"'+(S.pred===o[0]?' checked':'')+(S.pred?' disabled':'')+'> '+esc(T(o[1]))+'</label>').join('')
       +(S.pred?'':'<p class="hint">'+esc(T('Chọn một dự đoán để mở khóa bảng điều khiển.'))+'</p>')+'</div>'; } }
   h+='<div class="mp2-params'+(lk?' lock':'')+'">'+sim.params.filter(x=>!x.hide||!x.hide(S.p)).map(x=>{ const v=S.p[x.k];
+    if(x.text) return '<label class="mp2-par"><span>'+esc(T(x.l))+'</span><input type="text" data-k="'+x.k+'" value="'+esc(String(v))+'"'+(lk?' disabled':'')+' inputmode="decimal">'+(x.hint?'<small>'+esc(T(x.hint))+'</small>':'')+'</label>';
     if(x.opts) return '<label class="mp2-par"><span>'+esc(T(x.l))+'</span><select data-k="'+x.k+'"'+(lk?' disabled':'')+'>'+x.opts.map(o=>'<option value="'+o[0]+'"'+(String(o[0])===String(v)?' selected':'')+'>'+esc(T(o[1]))+'</option>').join('')+'</select></label>';
     return '<label class="mp2-par"><span>'+esc(T(x.l))+' <b data-v="'+x.k+'">'+vn(v,x.dec||0)+(x.u?(x.u==='°'?'°':' '+x.u):'')+'</b></span><input type="range" data-k="'+x.k+'" min="'+x.min+'" max="'+x.max+'" step="'+x.step+'" value="'+v+'"'+(lk?' disabled':'')+'><small>'+vn(x.min,x.dec||0)+' · '+esc(T('mặc định'))+' '+vn(x.def,x.dec||0)+' · '+vn(x.max,x.dec||0)+'</small></label>'; }).join('')+'</div>';
   el.innerHTML=h;
   $$('input[name=mpPred]',el).forEach(r=>r.onchange=()=>{ S.pred=r.value; renderAll(); });
   $$('.mp2-params [data-k]',el).forEach(inp=>{ const x=sim.params.find(z=>z.k===inp.dataset.k);
-    const set=()=>{ S.p[x.k]=x.opts?(isNaN(+inp.value)?inp.value:+inp.value):+inp.value; const b=$('[data-v="'+x.k+'"]',el); if(b) b.textContent=vn(S.p[x.k],x.dec||0)+(x.u?(x.u==='°'?'°':' '+x.u):''); if(sim.keepState&&!x.reset){ sim.keepState(S.st,S.p,x.k); } else reset(); after(); z3(); };
-    inp.oninput=set; inp.onchange=()=>{ set(); if(x.opts) z4(); }; }); }
+    const set=()=>{ S.p[x.k]=x.text?inp.value:x.opts?(isNaN(+inp.value)?inp.value:+inp.value):+inp.value; const b=$('[data-v="'+x.k+'"]',el); if(b) b.textContent=vn(S.p[x.k],x.dec||0)+(x.u?(x.u==='°'?'°':' '+x.u):''); if(sim.keepState&&!x.reset){ sim.keepState(S.st,S.p,x.k); } else reset(); after(); z3(); };
+    if(x.text){ inp.onchange=set; return; } inp.oninput=set; inp.onchange=()=>{ set(); if(x.opts) z4(); }; }); }
 
 function z5(){ const sim=S.sim, el=$('#mpZ5'), d=D(), lv=LV();
   if(S.screen==='app'&&sim.apply&&sim.apply.table){ const tb=sim.apply.table; el.innerHTML='<h3>'+esc(T('Bảng số liệu của tình huống'))+'</h3>'+table(tb.cols.map(T),tb.rows)+copyBtn(); wireCopy(el,[tb.cols.map(T)].concat(tb.rows)); return; }
@@ -159,7 +163,7 @@ function fallback(s,ok){ const ta=document.createElement('textarea'); ta.value=s
 function record(){ const sim=S.sim, d=D(); if(!d.valid){ toast(T(d.why||'Trạng thái chưa hợp lệ nên chưa có kết quả.')); return; }
   const r=sim.rec.row?sim.rec.row(S.st,S.p,d):{}; sim.rec.cols.forEach(k=>{ if(r[k]==null) r[k]=d[k]!=null?d[k]:S.p[k]; }); S.recs.push(r); if(S.recs.length>60) S.recs.shift(); renderAll(); }
 function sweep(){ const sim=S.sim, sw=sim.sweep, keep=S.p[sw.k]; stop();
-  sw.vals.forEach(v=>{ S.p[sw.k]=v; const st=sim.model.init(S.p,S.seed), dn=sim.model.sweepDone||sim.model.done; let n=0; while(!(dn&&dn(st,S.p))&&n<200000){ sim.model.step(st,S.p,sim.time==='gen'?1:0.002); n++; } const d=sim.model.derived(st,S.p); if(d&&d.valid){ const r=sim.rec.row?sim.rec.row(st,S.p,d):{}; sim.rec.cols.forEach(k=>{ if(r[k]==null) r[k]=d[k]!=null?d[k]:S.p[k]; }); S.recs.push(r); } });
+  sw.vals.forEach(v=>{ S.p[sw.k]=v; const st=sim.model.init(S.p,S.seed), dn=sim.model.sweepDone||sim.model.done; let n=sim.time==='none'?1e9:0; while(!(dn&&dn(st,S.p))&&n<200000){ sim.model.step(st,S.p,sim.time==='gen'?1:0.002); n++; } const d=sim.model.derived(st,S.p); if(d&&d.valid){ const r=sim.rec.row?sim.rec.row(st,S.p,d):{}; sim.rec.cols.forEach(k=>{ if(r[k]==null) r[k]=d[k]!=null?d[k]:S.p[k]; }); S.recs.push(r); } });
   S.p[sw.k]=keep; S.st=sim.model.init(S.p,S.seed); renderAll(); }
 
 function z6(){ const sim=S.sim, el=$('#mpZ6'), d=D(); el.innerHTML='<h3>'+esc(T('Thẻ mô hình'))+'</h3>'+(S.rep.sym||S.screen==='exp'?(sim.card?sim.card(S.p,d,LV(),ctx()):''):'<p class="hint">'+esc(T('Bật cấp biểu diễn Kí hiệu để xem phương trình của mô hình.'))+'</p>'); }
@@ -200,6 +204,6 @@ function toNM(){ if(!window.NOTEMATH){ toast(T('Chưa có hình để chụp.'))
 
 window.MPS2={reg:reg, has:has, open:open, close:close, get cur(){ return S?S.it.id:null; }, get state(){ return S; }, REG:REG, fq:fq,
   /* cho kiểm thử: chạy mô hình không cần giao diện */
-  run(id,p,until,seed){ const sim=REG[id]; const pp={}; sim.params.forEach(x=>pp[x.k]=p&&p[x.k]!=null?p[x.k]:x.def); const st=sim.model.init(pp,seed||1); let n=0; const lim=until||200000; while(n<lim&&!(sim.model.done&&sim.model.done(st,pp))){ sim.model.step(st,pp,sim.time==='gen'?1:0.001); n++; } return {st:st,d:sim.model.derived(st,pp),p:pp}; },
+  run(id,p,until,seed){ const sim=REG[id]; const pp={}; sim.params.forEach(x=>pp[x.k]=p&&p[x.k]!=null?p[x.k]:x.def); const st=sim.model.init(pp,seed||1); let n=0; const lim=sim.time==='none'?0:(until||200000); while(n<lim&&!(sim.model.done&&sim.model.done(st,pp))){ sim.model.step(st,pp,sim.time==='gen'?1:0.001); n++; } return {st:st,d:sim.model.derived(st,pp),p:pp}; },
   record:()=>record(), sweep:()=>sweep(), setScreen:setScreen, pause:()=>stop(), resume:()=>{ if(S){ lib(); renderAll(); } }};
 })();
