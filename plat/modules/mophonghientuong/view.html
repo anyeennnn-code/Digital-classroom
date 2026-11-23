@@ -23,11 +23,11 @@
 #v-mo-phong .mp2-reps{display:flex;gap:6px;flex-wrap:wrap}
 #v-mo-phong .chipb{border:1px solid var(--line2,var(--line));background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}
 #v-mo-phong .chipb[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff)}
-#v-mo-phong .mp2-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:10px;grid-template-areas:"z1 z1" "z2 z4" "z3 z4" "z5 z6" "z5 z7" "z8 z8" "z9 z9"}
+#v-mo-phong .mp2-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:10px;grid-template-areas:"z1 z1" "z2 z4" "z3 z4" "z5 z6" "z5 z7" "z9 z9"}
 #v-mo-phong .z{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card,10px);padding:10px 12px;min-width:0}
 #v-mo-phong .z h3{margin:0 0 6px;font-size:13.5px;color:var(--accent)}
 #v-mo-phong .z1{grid-area:z1;border-left:4px solid var(--accent)} #v-mo-phong .z2{grid-area:z2;padding:8px} #v-mo-phong .z3{grid-area:z3} #v-mo-phong .z4{grid-area:z4}
-#v-mo-phong .z5{grid-area:z5} #v-mo-phong .z6{grid-area:z6} #v-mo-phong .z7{grid-area:z7} #v-mo-phong .z8{grid-area:z8} #v-mo-phong .z9{grid-area:z9;font-size:13px;color:var(--muted)}
+#v-mo-phong .z5{grid-area:z5} #v-mo-phong .z6{grid-area:z6} #v-mo-phong .z7{grid-area:z7} #v-mo-phong .z9{grid-area:z9;font-size:13px;color:var(--muted)}
 #v-mo-phong .z9 ul{margin:0;padding-left:18px}
 #v-mo-phong .mp2-q{margin:0 0 4px;font-size:16px;font-weight:650;color:var(--title,var(--ink))}
 #v-mo-phong .mp2-yc{margin:0;font-size:13px;color:var(--muted)}
@@ -52,17 +52,12 @@
 #v-mo-phong .mp2-copy{margin-top:6px}
 #v-mo-phong .mp2-say{margin:0 0 8px;font-size:13.5px;line-height:1.5}
 #v-mo-phong .msg.warn{background:color-mix(in srgb,var(--c5,#D9480F) 12%,var(--surface));border-left:3px solid var(--c5,#D9480F);padding:6px 9px;border-radius:6px;font-size:13px}
-#v-mo-phong .mp2-cer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px} #v-mo-phong .mp2-cer label{display:flex;flex-direction:column;gap:4px;font-size:13px} #v-mo-phong .mp2-cer textarea{width:100%;resize:vertical}
 #v-mo-phong .mp2[data-screen="obs"] .z6{display:none}
-#v-mo-phong .mp2[data-screen="obs"] .mp2-grid{grid-template-areas:"z1 z1" "z2 z4" "z3 z4" "z5 z7" "z5 z7" "z8 z8" "z9 z9"}
-/* toàn màn hình: phóng sân khấu, chữ lớn hơn, ẩn danh mục */
-#v-mo-phong .mp2.mp2-full{position:fixed;inset:0;z-index:300;background:var(--bg);overflow:auto;padding:14px;grid-template-columns:1fr;font-size:17px}
-#v-mo-phong .mp2.mp2-full .mp2-lib{display:none} #v-mo-phong .mp2.mp2-full .mp2-cv{height:min(58vh,560px)} #v-mo-phong .mp2.mp2-full .mp2-q{font-size:21px}
-body.mp2-fullbody{overflow:hidden}
+#v-mo-phong .mp2[data-screen="obs"] .mp2-grid{grid-template-areas:"z1 z1" "z2 z4" "z3 z4" "z5 z7" "z5 z7" "z9 z9"}
 @media (max-width:1100px){ #v-mo-phong .mp2{grid-template-columns:1fr} #v-mo-phong .mp2-lib{position:static;max-height:260px} }
 @media (max-width:820px){ #v-mo-phong .mp2-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:none} #v-mo-phong .z{grid-area:auto!important}
-  #v-mo-phong .z1{order:1} #v-mo-phong .z2{order:2} #v-mo-phong .z3{order:3} #v-mo-phong .z4{order:4} #v-mo-phong .z7{order:5} #v-mo-phong .z5{order:6} #v-mo-phong .z6{order:7} #v-mo-phong .z8{order:8} #v-mo-phong .z9{order:9}
-  #v-mo-phong .mp2-stage{grid-template-columns:1fr} #v-mo-phong .mp2-cv{height:240px} #v-mo-phong .mp2-cer{grid-template-columns:1fr} #v-mo-phong .mp2[data-screen="obs"] .mp2-grid{grid-template-areas:none} }
+  #v-mo-phong .z1{order:1} #v-mo-phong .z2{order:2} #v-mo-phong .z3{order:3} #v-mo-phong .z4{order:4} #v-mo-phong .z7{order:5} #v-mo-phong .z5{order:6} #v-mo-phong .z6{order:7} #v-mo-phong .z9{order:9}
+  #v-mo-phong .mp2-stage{grid-template-columns:1fr} #v-mo-phong .mp2-cv{height:240px} #v-mo-phong .mp2[data-screen="obs"] .mp2-grid{grid-template-areas:none} }
 </style>
 <section class="view" id="v-mo-phong" hidden>
   <div class="vhead"><div><h1>Mô phỏng</h1><p>Quan sát hiện tượng, đổi từng đại lượng để thấy mối liên hệ, xem quá trình diễn ra theo thời gian rồi tự giải thích. Có KHTN, Vật lí, Hóa học, Sinh học và Toán. Muốn đo bằng dụng cụ và làm đúng quy trình, dùng phân hệ Thí nghiệm ảo.</p></div><div class="seg" id="mpSubj" aria-label="Môn học"></div></div>

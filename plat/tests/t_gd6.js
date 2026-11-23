@@ -1,6 +1,7 @@
 // Giai đoạn 6, đợt 1a: khung 9 vùng của phân hệ Mô phỏng (MPS2) và 4 mô phỏng viết mới – ném xiên, con lắc đơn,
-// cân bằng NO₂/N₂O₄, xác suất thực nghiệm. Ca vàng (≥ 5 mỗi bài), 3 màn, 2 chế độ, ghi – quét – sao chép bảng, CER,
+// cân bằng NO₂/N₂O₄, xác suất thực nghiệm. Ca vàng (≥ 5 mỗi bài), 3 màn, 2 chế độ, ghi – quét – sao chép bảng,
 // lưu và mở lại, chụp vào NoteMath và mở lại đúng cấu hình, không ToánPad / Giả lập / db, English, tối, 400 px.
+// Phiên bản 95: bỏ khung Nhận định – Bằng chứng – Lập luận và nút Toàn màn hình (giáo viên quyết định).
 // Chạy trong plat: node tests/t_gd6.js
 const { chromium } = require('playwright'); const path = require('path');
 const results = []; const check = (n, ok, d = '') => { results.push(ok); console.log(`${ok ? '✔' : '✘'} ${n}${d && !ok ? ' — ' + d : ''}`); };
@@ -44,21 +45,21 @@ const IDS = ['ly.co.nem-xien', 'ly.song.con-lac-don', 'hoa.ts.can-bang-no2', 'to
   // ---- Giao diện 9 vùng ----
   for (const id of IDS) {
     const ok = await go(p, id); await p.waitForTimeout(300);
-    const r = await p.evaluate(() => ({ z: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => !!document.querySelector('#mpZ' + i)), conv: !!document.querySelector('#v-mo-phong .mp2-head .mpb.conv'), q: document.querySelector('#mpZ1 .mp2-q')?.textContent, scr: document.querySelector('.mp2').dataset.screen, z6: getComputedStyle(document.querySelector('#mpZ6')).display, note: /không có sai số đo/.test(document.querySelector('#mpZ5').textContent), z9: document.querySelector('#mpZ9 h3').textContent, act: document.querySelector('#mp2Lib [aria-current="true"]')?.dataset.id, cur: MPS2.cur }));
-    check(`${id}: đủ 9 vùng, không nhãn “Đang chuyển đổi”, mở ở màn Quan sát (ẩn thẻ mô hình), có câu hỏi hiện tượng, ghi chú “không có sai số đo”, vùng 9`, ok && r.z.every(Boolean) && !r.conv && r.scr === 'obs' && r.z6 === 'none' && r.q && r.q.endsWith('?') && r.note && /bỏ qua|Giả thiết/.test(r.z9) && r.act === r.cur, JSON.stringify(r));
+    const r = await p.evaluate(() => ({ z: [1, 2, 3, 4, 5, 6, 7, 9].map((i) => !!document.querySelector('#mpZ' + i)).concat(!document.querySelector('#mpZ8, .mp2-cer, #mp2Full')), conv: !!document.querySelector('#v-mo-phong .mp2-head .mpb.conv'), q: document.querySelector('#mpZ1 .mp2-q')?.textContent, scr: document.querySelector('.mp2').dataset.screen, z6: getComputedStyle(document.querySelector('#mpZ6')).display, note: /không có sai số đo/.test(document.querySelector('#mpZ5').textContent), z9: document.querySelector('#mpZ9 h3').textContent, act: document.querySelector('#mp2Lib [aria-current="true"]')?.dataset.id, cur: MPS2.cur }));
+    check(`${id}: đủ 8 vùng (đã bỏ khung lập luận, nút Toàn màn hình), không nhãn “Đang chuyển đổi”, mở ở màn Quan sát (ẩn thẻ mô hình), có câu hỏi hiện tượng, ghi chú “không có sai số đo”, vùng 9`, ok && r.z.every(Boolean) && !r.conv && r.scr === 'obs' && r.z6 === 'none' && r.q && r.q.endsWith('?') && r.note && /bỏ qua|Giả thiết/.test(r.z9) && r.act === r.cur, JSON.stringify(r));
   }
   // Ném xiên: chạy, ghi, quét, sao chép, CER, Giải thích, Vận dụng
   await go(p, IDS[0]);
   let r = await p.evaluate(async () => { const w = (t) => new Promise((o) => setTimeout(o, t)); const clk = (t) => [...document.querySelectorAll('#mpZ3 button')].find((x) => x.textContent.trim() === t)?.click();
     const out = {}; out.t0 = document.querySelector('#mpClock').textContent; clk('Chạy'); await w(700); out.t1 = document.querySelector('#mpClock').textContent;
-    document.querySelector('#mpRec').click(); await w(50); out.cerLocked = !document.querySelector('#mpZ8 textarea');
-    document.querySelector('#mpSweep').click(); await w(300); out.rows = document.querySelectorAll('#mpZ5 table tbody tr').length; out.cerObs = document.querySelector('#mpZ8').hidden;
+    document.querySelector('#mpRec').click(); await w(50);
+    document.querySelector('#mpSweep').click(); await w(300); out.rows = document.querySelectorAll('#mpZ5 table tbody tr').length;
     out.stamp = document.querySelector('.mp2-stamp')?.textContent; document.querySelector('#mpZ3 .seg button:last-child')?.click(); await w(50); out.stamp2 = document.querySelector('.mp2-stamp')?.textContent;
-    document.querySelector('#mp2Scr [data-k=exp]').click(); await w(100); out.cer = document.querySelectorAll('#mpZ8 textarea').length; out.exp = { z6: getComputedStyle(document.querySelector('#mpZ6')).display, second: document.querySelector('.mp2').dataset.second, card: document.querySelector('#mpZ6').textContent };
+    document.querySelector('#mp2Scr [data-k=exp]').click(); await w(100); out.exp = { z6: getComputedStyle(document.querySelector('#mpZ6')).display, second: document.querySelector('.mp2').dataset.second, card: document.querySelector('#mpZ6').textContent };
     document.querySelector('#mp2Scr [data-k=app]').click(); await w(100); out.app = { q: document.querySelector('#mpZ1').textContent, tbl: document.querySelectorAll('#mpZ5 table tbody tr').length, opts: document.querySelectorAll('#mpZ7 input[name=mpApp]').length };
     const a = document.querySelector('#mpZ7 input[name=mpApp][value=a]'); a.click(); a.dispatchEvent(new Event('change')); await w(50); out.appOk = /Dự đoán đúng/.test(document.querySelector('#mpZ7').textContent) || /msg good/.test(document.querySelector('#mpZ7').innerHTML);
     return out; });
-  check('Ném xiên: Chạy làm thời gian tăng; ghi trạng thái; quét góc 15° – 75° thêm ≥ 5 dòng; khung Nhận định – Bằng chứng – Lập luận ẩn ở màn Quan sát, mở ở màn Giải thích khi đủ 3 bản ghi', r.t0 !== r.t1 && r.cerLocked && r.rows >= 6 && r.cerObs && r.cer === 3, JSON.stringify(r));
+  check('Ném xiên: Chạy làm thời gian tăng; ghi trạng thái; quét góc 15° – 75° thêm ≥ 5 dòng', r.t0 !== r.t1 && r.rows >= 6, JSON.stringify(r));
   check('Tem tốc độ: ×1 “Thời gian như thực tế”, ×2 “Nhanh 2 lần”', /như thực tế/.test(r.stamp) && /Nhanh 2 lần/.test(r.stamp2), JSON.stringify([r.stamp, r.stamp2]));
   check('Màn Giải thích mở thẻ mô hình và biểu diễn thứ hai; màn Vận dụng có tình huống, bảng số liệu, câu hỏi chọn và nhận xét', r.exp.z6 !== 'none' && r.exp.second === '1' && /R =|v₀/.test(r.exp.card) && /Vận dụng/.test(r.app.q) && r.app.tbl >= 5 && r.app.opts === 3 && r.appOk, JSON.stringify(r));
   r = await p.evaluate(async () => { const w = (t) => new Promise((o) => setTimeout(o, t)); document.querySelector('#mp2Scr [data-k=obs]').click(); await w(50);
@@ -100,9 +101,8 @@ const IDS = ['ly.co.nem-xien', 'ly.song.con-lac-don', 'hoa.ts.can-bang-no2', 'to
   r = await p.evaluate(async () => { const w = (t) => new Promise((o) => setTimeout(o, t)); const st0 = Object.assign({}, MPS2.state.st); const v = document.querySelector('#mpZ4 input[data-k=Vf]'); v.value = 0.5; v.dispatchEvent(new Event('input')); v.dispatchEvent(new Event('change')); await w(50); const st = MPS2.state.st; return { r: st.a / st0.a, t: st.t === st0.t || st.t >= st0.t }; });
   check('NO₂/N₂O₄: nén thể tích còn một nửa thì nồng độ tức thời gấp đôi (không đặt lại thời gian)', near(r.r, 2, 1e-6) && r.t, JSON.stringify(r));
   // Không ToánPad / Giả lập / db; toàn màn hình
-  r = await p.evaluate(async () => { const w = (t) => new Promise((o) => setTimeout(o, t)); const h = document.querySelector('#v-mo-phong .mp2').innerHTML; document.querySelector('#mp2Full').click(); await w(80); const f = document.querySelector('.mp2').classList.contains('mp2-full') && getComputedStyle(document.querySelector('.mp2')).position === 'fixed';
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await w(80); return { tp: /ToánPad|MathPad|toToanPad|Giả lập máy tính|CASIO|bitex/i.test(h), f, off: !document.querySelector('.mp2').classList.contains('mp2-full'), db: typeof window.claude === 'undefined' }; });
-  check('Không có nút ToánPad / Giả lập máy tính; Toàn màn hình phủ kín, Esc thoát', !r.tp && r.f && r.off, JSON.stringify(r));
+  r = await p.evaluate(() => { const h = document.querySelector('#v-mo-phong .mp2').innerHTML; return { tp: /ToánPad|MathPad|toToanPad|Giả lập máy tính|CASIO|bitex/i.test(h), full: !!document.querySelector('#mp2Full'), cer: !!document.querySelector('#mpZ8, .mp2-cer, textarea') }; });
+  check('Không có nút ToánPad / Giả lập máy tính, không có nút Toàn màn hình, không có khung Nhận định – Bằng chứng – Lập luận', !r.tp && !r.full && !r.cer, JSON.stringify(r));
   await p.close();
 
   // ---- English, tối, 400 px ----
@@ -112,7 +112,7 @@ const IDS = ['ly.co.nem-xien', 'ly.song.con-lac-don', 'hoa.ts.can-bang-no2', 'to
     E[id] = await p.evaluate(() => ({ hs: document.documentElement.scrollWidth > innerWidth + 1, q: document.querySelector('#mpZ1 .mp2-q').textContent, vn: /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(document.querySelector('#v-mo-phong .mp2-main').innerText.replace(/[A-Za-z0-9\s.,:;()\-–—+=×·/%°′″'"“”‘’?!|<>≈≤≥√π₀₁₂₃₄ₓαθλΔ∑∫[\]{}^_*&#@$€₫…→←↔⇌·−]/g, '').slice(0, 2000)),
       bad: [...document.querySelectorAll('#v-mo-phong .mp2-main button, #v-mo-phong .mp2-main h3, #v-mo-phong .mp2-main label > span')].map((x) => x.textContent.trim()).filter((t) => /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(t)).slice(0, 8),
       ord: [...document.querySelectorAll('.mp2-grid > .z')].filter((x) => !x.hidden && getComputedStyle(x).display !== 'none').sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map((x) => x.id.slice(3)).join(''), bg: getComputedStyle(document.body).backgroundColor })); }
-  check('400 px: không cuộn ngang ở cả 4 bài; thứ tự vùng 1-2-3-4-7-5-6-8-9 (màn Quan sát ẩn 6, 8)', IDS.every((i) => !E[i].hs) && IDS.every((i) => /^123475(6)?(8)?9$/.test(E[i].ord)), JSON.stringify(IDS.map((i) => [E[i].hs, E[i].ord])));
+  check('400 px: không cuộn ngang ở cả 4 bài; thứ tự vùng 1-2-3-4-7-5-6-9 (màn Quan sát ẩn 6)', IDS.every((i) => !E[i].hs) && IDS.every((i) => /^123475(6)?9$/.test(E[i].ord)), JSON.stringify(IDS.map((i) => [E[i].hs, E[i].ord])));
   check('English: câu hỏi, nút, tiêu đề vùng, nhãn tham số đã dịch', IDS.every((i) => !/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệ]/i.test(E[i].q) && E[i].bad.length === 0), JSON.stringify(IDS.map((i) => [E[i].q, E[i].bad])));
   check('Giao diện tối: nền tối', /rgb\((\d{1,2}), (\d{1,2}), (\d{1,2})\)/.test(E[IDS[0]].bg), E[IDS[0]].bg);
   await p.close();

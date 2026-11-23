@@ -30,7 +30,7 @@ const has=id=>!!REG[id];
 /* ---- trạng thái mặc định khi mở ---- */
 function fresh(sim,cfg){ cfg=cfg||{}; const p={}; sim.params.forEach(x=>{ p[x.k]=cfg.p&&cfg.p[x.k]!=null?cfg.p[x.k]:x.def; });
   const seed=cfg.seed||((Date.now()%100000)+1), lv=sim.levels.some(l=>l.k===cfg.lv)?cfg.lv:sim.levels[sim.levels.length-1].k;
-  return { sim:sim, p:p, seed:seed, st:sim.model.init(p,seed), recs:(cfg.recs||[]).slice(), cer:Object.assign({c:'',e:'',r:''},cfg.cer||{}), screen:cfg.screen||'obs', mode:cfg.mode||'free',
+  return { sim:sim, p:p, seed:seed, st:sim.model.init(p,seed), recs:(cfg.recs||[]).slice(), screen:cfg.screen||'obs', mode:cfg.mode||'free',
     pred:null, revealed:false, lv:lv, rep:Object.assign({macro:true,second:false,sym:false,graph:true},cfg.rep||{}), run:false, speed:1, ans:null }; }
 const LV=()=>S.sim.levels.find(l=>l.k===S.lv)||S.sim.levels[0];
 
@@ -39,7 +39,6 @@ function open(it,cfg){ const sim=REG[it.id]; if(!sim) return false; host=$('#mpH
   if(typeof BENCH!=='undefined'&&BENCH.mode==='mp'){ try{ BENCH.stop(); BENCH.unmount(); }catch(e){} }
   stop(); S=fresh(sim,cfg); S.it=it; store.set('mophong.last',{id:it.id}); store.set('mophong.cur',it.s);
   host.innerHTML=layout(); wire(); renderAll(); return true; }
-document.addEventListener('keydown',e=>{ const R=document.querySelector('#v-mo-phong .mp2.mp2-full'); if(e.key==='Escape'&&R&&S) full(false); });
 function close(){ stop(); if(ro){ ro.disconnect(); ro=null; } if(S&&host&&host.querySelector('.mp2')) host.innerHTML=''; S=null; }
 function stop(){ if(raf) cancelAnimationFrame(raf); raf=0; if(S) S.run=false; }
 
@@ -52,7 +51,7 @@ function layout(){ const sim=S.sim, it=S.it;
    +'<div class="mp2-head"><h2 id="mp2Title">'+esc(T(window.MOPHONG?MOPHONG.title(it):it.n))+'</h2><span class="mpbadges"><span class="mpb">MP</span>'+(it.fit==='mo_rong'?'<span class="mpb ext">'+esc(T('Mở rộng'))+'</span>':'')+'</span>'
     +'<span class="mp2-sp"></span><button type="button" class="btn" id="mp2Save">'+esc(T('Lưu cấu hình'))+'</button>'
     +(window.NOTEMATH?'<button type="button" class="btn go" id="mp2NM">'+esc(T('Chụp vào NoteMath'))+'</button>':'')
-    +'<button type="button" class="btn" id="mp2Full" aria-pressed="false">'+esc(T('Toàn màn hình'))+'</button></div>'
+    +'</div>'
    +'<div class="mp2-bar">'
     +'<div class="seg mp2-scr" id="mp2Scr" aria-label="'+esc(T('Màn'))+'">'+scr.map((x,i)=>'<button type="button" data-k="'+x[0]+'" aria-selected="false"><b>'+(i+1)+'</b> '+esc(T(x[1]))+'</button>').join('')+'</div>'
     +'<div class="seg" id="mp2Mode" aria-label="'+esc(T('Chế độ'))+'">'+md.map(x=>'<button type="button" data-k="'+x[0]+'" aria-selected="false">'+esc(T(x[1]))+'</button>').join('')+'</div>'
@@ -67,7 +66,6 @@ function layout(){ const sim=S.sim, it=S.it;
     +'<section class="z z5" id="mpZ5"></section>'
     +'<section class="z z6" id="mpZ6"></section>'
     +'<section class="z z7" id="mpZ7" aria-live="polite"></section>'
-    +'<section class="z z8" id="mpZ8"></section>'
     +'<section class="z z9" id="mpZ9"></section>'
    +'</div></div></div>'; }
 
@@ -80,9 +78,7 @@ function wire(){ const R=$('#mp2');
   $$('#mp2Reps button').forEach(b=>b.onclick=()=>{ const k=b.dataset.k; S.rep[k]=!S.rep[k]; if(!S.rep.macro&&!S.rep.second) S.rep.macro=true; renderAll(); });
   $('#mp2Save').onclick=PHS.guard('mophonghientuong',save,'lưu cấu hình');
   const nm=$('#mp2NM'); if(nm) nm.onclick=PHS.guard('mophonghientuong',toNM,'chụp vào NoteMath');
-  $('#mp2Full').onclick=()=>full(!R.classList.contains('mp2-full'));
   ro=new ResizeObserver(()=>draw()); [$('#mpCvA'),$('#mpCvB')].forEach(c=>ro.observe(c.parentNode)); }
-function full(on){ const R=$('#mp2'); R.classList.toggle('mp2-full',on); $('#mp2Full').setAttribute('aria-pressed',String(on)); document.body.classList.toggle('mp2-fullbody',on); if(on) R.tabIndex=-1, R.focus(); setTimeout(draw,30); }
 function setScreen(k){ S.screen=k; if(k==='exp'){ S.rep.second=true; S.rep.sym=true; } if(k==='obs'){ S.rep.sym=false; } renderAll(); }
 
 /* ---- cột danh mục: dùng chung cách vẽ của mp.js ---- */
@@ -95,7 +91,7 @@ function renderAll(){ if(!S) return; const sim=S.sim, R=$('#mp2'); if(!R) return
   $$('#mp2Mode button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.k===S.mode)));
   $$('#mp2Reps button').forEach(b=>b.setAttribute('aria-pressed',String(!!S.rep[b.dataset.k])));
   R.dataset.screen=S.screen; R.dataset.second=S.rep.second?'1':'0'; R.dataset.macro=S.rep.macro?'1':'0';
-  z1(); z3(); z4(); z5(); z6(); z7(); z8(); z9(); draw(); }
+  z1(); z3(); z4(); z5(); z6(); z7(); z9(); draw(); }
 function locked(){ return S.mode==='pred'&&!S.pred; }
 
 function z1(){ const sim=S.sim, el=$('#mpZ1');
@@ -181,12 +177,6 @@ function z7(){ const sim=S.sim, el=$('#mpZ7'), d=D(); let h='<h3>'+esc(T('Giải
   el.innerHTML=h; const rv=$('#mpReveal'); if(rv) rv.onclick=()=>{ S.revealed=true; z7(); }; }
 const verdict=(ok,why)=>'<p class="msg '+(ok?'good':'bad')+'">'+esc(T(ok?'Dự đoán đúng':'Dự đoán chưa đúng'))+'. '+esc(why)+'</p>';
 
-function z8(){ const el=$('#mpZ8'); if(S.screen==='obs'){ el.innerHTML=''; el.hidden=true; return; } el.hidden=false; const n=S.recs.length;
-  let h='<h3>'+esc(T('Nhận định – Bằng chứng – Lập luận'))+'</h3>';
-  if(n<3&&S.screen!=='app'){ el.innerHTML=h+'<p class="hint">'+esc(T('Ghi ít nhất 3 trạng thái để mở khung lập luận (đã ghi {n}).',{n:n}))+'</p>'; return; }
-  const F=[['c','Nhận định','Em rút ra điều gì?'],['e','Bằng chứng','Số liệu, hình ảnh nào ủng hộ nhận định?'],['r','Lập luận','Vì sao bằng chứng đó ủng hộ nhận định (dùng quy luật, nguyên lí)?']];
-  h+='<div class="mp2-cer">'+F.map(f=>'<label><b>'+esc(T(f[1]))+'</b><textarea data-k="'+f[0]+'" rows="2" placeholder="'+esc(T(f[2]))+'">'+esc(S.cer[f[0]]||'')+'</textarea></label>').join('')+'</div>';
-  el.innerHTML=h; $$('textarea',el).forEach(t=>t.oninput=()=>{ S.cer[t.dataset.k]=t.value; }); }
 
 function z9(){ const sim=S.sim, el=$('#mpZ9'); el.innerHTML='<h3>'+esc(T(sim.toan?'Giả thiết của bài':'Mô hình này bỏ qua'))+'</h3><ul>'+sim.limits.map(x=>'<li>'+esc(T(x))+'</li>').join('')+'</ul>';
   const sc=$('#mpScale'); if(sc) sc.textContent=sim.scale?sim.scale(S.p):''; }
@@ -198,7 +188,7 @@ function draw(){ if(!S) return; const sim=S.sim, d=D(); const A=$('#mpCvA'), B=$
   if(S.rep.macro) one(A,sim.views.macro); if(S.rep.second) one(B,sim.views.second); }
 
 /* ---- lưu, chụp vào NoteMath ---- */
-function cfgNow(){ return {p:Object.assign({},S.p), seed:S.seed, recs:S.recs.slice(), cer:Object.assign({},S.cer), lv:S.lv, rep:Object.assign({},S.rep), screen:S.screen, mode:'free'}; }
+function cfgNow(){ return {p:Object.assign({},S.p), seed:S.seed, recs:S.recs.slice(), lv:S.lv, rep:Object.assign({},S.rep), screen:S.screen, mode:'free'}; }
 function save(){ const it=S.it, title=window.MOPHONG?MOPHONG.title(it):it.n; const L=store.get('mophong.saved',[]); L.unshift({v2:1, id:it.id, subj:it.s, n:T(title)+' – '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}), cfg:cfgNow(), at:Date.now()}); store.set('mophong.saved',L.slice(0,40)); toast(T('Đã lưu cấu hình vào Mô phỏng đã lưu.')); lib(); }
 function toNM(){ if(!window.NOTEMATH){ toast(T('Chưa có hình để chụp.')); return; } const A=$('#mpCvA'), B=$('#mpCvB'), it=S.it, sim=S.sim;
   const cvs=[A,B].filter(cv=>cv&&cv.offsetParent&&cv.width>20); if(!cvs.length){ toast(T('Chưa có hình để chụp.')); return; }
@@ -206,7 +196,6 @@ function toNM(){ if(!window.NOTEMATH){ toast(T('Chưa có hình để chụp.'))
   const d=D(), title=T(window.MOPHONG?MOPHONG.title(it):it.n), lines=[title];
   if(d.valid) lines.push((sim.show||sim.rec.cols).map(k=>T((sim.qty[k]||{}).l||k)+': '+fq(sim,k,d[k]!=null?d[k]:S.p[k])).join('; '));
   if(S.recs.length){ lines.push(sim.rec.cols.map(k=>ql(sim,k)).join(' | ')); S.recs.slice(-6).forEach(r=>lines.push(sim.rec.cols.map(k=>fnum(sim,k,r[k])).join(' | '))); }
-  ['c','e','r'].forEach((k,i)=>{ if(S.cer[k]) lines.push(T(['Nhận định','Bằng chứng','Lập luận'][i])+': '+S.cer[k]); });
   const dpr=window.devicePixelRatio||1; window.NOTEMATH.insertImage(c.toDataURL('image/png'),{w:W/dpr,h:H/dpr,source:{app:'mophong',subj:it.s,title:it.n,id:it.id,cfg:cfgNow()},caption:lines.join('\n')}); toast(T('Đã chụp vào NoteMath.')); }
 
 window.MPS2={reg:reg, has:has, open:open, close:close, get cur(){ return S?S.it.id:null; }, get state(){ return S; }, REG:REG, fq:fq,
