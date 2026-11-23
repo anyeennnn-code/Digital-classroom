@@ -14,6 +14,8 @@ BENCH.yc('ly',{
   'Mắc được mạch điện đơn giản có đèn LED, điện trở; nêu được LED chỉ sáng khi dòng điện đi theo một chiều.','Giải thích được vai trò của điện trở bảo vệ trong việc giới hạn cường độ dòng điện.'),
  'Đo suất điện động và điện trở trong của pin':E('Vật lí 11 – Nguồn điện','Đo hiệu điện thế hai cực và cường độ dòng điện khi thay đổi điện trở mạch ngoài; suy ra suất điện động E và điện trở trong r.',
   'Thực hiện thí nghiệm đo được suất điện động và điện trở trong của pin hoặc acquy.','Vận dụng được biểu thức U = E − Ir.'),
+ 'Đo suất điện động và điện trở trong của pin bằng cảm biến':E('Vật lí 11 – Nguồn điện','Dùng cảm biến điện thế đo hiệu điện thế hai cực pin, cảm biến dòng điện đo cường độ dòng điện khi thay đổi biến trở; vẽ đồ thị U theo I, suy ra suất điện động E (giao điểm với trục U) và điện trở trong r (độ dốc).',
+  'Thực hiện thí nghiệm đo được suất điện động và điện trở trong của pin hoặc acquy.','Vận dụng được biểu thức U = E − Ir.'),
  'Đường đặc trưng I – U của đèn sợi đốt':E('Vật lí 11 – Điện trở, định luật Ohm','Đo các cặp giá trị U, I của đèn sợi đốt và vẽ đường đặc trưng vôn – ampe.',
   'Vẽ được và thảo luận được đường đặc trưng I – U của đèn sợi đốt (điện trở tăng khi nhiệt độ tăng).','Nêu được điện trở phụ thuộc nhiệt độ.'),
  'Đường đặc trưng I – U của điốt':E('Vật lí 11 – Điện trở, định luật Ohm','Đo các cặp giá trị U, I của điốt bán dẫn theo chiều thuận và chiều nghịch, vẽ đường đặc trưng.',
