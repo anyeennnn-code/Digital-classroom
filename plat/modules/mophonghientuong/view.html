@@ -8,6 +8,61 @@
 #v-mo-phong .litem small{display:block}
 #v-mo-phong .litem[aria-current="true"] .mpb{background:rgba(255,255,255,.2);color:inherit;border-color:transparent}
 #v-mo-phong .mpnote{font-size:12.5px;color:var(--muted);margin:2px 0 0}
+
+/* ===== Giai đoạn 6: màn mô phỏng 9 vùng (shell.js) ===== */
+#v-mo-phong .mp2{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;align-items:start}
+#v-mo-phong .mp2-lib{position:sticky;top:12px;max-height:calc(100vh - 40px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card,10px);padding:10px}
+#v-mo-phong .mp2-lib input[type=search]{width:100%;margin-bottom:8px}
+#v-mo-phong .mp2-main{min-width:0;display:flex;flex-direction:column;gap:10px}
+#v-mo-phong .mp2-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card,10px);padding:10px 12px}
+#v-mo-phong .mp2-head h2{margin:0;font-size:18px;color:var(--title,var(--ink))}
+#v-mo-phong .mp2-sp{flex:1}
+#v-mo-phong .mp2-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#v-mo-phong .mp2-scr b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.08);font-size:11px;margin-right:2px}
+#v-mo-phong .mp2-lv,#v-mo-phong .mp2-lv1{font-size:13px;color:var(--muted)}
+#v-mo-phong .mp2-reps{display:flex;gap:6px;flex-wrap:wrap}
+#v-mo-phong .chipb{border:1px solid var(--line2,var(--line));background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}
+#v-mo-phong .chipb[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff)}
+#v-mo-phong .mp2-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:10px;grid-template-areas:"z1 z1" "z2 z4" "z3 z4" "z5 z6" "z5 z7" "z8 z8" "z9 z9"}
+#v-mo-phong .z{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card,10px);padding:10px 12px;min-width:0}
+#v-mo-phong .z h3{margin:0 0 6px;font-size:13.5px;color:var(--accent)}
+#v-mo-phong .z1{grid-area:z1;border-left:4px solid var(--accent)} #v-mo-phong .z2{grid-area:z2;padding:8px} #v-mo-phong .z3{grid-area:z3} #v-mo-phong .z4{grid-area:z4}
+#v-mo-phong .z5{grid-area:z5} #v-mo-phong .z6{grid-area:z6} #v-mo-phong .z7{grid-area:z7} #v-mo-phong .z8{grid-area:z8} #v-mo-phong .z9{grid-area:z9;font-size:13px;color:var(--muted)}
+#v-mo-phong .z9 ul{margin:0;padding-left:18px}
+#v-mo-phong .mp2-q{margin:0 0 4px;font-size:16px;font-weight:650;color:var(--title,var(--ink))}
+#v-mo-phong .mp2-yc{margin:0;font-size:13px;color:var(--muted)}
+#v-mo-phong .mp2-stage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px}
+#v-mo-phong .mp2[data-second="0"] .mp2-stage{grid-template-columns:1fr} #v-mo-phong .mp2[data-second="0"] .mp2-second{display:none}
+#v-mo-phong .mp2[data-macro="0"] .mp2-stage{grid-template-columns:1fr} #v-mo-phong .mp2[data-macro="0"] .mp2-macro{display:none}
+#v-mo-phong .mp2-cv{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;height:300px}
+#v-mo-phong .mp2-cv canvas{width:100%;height:100%;display:block}
+#v-mo-phong .mp2-second{border-style:dashed}
+#v-mo-phong .mp2-lens{position:absolute;right:8px;top:6px;font-size:11px;font-weight:650;color:var(--accent);background:var(--surface);padding:2px 6px;border-radius:5px;border:1px solid var(--line)}
+#v-mo-phong .mp2-scale{font-size:11.5px;color:var(--muted);margin-top:4px;min-height:0}
+#v-mo-phong .mp2-time{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#v-mo-phong .mp2-time .seg{flex-wrap:nowrap} #v-mo-phong .mp2-clock{font-family:var(--f-mono);font-weight:650;margin-left:auto}
+#v-mo-phong .mp2-stamp{font-size:12px;color:var(--muted);background:var(--panel);border-radius:6px;padding:3px 8px}
+#v-mo-phong .mp2-params{display:flex;flex-direction:column;gap:10px} #v-mo-phong .mp2-params.lock{opacity:.5}
+#v-mo-phong .mp2-par{display:flex;flex-direction:column;gap:3px;font-size:13px} #v-mo-phong .mp2-par small{color:var(--muted);font-size:11.5px} #v-mo-phong .mp2-par input[type=range]{width:100%}
+#v-mo-phong .mp2-pred{background:var(--accent-soft);border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:13px} #v-mo-phong .mp2-pred p{margin:0 0 6px}
+#v-mo-phong .mp2-opt{display:flex;gap:6px;align-items:flex-start;font-size:13.5px;margin:4px 0}
+#v-mo-phong .mp2-rec{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#v-mo-phong .mp2-graph{width:100%;height:210px;display:block;margin:6px 0}
+#v-mo-phong .mp2-note{font-size:12px;color:var(--muted);margin:6px 0 0}
+#v-mo-phong .mp2-copy{margin-top:6px}
+#v-mo-phong .mp2-say{margin:0 0 8px;font-size:13.5px;line-height:1.5}
+#v-mo-phong .msg.warn{background:color-mix(in srgb,var(--c5,#D9480F) 12%,var(--surface));border-left:3px solid var(--c5,#D9480F);padding:6px 9px;border-radius:6px;font-size:13px}
+#v-mo-phong .mp2-cer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px} #v-mo-phong .mp2-cer label{display:flex;flex-direction:column;gap:4px;font-size:13px} #v-mo-phong .mp2-cer textarea{width:100%;resize:vertical}
+#v-mo-phong .mp2[data-screen="obs"] .z6{display:none}
+#v-mo-phong .mp2[data-screen="obs"] .mp2-grid{grid-template-areas:"z1 z1" "z2 z4" "z3 z4" "z5 z7" "z5 z7" "z8 z8" "z9 z9"}
+/* toàn màn hình: phóng sân khấu, chữ lớn hơn, ẩn danh mục */
+#v-mo-phong .mp2.mp2-full{position:fixed;inset:0;z-index:300;background:var(--bg);overflow:auto;padding:14px;grid-template-columns:1fr;font-size:17px}
+#v-mo-phong .mp2.mp2-full .mp2-lib{display:none} #v-mo-phong .mp2.mp2-full .mp2-cv{height:min(58vh,560px)} #v-mo-phong .mp2.mp2-full .mp2-q{font-size:21px}
+body.mp2-fullbody{overflow:hidden}
+@media (max-width:1100px){ #v-mo-phong .mp2{grid-template-columns:1fr} #v-mo-phong .mp2-lib{position:static;max-height:260px} }
+@media (max-width:820px){ #v-mo-phong .mp2-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:none} #v-mo-phong .z{grid-area:auto!important}
+  #v-mo-phong .z1{order:1} #v-mo-phong .z2{order:2} #v-mo-phong .z3{order:3} #v-mo-phong .z4{order:4} #v-mo-phong .z7{order:5} #v-mo-phong .z5{order:6} #v-mo-phong .z6{order:7} #v-mo-phong .z8{order:8} #v-mo-phong .z9{order:9}
+  #v-mo-phong .mp2-stage{grid-template-columns:1fr} #v-mo-phong .mp2-cv{height:240px} #v-mo-phong .mp2-cer{grid-template-columns:1fr} #v-mo-phong .mp2[data-screen="obs"] .mp2-grid{grid-template-areas:none} }
 </style>
 <section class="view" id="v-mo-phong" hidden>
   <div class="vhead"><div><h1>Mô phỏng</h1><p>Quan sát hiện tượng, đổi từng đại lượng để thấy mối liên hệ, xem quá trình diễn ra theo thời gian rồi tự giải thích. Có KHTN, Vật lí, Hóa học, Sinh học và Toán. Muốn đo bằng dụng cụ và làm đúng quy trình, dùng phân hệ Thí nghiệm ảo.</p></div><div class="seg" id="mpSubj" aria-label="Môn học"></div></div>
