@@ -26,7 +26,7 @@ const OLD = { // dữ liệu của người dùng trước khi tách: bài đã 
   check('Danh mục có đủ 66 mục', r.n === 66, String(r.n));
   const per = {}; let all = []; const want = { ly: 12, hoa: 7, sinh: 13, toan: 34 };
   for (const k of ['ly', 'hoa', 'sinh', 'toan']) { await p.click(`#mpSubj [data-k=${k}]`); await p.waitForTimeout(350); const L = await lib(p); per[k] = L.length; all = all.concat(L); }
-  check('Mỗi môn đủ mục: Vật lí 12, Hóa học 7, Sinh học 13, Toán 34 (cộng 66), mỗi mục có nhãn lớp, nhãn “Đang chuyển đổi” trừ 4 mục đã viết mới (giai đoạn 6)', Object.keys(want).every((k) => per[k] === want[k]) && all.length === 66 && all.every((x) => (x.v2 ? !x.conv : x.conv) && x.sub.length > 2) && all.filter((x) => x.v2).length === 4, JSON.stringify(per));
+  check('Mỗi môn đủ mục: Vật lí 12, Hóa học 7, Sinh học 13, Toán 34 (cộng 66), mỗi mục có nhãn lớp, không còn nhãn “Đang chuyển đổi” (cả 66 mục đã viết lại ở giai đoạn 6)', Object.keys(want).every((k) => per[k] === want[k]) && all.length === 66 && all.every((x) => x.v2 && !x.conv && x.sub.length > 2), JSON.stringify(per));
   await p.click('#mpSubj [data-k=khtn]'); await p.waitForTimeout(350); let L = await lib(p);
   r = await p.evaluate(() => MOPHONG.items.filter((it) => ['ly', 'hoa', 'sinh'].includes(it.s) && MOPHONG.grades(it).some((g) => g <= 9)).length);
   check('KHTN: lọc mục lớp 6–9 của Vật lí, Hóa học, Sinh học, không có Toán', L.length > 0 && L.length === r && L.every((x) => x.s !== 'toan'), L.length + ' / ' + r);
@@ -42,21 +42,21 @@ const OLD = { // dữ liệu của người dùng trước khi tách: bài đã 
         const vis = sim ? !document.querySelector('#bdSim').hidden && document.querySelector('#simHost canvas') : !document.querySelector('#bdMain').hidden && document.querySelector('#bdTitle').textContent === m.n;
         return { cur: x && x.getAttribute('aria-current'), ok: !!vis && (m.t === 'sim' ? sim === m.n : !sim) && BENCH.cur === m.s, conv: getComputedStyle(document.querySelector(sim ? '#bdSim .bdconv' : '#bdMain .bdconv')).display !== 'none' }; }, it.id);
       if (o.cur !== 'true' || !o.ok || !o.conv) bad.push(it.id + ' ' + JSON.stringify(o)); } }
-  check('Bấm từng mục trong 66 mục: mở đúng bài trên bàn hoặc mô phỏng hoàn chỉnh, mục đang mở được tô, tiêu đề có nhãn “Đang chuyển đổi”', bad.length === 0, bad.slice(0, 4).join(' | '));
+  check('Bấm từng mục trong 66 mục: mở đúng mục trên khung mới, mục đang mở được tô', bad.length === 0, bad.slice(0, 4).join(' | '));
   r = await p.evaluate(() => ({ tp: document.querySelectorAll('#v-mo-phong #soTP,#v-mo-phong #fpTP,#v-mo-phong [id$="TP"]:not([hidden])').length, txt: /ToánPad|Giả lập máy tính|CASIO/i.test(Array.from(document.querySelectorAll('#v-mo-phong button:not([hidden])')).filter((x) => x.offsetParent).map((x) => x.textContent).join(' ')),
-    left: getComputedStyle(document.querySelector('#bdLeft')).display, bench: getComputedStyle(document.querySelector('#bdBench')).display, db: typeof window.__dbCalls }));
-  check('Không có nút sang ToánPad, Giả lập máy tính trong Mô phỏng (PHS_FLAGS tắt); không có tab Thiết bị, hàng chủ đề', r.tp === 0 && !r.txt && r.left === 'none' && r.bench === 'none', JSON.stringify(r));
+    bench: !!document.querySelector('#v-mo-phong #bdBench, #v-mo-phong #bdLeft'), db: typeof window.__dbCalls }));
+  check('Không có nút sang ToánPad, Giả lập máy tính trong Mô phỏng (PHS_FLAGS tắt); không còn bàn thí nghiệm, tab Thiết bị, hàng chủ đề', r.tp === 0 && !r.txt && !r.bench, JSON.stringify(r));
   // gọi toToanPad trong lúc dùng các mục Toán: không được có
   await p.evaluate(() => { window.__tp = 0; const o = window.toToanPad; window.toToanPad = function () { window.__tp++; return o && o.apply(this, arguments); }; });
   await p.click('#mpSubj [data-k=toan]'); await p.waitForTimeout(200);
-  for (const id of ['toan.hh.lang-tru-chop', 'toan.ds.ham-bac-hai', 'toan.ds.mu-logarit']) { await p.click(`#v-mo-phong #bdLib [data-id="${id}"]`); await p.waitForTimeout(150); await p.evaluate(() => Array.from(document.querySelectorAll('#bdOut button,#bdProps button')).forEach((x) => { if (!/Xóa|Lưu/.test(x.textContent)) try { x.click(); } catch (e) {} })); }
+  for (const id of ['toan.hh.lang-tru-chop', 'toan.ds.ham-bac-hai', 'toan.ds.mu-logarit']) { await p.click(`#v-mo-phong [data-lk=mp][data-id="${id}"]`); await p.waitForTimeout(150); await p.evaluate(() => Array.from(document.querySelectorAll('#mpZ3 button,#mpZ4 button,#mpZ5 button,#mpZ7 button')).forEach((x) => { if (!/Xóa|Lưu/.test(x.textContent)) try { x.click(); } catch (e) {} })); }
   check('Các mục Toán: bấm mọi nút trong khung kết quả không gửi lệnh sang ToánPad', (await p.evaluate(() => window.__tp)) === 0);
 
   // dữ liệu cũ đã chuyển
   r = MIG;
   check('Chuyển dữ liệu cũ: bài đã lưu của bàn Toán sang Mô phỏng, bài Vật lí ở lại; bàn Toán, bàn Sóng dừng, mô phỏng ném xiên đang mở chuyển sang khóa của Mô phỏng', r.mp.join() === 'Xúc xắc lớp 7A' && r.tn.join() === 'Mạch của tôi' && r.mpToan && r.oldToan === null && r.subj === 'ly' && r.simk === 'proj' && r.oldsimk === null && r.lyMp, JSON.stringify(r));
   await p.click('#mpSubj [data-k=toan]'); await p.waitForTimeout(250);
-  r = await p.evaluate(() => Array.from(document.querySelectorAll('#v-mo-phong #bdLib [data-lk=saved]')).map((x) => x.firstChild.textContent));
+  r = await p.evaluate(() => Array.from(document.querySelectorAll('#v-mo-phong :is(#bdLib,#mp2Lib) [data-lk=saved]')).map((x) => x.firstChild.textContent));
   check('Bài đã lưu của bàn Toán hiện ở nhóm “Mô phỏng đã lưu” của môn Toán', r.join() === 'Xúc xắc lớp 7A', JSON.stringify(r));
 
   // Thí nghiệm ảo
@@ -73,8 +73,8 @@ const OLD = { // dữ liệu của người dùng trước khi tách: bài đã 
   check('Thí nghiệm ảo không hiện nhãn “Đang chuyển đổi”', r === 0);
   // quay lại Mô phỏng: vẫn đúng mục, trạng thái riêng
   await p.evaluate(() => { location.hash = '#mo-phong'; }); await p.waitForTimeout(900);
-  r = await p.evaluate(() => ({ inMp: !!document.querySelector('#v-mo-phong #bdWrap'), mode: BENCH.mode, n: document.querySelectorAll('#v-mo-phong #bdLib [data-lk=mp]').length }));
-  check('Trở lại Mô phỏng: bàn gắn lại ở chế độ Mô phỏng, danh mục đủ', r.inMp && r.mode === 'mp' && r.n > 0, JSON.stringify(r));
+  r = await p.evaluate(() => ({ inMp: !!document.querySelector('#v-mo-phong .mp2'), cur: MPS2.cur, n: document.querySelectorAll('#v-mo-phong #mp2Lib [data-lk=mp]').length }));
+  check('Trở lại Mô phỏng: mục đang mở vẫn ở khung mới, danh mục đủ', r.inMp && !!r.cur && r.n > 0, JSON.stringify(r));
   // STEM vẫn mượn bàn được
   await p.evaluate(() => { location.hash = '#stem'; }); await p.waitForTimeout(900);
   r = await p.evaluate(() => ({ mode: BENCH.mode, cur: BENCH.cur }));
@@ -86,12 +86,12 @@ const OLD = { // dữ liệu của người dùng trước khi tách: bài đã 
   r = await p.evaluate(() => [MOPHONG.find({ app: 'lab', subj: 'ly', title: 'Sóng dừng trên dây' })?.id, MOPHONG.find({ app: 'lab', subj: 'toan', title: 'Tổng Riemann và tích phân' })?.id, MOPHONG.find({ app: 'lab', subj: 'sinh', title: 'Phép lai Menđen', sim: true })?.id, MOPHONG.find({ app: 'lab', subj: 'ly', title: 'Mạch nối tiếp: đo I và U' })]);
   check('Bảng bí danh: tên bài cũ → mục Mô phỏng; bài Thí nghiệm ảo không bị nhận nhầm', r[0] === 'ly.song.song-dung' && r[1] === 'toan.ds.tong-riemann' && r[2] === 'sinh.dt.lai-mendel' && r[3] === null, JSON.stringify(r));
   await p.evaluate(() => NOTEMATH.app.bus.emit('content:open-source', { source: { app: 'lab', subj: 'toan', title: 'Tổng Riemann và tích phân' } }, 'core')); await p.waitForTimeout(1300);
-  r = await p.evaluate(() => ({ v: curView, t: document.querySelector('#bdTitle').textContent, cur: BENCH.cur, mode: BENCH.mode }));
-  check('“Mở lại” hình chụp cũ của bài Toán: mở ở Mô phỏng, đúng bài', r.v === 'mo-phong' && r.t === 'Tổng Riemann và tích phân' && r.cur === 'toan' && r.mode === 'mp', JSON.stringify(r));
+  r = await p.evaluate(() => ({ v: curView, id: MPS2.cur, t: document.querySelector('#mp2Title')?.textContent }));
+  check('“Mở lại” hình chụp cũ của bài Toán: mở ở Mô phỏng, đúng mục (khung mới)', r.v === 'mo-phong' && r.id === 'toan.ds.tong-riemann' && r.t === 'Tổng Riemann và tích phân', JSON.stringify(r));
   await p.evaluate(() => { location.hash = '#notemath'; }); await p.waitForTimeout(700);
   await p.evaluate(() => NOTEMATH.app.bus.emit('content:open-source', { source: { app: 'lab', subj: 'sinh', title: 'Phép lai Menđen', sim: true } }, 'core')); await p.waitForTimeout(1300);
-  r = await p.evaluate(() => ({ v: curView, sim: BENCH.simK(), subj: document.querySelector('#mpSubj [aria-selected="true"]')?.dataset.k }));
-  check('“Mở lại” hình chụp mô phỏng hoàn chỉnh (Phép lai Menđen): mở ở Mô phỏng, môn Sinh học', r.v === 'mo-phong' && r.sim === 'mend' && r.subj === 'sinh', JSON.stringify(r));
+  r = await p.evaluate(() => ({ v: curView, id: MPS2.cur, subj: document.querySelector('#mpSubj [aria-selected="true"]')?.dataset.k }));
+  check('“Mở lại” hình chụp mô phỏng hoàn chỉnh (Phép lai Menđen): mở ở Mô phỏng, môn Sinh học', r.v === 'mo-phong' && r.id === 'sinh.dt.lai-mendel' && r.subj === 'sinh', JSON.stringify(r));
   await p.evaluate(() => { location.hash = '#notemath'; }); await p.waitForTimeout(700);
   await p.evaluate(() => NOTEMATH.app.bus.emit('content:open-source', { source: { app: 'lab', subj: 'ly', title: 'Mạch nối tiếp: đo I và U' } }, 'core')); await p.waitForTimeout(1300);
   r = await p.evaluate(() => ({ v: curView, t: document.querySelector('#bdTitle').textContent, mode: BENCH.mode }));
@@ -100,12 +100,12 @@ const OLD = { // dữ liệu của người dùng trước khi tách: bài đã 
 
   // English, tối, 400 px
   p = await open({ width: 1440, height: 900 }, 'mo-phong', { 'phs.lang': '"en"', 'phs.theme': '"dark"' });
-  r = await p.evaluate(() => ({ h1: document.querySelector('#v-mo-phong .vhead h1').textContent, subj: Array.from(document.querySelectorAll('#mpSubj button')).map((x) => x.textContent).join('|'), conv: document.querySelector('#v-mo-phong .mpb.conv')?.textContent, q: document.querySelector('#bdQ').placeholder, rail: document.querySelector('#side a[data-v="mo-phong"]').textContent.trim(), bg: getComputedStyle(document.body).backgroundColor }));
-  check('English, giao diện tối: tên, môn, nhãn, ô tìm bằng tiếng Anh, nền tối', r.h1 === 'Simulations' && r.subj === 'Natural Science|Physics|Chemistry|Biology|Maths' && r.conv === 'Being converted' && r.q === 'Search simulations…' && r.rail === 'Simulations' && /rgb\(([0-3]\d|\d),/.test(r.bg), JSON.stringify(r));
+  r = await p.evaluate(() => ({ h1: document.querySelector('#v-mo-phong .vhead h1').textContent, subj: Array.from(document.querySelectorAll('#mpSubj button')).map((x) => x.textContent).join('|'), conv: document.querySelector('#v-mo-phong .mpb.conv')?.textContent, q: document.querySelector('#mp2Q').placeholder, rail: document.querySelector('#side a[data-v="mo-phong"]').textContent.trim(), bg: getComputedStyle(document.body).backgroundColor }));
+  check('English, giao diện tối: tên, môn, nhãn, ô tìm bằng tiếng Anh, nền tối', r.h1 === 'Simulations' && r.subj === 'Natural Science|Physics|Chemistry|Biology|Maths' && !r.conv && r.q === 'Search simulations…' && r.rail === 'Simulations' && /rgb\(([0-3]\d|\d),/.test(r.bg), JSON.stringify(r));
   await p.close();
   p = await open({ width: 400, height: 800 }, 'mo-phong');
-  r = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth, n: document.querySelectorAll('#v-mo-phong #bdLib [data-lk=mp]').length, cv: document.querySelector('#bdCv').getBoundingClientRect().width }));
-  check('Rộng 400 px: không cuộn ngang, danh mục và bàn hiện', r.sw <= r.iw && r.n > 0 && r.cv > 300, JSON.stringify(r));
+  r = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth, n: document.querySelectorAll('#v-mo-phong #mp2Lib [data-lk=mp]').length, cv: document.querySelector('#mpCvA').getBoundingClientRect().width }));
+  check('Rộng 400 px: không cuộn ngang, danh mục và sân khấu hiện', r.sw <= r.iw && r.n > 0 && r.cv > 300, JSON.stringify(r));
   await p.close();
   check('Không có lỗi JavaScript', errs.length === 0, errs.slice(0, 3).join(' | '));
   await b.close();

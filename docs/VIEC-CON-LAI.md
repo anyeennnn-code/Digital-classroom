@@ -67,7 +67,8 @@ Mục tiêu: vẽ được các hình tính thể tích của Toán 12 (khối t
 | 5 (đợt 3–4) | Thiết bị Hóa học (thủy tinh, bình cầu, đèn cồn, giá gỗ, lọ nhãn GHS, kẹp gỗ, phễu lọc có thao tác lọc, tủ hút có luật an toàn) và Sinh học (kính hiển vi, lam kính – lamen, máy đo huyết áp, bộ đo thoát hơi nước, ống nghiệm, cốc) | Xong (phiên bản 89), chờ giáo viên xem |
 | 5 (còn lại) | Đồng hồ đo điện đa năng, cảm biến điện thế, cảm biến dòng điện: xong ở phiên bản 90. Bài mẫu đo E, r bằng cảm biến và đợt 5 STEM (33 thiết bị phần cứng): xong ở phiên bản 91. Sản phẩm tự thiết kế, máy gia công STEM (đối chiếu TT86): xong ở phiên bản 92; 8 hình còn lại: phiên bản 93. Giai đoạn 5 xong | Xong |
 | 6 (đợt 1a) | Mô phỏng viết mới theo `docs/mo-phong/DAC-TA.md`: khung 9 vùng `MPS2`, 3 màn, 2 chế độ, lưu, chụp NoteMath, toàn màn hình; 4 mục đầu (ném xiên, con lắc đơn, cân bằng NO₂/N₂O₄, xác suất thực nghiệm) – tiến độ `docs/mo-phong/TIEN-DO.md` | Xong (phiên bản 94); phiên bản 95 bỏ khung Nhận định – Bằng chứng – Lập luận và nút Toàn màn hình theo quyết định của giáo viên; chờ giáo viên duyệt trước khi viết 62 mục còn lại |
-| 6 (còn lại), 7–9 | Viết lại 62 mục Mô phỏng còn lại, STEM, tích hợp cặp song sinh | Chờ giáo viên duyệt |
+| 6 (đợt 1b) | Viết lại 62 mục Mô phỏng còn lại (Toán 33, Vật lí 10, Hóa học 6, Sinh học 13), bỏ nhãn MP và “Đang chuyển đổi” – `docs/mo-phong/TIEN-DO.md` | Xong (phiên bản 96), chờ giáo viên xem |
+| 7–9 | STEM, tích hợp cặp song sinh | Chờ giáo viên duyệt |
 
 ## Đã xong hoặc đã quyết định không làm (13/11/2026)
 

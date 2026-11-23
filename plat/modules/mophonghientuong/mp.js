@@ -41,7 +41,7 @@ function render(box,q,info){ const f=F(), T=I18N.t;
   const L=ITEMS.filter(it=>inF(it,f)&&avail(it)&&match(it));
   const V2=it=>!!(window.MPS2&&MPS2.has(it.id)); const act=it=>info.v2?info.v2===it.id:(info.cur===it.s&&(it.t==='sim'?info.simK===it.n:!info.simK&&info.title===it.n));
   const btn=it=>{ const y=ycOf(it); return '<button type="button" class="litem k-sim" data-lk="mp" data-s="'+it.s+'" data-t="'+it.t+'" data-n="'+esc(it.n)+'" data-id="'+it.id+'"'+(V2(it)?' data-v2="1"':'')+' aria-current="'+act(it)+'"'+(y&&y.m?' title="'+esc(y.m)+'"':'')+'>'+esc(nameOf(it))
-    +'<small>'+esc(lop(it))+'</small><span class="mpbadges"><span class="mpb">MP</span>'+(V2(it)?'':'<span class="mpb conv">'+esc(T('Đang chuyển đổi'))+'</span>')+(it.fit==='mo_rong'?'<span class="mpb ext">'+esc(T('Mở rộng'))+'</span>':'')+'</span></button>'; };
+    +'<small>'+esc(lop(it))+'</small><span class="mpbadges">'+(V2(it)?'':'<span class="mpb conv">'+esc(T('Đang chuyển đổi'))+'</span>')+(it.fit==='mo_rong'?'<span class="mpb ext">'+esc(T('Mở rộng'))+'</span>':'')+'</span></button>'; };
   const saved=store.get('mophong.saved',[]).map((it,i)=>({it:it,i:i})).filter(x=>x.it&&(f==='khtn'?SCI.indexOf(x.it.subj)>=0:x.it.subj===f)&&(!q||String(x.it.n).toLowerCase().indexOf(q)>=0));
   let h='';
   if(saved.length) h+='<details class="lgrp" open><summary>'+esc(T('Mô phỏng đã lưu'))+'<span>'+saved.length+'</span></summary><div class="llist">'+saved.map(x=>'<button type="button" class="litem k-saved" data-lk="saved" data-li="'+x.i+'"'+(x.it.v2?' data-v2="1"':'')+' aria-current="false">'+esc(x.it.n)+'<small>'+esc(T('Đã lưu'))+' · '+esc(T(SN[x.it.subj]||''))+'</small></button>').join('')+'</div></details>';
@@ -62,6 +62,7 @@ function show(){ const f=F();
   if(!wired){ wired=true; seg($('#mpSubj'),SUBJ,f,setF);
     if(MIG&&MIG.moved) setTimeout(()=>toast(I18N.t('Đã chuyển {n} bài đã lưu của bàn Toán sang phân hệ Mô phỏng.',{n:MIG.moved})+(MIG.missing?' '+I18N.t('Có {m} thiết bị không còn trong bàn mới; các thiết bị này không hiện khi mở bài.',{m:MIG.missing}):'')),400); }
   if(window.MPS2){ if(MPS2.cur&&$('#mp2')){ MPS2.resume(); return; } const lt=store.get('mophong.last',null), it2=lt&&ITEMS.find(x=>x.id===lt.id); if(it2&&MPS2.has(it2.id)&&inF(it2,f)){ MPS2.open(it2); return; } }
+  { const fi=first(f); if(window.MPS2&&fi&&MPS2.has(fi.id)){ openItem(fi); return; } }
   const c=store.get('mophong.cur',null), k=c&&(f==='khtn'?SCI.indexOf(c)>=0:c===f)?c:(first(f)||{}).s;
   if(!k){ $('#mpHost').innerHTML='<p class="msg bad" role="alert">'+esc(I18N.t('Không tìm thấy mô phỏng nào khớp.'))+'</p>'; return; }
   BENCH.mount($('#mpHost'),k,'mp');
@@ -80,5 +81,5 @@ function find(src){ if(src&&src.id){ const hit=ITEMS.find(it=>it.id===src.id); i
   return ITEMS.find(it=>(!src.subj||src.subj===it.s)&&(it.t==='sim'?!!src.sim||src.app==='mophong':!src.sim)&&[it.n,nameOf(it),I18N.t(nameOf(it))].concat(it.aliases||[]).indexOf(ti)>=0)||null; }
 function reopen(src){ const it=find(src); if(!it) return false; const f=F(); if(!inF(it,f)) store.set('mophong.subj',it.s);
   location.hash='mo-phong'; setTimeout(()=>{ try{ if(curView!=='mo-phong') return; markSeg(); openItem(it,src.cfg); }catch(e){ PHS.err('mophonghientuong',e,'mở lại từ NoteMath'); } },350); return true; }
-window.MOPHONG={items:ITEMS, find:find, reopen:reopen, open:id=>{ const it=ITEMS.find(x=>x.id===id); if(!it) return false; location.hash='mo-phong'; setTimeout(()=>openItem(it),200); return true; }, lop:lop, grades:grades, migrateSaves:migrateSaves, renderLib:render, title:nameOf, openItem:openItem};
+window.MOPHONG={ycOf:ycOf, items:ITEMS, find:find, reopen:reopen, open:id=>{ const it=ITEMS.find(x=>x.id===id); if(!it) return false; location.hash='mo-phong'; setTimeout(()=>openItem(it),200); return true; }, lop:lop, grades:grades, migrateSaves:migrateSaves, renderLib:render, title:nameOf, openItem:openItem};
 })();

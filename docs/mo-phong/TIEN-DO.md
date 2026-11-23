@@ -32,3 +32,21 @@ không có nút ToánPad / Giả lập máy tính khi `PHS_FLAGS` tắt.
 | Xác suất thực nghiệm (`toan.xs.xac-suat-thuc-nghiem`) | theo lượt, hạt giống cố định | Bảng tần số | 7 xác suất + luật số lớn |
 
 Còn lại: 62 mục vẫn chạy bằng bàn cũ (nhãn “Đang chuyển đổi”), viết lại sau khi giáo viên duyệt khung và 4 mục đầu.
+
+## Đợt 1b (phiên bản 96): 62 mục còn lại – xong cả 66 mục
+
+Giáo viên yêu cầu viết lại mọi mục còn lại và bỏ nhãn MP (mục đã nằm trong phân hệ Mô phỏng). Không còn mục nào chạy bằng bàn cũ;
+chế độ `'mp'` của `BENCH` chỉ còn dùng để mở bài đã lưu kiểu cũ (lưu từ bàn trước phiên bản 96).
+
+Khung chung bổ sung: tự lấy yêu cầu cần đạt, nhãn lớp từ danh mục có sẵn (`toan/yc.js`, `ly/yc.js`…, `mophong/yc.js`) khi mục không ghi `yc`, `levels`;
+mục tĩnh (`time:'none'`, mặc định) ẩn thanh thời gian; tham số nhập chữ (`text:true`, dùng cho số liệu tự nhập); đơn vị thời gian của mô hình
+(`tunit`: giờ, ngày, năm – tem “1 giây ứng với n giờ”); chip biểu diễn thứ hai, kí hiệu, đồ thị chỉ hiện khi mục có. Bộ công cụ vẽ `window.MPK` (`kit.js`).
+
+| Tệp | Mục |
+|---|---|
+| `sims_toan.js` | 33 mục Toán: 5 xác suất (khung chung phép thử lặp `EXP`), 5 thống kê, 8 hình học – đo lường, 7 hàm số – giải tích, 8 tài chính – tối ưu – đồ thị (cả ước lượng π) |
+| `sims_ly.js` | 10 mục Vật lí: sóng dừng, Young, giao thoa sóng nước, đường sức điện, êlectron trong tụ, trong từ trường, từ phổ, từ trường dòng thẳng, Brown, phân rã |
+| `sims_hoa.js` | 6 mục Hóa học: cấu hình electron, VSEPR, tinh thể NaCl, xu hướng bảng tuần hoàn, chuẩn độ axit – bazơ, cân bằng phương trình |
+| `sims_sinh.js` | 13 mục Sinh học: sinh trưởng vi khuẩn, bộ NST, Morgan, liên kết giới tính, phả hệ, Hardy – Weinberg, Mendel, bể thủy sinh, tháp sinh thái, bướm bạch dương, tăng trưởng quần thể, đơn vị thận, đáp ứng miễn dịch |
+
+Ca vàng: `tests/t_gd6b.js` (mỗi mục ≥ 5 giá trị tính tay). Tiếng Anh: câu hỏi, nhãn, lựa chọn, giải thích, giả thiết ở khối cuối `en.js`.
