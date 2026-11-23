@@ -44,5 +44,11 @@ const sensor=(k)=>function(c,o,s){ const rd=s?reading(s,o):null, sp=P.SENS[k];
 T.vsens={n:'Cảm biến điện thế',kind:'equip',w:104,h:60,rot:true,ownShadow:false,spec:'Thang đo ±6 V, độ phân giải 0,01 V',d:'Mắc song song với đoạn mạch cần đo như vôn kế; số đo có dấu hiện trên màn của bộ thu nhận số liệu. Dùng trong bài đo suất điện động và điện trở trong của pin.',p:{},terms:()=>[[-36,14],[36,14]],draw:sensor('vsens')};
 T.isens={n:'Cảm biến dòng điện',kind:'equip',w:104,h:60,rot:true,ownShadow:false,spec:'Thang đo ±1 A, độ phân giải 1 mA',d:'Mắc nối tiếp trong mạch như ampe kế; số đo có dấu hiện trên màn của bộ thu nhận số liệu. Dòng vượt quá 1 A thì màn báo OL.',p:{},terms:()=>[[-36,14],[36,14]],draw:sensor('isens')};
 
+/* bài mẫu: đo suất điện động và điện trở trong bằng cảm biến (TT39 Vật lí I.15, I.16 theo TT26 – bộ thí nghiệm đo E, r dùng cảm biến) */
+(function(){ const W=BENCH.wire, A=(s,t,x,y,p)=>BENCH.addItem(s,t,x,y,p), TP=D.templates, NAME='Đo suất điện động và điện trở trong của pin bằng cảm biến';
+  if(TP.some(t=>t[0]===NAME)) return;
+  const tpl=[NAME,s=>{ s.bench='dien'; const b=A(s,'battery',260,470,{r:1.5}), rh=A(s,'rheo',520,150,{Rmax:20,pos:0.5}), is=A(s,'isens',780,300), vs=A(s,'vsens',260,300), sw=A(s,'switch',560,470,{on:true}); is.rot=90;
+    W(s,b,1,sw,0); W(s,sw,1,is,0); W(s,is,1,rh,1); W(s,rh,0,b,0); W(s,vs,0,b,1); W(s,vs,1,b,0); },'dien'];
+  const i=TP.findIndex(t=>t[0]==='Đo suất điện động và điện trở trong của pin'); TP.splice(i<0?TP.length:i+1,0,tpl); })();
 (D.cats||[]).forEach(c=>{ if(c.n==='Dụng cụ đo'&&c.bench==='dien') c.items.push('multimeter','vsens','isens'); if(c.n==='Dụng cụ đo'&&c.bench==='xc') c.items.push('multimeter'); });
 })();

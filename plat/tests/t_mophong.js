@@ -67,7 +67,7 @@ const OLD = { // dữ liệu của người dùng trước khi tách: bài đã 
   for (const k of ['ly', 'hoa', 'sinh']) { await p.click(`#bdSubj [data-k=${k}]`); await p.waitForTimeout(250);
     const o = await p.evaluate(() => { const L = []; let bn = 0; for (const x of Array.from(document.querySelectorAll('#bdBench button'))) { x.click(); bn++; document.querySelectorAll('#v-thi-nghiem #bdLib .litem:not(.k-saved)').forEach((l) => L.push(l.firstChild.textContent)); } return { L, bn, benches: Array.from(document.querySelectorAll('#bdBench button')).map((x) => x.textContent) }; });
     cnt[k] = new Set(o.L).size; o.L.forEach((t) => { if (names.includes(t)) hits.push(k + ': ' + t); }); if (k === 'hoa') cnt.hoaNt = o.benches.includes('Nguyên tử, phân tử'); }
-  check('Thí nghiệm ảo không còn mục nào đã chuyển (kể cả 8 mô phỏng hoàn chỉnh); bàn Nguyên tử, phân tử không còn', hits.length === 0 && cnt.hoaNt === false && cnt.ly === 54 /* 48 + 6 bài Phòng thực hành, dụng cụ đo (giai đoạn 4) */ && cnt.hoa === 41 && cnt.sinh === 35, hits.slice(0, 5).join(' | ') + ' ' + JSON.stringify(cnt));
+  check('Thí nghiệm ảo không còn mục nào đã chuyển (kể cả 8 mô phỏng hoàn chỉnh); bàn Nguyên tử, phân tử không còn', hits.length === 0 && cnt.hoaNt === false && cnt.ly === 55 /* 48 + 6 bài Phòng thực hành, dụng cụ đo (giai đoạn 4) + bài đo E, r bằng cảm biến (phiên bản 91) */ && cnt.hoa === 41 && cnt.sinh === 35, hits.slice(0, 5).join(' | ') + ' ' + JSON.stringify(cnt));
   r = await p.evaluate(() => Array.from(document.querySelectorAll('#v-thi-nghiem .bdconv')).filter((x) => getComputedStyle(x).display !== 'none').length);
   check('Thí nghiệm ảo không hiện nhãn “Đang chuyển đổi”', r === 0);
   // quay lại Mô phỏng: vẫn đúng mục, trạng thái riêng

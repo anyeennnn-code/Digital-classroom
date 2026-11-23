@@ -439,5 +439,5 @@ const TPL=[
  ['Cắt laser mộng ghép mica: bù bề rộng đường cắt',s=>{ s.bench='ck'; A(s,'laser',480,280,{m:'d10',mat:'mica5',len:800,area:0}); },'ck','thpt']
 ];
 BENCH.reg('stem',D);
-window.STEMX={T:T,LV:LV};
+window.STEMX={T:T,LV:LV,Q:Q,IS:IS,IA:IA,SENS:SENS,PX:PX,readSensor:readSensor,oscWaves:oscWaves,angOf:angOf,stOf:stOf,hm:hm}; /* thiet_bi.js (giai đoạn 5, đợt 5) dùng để vẽ lại thiết bị */
 })();

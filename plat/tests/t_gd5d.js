@@ -71,6 +71,14 @@ const TPL = 'Đo suất điện động và điện trở trong của pin';
     for (let i = 0; i < 25; i++) { const k = ks[i % 3]; c.save(); c.translate(100 + (i % 5) * 180, 100 + Math.floor(i / 5) * 100); T[k].draw(c, { id: 'p' + i, t: k, p: Object.assign({}, T[k].p), rot: 0 }, s); c.restore(); } return performance.now() - t0; });
   check('25 đồng hồ đa năng, cảm biến vẽ dưới 16 ms', r < 16, r.toFixed(1) + ' ms');
 
+  // bài mẫu dùng cảm biến
+  r = await p.evaluate(() => { const N = 'Đo suất điện động và điện trở trong của pin bằng cảm biến', i = BENCH.def('ly').templates.findIndex((t) => t[0] === N); if (i < 0) return { i }; BENCH.loadTpl(i); const s = BENCH.S(); const vs = s.items.find((o) => o.t === 'vsens'), is = s.items.find((o) => o.t === 'isens');
+    const rows = []; for (const pos of [0.2, 0.5, 0.8]) { s.items.find((o) => o.t === 'rheo').p.pos = pos; BENCH.change(); document.getElementById('msRec').click(); } const d = NOTEBOOK.state(s, 'ms_dien').rows;
+    return { i, has: !!vs && !!is, yc: !!BENCH.ycOf('ly', N), U: vs && PHYS.res(vs).U, I: is && PHYS.res(is).I, d, lib: !!document.querySelector('#bdLib') && document.querySelector('#bdLib').textContent.includes(N) }; });
+  check('Bài mẫu “Đo suất điện động và điện trở trong của pin bằng cảm biến”: có cảm biến điện thế, cảm biến dòng điện, mục tiêu – yêu cầu cần đạt, ghi được 3 lần đo', r.i >= 0 && r.has && r.yc && r.d.length === 3 && r.U > 1 && r.I > 0.01, JSON.stringify(r));
+  // E và r suy ra từ ba lần đo (khớp đường thẳng U = E − rI)
+  r = (() => { const d = r.d, n = d.length, xs = d.map((x) => x.I / 1000), ys = d.map((x) => x.U), mx = xs.reduce((a, b) => a + b) / n, my = ys.reduce((a, b) => a + b) / n; let sxy = 0, sxx = 0; xs.forEach((x, i) => { sxy += (x - mx) * (ys[i] - my); sxx += (x - mx) ** 2; }); const b = sxy / sxx; return { E: my - b * mx, r: -b }; })();
+  check('Khớp U theo I từ số đo cảm biến: E ≈ 1,5 V, r ≈ 1,5 Ω', Math.abs(r.E - 1.5) < 0.05 && Math.abs(r.r - 1.5) < 0.4, JSON.stringify(r));
   // tối, English, 400 px
   const pd = await mk('dark'); await setup(pd, { voltmeter: ['multimeter', { rng: 'V6' }], ammeter: ['isens', {}] }); await pd.waitForTimeout(300);
   r = await pd.evaluate(() => document.documentElement.getAttribute('data-theme') || getComputedStyle(document.body).backgroundColor);
