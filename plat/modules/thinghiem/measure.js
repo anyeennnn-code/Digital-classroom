@@ -42,7 +42,7 @@ function read(inst,val,ctx){ ctx=ctx||{}; const s=ctx.s, key=ctx.key||inst.unit|
   if(v<lo&&val>=lo-3*inst.div) v=lo; /* giá trị thật ở sát số 0, nhiễu / lệch số 0 đẩy xuống dưới thang: dụng cụ chỉ 0 chứ không báo vượt thang */
   if(v>hi||v<lo){ over=true; const ov=inst.overrange||'pin';
     if(ov==='damage'&&Math.abs(val)>2*Math.max(Math.abs(hi),Math.abs(lo))){ if(ctx.o&&ctx.o.p) ctx.o.p.damaged=true; return {v:null,text:I18N.t('Hỏng'),damaged:true,over:true,inst:inst}; }
-    if(ov==='OL') return {v:null,text:'OL',over:true,inst:inst};
+    if(ov==='OL'||inst.digital) return {v:null,text:'OL',over:true,inst:inst}; /* dụng cụ hiện số không có kim chạm đầu thang: màn báo OL */
     v=v>hi?hi:lo; }
   v=round(v,inst.div); if(Object.is(v,-0)) v=0;
   return {v:v,text:fx(v,decOf(inst))+(inst.unit?(inst.unit==='°'?'':' ')+inst.unit:''),over:over,err:err,inst:inst}; }

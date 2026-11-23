@@ -45,7 +45,7 @@ function build(s,net,mode,st,w,t){ const els=[], map={};
       case 'resistor': push(o,R(p.R)); break; case 'rheo': push(o,R(Math.max(0.1,p.Rmax*p.pos))); break;
       case 'bulb': { const Rh=p.Ud*p.Ud/p.Pd; push(o,R(p.burn?1e10:(mode==='td'?Rh:(st.bR[o.id]||Rh*0.4)))); break; }
       case 'switch': push(o,R(p.on?1e-4:1e11)); break; case 'fuse': push(o,R(p.blown?1e11:0.05)); break;
-      case 'ammeter': push(o,R(0.01)); break; case 'voltmeter': push(o,R(1e7)); break;
+      case 'ammeter': case 'isens': push(o,R(0.01)); break; case 'voltmeter': case 'vsens': push(o,R(1e7)); break; case 'multimeter': push(o,R(P.isA(o)?0.01:1e7)); break;
       case 'therm': push(o,R(rTherm(o))); break; case 'ldr': push(o,R(rLdr(o))); break;
       case 'cap': push(o,mode==='ac'?{k:'Z',a:a,b:b,z:[1e-6,-1/(w*p.C*1e-6)]}:R(1e12)); break;
       case 'ind': push(o,mode==='ac'?{k:'Z',a:a,b:b,z:[Math.max(0.05,p.r),w*p.L*1e-3]}:R(Math.max(0.05,p.r))); break;
@@ -74,26 +74,27 @@ function solveDC(s){ const net=nets(s,'dien'), st=s.x.st_dien||(s.x.st_dien={dOn
   net.items.forEach(o=>{ const r=res.el[o.id]; if(!r) return;
     if(/battery|dcsrc/.test(o.t)&&Math.abs(r.I)>3) res.warn.push('Đoản mạch: dòng qua nguồn '+fI(Math.abs(r.I))+'. Kiểm tra dây nối thẳng hai cực nguồn hoặc ampe kế mắc song song.');
     if(o.t==='ammeter'&&Math.abs(r.I)>2) res.warn.push('Dòng qua ampe kế quá lớn: ampe kế phải mắc nối tiếp.');
+    if(o.t==='multimeter'&&P.isA(o)&&(Math.abs(r.I)>2||Math.abs(r.I)*(P.MMR[o.p.rng]||{k:1}).k>2*(P.MMR[o.p.rng]||{range:[0,1e9]}).range[1])) res.warn.push('Đồng hồ đa năng đang ở chức năng đo dòng điện mà dòng qua rất lớn: khi đo dòng điện phải mắc đồng hồ nối tiếp; muốn đo hiệu điện thế thì vặn núm sang V và cắm dây vào lỗ VΩ.');
     if(o.t==='ammeter'&&r.I<-1e-4) res.warn.push('Ampe kế mắc ngược cực (số chỉ âm). Đổi hai dây ở chốt + và −.');
     if(o.t==='voltmeter'&&r.U<-1e-3) res.warn.push('Vôn kế mắc ngược cực (số chỉ âm).'); }); }
 const nm=o=>{ const t=T[o.t]; return o.t==='resistor'?'Điện trở '+(o.p.R>=1000?vn(o.p.R/1000,1)+' kΩ':o.p.R+' Ω'):o.t==='bulb'?'Đèn '+o.p.Ud+' V – '+o.p.Pd+' W':o.t==='cap'?'Tụ '+o.p.C+' µF':o.t==='ind'?'Cuộn cảm '+o.p.L+' mH':t.n; };
 /* sổ thí nghiệm của bàn điện (giai đoạn 3): mỗi lần Ghi số đo lấy số chỉ của vôn kế và ampe kế đầu tiên trên bàn (đã làm tròn theo ĐCNN, có nhiễu);
    học sinh tự thêm cột tính (ví dụ R = U/I*1000), tự chọn trục và vùng khớp đường thẳng. Bảng cũ s.x['meas_<bàn>'] được chép sang một lần. */
-function measCfg(s,bench){ const v=s.items.find(o=>o.bench===bench&&o.t==='voltmeter'), a=s.items.find(o=>o.bench===bench&&o.t==='ammeter'), sv=v&&P.meterSpec(v), sa=a&&P.meterSpec(a);
-  return {cols:[{k:'U',l:'U',u:'V',dec:2,err:sv?sv.div/2:0},{k:'I',l:'I',u:'mA',dec:1,err:sa?sa.div/2*(sa.unit==='A'?1000:1):0}],level:window.MEAS?MEAS.level('ly',s.x['title_'+bench]):'thpt',repeat:false,x:'I',y:'U',example:'U/I*1000',
-    hint:'Bấm Ghi số đo sau mỗi lần thay đổi mạch (đổi biến trở, hiệu điện thế nguồn…). Số đo lấy từ vôn kế và ampe kế đầu tiên trên bàn, đã làm tròn theo độ chia nhỏ nhất và có sai số như dụng cụ thật (sai số dụng cụ bằng nửa độ chia nhỏ nhất).'}; }
+function measCfg(s,bench){ const v=s.items.find(o=>o.bench===bench&&P.isV(o)), a=s.items.find(o=>o.bench===bench&&P.isA(o)), sv=v&&P.meterSpec(v), sa=a&&P.meterSpec(a);
+  return {cols:[{k:'U',l:'U',u:'V',dec:sv&&sv.div<0.01?3:2,err:sv?sv.div/2*(sv.unit==='mV'?0.001:1):0},{k:'I',l:'I',u:'mA',dec:sa&&sa.unit!=='A'&&sa.div<0.1?2:1,err:sa?sa.div/2*({A:1000,mA:1,'µA':0.001}[sa.unit]||1):0}],level:window.MEAS?MEAS.level('ly',s.x['title_'+bench]):'thpt',repeat:false,x:'I',y:'U',example:'U/I*1000',
+    hint:'Bấm Ghi số đo sau mỗi lần thay đổi mạch (đổi biến trở, hiệu điện thế nguồn…). Số đo lấy từ dụng cụ đo hiệu điện thế và dụng cụ đo cường độ dòng điện đầu tiên trên bàn (vôn kế, ampe kế, đồng hồ đa năng hoặc cảm biến), đã làm tròn theo độ chia nhỏ nhất và có sai số như dụng cụ thật (sai số dụng cụ bằng nửa độ chia nhỏ nhất).'}; }
 function measPanel(s,bench){ const old=s.x['meas_'+bench]; if(old&&old.length&&window.NOTEBOOK){ const d=NOTEBOOK.state(s,'ms_'+bench); if(!d.rows.length) old.forEach(r=>d.rows.push({U:r[0],I:r[1]*1000})); delete s.x['meas_'+bench]; }
   return '<div class="row"><button class="btn sm pri" id="msRec">Ghi số đo</button></div>'+(window.NOTEBOOK?NOTEBOOK.html(s,'ms_'+bench,measCfg(s,bench)):''); }
 function measBind(s,bench,el){ const rec=$('#msRec',el); if(!rec) return;
-  rec.addEventListener('click',()=>{ const res=s.x['res_'+bench]||{el:{}}, v=s.items.find(o=>o.bench===bench&&o.t==='voltmeter'&&res.el[o.id]), a=s.items.find(o=>o.bench===bench&&o.t==='ammeter'&&res.el[o.id]); if(!v||!a){ toast('Cần một vôn kế và một ampe kế đã nối vào mạch.'); return; }
-    const raw=o=>{ const r=res.el[o.id]; return bench==='xc'?meterVal(o,r):(o.t==='ammeter'?r.I:r.U); }, rv=P.meterRead(s,v,raw(v)), ra=P.meterRead(s,a,raw(a));
+  rec.addEventListener('click',()=>{ const res=s.x['res_'+bench]||{el:{}}, v=s.items.find(o=>o.bench===bench&&P.isV(o)&&res.el[o.id]), a=s.items.find(o=>o.bench===bench&&P.isA(o)&&res.el[o.id]); if(!v||!a){ toast('Cần một dụng cụ đo hiệu điện thế và một dụng cụ đo cường độ dòng điện đã nối vào mạch.'); return; }
+    const raw=o=>{ const r=res.el[o.id]; return bench==='xc'?meterVal(o,r):(P.isA(o)?r.I:r.U); }, rv=P.meterRead(s,v,raw(v)), ra=P.meterRead(s,a,raw(a));
     if(rv.si==null||ra.si==null){ toast('Dụng cụ đo đang hỏng hoặc báo quá thang đo nên không ghi được. Đổi thang đo, thay cầu chì đồng hồ rồi ghi lại.'); return; }
     if(rv.over||ra.over) toast('Kim dụng cụ đo đang chạm đầu thang: số ghi được không đúng. Nên chọn thang đo lớn hơn.');
     NOTEBOOK.add(s,'ms_'+bench,{U:rv.si,I:ra.si*1000}); BENCH.change(); });
   if(window.NOTEBOOK) NOTEBOOK.bind(el,s,'ms_'+bench,measCfg(s,bench)); }
 function circuitTable(s,bench,res,ac){ const items=s.items.filter(o=>o.bench===bench&&res.el[o.id]&&!/switch|scope|bridge/.test(o.t)); if(!items.length) return ''; const td=res.mode==='td';
   return '<div class="tbl"><table class="t"><thead><tr><th>Thiết bị</th><th>U'+(ac?' hiệu dụng':'')+'</th><th>I'+(ac?' hiệu dụng':'')+'</th>'+(td?'<th>U trung bình</th>':'')+'<th>P</th></tr></thead><tbody>'+items.map(o=>{ const e=res.el[o.id], pas=!/ammeter|voltmeter|battery|dcsrc|acsrc/.test(o.t), U=pas?Math.abs(e.U):e.U, I=pas?Math.abs(e.I):e.I;
-    return '<tr><td>'+esc(nm(o))+'</td><td>'+(o.t==='ammeter'?'—':o.t==='xfmr'?fU(e.Up)+' / '+fU(e.Us):fU(Math.abs(U)<1e-9?0:U))+'</td><td>'+(o.t==='voltmeter'?'≈ 0':o.t==='xfmr'?fI(e.Ip)+' / '+fI(e.Is):fI(I))+'</td>'+(td?'<td>'+(o.t==='ammeter'||o.t==='xfmr'?'—':fU(Math.abs(e.Ua||0)))+'</td>':'')+'<td>'+(/ammeter|voltmeter|xfmr|bridge/.test(o.t)?'—':vn(e.P,3)+' W')+'</td></tr>'; }).join('')+'</tbody></table></div>'; }
+    return '<tr><td>'+esc(nm(o))+'</td><td>'+(P.isA(o)?'—':o.t==='xfmr'?fU(e.Up)+' / '+fU(e.Us):fU(Math.abs(U)<1e-9?0:U))+'</td><td>'+(P.isV(o)?'≈ 0':o.t==='xfmr'?fI(e.Ip)+' / '+fI(e.Is):fI(I))+'</td>'+(td?'<td>'+(o.t==='ammeter'||o.t==='xfmr'?'—':fU(Math.abs(e.Ua||0)))+'</td>':'')+'<td>'+(/ammeter|voltmeter|xfmr|bridge/.test(o.t)?'—':vn(e.P,3)+' W')+'</td></tr>'; }).join('')+'</tbody></table></div>'; }
 /* ---------- linh kiện mới ---------- */
 const box=(c,w,txt)=>{ leads(c,w,30); c.fillStyle=css('--surface'); c.strokeStyle=css('--ink'); c.lineWidth=2.2; c.fillRect(-30,-11,60,22); c.strokeRect(-30,-11,60,22); };
 Object.assign(T,{
@@ -136,9 +137,9 @@ function solveAC(s){ const net=nets(s,'xc'), st=s.x.st_xc||(s.x.st_xc={dOn:{},bR
       const P0=avg(a.u.map((u,i)=>u*a.i[i])); res.el[o.id]={U:rms(a.u),I:rms(a.i),Ua:avg(a.u),Ia:avg(a.i),P:Math.abs(P0)};
       if(o.t==='scope'){ const two=x=>x.concat(x).filter((_,i)=>i%3===0); wave[o.id]={c1:two(a.u),c2:a.u2.some(v=>Math.abs(v)>1e-9)?two(a.u2):null}; } });
     res.warn.push('Mạch có điốt nên được tính theo từng thời điểm; tụ điện và cuộn cảm trong mạch này được bỏ qua.'); }
-  net.items.forEach(o=>{ const r=res.el[o.id]; if(r&&/ammeter|voltmeter/.test(o.t)&&o.p.mode==='dc'&&res.mode==='ac'){ r.Ua=0; r.Ia=0; } }); }
+  net.items.forEach(o=>{ const r=res.el[o.id]; if(r&&P.isMeter(o)&&o.p.mode==='dc'&&res.mode==='ac'){ r.Ua=0; r.Ia=0; } }); }
 /* số chỉ đồng hồ ở bàn xoay chiều */
-const meterVal=(o,r)=>o.p.mode==='dc'?(o.t==='ammeter'?(r.Ia||0):(r.Ua||0)):(o.t==='ammeter'?r.I:r.U);
+const meterVal=(o,r)=>o.p.mode==='dc'?(P.isA(o)?(r.Ia||0):(r.Ua||0)):(P.isA(o)?r.I:r.U); P.meterVal=meterVal;
 ['ammeter','voltmeter'].forEach(t=>{ const old=T[t].draw; T[t].draw=function(c,o,s){ if(o.bench!=='xc'||o.icon) return old.apply(this,arguments); const r=(BENCH.S().x.res_xc||{el:{}}).el[o.id]; const save=BENCH.S().x.res_xc; leads(c,100,26); c.fillStyle=css('--surface'); c.strokeStyle=css('--ink'); c.lineWidth=2.2; c.beginPath(); c.arc(0,0,26,0,7); c.fill(); c.stroke(); lbl(c,o,t==='ammeter'?'A':'V',0,-3,{s:20,w:700,f:css('--f-math')}); lbl(c,o,o.p.mode==='dc'?'—':'~',0,14,{s:12}); const v=r?meterVal(o,r):null; lbl(c,o,v==null?'—':(t==='ammeter'?fI(v):fU(v)),0,40,{s:13,w:600,f:css('--f-mono'),bg:'#1E2A1C',col:'#9EF29A'}); }; });
 function sweep(s){ const net=nets(s,'xc'), src=net.items.find(o=>o.t==='acsrc'); if(!src||net.items.some(o=>/diode|led|bridge/.test(o.t))) return null; const st={dOn:{},bR:{}}, pts=[];
   for(let i=0;i<=80;i++){ const f=10*Math.pow(300,i/80), B=solveAt(s,net,'ac',st,2*PI*f,0,true); if(!B) continue; const e=(B.map[src.id]||[])[0]; if(e) pts.push([f,ca(e.I)*1000]); } return pts; }
@@ -167,7 +168,7 @@ H.xc={tip:'Mắc nguồn xoay chiều với R, L, C hoặc máy biến áp; dùn
    const sc=s.items.find(o=>o.bench==='xc'&&o.t==='scope'), wv=sc&&s.x.wave_xc&&s.x.wave_xc[sc.id];
    if(sc){ h+='<h3>Dao động kí</h3><canvas class="chart" id="xcScope" style="height:190px" aria-label="Màn hình dao động kí"></canvas>'; if(wv&&wv.A1!==undefined&&wv.c2) h+='<p class="hint">Biên độ kênh 1: '+fU(wv.A1*Math.SQRT2)+', kênh 2: '+fU(wv.A2*Math.SQRT2)+'. Kênh 2 '+(Math.abs(wv.ph2-wv.ph1)<0.02?'cùng pha với':'lệch pha '+vn(((wv.ph2-wv.ph1)*180/PI+540)%360-180,1)+'° so với')+' kênh 1.</p>'; }
    if(src&&r.mode==='ac') h+='<div class="row"><button class="btn sm" id="xcSweep">Quét tần số 10 Hz – 3 kHz</button></div><canvas class="chart" id="xcSw" style="height:170px" hidden aria-label="Cường độ dòng điện theo tần số"></canvas>';
-   if(s.items.some(o=>o.bench==='xc'&&o.t==='voltmeter')&&s.items.some(o=>o.bench==='xc'&&o.t==='ammeter')) h+=measPanel(s,'xc');
+   if(s.items.some(o=>o.bench==='xc'&&P.isV(o))&&s.items.some(o=>o.bench==='xc'&&P.isA(o))) h+=measPanel(s,'xc');
    el.innerHTML=h;
    if(sc){ const cv=$('#xcScope',el), f=r.f||50, per=2/f*1000; const mk=a=>(a||[]).map((v,i,arr)=>[i/(arr.length-1)*per,v]); drawChart(cv,{x0:0,x1:per,zero:false,series:[{pts:mk(wv&&wv.c1),color:'#3AAE4A'},{pts:mk(wv&&wv.c2),color:'#D9A21C'}],xlab:'t (ms)',ylab:'u (V)',legend:[['Kênh 1','#3AAE4A'],['Kênh 2','#D9A21C']]}); }
    const sw=$('#xcSweep',el); if(sw) sw.addEventListener('click',()=>{ const pts=sweep(s), cv=$('#xcSw',el); if(!pts) return; cv.hidden=false; const lx=pts.map(p=>[Math.log10(p[0]),p[1]]), mx=pts.reduce((a,p)=>p[1]>a[1]?p:a,[0,0]); drawChart(cv,{x0:1,x1:Math.log10(3000),y0:0,series:[{pts:lx,color:css('--c1')}],marks:[{x:Math.log10(mx[0]),y:mx[1],t:'I lớn nhất ở '+vn(mx[0],0)+' Hz',color:css('--c2')}],xlab:'log₁₀ f',ylab:'I (mA)'}); });

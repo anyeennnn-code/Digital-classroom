@@ -13,12 +13,23 @@ const R_=o=>{ const s=BENCH.S(), r=s&&s.x['res_'+o.bench]; return r&&r.el?r.el[o
    Thang 6 mA, 60 mA: theo thang mA của đồng hồ đo điện đa năng (TT38 mục 7, TT39 Vật lí mục 6), dùng cho điốt, LED, điện trở nhiệt. Chi tiết: docs/thi-nghiem/THONG-SO-THIET-BI.md */
 const AMR={'1':{range:[0,1],unit:'A',div:0.001,dec:3,k:1,digital:true,l:'0 – 1 A (hiện số, độ phân giải 1 mA)'},'3':{range:[0,3],unit:'A',div:0.1,dec:1,k:1,l:'0 – 3 A (ĐCNN 0,1 A)'},'0.06':{range:[0,60],unit:'mA',div:2,dec:0,k:1000,l:'0 – 60 mA (ĐCNN 2 mA)'},'0.006':{range:[0,6],unit:'mA',div:0.2,dec:1,k:1000,l:'0 – 6 mA (ĐCNN 0,2 mA)'}};
 const VMR={'6':{range:[0,6],unit:'V',div:0.1,dec:1,k:1,l:'0 – 6 V (ĐCNN 0,1 V)'},'12':{range:[0,12],unit:'V',div:0.1,dec:1,k:1,l:'0 – 12 V (ĐCNN 0,1 V)'}};
-function meterSpec(o){ const am=o.t==='ammeter', m=am?AMR:VMR, r=m[o.p.rng]||m[({'0.6':'1','3':'6','15':'12'})[o.p.rng]]||m[am?'1':'12']; return Object.assign({overrange:'damage',display:r.digital?'digital':'needle',name:am?'Ampe kế':'Vôn kế',noise:r.div*0.35},r); }
+/* đồng hồ đo điện đa năng hiện số (TT38 KHTN I.7, TT39 Vật lí I.6: hiện 4 chữ số; một chiều đến 10 A với thang µA, mA, A; điện áp đến 600 V với thang mV, V) – 6000 số đếm.
+   Khóa thang đo: chữ đầu là chức năng (V đo hiệu điện thế, A đo cường độ dòng điện). Số chỉ có dấu: mắc ngược cực thì hiện số âm. */
+const MMR={'V0.6':{range:[-600,600],unit:'mV',div:0.1,dec:1,k:1000,l:'V⎓ 600 mV (0,1 mV)'},'V6':{range:[-6,6],unit:'V',div:0.001,dec:3,k:1,l:'V⎓ 6 V (0,001 V)'},'V60':{range:[-60,60],unit:'V',div:0.01,dec:2,k:1,l:'V⎓ 60 V (0,01 V)'},'V600':{range:[-600,600],unit:'V',div:0.1,dec:1,k:1,l:'V⎓ 600 V (0,1 V)'},
+ 'A0.0006':{range:[-600,600],unit:'µA',div:0.1,dec:1,k:1e6,l:'A⎓ 600 µA (0,1 µA)'},'A0.06':{range:[-60,60],unit:'mA',div:0.01,dec:2,k:1000,l:'A⎓ 60 mA (0,01 mA)'},'A0.6':{range:[-600,600],unit:'mA',div:0.1,dec:1,k:1000,l:'A⎓ 600 mA (0,1 mA)'},'A10':{range:[-10,10],unit:'A',div:0.01,dec:2,k:1,l:'A⎓ 10 A (0,01 A)'}};
+/* cảm biến điện thế ±6 V – 0,01 V và cảm biến dòng điện ±1 A – 1 mA (TT39 Vật lí I.15, I.16 do TT26/2023 bổ sung; TT38 I.14, I.15) */
+const SENS={vsens:{range:[-6,6],unit:'V',div:0.01,dec:2,k:1,l:'±6 V (0,01 V)'},isens:{range:[-1,1],unit:'A',div:0.001,dec:3,k:1,l:'±1 A (0,001 A)'}};
+const isA=o=>!!o&&(o.t==='ammeter'||o.t==='isens'||(o.t==='multimeter'&&String(o.p.rng||'').charAt(0)==='A'));
+const isV=o=>!!o&&(o.t==='voltmeter'||o.t==='vsens'||(o.t==='multimeter'&&String(o.p.rng||'V').charAt(0)!=='A'));
+const isMeter=o=>isA(o)||isV(o);
+function meterSpec(o){ if(o.t==='multimeter'){ const r=MMR[o.p.rng]||MMR.V6; return Object.assign({overrange:r.unit==='A'||r.unit==='mA'||r.unit==='µA'?'damage':'OL',display:'digital',digital:true,name:'Đồng hồ đo điện đa năng',noise:r.div*0.6},r); }
+  if(SENS[o.t]) return Object.assign({overrange:'OL',display:'digital',digital:true,name:o.t==='vsens'?'Cảm biến điện thế':'Cảm biến dòng điện',noise:SENS[o.t].div*0.5},SENS[o.t]);
+  const am=o.t==='ammeter', m=am?AMR:VMR, r=m[o.p.rng]||m[({'0.6':'1','3':'6','15':'12'})[o.p.rng]]||m[am?'1':'12']; return Object.assign({overrange:'damage',display:r.digital?'digital':'needle',name:am?'Ampe kế':'Vôn kế',noise:r.div*0.35},r); }
 /* số chỉ của dụng cụ cho đại lượng thật val (A hoặc V); peek: chỉ xem, không phải một lần ghi */
-function meterRead(s,o,val){ const sp=meterSpec(o); if(!window.MEAS) return {v:val,text:o.t==='ammeter'?fI(val):fU(val)}; const key=o.t+'#'+(s&&s.items?s.items.filter(x=>x.bench===o.bench&&x.t===o.t).indexOf(o):0); /* khóa ổn định (không theo id ngẫu nhiên) để mở lại bài ra đúng chuỗi số cũ */
+function meterRead(s,o,val){ const sp=meterSpec(o); if(!window.MEAS) return {v:val,text:isA(o)?fI(val):fU(val)}; const key=o.t+'#'+(s&&s.items?s.items.filter(x=>x.bench===o.bench&&x.t===o.t).indexOf(o):0); /* khóa ổn định (không theo id ngẫu nhiên) để mở lại bài ra đúng chuỗi số cũ */
   const r=MEAS.read(sp,val==null?null:val*sp.k,{s:s,key:key,kind:o.t,o:o}); r.si=r.v==null?null:r.v/sp.k; return r; }
 function meterFace(c,o,ch){ const r=R_(o), s=BENCH.S(); leads(c,100,26); c.fillStyle=css('--surface'); c.strokeStyle=css('--ink'); c.lineWidth=2.2; c.beginPath(); c.arc(0,0,26,0,7); c.fill(); c.stroke();
-  const rd=!o.icon&&r?meterRead(s,o,o.t==='ammeter'?r.I:r.U):null, sp=meterSpec(o), fr=rd&&rd.v!=null?Math.max(0,Math.min(1,(rd.v-sp.range[0])/(sp.range[1]-sp.range[0]))):0;
+  const rd=!o.icon&&r?meterRead(s,o,isA(o)?r.I:r.U):null, sp=meterSpec(o), fr=rd&&rd.v!=null?Math.max(0,Math.min(1,(rd.v-sp.range[0])/(sp.range[1]-sp.range[0]))):0;
   c.save(); c.rotate(-o.rot*PI/180); c.strokeStyle=css('--muted'); c.lineWidth=1; c.beginPath(); c.arc(0,4,19,PI*1.15,PI*1.85); c.stroke(); for(let i=0;i<=10;i++){ const a=PI*1.15+i/10*PI*0.7; c.beginPath(); c.moveTo(Math.cos(a)*19,4+Math.sin(a)*19); c.lineTo(Math.cos(a)*(i%5?16:14),4+Math.sin(a)*(i%5?16:14)); c.stroke(); }
   if(!o.icon){ const a=PI*1.15+fr*PI*0.7; c.strokeStyle=rd&&rd.damaged?css('--bad'):'#C0392B'; c.lineWidth=1.6; c.beginPath(); c.moveTo(0,4); c.lineTo(Math.cos(a)*18,4+Math.sin(a)*18); c.stroke(); } c.restore();
   lbl(c,o,ch,0,10,{s:15,w:700,f:css('--f-math')}); lbl(c,o,'+',-36,-14,{s:14,col:'#C0392B'}); lbl(c,o,'−',36,-14,{s:14});
@@ -91,7 +102,7 @@ const D={n:'Vật lý',benches:[['dien','Mạch điện'],['quang','Quang học'
  added(s,o){ if(s.bench==='quang') o.y=AX; },
  sim(s){ if(s.bench==='quang') optics(s); },
  tap(s,o){ if(o.t==='switch'){ o.p.on=!o.p.on; BENCH.note('Công tắc '+(o.p.on?'đóng':'mở')+'.'); return true; } return false; },
- actions(o){ return /ammeter|voltmeter/.test(o.t)&&o.p.damaged?[['mfix','Thay cầu chì đồng hồ']]:o.t==='fuse'&&o.p.blown?[['fix','Thay cầu chì']]:(o.t==='bulb'||o.t==='led')&&o.p.burn?[['fix','Thay bóng mới']]:o.t==='switch'?[['tog',o.p.on?'Mở công tắc':'Đóng công tắc']]:[]; },
+ actions(o){ return isMeter(o)&&o.p.damaged?[['mfix','Thay cầu chì đồng hồ']]:o.t==='fuse'&&o.p.blown?[['fix','Thay cầu chì']]:(o.t==='bulb'||o.t==='led')&&o.p.burn?[['fix','Thay bóng mới']]:o.t==='switch'?[['tog',o.p.on?'Mở công tắc':'Đóng công tắc']]:[]; },
  act(s,o,a){ if(a==='mfix'){ o.p.damaged=false; BENCH.note('Đã thay cầu chì của '+lc(T[o.t].n)+'.'); } if(a==='fix'){ o.p.blown=false; o.p.burn=false; } if(a==='tog') o.p.on=!o.p.on; },
  bg(c,s){ if(s.bench==='dien'){ c.fillStyle=css('--line'); c.globalAlpha=.6; for(let x=25;x<1000;x+=25) for(let y=25;y<600;y+=25){ c.fillRect(x-1,y-1,2,2); } c.globalAlpha=1; return; }
    c.strokeStyle=css('--muted'); c.lineWidth=1.2; c.beginPath(); c.moveTo(0,AX); c.lineTo(1000,AX); c.stroke(); c.fillStyle=css('--muted'); c.font='11px '+css('--f-body'); c.textAlign='center'; for(let x=0;x<=1000;x+=10){ c.fillRect(x,AX+(x%100?2:0),1,x%100?4:8); if(x%100===0) c.fillText((x/10)+' cm',x+(x===0?16:x===1000?-18:0),AX+22); } },
@@ -126,11 +137,12 @@ const D={n:'Vật lý',benches:[['dien','Mạch điện'],['quang','Quang học'
 };
 BENCH.reg('ly',D);
 /* số chỉ của các dụng cụ đo trên bàn (không có dụng cụ thì không có số); cảnh báo vượt thang đo, hỏng */
-function meterTable(s,bench,res,valFn){ const M=s.items.filter(o=>o.bench===bench&&/ammeter|voltmeter/.test(o.t)); if(!M.length) return '<p class="hint">Chưa có ampe kế, vôn kế trên bàn nên chưa đọc được số đo. Kéo dụng cụ đo từ tab Thiết bị và mắc vào mạch.</p>';
-  let h='<div class="tbl"><table class="t"><thead><tr><th>Dụng cụ</th><th>Thang đo</th><th>Số chỉ</th></tr></thead><tbody>'; M.forEach((o,i)=>{ const e=res.el[o.id], sp=meterSpec(o), rd=e?meterRead(s,o,valFn?valFn(o,e):(o.t==='ammeter'?e.I:e.U)):null;
+function meterTable(s,bench,res,valFn){ const M=s.items.filter(o=>o.bench===bench&&isMeter(o)); if(!M.length) return '<p class="hint">Chưa có ampe kế, vôn kế trên bàn nên chưa đọc được số đo. Kéo dụng cụ đo từ tab Thiết bị và mắc vào mạch.</p>';
+  let h='<div class="tbl"><table class="t"><thead><tr><th>Dụng cụ</th><th>Thang đo</th><th>Số chỉ</th></tr></thead><tbody>'; M.forEach((o,i)=>{ const e=res.el[o.id], sp=meterSpec(o), rd=e?meterRead(s,o,valFn?valFn(o,e):(isA(o)?e.I:e.U)):null;
     h+='<tr><td>'+esc(T[o.t].n)+(M.filter(x=>x.t===o.t).length>1?' '+(M.filter(x=>x.t===o.t).indexOf(o)+1):'')+'</td><td>'+esc(sp.l)+'</td><td>'+(rd?esc(rd.text):'chưa nối')+'</td></tr>';
     if(rd&&rd.damaged) h+='<tr><td colspan="3" class="msg bad">'+esc(T[o.t].n)+' bị đứt cầu chì vì vượt quá 2 lần giới hạn đo. Chọn thang đo lớn hơn rồi bấm Thay cầu chì đồng hồ.</td></tr>';
+    else if(rd&&rd.over&&rd.text==='OL') h+='<tr><td colspan="3" class="msg bad">Màn '+lc(T[o.t].n)+' báo OL: giá trị cần đo lớn hơn giới hạn đo. Chọn thang đo lớn hơn.</td></tr>';
     else if(rd&&rd.over) h+='<tr><td colspan="3" class="msg bad">Kim '+lc(T[o.t].n)+' chạm đầu thang: giá trị cần đo lớn hơn giới hạn đo. Chọn thang đo lớn hơn.</td></tr>'; });
   return h+'</tbody></table></div>'; }
-window.PHYS={T:T,D:D,AX:AX,lbl:lbl,leads:leads,fI:fI,fU:fU,H:{},meterRead:meterRead,meterSpec:meterSpec,meterTable:meterTable,res:R_,AMR:AMR,VMR:VMR};
+window.PHYS={T:T,D:D,AX:AX,lbl:lbl,leads:leads,fI:fI,fU:fU,H:{},meterRead:meterRead,meterSpec:meterSpec,meterTable:meterTable,res:R_,AMR:AMR,VMR:VMR,MMR:MMR,SENS:SENS,isA:isA,isV:isV,isMeter:isMeter};
 })();
