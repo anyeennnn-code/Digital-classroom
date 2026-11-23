@@ -23,6 +23,15 @@ const NEW = ['logger', 'sT', 'sL', 'sS', 'sV', 'sI', 'sPH', 'sEC', 'sCO2', 'sO2'
   r = await p.evaluate((NEW) => { const T = BENCH.def('stem').T, out = {}; NEW.forEach((k) => { const t = T[k], w = t.w || 80, h = t.h || 80, cv = document.createElement('canvas'); cv.width = w + 20; cv.height = h + 20; const c = cv.getContext('2d'); c.translate(cv.width / 2, cv.height / 2); t.draw(c, { id: 'q' + k, t: k, rot: 0, icon: true, p: JSON.parse(JSON.stringify(t.p || {})) }, null); const d = c.getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 20) n++; out[k] = n / (cv.width * cv.height); }); return out; }, NEW);
   const thin = Object.keys(r).filter((k) => r[k] < 0.08);
   check('Mỗi thiết bị phủ kín phần lớn khung của nó (không vẽ lệch, không rỗng)', thin.length === 0, JSON.stringify(thin.map((k) => k + ':' + r[k].toFixed(2))));
+  // sản phẩm tự thiết kế, máy gia công (lớp nền + lớp chi tiết quanh hình mô phỏng)
+  const SP = 'tbox solar wind emag sbox wfilter chamber ramp spring ledc scope lens grating caliper rcnet incub gear pulley lscrew winch print3d laser drill cnc ecirc'.split(' ');
+  r = await p.evaluate((SP) => { const T = BENCH.def('stem').T, cv = document.createElement('canvas'); cv.width = 400; cv.height = 300; const c = cv.getContext('2d'), bad = [], s = BENCH.S();
+    SP.forEach((k) => { if (!T[k].__sp) bad.push(k + ': chưa vẽ lại'); [true, false].forEach((icon) => { try { c.save(); c.translate(200, 150); T[k].draw(c, { id: 'y' + k, t: k, rot: 0, icon, p: JSON.parse(JSON.stringify(T[k].p || {})) }, icon ? null : s); c.restore(); } catch (e) { bad.push(k + ': ' + e.message); c.restore(); } }); });
+    return { bad, m: ['laser', 'cnc', 'drill'].map((k) => T[k].spec), mat: T.tbox.spec }; }, SP);
+  check('Vẽ lại 25 sản phẩm tự thiết kế, máy gia công (giữ hình mô phỏng, thêm đế, vân vật liệu, mặt kính, chi tiết) không lỗi', r.bad.length === 0, JSON.stringify(r.bad));
+  check('Máy cắt laser, CNC, khoan bàn có nút dừng khẩn cấp, che chắn; laser không gia công PVC; vật liệu theo TT86 (xốp kĩ thuật, gỗ mỏng…)', r.m.every((t) => /dừng khẩn cấp/.test(t)) && /PVC/.test(r.m[0]) && /xốp kĩ thuật/.test(r.mat), JSON.stringify(r));
+  r = await p.evaluate(() => { const T = BENCH.def('stem').T, s = BENCH.S(); const shot = (T0) => { const cv = document.createElement('canvas'); cv.width = 200; cv.height = 180; const c = cv.getContext('2d'); c.translate(100, 90); T.tbox.draw(c, { id: 'tb', t: 'tbox', rot: 0, p: Object.assign({}, T.tbox.p, { T0 }) }, null); return cv.toDataURL(); }; return shot(85) !== shot(40); });
+  check('Hộp giữ nhiệt vẫn đổi hình theo nhiệt độ nước (lớp vẽ thêm không che kết quả mô phỏng)', r);
   // cảm biến hiện số đo trên màn LCD, đúng số của mô phỏng
   await open(p, 'Hộp giữ nhiệt'); await p.waitForTimeout(300);
   r = await p.evaluate(() => { const s = BENCH.S(), o = s.items.find((x) => /^s[A-Z]/.test(x.t) && BENCH.def('stem').T[x.t].q); if (!o) return null; return { t: o.t, v: STEMX.readSensor(s, o) }; });

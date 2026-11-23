@@ -64,6 +64,22 @@ Cột “Nguồn” cho biết số trên thiết bị lấy từ đâu (`spec_s
 | Dung dịch | Ống đong | TT38 mục 42, TT39 Hóa học III.1.1: ống đong hình trụ 100 mL, ĐCNN 1 mL | 100 mL, ĐCNN 1 mL | TT | Trước đây 0,1 mL. Pha loãng 1 M → 0,2 M: lấy 20 mL dung dịch gốc, sai số đọc ±0,5 mL vẫn trong mức Đạt 3 % |
 | Chung | Bình tam giác, cốc, ống nghiệm, bình cầu | TT39 Hóa học III.1.2 – 1.14: bình tam giác 100 mL Φ63 mm cao 93 mm; cốc 250 mL Φ72 mm (vạch 50 mL), 100 mL Φ50 mm (vạch 10 mL); ống nghiệm Φ16 mm cao 160 mm; bình cầu 250 mL Φ84 mm cao 130 mm | Dùng khi vẽ lại ở đợt 3 (Hóa học) | TT | |
 
+## 3b. Thiết bị STEM – Thông tư 86/2026/TT-BGDĐT (đối chiếu 23/11/2026)
+
+TT86 (ngày 30/9/2026) Phụ lục 2 (THCS, 20 mục) và Phụ lục 3 (THPT) là **danh mục khung**: chỉ định hướng chủng loại, chức năng, tính năng; không quy định số đo, số lượng. Vì vậy dòng thông số của thiết bị STEM (`stem/thiet_bi.js`, `stem/san_pham.js`) là giá trị điển hình, trừ các tính năng TT86 có nêu:
+
+| Thiết bị | TT86 | Trên thiết bị |
+|---|---|---|
+| Biến áp nguồn (PL2 mục 3) | Có chỉ thị điện áp ra; mạch tự động đóng ngắt và bảo vệ quá dòng; xoay chiều và một chiều trong giới hạn an toàn | Một chiều 0 – 12 V, màn hiện điện áp, tự ngắt bảo vệ quá dòng (bài STEM chỉ dùng một chiều) |
+| Máy gia công để bàn (PL2 mục 12, PL3 mục 15) | Khoan bàn điều chỉnh tốc độ; cữ chặn, che chắn, nút dừng khẩn cấp | Máy khoan có tấm che mũi khoan, nút dừng khẩn cấp |
+| Máy in 3D (PL2 mục 13, PL3 mục 16) | Đùn nhựa nhiệt dẻo; che chắn bộ phận sinh nhiệt | Buồng che có mặt kính, nút dừng |
+| Máy cắt, khắc laser (PL2 mục 14, PL3 mục 17) | Buồng kín, khóa liên động, nút dừng khẩn cấp, hút lọc khói; không gia công PVC | Nắp kín, đèn khóa liên động, nút dừng, nhãn “Không gia công PVC” |
+| Máy CNC (PL3 mục 18) | Buồng che kín, khóa liên động, nút dừng khẩn cấp, hút bụi | Cửa che có mặt kính, nút dừng |
+| Vật tư, vật liệu chế tạo (PL2 mục 16) | Xốp kĩ thuật, gỗ công nghiệp mỏng, mica mỏng, foam; vật liệu tái chế; sợi in 3D | Vân vật liệu trên vách hộp giữ nhiệt, hộp cách âm, tủ ấp; chai nhựa tái chế của bộ lọc nước; tấm mica gá chi tiết truyền động |
+| Bộ chi tiết cơ cấu và truyền động (PL2 mục 15) | Bánh răng, trục, dây đai, ròng rọc…; thanh định hình, ke góc, ốc vít tạo khung theo mô-đun | Cặp bánh răng, bộ truyền đai, vít me, tời gá trên tấm mica có ốc vít |
+| Bộ thu nhận dữ liệu và các cảm biến (PL2 mục 2, PL3 mục 1) | O₂, CO₂, pH, độ dẫn điện, âm thanh, nhiệt độ, hiệu điện thế, cường độ dòng điện, chuyển động | Đủ 10 cảm biến (thêm ánh sáng); thang đo là giá trị điển hình |
+| Bộ học tập IoT (PL2 mục 18) | Bo mạch có kết nối không dây; cảm biến môi trường; cơ cấu chấp hành (servo, rơ-le); điện áp an toàn | Bo mạch Wi-Fi, 8 mô-đun cảm biến, 5 cơ cấu chấp hành qua rơ-le, servo |
+
 ## 4. Cách sửa thông số
 
 - Dụng cụ chuẩn của lõi đo lường: `plat/modules/thinghiem/measure.js` (`MEAS.LIB`).

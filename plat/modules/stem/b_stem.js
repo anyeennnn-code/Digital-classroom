@@ -6,7 +6,9 @@ const LV=()=>store.get('stem.lv','thcs');
 const T={}, H={};
 const one=(s,b,t)=>s.items.find(o=>o.bench===b&&o.t===t), its=(s,b,t)=>s.items.filter(o=>o.bench===b&&(!t||o.t===t));
 const txt=(c,t,x,y,o)=>{ o=o||{}; c.fillStyle=o.c||css('--ink'); c.font=(o.w||400)+' '+(o.s||12)+'px '+css(o.f||'--f-body'); c.textAlign=o.a||'center'; c.textBaseline=o.b||'alphabetic'; c.fillText(t,x,y); c.textBaseline='alphabetic'; };
-const rr=(c,x,y,w,h,r,fill,stroke,lw)=>{ c.beginPath(); if(c.roundRect) c.roundRect(x,y,w,h,r); else c.rect(x,y,w,h); if(fill){ c.fillStyle=fill; c.fill(); } if(stroke){ c.strokeStyle=stroke; c.lineWidth=lw||1.4; c.stroke(); } };
+/* khối có màu đặc (#rrggbb) vẽ chuyển sắc trên sáng – dưới tối và vệt sáng mép trên như vật thật (giai đoạn 5, đợt 5); màu trong suốt, null giữ như cũ */
+const shd=(h,p)=>{ const n=parseInt(h.slice(1),16), f=v=>Math.max(0,Math.min(255,v+p)); return 'rgb('+f(n>>16)+','+f((n>>8)&255)+','+f(n&255)+')'; };
+const rr=(c,x,y,w,h,r,fill,stroke,lw)=>{ c.beginPath(); if(c.roundRect) c.roundRect(x,y,w,h,r); else c.rect(x,y,w,h); if(fill){ if(/^#[0-9a-f]{6}$/i.test(fill)&&h>=8&&w>=8){ const g=c.createLinearGradient(0,y,0,y+h); g.addColorStop(0,shd(fill,26)); g.addColorStop(0.55,fill); g.addColorStop(1,shd(fill,-24)); c.fillStyle=g; c.fill(); c.save(); c.globalAlpha=0.35; c.strokeStyle='#fff'; c.lineWidth=1; c.beginPath(); c.moveTo(x+Math.min(r,w/2),y+1); c.lineTo(x+w-Math.min(r,w/2),y+1); c.stroke(); c.restore(); c.beginPath(); if(c.roundRect) c.roundRect(x,y,w,h,r); else c.rect(x,y,w,h); } else { c.fillStyle=fill; c.fill(); } } if(stroke){ c.strokeStyle=stroke; c.lineWidth=lw||1.4; c.stroke(); } };
 const kv=a=>'<div class="kv">'+a.map(x=>'<div><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div>';
 const tbl=(hd,rows)=>'<div class="tbl"><table class="t"><thead><tr>'+hd.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 const verdict=(ok,t)=>'<p class="msg '+(ok?'good':'bad')+'">'+(ok?'Đạt: ':'Chưa đạt: ')+t+'</p>';

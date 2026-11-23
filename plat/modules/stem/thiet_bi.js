@@ -55,7 +55,7 @@ re('psu',function(c,o){ A.casing(c,-60,-42,120,76,9,'grey');
   A.lcd(c,-50,-32,62,24,vn(o.p.V,1).replace(',','.'),{digits:4,unit:'V',bg:'#A9C3A0'}); knob(c,36,-20,12,-PI*0.75+(o.p.V/12)*PI*1.5); txt(c,I18N.t('Điều chỉnh'),36,0,{s:7,c:'#4A5562'});
   led(c,-44,10,o.p.V>0,'#3FD16B'); txt(c,'0 – 12 V',-14,11,{s:7,c:'#4A5562'});
   txt(c,'+',-30,26,{s:12,w:700,c:'#C0392B'}); txt(c,'−',30,26,{s:12,w:700,c:'#20242A'}); A.post(c,-30,42,'red'); A.post(c,30,42,'black'); });
-spec('psu','Một chiều 0 – 12 V, bảo vệ quá dòng');
+spec('psu','Một chiều 0 – 12 V, chỉ thị điện áp ra, tự ngắt bảo vệ quá dòng');
 
 /* ---------- máy phát tín hiệu ---------- */
 re('siggen',function(c,o){ A.casing(c,-85,-50,170,100,9,'grey'); const f=o.p.f||1000, kHz=f>=1000;
