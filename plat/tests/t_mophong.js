@@ -14,7 +14,7 @@ const OLD = { // dữ liệu của người dùng trước khi tách: bài đã 
     await p.route('**/*', (r) => (/^(file|data|blob):/.test(r.request().url()) ? r.continue() : r.abort()));
     await p.addInitScript((i) => { if (!sessionStorage.getItem('__init')) { localStorage.clear(); sessionStorage.setItem('__init', '1'); Object.entries(i || {}).forEach(([k, v]) => localStorage.setItem(k, v)); } localStorage.setItem('phs.tour.seen', JSON.stringify({ all: 1, notemath: true, 'mo-phong': true, 'thi-nghiem': true })); }, init);
     await p.goto(URL + '#' + hash); await p.waitForTimeout(1800); return p; };
-  const lib = (p) => p.evaluate(() => Array.from(document.querySelectorAll('#v-mo-phong #bdLib [data-lk=mp]')).map((x) => ({ id: x.dataset.id, s: x.dataset.s, n: x.firstChild.textContent, cur: x.getAttribute('aria-current'), conv: !!x.querySelector('.mpb.conv'), sub: x.querySelector('small').textContent })));
+  const lib = (p) => p.evaluate(() => Array.from(document.querySelectorAll('#v-mo-phong #bdLib [data-lk=mp], #v-mo-phong #mp2Lib [data-lk=mp]')).map((x) => ({ v2: !!x.dataset.v2, id: x.dataset.id, s: x.dataset.s, n: x.firstChild.textContent, cur: x.getAttribute('aria-current'), conv: !!x.querySelector('.mpb.conv'), sub: x.querySelector('small').textContent })));
 
   let p = await open({ width: 1440, height: 900 }, 'mo-phong', OLD);
   const MIG = await p.evaluate(() => ({ mp: store.get('mophong.saved', []).map((x) => x.n), tn: store.get('bench.saved', []).map((x) => x.n), mpToan: !!store.get('bench.mp.toan', null), oldToan: store.get('bench.toan', null), subj: store.get('bench.subj'), simk: store.get('bench.mp.simk.ly'), oldsimk: store.get('bench.simk.ly', null), lyMp: !!store.get('bench.mp.ly', null) }));
@@ -26,7 +26,7 @@ const OLD = { // dữ liệu của người dùng trước khi tách: bài đã 
   check('Danh mục có đủ 66 mục', r.n === 66, String(r.n));
   const per = {}; let all = []; const want = { ly: 12, hoa: 7, sinh: 13, toan: 34 };
   for (const k of ['ly', 'hoa', 'sinh', 'toan']) { await p.click(`#mpSubj [data-k=${k}]`); await p.waitForTimeout(350); const L = await lib(p); per[k] = L.length; all = all.concat(L); }
-  check('Mỗi môn đủ mục: Vật lí 12, Hóa học 7, Sinh học 13, Toán 34 (cộng 66), mỗi mục có nhãn “Đang chuyển đổi” và nhãn lớp', Object.keys(want).every((k) => per[k] === want[k]) && all.length === 66 && all.every((x) => x.conv && x.sub.length > 2), JSON.stringify(per));
+  check('Mỗi môn đủ mục: Vật lí 12, Hóa học 7, Sinh học 13, Toán 34 (cộng 66), mỗi mục có nhãn lớp, nhãn “Đang chuyển đổi” trừ 4 mục đã viết mới (giai đoạn 6)', Object.keys(want).every((k) => per[k] === want[k]) && all.length === 66 && all.every((x) => (x.v2 ? !x.conv : x.conv) && x.sub.length > 2) && all.filter((x) => x.v2).length === 4, JSON.stringify(per));
   await p.click('#mpSubj [data-k=khtn]'); await p.waitForTimeout(350); let L = await lib(p);
   r = await p.evaluate(() => MOPHONG.items.filter((it) => ['ly', 'hoa', 'sinh'].includes(it.s) && MOPHONG.grades(it).some((g) => g <= 9)).length);
   check('KHTN: lọc mục lớp 6–9 của Vật lí, Hóa học, Sinh học, không có Toán', L.length > 0 && L.length === r && L.every((x) => x.s !== 'toan'), L.length + ' / ' + r);
@@ -36,7 +36,8 @@ const OLD = { // dữ liệu của người dùng trước khi tách: bài đã 
   // mở lần lượt từng mục
   const bad = [];
   for (const k of ['ly', 'hoa', 'sinh', 'toan']) { await p.click(`#mpSubj [data-k=${k}]`); await p.waitForTimeout(250);
-    for (const it of await lib(p)) { await p.click(`#v-mo-phong #bdLib [data-id="${it.id}"]`); await p.waitForTimeout(120);
+    for (const it of await lib(p)) { await p.click(`#v-mo-phong [data-lk=mp][data-id="${it.id}"]`); await p.waitForTimeout(120);
+      if (it.v2) { const o = await p.evaluate((id) => ({ cur: document.querySelector(`#mp2Lib [data-id="${id}"]`)?.getAttribute('aria-current'), ok: MPS2.cur === id && !!document.querySelector('#v-mo-phong .mp2') }), it.id); if (o.cur !== 'true' || !o.ok) bad.push(it.id + ' ' + JSON.stringify(o)); continue; }
       const o = await p.evaluate((id) => { const x = document.querySelector(`#v-mo-phong #bdLib [data-id="${id}"]`), m = MOPHONG.items.find((z) => z.id === id), sim = BENCH.simK();
         const vis = sim ? !document.querySelector('#bdSim').hidden && document.querySelector('#simHost canvas') : !document.querySelector('#bdMain').hidden && document.querySelector('#bdTitle').textContent === m.n;
         return { cur: x && x.getAttribute('aria-current'), ok: !!vis && (m.t === 'sim' ? sim === m.n : !sim) && BENCH.cur === m.s, conv: getComputedStyle(document.querySelector(sim ? '#bdSim .bdconv' : '#bdMain .bdconv')).display !== 'none' }; }, it.id);
