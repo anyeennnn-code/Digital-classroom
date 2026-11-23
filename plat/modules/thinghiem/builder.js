@@ -42,7 +42,7 @@ function termAt(x,y){ const s=S(); for(const o of s.items){ if(o.bench!==s.bench
 const byId=id=>S().items.find(o=>o.id===id);
 function wirePts(w){ const a=byId(w.a[0]), b=byId(w.b[0]); if(!a||!b) return null; const p=terms(a)[w.a[1]], q=terms(b)[w.b[1]]; if(!p||!q) return null; /* dây cố định: đoạn thẳng hoặc gấp khúc vuông góc như sơ đồ mạch (giáo viên chọn 22/11/2026, thay dây rủ của phiên bản 85) */ const mx=(p[0]+q[0])/2; return Math.abs(p[1]-q[1])<2||Math.abs(p[0]-q[0])<2?[p,q]:[p,[mx,p[1]],[mx,q[1]],q]; }
 /* màu dây: đen nếu một đầu nối cực âm của nguồn hoặc chốt (−) của đồng hồ, còn lại đỏ (quy ước phòng thực hành) */
-function wireCol(w){ if(w.col) return w.col; const neg=e=>{ const o=byId(e[0]); return !!o&&((/battery|dcsrc|acsrc/.test(o.t)&&e[1]===0)||(/ammeter|voltmeter/.test(o.t)&&e[1]===1)); }; return neg(w.a)||neg(w.b)?'#1E1F22':'#C0392B'; }
+function wireCol(w){ if(w.col) return w.col; const neg=e=>{ const o=byId(e[0]); return !!o&&((/battery|dcsrc|acsrc/.test(o.t)&&e[1]===0)||(/ammeter|voltmeter|multimeter|vsens|isens/.test(o.t)&&e[1]===1)); }; return neg(w.a)||neg(w.b)?'#1E1F22':'#C0392B'; }
 function segDist(x,y,a,b){ const dx=b[0]-a[0], dy=b[1]-a[1], n=dx*dx+dy*dy, t=n?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/n)):0; return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy); }
 function wireAt(x,y){ const s=S(); return s.wires.find(w=>{ if(w.bench!==s.bench) return false; const P=wirePts(w); if(!P) return false; for(let i=1;i<P.length;i++) if(segDist(x,y,P[i-1],P[i])<7) return true; return false; })||null; }
 /* ---- thêm, xóa, mô phỏng ---- */
