@@ -24,14 +24,16 @@ const NEW = ['logger', 'sT', 'sL', 'sS', 'sV', 'sI', 'sPH', 'sEC', 'sCO2', 'sO2'
   const thin = Object.keys(r).filter((k) => r[k] < 0.08);
   check('Mỗi thiết bị phủ kín phần lớn khung của nó (không vẽ lệch, không rỗng)', thin.length === 0, JSON.stringify(thin.map((k) => k + ':' + r[k].toFixed(2))));
   // sản phẩm tự thiết kế, máy gia công (lớp nền + lớp chi tiết quanh hình mô phỏng)
-  const SP = 'tbox solar wind emag sbox wfilter chamber ramp spring ledc scope lens grating caliper rcnet incub gear pulley lscrew winch print3d laser drill cnc ecirc'.split(' ');
+  const SP = 'tbox solar wind emag sbox wfilter chamber ramp spring ledc scope lens grating caliper rcnet incub gear pulley lscrew winch print3d laser drill cnc ecirc wheel beam handtool bom arm track dash aiplat'.split(' ');
   r = await p.evaluate((SP) => { const T = BENCH.def('stem').T, cv = document.createElement('canvas'); cv.width = 400; cv.height = 300; const c = cv.getContext('2d'), bad = [], s = BENCH.S();
     SP.forEach((k) => { if (!T[k].__sp) bad.push(k + ': chưa vẽ lại'); [true, false].forEach((icon) => { try { c.save(); c.translate(200, 150); T[k].draw(c, { id: 'y' + k, t: k, rot: 0, icon, p: JSON.parse(JSON.stringify(T[k].p || {})) }, icon ? null : s); c.restore(); } catch (e) { bad.push(k + ': ' + e.message); c.restore(); } }); });
     return { bad, m: ['laser', 'cnc', 'drill'].map((k) => T[k].spec), mat: T.tbox.spec }; }, SP);
-  check('Vẽ lại 25 sản phẩm tự thiết kế, máy gia công (giữ hình mô phỏng, thêm đế, vân vật liệu, mặt kính, chi tiết) không lỗi', r.bad.length === 0, JSON.stringify(r.bad));
+  check('Vẽ lại 33 sản phẩm tự thiết kế, máy gia công, dụng cụ, màn hình phần mềm (giữ hình mô phỏng, thêm đế, vân vật liệu, mặt kính, chi tiết) không lỗi', r.bad.length === 0, JSON.stringify(r.bad));
   check('Máy cắt laser, CNC, khoan bàn có nút dừng khẩn cấp, che chắn; laser không gia công PVC; vật liệu theo TT86 (xốp kĩ thuật, gỗ mỏng…)', r.m.every((t) => /dừng khẩn cấp/.test(t)) && /PVC/.test(r.m[0]) && /xốp kĩ thuật/.test(r.mat), JSON.stringify(r));
   r = await p.evaluate(() => { const T = BENCH.def('stem').T, s = BENCH.S(); const shot = (T0) => { const cv = document.createElement('canvas'); cv.width = 200; cv.height = 180; const c = cv.getContext('2d'); c.translate(100, 90); T.tbox.draw(c, { id: 'tb', t: 'tbox', rot: 0, p: Object.assign({}, T.tbox.p, { T0 }) }, null); return cv.toDataURL(); }; return shot(85) !== shot(40); });
   check('Hộp giữ nhiệt vẫn đổi hình theo nhiệt độ nước (lớp vẽ thêm không che kết quả mô phỏng)', r);
+  r = await p.evaluate(() => { const T = BENCH.def('stem').T; const shot = (p) => { const cv = document.createElement('canvas'); cv.width = 360; cv.height = 180; const c = cv.getContext('2d'); c.translate(180, 90); T.beam.draw(c, { id: 'bm', t: 'beam', rot: 0, p: Object.assign({}, T.beam.p, p) }, null); return cv.toDataURL(); }; return shot({ load: 0.5 }) !== shot({ load: 3 }); });
+  check('Dầm chịu lực vẽ mới vẫn võng theo tải trọng (dùng hàm tính của mô phỏng)', r);
   // cảm biến hiện số đo trên màn LCD, đúng số của mô phỏng
   await open(p, 'Hộp giữ nhiệt'); await p.waitForTimeout(300);
   r = await p.evaluate(() => { const s = BENCH.S(), o = s.items.find((x) => /^s[A-Z]/.test(x.t) && BENCH.def('stem').T[x.t].q); if (!o) return null; return { t: o.t, v: STEMX.readSensor(s, o) }; });
