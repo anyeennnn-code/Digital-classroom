@@ -68,7 +68,7 @@ const NEW = ['ly.nhiet.khi-ap-suat', 'ly.nhiet.chuyen-the', 'ly.song.song-am', '
   // ---- Danh mục ----
   let r = await p.evaluate((ids) => ({ n: MOPHONG.items.length, has: ids.every((id) => MPS2.has(id) && MOPHONG.items.some((x) => x.id === id && x.t === 'new')), yc: ids.map((id) => { const it = MOPHONG.items.find((x) => x.id === id); return (MOPHONG.ycOf(it) || { y: [] }).y.length; }),
     khtn: ids.filter((id) => MOPHONG.grades(MOPHONG.items.find((x) => x.id === id)).some((x) => x <= 9)).length }), NEW);
-  check('Danh mục có 85 mục; 12 mục đợt 2 đăng kí trên khung mới, mỗi mục có ≥ 2 yêu cầu cần đạt; 11 mục có lớp 6–9 (hiện cả ở KHTN)', r.n === 85 && r.has && r.yc.every((x) => x >= 2) && r.khtn === 11, JSON.stringify(r));
+  check('Danh mục có 91 mục; 12 mục đợt 2 đăng kí trên khung mới, mỗi mục có ≥ 2 yêu cầu cần đạt; 11 mục có lớp 6–9 (hiện cả ở KHTN)', r.n === 91 && r.has && r.yc.every((x) => x >= 2) && r.khtn === 11, JSON.stringify(r));
   await p.click('#mpSubj [data-k=khtn]'); await p.waitForTimeout(300);
   r = await p.evaluate((ids) => { const L = Array.from(document.querySelectorAll('#v-mo-phong .litem[data-id]')).map((x) => x.dataset.id); return ids.filter((id) => L.includes(id)).length; }, NEW);
   check('KHTN: danh mục có 11 mục mới (trừ Thẩm thấu – Sinh học 10)', r === 11, String(r));

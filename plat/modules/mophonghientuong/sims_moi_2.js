@@ -229,7 +229,7 @@ R({ id:'sinh.tdc.quang-hop', time:'cont', tscale:1, tunit:'phút',
     second(c,W,H,st,p,d){ const q=d.q; K.bars(c,W,H,[q.sI*100,q.sC*100,q.sT*100],[T('Ánh sáng'),T('CO₂'),T('Nhiệt độ')],{max:100,cols:[d.lim==='I'?K.col(2):K.col(1),d.lim==='C'?K.col(2):K.col(1),d.lim==='T'?K.col(2):K.col(1)],fmt:v=>vn(v,0)+' %',title:T('Cột đỏ: yếu tố giới hạn')}); } },
   card:(p,d,lv,ctx)=>K.card(['6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ ('+esc(T('ánh sáng, diệp lục'))+')',esc(T('Quang hợp thực = quang hợp toàn phần − hô hấp')),esc(T('Điểm bù ánh sáng: quang hợp bằng hô hấp'))+' = '+ctx.f('Ic',d.Ic)]),
   graph(st,p,recs){ const cur=[]; for(let I=0;I<=1500;I+=25) cur.push([I,KM2.qh(I,p.C,p.Tc).Pn]); const pts=recs.filter(r=>r.I!=null&&r.Pn!=null).map(r=>[r.I,r.Pn]);
-    return {x0:0,x1:1500,y0:-6,y1:32,series:[{pts:cur,w:2},{pts:pts,type:'dot',r:4,color:K.col(2)}],xlab:T('Cường độ ánh sáng (µmol/(m²·s))'),ylab:T('Quang hợp thực'),marks:[{x:p.I,y:d.Pn,t:T('hiện tại'),color:K.col(3)}]}; },
+    return {x0:0,x1:1500,y0:-6,y1:32,series:[{pts:cur,w:2},{pts:pts,type:'dot',r:4,color:K.col(2)}],xlab:T('Cường độ ánh sáng (µmol/(m²·s))'),ylab:T('Quang hợp thực'),marks:[{x:p.I,y:KM2.qh(p.I,p.C,p.Tc).Pn,t:T('hiện tại'),color:K.col(3)}]}; },
   explain(st,p,d,lv,ctx){ const L=[], q=d.q;
     if(q.Pn<=0) L.push({t:p.I===0?T('Không có ánh sáng: cây không quang hợp, chỉ hô hấp (lấy O₂, thải CO₂) nên không có bọt khí.'):T('Ánh sáng yếu, dưới điểm bù ánh sáng ({c}): lượng O₂ quang hợp tạo ra chưa đủ cho hô hấp nên không thải O₂ ra ngoài.',{c:ctx.f('Ic',d.Ic)})});
     else L.push({t:T('Bọt khí là khí O₂ do quang hợp tạo ra. Quang hợp thực {P}, khoảng {b} bọt khí mỗi phút.',{P:ctx.f('Pn',d.Pn),b:vn(d.bub,0)})});

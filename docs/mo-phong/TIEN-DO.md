@@ -104,3 +104,20 @@ Giáo viên đồng ý viết 5 lõi còn thiếu (bảng ở `docs/mo-phong/DOI
 
 Khung chung: thuộc tính `graphExt` (nhãn “Mở rộng” và lời ghi phía trên đồ thị) – dùng cho đường cong pH của mục chuẩn độ (đính chính #11).
 Tên mục Mô phỏng không trùng tên bài ở Thí nghiệm ảo (cặp song sinh: “Cảm ứng điện từ: từ thông, định luật Faraday và Lenz”, “Ăn mòn điện hóa: vì sao sắt gỉ, cách bảo vệ sắt”).
+
+## Đợt 4 (phiên bản 100): phần còn thiếu của các lõi – 6 mục mới, 91 mục
+
+Giáo viên yêu cầu “làm tiếp các phần lõi còn thiếu”. Tệp `sims_moi_4.js` (hàm thuần `MPS2.KM4`), danh mục `NEW4` trong `catalog.js`
+(YCCĐ theo cột “Neo YCCĐ” của báo cáo, có số trang).
+
+| Mục | Lõi | Mức | Ca vàng (`tests/t_gd6e.js`) |
+|---|---|---|---|
+| Dẫn nhiệt (`ly.nhiet.dan-nhiet`) | 1 | KHTN 8 | T = 25 + 75·erfc(x / 2√(αt)); sáp 55 °C chảy khi erfc = 0,4; đồng 0,265 phút ở 5 cm, thép chậm 9,25 lần, gỗ không chảy trong 30 phút |
+| Đối lưu (`ly.nhiet.doi-luu`) | 1 | KHTN 8 | Q = mcΔt: đun đáy cả nồi đều; đun trên chỉ lớp trên nóng |
+| Bức xạ nhiệt, hiệu ứng nhà kính (`ly.nhiet.buc-xa`) | 1 | KHTN 8 | T_cb = 30 + aS/h (đen có kính 77,5 °C, trắng không kính 34,8 °C), tăng theo hàm mũ |
+| Liên kết ion, cộng hóa trị (`hoa.nt.lien-ket`) | 2 | KHTN 7 · Hóa học 10 | Δχ (Pauling): ion ≥ 1,7, có cực 0,4–1,7; số σ, π; nhiệt độ sôi, liên kết hydrogen |
+| Acid, base, thang pH, sự điện li (`hoa.td.acid-base-dien-li`) | 4 | KHTN 8 · Hóa học 11 | pH = −lg[H⁺], Ka, Kb (CH₃COOH 0,1 M pH 2,88, α 1,31 %; NH₃ 0,1 M pH 11,12), độ dẫn điện tương đối |
+| Phiên mã, dịch mã, đột biến gene (`sinh.dt.phien-ma-dich-ma`) | 11 | KHTN 9 · Sinh học 12 | bảng mã di truyền, 5 dạng đột biến (đồng nghĩa, sai nghĩa, vô nghĩa, mất, thêm – dịch khung) |
+
+Sửa thêm: đồ thị của “Quang hợp” và “Trao đổi nước” gọi biến `d` không có trong hàm `graph` nên không vẽ được đồ thị (lỗi ghi ở sổ lỗi PHS);
+`t_gd6e.js` mở cả 91 mục, bật mọi cấp biểu diễn, chạy rồi dừng và kiểm tra sổ lỗi PHS trống.
