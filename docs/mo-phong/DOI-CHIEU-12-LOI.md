@@ -8,17 +8,17 @@ Phiên bản 97 chọn 12 mục khi chưa có báo cáo; phiên bản 98 sửa t
 
 | Lõi (báo cáo) | Lớp | Mục đã có | Còn thiếu |
 |---|---|---|---|
-| 1. Hạt – nhiệt – khí | KHTN 6, 8; VL 12 | Chất khí và áp suất, Sự chuyển thể (đợt 2); Brown | KHTN 8 truyền nhiệt (dẫn nhiệt, đối lưu, bức xạ, hiệu ứng nhà kính) |
-| 2. Nguyên tử – liên kết | KHTN 7; Hóa 10; CĐ 10.1 | Cấu hình electron, VSEPR, tinh thể NaCl, xu hướng bảng tuần hoàn | Liên kết ion – cộng hóa trị (KHTN 7, Hóa 10: σ/π, liên kết hydrogen, van der Waals) |
+| 1. Hạt – nhiệt – khí | KHTN 6, 8; VL 12 | Chất khí và áp suất, Sự chuyển thể (đợt 2); Brown | — (phiên bản 100: dẫn nhiệt, đối lưu, bức xạ nhiệt – hiệu ứng nhà kính) |
+| 2. Nguyên tử – liên kết | KHTN 7; Hóa 10; CĐ 10.1 | Cấu hình electron, VSEPR, tinh thể NaCl, xu hướng bảng tuần hoàn | — (phiên bản 100: liên kết ion và liên kết cộng hóa trị, σ/π, liên kết hydrogen, van der Waals) |
 | 3. Tốc độ phản ứng | KHTN 8; Hóa 10; CĐ 10.1–10.2 | Tốc độ phản ứng (đợt 2) | — (đã sửa theo đính chính #8) |
-| 4. Cân bằng – ion – pH | KHTN 8; Hóa 11 | Cân bằng NO₂/N₂O₄, chuẩn độ – pH | KHTN 8 acid, base, thang pH; Hóa 11 sự điện li. Đính chính #11: đường cong pH của chuẩn độ là mở rộng |
+| 4. Cân bằng – ion – pH | KHTN 8; Hóa 11 | Cân bằng NO₂/N₂O₄, chuẩn độ – pH | — (phiên bản 100: acid, base, thang pH và sự điện li; phiên bản 99: đường cong pH của chuẩn độ gắn nhãn Mở rộng theo đính chính #11) |
 | 5. Điện hóa: pin, điện phân, ăn mòn | Hóa 12 | — | **Cả lõi** (pin Galvani, điện phân CuSO₄ / NaCl, ăn mòn điện hóa và bảo vệ sắt) |
 | 6. Sóng âm và sóng cơ | KHTN 7; VL 11 | Sóng âm (đợt 2), sóng dừng, giao thoa Young, giao thoa sóng nước | — |
 | 7. Dòng điện vi mô | KHTN 8–9; VL 11 | Định luật Ohm (đợt 2, phiên bản 98 thêm mức KHTN 8 và I = Snve) | — |
 | 8. Trường và cảm ứng | KHTN 7, 9; VL 11, 12 | Đường sức điện, êlectron trong tụ, từ phổ, từ trường dòng thẳng, êlectron trong từ trường | **Cảm ứng điện từ** (KHTN 9 tr. 62–63; VL 12 tr. 26–27: từ thông, Faraday, Lenz); từ trường Trái Đất (KHTN 7) |
 | 9. Chuyển động ném và đồ thị | KHTN 7; VL 10 | Ném xiên | **Tốc độ, đồ thị quãng đường – thời gian, khoảng cách phanh** (KHTN 7 tr. 35); đồ thị d–t, v–t (VL 10 tr. 10–11) |
 | 10. Thiên văn | KHTN 6; CĐ VL 10.2 | — | **Cả lõi** (Mặt Trời mọc – lặn, tuần Trăng, hệ Mặt Trời; nhật thực, nguyệt thực, thủy triều, Kim Tinh, mô hình Copernic) |
-| 11. Phân bào – di truyền | KHTN 9; Sinh 10, 12 | Nguyên phân, giảm phân, tái bản DNA (đợt 2); Mendel, Morgan, bộ NST… | Phiên mã, dịch mã (KHTN 9, Sinh 12) |
+| 11. Phân bào – di truyền | KHTN 9; Sinh 10, 12 | Nguyên phân, giảm phân, tái bản DNA (đợt 2); Mendel, Morgan, bộ NST… | — (phiên bản 100: phiên mã, dịch mã và đột biến gene) |
 | 12. Quang hợp và trao đổi nước | KHTN 7; Sinh 11 | Quang hợp (đợt 2) | **Trao đổi nước, khí khổng** (KHTN 7 tr. 39; Sinh 11 tr. 25) |
 
 Hai mục đợt 2 không thuộc 12 lõi nhưng có trong danh mục ưu tiên của báo cáo: Chuyển hóa năng lượng (VL 10 tr. 13, P2; KHTN 9 tr. 60, P3),
@@ -46,4 +46,4 @@ Bảo toàn khối lượng (KHTN 8 tr. 43, P1). Thẩm thấu là dòng P1 củ
 - Đã viết 5 lõi còn thiếu thành 7 mục: pin Galvani, điện phân, ăn mòn điện hóa (lõi 5); cảm ứng điện từ (lõi 8); tốc độ và khoảng cách phanh (lõi 9);
   tuần Trăng – nhật thực – nguyệt thực – thủy triều (lõi 10); trao đổi nước (lõi 12). Cả 12 lõi đều đã có mục.
 - Mục chuẩn độ – pH: phía trên đồ thị có nhãn “Mở rộng” kèm lời ghi; chú thích đường đồ thị đổi thành “Đường cong pH (mở rộng)”.
-- Còn thiếu một phần (chưa có yêu cầu viết): truyền nhiệt (KHTN 8), liên kết ion – cộng hóa trị, acid – base – thang pH (KHTN 8), sự điện li, phiên mã – dịch mã.
+- Phiên bản 100 (đợt 4) viết nốt phần còn thiếu: dẫn nhiệt, đối lưu, bức xạ nhiệt – hiệu ứng nhà kính (lõi 1, KHTN 8); liên kết ion – cộng hóa trị (lõi 2, KHTN 7, Hóa 10); acid – base – thang pH – sự điện li (lõi 4, KHTN 8, Hóa 11); phiên mã – dịch mã – đột biến gene (lõi 11, KHTN 9, Sinh 12). 12 lõi của báo cáo đã đủ.

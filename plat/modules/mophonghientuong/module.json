@@ -13,7 +13,7 @@
         "sims_toan.js",
         "sims_ly.js",
         "sims_hoa.js",
-        "sims_sinh.js", "sims_moi_1.js", "sims_moi_2.js", "sims_moi_3.js",
+        "sims_sinh.js", "sims_moi_1.js", "sims_moi_2.js", "sims_moi_3.js", "sims_moi_4.js",
         "mp.js",
         "en.js"
     ],
@@ -26,6 +26,7 @@
         "tests/t_gd6.js",
         "tests/t_gd6b.js",
         "tests/t_gd6c.js",
-        "tests/t_gd6d.js"
+        "tests/t_gd6d.js",
+        "tests/t_gd6e.js"
     ]
 }
