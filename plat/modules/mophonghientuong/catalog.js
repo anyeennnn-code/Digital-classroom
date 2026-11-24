@@ -4,8 +4,8 @@
    fit ('mo_rong' khi nằm ngoài yêu cầu cần đạt), loai ('MP'). Ở giai đoạn này mọi mục chạy bằng mã cũ và mang nhãn “Đang chuyển đổi”. */
 (function(){
 const G={ // nhóm theo chủ đề, giữ tên bàn cũ để người dùng nhận ra
-  ly:[['song','Dao động, sóng'],['truong','Điện trường, từ trường'],['dien','Dòng điện'],['nhiet','Nhiệt, chất khí'],['hn','Lượng tử, hạt nhân'],['co','Cơ học, năng lượng']],
-  hoa:[['nt','Nguyên tử, phân tử'],['pu','Phản ứng hóa học'],['ts','Tốc độ, cân bằng'],['td','Chuẩn độ, pH'],['cc','Công cụ']],
+  ly:[['song','Dao động, sóng'],['truong','Điện trường, từ trường'],['dien','Dòng điện'],['nhiet','Nhiệt, chất khí'],['hn','Lượng tử, hạt nhân'],['co','Cơ học, năng lượng'],['tv','Trái Đất và bầu trời']],
+  hoa:[['nt','Nguyên tử, phân tử'],['pu','Phản ứng hóa học'],['ts','Tốc độ, cân bằng'],['dh','Pin điện, điện phân, ăn mòn'],['td','Chuẩn độ, pH'],['cc','Công cụ']],
   sinh:[['tb','Tế bào'],['tdc','Trao đổi chất, chuyển hóa năng lượng'],['vs','Vi sinh vật'],['dt','Di truyền'],['st','Sinh thái, tiến hóa'],['bt','Bài tiết'],['md','Miễn dịch']],
   toan:[['xs','Xác suất'],['tk','Thống kê'],['hh','Hình học, đo lường'],['ds','Hàm số, giải tích'],['tc','Tài chính, tối ưu, đồ thị']]};
 const L=[];
@@ -98,5 +98,15 @@ const NEW=[
  ['sinh','dt','Tái bản DNA theo nguyên tắc bán bảo toàn','tai-ban-dna','KHTN 9; Sinh học 12',{c:'KHTN 9, tr. 72–73; Sinh học 12, tr. 41',y:['KHTN 9: “Quan sát hình ảnh (hoặc sơ đồ), mô tả sơ lược quá trình tái bản của DNA…”.','Sinh học 12: “Phân tích được cơ chế tái bản của DNA…”.']}]];
 // Câu YCCĐ chép theo báo cáo “Phân hệ mô phỏng theo GDPT” (docs/mo-phong/BAO-CAO-GDPT.md, cột Neo YCCĐ – đã xác minh với PDF, rút gọn bằng “…”).
 NEW.forEach(r=>add(r[0],r[1],'new',r[2],r[3],{lop:r[4],yc:r[5],dot:2}));
+// Đợt 3 (phiên bản 99): 5 lõi còn thiếu so với 12 lõi của báo cáo (docs/mo-phong/DOI-CHIEU-12-LOI.md); YCCĐ theo cột “Neo YCCĐ” của báo cáo.
+const NEW3=[
+ ['hoa','dh','Pin Galvani: thế điện cực và sức điện động','pin-galvani','Hóa học 12',{c:'Hóa học 12 – Pin điện và điện phân, tr. 38',y:['Hóa học 12: “Nêu được cấu tạo, nguyên tắc hoạt động của pin Galvani”.','Hóa học 12: “Tính được sức điện động của pin điện hoá…”.']}],
+ ['hoa','dh','Điện phân dung dịch CuSO₄, NaCl','dien-phan','Hóa học 12',{c:'Hóa học 12 – Pin điện và điện phân, tr. 38',y:['Hóa học 12: “Thực hiện được (hoặc quan sát video) thí nghiệm điện phân dung dịch copper(II) sulfate, … sodium chloride…”.']}],
+ ['hoa','dh','Ăn mòn điện hóa: vì sao sắt gỉ, cách bảo vệ sắt','an-mon','Hóa học 12',{c:'Hóa học 12 – Ăn mòn kim loại, tr. 40',y:['Hóa học 12: “Thực hiện được (hoặc quan sát qua video) thí nghiệm ăn mòn điện hoá đối với sắt và thí nghiệm bảo vệ sắt…”.']}],
+ ['ly','truong','Cảm ứng điện từ: từ thông, định luật Faraday và Lenz','cam-ung-dien-tu','KHTN 9; Vật lí 12',{c:'KHTN 9, tr. 62–63; Vật lí 12 – Từ trường, tr. 26–27',y:['KHTN 9: “Khi số đường sức từ xuyên qua tiết diện của cuộn dây dẫn kín biến thiên thì … xuất hiện dòng điện cảm ứng”; “nguyên tắc tạo ra dòng điện xoay chiều”.','Vật lí 12: “Định nghĩa được từ thông…”; “Vận dụng được định luật Faraday và định luật Lenz…”.']}],
+ ['ly','co','Tốc độ, đồ thị chuyển động và khoảng cách phanh','toc-do-phanh','KHTN 7; Vật lí 10',{c:'KHTN 7, tr. 35, 88; Vật lí 10 – Mô tả chuyển động, tr. 10–11',y:['KHTN 7: “Vẽ được đồ thị quãng đường – thời gian…”; “Dựa vào tranh ảnh (hoặc học liệu điện tử) … tốc độ trong an toàn giao thông”; học liệu “khoảng cách phanh xe”.','Vật lí 10: “… vẽ được đồ thị độ dịch chuyển – thời gian…”; “… vận tốc – thời gian”; “Tính được tốc độ từ độ dốc…”.']}],
+ ['ly','tv','Tuần Trăng, nhật thực, nguyệt thực, thủy triều','trang-nhat-nguyet-thuc','KHTN 6; chuyên đề Vật lí 10.2',{c:'KHTN 6 – Trái Đất và bầu trời, tr. 33; chuyên đề Vật lí 10.2, tr. 16',y:['KHTN 6: “Giải thích được … Mặt Trời mọc và lặn hằng ngày”; “Thiết kế mô hình thực tế (hoặc vẽ hình) … Tuần Trăng”.','Chuyên đề 10.2: “Dùng ảnh (hoặc tài liệu đa phương tiện), thảo luận để giải thích … nhật thực, nguyệt thực, thuỷ triều”.']}],
+ ['sinh','tdc','Trao đổi nước ở thực vật và khí khổng','trao-doi-nuoc','KHTN 7; Sinh học 11',{c:'KHTN 7, tr. 39; Sinh học 11 – Trao đổi nước, tr. 25',y:['KHTN 7: “Dựa vào sơ đồ … con đường hấp thụ, vận chuyển nước”.','Sinh học 11: “Dựa vào sơ đồ, mô tả được quá trình trao đổi nước trong cây…”; “… động lực hút của lá … động lực đẩy … động lực trung gian”; “cơ chế đóng mở khí khổng”.']}]];
+NEW3.forEach(r=>add(r[0],r[1],'new',r[2],r[3],{lop:r[4],yc:r[5],dot:3}));
 window.MP_CAT={items:L,groups:G};
 })();
