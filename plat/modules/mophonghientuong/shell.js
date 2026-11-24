@@ -20,8 +20,8 @@ const FL=()=>window.PHS_FLAGS||{};
 let S=null, host=null, raf=0, last=0, ro=null;
 
 /* ---- định dạng số: một quy tắc cho mọi vùng ---- */
-function fq(sim,k,v){ const q=(sim.qty||{})[k]||{}; if(v==null||!isFinite(v)) return '—'; return vn(v,q.dec!=null?q.dec:2)+(q.u?(q.u==='°'?'°':' '+q.u):''); }
-function fnum(sim,k,v){ const q=(sim.qty||{})[k]||{}; return v==null||!isFinite(v)?'—':vn(v,q.dec!=null?q.dec:2); }
+function fq(sim,k,v){ const q=(sim.qty||{})[k]||{}; if(typeof v==='string') return T(v); if(v==null||!isFinite(v)) return '—'; return vn(v,q.dec!=null?q.dec:2)+(q.u?(q.u==='°'?'°':' '+q.u):''); }
+function fnum(sim,k,v){ const q=(sim.qty||{})[k]||{}; if(typeof v==='string') return T(v); return v==null||!isFinite(v)?'—':vn(v,q.dec!=null?q.dec:2); }
 const ql=(sim,k)=>{ const q=(sim.qty||{})[k]||{}; return T(q.l||k)+(q.u?' ('+q.u+')':''); };
 
 function reg(sim){ REG[sim.id]=sim; }
@@ -104,14 +104,17 @@ function z1(){ const sim=S.sim, el=$('#mpZ1');
 function z3(){ const sim=S.sim, el=$('#mpZ3'), lk=locked(), dis=lk?' disabled':''; el.hidden=sim.time==='none'; if(el.hidden){ el.innerHTML=''; return; }
   const tl=sim.time==='gen'?T('Lần {n}',{n:S.st.n||0}):sim.time==='stage'?esc(T((sim.stages||[])[S.st.stage|0]||'')):'t = '+vn(S.st.t||0,sim.tunit?1:2)+' '+(sim.tunit?T(sim.tunit):'s');
   const sp=[[0.25,'×¼'],[1,'×1'],[2,'×2']];
-  el.innerHTML='<div class="mp2-time"><button type="button" class="btn pri" id="mpRun"'+dis+'>'+esc(T(S.run?'Dừng':'Chạy'))+'</button><button type="button" class="btn" id="mpStep"'+dis+'>'+esc(T(sim.time==='gen'?'Thêm một lượt':'Bước'))+'</button><button type="button" class="btn" id="mpReset">'+esc(T('Đặt lại'))+'</button>'
+  el.innerHTML='<div class="mp2-time"><button type="button" class="btn pri" id="mpRun"'+dis+'>'+esc(T(S.run?'Dừng':'Chạy'))+'</button><button type="button" class="btn" id="mpStep"'+dis+'>'+esc(T(sim.time==='gen'?'Thêm một lượt':sim.time==='stage'?'Giai đoạn tiếp':'Bước'))+'</button><button type="button" class="btn" id="mpReset">'+esc(T('Đặt lại'))+'</button>'
    +'<div class="seg mp2-sp" id="mpSpeed">'+sp.map(x=>'<button type="button" data-k="'+x[0]+'" aria-selected="'+(S.speed===x[0])+'">'+x[1]+'</button>').join('')+'</div>'
-   +'<span class="mp2-clock" id="mpClock">'+tl+'</span><span class="mp2-stamp" id="mpStamp">'+esc(stamp())+'</span></div>';
+   +'<span class="mp2-clock" id="mpClock">'+tl+'</span><span class="mp2-stamp" id="mpStamp">'+esc(stamp())+'</span></div>'
+   +(sim.time==='stage'?'<ol class="mp2-stages" id="mpStages">'+(sim.stages||[]).map((x,i)=>'<li'+(i===(S.st.stage|0)?' aria-current="step"':i<(S.st.stage|0)?' class="done"':'')+'>'+esc(T(x))+'</li>').join('')+'</ol>':'');
   $('#mpRun').onclick=()=>{ if(S.run) stop(); else { if(sim.model.done&&sim.model.done(S.st,S.p)) reset(); S.run=true; last=0; raf=requestAnimationFrame(tick); } z3(); };
-  $('#mpStep').onclick=()=>{ stepOnce(sim.time==='gen'?1:(sim.stepDt||0.05)); };
+  $('#mpStep').onclick=()=>{ if(sim.time==='stage'){ nextStage(); return; } stepOnce(sim.time==='gen'?1:(sim.stepDt||0.05)); };
   $('#mpReset').onclick=()=>{ reset(); renderAll(); };
   $$('#mpSpeed button').forEach(b=>b.onclick=()=>{ S.speed=+b.dataset.k; z3(); }); }
-function stamp(){ const sim=S.sim; if(sim.time==='gen') return T('Mỗi lượt: {n} lần',{n:batch()}); const k=(sim.tscale||1)*S.speed; if(sim.tunit) return T('1 giây ứng với {n} {u}',{n:vn(k,k<1?2:k<10?1:0),u:T(sim.tunit)}); if(Math.abs(k-1)<1e-9) return T('Thời gian như thực tế'); return k<1?T('Chậm {n} lần so với thực tế',{n:vn(1/k,k<0.1?0:1)}):T('Nhanh {n} lần so với thực tế',{n:vn(k,k>10?0:1)}); }
+function stamp(){ const sim=S.sim; if(sim.time==='stage') return T('Giai đoạn {i}/{n}',{i:Math.min((S.st.stage|0)+1,(sim.stages||[]).length),n:(sim.stages||[]).length}); if(sim.time==='gen') return T('Mỗi lượt: {n} lần',{n:batch()}); const k=(sim.tscale||1)*S.speed; if(sim.tunit) return T('1 giây ứng với {n} {u}',{n:vn(k,k<1?2:k<10?1:0),u:T(sim.tunit)}); if(Math.abs(k-1)<1e-9) return T('Thời gian như thực tế'); return k<1?T('Chậm {n} lần so với thực tế',{n:vn(1/k,k<0.1?0:1)}):T('Nhanh {n} lần so với thực tế',{n:vn(k,k>10?0:1)}); }
+/* theo giai đoạn: chạy mô hình tới khi sang giai đoạn kế tiếp (hoặc kết thúc) */
+function nextStage(){ const sim=S.sim, st=S.st, s0=st.stage|0; stop(); let n=0; while((st.stage|0)===s0&&!(sim.model.done&&sim.model.done(st,S.p))&&n<100000){ sim.model.step(st,S.p,0.01); n++; } after(); }
 function batch(){ return S.p.batch||S.sim.batch||1; }
 function reset(){ stop(); S.st=S.sim.model.init(S.p,S.seed); }
 function stepOnce(dt){ const sim=S.sim; if(sim.time==='gen'){ for(let i=0;i<batch();i++) sim.model.step(S.st,S.p,1); } else { const n=Math.max(1,Math.ceil(dt/0.01)); for(let i=0;i<n;i++) sim.model.step(S.st,S.p,dt/n); } after(); }
@@ -121,7 +124,7 @@ function tick(t){ if(!S||!S.run) return; const dt=last?Math.min(0.05,(t-last)/10
   if(sim.model.done&&sim.model.done(S.st,S.p)){ S.run=false; after(); z3(); return; }
   after(true); raf=requestAnimationFrame(tick); }
 let lt=0;
-function after(light){ draw(); const now=performance.now(); if(light&&now-lt<200){ const c=$('#mpClock'); if(c) c.textContent=clock(); return; } lt=now; z3(); z5(); z6(); z7(); }
+function after(light){ draw(); const now=performance.now(); if(light&&now-lt<200&&!(S.sim.time==='stage'&&(S.st.stage|0)!==S.lastStage)){ const c=$('#mpClock'); if(c) c.textContent=clock(); return; } S.lastStage=S.st.stage|0; lt=now; z3(); z5(); z6(); z7(); }
 function clock(){ const sim=S.sim; return sim.time==='gen'?T('Lần {n}',{n:S.st.n||0}):sim.time==='stage'?T((sim.stages||[])[S.st.stage|0]||''):'t = '+vn(S.st.t||0,sim.tunit?1:2)+' '+(sim.tunit?T(sim.tunit):'s'); }
 
 function z4(){ const sim=S.sim, el=$('#mpZ4'), lk=locked(); let h='<h3>'+esc(T('Bảng điều khiển'))+'</h3>';

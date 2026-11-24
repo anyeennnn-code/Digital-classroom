@@ -50,3 +50,38 @@ mục tĩnh (`time:'none'`, mặc định) ẩn thanh thời gian; tham số nh�
 | `sims_sinh.js` | 13 mục Sinh học: sinh trưởng vi khuẩn, bộ NST, Morgan, liên kết giới tính, phả hệ, Hardy – Weinberg, Mendel, bể thủy sinh, tháp sinh thái, bướm bạch dương, tăng trưởng quần thể, đơn vị thận, đáp ứng miễn dịch |
 
 Ca vàng: `tests/t_gd6b.js` (mỗi mục ≥ 5 giá trị tính tay). Tiếng Anh: câu hỏi, nhãn, lựa chọn, giải thích, giả thiết ở khối cuối `en.js`.
+
+## Đợt 2 (phiên bản 97): 12 mô phỏng lõi viết mới theo chương trình
+
+Theo mục 4.2 của đặc tả (“mô phỏng lõi xoắn ốc THCS – THPT”). Báo cáo *Phân hệ mô phỏng theo GDPT* không có trong repo nên danh sách 12 mục
+do Claude chọn theo các chủ đề xoắn ốc của chương trình, gồm hai mục đặc tả nêu tên (khí và áp suất, nguyên phân); chọn lọc tự nhiên đã có
+(bướm bạch dương) nên thay bằng giảm phân. Mỗi mục có hai mức (THCS chỉ mô tả định tính, THPT có số liệu, đồ thị), trừ bảo toàn khối lượng
+(KHTN 8, có số liệu) và thẩm thấu (Sinh học 10).
+
+Danh mục: loại mục mới `t:'new'` (không có bài trên bàn cũ, yêu cầu cần đạt ghi ngay trong `catalog.js`, mục `yc`). **Yêu cầu cần đạt của 12 mục
+chép theo trí nhớ câu chữ chương trình, chưa đối chiếu nguyên văn PDF** – cần giáo viên đối chiếu (tiêu chí 6 của đặc tả). Nhóm mới:
+Vật lí “Dòng điện”, Hóa học “Phản ứng hóa học”, Sinh học “Tế bào”, “Trao đổi chất, chuyển hóa năng lượng”; nhóm “Cơ học” đổi tên “Cơ học, năng lượng”.
+
+Khung chung bổ sung kiểu thời gian **theo giai đoạn có tên** (`time:'stage'`, `stages:[…]`, `st.stage`): thanh thời gian có dãy tên giai đoạn
+(giai đoạn đang chạy tô màu), nút “Giai đoạn tiếp”, tem “Giai đoạn i/n”. Số đo dạng chữ (“Kép”, “4, 4”) hiện được trong bảng.
+
+| Mục | Tệp | Thời gian | Mức | Ca vàng (`tests/t_gd6c.js`) |
+|---|---|---|---|---|
+| Chất khí và áp suất (`ly.nhiet.khi-ap-suat`) | sims_moi_1.js | liên tục (hạt va thành bình, đếm va chạm lên pít-tông) | KHTN 8 · Vật lí 12 | pV = nRT, v_rms, Boyle |
+| Sự chuyển thể (`ly.nhiet.chuyen-the`) | sims_moi_1.js | liên tục | KHTN 6 · Vật lí 12 | đường đun nóng, λ, L, thời gian |
+| Sóng âm (`ly.song.song-am`) | sims_moi_1.js | liên tục | KHTN 7 · Vật lí 11 | λ = v/f, T, hạ âm / siêu âm |
+| Chuyển hóa năng lượng (`ly.co.nang-luong`) | sims_moi_1.js | liên tục (máng parabol, ma sát) | KHTN 6 · KHTN 9 · Vật lí 10 | bảo toàn cơ năng, cơ năng + nhiệt |
+| Định luật Ohm (`ly.dien.dinh-luat-ohm`) | sims_moi_1.js | liên tục (êlectron trôi) | KHTN 9 · Vật lí 11 | R = ρl/S, I = U/R |
+| Tốc độ phản ứng (`hoa.ts.toc-do-phan-ung`) | sims_moi_1.js | liên tục (thu khí) | KHTN 8 · Hóa học 10 | nồng độ, nhiệt độ (Arrhenius), bề mặt, MnO₂ |
+| Bảo toàn khối lượng (`hoa.pu.bao-toan-khoi-luong`) | sims_moi_1.js | liên tục (4 s) | KHTN 8 | CaCO₃ + HCl hở / kín, đốt Mg, BaCl₂ + Na₂SO₄ |
+| Thẩm thấu (`sinh.tb.tham-thau`) | sims_moi_2.js | liên tục | Sinh học 10 | NaCl 0,9 % đẳng trương, tan máu, co nguyên sinh |
+| Nguyên phân (`sinh.tb.nguyen-phan`) | sims_moi_2.js | theo giai đoạn (6) | KHTN 9 · Sinh học 10 | số NST, crômatit, tâm động mỗi kì; cônsixin |
+| Giảm phân (`sinh.tb.giam-phan`) | sims_moi_2.js | theo giai đoạn (9) | KHTN 9 · Sinh học 10 | n, 2ⁿ tổ hợp, trao đổi chéo, không phân li I / II |
+| Quang hợp (`sinh.tdc.quang-hop`) | sims_moi_2.js | liên tục (đếm bọt khí) | KHTN 7 · Sinh học 11 | yếu tố giới hạn, điểm bù ánh sáng |
+| Tái bản DNA (`sinh.dt.tai-ban-dna`) | sims_moi_2.js | theo lượt (lần nhân đôi) | KHTN 9 · Sinh học 12 | 2ᵏ phân tử, N(2ᵏ − 1), Meselson – Stahl |
+
+Sửa kèm (phiên bản 97, giáo viên báo): Bộ NST người – câu giải thích trước đây chỉ đổi ý đầu; nay mỗi bộ NST có ý biểu hiện và ý cơ chế hình thành riêng
+(Turner, Klinefelter thêm lưu ý). Quét mọi mục có ô chọn, sửa thêm 5 mục có câu giải thích không đổi theo lựa chọn: từ phổ (nam châm / ống dây),
+tinh thể NaCl (chất, cách đếm), chuẩn độ (chất chỉ thị), đơn vị thận (ADH), biểu đồ đoạn thẳng (thành phố so sánh).
+
+Còn lại của giai đoạn 6: nửa “Mô phỏng” của các cặp song sinh với Thí nghiệm ảo (huy hiệu TNA ↔, nút “Đo thật trên bàn”), tách `LabCore`.
