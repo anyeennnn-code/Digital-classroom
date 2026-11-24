@@ -4,9 +4,9 @@
    fit ('mo_rong' khi nằm ngoài yêu cầu cần đạt), loai ('MP'). Ở giai đoạn này mọi mục chạy bằng mã cũ và mang nhãn “Đang chuyển đổi”. */
 (function(){
 const G={ // nhóm theo chủ đề, giữ tên bàn cũ để người dùng nhận ra
-  ly:[['song','Dao động, sóng'],['truong','Điện trường, từ trường'],['nhiet','Nhiệt, chất khí'],['hn','Lượng tử, hạt nhân'],['co','Cơ học']],
-  hoa:[['nt','Nguyên tử, phân tử'],['ts','Tốc độ, cân bằng'],['td','Chuẩn độ, pH'],['cc','Công cụ']],
-  sinh:[['vs','Vi sinh vật'],['dt','Di truyền'],['st','Sinh thái, tiến hóa'],['bt','Bài tiết'],['md','Miễn dịch']],
+  ly:[['song','Dao động, sóng'],['truong','Điện trường, từ trường'],['dien','Dòng điện'],['nhiet','Nhiệt, chất khí'],['hn','Lượng tử, hạt nhân'],['co','Cơ học, năng lượng']],
+  hoa:[['nt','Nguyên tử, phân tử'],['pu','Phản ứng hóa học'],['ts','Tốc độ, cân bằng'],['td','Chuẩn độ, pH'],['cc','Công cụ']],
+  sinh:[['tb','Tế bào'],['tdc','Trao đổi chất, chuyển hóa năng lượng'],['vs','Vi sinh vật'],['dt','Di truyền'],['st','Sinh thái, tiến hóa'],['bt','Bài tiết'],['md','Miễn dịch']],
   toan:[['xs','Xác suất'],['tk','Thống kê'],['hh','Hình học, đo lường'],['ds','Hàm số, giải tích'],['tc','Tài chính, tối ưu, đồ thị']]};
 const L=[];
 const add=(s,g,t,n,id,o)=>L.push(Object.assign({id:s+'.'+g+'.'+id,s:s,g:g,t:t,n:n,loai:'MP'},o||{}));
@@ -82,5 +82,21 @@ const T=[
 T.forEach(r=>add('toan',r[0],'tpl',r[1],r[2],r[3]));
 add('toan','xs','sim','prob','xac-suat-thuc-nghiem');
 add('toan','xs','sim','pi','uoc-luong-pi',{lop:'Toán 8, 9',fit:'mo_rong'});
+// Đợt 2 của giai đoạn 6 (phiên bản 97): mô phỏng lõi viết mới theo chương trình, xoắn ốc THCS – THPT (đặc tả mục 4.2). t:'new' = không có bài trên bàn cũ.
+// yc: yêu cầu cần đạt chép theo Chương trình GDPT 2018 (cần đối chiếu nguyên văn PDF).
+const NEW=[
+ ['ly','nhiet','Chất khí và áp suất: mô hình động học phân tử','khi-ap-suat','KHTN 8; Vật lí 12',{c:'KHTN 8 – Áp suất; Vật lí 12 – Khí lí tưởng',y:['Thực hiện được thí nghiệm khảo sát định luật Boyle.','Giải thích được chuyển động của các phân tử ảnh hưởng như thế nào đến áp suất tác dụng lên thành bình.','Sử dụng mô hình động học phân tử, nêu được sơ lược cấu trúc của chất khí.']}],
+ ['ly','nhiet','Sự chuyển thể: đun nóng nước đá đến khi sôi','chuyen-the','KHTN 6; Vật lí 12',{c:'KHTN 6 – Các thể của chất; Vật lí 12 – Vật lí nhiệt',y:['Nêu được khái niệm về sự nóng chảy, sự sôi, sự bay hơi, sự ngưng tụ, đông đặc.','Giải thích được sơ lược một số hiện tượng vật lí liên quan đến sự chuyển thể: sự nóng chảy, sự hoá hơi.','Nêu được định nghĩa nhiệt nóng chảy riêng, nhiệt hoá hơi riêng.']}],
+ ['ly','song','Sóng âm: độ cao, độ to và bước sóng','song-am','KHTN 7; Vật lí 11',{c:'KHTN 7 – Âm thanh; Vật lí 11 – Sóng',y:['Từ hình ảnh hoặc đồ thị xác định được biên độ và tần số sóng âm.','Nêu được sự liên quan của độ to của âm với biên độ âm, của độ cao của âm với tần số âm.','Rút ra được biểu thức v = λf từ định nghĩa của tốc độ, tần số và bước sóng.']}],
+ ['ly','co','Chuyển hóa động năng – thế năng, cơ năng và ma sát','nang-luong','KHTN 6, 9; Vật lí 10',{c:'KHTN 6, 9 – Năng lượng; Vật lí 10 – Năng lượng',y:['Nêu được định luật bảo toàn năng lượng và lấy được ví dụ minh hoạ.','Phân tích được sự chuyển hoá động năng và thế năng của vật trong một số trường hợp đơn giản.','Phát biểu được định luật bảo toàn cơ năng và vận dụng được định luật bảo toàn cơ năng trong một số trường hợp đơn giản.']}],
+ ['ly','dien','Dòng điện trong dây kim loại, định luật Ohm','dinh-luat-ohm','KHTN 9; Vật lí 11',{c:'KHTN 9 – Điện; Vật lí 11 – Dòng điện',y:['Điện trở của một dây dẫn tỉ lệ thuận với độ dài, tỉ lệ nghịch với tiết diện và phụ thuộc vào vật liệu làm dây dẫn.','Vẽ phác và thảo luận được về đường đặc trưng I – U của vật dẫn kim loại ở nhiệt độ xác định.','Định nghĩa được điện trở, đơn vị đo điện trở và nêu được các nguyên nhân chính gây ra điện trở.']}],
+ ['hoa','ts','Các yếu tố ảnh hưởng đến tốc độ phản ứng','toc-do-phan-ung','KHTN 8; Hóa học 10',{c:'KHTN 8 – Tốc độ phản ứng và chất xúc tác; Hóa học 10 – Tốc độ phản ứng',y:['So sánh được tốc độ một số phản ứng hoá học; nêu được các yếu tố làm thay đổi tốc độ phản ứng.','Trình bày được các yếu tố ảnh hưởng đến tốc độ phản ứng: nồng độ, nhiệt độ, diện tích bề mặt, chất xúc tác.','Giải thích được ảnh hưởng của nhiệt độ dựa vào năng lượng hoạt hoá.']}],
+ ['hoa','pu','Định luật bảo toàn khối lượng','bao-toan-khoi-luong','KHTN 8',{c:'KHTN 8 – Phản ứng hóa học',y:['Tiến hành được thí nghiệm để chứng minh: Trong phản ứng hoá học, khối lượng được bảo toàn.','Phát biểu được định luật bảo toàn khối lượng.']}],
+ ['sinh','tb','Thẩm thấu: tế bào trong môi trường ưu trương, nhược trương','tham-thau','Sinh học 10',{c:'Sinh học 10 – Trao đổi chất qua màng tế bào',y:['Phân biệt được các hình thức vận chuyển các chất qua màng sinh chất: vận chuyển thụ động, chủ động.','Vận dụng hiểu biết về sự vận chuyển các chất qua màng sinh chất để giải thích một số hiện tượng thực tiễn (muối dưa, muối cà).','Làm được thí nghiệm co và phản co nguyên sinh.']}],
+ ['sinh','tb','Nguyên phân','nguyen-phan','KHTN 9; Sinh học 10',{c:'KHTN 9 – Nguyên phân và giảm phân; Sinh học 10 – Chu kì tế bào và phân bào',y:['Dựa vào sơ đồ, trình bày được quá trình nguyên phân.','Giải thích được nguyên phân là quá trình phân bào tạo ra các tế bào con có bộ nhiễm sắc thể giống tế bào mẹ.','Nêu được ý nghĩa của nguyên phân.']}],
+ ['sinh','tb','Giảm phân','giam-phan','KHTN 9; Sinh học 10',{c:'KHTN 9 – Nguyên phân và giảm phân; Sinh học 10 – Chu kì tế bào và phân bào',y:['Dựa vào sơ đồ, trình bày được quá trình giảm phân.','Phân tích được ý nghĩa của giảm phân trong việc tạo ra sự đa dạng di truyền.','Lập được bảng so sánh quá trình nguyên phân và giảm phân.']}],
+ ['sinh','tdc','Quang hợp và các yếu tố ảnh hưởng','quang-hop','KHTN 7; Sinh học 11',{c:'KHTN 7 – Quang hợp; Sinh học 11 – Quang hợp ở thực vật',y:['Nêu được một số yếu tố chủ yếu ảnh hưởng đến quang hợp.','Tiến hành được thí nghiệm chứng minh quang hợp ở cây xanh.','Phân tích được ảnh hưởng của các điều kiện đến quang hợp (ánh sáng, nồng độ CO₂, nhiệt độ).']}],
+ ['sinh','dt','Tái bản DNA theo nguyên tắc bán bảo toàn','tai-ban-dna','KHTN 9; Sinh học 12',{c:'KHTN 9 – Gene và tái bản DNA; Sinh học 12 – Di truyền phân tử',y:['Nêu được quá trình tái bản DNA diễn ra theo nguyên tắc bổ sung và bán bảo toàn.','Trình bày được cơ chế tái bản của DNA.','Nêu được ý nghĩa của quá trình tái bản DNA.']}]];
+NEW.forEach(r=>add(r[0],r[1],'new',r[2],r[3],{lop:r[4],yc:r[5],dot:2}));
 window.MP_CAT={items:L,groups:G};
 })();

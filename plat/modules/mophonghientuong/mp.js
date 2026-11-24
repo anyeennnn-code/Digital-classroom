@@ -8,7 +8,7 @@ const SUBJ=[['khtn','KHTN'],['ly','Vật lí'],['hoa','Hóa học'],['sinh','Sin
 const SN={ly:'Vật lí',hoa:'Hóa học',sinh:'Sinh học',toan:'Toán'};
 
 /* ---- đăng ký với khung bàn: Thí nghiệm ảo thôi hiện các mục này, môn Toán chuyển hẳn sang ---- */
-const MPS={toan:'*'}; ITEMS.forEach(it=>{ if(it.s==='toan') return; const m=MPS[it.s]=MPS[it.s]||{tpl:[],sim:[]}; (it.t==='sim'?m.sim:m.tpl).push(it.n); });
+const MPS={toan:'*'}; ITEMS.forEach(it=>{ if(it.s==='toan'||it.t==='new') return; const m=MPS[it.s]=MPS[it.s]||{tpl:[],sim:[]}; (it.t==='sim'?m.sim:m.tpl).push(it.n); });
 BENCH.mp(MPS);
 
 /* ---- chuyển dữ liệu cũ một lần: bàn đang mở và bài đã lưu thuộc mục đã chuyển → khóa của Mô phỏng ---- */
@@ -27,11 +27,11 @@ function migrateSaves(){ if(store.get('mophong.migrated',0)) return null; const 
 const MIG=migrateSaves();
 
 /* ---- nhãn lớp: lấy ở yêu cầu cần đạt của bài (phần trước “ – ”), mục đã sửa nhãn theo chương trình thì dùng nhãn trong danh mục ---- */
-function ycOf(it){ return it.t==='sim'?(window.LAB_YC||{})[it.n]:BENCH.ycOf(it.s,it.n); }
+function ycOf(it){ if(it.t==='new') return it.yc||null; return it.t==='sim'?(window.LAB_YC||{})[it.n]:BENCH.ycOf(it.s,it.n); }
 function lop(it){ if(it.lop) return it.lop; const y=ycOf(it); return y&&y.c?String(y.c).split(' – ')[0]:SN[it.s]; }
 function grades(it){ return (lop(it).match(/\b(1[0-2]|[6-9])\b/g)||[]).map(Number); }
 function nameOf(it){ if(it.t!=='sim') return it.n; const x=window.LAB&&window.LAB.SIMS.find(z=>z.k===it.n); return x?x.n:it.n; }
-function avail(it){ const d=BENCH.def(it.s); if(!d) return false; return it.t==='sim'?!!(window.LAB&&window.LAB.SIMS.some(x=>x.k===it.n)):(d.templates||[]).some(x=>x[0]===it.n); }
+function avail(it){ if(it.t==='new') return !!(window.MPS2&&MPS2.has(it.id)); const d=BENCH.def(it.s); if(!d) return false; return it.t==='sim'?!!(window.LAB&&window.LAB.SIMS.some(x=>x.k===it.n)):(d.templates||[]).some(x=>x[0]===it.n); }
 function inF(it,f){ return f==='khtn'?SCI.indexOf(it.s)>=0&&grades(it).some(g=>g<=9):it.s===f; }
 const F=()=>{ const f=store.get('mophong.subj','ly'); return SUBJ.some(x=>x[0]===f)?f:'ly'; };
 
@@ -48,7 +48,7 @@ function render(box,q,info){ const f=F(), T=I18N.t;
   const groups=f==='khtn'?SCI.map(k=>[k,SN[k],it=>it.s===k]):(CAT.groups[f]||[]).map(g=>[g[0],g[1],it=>it.g===g[0]]);
   groups.forEach(g=>{ const M=L.filter(g[2]); if(!M.length) return; const cur=M.some(act); h+='<details class="lgrp'+(cur?' cur':'')+'" open><summary>'+esc(g[1])+'<span>'+M.length+'</span></summary><div class="llist">'+M.map(btn).join('')+'</div></details>'; });
   if(!L.length&&!saved.length) h+='<p class="lnote">'+esc(T('Không tìm thấy mô phỏng nào khớp.'))+'</p>';
-  h+='<p class="lnote">'+esc(T(f==='khtn'?'Lớp 6–9 của Vật lí, Hóa học, Sinh học.':'Các mục đang được chuyển từ Thí nghiệm ảo sang và chạy bằng bàn cũ trong lúc viết lại.'))+'</p>';
+  if(f==='khtn') h+='<p class="lnote">'+esc(T('Lớp 6–9 của Vật lí, Hóa học, Sinh học.'))+'</p>';
   box.innerHTML=h; if(info.cur) store.set('mophong.cur',info.cur); }
 BENCH.hook('lib',render);
 
