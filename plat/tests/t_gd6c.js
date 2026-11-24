@@ -55,6 +55,16 @@ const NEW = ['ly.nhiet.khi-ap-suat', 'ly.nhiet.chuyen-the', 'ly.song.song-am', '
   { const d = g.dna; ok('Tái bản DNA (N = 3 000, A = 20 %, 3 lần): 8 phân tử, 21 000 nucleotide, A = 4 200, G = 6 300, 14 mạch mới, 2 phân tử còn mạch cũ; bán bảo toàn lần 1 toàn lai, lần 2 nửa lai nửa nhẹ, lần 3 nhẹ 75 %; bảo toàn lần 1 nửa nặng nửa nhẹ; 4 lần → 16 phân tử',
     d[0].mol === 8 && d[0].nt === 21000 && d[0].A === 4200 && d[0].G === 6300 && d[0].newStr === 14 && d[0].oldMol === 2 && d[1].join() === '0,1,0' && d[2].join() === '0,0.5,0.5' && d[3].join() === '0.5,0,0.5' && d[4] === 0.75 && d[5] === 16, d); }
 
+  // ---- Đối chiếu báo cáo “Phân hệ mô phỏng theo GDPT” (phiên bản 98) ----
+  let rb = await p.evaluate(() => { const A = MPS2.KM, r = (id, q) => MPS2.run(id, q, -1, 1).d; return { vd: A.vd('nicr', 6 / 2.2, 0.5), vdCu: A.vd('cu', 1, 1), gam: r('hoa.ts.toc-do-phan-ung', { rx: 'caco3', T: 25 }).gam, gam2: r('hoa.ts.toc-do-phan-ung', { rx: 'h2o2', T: 25, xt: 'khong' }).gam }; });
+  check('I = Snve: nicrom 0,5 mm², I = 2,727 A → v = 0,378 mm/s; đồng 1 mm², 1 A → 0,0734 mm/s; Van’t Hoff γ (25 → 35 °C): đá vôi 1,803, H₂O₂ 2,66',
+    near(rb.vd, (6 / 2.2) / (9e28 * 1.602e-19 * 0.5e-6) * 1000, 1e-9) && near(rb.vd, 0.378, 0.001) && near(rb.vdCu, 0.0734, 0.0002) && near(rb.gam, 1.8034, 1e-3) && near(rb.gam2, Math.exp(75000 / 8.314 * (1 / 298 - 1 / 308)), 1e-6), JSON.stringify(rb));
+  rb = await p.evaluate(async () => { const w = (t) => new Promise((o) => setTimeout(o, t)), out = {};
+    for (const [id, lv] of [['ly.nhiet.khi-ap-suat', 'K8'], ['hoa.ts.toc-do-phan-ung', 'K8'], ['ly.dien.dinh-luat-ohm', 'K8'], ['ly.dien.dinh-luat-ohm', 'VL11'], ['hoa.ts.toc-do-phan-ung', 'CD101']]) {
+      MOPHONG.openItem(MOPHONG.items.find((x) => x.id === id)); await w(50); const sel = document.querySelector('#mp2Lv'); sel.value = lv; sel.dispatchEvent(new Event('change', { bubbles: true })); await w(50);
+      out[id + ' ' + lv] = document.querySelector('#mpZ7').textContent + ' || ' + document.querySelector('#mpZ1').textContent; } return out; });
+  check('Mức KHTN 8: chất khí không nói áp suất do va chạm (chỉ có ở Vật lí 12); tốc độ phản ứng không dùng từ “va chạm”; dòng điện có định nghĩa của KHTN 8; Vật lí 11 có I = Snve; chuyên đề 10.1 có năng lượng hoạt hóa; YCCĐ ghi số trang',
+    !/va chạm|áp suất/.test(rb['ly.nhiet.khi-ap-suat K8'].split(' || ')[0]) && !/va chạm/.test(rb['hoa.ts.toc-do-phan-ung K8'].split(' || ')[0]) && /chuyển dời có hướng/.test(rb['ly.dien.dinh-luat-ohm K8']) && /I = Snve/.test(rb['ly.dien.dinh-luat-ohm VL11'].split(' || ')[0]) && /hoạt hóa/.test(rb['hoa.ts.toc-do-phan-ung CD101'].split(' || ')[0]) && /tr\. 49/.test(rb['ly.nhiet.khi-ap-suat K8']), JSON.stringify(rb).slice(0, 600));
   // ---- Danh mục ----
   let r = await p.evaluate((ids) => ({ n: MOPHONG.items.length, has: ids.every((id) => MPS2.has(id) && MOPHONG.items.some((x) => x.id === id && x.t === 'new')), yc: ids.map((id) => { const it = MOPHONG.items.find((x) => x.id === id); return (MOPHONG.ycOf(it) || { y: [] }).y.length; }),
     khtn: ids.filter((id) => MOPHONG.grades(MOPHONG.items.find((x) => x.id === id)).some((x) => x <= 9)).length }), NEW);

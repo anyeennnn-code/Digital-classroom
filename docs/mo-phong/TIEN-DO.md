@@ -53,13 +53,13 @@ Ca vàng: `tests/t_gd6b.js` (mỗi mục ≥ 5 giá trị tính tay). Tiếng An
 
 ## Đợt 2 (phiên bản 97): 12 mô phỏng lõi viết mới theo chương trình
 
-Theo mục 4.2 của đặc tả (“mô phỏng lõi xoắn ốc THCS – THPT”). Báo cáo *Phân hệ mô phỏng theo GDPT* không có trong repo nên danh sách 12 mục
+Theo mục 4.2 của đặc tả (“mô phỏng lõi xoắn ốc THCS – THPT”). Khi làm phiên bản 97 chưa có báo cáo *Phân hệ mô phỏng theo GDPT* nên danh sách 12 mục
 do Claude chọn theo các chủ đề xoắn ốc của chương trình, gồm hai mục đặc tả nêu tên (khí và áp suất, nguyên phân); chọn lọc tự nhiên đã có
 (bướm bạch dương) nên thay bằng giảm phân. Mỗi mục có hai mức (THCS chỉ mô tả định tính, THPT có số liệu, đồ thị), trừ bảo toàn khối lượng
 (KHTN 8, có số liệu) và thẩm thấu (Sinh học 10).
 
-Danh mục: loại mục mới `t:'new'` (không có bài trên bàn cũ, yêu cầu cần đạt ghi ngay trong `catalog.js`, mục `yc`). **Yêu cầu cần đạt của 12 mục
-chép theo trí nhớ câu chữ chương trình, chưa đối chiếu nguyên văn PDF** – cần giáo viên đối chiếu (tiêu chí 6 của đặc tả). Nhóm mới:
+Danh mục: loại mục mới `t:'new'` (không có bài trên bàn cũ, yêu cầu cần đạt ghi ngay trong `catalog.js`, mục `yc`). Phiên bản 98: giáo viên gửi báo cáo (`docs/mo-phong/BAO-CAO-GDPT.md`); yêu cầu cần đạt của 12 mục chép lại theo cột “Neo YCCĐ” (có số trang),
+sửa 3 mục theo bảng đính chính – chi tiết và các lõi còn thiếu ở `docs/mo-phong/DOI-CHIEU-12-LOI.md`. Nhóm mới:
 Vật lí “Dòng điện”, Hóa học “Phản ứng hóa học”, Sinh học “Tế bào”, “Trao đổi chất, chuyển hóa năng lượng”; nhóm “Cơ học” đổi tên “Cơ học, năng lượng”.
 
 Khung chung bổ sung kiểu thời gian **theo giai đoạn có tên** (`time:'stage'`, `stages:[…]`, `st.stage`): thanh thời gian có dãy tên giai đoạn
