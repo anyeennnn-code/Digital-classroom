@@ -85,3 +85,22 @@ Sửa kèm (phiên bản 97, giáo viên báo): Bộ NST người – câu giả
 tinh thể NaCl (chất, cách đếm), chuẩn độ (chất chỉ thị), đơn vị thận (ADH), biểu đồ đoạn thẳng (thành phố so sánh).
 
 Còn lại của giai đoạn 6: nửa “Mô phỏng” của các cặp song sinh với Thí nghiệm ảo (huy hiệu TNA ↔, nút “Đo thật trên bàn”), tách `LabCore`.
+
+## Đợt 3 (phiên bản 99): 5 lõi còn thiếu so với báo cáo – 7 mục mới, 85 mục
+
+Giáo viên đồng ý viết 5 lõi còn thiếu (bảng ở `docs/mo-phong/DOI-CHIEU-12-LOI.md`) và gắn nhãn “Mở rộng” cho đường cong pH. Tệp `sims_moi_3.js`
+(hàm thuần `MPS2.KM3`), danh mục `NEW3` trong `catalog.js` (YCCĐ theo cột “Neo YCCĐ” của báo cáo, có số trang). Nhóm mới: Hóa học
+“Pin điện, điện phân, ăn mòn”, Vật lí “Trái Đất và bầu trời”.
+
+| Mục | Lõi | Mức | Ca vàng (`tests/t_gd6d.js`) |
+|---|---|---|---|
+| Pin Galvani (`hoa.dh.pin-galvani`) | 5 | Hóa học 12 | E = E°(+) − E°(−), I = E/(R + r), Δm = MIt/(nF), bỏ cầu muối I = 0 |
+| Điện phân CuSO₄, NaCl (`hoa.dh.dien-phan`) | 5 | Hóa học 12 | Faraday; Cu²⁺ hết thì có H₂; Cl⁻ hết thì có O₂ |
+| Ăn mòn điện hóa (`hoa.dh.an-mon`) | 5 | Hóa học 12 | tốc độ tương đối: nước muối, ghép đồng, gắn kẽm, sơn, không khí khô |
+| Cảm ứng điện từ (`ly.truong.cam-ung-dien-tu`) | 8 | KHTN 9 · Vật lí 12 | Φ = NBS, ∫e dt = −ΔΦ, dấu theo Lenz, E₀ = NBSω |
+| Tốc độ và khoảng cách phanh (`ly.co.toc-do-phanh`) | 9 | KHTN 7 (đồ thị s – t) · Vật lí 10 (đồ thị v – t) | v·t_pư + v²/(2μg) |
+| Tuần Trăng, nhật thực, nguyệt thực, thủy triều (`ly.tv.trang-nhat-nguyet-thuc`) | 10 | KHTN 6 · CĐ Vật lí 10.2 | k = (1 − cos θ)/2, β theo góc nghiêng và nút, triều 1 ± 0,46 |
+| Trao đổi nước (`sinh.tdc.trao-doi-nuoc`) | 12 | KHTN 7 · Sinh học 11 | Tetens, độ mở khí khổng, E = g·VPD, ứ giọt |
+
+Khung chung: thuộc tính `graphExt` (nhãn “Mở rộng” và lời ghi phía trên đồ thị) – dùng cho đường cong pH của mục chuẩn độ (đính chính #11).
+Tên mục Mô phỏng không trùng tên bài ở Thí nghiệm ảo (cặp song sinh: “Cảm ứng điện từ: từ thông, định luật Faraday và Lenz”, “Ăn mòn điện hóa: vì sao sắt gỉ, cách bảo vệ sắt”).

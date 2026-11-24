@@ -148,7 +148,7 @@ function z5(){ const sim=S.sim, el=$('#mpZ5'), d=D(), lv=LV();
   if(!d.valid){ el.innerHTML=h+'<p class="msg bad">'+esc(T(d.why||'Trạng thái chưa hợp lệ nên chưa có kết quả.'))+'</p><p class="mp2-note">'+esc(T('Số liệu từ mô hình, không có sai số đo.'))+'</p>'; return; }
   h+='<div class="kv">'+(sim.show||sim.rec.cols).map(k=>'<div><span>'+esc(T((sim.qty[k]||{}).l||k))+'</span><b>'+fq(sim,k,d[k]!=null?d[k]:S.p[k])+'</b></div>').join('')+'</div>';
   h+='<div class="mp2-rec"><button type="button" class="btn" id="mpRec"'+(locked()?' disabled':'')+'>'+esc(T('Ghi trạng thái'))+'</button>'+(sim.sweep?'<button type="button" class="btn" id="mpSweep"'+(locked()?' disabled':'')+'>'+esc(T(sim.sweep.l||'Quét tham số'))+'</button>':'')+'<button type="button" class="btn" id="mpClr"'+(S.recs.length?'':' disabled')+'>'+esc(T('Xóa bảng'))+'</button></div>';
-  if(S.rep.graph){ h+='<canvas class="mp2-graph" id="mpGraph" aria-label="'+esc(T('Đồ thị'))+'"></canvas>'; }
+  if(S.rep.graph){ if(sim.graphExt) h+='<p class="mp2-gext"><span class="mpb ext">'+esc(T('Mở rộng'))+'</span> '+esc(T(sim.graphExt))+'</p>'; h+='<canvas class="mp2-graph" id="mpGraph" aria-label="'+esc(T('Đồ thị'))+'"></canvas>'; }
   const cols=sim.rec.cols, head=['#'].concat(cols.map(k=>ql(sim,k))), rows=S.recs.map((r,i)=>[i+1].concat(cols.map(k=>fnum(sim,k,r[k]))));
   if(S.recs.length) h+=table(head,rows)+copyBtn();
   h+='<p class="mp2-note">'+esc(T('Số liệu từ mô hình, không có sai số đo.'))+'</p>';

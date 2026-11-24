@@ -40,3 +40,10 @@ Bảo toàn khối lượng (KHTN 8 tr. 43, P1). Thẩm thấu là dòng P1 củ
 - Viết 5 lõi còn thiếu hoàn toàn hoặc phần lớn: điện hóa (Hóa 12), cảm ứng điện từ (KHTN 9, VL 12), tốc độ – đồ thị chuyển động (KHTN 7, VL 10),
   thiên văn (KHTN 6, CĐ VL 10.2), trao đổi nước (KHTN 7, Sinh 11).
 - Chuẩn độ – pH (mục cũ): báo cáo xếp đường cong pH là mở rộng (#11) – có gắn nhãn “Mở rộng” cho phần đồ thị hay không.
+
+## 4. Phiên bản 99 (giáo viên đồng ý đề xuất 1 và 2)
+
+- Đã viết 5 lõi còn thiếu thành 7 mục: pin Galvani, điện phân, ăn mòn điện hóa (lõi 5); cảm ứng điện từ (lõi 8); tốc độ và khoảng cách phanh (lõi 9);
+  tuần Trăng – nhật thực – nguyệt thực – thủy triều (lõi 10); trao đổi nước (lõi 12). Cả 12 lõi đều đã có mục.
+- Mục chuẩn độ – pH: phía trên đồ thị có nhãn “Mở rộng” kèm lời ghi; chú thích đường đồ thị đổi thành “Đường cong pH (mở rộng)”.
+- Còn thiếu một phần (chưa có yêu cầu viết): truyền nhiệt (KHTN 8), liên kết ion – cộng hóa trị, acid – base – thang pH (KHTN 8), sự điện li, phiên mã – dịch mã.
