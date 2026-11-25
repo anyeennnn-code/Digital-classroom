@@ -1,4 +1,4 @@
-/* Phân tử 3D – bộ vẽ Canvas2D (không WebGL, không thư viện ngoài).
+/* Cấu trúc 3D – bộ vẽ Canvas2D (không WebGL, không thư viện ngoài).
    Quả cầu tô bóng bằng gradient tỏa tròn, liên kết là nét dày có vệt sáng, vẽ từ xa tới gần (thuật toán họa sĩ) – cùng kĩ thuật với
    thiết bị “Mô hình phân tử 3D” của Thí nghiệm ảo (hoa/b_chem2.js) nhưng viết riêng, không gọi chéo module. */
 (function(){

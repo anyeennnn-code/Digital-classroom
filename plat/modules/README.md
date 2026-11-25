@@ -15,7 +15,7 @@ Mỗi thư mục con là một module độc lập: có mã, giao diện, khai b
 | 70 | `toanpad` | ToánPad | toan | core |
 | 72 | `notemath` | NoteMath – lõi sổ ghi chép (`NM`, `NOTEMATH`) | notemath | core |
 | 73–79 | `nm_notebook` `nm_library` `nm_pen` `nm_shapes` `nm_edit` `nm_media` `nm_settings` | Phân hệ con của NoteMath | notemath | core, notemath |
-| 59 | `phantu` | Phân tử 3D (`PT_DATA`, `PT_MODEL`, `PT_GEOM`, `PT_LIB`, `PT_VIEW`, `PHANTU`) | phan-tu | core |
+| 59 | `phantu` | Cấu trúc 3D (`PT_DATA`, `PT_MODEL`, `PT_GEOM`, `PT_LIB`, `PT_VIEW`, `PHANTU`) | phan-tu | core |
 | 80–83 | `video` `calc` `sheet` | Video, Máy tính, Phiếu học tập | video, may-tinh, phieu | core |
 
 Ảnh hưởng khi một module lỗi:

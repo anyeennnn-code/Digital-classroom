@@ -1,4 +1,4 @@
-/* Phân tử 3D – hình học (hàm thuần, chạy được trong node): vectơ, miền electron theo VSEPR (AXₙEₘ), lai hóa,
+/* Cấu trúc 3D – hình học (hàm thuần, chạy được trong node): vectơ, miền electron theo VSEPR (AXₙEₘ), lai hóa,
    hướng cặp electron không liên kết, hướng đặt nguyên tử mới, tự thêm H, “Làm đẹp theo VSEPR”, số đo, cis/trans. */
 (function(){
 const D=window.PT_DATA, M=window.PT_MODEL;

@@ -10,7 +10,7 @@ const { STICKERS, fitInside, dataURLToBytes, buildPdf, parsePageRange } = __req(
 const { pageSize } = __req('core/objects');
 
 const MAX_IMAGE_SIDE = 1600;
-const APP_NAMES = { toanpad: 'ToánPad', lab: 'Thí nghiệm ảo', mophong: 'Mô phỏng', phantu: 'Phân tử 3D' };
+const APP_NAMES = { toanpad: 'ToánPad', lab: 'Thí nghiệm ảo', mophong: 'Mô phỏng', phantu: 'Cấu trúc 3D' };
 
 const EN = {
   'Nền của ảnh': 'Image background', 'Ảnh có nền (giữ nguyên)': 'With background (keep as is)', 'Ảnh không nền (bỏ nền liền mép ảnh)': 'No background (remove the background touching the edges)',

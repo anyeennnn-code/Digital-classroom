@@ -1,4 +1,4 @@
-/* Phân tử 3D – bảng nguyên tố.
+/* Cấu trúc 3D – bảng nguyên tố.
    Tên nguyên tố theo Chương trình môn Hóa học (TT32/2018, dòng 451–455): theo IUPAC, giữ 13 tên quen dùng trong tiếng Việt
    (vàng, bạc, đồng, chì, sắt, nhôm, kẽm, lưu huỳnh, thiếc, nitơ, natri, kali, thủy ngân).
    Cột: Z, kí hiệu, tên, khối lượng nguyên tử, màu CPK (Jmol), bán kính cộng hóa trị (Å, Cordero 2008), bán kính van der Waals (Å, Bondi / Alvarez),

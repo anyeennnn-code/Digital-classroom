@@ -1,8 +1,8 @@
 {
     "id": "phantu",
-    "name": "Phân tử 3D",
+    "name": "Cấu trúc 3D",
     "order": 59,
-    "desc": "Phân hệ Phân tử 3D (#phan-tu): thư viện phân tử theo bài học GDPT 2018, xem 3D bằng Canvas2D (que – bi, đặc, que), cặp electron không liên kết, đo độ dài – góc – góc nhị diện, VSEPR, tải PNG, lưu / mở tệp, gửi sang NoteMath. Tọa độ thư viện sinh bằng tools/gen_phantu_lib.py.",
+    "desc": "Phân hệ Cấu trúc 3D (#phan-tu): thư viện phân tử theo bài học GDPT 2018, xem 3D bằng Canvas2D (que – bi, đặc, que), cặp electron không liên kết, đo độ dài – góc – góc nhị diện, VSEPR, tải PNG, lưu / mở tệp, gửi sang NoteMath. Tọa độ thư viện sinh bằng tools/gen_phantu_lib.py.",
     "view": "phan-tu",
     "html": "view.html",
     "files": [

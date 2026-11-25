@@ -1,4 +1,4 @@
-// Phân tử 3D (đợt 1, phiên bản 99): thư viện mở được mọi mục, xoay, phóng to, kiểu que – bi / đặc / que, nhãn, cặp electron không liên kết,
+// Cấu trúc 3D (đợt 1, phiên bản 99): thư viện mở được mọi mục, xoay, phóng to, kiểu que – bi / đặc / que, nhãn, cặp electron không liên kết,
 // chọn nguyên tử – kiểu VSEPR, đo độ dài / góc / góc nhị diện, Tải PNG (có nền / không nền), Lưu – Mở tệp, Gửi sang NoteMath rồi Mở lại đúng phân tử,
 // tải lại trang giữ phân tử, English, tối, 400 px, tốc độ vẽ, không lỗi JS. Chạy trong plat: node tests/t_phantu.js
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs'); const http = require('http');
@@ -18,21 +18,32 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
       window.__dl = []; window.claude = { use: (k) => Promise.resolve(k === 'downloads' ? { save: (o) => { window.__dl.push({ name: o.filename, size: o.data.size, type: o.data.type }); return Promise.resolve(); } } : null) }; }, init || {});
     await p.goto(URL + (hash || '#phan-tu')); await p.waitForTimeout(1200); return p; };
   let p = await open({ width: 1440, height: 950 });
+  // bấm phân tử như người dùng: chọn chủ đề của nó trên thanh chủ đề rồi bấm trong thư viện
+  const pick = async (k) => { const g = await p.evaluate((x) => PT_LIB.byKey[x].g, k); await p.click('#ptTopics [data-k="' + g + '"]'); await p.click('.pt-item[data-k="' + k + '"]'); };
 
   // 1. phân hệ có trên thanh, mở mặc định CH4
-  check('liên kết Phân tử 3D trên thanh phân hệ', await p.$eval('#side a[data-v="phan-tu"]', (a) => a.offsetParent !== null && /Phân tử 3D/.test(a.textContent)));
+  check('liên kết Cấu trúc 3D trên thanh phân hệ', await p.$eval('#side a[data-v="phan-tu"]', (a) => a.offsetParent !== null && /Cấu trúc 3D/.test(a.textContent)));
   check('mở phân hệ: mặc định methane', await p.evaluate(() => PHANTU.state.k === 'CH4' && PHANTU.state.n === 5 && /CH₄/.test(document.querySelector('#ptInfo').textContent)));
   // 2. mọi mục thư viện mở được và vẽ có điểm ảnh
-  const all = await p.evaluate(async () => { const w = (t) => new Promise((o) => setTimeout(o, t)); const bad = []; const keys = [...document.querySelectorAll('#ptLib .pt-item')].map((e) => e.dataset.k);
-    for (const key of keys) { const el = document.querySelector('#ptLib .pt-item[data-k="' + key + '"]'); el.click(); await w(30); PHANTU.view.draw(); const c = document.querySelector('#ptCv'), x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0;
+  const all = await p.evaluate(async () => { const w = (t) => new Promise((o) => setTimeout(o, t)); const bad = []; const keys = PT_LIB.items.map((x) => x.k);
+    for (const key of keys) { PHANTU.openKey(key); await w(30); PHANTU.view.draw(); const c = document.querySelector('#ptCv'), x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0;
       const bg = [x[0], x[1], x[2]]; for (let i = 0; i < x.length; i += 64) if (Math.abs(x[i] - bg[0]) + Math.abs(x[i + 1] - bg[1]) + Math.abs(x[i + 2] - bg[2]) > 40) n++;
-      if (n < 20 || PHANTU.state.k !== el.dataset.k) bad.push(el.dataset.k); }
+      if (n < 20 || PHANTU.state.k !== key) bad.push(key); }
     return { n: keys.length, bad }; });
   check('mở được mọi mục thư viện (' + all.n + ' phân tử), mỗi mục đều vẽ ra hình', all.n >= 50 && !all.bad.length, all.bad.join(','));
-  // 3. tìm kiếm
-  await p.fill('#ptSearch', 'glucose'); const nG = await p.$$eval('#ptLib .pt-item', (x) => x.length); await p.fill('#ptSearch', ''); check('ô tìm lọc thư viện (glucose: 3 mục)', nG === 3, String(nG));
+  // 2b. thanh chủ đề như Thí nghiệm ảo, màu như Phiếu học tập, tên Cấu trúc 3D
+  const tp = await p.evaluate(() => { const T = [...document.querySelectorAll('#ptTopics button')]; const cur = T.find((b) => b.getAttribute('aria-selected') === 'true');
+    const v = document.querySelector('#v-phan-tu'); return { n: T.length, cur: cur && cur.dataset.k, nItems: document.querySelectorAll('#ptLib .pt-item').length,
+      mod: getComputedStyle(v).getPropertyValue('--mod').trim(), modP: getComputedStyle(document.querySelector('#v-phieu')).getPropertyValue('--mod').trim(), mc: document.querySelector('#side a[data-v="phan-tu"]').style.getPropertyValue('--mc'),
+      h1: v.querySelector('h1').textContent, hsx: document.querySelector('#ptTopics').classList.contains('hsx') }; });
+  check('thanh chủ đề: 6 chủ đề, đang chọn chủ đề của phân tử đang mở (glycine → Ester, carbohydrate…)', tp.n === 6 && tp.cur === 'n12' && tp.nItems === 8, JSON.stringify(tp));
+  check('tên “Cấu trúc 3D”, màu như Phiếu học tập (#E64980), thanh chủ đề cuộn ngang', tp.h1 === 'Cấu trúc 3D' && /E64980/i.test(tp.mod) && tp.mod.toUpperCase() === tp.modP.toUpperCase() && /E64980/i.test(tp.mc) && tp.hsx, JSON.stringify(tp));
+  await p.click('#ptTopics [data-k="hc"]');
+  check('bấm chủ đề Hydrocarbon: thư viện chỉ còn 14 phân tử của chủ đề', await p.evaluate(() => { const it = [...document.querySelectorAll('#ptLib .pt-item')]; return it.length === 14 && it.every((x) => PT_LIB.byKey[x.dataset.k].g === 'hc') && document.querySelectorAll('#ptLib .pt-grp').length === 1; }));
+  // 3. tìm kiếm (tìm trong mọi chủ đề)
+  await p.fill('#ptSearch', 'glucose'); const nG = await p.$$eval('#ptLib .pt-item', (x) => x.length); await p.fill('#ptSearch', ''); check('ô tìm tìm trong mọi chủ đề (glucose: 3 mục, dù đang ở chủ đề Hydrocarbon)', nG === 3, String(nG));
   // 4. xoay, phóng to, kiểu, nhãn
-  await p.click('.pt-item[data-k="H2O"]');
+  await p.click('#ptTopics [data-k="vsepr"]'); await p.click('.pt-item[data-k="H2O"]');
   const box = await p.$eval('#ptCv', (c) => { const r = c.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; });
   const R0 = await p.evaluate(() => JSON.stringify(PHANTU.view.R));
   await p.mouse.move(box[0] + 40, box[1] + 40); await p.mouse.down(); await p.mouse.move(box[0] + 160, box[1] + 90, { steps: 6 }); await p.mouse.up();
@@ -52,14 +63,15 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   await clickAtom(0);
   const t1 = await p.$eval('#ptInfo', (e) => e.textContent);
   check('bấm O của H₂O: AX₂E₂, gấp khúc, sp³, 104,5°', /AX₂E₂/.test(t1) && /Gấp khúc/.test(t1) && /sp³/.test(t1) && /104,5°/.test(t1), t1.slice(0, 300));
+  check('khung yêu cầu cần đạt không có dòng trích dẫn chương trình', /Yêu cầu cần đạt/.test(t1) && !/TT32|Chương trình môn Hóa học|dòng \d/.test(t1), t1.slice(-200));
   await clickAtom(1); const d = await p.evaluate(() => PHANTU.measure()); check('chọn 2 nguyên tử: độ dài O–H = 0,960 Å', d && d.k === 'd' && near(d.v, 0.96, 0.002));
   await p.keyboard.press('Escape'); await clickAtom(1); await clickAtom(0); await clickAtom(2);
   const a = await p.evaluate(() => PHANTU.measure()); check('chọn 3 nguyên tử: góc H–O–H = 104,5°', a && a.k === 'a' && near(a.v, 104.5, 0.05) && /104,5°/.test(await p.$eval('#ptInfo', (e) => e.textContent)));
-  await p.click('.pt-item[data-k="C2H6"]'); await p.waitForTimeout(50);
+  await pick('C2H6'); await p.waitForTimeout(50);
   const dh = await p.evaluate(() => { const m = PHANTU.mol(); const c = [0, 1]; const h0 = m.bonds.find((b) => (b.a === 0 && m.atoms[b.b].el === 'H')).b, h1 = m.bonds.find((b) => (b.a === 1 && m.atoms[b.b].el === 'H')).b; return [h0, 0, 1, h1]; });
   await p.evaluate((ids) => { PHANTU.view.sel = ids; }, dh);
   const t = await p.evaluate(() => PHANTU.measure()); check('chọn 4 nguyên tử: góc nhị diện H–C–C–H của ethane (so le: ±60° hoặc 180°)', t && t.k === 't' && [60, 180].some((v) => near(Math.abs(t.v), v, 3)), t && t.v);
-  check('đổi phân tử thì bỏ chọn cũ', await p.evaluate(() => { document.querySelector('.pt-item[data-k="NH3"]').click(); return PHANTU.state.sel.length === 0; }));
+  check('đổi phân tử thì bỏ chọn cũ', await p.evaluate(() => { PHANTU.openKey('NH3'); return PHANTU.state.sel.length === 0; }));
   // 6. tải PNG, lưu tệp, mở tệp
   await p.click('#ptPng'); check('Tải PNG hỏi có nền / không nền', await p.$eval('#ptPngAsk', (e) => !e.hidden));
   await p.click('#ptPngNo'); await p.waitForTimeout(400);
@@ -74,20 +86,20 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   fs.writeFileSync(tmp, '{"kind":"khac"}'); await p.setInputFiles('#ptFile', tmp); await p.waitForTimeout(300); fs.unlinkSync(tmp);
   check('tệp không đúng định dạng: báo lỗi, giữ phân tử cũ', await p.evaluate(() => PHANTU.state.name === 'Phân tử thử' && /Không mở được tệp/.test((document.querySelector('#toast') || {}).textContent || '')));
   // 7. NoteMath: gửi rồi mở lại
-  await p.click('.pt-item[data-k="SO2"]'); await p.click('#ptStyle [data-k="sf"]');
+  await pick('SO2'); await p.click('#ptStyle [data-k="sf"]');
   const sent = await p.evaluate(async () => { const w = (t) => new Promise((o) => setTimeout(o, t)); let got = null; const orig = NOTEMATH.insertImage; NOTEMATH.insertImage = (u, o) => { got = { u: u.slice(0, 22), o }; return Promise.resolve(true); };
     document.querySelector('#ptNM').click(); await w(200); NOTEMATH.insertImage = orig; return got; });
   check('Gửi sang NoteMath: ảnh PNG kèm nguồn {app:phantu, k:SO2, kiểu đặc}', sent && sent.u === 'data:image/png;base64,' && sent.o.source.app === 'phantu' && sent.o.source.k === 'SO2' && sent.o.source.style === 'sf' && /SO₂/.test(sent.o.caption));
-  await p.click('.pt-item[data-k="CH4"]'); await p.click('#ptStyle [data-k="bs"]');
+  await pick('CH4'); await p.click('#ptStyle [data-k="bs"]');
   await p.evaluate((src) => { location.hash = 'notemath'; }, sent && sent.o.source); await p.waitForTimeout(1200);
   const reo = await p.evaluate(async (src) => { const w = (t) => new Promise((o) => setTimeout(o, t)); const cv = document.createElement('canvas'); cv.width = 100; cv.height = 80; cv.getContext('2d').fillRect(10, 10, 50, 40);
     await NOTEMATH.insertImage(cv.toDataURL('image/png'), { w: 100, h: 80, source: src, caption: 'x' }); await w(1200);
     const N = window.NoteMath, img = N.store.currentPage().objects.filter((o) => o.type === 'image').pop();
     N.tools.activate('edit.select'); N.registry._context('edit').state.sel = new Set([img.id]); N.bus.emit('tool:options-refresh', {}); await w(200);
     const bt = document.querySelector('#nm-tool-options [data-opensource]'); const lab = bt ? bt.textContent : ''; if (bt) bt.click(); await w(600); return { lab, hash: location.hash, st: PHANTU.state }; }, sent.o.source);
-  check('NoteMath: nút “Mở lại ở Phân tử 3D” mở đúng SO₂ ở kiểu đặc', /Phân tử 3D/.test(reo.lab) && reo.hash === '#phan-tu' && reo.st.k === 'SO2' && reo.st.style === 'sf', JSON.stringify(reo));
+  check('NoteMath: nút “Mở lại ở Cấu trúc 3D” mở đúng SO₂ ở kiểu đặc', /Cấu trúc 3D/.test(reo.lab) && reo.hash === '#phan-tu' && reo.st.k === 'SO2' && reo.st.style === 'sf', JSON.stringify(reo));
   // 8. tải lại trang giữ phân tử và kiểu
-  await p.click('.pt-item[data-k="benzene"]'); await p.click('#ptLabels [data-k="idx"]'); await p.waitForTimeout(200); await p.reload(); await p.waitForTimeout(1200);
+  await pick('benzene'); await p.click('#ptLabels [data-k="idx"]'); await p.waitForTimeout(200); await p.reload(); await p.waitForTimeout(1200);
   const rl = await p.evaluate(() => ({ st: PHANTU.state, h: location.hash, ls: localStorage.getItem('phs.phantu.last') && localStorage.getItem('phs.phantu.last').slice(0, 80) }));
   check('tải lại trang vẫn mở benzene, nhãn số thứ tự', rl.st.k === 'benzene' && rl.st.labels === 'idx', JSON.stringify(rl));
   // 9. tốc độ vẽ: 200 nguyên tử
@@ -101,7 +113,7 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   const en = await p.evaluate(() => { const v = document.querySelector('#v-phan-tu'); const txt = [...v.querySelectorAll('.vhead,.pt-bar,.pt-out,#ptInfo .pt-dl dt,.pt-hint')].map((e) => e.textContent).join(' ');
     return { h1: v.querySelector('h1').textContent, viet: (txt.match(/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/gi) || []).join(''), sw: document.documentElement.scrollWidth,
       bg: getComputedStyle(document.body).backgroundColor }; });
-  check('English: tiêu đề 3D Molecules, không còn chữ tiếng Việt ở thanh công cụ và khung thông tin', en.h1 === '3D Molecules' && !en.viet, en.viet);
+  check('English: tiêu đề 3D Structures, không còn chữ tiếng Việt ở thanh công cụ và khung thông tin', en.h1 === '3D Structures' && !en.viet, en.viet);
   check('giao diện tối', /rgb\((\d+)/.test(en.bg) && +en.bg.match(/rgb\((\d+)/)[1] < 60, en.bg);
   check('400 px không cuộn ngang', en.sw <= 401, String(en.sw));
   await p.close();

@@ -1,4 +1,4 @@
-// Phân tử 3D – kiểm thử hàm thuần (node --test tests/t_phantu.mjs, chạy trong thư mục plat)
+// Cấu trúc 3D – kiểm thử hàm thuần (node --test tests/t_phantu.mjs, chạy trong thư mục plat)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

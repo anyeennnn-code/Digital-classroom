@@ -1,4 +1,4 @@
-/* Phân tử 3D – mô hình phân tử (hàm thuần, chạy được trong node).
+/* Cấu trúc 3D – mô hình phân tử (hàm thuần, chạy được trong node).
    Phân tử: {atoms:[{el,x,y,z,q}], bonds:[{a,b,o,d}]} – tọa độ Å, q điện tích hình thức, o bậc liên kết 1–3,
    d = 1 là liên kết cho – nhận (phức chất; nguyên tử a cho cặp electron). */
 (function(){
@@ -61,7 +61,7 @@ function formula(m){ const c=counts(m), ks=order(c), q=charge(m);
 /* tệp lưu: {v:1, kind:'phantu', mol:{atoms:[[el,x,y,z,q]], bonds:[[a,b,o,d]]}, …} */
 const r3=x=>Math.round(x*1000)/1000;
 function toFile(m,extra){ return Object.assign({v:1,kind:'phantu',mol:{atoms:m.atoms.map(a=>[a.el,r3(a.x),r3(a.y),r3(a.z),a.q||0]),bonds:m.bonds.map(b=>[b.a,b.b,b.o,b.d?1:0])}},extra||{}); }
-function fromFile(o){ if(!o||o.kind!=='phantu'||!o.mol||!Array.isArray(o.mol.atoms)||!Array.isArray(o.mol.bonds)) throw new Error('Tệp không phải phân tử của Phân tử 3D');
+function fromFile(o){ if(!o||o.kind!=='phantu'||!o.mol||!Array.isArray(o.mol.atoms)||!Array.isArray(o.mol.bonds)) throw new Error('Tệp không phải phân tử của Cấu trúc 3D');
   const m={atoms:o.mol.atoms.map(r=>{ if(!D.E[r[0]]) throw new Error('Nguyên tố không có trong bảng: '+r[0]); return {el:r[0],x:+r[1]||0,y:+r[2]||0,z:+r[3]||0,q:+r[4]||0}; }),
     bonds:o.mol.bonds.map(r=>({a:r[0]|0,b:r[1]|0,o:Math.max(1,Math.min(3,r[2]|0||1)),d:r[3]?1:0}))};
   const n=m.atoms.length; if(m.bonds.some(b=>b.a<0||b.b<0||b.a>=n||b.b>=n||b.a===b.b)) throw new Error('Liên kết trỏ tới nguyên tử không có');

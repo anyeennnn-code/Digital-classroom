@@ -1,6 +1,6 @@
-/* Bản dịch tiếng Anh: Phân tử 3D */
+/* Bản dịch tiếng Anh: Cấu trúc 3D */
 I18N.add({
-'Phân tử 3D':'3D Molecules',
+'Cấu trúc 3D':'3D Structures','Chủ đề':'Topics',
 'Xem mô hình phân tử theo bài học: xoay, phóng to, đổi mô hình que – bi hoặc đặc, xem cặp electron không liên kết, đo độ dài và góc liên kết.':'View molecular models lesson by lesson: rotate, zoom, switch between ball-and-stick and space-filling, show lone pairs, measure bond lengths and angles.',
 'Thư viện phân tử':'Molecule library','Tìm phân tử…':'Search molecules…','Tìm phân tử':'Search molecules','Không tìm thấy phân tử phù hợp.':'No matching molecule.','Mở rộng':'Extension',
 'Kiểu mô hình':'Model style','Nhãn':'Labels','Que – bi':'Ball and stick','Đặc':'Space-filling','Que':'Sticks','Không nhãn':'No labels','Nguyên tố':'Element','Số thứ tự':'Index',
@@ -13,10 +13,10 @@ I18N.add({
 'Nguyên tử đang chọn':'Selected atom','Số liên kết':'Bonded atoms','Kiểu VSEPR':'VSEPR type','Hình học quanh nguyên tử':'Geometry around the atom','Lai hóa':'Hybridisation','Góc liên kết tham khảo':'Reference bond angle',
 'Độ dài liên kết / khoảng cách':'Bond length / distance','Góc':'Angle','Góc nhị diện':'Dihedral angle',
 'Bấm một nguyên tử để xem kiểu VSEPR, lai hóa; bấm thêm 1, 2, 3 nguyên tử để đo độ dài, góc, góc nhị diện.':'Click an atom to see its VSEPR type and hybridisation; click 1, 2 or 3 more atoms to measure a distance, an angle or a dihedral angle.',
-'Yêu cầu cần đạt':'Learning outcomes','Chương trình môn Hóa học 2018':'2018 Chemistry curriculum','Mục mở rộng, ngoài yêu cầu cần đạt.':'Extension item, beyond the required outcomes.',
+'Yêu cầu cần đạt':'Learning outcomes','Mục mở rộng, ngoài yêu cầu cần đạt.':'Extension item, beyond the required outcomes.',
 'Đã tạo':'Created','Đã mở':'Opened','Không mở được tệp: ':'Could not open the file: ','Không lưu được tệp: ':'Could not save the file: ','Đang có một hộp thoại lưu tệp, hãy thử lại sau giây lát.':'A save dialog is already open; please try again in a moment.',
 'Phân hệ NoteMath đang tạm dừng nên chưa gửi được.':'NoteMath is paused, so the image could not be sent.','Không tìm thấy phân tử để mở lại.':'The molecule to reopen was not found.',
-'Mở lại ở Phân tử 3D':'Reopen in 3D Molecules',
+'Mở lại ở Cấu trúc 3D':'Reopen in 3D Structures',
 /* hình học */
 'Đường thẳng':'Linear','Tam giác phẳng':'Trigonal planar','Gấp khúc (chữ V)':'Bent (V-shaped)','Tứ diện':'Tetrahedral','Chóp tam giác':'Trigonal pyramidal',
 'Lưỡng chóp tam giác':'Trigonal bipyramidal','Bập bênh':'Seesaw','Chữ T':'T-shaped','Bát diện':'Octahedral','Chóp vuông':'Square pyramidal','Vuông phẳng':'Square planar',
@@ -52,6 +52,7 @@ I18N.add({
 'Viết được công thức cấu tạo dạng mạch hở, dạng mạch vòng và gọi được tên của một số carbohydrate: glucose và fructose…':'Write open-chain and ring structures and name some carbohydrates: glucose and fructose…',
 'Trình bày được đặc điểm cấu tạo phân tử và hình dạng phân tử methylamine và aniline.':'Describe the structure and shape of methylamine and aniline.',
 /* hướng dẫn lần đầu */
+'Chọn chủ đề bài học: liên kết hóa học, VSEPR, đồng phân, hydrocarbon…':'Pick a lesson topic: chemical bonding, VSEPR, isomers, hydrocarbons…',
 'Thư viện theo bài':'Lesson library','Phân tử xếp theo bài học của chương trình Hóa học 2018; bấm để mở.':'Molecules grouped by lesson of the 2018 Chemistry curriculum; click to open.',
 'Mô hình 3D':'3D model','Kéo để xoay, lăn chuột để phóng to; bấm nguyên tử để xem kiểu VSEPR, bấm thêm để đo góc.':'Drag to rotate, scroll to zoom; click an atom to see its VSEPR type, click more atoms to measure angles.',
 'Kiểu mô hình, nhãn':'Model style, labels','Đổi que – bi / đặc / que, hiện nhãn, cặp electron không liên kết.':'Switch ball-and-stick / space-filling / sticks, show labels and lone pairs.'
