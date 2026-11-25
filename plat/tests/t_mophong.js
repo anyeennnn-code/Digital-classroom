@@ -21,12 +21,12 @@ const OLD = { // dữ liệu của người dùng trước khi tách: bài đã 
   let r = await p.evaluate(() => ({ rail: Array.from(document.querySelectorAll('#side a[data-v]')).map((a) => a.dataset.v), cur: document.querySelector('#side a[aria-current]')?.dataset.v,
     h1: document.querySelector('#v-mo-phong .vhead h1').textContent, intro: document.querySelector('#v-mo-phong .vhead p').textContent, subj: Array.from(document.querySelectorAll('#mpSubj button')).map((x) => x.textContent),
     mod: getComputedStyle(document.querySelector('#v-mo-phong')).getPropertyValue('--mod').trim(), mc: document.querySelector('#side a[data-v="mo-phong"]').style.getPropertyValue('--mc'), n: MOPHONG.items.length }));
-  check('Thanh phân hệ: Mô phỏng đứng sau Soạn đề, trước Cấu trúc phân tử và Thí nghiệm ảo (phiên bản 99), màu tím hoa cà #AE3EC9, đang mở', r.rail.slice(0, 5).join() === 'notemath,soan-de,mo-phong,phan-tu,thi-nghiem' && r.cur === 'mo-phong' && /AE3EC9/i.test(r.mc) && /AE3EC9/i.test(r.mod), JSON.stringify(r));
+  check('Thanh phân hệ: Mô phỏng đứng sau Soạn đề, trước Cấu trúc phân tử và Thí nghiệm ảo (phiên bản 101), màu tím hoa cà #AE3EC9, đang mở', r.rail.slice(0, 5).join() === 'notemath,soan-de,mo-phong,phan-tu,thi-nghiem' && r.cur === 'mo-phong' && /AE3EC9/i.test(r.mc) && /AE3EC9/i.test(r.mod), JSON.stringify(r));
   check('Đầu phân hệ: tên Mô phỏng, lời giới thiệu theo đặc tả, nút chọn KHTN · Vật lí · Hóa học · Sinh học · Toán', r.h1 === 'Mô phỏng' && /^Quan sát hiện tượng, đổi từng đại lượng/.test(r.intro) && /dùng phân hệ Thí nghiệm ảo\.$/.test(r.intro) && r.subj.join('|') === 'KHTN|Vật lí|Hóa học|Sinh học|Toán', JSON.stringify(r));
-  check('Danh mục có đủ 78 mục (66 mục chuyển sang + 12 mục viết mới ở đợt 2)', r.n === 78, String(r.n));
-  const per = {}; let all = []; const want = { ly: 17, hoa: 9, sinh: 18, toan: 34 };
+  check('Danh mục có đủ 91 mục (66 mục chuyển sang + 12 mục đợt 2 + 7 mục đợt 3 + 6 mục đợt 4)', r.n === 91, String(r.n));
+  const per = {}; let all = []; const want = { ly: 23, hoa: 14, sinh: 20, toan: 34 };
   for (const k of ['ly', 'hoa', 'sinh', 'toan']) { await p.click(`#mpSubj [data-k=${k}]`); await p.waitForTimeout(350); const L = await lib(p); per[k] = L.length; all = all.concat(L); }
-  check('Mỗi môn đủ mục: Vật lí 17, Hóa học 9, Sinh học 18, Toán 34 (cộng 78), mỗi mục có nhãn lớp, không còn nhãn “Đang chuyển đổi”', Object.keys(want).every((k) => per[k] === want[k]) && all.length === 78 && all.every((x) => x.v2 && !x.conv && x.sub.length > 2), JSON.stringify(per));
+  check('Mỗi môn đủ mục: Vật lí 23, Hóa học 14, Sinh học 20, Toán 34 (cộng 91), mỗi mục có nhãn lớp, không còn nhãn “Đang chuyển đổi”', Object.keys(want).every((k) => per[k] === want[k]) && all.length === 91 && all.every((x) => x.v2 && !x.conv && x.sub.length > 2), JSON.stringify(per));
   await p.click('#mpSubj [data-k=khtn]'); await p.waitForTimeout(350); let L = await lib(p);
   r = await p.evaluate(() => MOPHONG.items.filter((it) => ['ly', 'hoa', 'sinh'].includes(it.s) && MOPHONG.grades(it).some((g) => g <= 9)).length);
   check('KHTN: lọc mục lớp 6–9 của Vật lí, Hóa học, Sinh học, không có Toán', L.length > 0 && L.length === r && L.every((x) => x.s !== 'toan'), L.length + ' / ' + r);
@@ -42,7 +42,7 @@ const OLD = { // dữ liệu của người dùng trước khi tách: bài đã 
         const vis = sim ? !document.querySelector('#bdSim').hidden && document.querySelector('#simHost canvas') : !document.querySelector('#bdMain').hidden && document.querySelector('#bdTitle').textContent === m.n;
         return { cur: x && x.getAttribute('aria-current'), ok: !!vis && (m.t === 'sim' ? sim === m.n : !sim) && BENCH.cur === m.s, conv: getComputedStyle(document.querySelector(sim ? '#bdSim .bdconv' : '#bdMain .bdconv')).display !== 'none' }; }, it.id);
       if (o.cur !== 'true' || !o.ok || !o.conv) bad.push(it.id + ' ' + JSON.stringify(o)); } }
-  check('Bấm từng mục trong 78 mục: mở đúng mục trên khung mới, mục đang mở được tô', bad.length === 0, bad.slice(0, 4).join(' | '));
+  check('Bấm từng mục trong 91 mục: mở đúng mục trên khung mới, mục đang mở được tô', bad.length === 0, bad.slice(0, 4).join(' | '));
   r = await p.evaluate(() => ({ tp: document.querySelectorAll('#v-mo-phong #soTP,#v-mo-phong #fpTP,#v-mo-phong [id$="TP"]:not([hidden])').length, txt: /ToánPad|Giả lập máy tính|CASIO/i.test(Array.from(document.querySelectorAll('#v-mo-phong button:not([hidden])')).filter((x) => x.offsetParent).map((x) => x.textContent).join(' ')),
     bench: !!document.querySelector('#v-mo-phong #bdBench, #v-mo-phong #bdLeft'), db: typeof window.__dbCalls }));
   check('Không có nút sang ToánPad, Giả lập máy tính trong Mô phỏng (PHS_FLAGS tắt); không còn bàn thí nghiệm, tab Thiết bị, hàng chủ đề', r.tp === 0 && !r.txt && !r.bench, JSON.stringify(r));

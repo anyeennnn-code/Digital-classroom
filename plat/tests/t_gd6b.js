@@ -159,7 +159,7 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
       out.push({ id: it.id, z: z.every(Boolean), st, z3h, card: !!document.querySelector('#mpZ6').innerHTML, lim: document.querySelectorAll('#mpZ9 li').length, q: document.querySelector('#mpZ1 .mp2-q').textContent.endsWith('?'), yc: !!document.querySelector('#mpZ1 .mp2-yc') }); }
     const lib = document.querySelectorAll('#v-mo-phong .mpb.conv').length + document.querySelectorAll('#v-mo-phong .mpb').length - document.querySelectorAll('#v-mo-phong .mpb.ext').length;
     return { out, bad, lib, n: MOPHONG.items.length }; });
-  check('Cả 78 mục (66 mục cũ + 12 mục đợt 2) đều chạy trên khung mới (không còn mục chạy bằng bàn cũ)', all.bad.length === 0 && all.n === 78, all.bad.join());
+  check('Cả 91 mục (66 mục cũ + 12 mục đợt 2 + 7 mục đợt 3 + 6 mục đợt 4) đều chạy trên khung mới (không còn mục chạy bằng bàn cũ)', all.bad.length === 0 && all.n === 91, all.bad.join());
   check('Mọi mục: đủ vùng 1–7, 9; câu hỏi hiện tượng kết thúc bằng dấu “?”; có yêu cầu cần đạt; có dòng “Mô hình này bỏ qua / Giả thiết của bài”', all.out.every((o) => o.z && o.q && o.yc && o.lim >= 1), JSON.stringify(all.out.filter((o) => !(o.z && o.q && o.yc && o.lim >= 1)).map((o) => o.id)));
   check('Mục tĩnh (không có diễn biến theo thời gian) ẩn thanh thời gian; mục có thời gian hiện thanh thời gian', all.out.every((o) => o.z3h === o.st), JSON.stringify(all.out.filter((o) => o.z3h !== o.st).map((o) => o.id)));
   check('Danh mục không còn nhãn “Đang chuyển đổi” và nhãn MP (chỉ còn nhãn Mở rộng)', all.lib === 0, String(all.lib));
