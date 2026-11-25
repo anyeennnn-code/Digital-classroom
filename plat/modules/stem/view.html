@@ -61,6 +61,19 @@ td.pred{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .khwork{align-items:start}
 .khsim{display:flex;flex-direction:column;gap:8px;min-width:0}
 @media (max-width:640px){ .khabc{grid-template-columns:minmax(0,1fr)} .khabc dd{margin-bottom:4px} .khtc th{width:110px} .khtop label{white-space:normal} }
+/* Giai đoạn 7: nhãn phân loại bài STEM, dải liên kết sang Thí nghiệm ảo / Mô phỏng */
+.stpl{display:inline-block;font-size:11px;font-weight:700;line-height:1.2;padding:2px 7px;border-radius:6px;border:1px solid currentColor;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.litem .stpl{float:right;margin:2px 0 0 6px}
+.stpl-sp{color:var(--mod-ink,var(--accent))} .stpl-do{color:#0B7285} .stpl-nl{color:#9C36B5}
+:root[data-theme="dark"] .stpl-do{color:#66D9E8} :root[data-theme="dark"] .stpl-nl{color:#E599F7}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .stpl-do{color:#66D9E8} :root:not([data-theme="light"]) .stpl-nl{color:#E599F7} }
+.stlinks{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:13px}
+.stlinks .stpl{margin-left:0}
+.stlinks .stdesc{color:var(--muted);flex:1 1 220px;min-width:0}
+.stlinks .btn{white-space:normal;text-align:left}
+.bpdlg{width:min(1040px,100%)}
+.bpwrap{overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.bpcv{display:block;width:100%;min-width:640px;height:auto;aspect-ratio:1000/660}
 </style>
 <section class="view" id="v-stem" hidden>
   <div class="vhead labhead"><div><h1>Thí nghiệm STEM</h1><p>Lắp và chạy thử sản phẩm trong Xưởng thiết kế trước khi làm thật. Thiết bị được xếp theo danh mục khung của Thông tư 86/2026/TT-BGDĐT cho từng cấp học.</p></div><div class="seg" id="stemLv" aria-label="Cấp học"></div></div>
