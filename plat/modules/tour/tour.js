@@ -21,6 +21,11 @@ const STEPS={
     ['#mpSubj','Chọn môn','KHTN (lớp 6–9), Vật lí, Hóa học, Sinh học hoặc Toán.'],
     ['#v-mo-phong #mp2Lib || #v-mo-phong #bdLib','Danh sách mô phỏng','Mỗi mục là một hiện tượng: bấm để mở, đổi từng đại lượng rồi quan sát.'],
     ['#v-mo-phong #mpZ2 || #v-mo-phong #bdMain:not([hidden]) #bdCv || #v-mo-phong #simHost','Vùng mô phỏng','Hiện tượng diễn ra ở đây; số liệu và nhận xét ở khung bên cạnh.']],
+  'phan-tu':[
+    ['#ptTopics','Chủ đề','Chọn chủ đề bài học: liên kết hóa học, VSEPR, đồng phân, hydrocarbon…'],
+    ['#v-phan-tu .pt-lib','Thư viện theo bài','Phân tử xếp theo bài học của chương trình Hóa học 2018; bấm để mở.'],
+    ['#ptCv','Mô hình 3D','Kéo để xoay, lăn chuột để phóng to; bấm nguyên tử để xem kiểu VSEPR, bấm thêm để đo góc.'],
+    ['#v-phan-tu .pt-bar','Kiểu mô hình, nhãn','Đổi que – bi / đặc / que, hiện nhãn, cặp electron không liên kết.']],
   'thi-nghiem':[
     ['#bdSubj','Chọn môn','Vật lý, Hóa học hoặc Sinh học.'],
     ['#bdBench','Chọn chủ đề','Mỗi chủ đề là một bàn thí nghiệm có thiết bị riêng.'],

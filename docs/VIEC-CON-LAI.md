@@ -74,6 +74,18 @@ Mục tiêu: vẽ được các hình tính thể tích của Toán 12 (khối t
 | 7 | Thí nghiệm STEM: lõi bàn thành module `labcore` (STEM chạy khi không có Thí nghiệm ảo), phân loại 52 bài (Sản phẩm / Đo đạc / Nguyên lí) có nút sang Thí nghiệm ảo, Mô phỏng, thanh 4 bước, bản vẽ kĩ thuật 7 sản phẩm | Xong (phiên bản 101), chờ giáo viên xem. Còn: tách `BENCH` thành LabCore / LabView / LabShell (mục 1.2); Mô phỏng vẫn cần `labcore` vì bài đã lưu kiểu cũ; bản vẽ cho bánh răng, tấm pin, hộp giữ nhiệt cần thêm thông số (mô-đun, kích thước hộp); `t_bench.py`, `t_bench2.py`, `t_ui.py` cũ cần sửa |
 | 8–9 | Tích hợp cặp song sinh; kiểm định, hiệu năng, phát hành | Chờ giáo viên duyệt |
 
+## 8. Phân hệ Cấu trúc phân tử (giáo viên duyệt 24/11/2026; 4 đợt, mỗi đợt một phiên bản; đặc tả `docs/phan-tu/DAC-TA.md`, tiến độ `docs/phan-tu/TIEN-DO.md`)
+
+| # | Việc | Hiện trạng | Ưu tiên |
+|---|---|---|---|
+| 8.1 | Đợt 1 – khung phân hệ, thư viện 53 phân tử, chế độ Xem, PNG, tệp, NoteMath | Xong (phiên bản 102, nhánh `phan-tu-3d`), chờ giáo viên duyệt | Cao |
+| 8.2 | Màu, tên phân hệ | Xong: màu như Phiếu học tập (#E64980), tên “Cấu trúc phân tử”, thêm thanh chủ đề, bỏ dòng trích dẫn chương trình (giáo viên yêu cầu 25/11/2026) | — |
+| 8.3 | Đợt 2 – dựng, sửa phân tử | Hàm thuần đã có; còn giao diện | Cao |
+| 8.4 | Đợt 3 – chế độ VSEPR, cis/trans, bài “dự đoán – dựng – kiểm tra” | Hàm thuần cis/trans đã có | Trung bình |
+| 8.5 | Đợt 4 – tinh thể NaCl, phức chất | Chưa làm | Trung bình |
+| 8.6 | Tính bán kinh nghiệm (Chuyên đề 10.3), tra tên PubChem, trình vẽ 2D / Lewis, đồng phân quang học | Ngoài phạm vi, chờ giáo viên quyết định | — |
+| 8.7 | Sửa `tests/t_ui3.py` (bộ chọn Mô phỏng cũ, hỏng từ trước phiên bản 99) | Chưa làm | Thấp |
+
 ## Đã xong hoặc đã quyết định không làm (13/11/2026)
 
 - 1.2 (16/11/2026) BITEX đã gộp PR #2 vào `main` (`4060792`): Phương trình, Bất phương trình, Nhật ký phím, thông tin lỗi, tô sáng phím. Bản giả lập đồng bộ thẳng từ `main` (phiên bản 57).

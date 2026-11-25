@@ -1,0 +1,87 @@
+// Cấu trúc phân tử – kiểm thử hàm thuần (node --test tests/t_phantu.mjs, chạy trong thư mục plat)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const ctx = { window: {}, console };
+ctx.window = ctx; vm.createContext(ctx);
+for (const f of ['data.js', 'model.js', 'geom.js', 'lib_data.js', 'lib.js']) vm.runInContext(fs.readFileSync('modules/phantu/' + f, 'utf8'), ctx, { filename: f });
+const { PT_MODEL: M, PT_GEOM: G, PT_LIBDATA: L, PT_LIB: LIB, PT_DATA: D } = ctx;
+const lib = k => M.fromLib(L[k]);
+const near = (a, b, t, msg) => assert.ok(Math.abs(a - b) <= t, `${msg}: ${a} ≠ ${b} ± ${t}`);
+
+test('bảng nguyên tố: 13 tên tiếng Việt theo TT32, còn lại theo IUPAC', () => {
+  const vi = { N: 'nitơ', Na: 'natri', Al: 'nhôm', S: 'lưu huỳnh', K: 'kali', Fe: 'sắt', Cu: 'đồng', Zn: 'kẽm', Ag: 'bạc', Sn: 'thiếc', Au: 'vàng', Hg: 'thủy ngân', Pb: 'chì' };
+  for (const [s, n] of Object.entries(vi)) assert.equal(D.E[s].n, n);
+  assert.equal(D.E.O.n, 'oxygen'); assert.equal(D.E.Cl.n, 'chlorine'); assert.equal(D.E.H.n, 'hydrogen');
+});
+
+test('công thức, khối lượng mol, điện tích', () => {
+  const cases = { H2O: ['H₂O', 18.02], NH3: ['NH₃', 17.03], CH4: ['CH₄', 16.04], CO2: ['CO₂', 44.01], 'NH4+': ['NH₄⁺', 18.04], CO3: ['CO₃²⁻', 60.01],
+    SO2: ['SO₂', 64.06], BF3: ['BF₃', 67.80], ethanol: ['C₂H₆O', 46.07], glucose_a: ['C₆H₁₂O₆', 180.16], benzene: ['C₆H₆', 78.11], aniline: ['C₆H₇N', 93.13] };
+  for (const [k, [f, m]] of Object.entries(cases)) { const x = lib(k); assert.equal(M.formula(x).text, f, k); near(M.mass(x), m, 0.01, k); }
+  assert.equal(M.charge(lib('CO3')), -2); assert.equal(M.formula(lib('NH4+')).plain, 'NH4+');
+});
+
+test('mọi phân tử trong thư viện có tọa độ và đủ hóa trị', () => {
+  assert.ok(LIB.items.length >= 50);
+  for (const it of LIB.items) { const d = L[it.k]; assert.ok(d, 'thiếu tọa độ ' + it.k); const m = M.fromLib(d); assert.ok(M.check(m).ok, it.k + ' ' + JSON.stringify(M.check(m).issues));
+    assert.ok(LIB.group(it.g), 'nhóm ' + it.g); }
+  for (const g of LIB.groups) assert.ok(g.yc.length && /TT32\/2018, dòng/.test(g.src), g.id);
+});
+
+test('VSEPR: AXnEm, hình học, lai hóa (ca vàng)', () => {
+  const C = { CO2: ['AX2', 'Đường thẳng', 'sp'], BeCl2: ['AX2', 'Đường thẳng', 'sp'], BF3: ['AX3', 'Tam giác phẳng', 'sp²'], SO2: ['AX2E1', 'Gấp khúc (chữ V)', 'sp²'],
+    CH4: ['AX4', 'Tứ diện', 'sp³'], NH3: ['AX3E1', 'Chóp tam giác', 'sp³'], H2O: ['AX2E2', 'Gấp khúc (chữ V)', 'sp³'], 'NH4+': ['AX4', 'Tứ diện', 'sp³'],
+    CO3: ['AX3', 'Tam giác phẳng', 'sp²'], PCl5: ['AX5', 'Lưỡng chóp tam giác', 'sp³d'], SF6: ['AX6', 'Bát diện', 'sp³d²'], XeF4: ['AX4E2', 'Vuông phẳng', 'sp³d²'] };
+  for (const [k, [axe, sh, hy]] of Object.entries(C)) { const m = lib(k); const i = m.atoms.findIndex((a, j) => M.nb(m, j).length >= 2); const d = G.domains(m, i);
+    assert.equal(d.axe, axe, k); assert.equal(G.shape(d.X, d.E), sh, k); assert.equal(G.hyb(d), hy, k); assert.equal(G.lonePairDirs(m, i).length, d.E, k); }
+  const C2H4 = lib('C2H4'); assert.equal(G.hyb(G.domains(C2H4, 0)), 'sp²'); const C2H2 = lib('C2H2'); assert.equal(G.hyb(G.domains(C2H2, 0)), 'sp');
+});
+
+test('góc và độ dài trong thư viện khớp giá trị tham khảo', () => {
+  near(G.angle(lib('H2O'), 1, 0, 2), 104.5, 0.1, 'H₂O'); near(G.angle(lib('NH3'), 1, 0, 2), 107, 0.1, 'NH₃'); near(G.angle(lib('CH4'), 1, 0, 2), 109.47, 0.1, 'CH₄');
+  near(G.angle(lib('CO2'), 1, 0, 2), 180, 0.1, 'CO₂'); near(G.angle(lib('BF3'), 1, 0, 2), 120, 0.1, 'BF₃'); near(G.dist(lib('N2'), 0, 1), 1.10, 0.005, 'N≡N');
+  const e = lib('C2H4'); const cc = e.bonds.find(b => b.o === 2); near(G.dist(e, cc.a, cc.b), 1.33, 0.02, 'C=C');
+  const pl = lib('PCl5'); near(G.angle(pl, 1, 0, 3), 90, 0.1, 'PCl₅ trục – xích đạo'); near(G.angle(pl, 3, 0, 4), 120, 0.1, 'PCl₅ xích đạo');
+});
+
+test('góc nhị diện; cis/trans', () => {
+  const cis = lib('but2en_cis'), tr = lib('but2en_trans'), b1 = lib('but1en');
+  const k = m => m.bonds.findIndex(b => b.o === 2);
+  assert.equal(G.cisTrans(cis, k(cis)).type, 'cis'); assert.equal(G.cisTrans(tr, k(tr)).type, 'trans');
+  near(Math.abs(G.cisTrans(cis, k(cis)).phi), 0, 5, 'cis φ'); near(Math.abs(G.cisTrans(tr, k(tr)).phi), 180, 5, 'trans φ');
+  const r = G.cisTrans(b1, k(b1)); assert.equal(r.ok, false); assert.equal(r.why, 'same');
+  assert.equal(G.cisTrans(lib('dce_cis'), k(lib('dce_cis'))).type, 'cis');
+  const x = M.clone(cis); assert.ok(G.flipCisTrans(x, k(x))); assert.equal(G.cisTrans(x, k(x)).type, 'trans');
+  assert.equal(G.flipCisTrans(lib('benzene'), k(lib('benzene'))), false, 'liên kết đôi trong vòng không đổi được');
+});
+
+test('dựng từ đầu: tự thêm H, làm đẹp theo VSEPR', () => {
+  let m = M.make(); M.addAtom(m, 'C', [0, 0, 0]); G.addHydrogens(m); G.relax(m);
+  assert.equal(M.formula(m).text, 'CH₄'); near(G.angle(m, 1, 0, 2), 109.47, 1, 'CH₄ dựng'); near(G.dist(m, 0, 1), G.bondLen('C', 'H', 1), 0.05, 'C–H');
+  m = M.make(); M.addAtom(m, 'O', [0, 0, 0]); G.addHydrogens(m); G.relax(m); near(G.angle(m, 1, 0, 2), 104.5, 1, 'H₂O dựng');
+  m = M.make(); M.addAtom(m, 'N', [0, 0, 0]); G.addHydrogens(m); G.relax(m); near(G.angle(m, 1, 0, 2), 107, 1, 'NH₃ dựng');
+  m = M.make(); M.addAtom(m, 'C', [0, 0, 0]); G.attach(m, 0, 'C', 2); G.addHydrogens(m); G.relax(m);
+  assert.equal(M.formula(m).text, 'C₂H₄'); assert.ok(M.check(m).ok); near(G.angle(m, 2, 0, 3), 120, 1.5, 'H–C–H ethylene'); near(Math.abs(G.dihedral(m, 2, 0, 1, 4)) % 180, 0, 3, 'ethylene phẳng');
+  m = M.make(); M.addAtom(m, 'C', [0, 0, 0]); G.attach(m, 0, 'C', 3); G.addHydrogens(m); G.relax(m); near(G.angle(m, 2, 0, 1), 180, 2, 'acetylene thẳng');
+  const n = M.missingH(m, 0); assert.equal(n, 0);
+});
+
+test('kiểm tra cấu trúc: thiếu / thừa hóa trị', () => {
+  const m = M.make(); M.addAtom(m, 'C', [0, 0, 0]); M.addAtom(m, 'O', [1.4, 0, 0]); M.setBond(m, 0, 1, 1);
+  let r = M.check(m); assert.equal(r.ok, false); assert.equal(JSON.stringify(r.issues.map(x => [x.i, x.kind])), JSON.stringify([[0, 'thieu'], [1, 'thieu']]));
+  M.setBond(m, 0, 1, 3); M.addAtom(m, 'H', [2.4, 0, 0]); M.setBond(m, 1, 2, 1); r = M.check(m); assert.ok(r.issues.some(x => x.i === 1 && x.kind === 'thua'));
+});
+
+test('tệp lưu: ghi rồi đọc giữ nguyên; tệp lỗi bị từ chối', () => {
+  const m = lib('acetic'); const f = M.toFile(m, { name: 'Acetic acid' }); const back = M.fromFile(JSON.parse(JSON.stringify(f)));
+  assert.equal(JSON.stringify(M.toFile(back).mol), JSON.stringify(f.mol)); assert.equal(f.kind, 'phantu');
+  assert.throws(() => M.fromFile({ kind: 'khac' })); assert.throws(() => M.fromFile({ kind: 'phantu', mol: { atoms: [['Xx', 0, 0, 0]], bonds: [] } }));
+  assert.throws(() => M.fromFile({ kind: 'phantu', mol: { atoms: [['C', 0, 0, 0]], bonds: [[0, 5, 1]] } }));
+});
+
+test('hoàn tác / làm lại', () => {
+  const h = new M.History(3); let m = M.make(); h.push(m); M.addAtom(m, 'C', [0, 0, 0]); const a = M.clone(m); h.push(m); M.addAtom(m, 'O', [1, 0, 0]);
+  m = h.undo(m); assert.equal(m.atoms.length, 1); m = h.redo(m); assert.equal(m.atoms.length, 2); m = h.undo(h.undo(m) || m) || m; assert.ok(m.atoms.length <= 1); void a;
+});

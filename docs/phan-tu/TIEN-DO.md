@@ -1,0 +1,41 @@
+# Cấu trúc phân tử – tiến độ
+
+## Đợt 1 (phiên bản 102, 24–25/11/2026) – xong, chờ giáo viên duyệt
+
+**Phân hệ và đăng kí**
+- Phân hệ `#phan-tu`, mục thứ 10 trên thanh phân hệ (sau Mô phỏng).
+- Màu theo Phiếu học tập (giáo viên chọn 25/11/2026): `--mod:#E64980`, `--mod-ink:#C92A6B`.
+- Tên phân hệ “Cấu trúc phân tử” (giáo viên đổi 25/11/2026, trước là “Phân tử 3D”); đường dẫn `#phan-tu`, module `phantu` giữ nguyên.
+- Thanh chủ đề `#ptTopics` (6 chủ đề) như hàng chủ đề của Thí nghiệm ảo; thư viện chỉ hiện phân tử của chủ đề đang chọn, ô tìm tìm trong mọi chủ đề.
+- Yêu cầu cần đạt hiện không kèm dòng trích dẫn chương trình (giáo viên yêu cầu).
+- Biểu tượng là ba quả cầu nối que.
+- Thanh phân hệ gọn lại (khối CSS “Phiên bản 102” trong `shell.html`) để màn hình cao 860–900 px vẫn thấy đủ 10 phân hệ.
+- Hướng dẫn lần đầu có 3 bước.
+
+**Thư viện:** 53 phân tử trong 6 nhóm bài. Mỗi nhóm có yêu cầu cần đạt trích nguyên văn TT32/2018 kèm số dòng; các mục mở rộng có nhãn riêng.
+
+**Chế độ Xem**
+- Xoay: kéo chuột, ngón tay hoặc phím mũi tên.
+- Phóng to: lăn chuột, chụm hai ngón hoặc phím +/−. Dời: Shift + kéo.
+- Tự xoay.
+- Kiểu mô hình que – bi / đặc / que; nhãn nguyên tố / số thứ tự.
+- Cặp electron không liên kết.
+- Bấm một nguyên tử: xem số liên kết, cặp electron, kiểu VSEPR, hình học, lai hóa, góc tham khảo.
+- Chọn 2, 3, 4 nguyên tử: đo độ dài, góc, góc nhị diện.
+
+**Xuất và lưu**
+- Tải PNG có nền / không nền.
+- Lưu và mở tệp `.phantu.json`.
+- Gửi sang NoteMath; “Mở lại ở Cấu trúc phân tử” mở đúng phân tử và đúng kiểu mô hình.
+- Tải lại trang vẫn giữ phân tử đang mở.
+
+**Kiểm thử**
+- `t_phantu.mjs`: 10 nhóm kiểm tra hàm thuần.
+- `t_phantu.js`: 27 mục trên trình duyệt (English, giao diện tối, 400 px, 200 nguyên tử vẽ < 16 ms một khung).
+- Kiểm thử cũ sửa theo 10 phân hệ: `t_tour.js`, `t_mophong.js`, `t_iso.py`.
+
+**Mã đã có cho đợt 2–3**, có kiểm thử hàm thuần nhưng chưa có giao diện: dựng – sửa, tự thêm H, “Làm đẹp theo VSEPR”, “Kiểm tra cấu trúc”, cis/trans.
+
+**Còn mở**
+- Màu chính thức của phân hệ.
+- `t_ui3.py` đã hỏng từ trước phiên bản 99, do bộ chọn cũ `#v-mo-phong #bdLib` của Mô phỏng. Đã thêm bước chụp Cấu trúc phân tử nhưng bước đó chưa chạy tới được.

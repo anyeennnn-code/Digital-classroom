@@ -74,6 +74,8 @@ function link(a){
     if(source.app==='toanpad'&&window.TOANPAD){
       window.TOANPAD.send({ toanpad:'tab', tab:source.tab||'cas' });
       (source.exprs||[]).forEach((x,i)=>setTimeout(()=>window.TOANPAD.send({ toanpad:'graph', expr:x }),200*(i+1)));
+    } else if(source.app==='phantu'&&window.PHANTU){   // Cấu trúc phân tử
+      window.PHANTU.open(source);
     } else if((source.app==='mophong'||source.app==='lab')&&window.MOPHONG&&window.MOPHONG.find(source)){
       // bài đã chuyển sang phân hệ Mô phỏng (cả hình chụp cũ từ Thí nghiệm ảo): tra bảng bí danh rồi mở ở Mô phỏng
       window.MOPHONG.reopen(source);

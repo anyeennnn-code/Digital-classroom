@@ -1,0 +1,26 @@
+{
+    "id": "phantu",
+    "name": "Cấu trúc phân tử",
+    "order": 59,
+    "desc": "Phân hệ Cấu trúc phân tử (#phan-tu): thư viện phân tử theo bài học GDPT 2018, xem 3D bằng Canvas2D (que – bi, đặc, que), cặp electron không liên kết, đo độ dài – góc – góc nhị diện, VSEPR, tải PNG, lưu / mở tệp, gửi sang NoteMath. Tọa độ thư viện sinh bằng tools/gen_phantu_lib.py.",
+    "view": "phan-tu",
+    "html": "view.html",
+    "files": [
+        "data.js",
+        "model.js",
+        "geom.js",
+        "lib_data.js",
+        "lib.js",
+        "render.js",
+        "ui.js",
+        "en.js"
+    ],
+    "deps": [
+        "core"
+    ],
+    "tests": [
+        "tests/t_phantu.mjs",
+        "tests/t_phantu.js",
+        "tests/t_tour.js"
+    ]
+}

@@ -1,0 +1,78 @@
+/* Cấu trúc phân tử – mô hình phân tử (hàm thuần, chạy được trong node).
+   Phân tử: {atoms:[{el,x,y,z,q}], bonds:[{a,b,o,d}]} – tọa độ Å, q điện tích hình thức, o bậc liên kết 1–3,
+   d = 1 là liên kết cho – nhận (phức chất; nguyên tử a cho cặp electron). */
+(function(){
+const D=window.PT_DATA;
+/* độ âm điện (Pauling) để xếp thứ tự công thức vô cơ */
+const EN={H:2.20,Li:0.98,Be:1.57,B:2.04,C:2.55,N:3.04,O:3.44,F:3.98,Na:0.93,Mg:1.31,Al:1.61,Si:1.90,P:2.19,S:2.58,Cl:3.16,K:0.82,Ca:1.00,
+  Cr:1.66,Mn:1.55,Fe:1.83,Co:1.88,Ni:1.91,Cu:1.90,Zn:1.65,Br:2.96,I:2.66,Ag:1.93,Sn:1.96,Xe:2.60,Pt:2.28,Au:2.54,Hg:2.00,Pb:2.33,Ba:0.89,Cs:0.79,Sr:0.95,Rb:0.82,Se:2.55,As:2.18,Ge:2.01,Ga:1.81};
+const SUBD='₀₁₂₃₄₅₆₇₈₉', SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const sub=n=>String(n).split('').map(c=>SUBD[+c]).join('');
+const sup=n=>String(n).split('').map(c=>SUPD[+c]).join('');
+
+const make=()=>({atoms:[],bonds:[]});
+const clone=m=>({atoms:m.atoms.map(a=>({el:a.el,x:a.x,y:a.y,z:a.z,q:a.q||0})),bonds:m.bonds.map(b=>({a:b.a,b:b.b,o:b.o||1,d:b.d?1:0}))});
+function fromLib(o){ return {atoms:o.a.map(r=>({el:r[0],x:+r[1],y:+r[2],z:+r[3],q:r[4]||0})),bonds:o.b.map(r=>({a:r[0],b:r[1],o:r[2]||1,d:r[3]?1:0}))}; }
+function addAtom(m,el,p,q){ m.atoms.push({el:el,x:p[0],y:p[1],z:p[2],q:q||0}); return m.atoms.length-1; }
+function removeAtoms(m,idx){ const del=new Set(idx), map=[]; let k=0; m.atoms.forEach((a,i)=>{ map[i]=del.has(i)?-1:k++; });
+  m.atoms=m.atoms.filter((a,i)=>!del.has(i)); m.bonds=m.bonds.filter(b=>map[b.a]>=0&&map[b.b]>=0).map(b=>({a:map[b.a],b:map[b.b],o:b.o,d:b.d})); return map; }
+const bondIndex=(m,a,b)=>m.bonds.findIndex(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a));
+function setBond(m,a,b,o,d){ if(a===b) return -1; const k=bondIndex(m,a,b);
+  if(!o){ if(k>=0) m.bonds.splice(k,1); return -1; }
+  if(k>=0){ m.bonds[k].o=o; if(d!=null) m.bonds[k].d=d?1:0; return k; }
+  m.bonds.push({a:a,b:b,o:o,d:d?1:0}); return m.bonds.length-1; }
+function nb(m,i){ const r=[]; m.bonds.forEach((b,k)=>{ if(b.a===i) r.push({j:b.b,o:b.o,d:b.d,donor:b.d?true:false,k:k}); else if(b.b===i) r.push({j:b.a,o:b.o,d:b.d,donor:false,k:k}); }); return r; }
+/* tổng bậc liên kết cộng hóa trị thường (không tính liên kết cho – nhận) */
+const used=(m,i)=>nb(m,i).reduce((s,x)=>s+(x.d?0:x.o),0);
+
+/* hóa trị cần đạt của nguyên tử i (null: không xét – kim loại chuyển tiếp, khí hiếm, ion kim loại không liên kết) */
+function valOptions(m,i){ const a=m.atoms[i], e=D.get(a.el), q=a.q||0;
+  if(e.tm||e.noble) return null;
+  if(e.metal&&!nb(m,i).some(x=>!x.d)) return null;
+  let v;
+  if(e.ve>=5) v=e.val.map(x=>x+q);
+  else if(e.ve===4) v=e.val.map(x=>x-Math.abs(q));
+  else v=e.val.map(x=>x-q);
+  return v.filter(x=>x>=0).sort((x,y)=>x-y); }
+function valenceTarget(m,i){ const v=valOptions(m,i); if(!v||!v.length) return null; const s=used(m,i);
+  for(const x of v) if(x>=s) return x; return v[v.length-1]; }
+function missingH(m,i){ const a=m.atoms[i], e=D.get(a.el); if(e.metal) return 0; const t=valenceTarget(m,i); return t==null?0:Math.max(0,t-used(m,i)); }
+/* Kiểm tra cấu trúc: nguyên tử thiếu / thừa hóa trị */
+function check(m){ const issues=[];
+  m.atoms.forEach((a,i)=>{ const v=valOptions(m,i); if(!v||!v.length) return; const s=used(m,i), max=v[v.length-1];
+    if(s>max) issues.push({i:i,kind:'thua',have:s,want:max});
+    else { const t=v.find(x=>x>=s); if(t>s) issues.push({i:i,kind:'thieu',have:s,want:t}); } });
+  return {ok:!issues.length, issues:issues}; }
+
+function counts(m){ const c={}; m.atoms.forEach(a=>{ c[a.el]=(c[a.el]||0)+1; }); return c; }
+const charge=m=>m.atoms.reduce((s,a)=>s+(a.q||0),0);
+const mass=m=>m.atoms.reduce((s,a)=>s+D.get(a.el).m,0);
+/* công thức phân tử: có C thì theo Hill (C, H, rồi theo bảng chữ cái); vô cơ xếp theo độ âm điện tăng dần,
+   riêng H đứng sau nguyên tố nhóm 13–15 (BH₃, CH₄, NH₃, PH₃, SiH₄) */
+function order(c){ const ks=Object.keys(c);
+  if(c.C){ return ['C'].concat(c.H?['H']:[], ks.filter(k=>k!=='C'&&k!=='H').sort()); }
+  const g15=ks.some(k=>['B','Al','Si','N','P','As','Sb','Ge'].indexOf(k)>=0);
+  return ks.sort((x,y)=>{ let ex=EN[x]==null?2.2:EN[x], ey=EN[y]==null?2.2:EN[y]; if(g15){ if(x==='H') ex=9; if(y==='H') ey=9; } return ex-ey||(x<y?-1:1); }); }
+function formula(m){ const c=counts(m), ks=order(c), q=charge(m);
+  let t=ks.map(k=>k+(c[k]>1?sub(c[k]):'')).join(''), p=ks.map(k=>k+(c[k]>1?c[k]:'')).join('');
+  if(q){ const s=(Math.abs(q)>1?Math.abs(q):'')+(q>0?'+':'-'); t+=(Math.abs(q)>1?sup(Math.abs(q)):'')+(q>0?'⁺':'⁻'); p+=s; }
+  return {text:t, plain:p}; }
+
+/* tệp lưu: {v:1, kind:'phantu', mol:{atoms:[[el,x,y,z,q]], bonds:[[a,b,o,d]]}, …} */
+const r3=x=>Math.round(x*1000)/1000;
+function toFile(m,extra){ return Object.assign({v:1,kind:'phantu',mol:{atoms:m.atoms.map(a=>[a.el,r3(a.x),r3(a.y),r3(a.z),a.q||0]),bonds:m.bonds.map(b=>[b.a,b.b,b.o,b.d?1:0])}},extra||{}); }
+function fromFile(o){ if(!o||o.kind!=='phantu'||!o.mol||!Array.isArray(o.mol.atoms)||!Array.isArray(o.mol.bonds)) throw new Error('Tệp không phải phân tử của Cấu trúc phân tử');
+  const m={atoms:o.mol.atoms.map(r=>{ if(!D.E[r[0]]) throw new Error('Nguyên tố không có trong bảng: '+r[0]); return {el:r[0],x:+r[1]||0,y:+r[2]||0,z:+r[3]||0,q:+r[4]||0}; }),
+    bonds:o.mol.bonds.map(r=>({a:r[0]|0,b:r[1]|0,o:Math.max(1,Math.min(3,r[2]|0||1)),d:r[3]?1:0}))};
+  const n=m.atoms.length; if(m.bonds.some(b=>b.a<0||b.b<0||b.a>=n||b.b>=n||b.a===b.b)) throw new Error('Liên kết trỏ tới nguyên tử không có');
+  return m; }
+
+/* hoàn tác / làm lại: lưu ảnh chụp JSON */
+function History(limit){ this.u=[]; this.r=[]; this.limit=limit||100; }
+History.prototype.push=function(m){ this.u.push(JSON.stringify(m)); if(this.u.length>this.limit) this.u.shift(); this.r=[]; };
+History.prototype.undo=function(cur){ if(!this.u.length) return null; this.r.push(JSON.stringify(cur)); return JSON.parse(this.u.pop()); };
+History.prototype.redo=function(cur){ if(!this.r.length) return null; this.u.push(JSON.stringify(cur)); return JSON.parse(this.r.pop()); };
+History.prototype.clear=function(){ this.u=[]; this.r=[]; };
+
+window.PT_MODEL={make,clone,fromLib,addAtom,removeAtoms,bondIndex,setBond,nb,used,valOptions,valenceTarget,missingH,check,counts,charge,mass,formula,toFile,fromFile,History,sub,sup};
+})();
