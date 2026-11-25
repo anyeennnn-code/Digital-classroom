@@ -14,6 +14,7 @@
         "stem.js",
         "stem_shop.js",
         "yc.js",
+        "phan_loai.js",
         "en.js"
     ],
     "deps": [
@@ -24,6 +25,7 @@
         "tests/t_stem.py thcs",
         "tests/t_stem.py thpt",
         "tests/t_stemdyn.py",
-        "tests/t_stemui.py"
+        "tests/t_stemui.py",
+        "tests/t_gd7.js"
     ]
 }

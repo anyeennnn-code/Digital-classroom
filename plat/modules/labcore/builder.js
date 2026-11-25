@@ -155,7 +155,7 @@ function library(){ const box=$('#bdLib'); if(!box||!cur) return; if(MODE==='mp'
   groups.forEach(g=>{ const L=E.filter(e=>e.g===g[0]); if(!L.length) return; const isCur=d.benches?g[0]===s.bench:false, op=q?true:d.benches?isCur:true; h+='<details class="lgrp'+(isCur?' cur':'')+'"'+(op?' open':'')+'><summary>'+esc(g[1])+'<span>'+L.length+'</span></summary><div class="llist">'+L.map(item).join('')+'</div></details>'; });
   if(!E.length&&!saved.length) h+='<p class="lnote">Không tìm thấy bài nào khớp.</p>';
   h+='<p class="lnote">Muốn tự lắp thí nghiệm? Mở tab <button type="button" data-golib="cat">Thiết bị</button> rồi kéo thiết bị vào bàn.</p>';
-  box.innerHTML=h; }
+  box.innerHTML=h; if(HOOK.libDecor) try{ HOOK.libDecor(box,cur); }catch(e){ PHS.err('labcore',e,'trang trí thư viện'); } }
 function setLeft(k){ leftTab=k; store.set('bench.left',k); $$('#bdLeft button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.k===k))); if(MODE==='mp'){ $('#bdLib').hidden=false; $('#bdCat').hidden=true; library(); return; } $('#bdLib').hidden=k!=='lib'; $('#bdCat').hidden=k!=='cat'; $('#bdQ').placeholder=k==='lib'?'Tìm bài thí nghiệm…':cur==='hoa'?'Tìm thiết bị, hóa chất…':'Tìm thiết bị…'; $('#bdQ').value=''; if(k==='cat'){ exitSim(); catalog(); } else library(); }
 /* mô phỏng hoàn chỉnh thuộc module mophong (window.LAB); thiếu module đó thì thư viện chỉ còn bài lắp trên bàn */
 function enterSim(k){ const sim=window.LAB&&window.LAB.SIMS.find(x=>x.k===k); if(!sim) return; simK=k; store.set(SK()+'simk.'+cur,k); if(lp) lp.stop(); $('#bdMain').hidden=true; $('#bdSide').hidden=true; $('#bdSim').hidden=false; $('#bdSimTitle').textContent=sim.n; $('#bdSimDesc').textContent=sim.d; ycShow($('#bdSimYC'),(window.LAB_YC||{})[k]); LAB.show(k,$('#simHost')); library(); toMain('#bdSim'); }
@@ -175,7 +175,7 @@ function stopUI(){ const now=performance.now(); if(now-stopT<200) return; stopT=
   const show=HALT||(now-lastRun<700&&!ownStop()); b.hidden=!show; if(!show) return;
   const want=HALT?I18N.t('Tiếp tục'):I18N.t('Dừng'); if(b.textContent!==want) b.textContent=want; b.classList.toggle('pri',HALT); b.setAttribute('aria-pressed',String(HALT)); $('#bdHalted').hidden=!HALT; }
 function setHalt(v){ HALT=!!v; stopT=0; stopUI(); if(!HALT) lastRun=performance.now(); if(HALT) note(I18N.t('Đã dừng: số liệu giữ nguyên tại thời điểm dừng. Bấm Tiếp tục để chạy tiếp.')); }
-function updTitle(){ const s=S(), d=DEF[cur]; if(!s) return; const t=s.x['title_'+(d.benches?s.bench:'')]; $('#bdTitle').textContent=t||'Thí nghiệm tự lắp'; ycShow($('#bdYC'),t&&(YC[cur]||{})[t]); $('#bdKind').textContent=MODE==='mp'?I18N.t('Mô phỏng'):d.benches?'Bàn '+lc((d.benches.find(b=>b[0]===s.bench)||[0,''])[1]):'Bàn thí nghiệm'; }
+function updTitle(){ const s=S(), d=DEF[cur]; if(!s) return; const t=s.x['title_'+(d.benches?s.bench:'')]; $('#bdTitle').textContent=t||'Thí nghiệm tự lắp'; ycShow($('#bdYC'),t&&(YC[cur]||{})[t]); if(HOOK.title) try{ HOOK.title(cur,t||null); }catch(e){ PHS.err('labcore',e,'tiêu đề bài'); } $('#bdKind').textContent=MODE==='mp'?I18N.t('Mô phỏng'):d.benches?'Bàn '+lc((d.benches.find(b=>b[0]===s.bench)||[0,''])[1]):'Bàn thí nghiệm'; }
 function bindTop(){
   seg($('#bdLeft'),[['lib','Bài thí nghiệm'],['cat','Thiết bị']],leftTab,setLeft);
   $('#bdLib').addEventListener('click',e=>{ const g=e.target.closest('[data-golib]'); if(g){ setLeft(g.dataset.golib); return; } const b=e.target.closest('[data-lk]'); if(!b) return; const k=b.dataset.lk, i=b.dataset.li;
