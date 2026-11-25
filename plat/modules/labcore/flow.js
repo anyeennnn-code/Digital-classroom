@@ -30,7 +30,7 @@ function cx(s){ const j=J(s); return { s:s, j:j, ppe:()=>ppe(s), done:()=>BENCH.
   ans:()=>{ const v=String(s.x[K(s,'ans')]||'').trim(); return v!==''&&isFinite(+v.replace(',','.').replace('−','-')); } }; }
 function evalSteps(s){ const d=def(s); if(!d||!d.steps) return; const st=FS(s), j=J(s); if(!j.length) return; /* chưa có thao tác nào của học sinh: trạng thái do bài dựng sẵn không tính là bước đã làm */
   const n=j[j.length-1].n, c=cx(s);
-  d.steps.forEach(p=>{ if(st[p.id]||p.manual) return; let ok=false; try{ ok=!!(p.check&&p.check(s,j,c)); }catch(e){ PHS.err('thinghiem',e,'bước “'+p.l+'”'); }
+  d.steps.forEach(p=>{ if(st[p.id]||p.manual) return; let ok=false; try{ ok=!!(p.check&&p.check(s,j,c)); }catch(e){ PHS.err('labcore',e,'bước “'+p.l+'”'); }
     if(!ok) return; st[p.id]={n:n}; const miss=(p.after||[]).filter(a=>!st[a]); if(miss.length){ st[p.id].order=miss;
       const ml=miss.map(a=>(d.steps.find(q=>q.id===a)||{}).l).filter(Boolean);
       vio(s,{id:'order_'+p.id,kind:'order',l:p.l,m:t('Làm sai thứ tự')+': “'+t(p.l)+'” '+t('trước khi')+' “'+ml.map(t).join('”, “')+'”.',why:p.why||''}); } }); }

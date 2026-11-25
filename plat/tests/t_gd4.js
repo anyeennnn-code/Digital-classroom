@@ -164,7 +164,7 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
   // ---- không dùng máy chủ ----
   const src = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
   const mods = ['thinghiem', 'ly', 'hoa'].map((m) => { const i = src.indexOf('window.__MOD["' + m + '"]') >= 0 ? src.indexOf('window.__MOD["' + m + '"]') : src.indexOf("window.__MOD['" + m + "']"); return i; });
-  const code = ['flow.js', 'report.js', 'scenario.js', 'an_toan.js', 'b_phys7.js'].map((f) => { try { return fs.readFileSync(path.join('modules', f.startsWith('b_') || f === 'an_toan.js' ? 'ly' : 'thinghiem', f), 'utf8'); } catch (e) { return ''; } }).join('\n') + fs.readFileSync('modules/hoa/an_toan.js', 'utf8');
+  const code = ['flow.js', 'report.js', 'scenario.js', 'an_toan.js', 'b_phys7.js'].map((f) => { try { return fs.readFileSync(path.join('modules', f.startsWith('b_') || f === 'an_toan.js' ? 'ly' : (f === 'scenario.js' ? 'thinghiem' : 'labcore'), f), 'utf8'); } catch (e) { return ''; } }).join('\n') + fs.readFileSync('modules/hoa/an_toan.js', 'utf8');
   check('Không có lời gọi db / window.claude.db trong mã giai đoạn 4 (chỉ dùng downloads)', !/cap\(\s*['"]db['"]\)|claude\.db|\.db\.(get|set|list|query)/.test(code) && mods.length === 3);
 
   // ---- English, 400 px ----

@@ -19,7 +19,7 @@
     ],
     "deps": [
         "core",
-        "thinghiem"
+        "labcore"
     ],
     "tests": [
         "tests/t_mophong.js",

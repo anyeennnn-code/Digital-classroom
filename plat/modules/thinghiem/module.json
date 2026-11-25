@@ -1,27 +1,17 @@
 {
     "id": "thinghiem",
-    "name": "Khung Thí nghiệm ảo",
+    "name": "Thí nghiệm ảo",
     "order": 30,
-    "desc": "Giao diện bàn thí nghiệm, đối tượng BENCH, BENCHIFY. Các môn và STEM gắn vào đây; lỗi trong hàm của một môn chỉ tạm dừng môn đó.",
+    "desc": "Phân hệ Thí nghiệm ảo: đầu phân hệ, chọn môn, chỗ gắn bàn #tnaHost, kịch bản Hóa học (LABSCEN). Bàn thí nghiệm nằm ở module labcore; module này lỗi thì chỉ Thí nghiệm ảo dừng, STEM và Mô phỏng vẫn chạy.",
     "view": "thi-nghiem",
     "html": "view.html",
     "files": [
-        "art.js",
-        "notebook.js",
-        "measure.js",
-        "flow.js",
-        "report.js",
-        "scenario.js",
-        "builder.js",
-        "zoom.js",
-        "benchify.js",
         "labtabs.js",
-        "nm_link.js",
-        "steps.js",
-        "en.js"
+        "scenario.js"
     ],
     "deps": [
-        "core"
+        "core",
+        "labcore"
     ],
     "tests": [
         "tests/t_bench.py",
@@ -29,6 +19,7 @@
         "tests/t_ui.py",
         "tests/t_thinghiem_yc.js",
         "tests/t_gd3.js",
-        "tests/t_gd4.js"
+        "tests/t_gd4.js",
+        "tests/t_gd7.js"
     ]
 }

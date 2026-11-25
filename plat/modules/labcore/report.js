@@ -50,7 +50,7 @@ function toImage(d){ return new Promise((ok,no)=>{ const W=760, tmp=document.cre
     const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>'+CSS+'</style>'+xml+'</div></foreignObject></svg>';
     const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'), k=2; c.width=W*k; c.height=H*k; const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.scale(k,k); g.drawImage(im,0,0); try{ ok({url:c.toDataURL('image/png'),w:W,h:H}); }catch(e){ no(e); } }; im.onerror=no; im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); }); }); }
 function toNoteMath(s){ if(!window.NOTEMATH){ toast(t('Trang này không có NoteMath.')); return Promise.resolve(); } const d=collect(s);
-  return toImage(d).then(r=>{ const w=560; window.NOTEMATH.insertImage(r.url,{w:w,h:Math.round(r.h*w/r.w),source:{app:'lab',subj:s.subj,title:d.title},caption:t('Báo cáo thí nghiệm')+': '+t(d.title)}); }).catch(e=>{ PHS.err('thinghiem',e,'chụp báo cáo'); toast(t('Không chụp được báo cáo. Hãy tải báo cáo về máy.')); }); }
+  return toImage(d).then(r=>{ const w=560; window.NOTEMATH.insertImage(r.url,{w:w,h:Math.round(r.h*w/r.w),source:{app:'lab',subj:s.subj,title:d.title},caption:t('Báo cáo thí nghiệm')+': '+t(d.title)}); }).catch(e=>{ PHS.err('labcore',e,'chụp báo cáo'); toast(t('Không chụp được báo cáo. Hãy tải báo cáo về máy.')); }); }
 /* ---------- hộp thoại ---------- */
 let dlg=null, sT=0;
 function open(){ const s=BENCH.S(); if(!s||!LABFLOW.active(s)) return; close(); const d=collect(s), r=rp(s), e=esc;
@@ -74,7 +74,7 @@ function open(){ const s=BENCH.S(); if(!s||!LABFLOW.active(s)) return; close(); 
   const f=dlg.querySelector('textarea[data-rp="theory"]'); if(f) f.focus(); }
 function close(){ if(dlg){ dlg.remove(); dlg=null; BENCH.save(); } }
 let btn=null;
-function sync(){ if(!btn){ const ref=$('#bdName'); if(!ref) return; btn=document.createElement('button'); btn.className='btn sm'; btn.id='bdReport'; btn.type='button'; btn.textContent='Báo cáo'; btn.title='Viết, chụp vào NoteMath hoặc tải về báo cáo thí nghiệm'; btn.addEventListener('click',PHS.guard('thinghiem',open,'báo cáo')); ref.insertAdjacentElement('beforebegin',btn); }
+function sync(){ if(!btn){ const ref=$('#bdName'); if(!ref) return; btn=document.createElement('button'); btn.className='btn sm'; btn.id='bdReport'; btn.type='button'; btn.textContent='Báo cáo'; btn.title='Viết, chụp vào NoteMath hoặc tải về báo cáo thí nghiệm'; btn.addEventListener('click',PHS.guard('labcore',open,'báo cáo')); ref.insertAdjacentElement('beforebegin',btn); }
   const s=BENCH.S(); btn.hidden=!(s&&LABFLOW.active(s)); }
 const r0=LABFLOW.render; LABFLOW.render=function(){ r0.apply(this,arguments); sync(); };
 window.LABREPORT={ open:open, close:close, collect:collect, html:d=>fileHtml(d||collect(BENCH.S())), body:body, download:()=>download(BENCH.S()), toNoteMath:()=>toNoteMath(BENCH.S()), toImage:toImage };
