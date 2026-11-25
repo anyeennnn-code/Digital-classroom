@@ -1,4 +1,4 @@
-# Phân hệ Cấu trúc 3D – đặc tả
+# Phân hệ Cấu trúc phân tử – đặc tả
 
 Phân hệ `#phan-tu` (module `plat/modules/phantu/`) là trình xem và dựng mô hình phân tử 3D cho dạy – học Hóa học theo Chương trình GDPT 2018. Nguồn gốc là báo cáo nghiên cứu “Rowan đối chiếu chương trình Hóa 2018”, trong đó trình dựng phân tử của Rowan được dùng làm mẫu tham khảo. Kế hoạch được giáo viên duyệt ngày 24/11/2026.
 
@@ -62,7 +62,7 @@ Danh pháp theo IUPAC, có tham khảo TCVN 5529/5530:2010 (TT32, dòng 451–45
 **Tệp lưu** `.phantu.json` có dạng `{v:1, kind:'phantu', mol:{atoms:[[nguyên tố, x, y, z, điện tích]], bonds:[[a, b, bậc, cho-nhận]]}, name, lib, view}`. Tọa độ tính bằng Å.
 
 **Liên kết với phân hệ khác:**
-- Gửi sang NoteMath: nguồn hình `{app:'phantu', k | file, view, style, labels, lp}`. Nút “Mở lại ở Cấu trúc 3D” trong NoteMath gọi `PHANTU.open(source)`.
+- Gửi sang NoteMath: nguồn hình `{app:'phantu', k | file, view, style, labels, lp}`. Nút “Mở lại ở Cấu trúc phân tử” trong NoteMath gọi `PHANTU.open(source)`.
 - Soạn đề: đưa hình qua NoteMath rồi kéo vào đề.
 
 **Lưu trên máy:** khóa `phs.phantu.last` ghi phân tử đang mở, kiểu mô hình, nhãn và góc nhìn.

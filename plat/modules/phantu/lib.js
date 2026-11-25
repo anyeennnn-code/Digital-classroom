@@ -1,4 +1,4 @@
-/* Cấu trúc 3D – thư viện theo bài học. Tọa độ ở lib_data.js (sinh bằng tools/gen_phantu_lib.py).
+/* Cấu trúc phân tử – thư viện theo bài học. Tọa độ ở lib_data.js (sinh bằng tools/gen_phantu_lib.py).
    YCCĐ trích nguyên văn Chương trình môn Hóa học (Thông tư 32/2018/TT-BGDĐT), số dòng theo tệp chương trình giáo viên gửi. */
 (function(){
 const GROUPS=[

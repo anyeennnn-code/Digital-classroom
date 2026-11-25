@@ -1,6 +1,6 @@
-/* Bản dịch tiếng Anh: Cấu trúc 3D */
+/* Bản dịch tiếng Anh: Cấu trúc phân tử */
 I18N.add({
-'Cấu trúc 3D':'3D Structures','Chủ đề':'Topics',
+'Cấu trúc phân tử':'Molecular Structure','Chủ đề':'Topics',
 'Xem mô hình phân tử theo bài học: xoay, phóng to, đổi mô hình que – bi hoặc đặc, xem cặp electron không liên kết, đo độ dài và góc liên kết.':'View molecular models lesson by lesson: rotate, zoom, switch between ball-and-stick and space-filling, show lone pairs, measure bond lengths and angles.',
 'Thư viện phân tử':'Molecule library','Tìm phân tử…':'Search molecules…','Tìm phân tử':'Search molecules','Không tìm thấy phân tử phù hợp.':'No matching molecule.','Mở rộng':'Extension',
 'Kiểu mô hình':'Model style','Nhãn':'Labels','Que – bi':'Ball and stick','Đặc':'Space-filling','Que':'Sticks','Không nhãn':'No labels','Nguyên tố':'Element','Số thứ tự':'Index',
@@ -16,7 +16,7 @@ I18N.add({
 'Yêu cầu cần đạt':'Learning outcomes','Mục mở rộng, ngoài yêu cầu cần đạt.':'Extension item, beyond the required outcomes.',
 'Đã tạo':'Created','Đã mở':'Opened','Không mở được tệp: ':'Could not open the file: ','Không lưu được tệp: ':'Could not save the file: ','Đang có một hộp thoại lưu tệp, hãy thử lại sau giây lát.':'A save dialog is already open; please try again in a moment.',
 'Phân hệ NoteMath đang tạm dừng nên chưa gửi được.':'NoteMath is paused, so the image could not be sent.','Không tìm thấy phân tử để mở lại.':'The molecule to reopen was not found.',
-'Mở lại ở Cấu trúc 3D':'Reopen in 3D Structures',
+'Mở lại ở Cấu trúc phân tử':'Reopen in Molecular Structure',
 /* hình học */
 'Đường thẳng':'Linear','Tam giác phẳng':'Trigonal planar','Gấp khúc (chữ V)':'Bent (V-shaped)','Tứ diện':'Tetrahedral','Chóp tam giác':'Trigonal pyramidal',
 'Lưỡng chóp tam giác':'Trigonal bipyramidal','Bập bênh':'Seesaw','Chữ T':'T-shaped','Bát diện':'Octahedral','Chóp vuông':'Square pyramidal','Vuông phẳng':'Square planar',

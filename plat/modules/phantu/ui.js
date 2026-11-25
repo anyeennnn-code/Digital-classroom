@@ -1,4 +1,4 @@
-/* Cấu trúc 3D – giao diện phân hệ (#phan-tu). Đợt 1: thư viện theo bài, xem 3D, kiểu que – bi / đặc / que, nhãn,
+/* Cấu trúc phân tử – giao diện phân hệ (#phan-tu). Đợt 1: thư viện theo bài, xem 3D, kiểu que – bi / đặc / que, nhãn,
    cặp electron không liên kết, đo độ dài – góc – góc nhị diện, tải PNG, lưu / mở tệp, gửi sang NoteMath (mở lại đúng chỗ). */
 (function(){
 const D=window.PT_DATA, M=window.PT_MODEL, G=window.PT_GEOM, LIB=window.PT_LIB;

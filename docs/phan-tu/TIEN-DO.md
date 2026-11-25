@@ -1,11 +1,11 @@
-# Cấu trúc 3D – tiến độ
+# Cấu trúc phân tử – tiến độ
 
 ## Đợt 1 (phiên bản 99, 24–25/11/2026) – xong, chờ giáo viên duyệt
 
 **Phân hệ và đăng kí**
 - Phân hệ `#phan-tu`, mục thứ 10 trên thanh phân hệ (sau Mô phỏng).
 - Màu theo Phiếu học tập (giáo viên chọn 25/11/2026): `--mod:#E64980`, `--mod-ink:#C92A6B`.
-- Tên phân hệ “Cấu trúc 3D” (giáo viên đổi 25/11/2026, trước là “Phân tử 3D”); đường dẫn `#phan-tu`, module `phantu` giữ nguyên.
+- Tên phân hệ “Cấu trúc phân tử” (giáo viên đổi 25/11/2026, trước là “Phân tử 3D”); đường dẫn `#phan-tu`, module `phantu` giữ nguyên.
 - Thanh chủ đề `#ptTopics` (6 chủ đề) như hàng chủ đề của Thí nghiệm ảo; thư viện chỉ hiện phân tử của chủ đề đang chọn, ô tìm tìm trong mọi chủ đề.
 - Yêu cầu cần đạt hiện không kèm dòng trích dẫn chương trình (giáo viên yêu cầu).
 - Biểu tượng là ba quả cầu nối que.
@@ -26,7 +26,7 @@
 **Xuất và lưu**
 - Tải PNG có nền / không nền.
 - Lưu và mở tệp `.phantu.json`.
-- Gửi sang NoteMath; “Mở lại ở Cấu trúc 3D” mở đúng phân tử và đúng kiểu mô hình.
+- Gửi sang NoteMath; “Mở lại ở Cấu trúc phân tử” mở đúng phân tử và đúng kiểu mô hình.
 - Tải lại trang vẫn giữ phân tử đang mở.
 
 **Kiểm thử**
@@ -38,4 +38,4 @@
 
 **Còn mở**
 - Màu chính thức của phân hệ.
-- `t_ui3.py` đã hỏng từ trước phiên bản 99, do bộ chọn cũ `#v-mo-phong #bdLib` của Mô phỏng. Đã thêm bước chụp Cấu trúc 3D nhưng bước đó chưa chạy tới được.
+- `t_ui3.py` đã hỏng từ trước phiên bản 99, do bộ chọn cũ `#v-mo-phong #bdLib` của Mô phỏng. Đã thêm bước chụp Cấu trúc phân tử nhưng bước đó chưa chạy tới được.

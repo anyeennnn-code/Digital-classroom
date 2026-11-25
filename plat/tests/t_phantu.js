@@ -1,4 +1,4 @@
-// Cấu trúc 3D (đợt 1, phiên bản 99): thư viện mở được mọi mục, xoay, phóng to, kiểu que – bi / đặc / que, nhãn, cặp electron không liên kết,
+// Cấu trúc phân tử (đợt 1, phiên bản 99): thư viện mở được mọi mục, xoay, phóng to, kiểu que – bi / đặc / que, nhãn, cặp electron không liên kết,
 // chọn nguyên tử – kiểu VSEPR, đo độ dài / góc / góc nhị diện, Tải PNG (có nền / không nền), Lưu – Mở tệp, Gửi sang NoteMath rồi Mở lại đúng phân tử,
 // tải lại trang giữ phân tử, English, tối, 400 px, tốc độ vẽ, không lỗi JS. Chạy trong plat: node tests/t_phantu.js
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs'); const http = require('http');
@@ -22,7 +22,7 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   const pick = async (k) => { const g = await p.evaluate((x) => PT_LIB.byKey[x].g, k); await p.click('#ptTopics [data-k="' + g + '"]'); await p.click('.pt-item[data-k="' + k + '"]'); };
 
   // 1. phân hệ có trên thanh, mở mặc định CH4
-  check('liên kết Cấu trúc 3D trên thanh phân hệ', await p.$eval('#side a[data-v="phan-tu"]', (a) => a.offsetParent !== null && /Cấu trúc 3D/.test(a.textContent)));
+  check('liên kết Cấu trúc phân tử trên thanh phân hệ', await p.$eval('#side a[data-v="phan-tu"]', (a) => a.offsetParent !== null && /Cấu trúc phân tử/.test(a.textContent)));
   check('mở phân hệ: mặc định methane', await p.evaluate(() => PHANTU.state.k === 'CH4' && PHANTU.state.n === 5 && /CH₄/.test(document.querySelector('#ptInfo').textContent)));
   // 2. mọi mục thư viện mở được và vẽ có điểm ảnh
   const all = await p.evaluate(async () => { const w = (t) => new Promise((o) => setTimeout(o, t)); const bad = []; const keys = PT_LIB.items.map((x) => x.k);
@@ -31,13 +31,13 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
       if (n < 20 || PHANTU.state.k !== key) bad.push(key); }
     return { n: keys.length, bad }; });
   check('mở được mọi mục thư viện (' + all.n + ' phân tử), mỗi mục đều vẽ ra hình', all.n >= 50 && !all.bad.length, all.bad.join(','));
-  // 2b. thanh chủ đề như Thí nghiệm ảo, màu như Phiếu học tập, tên Cấu trúc 3D
+  // 2b. thanh chủ đề như Thí nghiệm ảo, màu như Phiếu học tập, tên Cấu trúc phân tử
   const tp = await p.evaluate(() => { const T = [...document.querySelectorAll('#ptTopics button')]; const cur = T.find((b) => b.getAttribute('aria-selected') === 'true');
     const v = document.querySelector('#v-phan-tu'); return { n: T.length, cur: cur && cur.dataset.k, nItems: document.querySelectorAll('#ptLib .pt-item').length,
       mod: getComputedStyle(v).getPropertyValue('--mod').trim(), modP: getComputedStyle(document.querySelector('#v-phieu')).getPropertyValue('--mod').trim(), mc: document.querySelector('#side a[data-v="phan-tu"]').style.getPropertyValue('--mc'),
       h1: v.querySelector('h1').textContent, hsx: document.querySelector('#ptTopics').classList.contains('hsx') }; });
   check('thanh chủ đề: 6 chủ đề, đang chọn chủ đề của phân tử đang mở (glycine → Ester, carbohydrate…)', tp.n === 6 && tp.cur === 'n12' && tp.nItems === 8, JSON.stringify(tp));
-  check('tên “Cấu trúc 3D”, màu như Phiếu học tập (#E64980), thanh chủ đề cuộn ngang', tp.h1 === 'Cấu trúc 3D' && /E64980/i.test(tp.mod) && tp.mod.toUpperCase() === tp.modP.toUpperCase() && /E64980/i.test(tp.mc) && tp.hsx, JSON.stringify(tp));
+  check('tên “Cấu trúc phân tử”, màu như Phiếu học tập (#E64980), thanh chủ đề cuộn ngang', tp.h1 === 'Cấu trúc phân tử' && /E64980/i.test(tp.mod) && tp.mod.toUpperCase() === tp.modP.toUpperCase() && /E64980/i.test(tp.mc) && tp.hsx, JSON.stringify(tp));
   await p.click('#ptTopics [data-k="hc"]');
   check('bấm chủ đề Hydrocarbon: thư viện chỉ còn 14 phân tử của chủ đề', await p.evaluate(() => { const it = [...document.querySelectorAll('#ptLib .pt-item')]; return it.length === 14 && it.every((x) => PT_LIB.byKey[x.dataset.k].g === 'hc') && document.querySelectorAll('#ptLib .pt-grp').length === 1; }));
   // 3. tìm kiếm (tìm trong mọi chủ đề)
@@ -97,7 +97,7 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
     const N = window.NoteMath, img = N.store.currentPage().objects.filter((o) => o.type === 'image').pop();
     N.tools.activate('edit.select'); N.registry._context('edit').state.sel = new Set([img.id]); N.bus.emit('tool:options-refresh', {}); await w(200);
     const bt = document.querySelector('#nm-tool-options [data-opensource]'); const lab = bt ? bt.textContent : ''; if (bt) bt.click(); await w(600); return { lab, hash: location.hash, st: PHANTU.state }; }, sent.o.source);
-  check('NoteMath: nút “Mở lại ở Cấu trúc 3D” mở đúng SO₂ ở kiểu đặc', /Cấu trúc 3D/.test(reo.lab) && reo.hash === '#phan-tu' && reo.st.k === 'SO2' && reo.st.style === 'sf', JSON.stringify(reo));
+  check('NoteMath: nút “Mở lại ở Cấu trúc phân tử” mở đúng SO₂ ở kiểu đặc', /Cấu trúc phân tử/.test(reo.lab) && reo.hash === '#phan-tu' && reo.st.k === 'SO2' && reo.st.style === 'sf', JSON.stringify(reo));
   // 8. tải lại trang giữ phân tử và kiểu
   await pick('benzene'); await p.click('#ptLabels [data-k="idx"]'); await p.waitForTimeout(200); await p.reload(); await p.waitForTimeout(1200);
   const rl = await p.evaluate(() => ({ st: PHANTU.state, h: location.hash, ls: localStorage.getItem('phs.phantu.last') && localStorage.getItem('phs.phantu.last').slice(0, 80) }));
@@ -113,7 +113,7 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   const en = await p.evaluate(() => { const v = document.querySelector('#v-phan-tu'); const txt = [...v.querySelectorAll('.vhead,.pt-bar,.pt-out,#ptInfo .pt-dl dt,.pt-hint')].map((e) => e.textContent).join(' ');
     return { h1: v.querySelector('h1').textContent, viet: (txt.match(/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/gi) || []).join(''), sw: document.documentElement.scrollWidth,
       bg: getComputedStyle(document.body).backgroundColor }; });
-  check('English: tiêu đề 3D Structures, không còn chữ tiếng Việt ở thanh công cụ và khung thông tin', en.h1 === '3D Structures' && !en.viet, en.viet);
+  check('English: tiêu đề Molecular Structure, không còn chữ tiếng Việt ở thanh công cụ và khung thông tin', en.h1 === 'Molecular Structure' && !en.viet, en.viet);
   check('giao diện tối', /rgb\((\d+)/.test(en.bg) && +en.bg.match(/rgb\((\d+)/)[1] < 60, en.bg);
   check('400 px không cuộn ngang', en.sw <= 401, String(en.sw));
   await p.close();

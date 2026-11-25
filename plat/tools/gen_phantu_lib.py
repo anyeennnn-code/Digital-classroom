@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sinh tọa độ 3D cho thư viện phân tử của phân hệ Cấu trúc 3D: modules/phantu/lib_data.js.
+"""Sinh tọa độ 3D cho thư viện phân tử của phân hệ Cấu trúc phân tử: modules/phantu/lib_data.js.
 
 Chạy một lần khi soạn thư viện (trang không cần RDKit, không cần mạng):
 
