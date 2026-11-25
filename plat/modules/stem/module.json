@@ -15,6 +15,7 @@
         "stem_shop.js",
         "yc.js",
         "phan_loai.js",
+        "ban_ve.js",
         "en.js"
     ],
     "deps": [
