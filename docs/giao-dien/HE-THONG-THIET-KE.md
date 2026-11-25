@@ -145,3 +145,13 @@ Khối CSS “Phiên bản 77” cuối `plat/modules/notemath/view.html`, dùng
 - Biểu tượng: quỹ đạo quanh hạt nhân (ba elip xoay 0°, 60°, 120° và chấm tâm), nét 1,8 như các biểu tượng khác.
 - Mục trong danh mục: tên, nhãn lớp, hàng huy hiệu nhỏ 11 px – `MP` (màu phân hệ nhạt), `Đang chuyển đổi` (cam nhạt), `Mở rộng` (viền xám). Mục đang mở tô đặc, huy hiệu nền trắng mờ.
 - Thanh phân hệ có 9 phân hệ: ở màn hình rộng ô biểu tượng 34 px, đệm dọc 6/5 px.
+
+## Phiên bản 99 – phân hệ Phân tử 3D
+
+- Màu **tạm** xanh ngọc: `#v-phan-tu{--mod:#0CA678;--mod-ink:#087F5B}`. Chữ trắng trên `--mod-ink` đạt AA. Sắc độ 162°, nằm giữa Thí nghiệm ảo (#2B9348, 140°) và Giả lập máy tính (#0B7285, 190°). Giáo viên sẽ chọn màu chính thức trong 3–4 phương án.
+- Biểu tượng: ba quả cầu nối que, nét một màu 1,8 px.
+- Thanh phân hệ có 10 mục. Từ 901 px ô biểu tượng 30 px, lề trên dưới 4/3 px, để màn hình cao 860 px vẫn thấy đủ (khối CSS “Phiên bản 99” cuối `shell.html`).
+- Bên trong phân hệ:
+  - Ba cột thư viện | khung 3D | thông tin; ≤ 1250 px khung thông tin xuống dưới; ≤ 900 px một cột.
+  - Nút “Gửi sang NoteMath” dùng `.btn.go`.
+  - Cặp electron không liên kết vẽ màu tím nhạt, sáng hơn ở giao diện tối.

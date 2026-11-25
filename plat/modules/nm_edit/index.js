@@ -287,7 +287,7 @@ __exp.default = {
         btn('⟳ ' + t('Xoay 90°'), 'Xoay 90°', () => ctx.commands.execute('media.rotateImage', objs[0].id)),
         btn('✂ ' + t('Cắt ảnh'), 'Cắt ảnh', () => ctx.commands.execute('media.cropImage', objs[0].id)));
       // hình chụp từ ToánPad, bàn thí nghiệm… (data.source): mở lại đúng chỗ đã tạo
-      if (objs.length === 1 && objs[0].data?.source) el.append(sep(), h('button', { class: 'btn small', type: 'button', dataset: { opensource: '' }, text: t('Mở lại ở {app}', { app: t({ toanpad: 'ToánPad', lab: 'Thí nghiệm ảo', mophong: 'Mô phỏng' }[(window.MOPHONG && window.MOPHONG.find(objs[0].data.source)) ? 'mophong' : objs[0].data.source.app] || 'nơi tạo') }), onclick: () => ctx.bus.emit('content:open-source', { id: objs[0].id, source: objs[0].data.source }) }));
+      if (objs.length === 1 && objs[0].data?.source) el.append(sep(), h('button', { class: 'btn small', type: 'button', dataset: { opensource: '' }, text: t('Mở lại ở {app}', { app: t({ toanpad: 'ToánPad', lab: 'Thí nghiệm ảo', mophong: 'Mô phỏng', phantu: 'Phân tử 3D' }[(window.MOPHONG && window.MOPHONG.find(objs[0].data.source)) ? 'mophong' : objs[0].data.source.app] || 'nơi tạo') }), onclick: () => ctx.bus.emit('content:open-source', { id: objs[0].id, source: objs[0].data.source }) }));
       if (ctx.isFeatureEnabled('stylebar')) {
         const op = objs[0].style.opacity ?? 1;
         el.append(sep(), h('span', { class: 'opt-label', text: t('Màu') }),

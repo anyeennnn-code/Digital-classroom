@@ -21,7 +21,7 @@ const PHS=(function(){ const E={}, seen={};
 /* ----- điều hướng theo #hash ----- */
 /* cờ tạm ẩn liên kết (kế hoạch tách Thí nghiệm ảo – Mô phỏng): bật lại thì hiện nút sang ToánPad, Giả lập máy tính trong Mô phỏng và Thí nghiệm ảo */
 const PHS_FLAGS=window.PHS_FLAGS=Object.assign({mophong_casio:false,mophong_toanpad:false,thinghiem_casio:false},window.PHS_FLAGS||{});
-const VIEWS=['notemath','soan-de','mo-phong','thi-nghiem','stem','toan','video','may-tinh','phieu'], ONSHOW={}, ONHIDE={};
+const VIEWS=['notemath','soan-de','mo-phong','phan-tu','thi-nghiem','stem','toan','video','may-tinh','phieu'], ONSHOW={}, ONHIDE={};
 let curView='';
 function route(){ let h=(location.hash||'').slice(1); if(VIEWS.indexOf(h)<0||!$('#v-'+h)) h=VIEWS[0];
   if(h===curView) return; if(curView&&ONHIDE[curView]) try{ ONHIDE[curView](); }catch(e){ PHS.err(curView,e,'rời phân hệ'); }

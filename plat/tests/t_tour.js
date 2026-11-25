@@ -42,7 +42,7 @@ const URL = 'file://' + path.resolve('dist/index.html');
       const found = await TOUR.count(v); out[v] = found + '/' + TOUR.steps[v].length; }
     return out; });
   check('ToánPad: hướng dẫn chỉ đúng 5 vùng bên trong khung (thẻ, nhập liệu, thanh trên hình, Hiển thị, Gửi sang NoteMath)', cover.toan === '5/5', cover.toan);
-  check('Mọi phân hệ (9): tìm được vùng cho ít nhất 2 gợi ý', Object.keys(cover).length === 9 && Object.values(cover).every((x) => +x.split('/')[0] >= 2), JSON.stringify(cover));
+  check('Mọi phân hệ (10): tìm được vùng cho ít nhất 2 gợi ý', Object.keys(cover).length === 10 && Object.values(cover).every((x) => +x.split('/')[0] >= 2), JSON.stringify(cover));
   await p.close();
 
   p = await open({ width: 1440, height: 900 }, 'may-tinh', { 'phs.lang': '"en"', 'phs.theme': '"dark"' }); s = await state(p);

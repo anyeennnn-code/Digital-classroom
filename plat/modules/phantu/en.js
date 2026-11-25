@@ -1,0 +1,58 @@
+/* Bản dịch tiếng Anh: Phân tử 3D */
+I18N.add({
+'Phân tử 3D':'3D Molecules',
+'Xem mô hình phân tử theo bài học: xoay, phóng to, đổi mô hình que – bi hoặc đặc, xem cặp electron không liên kết, đo độ dài và góc liên kết.':'View molecular models lesson by lesson: rotate, zoom, switch between ball-and-stick and space-filling, show lone pairs, measure bond lengths and angles.',
+'Thư viện phân tử':'Molecule library','Tìm phân tử…':'Search molecules…','Tìm phân tử':'Search molecules','Không tìm thấy phân tử phù hợp.':'No matching molecule.','Mở rộng':'Extension',
+'Kiểu mô hình':'Model style','Nhãn':'Labels','Que – bi':'Ball and stick','Đặc':'Space-filling','Que':'Sticks','Không nhãn':'No labels','Nguyên tố':'Element','Số thứ tự':'Index',
+'Cặp electron không liên kết':'Lone pairs','Tự xoay':'Spin','Đặt lại góc nhìn':'Reset view','Bỏ chọn':'Clear selection',
+'Mô hình phân tử 3D: kéo để xoay, lăn chuột để phóng to':'3D molecular model: drag to rotate, scroll to zoom',
+'Kéo để xoay · lăn chuột hoặc chụm hai ngón để phóng to · Shift + kéo để dời · bấm nguyên tử để chọn (2, 3, 4 nguyên tử: độ dài, góc, góc nhị diện) · Esc bỏ chọn.':'Drag to rotate · scroll or pinch to zoom · Shift + drag to pan · click atoms to select (2, 3, 4 atoms: distance, angle, dihedral) · Esc clears the selection.',
+'Tải PNG':'Download PNG','Ảnh':'Image','Có nền':'With background','Không nền':'Transparent','Lưu tệp':'Save file','Mở tệp':'Open file','Gửi sang NoteMath':'Send to NoteMath',
+'Chọn một phân tử trong thư viện.':'Pick a molecule from the library.','Phân tử tự dựng':'Custom molecule',
+'Công thức phân tử':'Molecular formula','Khối lượng mol':'Molar mass','Số nguyên tử':'Atoms','Điện tích':'Charge',
+'Nguyên tử đang chọn':'Selected atom','Số liên kết':'Bonded atoms','Kiểu VSEPR':'VSEPR type','Hình học quanh nguyên tử':'Geometry around the atom','Lai hóa':'Hybridisation','Góc liên kết tham khảo':'Reference bond angle',
+'Độ dài liên kết / khoảng cách':'Bond length / distance','Góc':'Angle','Góc nhị diện':'Dihedral angle',
+'Bấm một nguyên tử để xem kiểu VSEPR, lai hóa; bấm thêm 1, 2, 3 nguyên tử để đo độ dài, góc, góc nhị diện.':'Click an atom to see its VSEPR type and hybridisation; click 1, 2 or 3 more atoms to measure a distance, an angle or a dihedral angle.',
+'Yêu cầu cần đạt':'Learning outcomes','Chương trình môn Hóa học 2018':'2018 Chemistry curriculum','Mục mở rộng, ngoài yêu cầu cần đạt.':'Extension item, beyond the required outcomes.',
+'Đã tạo':'Created','Đã mở':'Opened','Không mở được tệp: ':'Could not open the file: ','Không lưu được tệp: ':'Could not save the file: ','Đang có một hộp thoại lưu tệp, hãy thử lại sau giây lát.':'A save dialog is already open; please try again in a moment.',
+'Phân hệ NoteMath đang tạm dừng nên chưa gửi được.':'NoteMath is paused, so the image could not be sent.','Không tìm thấy phân tử để mở lại.':'The molecule to reopen was not found.',
+'Mở lại ở Phân tử 3D':'Reopen in 3D Molecules',
+/* hình học */
+'Đường thẳng':'Linear','Tam giác phẳng':'Trigonal planar','Gấp khúc (chữ V)':'Bent (V-shaped)','Tứ diện':'Tetrahedral','Chóp tam giác':'Trigonal pyramidal',
+'Lưỡng chóp tam giác':'Trigonal bipyramidal','Bập bênh':'Seesaw','Chữ T':'T-shaped','Bát diện':'Octahedral','Chóp vuông':'Square pyramidal','Vuông phẳng':'Square planar',
+'< 120°':'< 120°','90° và 120°':'90° and 120°','≈ 90° và ≈ 120°':'≈ 90° and ≈ 120°','≈ 90°':'≈ 90°',
+/* nhóm bài */
+'Liên kết hóa học':'Chemical bonding','Hình học phân tử – VSEPR, lai hóa':'Molecular geometry – VSEPR, hybridisation','Cấu tạo hợp chất hữu cơ, đồng phân':'Structure of organic compounds, isomers',
+'Hydrocarbon':'Hydrocarbons','Alcohol, phenol, hợp chất carbonyl, carboxylic acid':'Alcohols, phenols, carbonyl compounds, carboxylic acids','Ester, carbohydrate, amine, amino acid':'Esters, carbohydrates, amines, amino acids',
+'Hóa học 10':'Chemistry 10','Hóa học 11':'Chemistry 11','Hóa học 12':'Chemistry 12','Chuyên đề 10.1':'Topic 10.1',
+/* phân tử */
+'Hydrogen (H₂) – liên kết đơn':'Hydrogen (H₂) – single bond','Chlorine (Cl₂)':'Chlorine (Cl₂)','Oxygen (O₂) – liên kết đôi':'Oxygen (O₂) – double bond','Nitơ (N₂) – liên kết ba':'Nitrogen (N₂) – triple bond',
+'Hydrogen chloride':'Hydrogen chloride','Hydrogen cyanide':'Hydrogen cyanide','Ion ammonium – liên kết cho nhận':'Ammonium ion – coordinate bond',
+'Nước':'Water','Ion carbonate':'Carbonate ion','2-Methylpropane (đồng phân của butane)':'2-Methylpropane (isomer of butane)','Dimethyl ether (đồng phân của ethanol)':'Dimethyl ether (isomer of ethanol)',
+'Glucose (mạch hở)':'Glucose (open chain)','α-Glucose (mạch vòng)':'α-Glucose (ring)','β-Glucose (mạch vòng)':'β-Glucose (ring)','Fructose (mạch hở)':'Fructose (open chain)',
+/* tên nguyên tố tiếng Việt (TT32/2018) */
+'nitơ':'nitrogen','natri':'sodium','nhôm':'aluminium','lưu huỳnh':'sulfur','kali':'potassium','sắt':'iron','đồng':'copper','kẽm':'zinc','bạc':'silver','thiếc':'tin','vàng':'gold','thủy ngân':'mercury','chì':'lead',
+/* yêu cầu cần đạt */
+'Trình bày được khái niệm và lấy được ví dụ về liên kết cộng hoá trị (liên kết đơn, đôi, ba) khi áp dụng quy tắc octet.':'Describe covalent bonds (single, double, triple) with examples using the octet rule.',
+'Trình bày được khái niệm về liên kết cho nhận.':'Describe the coordinate (dative) bond.',
+'Giải thích được sự hình thành liên kết σ và liên kết π qua sự xen phủ AO.':'Explain how σ and π bonds form by overlap of atomic orbitals.',
+'Lắp được mô hình phân tử, tinh thể NaCl (theo mô hình có sẵn).':'Assemble molecular models and the NaCl crystal (from a given model).',
+'Viết được công thức Lewis, sử dụng được mô hình VSEPR để dự đoán hình học cho một số phân tử đơn giản.':'Write Lewis structures and use the VSEPR model to predict the geometry of simple molecules.',
+'Trình bày được khái niệm về sự lai hoá AO (sp, sp2, sp3), vận dụng giải thích liên kết trong một số phân tử (CO2; BF3; CH4;...).':'Describe hybridisation of atomic orbitals (sp, sp2, sp3) and use it to explain bonding in some molecules (CO2, BF3, CH4…).',
+'Giải thích được hiện tượng đồng phân trong hoá học hữu cơ.':'Explain isomerism in organic chemistry.',
+'Nêu được chất đồng đẳng, chất đồng phân dựa vào công thức cấu tạo cụ thể của các hợp chất hữu cơ.':'Identify homologues and isomers from the structural formulas of organic compounds.',
+'Trình bày được đặc điểm về liên kết hoá học trong phân tử alkane, hình dạng phân tử của methane, ethane…':'Describe bonding in alkanes and the shapes of methane and ethane…',
+'Nêu được khái niệm về alkene và alkyne, công thức chung của alkene; đặc điểm liên kết, hình dạng phân tử của ethylene và acetylene.':'State what alkenes and alkynes are, the general formula of alkenes, and the bonding and shapes of ethylene and acetylene.',
+'Nêu được khái niệm và xác định được đồng phân hình học (cis, trans) trong một số trường hợp đơn giản.':'State and identify geometric (cis/trans) isomers in simple cases.',
+'… đặc điểm liên kết và hình dạng phân tử benzene.':'… the bonding and shape of the benzene molecule.',
+'… đặc điểm liên kết và hình dạng phân tử của methanol, ethanol.':'… the bonding and shapes of methanol and ethanol.',
+'… đặc điểm cấu tạo và hình dạng phân tử của phenol.':'… the structure and shape of phenol.',
+'Mô tả được đặc điểm liên kết của nhóm chức carbonyl, hình dạng phân tử của methanal, ethanal.':'Describe bonding in the carbonyl group and the shapes of methanal and ethanal.',
+'Trình bày được đặc điểm cấu tạo và hình dạng phân tử acetic acid.':'Describe the structure and shape of acetic acid.',
+'Viết được công thức cấu tạo dạng mạch hở, dạng mạch vòng và gọi được tên của một số carbohydrate: glucose và fructose…':'Write open-chain and ring structures and name some carbohydrates: glucose and fructose…',
+'Trình bày được đặc điểm cấu tạo phân tử và hình dạng phân tử methylamine và aniline.':'Describe the structure and shape of methylamine and aniline.',
+/* hướng dẫn lần đầu */
+'Thư viện theo bài':'Lesson library','Phân tử xếp theo bài học của chương trình Hóa học 2018; bấm để mở.':'Molecules grouped by lesson of the 2018 Chemistry curriculum; click to open.',
+'Mô hình 3D':'3D model','Kéo để xoay, lăn chuột để phóng to; bấm nguyên tử để xem kiểu VSEPR, bấm thêm để đo góc.':'Drag to rotate, scroll to zoom; click an atom to see its VSEPR type, click more atoms to measure angles.',
+'Kiểu mô hình, nhãn':'Model style, labels','Đổi que – bi / đặc / que, hiện nhãn, cặp electron không liên kết.':'Switch ball-and-stick / space-filling / sticks, show labels and lone pairs.'
+});

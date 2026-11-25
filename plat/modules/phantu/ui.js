@@ -1,0 +1,135 @@
+/* Phân tử 3D – giao diện phân hệ (#phan-tu). Đợt 1: thư viện theo bài, xem 3D, kiểu que – bi / đặc / que, nhãn,
+   cặp electron không liên kết, đo độ dài – góc – góc nhị diện, tải PNG, lưu / mở tệp, gửi sang NoteMath (mở lại đúng chỗ). */
+(function(){
+const D=window.PT_DATA, M=window.PT_MODEL, G=window.PT_GEOM, LIB=window.PT_LIB;
+const T=(s,o)=>window.I18N?I18N.t(s,o):s;
+const S={k:null,name:'',file:null,mol:null,style:'bs',labels:'none',lp:false,spin:false,q:''};
+let V=null, ready=false;
+
+const saved=store.get('phantu.last',null);
+if(saved&&typeof saved==='object'){ ['style','labels','lp'].forEach(x=>{ if(saved[x]!=null) S[x]=saved[x]; }); }
+
+/* ---------- tải tệp: claude.ai dùng khả năng downloads, nơi khác tải bình thường ---------- */
+const ascii=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^\x20-\x7e]/g,'').replace(/[\\/:*?"<>|]+/g,'_').replace(/\s+/g,'-').trim()||'phan-tu';
+function saveFile(blob,name){ name=ascii(name);
+  cap('downloads').then(dl=>{
+    if(dl) return dl.save({filename:name,data:blob}).then(()=>toast(T('Đã tạo')+' '+name)).catch(er=>{ if(!er||er.code!=='declined') toast(er&&er.code==='rate_limited'?T('Đang có một hộp thoại lưu tệp, hãy thử lại sau giây lát.'):T('Không lưu được tệp: ')+((er&&er.message)||er)); });
+    const u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); }); }
+
+/* ---------- thư viện ---------- */
+function libHtml(){ const q=S.q.trim().toLowerCase();
+  return LIB.groups.map(g=>{ const its=LIB.items.filter(it=>it.g===g.id&&(!q||(T(it.n)+' '+it.n+' '+formulaOf(it.k)).toLowerCase().indexOf(q)>=0));
+    if(!its.length) return '';
+    return '<div class="pt-grp"><h3>'+esc(g.n)+' <small>'+esc(g.lop)+'</small></h3>'+its.map(it=>'<button type="button" class="pt-item" data-k="'+esc(it.k)+'"'+(it.k===S.k?' aria-current="true"':'')+'><span>'+esc(it.n)+'</span><small>'+esc(formulaOf(it.k))+(it.ext?' · <i>'+esc(T('Mở rộng'))+'</i>':'')+'</small></button>').join('')+'</div>'; }).join('')||'<p class="hint">'+esc(T('Không tìm thấy phân tử phù hợp.'))+'</p>'; }
+const fcache={}; function formulaOf(k){ if(fcache[k]) return fcache[k]; if(LIB.form[k]) return fcache[k]=LIB.form[k]; const d=LIB.data(k); return fcache[k]=d?M.formula(M.fromLib(d)).text:''; }
+function renderLib(){ const el=$('#ptLib'); if(el) el.innerHTML=libHtml(); }
+
+/* ---------- mở phân tử ---------- */
+function openKey(k,view){ const d=LIB.data(k), it=LIB.byKey[k]; if(!d||!it) return false;
+  S.k=k; S.file=null; S.name=it.n; S.mol=M.fromLib(d); V.sel=[]; V.setMol(S.mol); if(view) V.setView(view); renderLib(); info(); persist(); return true; }
+function openMol(m,name,view){ S.k=null; S.file=true; S.name=name||T('Phân tử tự dựng'); S.mol=m; V.sel=[]; V.setMol(m); if(view) V.setView(view); renderLib(); info(); persist(); }
+function persist(){ const o={style:S.style,labels:S.labels,lp:S.lp,view:V?V.view():null};
+  if(S.k) o.k=S.k; else if(S.mol) { o.file=M.toFile(S.mol,{name:S.name}); }
+  store.set('phantu.last',o); }
+
+/* ---------- số đo ---------- */
+function measure(){ const s=V?V.sel:[], m=S.mol; if(!m) return null;
+  if(s.length===2) return {k:'d',v:G.dist(m,s[0],s[1]),t:vn(G.dist(m,s[0],s[1]),3)+' Å'};
+  if(s.length===3) return {k:'a',v:G.angle(m,s[0],s[1],s[2]),t:vn(G.angle(m,s[0],s[1],s[2]),1)+'°'};
+  if(s.length===4) return {k:'t',v:G.dihedral(m,s[0],s[1],s[2],s[3]),t:vn(G.dihedral(m,s[0],s[1],s[2],s[3]),1)+'°'};
+  return null; }
+const lab=(i)=>{ const a=S.mol.atoms[i]; return a.el+(i+1); };
+
+/* ---------- khung thông tin ---------- */
+function info(){ const el=$('#ptInfo'); if(!el) return; const m=S.mol;
+  if(!m){ el.innerHTML='<p class="hint">'+esc(T('Chọn một phân tử trong thư viện.'))+'</p>'; return; }
+  const f=M.formula(m), it=S.k?LIB.byKey[S.k]:null, g=it?LIB.group(it.g):null, q=M.charge(m);
+  let h='<h3 class="pt-name">'+esc(T(S.name))+'</h3><dl class="pt-dl">'+
+    '<dt>'+esc(T('Công thức phân tử'))+'</dt><dd class="pt-f">'+esc(S.k&&LIB.form[S.k]?LIB.form[S.k]:f.text)+'</dd>'+
+    '<dt>'+esc(T('Khối lượng mol'))+'</dt><dd>'+vn(M.mass(m),2)+' g/mol</dd>'+
+    '<dt>'+esc(T('Số nguyên tử'))+'</dt><dd>'+m.atoms.length+'</dd>'+
+    (q?'<dt>'+esc(T('Điện tích'))+'</dt><dd>'+(q>0?'+':'−')+Math.abs(q)+'</dd>':'')+'</dl>';
+  const s=V.sel;
+  if(s.length===1){ const i=s[0], a=m.atoms[i], e=D.get(a.el), d=G.domains(m,i), sh=G.shape(d.X,d.E), hy=G.hyb(d), ra=G.refAngle(d.X,d.E);
+    h+='<div class="pt-sel"><h4>'+esc(T('Nguyên tử đang chọn'))+': '+esc(lab(i))+'</h4><dl class="pt-dl">'+
+      '<dt>'+esc(T('Nguyên tố'))+'</dt><dd>'+esc(T(e.n))+' ('+esc(a.el)+', Z = '+e.Z+')</dd>'+
+      '<dt>'+esc(T('Số liên kết'))+'</dt><dd>'+d.X+'</dd>'+
+      (!d.tm&&a.el!=='H'?'<dt>'+esc(T('Cặp electron không liên kết'))+'</dt><dd>'+d.E+'</dd>':'')+
+      (d.X>=2&&!d.tm?'<dt>'+esc(T('Kiểu VSEPR'))+'</dt><dd>'+esc(d.axe.replace(/\d+/g,n=>M.sub(n)))+'</dd>'+
+        (sh?'<dt>'+esc(T('Hình học quanh nguyên tử'))+'</dt><dd>'+esc(T(sh))+'</dd>':'')+
+        (hy?'<dt>'+esc(T('Lai hóa'))+'</dt><dd>'+esc(hy)+'</dd>':'')+
+        (ra?'<dt>'+esc(T('Góc liên kết tham khảo'))+'</dt><dd>'+esc(ra.t?T(ra.t):vn(ra.v,1)+'°')+'</dd>':''):'')+
+      '</dl></div>'; }
+  const ms=measure();
+  if(ms){ const nm={d:'Độ dài liên kết / khoảng cách',a:'Góc',t:'Góc nhị diện'}[ms.k];
+    h+='<div class="pt-sel"><h4>'+esc(T(nm))+'</h4><p class="pt-meas"><b>'+esc(s.map(lab).join(ms.k==='d'?' – ':'–'))+'</b> = '+esc(ms.t)+'</p></div>'; }
+  if(!s.length) h+='<p class="hint">'+esc(T('Bấm một nguyên tử để xem kiểu VSEPR, lai hóa; bấm thêm 1, 2, 3 nguyên tử để đo độ dài, góc, góc nhị diện.'))+'</p>';
+  if(g) h+='<div class="pt-yc"><h4>'+esc(T('Yêu cầu cần đạt'))+' · '+esc(T(g.lop))+'</h4><ul>'+g.yc.map(y=>'<li>'+esc(y)+'</li>').join('')+'</ul><p class="hint">'+esc(T('Chương trình môn Hóa học 2018'))+' ('+esc(g.src)+')'+(it&&it.ext?' · '+esc(T('Mục mở rộng, ngoài yêu cầu cần đạt.')):'')+'</p></div>';
+  el.innerHTML=h; }
+
+/* ---------- thanh công cụ ---------- */
+function bar(){ seg($('#ptStyle'),[['bs','Que – bi'],['sf','Đặc'],['stick','Que']],S.style,k=>{ S.style=k; V.style=k; V.redraw(); persist(); });
+  seg($('#ptLabels'),[['none','Không nhãn'],['el','Nguyên tố'],['idx','Số thứ tự']],S.labels,k=>{ S.labels=k; V.labels=k; V.redraw(); persist(); });
+  const lp=$('#ptLP'); lp.setAttribute('aria-pressed',String(S.lp)); const sp=$('#ptSpin'); sp.setAttribute('aria-pressed',String(S.spin)); }
+
+function pngAsk(){ const box=$('#ptPngAsk'); box.hidden=!box.hidden; }
+function exportPng(transparent){ $('#ptPngAsk').hidden=true; if(!S.mol) return;
+  const c=V.toCanvas(2,transparent,'#FFFFFF'); c.toBlob(b=>{ if(b) saveFile(b,(S.name||'phan-tu')+'.png'); },'image/png'); }
+function saveJson(){ if(!S.mol) return; const o=M.toFile(S.mol,{name:S.name,lib:S.k||null,view:V.view()});
+  saveFile(new Blob([JSON.stringify(o)],{type:'application/json'}),(S.name||'phan-tu')+'.phantu.json'); }
+function openJson(f){ if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const o=JSON.parse(String(r.result)); const m=M.fromFile(o);
+    if(o.lib&&LIB.byKey[o.lib]&&JSON.stringify(M.toFile(M.fromLib(LIB.data(o.lib))).mol)===JSON.stringify(M.toFile(m).mol)) openKey(o.lib,o.view); else openMol(m,o.name,o.view); toast(T('Đã mở')+' '+(o.name||f.name)); }
+  catch(e){ toast(T('Không mở được tệp: ')+(e.message||e)); } }; r.readAsText(f); }
+function toNoteMath(){ if(!S.mol) return; if(!window.NOTEMATH){ toast(T('Phân hệ NoteMath đang tạm dừng nên chưa gửi được.')); return; }
+  const c=V.toCanvas(2,true), f=M.formula(S.mol);
+  const src={app:'phantu',title:S.name,view:V.view(),style:S.style,labels:S.labels,lp:S.lp};
+  if(S.k) src.k=S.k; else src.file=M.toFile(S.mol,{name:S.name});
+  window.NOTEMATH.insertImage(c.toDataURL('image/png'),{w:c.width/2,h:c.height/2,source:src,caption:T(S.name)+' ('+f.text+')'}); }
+
+/* ---------- mở lại từ NoteMath ---------- */
+function open(src){ location.hash='phan-tu'; const go=()=>{ if(!ready) init(); if(!src) return true;
+    if(src.style){ S.style=src.style; V.style=src.style; } if(src.labels){ S.labels=src.labels; V.labels=src.labels; } if(src.lp!=null){ S.lp=!!src.lp; V.lp=S.lp; }
+    bar(); let ok=false;
+    if(src.k&&LIB.byKey[src.k]) ok=openKey(src.k,src.view);
+    else if(src.file){ try{ openMol(M.fromFile(src.file),src.title||src.file.name,src.view); ok=true; }catch(e){ ok=false; } }
+    if(!ok) toast(T('Không tìm thấy phân tử để mở lại.')); return ok; };
+  return go(); }
+
+function init(){ if(ready) return; ready=true;
+  V=PT_VIEW.create($('#ptCv'),{
+    empty:()=>T('Chọn một phân tử trong thư viện.'),
+    measureText:()=>{ const ms=measure(); return ms?ms.t:''; },
+    click:(hit)=>{ if(hit.atom>=0){ const i=V.sel.indexOf(hit.atom); if(i>=0) V.sel.splice(i,1); else { if(V.sel.length>=4) V.sel=[]; V.sel.push(hit.atom); } }
+      else V.sel=[]; V.redraw(); info(); },
+    rotated:()=>{ clearTimeout(init._t); init._t=setTimeout(persist,600); }
+  });
+  V.style=S.style; V.labels=S.labels; V.lp=S.lp;
+  bar(); renderLib();
+  $('#ptLib').addEventListener('click',e=>{ const b=e.target.closest('.pt-item'); if(b) openKey(b.dataset.k); });
+  $('#ptSearch').addEventListener('input',e=>{ S.q=e.target.value; renderLib(); });
+  $('#ptLP').addEventListener('click',()=>{ S.lp=!S.lp; V.lp=S.lp; bar(); V.redraw(); persist(); });
+  $('#ptSpin').addEventListener('click',()=>{ S.spin=!S.spin; V.setSpin(S.spin); bar(); });
+  $('#ptReset').addEventListener('click',()=>{ V.reset(); persist(); });
+  $('#ptClear').addEventListener('click',()=>{ V.sel=[]; V.redraw(); info(); });
+  $('#ptPng').addEventListener('click',pngAsk);
+  $('#ptPngBg').addEventListener('click',()=>exportPng(false));
+  $('#ptPngNo').addEventListener('click',()=>exportPng(true));
+  $('#ptSave').addEventListener('click',saveJson);
+  $('#ptOpen').addEventListener('click',()=>$('#ptFile').click());
+  $('#ptFile').addEventListener('change',e=>{ openJson(e.target.files[0]); e.target.value=''; });
+  $('#ptNM').addEventListener('click',toNoteMath);
+  document.addEventListener('keydown',e=>{ if(location.hash!=='#phan-tu') return; if(e.key==='Escape'&&V.sel.length){ V.sel=[]; V.redraw(); info(); } });
+  if(window.THEME&&THEME.on) THEME.on(()=>V.redraw());
+  if(window.I18N&&I18N.on) I18N.on(()=>{ renderLib(); info(); V.redraw(); });
+  // mở lại phân tử lần trước
+  const last=store.get('phantu.last',null); let ok=false;
+  if(last&&last.k&&LIB.byKey[last.k]) ok=openKey(last.k,last.view);
+  else if(last&&last.file){ try{ openMol(M.fromFile(last.file),last.file.name,last.view); ok=true; }catch(e){} }
+  if(!ok) openKey('CH4');
+}
+ONSHOW['phan-tu']=()=>{ init(); V.redraw(); if(S.spin) V.setSpin(true); };
+ONHIDE['phan-tu']=()=>{ if(V) V.setSpin(false); };
+window.PHANTU={open:open,get state(){ return {k:S.k,name:S.name,style:S.style,labels:S.labels,lp:S.lp,sel:V?V.sel.slice():[],n:S.mol?S.mol.atoms.length:0}; },
+  get view(){ return V; }, openKey:k=>{ init(); return openKey(k); }, measure:measure,
+  /* cho kiểm thử: phân tử hiện tại */ mol:()=>S.mol};
+})();

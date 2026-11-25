@@ -333,6 +333,7 @@ table.t th{text-transform:none;letter-spacing:0;font-size:12.5px}
 #v-notemath{--mod:#6E56CF;--mod-ink:#6E56CF}
 #v-soan-de{--mod:#C2255C;--mod-ink:#C2255C}
 #v-mo-phong{--mod:#AE3EC9;--mod-ink:#9C36B5}
+#v-phan-tu{--mod:#0CA678;--mod-ink:#087F5B}
 #v-thi-nghiem{--mod:#2B9348;--mod-ink:#237A3B}
 #v-stem{--mod:#D9480F;--mod-ink:#C03E0B}
 #v-toan{--mod:#3B5BDB;--mod-ink:#3B5BDB}
@@ -386,6 +387,12 @@ body #bdBench button[aria-selected="true"],body #stemTab button[aria-selected="t
   body .side a .ic{width:34px;height:34px;border-radius:10px}
   body .side a .ic svg{width:19px;height:19px}
 }
+/* ===== Phiên bản 99 – thêm phân hệ Phân tử 3D (10 phân hệ): ô biểu tượng và khoảng cách gọn hơn để màn hình cao 900 px vẫn thấy đủ ===== */
+@media (min-width:901px){
+  body .side a{padding-block:4px 3px;gap:2px}
+  body .side a .ic{width:30px;height:30px;border-radius:9px}
+  body .side a .ic svg{width:18px;height:18px}
+}
 </style>
 
 <div class="wrap">
@@ -401,6 +408,7 @@ body #bdBench button[aria-selected="true"],body #stemTab button[aria-selected="t
         <a href="#notemath" data-v="notemath" style="--mc:#6E56CF"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18H6z"/><path d="M9 3v18"/><path d="M12 9l2 2 4-4"/><path d="M12 15h5"/></svg></span>NoteMath</a>
         <a href="#soan-de" data-v="soan-de" style="--mc:#C2255C"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h4"/></svg></span>Soạn đề</a>
         <a href="#mo-phong" data-v="mo-phong" style="--mc:#AE3EC9"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1.8" fill="currentColor"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(120 12 12)"/></svg></span>Mô phỏng</a>
+        <a href="#phan-tu" data-v="phan-tu" style="--mc:#0CA678"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.6 10.2 7.6 15"/><path d="M11.2 9.2 15.4 7.4"/><circle cx="10.4" cy="8.6" r="2.6"/><circle cx="17.6" cy="6.4" r="2.2"/><circle cx="6.6" cy="17.4" r="2.6"/><path d="M12.4 10.6l3.4 4.6"/><circle cx="17" cy="17" r="2"/></svg></span>Phân tử 3D</a>
         <a href="#thi-nghiem" data-v="thi-nghiem" style="--mc:#2B9348"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.5 9.5A1.6 1.6 0 0 0 5.9 21h12.2a1.6 1.6 0 0 0 1.4-2.5L14 9V3"/><path d="M7.5 15h9"/></svg></span>Thí nghiệm ảo</a>
         <a href="#stem" data-v="stem" style="--mc:#D9480F"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 5 5.6.8-4 3.9 1 5.5L12 14.6 7 17.2l1-5.5-4-3.9 5.6-.8z"/><path d="M8 22h8"/></svg></span>Thí nghiệm STEM</a>
         <a href="#toan" data-v="toan" style="--mc:#3B5BDB"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l5-9 4 5 3-4 6 8"/><circle cx="8" cy="6" r="2"/></svg></span>ToánPad</a>
