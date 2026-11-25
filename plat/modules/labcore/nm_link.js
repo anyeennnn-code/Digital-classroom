@@ -17,6 +17,6 @@ function capture(){
   const r=cv.getBoundingClientRect();
   window.NOTEMATH.insertImage(c.toDataURL('image/png'),{ w:r.width, h:r.height, source:{ app:app, subj:subj, title:title, sim:sim||undefined }, caption:[title].concat(lines).join('\n') });
 }
-function wire(){ if(!window.NOTEMATH) return; document.querySelectorAll('[data-tonm]').forEach(b=>{ b.hidden=false; b.addEventListener('click',PHS.guard('thinghiem',capture,'chụp vào NoteMath')); }); }
+function wire(){ if(!window.NOTEMATH) return; document.querySelectorAll('[data-tonm]').forEach(b=>{ b.hidden=false; b.addEventListener('click',PHS.guard('labcore',capture,'chụp vào NoteMath')); }); }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',wire); else setTimeout(wire);
 })();

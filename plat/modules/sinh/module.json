@@ -16,7 +16,7 @@
     ],
     "deps": [
         "core",
-        "thinghiem"
+        "labcore"
     ],
     "tests": [
         "tests/t_subj.py sinh",

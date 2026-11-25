@@ -18,8 +18,8 @@ function finKey(s){ return 'done_'+((s&&DEF[s.subj]&&DEF[s.subj].benches)?s.benc
 function canFinish(){ return MODE==='tna'&&!!cur&&cur!=='stem'; }
 function isDone(s){ s=s||S(); return !!(s&&canFinish()&&s.x&&s.x[finKey(s)]); }
 /* giai đoạn 4: nhật kí thao tác, luật an toàn, câu hỏi chặn mốc (thinghiem/flow.js); không có LABFLOW thì bỏ qua */
-const FL=(s,ev)=>{ if(window.LABFLOW) try{ LABFLOW.ev(s,ev); }catch(e){ PHS.err('thinghiem',e,'nhật kí'); } };
-const PRE=(s,ev)=>{ if(!window.LABFLOW) return ''; try{ return LABFLOW.pre(s,ev)||''; }catch(e){ PHS.err('thinghiem',e,'luật an toàn'); return ''; } };
+const FL=(s,ev)=>{ if(window.LABFLOW) try{ LABFLOW.ev(s,ev); }catch(e){ PHS.err('labcore',e,'nhật kí'); } };
+const PRE=(s,ev)=>{ if(!window.LABFLOW) return ''; try{ return LABFLOW.pre(s,ev)||''; }catch(e){ PHS.err('labcore',e,'luật an toàn'); return ''; } };
 function locked(){ if(window.LABFLOW&&LABFLOW.blocked(S())) return true; if(!isDone()) return false; toast(I18N.t('Bài đã kết thúc nên không sửa được số liệu. Bấm “Mở khóa để làm tiếp” nếu cần đo thêm.')); return true; }
 function lockUI(){ const d=isDone(); ['#bdProps','#bdOut'].forEach(sel=>{ const el=$(sel); if(!el) return; el.classList.toggle('bdlocked',d); if(d) el.querySelectorAll('button,input,select,textarea').forEach(x=>{ if(!x.closest('[data-keep]')) x.disabled=true; }); });
   const b=$('#bdDone'); if(b){ b.hidden=!canFinish(); const want=d?'Mở khóa để làm tiếp':'Kết thúc và xem đáp án'; if(b.dataset.vi!==want){ b.dataset.vi=want; b.textContent=want; } b.classList.toggle('pri',!d); b.setAttribute('aria-pressed',String(d)); }
@@ -61,7 +61,7 @@ function drop(t,x,y,clicked){ if(locked()) return; const s=S(), d=DEF[cur], tp=T
   if(x==null){ const p=freeSpot(t); x=p[0]; y=p[1]; } addItem(t,x,y); }
 function del(){ if(locked()) return; const s=S(); if(s.selW){ PRE(s,{k:'delwire'}); s.wires=s.wires.filter(w=>w.id!==s.selW); s.selW=null; FL(s,{k:'delwire'}); change(); return; } const o=byId(s.sel); if(!o) return; PRE(s,{k:'del',t:o.t,id:o.id}); FL(s,{k:'del',t:o.t,id:o.id}); s.items=s.items.filter(x=>x!==o); s.wires=s.wires.filter(w=>w.a[0]!==o.id&&w.b[0]!==o.id); s.sel=null; change(); }
 function note(m,cls){ const s=S(); s.log.unshift({m:m,t:s.time,cls:cls||''}); if(s.log.length>60) s.log.pop(); }
-function change(noSave){ const s=S(); run('sim',s); props(); panel(); draw(); if(window.LABFLOW) try{ LABFLOW.render(); }catch(e){ PHS.err('thinghiem',e,'thanh Quy trình'); } if(!noSave) save(); }
+function change(noSave){ const s=S(); run('sim',s); props(); panel(); draw(); if(window.LABFLOW) try{ LABFLOW.render(); }catch(e){ PHS.err('labcore',e,'thanh Quy trình'); } if(!noSave) save(); }
 function save(){ const s=S(); store.set(SK()+cur,{bench:s.bench,items:s.items,wires:s.wires,x:s.x}); }
 /* ---- vẽ ---- */
 function draw(){ if(!cv||!cur) return; const f=fitCanvas(cv), c=f.c; K=f.W/LW; const s=S(), d=DEF[cur]; c.save(); c.clearRect(0,0,f.W,f.H); c.scale(K,K);
@@ -118,10 +118,10 @@ function props(){ const s=S(), box=$('#bdProps'), o=byId(s.sel);
     if(pr.type==='range') h+='<div class="ctl"><label for="'+id+'">'+esc(pr.l)+'</label><input type="range" id="'+id+'" data-pk="'+pr.k+'" min="'+pr.min+'" max="'+pr.max+'" step="'+pr.step+'" value="'+v+'"><output>'+vn(+v,pr.dec==null?2:pr.dec)+(pr.u?' '+pr.u:'')+'</output></div>';
     else if(pr.type==='select') h+='<div class="row"><label class="lab" for="'+id+'">'+esc(pr.l)+'</label><select id="'+id+'" data-pk="'+pr.k+'">'+pr.o.map(x=>'<option value="'+esc(x[0])+'"'+(String(x[0])===String(v)?' selected':'')+'>'+esc(x[1])+'</option>').join('')+'</select></div>';
     else if(pr.type==='bool') h+='<label class="row lab" style="gap:6px"><input type="checkbox" id="'+id+'" data-pk="'+pr.k+'"'+(v?' checked':'')+'> '+esc(pr.l)+'</label>'; });
-  const acts=(tp.zoom&&window.LABZOOM?[['zoom','Đọc (cận cảnh)']]:[]).concat(run('actions',o,s)||[]).concat(tp.rot?[['rot','Xoay 90°']]:[]).concat([['del','Xóa khỏi bàn']]);
-  h+='<div class="row">'+acts.map(a=>'<button class="btn sm'+(a[0]==='zoom'?' pri':'')+'" data-act="'+a[0]+'"'+(a[0]==='zoom'?' data-keep':'')+'>'+esc(a[1])+'</button>').join('')+'</div>'; box.innerHTML=h;
+  const acts=(tp.zoom&&window.LABZOOM?[['zoom','Đọc (cận cảnh)']]:[]).concat(tp.blueprint&&window.BLUEPRINT?[['plan','Bản vẽ kĩ thuật']]:[]).concat(run('actions',o,s)||[]).concat(tp.rot?[['rot','Xoay 90°']]:[]).concat([['del','Xóa khỏi bàn']]);
+  h+='<div class="row">'+acts.map(a=>'<button class="btn sm'+(a[0]==='zoom'?' pri':'')+'" data-act="'+a[0]+'"'+(a[0]==='zoom'||a[0]==='plan'?' data-keep':'')+'>'+esc(a[1])+'</button>').join('')+'</div>'; box.innerHTML=h;
   $$('[data-pk]',box).forEach(el=>el.addEventListener(el.type==='range'?'input':'change',()=>{ const pr=tp.props.find(x=>x.k===el.dataset.pk); o.p[pr.k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:(isFinite(+el.value)&&pr.num?+el.value:el.value); { const ov=pr.o&&pr.o.find(x=>String(x[0])===String(o.p[pr.k])), vs=el.type==='checkbox'?I18N.t(el.checked?'bật':'tắt'):ov?I18N.t(ov[1]):vn(+o.p[pr.k],pr.dec==null?2:pr.dec)+(pr.u?' '+pr.u:''); const ev={k:'prop',id:o.id,t:o.t,key:pr.k,l:pr.l,v:o.p[pr.k],vs:vs}; PRE(s,ev); FL(s,ev); } if(el.type==='range') el.nextElementSibling.textContent=vn(+el.value,pr.dec==null?2:pr.dec)+(pr.u?' '+pr.u:''); if(el.type!=='range') change(); else { run('sim',s); draw(); panel(true); clearTimeout(props.t); props.t=setTimeout(save,300); } })); }
-function bindProps(){ $('#bdProps').addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(b&&b.dataset.act==='zoom'){ const o=byId(S().sel); if(o&&window.LABZOOM) LABZOOM.open(o); return; } /* đọc dụng cụ vẫn được khi bài đã kết thúc */ if(!b||locked()) return; const s=S(), o=byId(s.sel), a=b.dataset.act; if(a==='del'){ del(); return; } if(a==='rot'&&o){ o.rot=(o.rot+90)%360; change(); return; } if(DEF[cur].act&&o){ const ev={k:'act',id:o.id,t:o.t,a:a,l:b.textContent.trim()}; PRE(s,ev); if(!ev.stop) run('act',s,o,a); FL(s,ev); change(); } }); }
+function bindProps(){ $('#bdProps').addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(b&&b.dataset.act==='zoom'){ const o=byId(S().sel); if(o&&window.LABZOOM) LABZOOM.open(o); return; } if(b&&b.dataset.act==='plan'){ const o=byId(S().sel); if(o&&window.BLUEPRINT) BLUEPRINT.open(o); return; } /* đọc dụng cụ vẫn được khi bài đã kết thúc */ if(!b||locked()) return; const s=S(), o=byId(s.sel), a=b.dataset.act; if(a==='del'){ del(); return; } if(a==='rot'&&o){ o.rot=(o.rot+90)%360; change(); return; } if(DEF[cur].act&&o){ const ev={k:'act',id:o.id,t:o.t,a:a,l:b.textContent.trim()}; PRE(s,ev); if(!ev.stop) run('act',s,o,a); FL(s,ev); change(); } }); }
 function panel(light){ const s=S(), el=$('#bdOut'); run('panel',s,el,light); if(!light) lockUI(); }
 /* ---- chọn môn, bàn, mẫu, lưu ---- */
 /* bài đã lưu có thể chứa thiết bị mà môn không còn (hoặc phần đó đang lỗi): bỏ đi để không làm hỏng cả bàn */
@@ -155,7 +155,7 @@ function library(){ const box=$('#bdLib'); if(!box||!cur) return; if(MODE==='mp'
   groups.forEach(g=>{ const L=E.filter(e=>e.g===g[0]); if(!L.length) return; const isCur=d.benches?g[0]===s.bench:false, op=q?true:d.benches?isCur:true; h+='<details class="lgrp'+(isCur?' cur':'')+'"'+(op?' open':'')+'><summary>'+esc(g[1])+'<span>'+L.length+'</span></summary><div class="llist">'+L.map(item).join('')+'</div></details>'; });
   if(!E.length&&!saved.length) h+='<p class="lnote">Không tìm thấy bài nào khớp.</p>';
   h+='<p class="lnote">Muốn tự lắp thí nghiệm? Mở tab <button type="button" data-golib="cat">Thiết bị</button> rồi kéo thiết bị vào bàn.</p>';
-  box.innerHTML=h; }
+  box.innerHTML=h; if(HOOK.libDecor) try{ HOOK.libDecor(box,cur); }catch(e){ PHS.err('labcore',e,'trang trí thư viện'); } }
 function setLeft(k){ leftTab=k; store.set('bench.left',k); $$('#bdLeft button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.k===k))); if(MODE==='mp'){ $('#bdLib').hidden=false; $('#bdCat').hidden=true; library(); return; } $('#bdLib').hidden=k!=='lib'; $('#bdCat').hidden=k!=='cat'; $('#bdQ').placeholder=k==='lib'?'Tìm bài thí nghiệm…':cur==='hoa'?'Tìm thiết bị, hóa chất…':'Tìm thiết bị…'; $('#bdQ').value=''; if(k==='cat'){ exitSim(); catalog(); } else library(); }
 /* mô phỏng hoàn chỉnh thuộc module mophong (window.LAB); thiếu module đó thì thư viện chỉ còn bài lắp trên bàn */
 function enterSim(k){ const sim=window.LAB&&window.LAB.SIMS.find(x=>x.k===k); if(!sim) return; simK=k; store.set(SK()+'simk.'+cur,k); if(lp) lp.stop(); $('#bdMain').hidden=true; $('#bdSide').hidden=true; $('#bdSim').hidden=false; $('#bdSimTitle').textContent=sim.n; $('#bdSimDesc').textContent=sim.d; ycShow($('#bdSimYC'),(window.LAB_YC||{})[k]); LAB.show(k,$('#simHost')); library(); toMain('#bdSim'); }
@@ -175,7 +175,7 @@ function stopUI(){ const now=performance.now(); if(now-stopT<200) return; stopT=
   const show=HALT||(now-lastRun<700&&!ownStop()); b.hidden=!show; if(!show) return;
   const want=HALT?I18N.t('Tiếp tục'):I18N.t('Dừng'); if(b.textContent!==want) b.textContent=want; b.classList.toggle('pri',HALT); b.setAttribute('aria-pressed',String(HALT)); $('#bdHalted').hidden=!HALT; }
 function setHalt(v){ HALT=!!v; stopT=0; stopUI(); if(!HALT) lastRun=performance.now(); if(HALT) note(I18N.t('Đã dừng: số liệu giữ nguyên tại thời điểm dừng. Bấm Tiếp tục để chạy tiếp.')); }
-function updTitle(){ const s=S(), d=DEF[cur]; if(!s) return; const t=s.x['title_'+(d.benches?s.bench:'')]; $('#bdTitle').textContent=t||'Thí nghiệm tự lắp'; ycShow($('#bdYC'),t&&(YC[cur]||{})[t]); $('#bdKind').textContent=MODE==='mp'?I18N.t('Mô phỏng'):d.benches?'Bàn '+lc((d.benches.find(b=>b[0]===s.bench)||[0,''])[1]):'Bàn thí nghiệm'; }
+function updTitle(){ const s=S(), d=DEF[cur]; if(!s) return; const t=s.x['title_'+(d.benches?s.bench:'')]; $('#bdTitle').textContent=t||'Thí nghiệm tự lắp'; ycShow($('#bdYC'),t&&(YC[cur]||{})[t]); if(HOOK.title) try{ HOOK.title(cur,t||null); }catch(e){ PHS.err('labcore',e,'tiêu đề bài'); } $('#bdKind').textContent=MODE==='mp'?I18N.t('Mô phỏng'):d.benches?'Bàn '+lc((d.benches.find(b=>b[0]===s.bench)||[0,''])[1]):'Bàn thí nghiệm'; }
 function bindTop(){
   seg($('#bdLeft'),[['lib','Bài thí nghiệm'],['cat','Thiết bị']],leftTab,setLeft);
   $('#bdLib').addEventListener('click',e=>{ const g=e.target.closest('[data-golib]'); if(g){ setLeft(g.dataset.golib); return; } const b=e.target.closest('[data-lk]'); if(!b) return; const k=b.dataset.lk, i=b.dataset.li;
@@ -195,20 +195,21 @@ const subjects=()=>[['ly','Vật lý'],['hoa','Hóa học'],['sinh','Sinh học'
 function noSubj(){ const w=$('#bdWrap'); w.hidden=true; $('#bdBench').hidden=true; if(!$('#bdNone')) w.insertAdjacentHTML('beforebegin','<p class="msg bad" id="bdNone" role="alert">Các bàn thí nghiệm Vật lý, Hóa học, Sinh học, Toán đang gặp lỗi và tạm thời không dùng được. Thí nghiệm STEM và các phân hệ khác vẫn hoạt động bình thường.</p>'); }
 function start(){ const none=!subjects().length;
   if(!started){ started=true; cv=$('#bdCv'); bindCanvas(); bindCatalog(); bindProps(); bindTop();
-    lp=loop(dt=>{ const s=S(); if(!s||(FAULT[cur]&&FAULT[cur].tick)) return; if(HALT||isDone()){ stopUI(); return; } if(run('tick',s,dt)) { lastRun=performance.now(); draw(); panel(true); } stopUI(); },'thinghiem'); if(typeof ResizeObserver!=='undefined') new ResizeObserver(()=>draw()).observe(cv);
-    if(!none){ const SUBJ=subjects(); if(!SUBJ.some(x=>x[0]===store.get('bench.subj','ly'))) store.set('bench.subj',SUBJ[0][0]); seg($('#bdSubj'),SUBJ,store.get('bench.subj','ly'),k=>{ store.set('bench.subj',k); exitSim(); open(k); });
+    lp=loop(dt=>{ const s=S(); if(!s||(FAULT[cur]&&FAULT[cur].tick)) return; if(HALT||isDone()){ stopUI(); return; } if(run('tick',s,dt)) { lastRun=performance.now(); draw(); panel(true); } stopUI(); },'labcore'); if(typeof ResizeObserver!=='undefined') new ResizeObserver(()=>draw()).observe(cv);
+    if(!none){ const SUBJ=subjects(); if(!SUBJ.some(x=>x[0]===store.get('bench.subj','ly'))) store.set('bench.subj',SUBJ[0][0]); if($('#bdSubj')) seg($('#bdSubj'),SUBJ,store.get('bench.subj','ly'),k=>{ store.set('bench.subj',k); exitSim(); open(k); });
       open(store.get('bench.subj','ly')); setLeft(leftTab); const sk=store.get(SK()+'simk.'+cur,null); if(sk&&window.LAB&&keep({k:'sim',id:sk})){ enterSim(sk); return; } } }
   else if(cur) change(true); /* khung kết quả có thể đã dựng lúc phân hệ ẩn: dựng lại theo kích thước thật */
   if(none&&curView==='thi-nghiem'){ noSubj(); return; }
   if(simK&&window.LAB){ window.LAB.show(simK,$('#simHost')); } else lp.start(); }
 function stop(){ if(lp) lp.stop(); }
-let home=null;
+/* chỗ gắn mặc định khi không phân hệ nào giữ bàn: Thí nghiệm ảo (#tnaHost) nếu có, không thì ô ẩn #labHome của lõi */
+const home=()=>$('#tnaHost')||$('#labHome');
 /* đổi chế độ: mô phỏng hoàn chỉnh đang mở được nhớ lại theo chế độ cũ, rồi dùng bộ trạng thái của chế độ mới */
 function setMode(m){ m=m==='mp'?'mp':'tna'; if(m===MODE) return false; if(simK){ const kp=simK, kc=cur; exitSim(); store.set(SK()+'simk.'+kc,kp); } MODE=m; ST=STA[m];
   const lib=$('#bdLib'), cat=$('#bdCat'), q=$('#bdQ'); if(lib&&cat&&q){ lib.hidden=m!=='mp'&&leftTab!=='lib'; cat.hidden=m==='mp'||leftTab!=='cat'; q.value=''; q.placeholder=m==='mp'?'Tìm mô phỏng…':leftTab==='lib'?'Tìm bài thí nghiệm…':'Tìm thiết bị…'; }
   return true; }
-function mount(host,k,m){ const b=$('#bdBench'), w=$('#bdWrap'); if(!home) home=b.parentNode; if(b.parentNode!==host){ host.appendChild(b); host.appendChild(w); } w.hidden=false; const ch=setMode(m); if(!started) start(); if(simK){ const kp=simK, kc=cur; exitSim(); store.set(SK()+'simk.'+kc,kp); } if(cur!==k||ch) open(k); else { catalog(); library(); updTitle(); change(true); } lp.start(); requestAnimationFrame(()=>draw()); }
-function unmount(){ if(!home) return; const b=$('#bdBench'), w=$('#bdWrap'); if(b.parentNode!==home){ home.appendChild(b); home.appendChild(w); } const ch=setMode('tna');
+function mount(host,k,m){ const b=$('#bdBench'), w=$('#bdWrap'); if(b.parentNode!==host){ host.appendChild(b); host.appendChild(w); } w.hidden=false; const ch=setMode(m); if(!started) start(); if(simK){ const kp=simK, kc=cur; exitSim(); store.set(SK()+'simk.'+kc,kp); } if(cur!==k||ch) open(k); else { catalog(); library(); updTitle(); change(true); } lp.start(); requestAnimationFrame(()=>draw()); }
+function unmount(){ const h=home(); if(!h) return; const b=$('#bdBench'), w=$('#bdWrap'); if(b.parentNode!==h){ h.appendChild(b); h.appendChild(w); } const ch=setMode('tna');
   if(cur==='stem'||ch){ const L=subjects(), j=store.get('bench.subj','ly'), k=L.some(x=>x[0]===j)?j:L.length?L[0][0]:null; if(!k) return; open(k); if(ch){ const sk=store.get('bench.simk.'+k,null); if(sk&&window.LAB&&keep({k:'sim',id:sk})) enterSim(sk); } } }
 /* Mô phỏng: mở một mục theo môn, loại ('tpl' mẫu trên bàn | 'sim' mô phỏng hoàn chỉnh) và tên mẫu hoặc khóa LAB */
 function openMP(k,t,n){ if(!DEF[k]) return false; if(t==='sim'){ if(!window.LAB||!window.LAB.SIMS.some(x=>x.k===n)) return false; if(cur!==k){ exitSim(); open(k); } enterSim(n); return true; }

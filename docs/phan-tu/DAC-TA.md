@@ -10,10 +10,10 @@ Phân hệ `#phan-tu` (module `plat/modules/phantu/`) là trình xem và dựng 
 
 | Đợt | Phiên bản | Nội dung |
 |---|---|---|
-| 1 | 101 | Khung phân hệ, thư viện theo bài học, bộ vẽ, chế độ Xem (que – bi / đặc / que, nhãn, cặp electron không liên kết, đo độ dài – góc – góc nhị diện), Tải PNG, Lưu – Mở tệp, Gửi sang NoteMath và Mở lại |
-| 2 | 102 | Dựng – sửa: thêm, thay nguyên tố, liên kết bậc 1–3, xóa, điện tích, tự thêm H, “Làm đẹp theo VSEPR”, “Kiểm tra cấu trúc”, hoàn tác, gắn nhanh nhóm |
-| 3 | 103 | Chế độ VSEPR (AXₙEₘ, lai hóa, σ/π), cis/trans (nhận biết, đổi), bài “dự đoán – dựng – kiểm tra” |
-| 4 | 104 | Tinh thể NaCl (nhân ô, đếm ion), phức chất tứ diện / vuông phẳng / bát diện, đồng phân cis/trans của phức |
+| 1 | 102 | Khung phân hệ, thư viện theo bài học, bộ vẽ, chế độ Xem (que – bi / đặc / que, nhãn, cặp electron không liên kết, đo độ dài – góc – góc nhị diện), Tải PNG, Lưu – Mở tệp, Gửi sang NoteMath và Mở lại |
+| 2 | 103 | Dựng – sửa: thêm, thay nguyên tố, liên kết bậc 1–3, xóa, điện tích, tự thêm H, “Làm đẹp theo VSEPR”, “Kiểm tra cấu trúc”, hoàn tác, gắn nhanh nhóm |
+| 3 | 104 | Chế độ VSEPR (AXₙEₘ, lai hóa, σ/π), cis/trans (nhận biết, đổi), bài “dự đoán – dựng – kiểm tra” |
+| 4 | 105 | Tinh thể NaCl (nhân ô, đếm ion), phức chất tứ diện / vuông phẳng / bát diện, đồng phân cis/trans của phức |
 
 ## Căn cứ chương trình (Thông tư 32/2018, số dòng theo tệp giáo viên gửi)
 

@@ -1,0 +1,33 @@
+{
+    "id": "labcore",
+    "name": "Lõi bàn thí nghiệm",
+    "order": 25,
+    "desc": "Khung bàn thí nghiệm dùng chung (BENCH, BENCHIFY), bộ vẽ ART, lõi đo lường MEAS, sổ NOTEBOOK, quy trình LABFLOW, báo cáo LABREPORT, ô Cận cảnh LABZOOM, thanh bước. Không có phân hệ riêng: Thí nghiệm ảo, STEM, Mô phỏng (bài đã lưu kiểu cũ) gắn bàn vào chỗ của mình. Lỗi ở đây làm dừng cả ba.",
+    "view": null,
+    "html": "view.html",
+    "files": [
+        "art.js",
+        "notebook.js",
+        "measure.js",
+        "flow.js",
+        "report.js",
+        "builder.js",
+        "zoom.js",
+        "benchify.js",
+        "nm_link.js",
+        "steps.js",
+        "en.js"
+    ],
+    "deps": [
+        "core"
+    ],
+    "tests": [
+        "tests/t_bench.py",
+        "tests/t_bench2.py",
+        "tests/t_ui.py",
+        "tests/t_thinghiem_yc.js",
+        "tests/t_gd3.js",
+        "tests/t_gd4.js",
+        "tests/t_gd7.js"
+    ]
+}

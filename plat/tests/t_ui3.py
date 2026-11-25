@@ -18,7 +18,7 @@ async def main():
             await pg.click('#v-mo-phong #bdLib [data-id="ly.song.con-lac-don"]'); await pg.wait_for_timeout(800)
             sw=max(sw,await pg.evaluate("document.documentElement.scrollWidth"))
             await pg.screenshot(path=f'u_{tag}2.png')
-            # Cấu trúc phân tử (phiên bản 101)
+            # Cấu trúc phân tử (phiên bản 102)
             await pg.evaluate("location.hash='phan-tu'"); await pg.wait_for_timeout(700)
             sw=max(sw,await pg.evaluate("document.documentElement.scrollWidth"))
             await pg.screenshot(path=f'u_{tag}5.png')

@@ -1,6 +1,6 @@
 # Cấu trúc phân tử – tiến độ
 
-## Đợt 1 (phiên bản 101, 24–25/11/2026) – xong, chờ giáo viên duyệt
+## Đợt 1 (phiên bản 102, 24–25/11/2026) – xong, chờ giáo viên duyệt
 
 **Phân hệ và đăng kí**
 - Phân hệ `#phan-tu`, mục thứ 10 trên thanh phân hệ (sau Mô phỏng).
@@ -9,7 +9,7 @@
 - Thanh chủ đề `#ptTopics` (6 chủ đề) như hàng chủ đề của Thí nghiệm ảo; thư viện chỉ hiện phân tử của chủ đề đang chọn, ô tìm tìm trong mọi chủ đề.
 - Yêu cầu cần đạt hiện không kèm dòng trích dẫn chương trình (giáo viên yêu cầu).
 - Biểu tượng là ba quả cầu nối que.
-- Thanh phân hệ gọn lại (khối CSS “Phiên bản 101” trong `shell.html`) để màn hình cao 860–900 px vẫn thấy đủ 10 phân hệ.
+- Thanh phân hệ gọn lại (khối CSS “Phiên bản 102” trong `shell.html`) để màn hình cao 860–900 px vẫn thấy đủ 10 phân hệ.
 - Hướng dẫn lần đầu có 3 bước.
 
 **Thư viện:** 53 phân tử trong 6 nhóm bài. Mỗi nhóm có yêu cầu cần đạt trích nguyên văn TT32/2018 kèm số dòng; các mục mở rộng có nhãn riêng.

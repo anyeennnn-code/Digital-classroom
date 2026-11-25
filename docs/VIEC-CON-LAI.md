@@ -71,13 +71,14 @@ Mục tiêu: vẽ được các hình tính thể tích của Toán 12 (khối t
 | 6 (đợt 2) | 12 mô phỏng lõi viết mới theo chương trình (khí và áp suất, chuyển thể, sóng âm, năng lượng, định luật Ohm, tốc độ phản ứng, bảo toàn khối lượng, thẩm thấu, nguyên phân, giảm phân, quang hợp, tái bản DNA); kiểu thời gian theo giai đoạn có tên; sửa câu giải thích Bộ NST và 5 mục khác – `docs/mo-phong/TIEN-DO.md` | Xong (phiên bản 97); phiên bản 98 đối chiếu báo cáo *Phân hệ mô phỏng theo GDPT* (YCCĐ có số trang, sửa chất khí, Ohm, tốc độ phản ứng) – `docs/mo-phong/DOI-CHIEU-12-LOI.md`; 5 lõi còn thiếu đã viết ở đợt 3 (phiên bản 99) |
 | 6 (đợt 3) | 5 lõi còn thiếu so với báo cáo: pin Galvani, điện phân, ăn mòn điện hóa, cảm ứng điện từ, tốc độ – khoảng cách phanh, tuần Trăng – nhật thực – thủy triều, trao đổi nước (85 mục); đường cong pH của chuẩn độ gắn nhãn Mở rộng | Xong (phiên bản 99) |
 | 6 (đợt 4) | Phần còn thiếu của các lõi: dẫn nhiệt, đối lưu, bức xạ nhiệt – hiệu ứng nhà kính (KHTN 8), liên kết ion – cộng hóa trị (KHTN 7, Hóa 10), acid – base – thang pH – sự điện li (KHTN 8, Hóa 11), phiên mã – dịch mã – đột biến gene (KHTN 9, Sinh 12) – 91 mục; sửa lỗi vẽ đồ thị quang hợp, trao đổi nước | Xong (phiên bản 100), chờ giáo viên xem; 12 lõi của báo cáo đã đủ |
-| 7–9 | STEM, tích hợp cặp song sinh | Chờ giáo viên duyệt |
+| 7 | Thí nghiệm STEM: lõi bàn thành module `labcore` (STEM chạy khi không có Thí nghiệm ảo), phân loại 52 bài (Sản phẩm / Đo đạc / Nguyên lí) có nút sang Thí nghiệm ảo, Mô phỏng, thanh 4 bước, bản vẽ kĩ thuật 7 sản phẩm | Xong (phiên bản 101), chờ giáo viên xem. Còn: tách `BENCH` thành LabCore / LabView / LabShell (mục 1.2); Mô phỏng vẫn cần `labcore` vì bài đã lưu kiểu cũ; bản vẽ cho bánh răng, tấm pin, hộp giữ nhiệt cần thêm thông số (mô-đun, kích thước hộp); `t_bench.py`, `t_bench2.py`, `t_ui.py` cũ cần sửa |
+| 8–9 | Tích hợp cặp song sinh; kiểm định, hiệu năng, phát hành | Chờ giáo viên duyệt |
 
 ## 8. Phân hệ Cấu trúc phân tử (giáo viên duyệt 24/11/2026; 4 đợt, mỗi đợt một phiên bản; đặc tả `docs/phan-tu/DAC-TA.md`, tiến độ `docs/phan-tu/TIEN-DO.md`)
 
 | # | Việc | Hiện trạng | Ưu tiên |
 |---|---|---|---|
-| 8.1 | Đợt 1 – khung phân hệ, thư viện 53 phân tử, chế độ Xem, PNG, tệp, NoteMath | Xong (phiên bản 101, nhánh `phan-tu-3d`), chờ giáo viên duyệt | Cao |
+| 8.1 | Đợt 1 – khung phân hệ, thư viện 53 phân tử, chế độ Xem, PNG, tệp, NoteMath | Xong (phiên bản 102, nhánh `phan-tu-3d`), chờ giáo viên duyệt | Cao |
 | 8.2 | Màu, tên phân hệ | Xong: màu như Phiếu học tập (#E64980), tên “Cấu trúc phân tử”, thêm thanh chủ đề, bỏ dòng trích dẫn chương trình (giáo viên yêu cầu 25/11/2026) | — |
 | 8.3 | Đợt 2 – dựng, sửa phân tử | Hàm thuần đã có; còn giao diện | Cao |
 | 8.4 | Đợt 3 – chế độ VSEPR, cis/trans, bài “dự đoán – dựng – kiểm tra” | Hàm thuần cis/trans đã có | Trung bình |
