@@ -180,11 +180,30 @@ function other(E,data){
     [{text:'Bấm AC để thoát.',keys:['clear']},{text:'Nhập lại phương trình có biến (bấm ALPHA rồi phím biến, hoặc phím x), rồi bấm SHIFT, SOLVE.'}]);
   return done(m,'Máy báo lỗi',['Máy báo '+m+' khi tính '+expr+'.'],[back,{text:'Kiểm tra lại thao tác và số liệu đã nhập.'}]);
 }
+/* ---------- fx-880BTG PLUS: cùng bộ máy tính toán và cùng tên phím trong highlight (bridge.js đổi sang phím 880),
+   chỉ khác chữ trên phím và cách vào chức năng → đổi lời hướng dẫn cho đúng máy ---------- */
+const P880=[[/◀/g,'←'],[/▶/g,'→'],[/▲/g,'↑'],[/▼/g,'↓'],[/([Bb]ấm) =/g,'$1 EXE'],[/phím •/g,'phím .'],
+  [/MENU → Complex/g,'HOME → Số phức'],[/MENU, chọn lại mode/g,'HOME, chọn lại ứng dụng'],[/SETUP \(SHIFT, MENU\)/g,'SETTINGS'],
+  [/\(SHIFT, RCL\)/g,'(VARIABLE)'],[/bấm ALPHA rồi phím biến, hoặc phím x/g,'bấm VARIABLE rồi chọn biến, hoặc phím x'],
+  [/Bấm SHIFT, SOLVE lần nữa/g,'Chạy lại Solver (TOOLS trong ứng dụng Ptrình)'],[/rồi bấm SHIFT, SOLVE/g,'rồi chạy Solver (TOOLS trong ứng dụng Ptrình)'],
+  [/OPTN, Định nghĩa ma trận/g,'TOOLS, Định nghĩa ma trận'],[/(mode Số phức)/g,'ứng dụng Số phức'],[/MENU\b/g,'HOME']];
+const tr880=t=>P880.reduce((a,[re,to])=>a.replace(re,to),String(t));
+function adapt880(r,d){
+  if(!r||!r.ok) return r;
+  const steps=r.steps.map(st=>{
+    /* Bảng giá trị của 880: khoảng Start, End, Step đặt trong TOOLS (Phạm vi bảng), không qua phần nhập hàm số */
+    if(d.mode==='table'&&st.keys&&st.keys[0]==='equals'&&/Start|f\(x\)/.test(st.text))
+      return { text:r.error==='Range ERROR'?'Mở TOOLS, chọn Phạm vi bảng, nhập lại Start, End, Step sao cho số dòng không vượt giới hạn'+(d.g?' (30 dòng khi có cả f(x) và g(x))':' (45 dòng)')+(d.step===0?', Step khác 0':'')+', rồi bấm EXE để lập bảng.':'Mở TOOLS, chọn Phạm vi bảng, kiểm tra Start, End, Step rồi bấm EXE để lập bảng.', keys:['optn'] };
+    /* 880 không dùng ← → để rời màn hình lỗi: EXE (hoặc Quay lại, OK, AC) tắt thông báo, đưa về biểu thức, con trỏ đặt ở chỗ lỗi */
+    if(st===GOTO) return { text:'Bấm EXE (hoặc Quay lại) để tắt thông báo lỗi và quay lại biểu thức. Máy giữ nguyên biểu thức, không cần gõ lại.', keys:['equals'] };
+    if(st.keys&&st.keys[0]==='cursor-left'&&/con trỏ tới ngay trước dấu \(−\)/.test(st.text)) return { text:'Bấm EXE (hoặc Quay lại): máy tắt thông báo lỗi và đưa con trỏ tới ngay trước dấu (−) đặt sai.', keys:['equals'] };
+    return Object.assign({},st,{text:tr880(st.text)}); });
+  const keys=[]; steps.forEach(st=>{ if(st.keys) keys.push(...st.keys); });
+  return Object.assign({},r,{ title:tr880(r.title), cause:r.cause.map(tr880), steps, keys }); }
 function explain(d){
   if(!d||typeof d!=='object'||d.v!==1) return { ok:false, why:'format' };
   const E=d.error; if(!E||!E.message) return { ok:false, why:'noerror' };
-  if(E.message==='Syntax ERROR') return syntax(E);
-  if(E.message==='Math ERROR') return math(E,d);
-  return other(E,d); }
+  const r=E.message==='Syntax ERROR'?syntax(E):E.message==='Math ERROR'?math(E,d):other(E,d);
+  return /880/.test(d.model||'')?adapt880(r,d):r; }
 window.EMU_FIX={ explain:explain, findMath:findMath };
 })();

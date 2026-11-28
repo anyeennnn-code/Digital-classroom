@@ -71,3 +71,30 @@ test('findMath: đơn vị radian, số âm mũ phân số lẻ, biểu thức �
   assert.equal(findMath('sqrt(-1)', 'deg', true), null, 'mode Số phức không báo căn số âm');
   assert.equal(findMath('1+2*3', 'deg'), null);
 });
+
+// ----- fx-880BTG PLUS: dữ liệu lỗi THẬT từ calculator.exportData() của bản 880 (modules/calc/emu/fx880plus) -----
+const e880 = path.resolve('modules/calc/emu/fx880plus');
+const src880 = [...fs.readFileSync(path.join(e880, 'index.html'), 'utf8').matchAll(/<script defer src="([^"]+)"/g)].map((m) => m[1])
+  .filter((f) => !['core/touch.js', 'lcd.js', 'app.js', 'bridge.js'].includes(f)).map((f) => fs.readFileSync(path.join(e880, f), 'utf8')).join('\n');
+const { createCalculator880 } = vm.runInNewContext(src880 + '\n({createCalculator880});', { atob, btoa });
+const run880 = (...keys) => { const c = createCalculator880(); keys.forEach(c.press); return { c, r: J(explain(J(c.exportData()))) }; };
+test('fx-880BTG PLUS – dấu (−) sau số: lời theo phím 880 (EXE, →), tô EXE → DEL − EXE; làm theo thì ra −2', () => {
+  const { c, r } = run880('1', '3', 'shift', 'subtract', '5', 'exe');
+  assert.equal(r.title, 'Dấu (−) đặt sai chỗ');
+  assert.deepEqual(r.keys, ['equals', 'cursor-right', 'delete', 'subtract', 'equals']);
+  assert.doesNotMatch(all(r), /[◀▶▲▼]|[Bb]ấm =/); assert.match(all(r), /EXE/); assert.match(all(r), /→/);
+  ['exe', 'right', 'delete', 'subtract', 'exe'].forEach(c.press);
+  assert.equal(c.exportData().value, -2);
+});
+test('fx-880BTG PLUS – Math ERROR, bảng quá nhiều dòng: EXE / Quay lại, Phạm vi bảng trong TOOLS', () => {
+  const { r } = run880('1', '8', 'divide', '0', 'exe');
+  assert.equal(r.title, 'Chia cho 0'); assert.match(all(r), /Bấm EXE \(hoặc Quay lại\)/); assert.equal(r.keys[0], 'equals');
+  const t = J(explain({ v: 1, mode: 'table', model: 'fx-880BTG PLUS', app: 'table', start: 1, end: 100, step: 1, error: { message: 'Range ERROR' } }));
+  assert.match(all(t), /TOOLS, chọn Phạm vi bảng/); assert.match(all(t), /45 dòng/); assert.deepEqual(t.keys, ['clear', 'optn']);
+  const s = J(explain({ v: 1, mode: 'calculate', model: 'fx-880BTG PLUS', app: 'calculate', error: { message: 'Variable ERROR', text: '2+3', tree: [{ c: '2' }] } }));
+  assert.match(all(s), /VARIABLE/); assert.match(all(s), /Solver/); assert.doesNotMatch(all(s), /ALPHA|SHIFT, SOLVE/);
+});
+test('fx-580VN X giữ nguyên lời hướng dẫn cũ (◀, bấm =)', () => {
+  const r = run((e) => { e.inputDigit('8'); e.inputOperator('÷'); e.inputDigit('0'); });
+  assert.match(all(r), /◀/); assert.match(all(r), /bấm =/);
+});

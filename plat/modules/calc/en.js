@@ -21,6 +21,7 @@ I18N.add({
   'Bản giả lập hiện tại chưa xuất dữ liệu Phương trình, Bất phương trình. Cần bản cập nhật cổng xuất dữ liệu của BITEX.':'This emulator version does not export Equation or Inequality data yet. An update of the BITEX export port is needed.',
   'Đã gửi sang ToánPad; hệ vô nghiệm hoặc vô số nghiệm nên không có giao điểm.':'Sent to MathPad; the system has no solution or infinitely many, so there is no intersection point.',
   'Chế độ đang mở chưa gửi được sang ToánPad. Hãy dùng Tính toán, Bảng giá trị, Thống kê, Phương trình hoặc Bất phương trình.':'This mode cannot be sent to MathPad. Use Calculate, Table, Statistics, Equation or Inequality.',
+  'Máy đang ở màn hình chọn ứng dụng. Hãy mở Ptính thường, Bảng giá trị, Thống kê, Ptrình hoặc Bất Ptrình, nhập số liệu rồi gửi lại.':'The calculator is on the app menu. Open Calculate, Table, Statistics, Equation or Inequality, enter data, then send again.',
   'Bản giả lập trả số liệu ở định dạng chưa đọc được.':'The emulator returned data in a format that cannot be read.',
   'Đã gửi sang ToánPad.':'Sent to MathPad.',
   'Đã gửi số liệu sang ToánPad; biểu thức có thành phần ToánPad chưa đọc được nên không vẽ lại đường.':'Data sent to MathPad; the expression has parts MathPad cannot read, so the curve was not redrawn.',

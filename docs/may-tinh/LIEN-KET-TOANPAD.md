@@ -82,3 +82,13 @@ BITEX gộp PR #2 vào `main` (commit `4060792`, cùng nội dung `9979ae8`). B�
 
 - Biểu thức có Σ, ∫, d/dx, Ans, biến nhớ, hằng số khoa học, hàm hyperbolic ngược: chỉ gửi số liệu (các điểm, giá trị), không vẽ lại đường; trang báo rõ.
 - Ma trận, vectơ, phân phối, Base-N: chưa gửi (cổng trả `unsupported`).
+
+## fx-880BTG PLUS (28/11/2026, phiên bản 104)
+
+BITEX đưa cổng trao đổi dữ liệu vào repo `bitexedu/emulator880PLUS` (commit `436f6cd`, tài liệu `docs/CONG-TRAO-DOI-DU-LIEU.md` của repo đó; bản đề xuất của Phòng Học Số: `CONG-TRAO-DOI-DU-LIEU-880.md`, `emulator880plus-cong-trao-doi-du-lieu.patch`). Giao thức, định dạng `data` và tên phím của lệnh `highlight` giống emulator580 nên `EMU_LINK`, `EMU_FIX` dùng chung; khác:
+
+- Không có bước đóng gói: `emu_sync.py fx880plus` chép thẳng `web/` và điền `BITEX_EXPORT_ORIGINS` vào thẻ meta (quên đặt biến thì cổng tắt).
+- `data.app` (`null` ở màn hình chọn ứng dụng), `data.unsupported` cho ứng dụng chưa có cổng → nút Gửi sang ToánPad báo “màn hình chọn ứng dụng” hoặc “chế độ chưa gửi được”.
+- Rời màn hình lỗi bằng EXE / Quay lại / OK / AC (không bằng ← →); con trỏ đặt ở chỗ lỗi. `EMU_FIX` đổi lời và phím tô sáng theo máy (`adapt880` trong `calc/fix.js`).
+
+Cập nhật: `BITEX_EXPORT_ORIGINS='https://557b50d1-da9b-4161-a92c-fc68e415b0e7.frame.claudeusercontent.com' python3 tools/emu_sync.py fx880plus`, dựng, `node tests/t_calc_880.js`, xuất bản (kèm mọi đường dẫn trong `dist/kem.json`).
