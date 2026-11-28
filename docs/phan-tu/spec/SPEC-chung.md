@@ -57,7 +57,7 @@ Test bị ảnh hưởng: node tests/t_tour.js; node tests/t_notemath.js; node t
 ```
 plat/modules/phantu/
   module.json   → id phantu, view phan-tu, order 59, deps ["core"]
-  data.js       → PT_DATA: nguyên tố (Z ≤ 54 và Pt), tên TT32, màu CPK, bán kính, hóa trị   [đợt 1]
+  data.js       → PT_DATA: 48 nguyên tố (42 nguyên tố Z ≤ 54 và Cs, Ba, Pt, Au, Hg, Pb), tên TT32, màu CPK, bán kính, hóa trị   [đợt 1]
   model.js      → PT_MODEL: phân tử, công thức, M, check, History, tệp lưu                  [đợt 1]
   geom.js       → PT_GEOM: AXₙEₘ, lai hóa, attach, addHydrogens, relax, đo, cisTrans         [đợt 1]
   lib_data.js   → tọa độ thư viện, sinh bằng tools/gen_phantu_lib.py, không sửa tay           [đợt 1]
@@ -79,31 +79,25 @@ docs/phan-tu/DAC-TA.md, docs/phan-tu/TIEN-DO.md
 
 ## Code Style
 
-Theo hợp đồng `plat/modules/README.md`. Mẫu dưới đây suy từ kế hoạch, cần đối chiếu với mã đợt 1 trước khi làm:
+Theo hợp đồng `plat/modules/README.md` và cách viết của mã đợt 1 (đối chiếu ở Việc 0, `tasks/doi-chieu-viec-0.md`): JavaScript ES2017 (`const`, hàm mũi tên), lấy module nền ở đầu tệp, mở ra đúng một tên `window.PT_*`:
 
 ```js
-(function () {
-  "use strict";
-  var M = window.PT_MODEL, G = window.PT_GEOM;
+/* Cấu trúc phân tử – giao diện chế độ Dựng. */
+(function(){
+const D=window.PT_DATA, M=window.PT_MODEL, G=window.PT_GEOM;
+const T=(s,o)=>window.I18N?I18N.t(s,o):s;          // chữ vẽ trên canvas, toast: dịch bằng I18N.t
 
-  // Hàm thuần: không đụng DOM, chạy được trong node.
-  function cycleBondOrder(mol, bi) {
-    var b = mol.bonds[bi];
-    b.o = b.o >= 3 ? 1 : b.o + 1;
-    return mol;
-  }
+/* hàm thuần nằm ở model.js / geom.js (chạy trong node); tệp giao diện chỉ gọi */
+function cycle(m,k){ M.cycleBond(m,k); }
 
-  // Gọi module khác thì kiểm tra trước.
-  function sendToNoteMath(png, source) {
-    if (!window.NOTEMATH || typeof window.NOTEMATH.insertImage !== "function") return false;
-    window.NOTEMATH.insertImage(png, { source: source });
-    return true;
-  }
+/* gọi module khác thì kiểm tra trước; NOTEMATH.insertImage(dataURL, {w, h, source, caption}) */
+function toNoteMath(png,w,h,src,cap){ if(!window.NOTEMATH){ toast(T('Phân hệ NoteMath đang tạm dừng nên chưa gửi được.')); return false; }
+  window.NOTEMATH.insertImage(png,{w:w,h:h,source:src,caption:cap}); return true; }
 
-  // Khóa store luôn có tiền tố phantu.
-  function saveLast(state) { store.set("phantu.last", state); }
+/* khóa store luôn có tiền tố phantu. (store của core tự thêm tiền tố phs.) */
+const saveLast=o=>store.set('phantu.last',o);
 
-  window.PT_BUILD = { cycleBondOrder: cycleBondOrder };
+window.PT_BUILD={cycle:cycle};
 })();
 ```
 

@@ -30,7 +30,7 @@ Phần hàm thuần đã có và đã kiểm thử ở đợt 1: `PT_MODEL` (th�
 | Thao tác | Hành vi |
 |---|---|
 | Bảng nguyên tố nhanh | H C N O F P S Cl Br I B Na; một nguyên tố đang chọn, mặc định C |
-| Nút “Bảng tuần hoàn” | Hộp thoại các nguyên tố có trong `PT_DATA` (Z ≤ 54 và Pt), tên theo TT32; chọn xong thành nguyên tố đang chọn |
+| Nút “Bảng tuần hoàn” | Hộp thoại 48 nguyên tố có trong `PT_DATA`, đặt theo vị trí bảng tuần hoàn (`PT_DATA.pos(Z)` đã có), tên theo TT32; chọn xong thành nguyên tố đang chọn |
 | Bấm vào chỗ trống | Thêm một nguyên tử của nguyên tố đang chọn, đặt trên mặt phẳng màn hình đi qua tâm phân tử (phân tử rỗng thì đặt ở gốc tọa độ) |
 | Bấm vào nguyên tử | Thay bằng nguyên tố đang chọn. Bấm vào nguyên tử cùng nguyên tố thì chỉ chọn nó |
 | Kéo từ nguyên tử sang nguyên tử | Tạo liên kết đơn. Đã có liên kết thì không làm gì |
@@ -58,6 +58,9 @@ Phần hàm thuần đã có và đã kiểm thử ở đợt 1: `PT_MODEL` (th�
 - Gửi sang NoteMath với phân tử tự dựng dùng `source.file` (không có `k`); Mở lại ở Cấu trúc phân tử trả về đúng phân tử.
 
 ### Hàm thuần mới (nếu chưa có trong đợt 1)
+
+Đã có từ đợt 1 (đối chiếu ở Việc 0): `PT_MODEL.setBond(m, a, b, o)` (o = 0 thì xóa liên kết), `removeAtoms`, `check` trả `{ok, issues:[{i, kind:'thua'|'thieu', have, want}]}`, `History` (`push` trước khi sửa, `undo(cur)` / `redo(cur)` trả phân tử mới); `PT_GEOM.attach`, `addHydrogens(m, idx)`, `removeHydrogens(m, idx)`, `relax`; bộ vẽ `PT_VIEW` có sẵn `editDrag`, nét xem trước khi kéo (`drag`), móc `bondDrag(from, to, p)`, `unproject(x, y)` (điểm màn hình → tọa độ trên mặt phẳng qua tâm), `halo` (viền màu từng nguyên tử, dùng để tô lỗi), `pick(x, y)` (nguyên tử gần mắt nhất, rồi liên kết trong 7 px). Cần viết thêm:
+
 
 - `PT_MODEL.cycleBond(mol, bi)`.
 - Xóa nguyên tử kèm H: dùng `PT_MODEL.removeAtoms(mol, idx)` đã có (nhận danh sách chỉ số), thêm hàm nhỏ gom chỉ số nguyên tử cùng các H nối với nó, không viết hàm xóa song song.

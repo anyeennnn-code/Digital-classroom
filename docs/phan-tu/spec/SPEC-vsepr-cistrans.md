@@ -34,7 +34,7 @@ Thanh chế độ thêm **VSEPR**. Trong chế độ này cặp electron không 
 | Góc tham khảo | 107° (H₂O 104,5°) |
 | Góc đo trên mô hình | đo từ tọa độ hiện tại |
 
-- Tên hình học: thẳng, tam giác phẳng, gấp khúc (chữ V), tứ diện, chóp tam giác, lưỡng chóp tam giác, bát diện, vuông phẳng, chữ T, bập bênh, chóp vuông. Những dạng ngoài chuyên đề 10.1 (lưỡng chóp tam giác trở đi, lai hóa sp³d, sp³d²) có nhãn **“mở rộng”**.
+- Tên hình học (bảng `SHAPE` trong `geom.js`, đã có từ đợt 1): đường thẳng, tam giác phẳng, gấp khúc (chữ V), tứ diện, chóp tam giác, lưỡng chóp tam giác, bát diện, vuông phẳng, chữ T, bập bênh, chóp vuông. Những dạng ngoài chuyên đề 10.1 (lưỡng chóp tam giác trở đi, lai hóa sp³d, sp³d²) có nhãn **“mở rộng”**.
 - Nguyên tử chỉ có một liên kết (H, halogen cuối mạch) thì báo “Nguyên tử không phải trung tâm”.
 - Công tắc **σ / π**: liên kết đơn tô màu σ; liên kết đôi vẽ một vạch σ và một vạch π; liên kết ba một σ, hai π. Có chú giải màu. Màu đọc rõ trên cả sáng và tối, không chỉ dựa vào màu (vạch π nét khác).
 - Nút “Làm đẹp theo VSEPR” dùng lại từ Dựng để đưa phân tử về hình học lí tưởng.
@@ -85,7 +85,7 @@ Thanh chế độ thêm **VSEPR**. Trong chế độ này cặp electron không 
 ### Liên kết từ Mô phỏng
 
 - Mục `hoa.nt.vsepr` trong `mophonghientuong/sims_hoa.js` có nút **“Mở trong Cấu trúc phân tử”**, chỉ hiện khi `window.PHANTU` tồn tại.
-- Bấm thì chuyển sang `#phan-tu`, chế độ VSEPR, mở phân tử tương ứng bằng `PHANTU.openKey(key)`. Bảng ánh xạ 7 phân tử của mục này sang khóa `PT_LIB` nằm trong `sims_hoa.js`.
+- Bấm thì chuyển sang `#phan-tu`, chế độ VSEPR, mở phân tử tương ứng bằng `PHANTU.openKey(key)`. 7 phân tử của mục này (khóa `VS` trong `sims_hoa.js`: BeCl2, CO2, BF3, SO2, CH4, NH3, H2O) trùng khóa `PT_LIB`, nên không cần bảng ánh xạ: truyền thẳng khóa đang chọn.
 
 ## Tệp sửa
 

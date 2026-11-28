@@ -33,7 +33,7 @@ Spec đợt 2–4: [`spec/capability-map.md`](spec/capability-map.md). Kế ho�
 
 **Kiểm thử**
 - `t_phantu.mjs`: 10 nhóm kiểm tra hàm thuần.
-- `t_phantu.js`: 27 mục trên trình duyệt (English, giao diện tối, 400 px, 200 nguyên tử vẽ < 16 ms một khung).
+- `t_phantu.js`: 31 mục trên trình duyệt (English, giao diện tối, 400 px, 200 nguyên tử vẽ < 16 ms một khung).
 - Kiểm thử cũ sửa theo 10 phân hệ: `t_tour.js`, `t_mophong.js`, `t_iso.py`.
 
 **Mã đã có cho đợt 2–3**, có kiểm thử hàm thuần nhưng chưa có giao diện: dựng – sửa, tự thêm H, “Làm đẹp theo VSEPR”, “Kiểm tra cấu trúc”, cis/trans.

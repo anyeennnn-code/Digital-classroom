@@ -16,12 +16,12 @@ Kế hoạch: [`tasks/plan.md`](plan.md). Spec: [`spec/`](../spec/capability-map
 
 ## Đợt 2 — Dựng – sửa (phiên bản 103)
 
-- [ ] **Việc 0: Đối chiếu spec với mã đợt 1** — XS, chỉ đọc
+- [x] **Việc 0: Đối chiếu spec với mã đợt 1** — XS, chỉ đọc — xong 28/11/2026, biên bản [`doi-chieu-viec-0.md`](doi-chieu-viec-0.md)
   - Mô tả: Đọc `M/*.js`, `module.json`, `plat/modules/README.md`, `docs/phan-tu/DAC-TA.md`, `tests/t_phantu.*`. Ghi lại tên hàm thật của `PT_MODEL`, `PT_GEOM`, `PT_VIEW`, `PHANTU`, cách store, cách test trình duyệt mở trang.
   - Chấp nhận:
-    - [ ] Mọi tên hàm / khóa / tệp spec nhắc tới đã khớp mã hoặc spec đã được sửa theo mã.
-    - [ ] Biết `ui.js` hiện dài bao nhiêu dòng để chốt có tách `build.js` không.
-    - [ ] Xác nhận NoteMath (`notemath/start.js`, `nm_media/index.js`) cất và trả `source` nguyên vẹn, kể cả trường lạ, để Việc 26 không phải sửa NoteMath.
+    - [x] Mọi tên hàm / khóa / tệp spec nhắc tới đã khớp mã hoặc spec đã được sửa theo mã.
+    - [x] Biết `ui.js` hiện dài bao nhiêu dòng để chốt có tách `build.js` không.
+    - [x] Xác nhận NoteMath (`notemath/start.js`, `nm_media/index.js`) cất và trả `source` nguyên vẹn, kể cả trường lạ, để Việc 26 không phải sửa NoteMath.
   - Kiểm tra: `BUILD`, `UNIT`, `E2E` qua trên nhánh mới trước khi sửa gì.
   - Phụ thuộc: không. Tệp: `spec/*.md` (nếu phải sửa).
 
