@@ -1,0 +1,834 @@
+From e3d17818f549adbe4ac31fce1c3fb5556c2224f0 Mon Sep 17 00:00:00 2001
+From: Phong Hoc So <noreply@anthropic.com>
+Date: Sat, 28 Nov 2026 03:29:39 +0000
+Subject: [PATCH] =?UTF-8?q?Th=C3=AAm=20c=E1=BB=95ng=20trao=20=C4=91?=
+ =?UTF-8?q?=E1=BB=95i=20d=E1=BB=AF=20li=E1=BB=87u=20(bridge.js)=20c=C3=B9n?=
+ =?UTF-8?q?g=20giao=20th=E1=BB=A9c=20v=E1=BB=9Bi=20emulator580?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Trang chứa bản giả lập trong khung đọc được dữ liệu Tính thường, Bảng giá trị,
+Thống kê, Phương trình, Bất phương trình và thông tin lỗi; nhờ máy tô sáng
+lần lượt phím cần bấm. Cổng tắt khi chưa khai báo origin trong
+meta[name="bitex-export-origins"].
+
+- engine.js: serializeForExchange, exportExpressionTree, expressionNodePath,
+  engine.exportData, exportErrorInfo và exportData của 4 handler, chuyển từ
+  emulator580 (commit 4060792).
+- calculator.js: calculator.exportData() kèm model, app; ứng dụng chưa hỗ
+  trợ trả unsupported.
+- bridge.js: hello / export / highlight; tên phím theo emulator580, đổi sang
+  phím fx-880BTG PLUS.
+- device.css: .key.bitex-guide. index.html: thẻ meta, nạp bridge.js trước app.js.
+- test/bridge.test.js: 10 ca. Bộ kiểm 6 699/6 699 đạt.
+- docs/CONG-TRAO-DOI-DU-LIEU.md: giao thức, định dạng, bảng đổi phím.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019RJpLEd3QoMzFc8MApA5QX
+---
+ docs/CONG-TRAO-DOI-DU-LIEU.md |  93 ++++++++++
+ test/bridge.test.js           | 173 +++++++++++++++++++
+ web/bridge.js                 |  79 +++++++++
+ web/calculator.js             |  11 +-
+ web/core/engine.js            | 314 ++++++++++++++++++++++++++++++++++
+ web/device.css                |   9 +
+ web/index.html                |   3 +
+ 7 files changed, 681 insertions(+), 1 deletion(-)
+ create mode 100644 docs/CONG-TRAO-DOI-DU-LIEU.md
+ create mode 100644 test/bridge.test.js
+ create mode 100644 web/bridge.js
+
+diff --git a/docs/CONG-TRAO-DOI-DU-LIEU.md b/docs/CONG-TRAO-DOI-DU-LIEU.md
+new file mode 100644
+index 0000000..f58dade
+--- /dev/null
++++ b/docs/CONG-TRAO-DOI-DU-LIEU.md
+@@ -0,0 +1,93 @@
++# Cổng trao đổi dữ liệu (bridge.js) — fx-880BTG PLUS
++
++Cho phép trang web chứa bản giả lập trong khung (`<iframe>`) đọc dữ liệu đang có trên máy và tô sáng các phím cần bấm. Người dùng vẫn tự bấm phím. Cổng chỉ hoạt động khi máy nằm trong khung của một trang đã được khai báo.
++
++Giao thức và định dạng dữ liệu **giống hệt cổng của emulator580** (`docs/CONG-XUAT-DU-LIEU.md` trong repo `bitexedu/emulator580`, commit `4060792`), để một trang chứa dùng chung cho cả hai model. Phần chuyển cây biểu thức thành chuỗi trao đổi và `exportData()` của các handler được chuyển nguyên từ emulator580 sang `web/core/engine.js` (hai bản dùng chung một bộ máy tính toán gốc).
++
++## Thành phần
++
++| Tệp | Nội dung |
++|---|---|
++| `web/core/engine.js` | `serializeForExchange(nodes)`, `exportExpressionTree`, `expressionNodePath`; `engine.exportData()`; `exportData()` của handler Bảng giá trị, Thống kê, Phương trình, Bất phương trình; `exportErrorInfo()` khi máy báo lỗi |
++| `web/calculator.js` | `calculator.exportData()`: dữ liệu của bộ máy tính toán kèm `model`, `app`; ứng dụng chưa hỗ trợ trả `unsupported` |
++| `web/bridge.js` | Nghe `postMessage` từ trang chứa, trả `calculator.exportData()`; tô sáng phím theo lệnh `highlight` |
++| `web/index.html` | Thẻ `meta[name="bitex-export-origins"]` (mặc định trống = tắt); nạp `bridge.js` ngay trước `app.js` (công cụ đóng gói demo cần `app.js` đứng cuối) |
++| `web/device.css` | Kiểu tô sáng phím `.key.bitex-guide` (có nhấp nháy, tắt khi người dùng chọn giảm chuyển động) |
++| `test/bridge.test.js` | 10 ca, chạy cùng bộ kiểm: `node --test test/*.test.js` |
++
++Không thay đổi luồng phím, màn hình LCD hay kết quả tính: mọi hàm mới chỉ đọc trạng thái. Bộ kiểm cũ (6 689 ca) vẫn đạt.
++
++## Giao thức
++
++```
++trang chứa → máy:  { bitex: 'hello',  id }
++máy → trang chứa:  { bitex: 'hello',  id, ok: true, v: 1, model: 'fx-880BTG PLUS', version: '0.7.0-demo.2',
++                     features: ['calculate','table','statistics','equation','inequality','error','highlight'], keys: 'fx580' }
++
++trang chứa → máy:  { bitex: 'export', id }
++máy → trang chứa:  { bitex: 'export', id, ok: true, data }       // data = calculator.exportData()
++                   { bitex: 'export', id, ok: false, error }     // khi có lỗi
++
++trang chứa → máy:  { bitex: 'highlight', id, keys: ['cursor-left', 'negative', 'equals'] }
++máy → trang chứa:  { bitex: 'highlight', id, ok: true, keys: 4 }    // số phím tô được; keys: [] để tắt
++```
++
++Máy chỉ trả lời tin đến từ trang chứa trực tiếp (`window.parent`) và từ đúng origin đã khai báo; gửi kết quả về đúng origin đó. Origin là giao thức, tên miền và cổng nếu có, không có `/` cuối, đường dẫn hay ký tự đại diện. Dùng HTTPS; HTTP chỉ dùng để thử trên `localhost` / `127.0.0.1`.
++
++**Bật cổng**: repo này không có bước đóng gói riêng cho website, nên origin khai báo thẳng trong `web/index.html`, cách nhau bằng dấu cách:
++
++```html
++<meta name="bitex-export-origins" content="https://trang-duoc-phep.example https://trang-khac.example">
++```
++
++Để trống (mặc định) thì cổng tắt hoàn toàn, máy chạy như cũ. Bản `MO-DEMO.html` dựng bằng `tools/build-preview.py` giữ nguyên thẻ này nên cũng tắt cổng.
++
++## `calculator.exportData()`
++
++Mọi kết quả có `v: 1`, `mode` (chế độ của bộ máy tính toán), `angleUnit` (`deg` | `rad` | `grad`), `model: 'fx-880BTG PLUS'`, `app` (ứng dụng đang mở theo `HOME_APPS`, `null` ở màn hình chọn ứng dụng).
++
++| Ứng dụng | Dữ liệu |
++|---|---|
++| Ptính thường (`calculate`) | `expr` (chuỗi trao đổi), `text` (chuỗi hiển thị), `value` (số; `null` khi đang gõ) |
++| Bảng giá trị (`table`) | `f`, `fText`, `g`, `gText`, `start`, `end`, `step`, `rows: [{x, f, g}]` (chỉ khi bảng đã sinh; ô lỗi là `null`) |
++| Thống kê (`statistics`) | `type` (`1var`, `linear`, `quad`, `log`, `exp-e`, `exp-ab`, `power`, `inverse`), `label`, `twoVar`, `frequency`, `rows: [{x, y, f}]` |
++| Ptrình (`equation`) | `type` (`poly2`…`poly4`, `simul2`…`simul4`), `group`, `degree` / `unknowns`, `coefficients` (đa thức: bậc cao trước; hệ: n hàng, mỗi hàng n hệ số rồi vế phải), `solved`, `message`, `solutions: [{label, re, im}]`, `extrema: [{kind, x, y}]` |
++| Bất Ptrình (`inequality`) | `type` (`poly2-gt`…), `degree`, `relation`, `symbol`, `coefficients`, `solved`, `result` (`{kind:'all'}`, `{kind:'none'}`, `{kind:'set', segments:[{low, high, includeLow, includeHigh}]}`; vô cực là `null`) |
++| Màn hình chọn ứng dụng, Phân phối, Bảng tính, Số phức, Hệ đếm cơ số N, Ma trận, Vectơ, Tỉ lệ thức, Hộp Toán học, Khám phá Toán | `unsupported: true` |
++
++**Lỗi** (mọi ứng dụng): khi máy đang hiện màn hình lỗi, có thêm `error = { message, source, text, expr, tree, at }` như emulator580: `message` là loại lỗi (`Math ERROR`, `Syntax ERROR`…, theo chuỗi gốc của bộ máy tính toán, không theo chữ tiếng Việt trên LCD), `text` / `expr` là biểu thức gây lỗi, `tree` là cây gọn (`{c, neg?, k?, s?, e?}` hoặc `{t, <ô>: [...]}`), `at` là đường dẫn tới node lỗi khi máy biết (dấu (−) đặt sau số).
++
++Ví dụ (đã chạy trong `test/bridge.test.js`):
++
++```json
++{ "v": 1, "mode": "calculate", "angleUnit": "deg", "expr": "((1)/(2))+sin(30)", "text": "1/2+sin(30)", "value": 1,
++  "model": "fx-880BTG PLUS", "app": "calculate" }
++{ "v": 1, "mode": "equation", "type": "poly2", "group": "poly", "degree": 2, "coefficients": [1, 5, -6], "solved": true,
++  "solutions": [ { "label": "x₁", "re": 1, "im": 0 }, { "label": "x₂", "re": -6, "im": 0 } ],
++  "extrema": [ { "kind": "min", "x": -2.5, "y": -12.25 } ], "model": "fx-880BTG PLUS", "app": "equation" }
++```
++
++## Chuỗi trao đổi (`expr`, `f`, `g`)
++
++Như emulator580: một dòng ASCII, dấu chấm thập phân; số, `x`, `+ - * / ^ ( ) ,`, `pi`, `e`, `sqrt cbrt root(x,n) abs ln log10 logb(b,x) sin cos tan asin acos atan sinh cosh tanh asinh acosh atanh`. Phân số `((tử)/(mẫu))`, nhân ẩn ghi rõ `*`. Thành phần không dịch được (Σ, ∫, d/dx, Ans, biến nhớ, hằng số khoa học, số thập phân tuần hoàn…) thì `null`; bên nhận dùng `value`, `rows` và `text`.
++
++## Tô sáng phím (`highlight`)
++
++`keys` dùng **bộ tên phím của emulator580** (`data-action`, `data-digit`, `data-shift-action`), để trang chứa không phải biết bàn phím từng model (`hello` trả `keys: 'fx580'`). `bridge.js` đổi sang phím của fx-880BTG PLUS (`data-key` trong `web/model.js`), chức năng SHIFT tô SHIFT trước rồi tới phím chính:
++
++| Tên (emulator580) | Phím fx-880BTG PLUS |
++|---|---|
++| `0`…`9`, `add`, `subtract`, `multiply`, `divide`, `dot`, `delete`, `shift`, `fraction`, `sqrt`, `square`, `power`, `logn`, `sin`, `cos`, `tan`, `ans`, `on` | cùng tên |
++| `clear` · `equals` · `menu` · `optn` | `ac` · `exe` · `home` · `tools` |
++| `cursor-up/down/left/right` | `up` / `down` / `left` / `right` |
++| `open-paren` · `close-paren` · `times10` · `input-x` · `toggle-exact` | `open` · `close` · `times-ten` · `x` · `format` |
++| `negative` · `ln` · `log` · `reciprocal` | SHIFT + `subtract` · SHIFT + `logn` · SHIFT + `square` · SHIFT + `power` |
++| `asin` · `acos` · `atan` · `abs` | SHIFT + `sin` · SHIFT + `cos` · SHIFT + `tan` · SHIFT + `multiply` |
++| `mixed-number` · `nthroot` · `pi` · `exp` | SHIFT + `fraction` · SHIFT + `sqrt` · SHIFT + `7` · SHIFT + `8` |
++| `percent` · `comma` · `toggle-insertion` · `approx` | SHIFT + `divide` · SHIFT + `close` · SHIFT + `delete` · SHIFT + `exe` |
++
++Tên không có phím tương ứng thì bỏ qua; số trả về cho biết đã tô được bao nhiêu phím. Người dùng bấm đúng phím đang sáng thì sang phím kế, hết danh sách thì tắt. Lệnh chỉ đổi lớp CSS, không bấm phím thay người dùng.
++
++## Mở rộng
++
++Thêm ứng dụng mới: viết `exportData()` trong handler tương ứng của `engine.js` (hoặc trả dữ liệu từ `calculator.js` cho ứng dụng không qua handler), thêm tên ứng dụng vào danh sách `supported` của `calculator.exportData()` và `FEATURES` của `bridge.js`, thêm ca vào `test/bridge.test.js`. Đổi cấu trúc dữ liệu thì tăng `v`.
+diff --git a/test/bridge.test.js b/test/bridge.test.js
+new file mode 100644
+index 0000000..9418cf1
+--- /dev/null
++++ b/test/bridge.test.js
+@@ -0,0 +1,173 @@
++'use strict';
++
++// Cổng trao đổi dữ liệu (web/bridge.js, calculator.exportData, engine.exportData):
++// cùng định dạng với emulator580 để trang chứa dùng chung cho hai model.
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const {readFileSync} = require('node:fs');
++const {join} = require('node:path');
++const {runInNewContext} = require('node:vm');
++
++const web = join(__dirname, '..', 'web');
++const html = readFileSync(join(web, 'index.html'), 'utf8');
++const scripts = [...html.matchAll(/<script defer src="([^"]+)"/g)].map(match => match[1])
++  .filter(filename => !['core/touch.js', 'lcd.js', 'app.js', 'bridge.js'].includes(filename));
++const source = scripts.map(filename => readFileSync(join(web, filename), 'utf8')).join('\n');
++const {createCalculator880} = runInNewContext(source + '\n({createCalculator880});', {atob, btoa});
++
++function calculator() {
++  const instance = createCalculator880();
++  return {press(...keys) { keys.forEach(instance.press); return JSON.parse(JSON.stringify(instance.exportData())); }, instance};
++}
++
++test('index.html nạp bridge.js trước app.js và có thẻ khai báo origin để trống (cổng tắt)', () => {
++  const order = [...html.matchAll(/<script defer src="([^"]+)"/g)].map(match => match[1]);
++  assert.equal(order.at(-1), 'app.js');
++  assert.ok(order.indexOf('bridge.js') >= 0 && order.indexOf('bridge.js') < order.indexOf('app.js'));
++  assert.match(html, /<meta name="bitex-export-origins" content="">/);
++});
++
++test('Màn hình chọn ứng dụng và ứng dụng chưa hỗ trợ trả unsupported', () => {
++  const c = calculator();
++  const home = c.press();
++  assert.equal(home.v, 1);
++  assert.equal(home.model, 'fx-880BTG PLUS');
++  assert.equal(home.app, null);
++  assert.equal(home.unsupported, true);
++  assert.equal(c.press('8').unsupported, true);
++  assert.equal(c.press('home', '4').unsupported, true);
++});
++
++test('Tính thường: chuỗi trao đổi ASCII, chuỗi hiển thị và giá trị', () => {
++  const c = calculator();
++  const input = c.press('1', '1', 'fraction', '2', 'right', 'add', 'sin', '3', '0', 'close');
++  assert.equal(input.mode, 'calculate');
++  assert.equal(input.expr, '((1)/(2))+sin(30)');
++  assert.equal(input.value, null);
++  const result = c.press('exe');
++  assert.equal(result.value, 1);
++  assert.equal(result.text, '1/2+sin(30)');
++  assert.equal(c.press('ac', 'x', 'square', 'subtract', '2', 'x').expr, '(x^2)-(2*x)');
++  assert.equal(c.press('ac', 'shift', '7', 'multiply', '2').expr, 'pi*2');
++});
++
++test('Lỗi: Math ERROR có biểu thức; dấu (−) đặt sai có vị trí node lỗi', () => {
++  const c = calculator();
++  const math = c.press('1', '8', 'divide', '0', 'exe');
++  assert.equal(math.error.message, 'Math ERROR');
++  assert.equal(math.error.expr, '8/0');
++  assert.deepEqual(math.error.tree, [{c: '8'}, {c: '÷'}, {c: '0'}]);
++  const c2 = calculator();
++  const syntax = c2.press('1', '3', 'shift', 'subtract', '5', 'exe');
++  assert.equal(syntax.error.message, 'Syntax ERROR');
++  assert.equal(syntax.error.expr, null);
++  assert.deepEqual(syntax.error.at, [1]);
++  assert.equal(syntax.error.tree[1].neg, 1);
++});
++
++test('Bảng giá trị: f(x), khoảng và các dòng đã sinh', () => {
++  const c = calculator();
++  const fn = c.press('5', 'tools', '2', '1', 'x', 'square', 'exe');
++  assert.equal(fn.mode, 'table');
++  assert.equal(fn.f, '(x^2)');
++  assert.deepEqual(fn.rows, []);
++  const table = c.press('tools', '1', '1', 'exe', '5', 'exe', '1', 'exe', 'exe');
++  assert.deepEqual([table.start, table.end, table.step], [1, 5, 1]);
++  assert.deepEqual(table.rows.map(r => [r.x, r.f]), [[1, 1], [2, 4], [3, 9], [4, 16], [5, 25]]);
++});
++
++test('Phương trình: bậc hai có nghiệm và cực trị; hệ hai ẩn theo hàng', () => {
++  const c = calculator();
++  const before = c.press('6', '2', '1', '1', 'exe', '5', 'exe', 'shift', 'subtract', '6', 'exe');
++  assert.equal(before.solved, false);
++  assert.deepEqual(before.coefficients, [1, 5, -6]);
++  const poly = c.press('exe');
++  assert.equal(poly.type, 'poly2');
++  assert.deepEqual(poly.solutions.map(s => [s.re, s.im]), [[1, 0], [-6, 0]]);
++  assert.deepEqual(poly.extrema, [{kind: 'min', x: -2.5, y: -12.25}]);
++  const sys = calculator().press('6', '1', '1', '4', 'exe', '6', 'exe', '3', 'exe', '1', 'exe', '3', 'exe', '2', 'exe', 'exe');
++  assert.equal(sys.group, 'simul');
++  assert.deepEqual(sys.coefficients, [[4, 6, 3], [1, 3, 2]]);
++  assert.equal(sys.solutions[0].re, -0.5);
++  assert.ok(Math.abs(sys.solutions[1].re - 5 / 6) < 1e-12);
++});
++
++test('Bất phương trình: hệ số và tập nghiệm dạng các khoảng (vô cực là null)', () => {
++  const ineq = calculator().press('7', '2', '1', '1', 'exe', 'shift', 'subtract', '3', 'exe', '2', 'exe', 'exe');
++  assert.equal(ineq.type, 'poly3-gt');
++  assert.deepEqual(ineq.coefficients, [1, -3, 2, 0]);
++  assert.equal(ineq.solved, true);
++  assert.deepEqual(ineq.result, {kind: 'set', segments: [
++    {low: 0, high: 1, includeLow: false, includeHigh: false},
++    {low: 2, high: null, includeLow: false, includeHigh: false}]});
++});
++
++test('Thống kê: kiểu, hai biến và các dòng số liệu', () => {
++  const one = calculator().press('2', '1', '1', 'exe', '2', 'exe', '3', 'exe', '4', 'exe');
++  assert.equal(one.type, '1var');
++  assert.equal(one.twoVar, false);
++  assert.deepEqual(one.rows.map(r => r.x), [1, 2, 3, 4]);
++  const two = calculator().press('2', '2', '1', 'exe', '2', 'exe', '3', 'exe', 'up', 'up', 'up', 'right', '2', 'exe', '4', 'exe', '6', 'exe');
++  assert.equal(two.type, 'linear');
++  assert.equal(two.twoVar, true);
++  assert.deepEqual(two.rows.map(r => [r.x, r.y]), [[1, 2], [2, 4], [3, 6]]);
++});
++
++// ----- bridge.js với cửa sổ giả: chỉ trả lời trang cha có origin đã khai báo -----
++function bridgeWorld(origins) {
++  const listeners = {message: [], click: []};
++  const keys = ['left', 'right', 'delete', 'exe', 'shift', 'subtract', 'ac'].map(id => ({
++    id, classList: new Set(), closest() { return this; },
++    get className() { return [...this.classList].join(' '); }
++  }));
++  keys.forEach(k => { k.classList.add = k.classList.add.bind(k.classList); k.classList.remove = k.classList.delete.bind(k.classList); });
++  const sent = [];
++  const parent = {postMessage(data, origin) { sent.push({data: JSON.parse(JSON.stringify(data)), origin}); }};
++  const document = {
++    querySelector(sel) {
++      if (sel.startsWith('meta')) return {content: origins};
++      const id = (sel.match(/data-key="([^"]+)"/) || [])[1];
++      return keys.find(k => k.id === id) || null;
++    },
++    querySelectorAll() { return keys.filter(k => k.classList.has('bitex-guide')); },
++    addEventListener(type, fn) { listeners[type].push(fn); }
++  };
++  const window = {parent, addEventListener(type, fn) { listeners[type].push(fn); }};
++  const calculator = {exportData: () => ({v: 1, mode: 'calculate', expr: '1+2'})};
++  runInNewContext(readFileSync(join(web, 'bridge.js'), 'utf8'),
++    {window, document, calculator, MODEL: 'fx-880BTG PLUS', VERSION: 'test', Object});
++  const post = (data, origin = 'https://phs.example') => listeners.message.forEach(fn => fn({source: parent, origin, data}));
++  const click = key => listeners.click.forEach(fn => fn({target: key}));
++  return {sent, post, click, keys, lit: () => keys.filter(k => k.classList.has('bitex-guide')).map(k => k.id)};
++}
++
++test('bridge.js: hello, export chỉ trả lời origin đã khai báo; origin lạ bị bỏ qua', () => {
++  const w = bridgeWorld('https://phs.example');
++  w.post({bitex: 'hello', id: 1});
++  assert.equal(w.sent[0].data.model, 'fx-880BTG PLUS');
++  assert.ok(w.sent[0].data.features.includes('highlight'));
++  assert.equal(w.sent[0].origin, 'https://phs.example');
++  w.post({bitex: 'export', id: 2});
++  assert.deepEqual(w.sent[1].data, {bitex: 'export', id: 2, ok: true, data: {v: 1, mode: 'calculate', expr: '1+2'}});
++  w.post({bitex: 'export', id: 3}, 'https://evil.example');
++  assert.equal(w.sent.length, 2);
++  const off = bridgeWorld('');
++  off.post({bitex: 'hello', id: 1});
++  assert.equal(off.sent.length, 0);
++});
++
++test('bridge.js: highlight đổi tên phím emulator580 sang phím 880, tô lần lượt theo lượt bấm', () => {
++  const w = bridgeWorld('https://phs.example');
++  w.post({bitex: 'highlight', id: 1, keys: ['cursor-left', 'negative', 'equals', 'không-có', 'menu-x']});
++  assert.equal(w.sent[0].data.keys, 4);
++  assert.deepEqual(w.lit(), ['left']);
++  w.click(w.keys.find(k => k.id === 'left'));
++  assert.deepEqual(w.lit(), ['shift']);
++  w.click(w.keys.find(k => k.id === 'ac'));
++  assert.deepEqual(w.lit(), ['shift']);
++  w.click(w.keys.find(k => k.id === 'shift'));
++  w.click(w.keys.find(k => k.id === 'subtract'));
++  assert.deepEqual(w.lit(), ['exe']);
++  w.post({bitex: 'highlight', id: 2, keys: []});
++  assert.deepEqual(w.lit(), []);
++});
+diff --git a/web/bridge.js b/web/bridge.js
+new file mode 100644
+index 0000000..994469f
+--- /dev/null
++++ b/web/bridge.js
+@@ -0,0 +1,79 @@
++'use strict';
++// Cổng trao đổi dữ liệu: trang chứa bản giả lập trong khung (iframe) hỏi dữ liệu đang có
++// trên máy để dùng ở ứng dụng khác (vẽ đồ thị, thống kê…) và nhờ máy tô sáng phím hướng dẫn.
++// Cùng giao thức với emulator580 (docs/CONG-TRAO-DOI-DU-LIEU.md) để trang chứa dùng chung cho
++// hai model. Chỉ đọc trạng thái và đổi lớp CSS; người dùng vẫn tự bấm phím.
++// Mở riêng (không nằm trong khung) hoặc chưa khai báo origin thì không làm gì.
++//
++//   trang chứa → máy:  { bitex: 'hello', id }
++//   máy → trang chứa:  { bitex: 'hello', id, ok: true, v: 1, model: 'fx-880BTG PLUS', features: [...], keys: 'fx580' }
++//   trang chứa → máy:  { bitex: 'export', id }
++//   máy → trang chứa:  { bitex: 'export', id, ok: true, data }  hoặc  { …, ok: false, error }
++//   trang chứa → máy:  { bitex: 'highlight', id, keys: ['cursor-left', 'delete', …] }
++//   máy → trang chứa:  { bitex: 'highlight', id, ok: true, keys: số phím tô được }
++//
++// Tên phím trong highlight dùng bộ tên của emulator580 (data-action / data-shift-action) để
++// trang chứa không phải biết bàn phím từng model; bảng KEYMAP đổi sang phím của fx-880BTG PLUS.
++// Tên nào không có phím tương ứng thì bỏ qua (số trả về cho biết đã tô được bao nhiêu phím).
++(function () {
++  if (typeof window === 'undefined' || window.parent === window) return;
++  const config = document.querySelector('meta[name="bitex-export-origins"]');
++  const allowedOrigins = new Set((config?.content || '').trim().split(/\s+/).filter(Boolean));
++  if (!allowedOrigins.size) return;
++  const FEATURES = ['calculate', 'table', 'statistics', 'equation', 'inequality', 'error', 'highlight'];
++  const same = id => [id];
++  const shifted = id => ['shift', id];
++  // Tên phím emulator580 → dãy phím fx-880BTG PLUS (web/model.js; chức năng SHIFT theo calculator.js).
++  const KEYMAP = {
++    on: same('on'), menu: same('home'), shift: same('shift'), optn: same('tools'),
++    'cursor-up': same('up'), 'cursor-down': same('down'), 'cursor-left': same('left'), 'cursor-right': same('right'),
++    clear: same('ac'), delete: same('delete'), equals: same('exe'),
++    add: same('add'), subtract: same('subtract'), multiply: same('multiply'), divide: same('divide'),
++    dot: same('dot'), times10: same('times-ten'), 'open-paren': same('open'), 'close-paren': same('close'),
++    fraction: same('fraction'), sqrt: same('sqrt'), square: same('square'), power: same('power'), logn: same('logn'),
++    sin: same('sin'), cos: same('cos'), tan: same('tan'), ans: same('ans'), 'input-x': same('x'), 'toggle-exact': same('format'),
++    negative: shifted('subtract'), ln: shifted('logn'), log: shifted('square'), reciprocal: shifted('power'),
++    asin: shifted('sin'), acos: shifted('cos'), atan: shifted('tan'), abs: shifted('multiply'),
++    'mixed-number': shifted('fraction'), nthroot: shifted('sqrt'), pi: shifted('7'), exp: shifted('8'),
++    percent: shifted('divide'), comma: shifted('close'), 'toggle-insertion': shifted('delete'), approx: shifted('exe')
++  };
++  for (let d = 0; d <= 9; d++) KEYMAP[String(d)] = same(String(d));
++
++  // ----- Tô sáng LẦN LƯỢT từng phím; bấm đúng phím đang sáng thì sang phím kế -----
++  let guide = null;
++  const keyEl = id => document.querySelector('#keypad .key[data-key="' + id + '"]');
++  function paint() {
++    document.querySelectorAll('#keypad .key.bitex-guide').forEach(el => el.classList.remove('bitex-guide'));
++    if (!guide || guide.i >= guide.list.length) { guide = null; return; }
++    guide.list[guide.i].classList.add('bitex-guide');
++  }
++  function highlight(names) {
++    const list = [];
++    for (const name of Array.isArray(names) ? names : []) {
++      if (typeof name !== 'string' || !/^[a-z0-9-]+$/.test(name) || !Object.hasOwn(KEYMAP, name)) continue;
++      const els = KEYMAP[name].map(keyEl);
++      if (els.every(Boolean)) list.push(...els);
++    }
++    guide = list.length ? { list, i: 0 } : null;
++    paint();
++    return list.length;
++  }
++  document.addEventListener('click', event => {
++    const key = event.target && event.target.closest ? event.target.closest('.key') : null;
++    if (guide && key && key === guide.list[guide.i]) { guide.i++; paint(); }
++  }, true);
++
++  window.addEventListener('message', event => {
++    if (event.source !== window.parent || event.origin === 'null' || !allowedOrigins.has(event.origin)) return;
++    const msg = event.data;
++    if (!msg || typeof msg !== 'object' || !['export', 'hello', 'highlight'].includes(msg.bitex)) return;
++    const reply = body => event.source.postMessage({ bitex: msg.bitex, id: msg.id, ...body }, event.origin);
++    if (msg.bitex === 'hello') { reply({ ok: true, v: 1, model: MODEL, version: VERSION, features: FEATURES, keys: 'fx580' }); return; }
++    if (msg.bitex === 'highlight') { reply({ ok: true, keys: highlight(msg.keys) }); return; }
++    try {
++      reply({ ok: true, data: calculator.exportData() });
++    } catch (e) {
++      reply({ ok: false, error: String(e && e.message || e) });
++    }
++  });
++})();
+diff --git a/web/calculator.js b/web/calculator.js
+index adfd140..d6b234f 100644
+--- a/web/calculator.js
++++ b/web/calculator.js
+@@ -2219,7 +2219,16 @@ function createCalculator880(savedSettings = {}) {
+     }
+   }
+ 
+-  return {press:pressWithLinearHistory, getState, history, powerOff() {power = false; shifted = false; sheetData.reset();}};
++  return {press:pressWithLinearHistory, getState, history,
++    // Cổng trao đổi dữ liệu (bridge.js): chỉ ĐỌC trạng thái. Ứng dụng có dữ liệu xuất được:
++    // Tính thường, Thống kê, Bảng giá trị, Phương trình, Bất phương trình; còn lại (Màn hình chọn ứng dụng,
++    // Bảng tính, Hộp Toán học, Khám phá Toán…) trả unsupported để trang chứa báo đúng lí do.
++    exportData() {
++      const data = engine.exportData();
++      const supported = power && !home && ['calculate','statistics','table','equation','inequality'].includes(app);
++      return {...data, model: MODEL, app: home ? null : app, ...(supported ? {} : {unsupported: true})};
++    },
++    powerOff() {power = false; shifted = false; sheetData.reset();}};
+ }
+ 
+ function shortcutIndex(key, constants = false) {
+diff --git a/web/core/engine.js b/web/core/engine.js
+index 52c574e..69eec90 100644
+--- a/web/core/engine.js
++++ b/web/core/engine.js
+@@ -4141,6 +4141,186 @@ function serializeForEval(nodes) {
+   }).join('');
+ }
+ 
++// ===== Cổng trao đổi dữ liệu (bridge.js, docs/CONG-TRAO-DOI-DU-LIEU.md) =====
++// Chuyển từ emulator580 (commit 4060792) để trang chứa dùng chung một giao thức cho hai model.
++// Chuỗi trao đổi ASCII: + - * / ^ ( ) , x e pi sqrt cbrt root abs ln log10 logb sin… asinh…; không dịch được thì null.
++// Gom ×10ˣ với phần số liền trước thành một số khoa học, như serializeForEval
++// (1÷2×10³ = 1/2000). Số thập phân tuần hoàn chưa có cú pháp trao đổi: báo không xuất được.
++function groupExchangeNodes(nodes) {
++  const grouped = [];
++  for (const node of nodes) {
++    if (node.type === 'recurring') throw new EngineError('exchange');
++    if (node.type === 'times10' && !node.literalMultiply) {
++      const mantissa = [];
++      while (grouped.length) {
++        const previous = grouped[grouped.length - 1];
++        if (previous.type !== 'char' || previous.constant || !/^[0-9.]$/.test(previous.ch)) break;
++        mantissa.unshift(grouped.pop());
++      }
++      if (mantissa.length) { grouped.push({ type: 'scientific', mantissa, exp: node.exp }); continue; }
++    }
++    grouped.push(node);
++  }
++  return grouped;
++}
++
++const EXCHANGE_FUNCS = [
++  ['sinh⁻¹(', 'asinh('], ['cosh⁻¹(', 'acosh('], ['tanh⁻¹(', 'atanh('],
++  ['sin⁻¹(', 'asin('], ['cos⁻¹(', 'acos('], ['tan⁻¹(', 'atan('],
++  ['sinh(', 'sinh('], ['cosh(', 'cosh('], ['tanh(', 'tanh('],
++  ['sin(', 'sin('], ['cos(', 'cos('], ['tan(', 'tan('],
++  ['log(', 'log10('], ['ln(', 'ln('], ['Abs(', 'abs('], ['√(', 'sqrt(']
++];
++const EXCHANGE_CHARS = { '×': '*', '÷': '/', '−': '-', 'π': 'pi' };
++function exchangeSource(nodes) {
++  if (!nodes.length) throw new EngineError('exchange');
++  let text = '';
++  for (const node of groupExchangeNodes(nodes)) {
++    switch (node.type) {
++      case 'frac': text += '((' + exchangeSource(node.num) + ')/(' + exchangeSource(node.den) + '))'; break;
++      case 'sqrt': text += 'sqrt(' + exchangeSource(node.arg) + ')'; break;
++      case 'cbrt': text += 'cbrt(' + exchangeSource(node.arg) + ')'; break;
++      case 'abs': text += 'abs(' + exchangeSource(node.arg) + ')'; break;
++      case 'sup': text += '^(' + exchangeSource(node.exp) + ')'; break;
++      case 'pow10': text += '(10)^(' + exchangeSource(node.exp) + ')'; break;
++      case 'scientific': text += '(' + exchangeSource(node.mantissa) + '*10^(' + exchangeSource(node.exp) + '))'; break;
++      case 'times10': text += '*10^(' + exchangeSource(node.exp) + ')'; break;
++      case 'epow': text += 'e^(' + exchangeSource(node.exp) + ')'; break;
++      case 'nthroot': text += 'root(' + exchangeSource(node.arg) + ',' + exchangeSource(node.idx) + ')'; break;
++      case 'logn': text += 'logb(' + exchangeSource(node.base) + ',' + exchangeSource(node.arg) + ')'; break;
++      case 'mixed': text += '(' + exchangeSource(node.int) + '+(' + exchangeSource(node.num) + ')/(' + exchangeSource(node.den) + '))'; break;
++      case 'char':
++        if (node.constant || node.stat || node.eng || node.conversion || node.combinatoric || node.complexOutput) {
++          throw new EngineError('exchange');
++        }
++        text += EXCHANGE_CHARS[node.ch] || node.ch;
++        break;
++      default: throw new EngineError('exchange');
++    }
++  }
++  return text;
++}
++
++// Chỉ chuẩn hóa tập cú pháp đã công bố. Nhân ẩn chặt hơn ×/÷ trên máy,
++// nên ghi rõ dấu nhân và ngoặc: 1÷2π xuất thành 1/(2*pi).
++function normalizeExchangeExpression(text) {
++  const lexeme = /(?:\d+(?:\.\d*)?|\.\d+|log10|logb|sqrt|cbrt|root|abs|ln|a?(?:sin|cos|tan)h?|pi|x|e|⁻¹|[²³+*/^(),-])/gy;
++  const tokens = [];
++  for (let offset = 0; offset < text.length;) {
++    const match = lexeme.exec(text);
++    if (!match) throw new EngineError('exchange');
++    tokens.push(match[0]);
++    offset = lexeme.lastIndex;
++  }
++  let i = 0;
++  const take = token => {
++    if (tokens[i] !== token) return false;
++    i++;
++    return true;
++  };
++  const expect = token => {
++    if (!take(token)) throw new EngineError('exchange');
++  };
++  const startsAtom = () => /^(?:[a-z]|[0-9.]|\()/.test(tokens[i] || '');
++  const suffixes = { '²': '2', '³': '3', '⁻¹': '(-1)' };
++  function atom() {
++    if (take('(')) {
++      const value = sum();
++      expect(')');
++      return '(' + value + ')';
++    }
++    if (!startsAtom()) throw new EngineError('exchange');
++    const token = tokens[i++];
++    if (!/^[a-z]/.test(token) || ['x', 'e', 'pi'].includes(token)) return token;
++    expect('(');
++    const first = sum();
++    let args = first;
++    if (token === 'logb' || token === 'root') {
++      expect(',');
++      args += ',' + sum();
++    }
++    expect(')');
++    return token + '(' + args + ')';
++  }
++  function power() {
++    let value = atom();
++    while (Object.hasOwn(suffixes, tokens[i])) {
++      const exponent = suffixes[tokens[i++]];
++      value = '(' + value + '^' + exponent + ')';
++    }
++    return take('^') ? value + '^' + power() : value;
++  }
++  function signedFactor() {
++    let sign = '';
++    while (tokens[i] === '+' || tokens[i] === '-') sign += tokens[i++];
++    const factors = [power()];
++    while (startsAtom()) factors.push(power());
++    return sign + (factors.length === 1 ? factors[0] : '(' + factors.join('*') + ')');
++  }
++  function product() {
++    let value = signedFactor();
++    while (tokens[i] === '*' || tokens[i] === '/') {
++      const operator = tokens[i++];
++      value += operator + signedFactor();
++    }
++    return value;
++  }
++  function sum() {
++    let value = product();
++    while (tokens[i] === '+' || tokens[i] === '-') {
++      const operator = tokens[i++];
++      value += operator + product();
++    }
++    return value;
++  }
++  const expression = sum();
++  if (i !== tokens.length) throw new EngineError('exchange');
++  return expression;
++}
++
++// Cổng xuất dữ liệu: cây biểu thức gọn cho trang chứa (bridge.js). Ký tự là
++// { c, neg?, k? (hằng), s? (biến thống kê), e? (ký hiệu kỹ thuật) }; mẫu nhập
++// là { t: loại, <ô>: [...] } theo TEMPLATE_SLOT_FIELDS.
++function exportExpressionTree(nodes) {
++  return (nodes || []).map((node) => {
++    const fields = TEMPLATE_SLOT_FIELDS[node.type];
++    const out = node.type === 'char' ? { c: node.ch } : { t: node.type };
++    if (node.type === 'char') {
++      if (node.negative) out.neg = 1;
++      if (node.constant) out.k = 1;
++      if (node.stat) out.s = 1;
++      if (node.eng) out.e = 1;
++    }
++    if (fields) fields.forEach((field) => { out[field] = exportExpressionTree(node[field]); });
++    return out;
++  });
++}
++
++// Đường dẫn tới node trong cây: [chỉ số, tên ô, chỉ số, …]; null nếu không thấy.
++function expressionNodePath(nodes, target) {
++  for (let index = 0; index < nodes.length; index++) {
++    if (nodes[index] === target) return [index];
++    for (const field of TEMPLATE_SLOT_FIELDS[nodes[index].type] || []) {
++      const found = expressionNodePath(nodes[index][field] || [], target);
++      if (found) return [index, field, ...found];
++    }
++  }
++  return null;
++}
++
++function serializeForExchange(nodes) {
++  try {
++    let text = exchangeSource(nodes);
++    for (const [from, to] of EXCHANGE_FUNCS) text = text.split(from).join(to);
++    // Giữ kiểm tra dấu âm một ngôi giống máy, cả khi bản nháp chưa được tính.
++    serializeForEval(nodes);
++    return normalizeExchangeExpression(autoCloseParens(text));
++  } catch (error) {
++    if (error instanceof EngineError) return null;
++    throw error;
++  }
++}
++
+ // Dịch cây thành chuỗi một dòng để HIỂN THỊ dạng văn bản (getDisplay và
+ // getState().buffer) — giữ cho phần đã có từ Tầng 0-4 hoạt động y như cũ.
+ function serializeForDisplay(nodes) {
+@@ -8838,6 +9018,45 @@ function createEngine(options = {}) {
+         }
+       },
+ 
++      // Cổng xuất dữ liệu (bridge.js): kiểu phương trình, hệ số đã đăng ký và,
++      // khi đang xem màn hình nghiệm, các nghiệm và cực trị dưới dạng số.
++      // Đa thức: coefficients = [a, b, c, ...] (bậc cao trước). Hệ n ẩn:
++      // coefficients = n hàng, mỗi hàng n hệ số rồi vế phải.
++      exportData() {
++        const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : null);
++        const toNum = r => {
++          if (r.form === 'fraction') return { re: num(fracToNumber(r.fraction)), im: 0 };
++          if (r.form === 'surd') return { re: num(surdToNumber(r.surd)), im: 0 };
++          if (r.form === 'decimal') return { re: num(r.value), im: 0 };
++          if (r.form === 'complex') return { re: num(surdToNumber(r.re)), im: num(surdToNumber(r.im)) };
++          if (r.form === 'complexDecimal') return { re: num(r.re), im: num(r.im) };
++          return null;
++        };
++        const values = editor.getValues().map(num);
++        const poly = type.group === 'poly';
++        const coefficients = poly ? values
++          : Array.from({ length: type.unknowns }, (_, i) => values.slice(i * type.columns, (i + 1) * type.columns));
++        const out = {
++          type: type.id, group: type.group,
++          degree: poly ? type.degree : null, unknowns: poly ? null : type.unknowns,
++          coefficients, solved: solved !== null, message: null, solutions: [], extrema: []
++        };
++        if (solved === null) return out;
++        if (solved.kind === 'message') { out.message = solved.message; return out; }
++        const first = solved.roots[0] && solved.roots[0].header;
++        solved.roots.forEach((r, i) => {
++          const isSolution = !poly || r.header === first;
++          if (isSolution) {
++            const v = toNum(r);
++            if (v) out.solutions.push({ label: r.label, re: v.re, im: v.im });
++          } else if (r.label === 'x' && /Max|Min/.test(r.header || '') && solved.roots[i + 1] && solved.roots[i + 1].label === 'y') {
++            const x = toNum(r), y = toNum(solved.roots[i + 1]);
++            if (x && y) out.extrema.push({ kind: /Max/.test(r.header) ? 'max' : 'min', x: x.re, y: y.re });
++          }
++        });
++        return out;
++      },
++
+       getState() {
+         const state = editor.getState(numberFormat);
+         state.mode = 'equation';
+@@ -9047,6 +9266,23 @@ function createEngine(options = {}) {
+     engineeringEditing = false;
+       },
+ 
++      // Cổng xuất dữ liệu (bridge.js): kiểu bất phương trình, hệ số đã đăng ký
++      // và, khi đang xem màn hình nghiệm, tập nghiệm dạng các khoảng số.
++      // Hai màn chọn bậc/quan hệ chưa có kiểu: type null.
++      exportData() {
++        const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : null);
++        if (!type) return { type: null, degree, relation: null, symbol: null, coefficients: [], solved: false, result: null };
++        const end = e => (e === null ? null : num(e.value));
++        return {
++          type: type.id, degree: type.degree, relation: type.relation.id, symbol: type.relation.symbol,
++          coefficients: editor.getValues().map(num),
++          solved: screen === 'result' && solved !== null,
++          result: screen === 'result' && solved ? (solved.kind === 'set'
++            ? { kind: 'set', segments: solved.segments.map(g => ({ low: end(g.low), high: end(g.high), includeLow: g.includeLow, includeHigh: g.includeHigh })) }
++            : { kind: solved.kind }) : null
++        };
++      },
++
+       getState() {
+         if (screen === 'degree') {
+           return {
+@@ -9367,6 +9603,17 @@ function createEngine(options = {}) {
+         return type;
+       },
+ 
++      // Cổng xuất dữ liệu (bridge.js): kiểu và bảng số liệu đang nhập.
++      exportData() {
++        return {
++          type: type.id,
++          label: type.label,
++          twoVar: !!type.twoVar,
++          frequency: !!statisticsFrequency,
++          rows: rows.map(r => ({ x: Number(r.x), y: Number(r.y), f: Number(r.f) }))
++        };
++      },
++
+       getState() {
+         if (screen === 'stats') {
+           const stats = compute();
+@@ -10228,6 +10475,22 @@ function createEngine(options = {}) {
+         return {value,exact,exactSurd:surdFromFraction(exact),exactPi:null};
+       },
+ 
++      // Cổng xuất dữ liệu (bridge.js): hàm f, g (chuỗi trao đổi và chuỗi hiển
++      // thị), khoảng Start/End/Step và các dòng đã sinh. Ô lỗi là null.
++      exportData() {
++        const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : null);
++        const hasGeneratedRows = screen === 'table' && mode !== 'error' && !generationError;
++        const g = hasG();
++        return {
++          f: fNodes.length ? serializeForExchange(fNodes) : null,
++          fText: fNodes.length ? serializeForDisplay(fNodes) : '',
++          g: g ? serializeForExchange(gNodes) : null,
++          gText: g ? serializeForDisplay(gNodes) : '',
++          start: num(start), end: num(end), step: num(step),
++          rows: hasGeneratedRows ? xs.map((x, i) => ({ x: num(x), f: num(fVals[i]), g: g ? num(gVals[i]) : null })) : []
++        };
++      },
++
+       getState() {
+         if (screen === 'func') {
+           return { mode: 'table', screen: 'func', prompt: editing === 'f' ? 'f(x)=' : 'g(x)=' };
+@@ -10471,6 +10734,27 @@ function createEngine(options = {}) {
+     viewEntry().storedVariable = name;
+   }
+ 
++  // Cổng xuất dữ liệu khi máy đang báo lỗi: loại lỗi, biểu thức gây lỗi
++  // (chuỗi hiển thị, chuỗi trao đổi, cây gọn) và đường dẫn tới node lỗi nếu
++  // máy biết (hiện là dấu (-) đặt sai — cùng chỗ Goto đặt con trỏ).
++  // Mode có màn hình riêng (Bảng, Phương trình…) không có biểu thức chung:
++  // khi đó cây rỗng, phần dữ liệu của mode do handler trả.
++  function exportErrorInfo() {
++    const nodes = calcSession?.nodes?.length ? calcSession.nodes : root;
++    const info = { message: errorMessage, source: calcSession ? (calcSession.operation || 'calc') : null,
++      text: '', expr: null, tree: [], at: null };
++    if (!nodes || !nodes.length) return info;
++    try { info.text = serializeForDisplay(nodes); } catch (_) { /* giữ chuỗi rỗng */ }
++    info.expr = serializeForExchange(nodes);
++    info.tree = exportExpressionTree(nodes);
++    if (errorMessage === 'Syntax ERROR') {
++      try { serializeForEval(nodes); } catch (error) {
++        if (error && error.expressionNode) info.at = expressionNodePath(nodes, error.expressionNode);
++      }
++    }
++    return info;
++  }
++
+   function displayString() {
+     return serializeForDisplay(root);
+   }
+@@ -11297,6 +11581,36 @@ function createEngine(options = {}) {
+       return calcMode;
+     },
+ 
++    // Cổng xuất dữ liệu cho ứng dụng khác (bridge.js, xem docs/CONG-XUAT-DU-LIEU.md).
++    // Chỉ ĐỌC trạng thái, không đổi màn hình, con trỏ hay phép tính.
++    // v: phiên bản định dạng. Tính toán: biểu thức (nhập đang gõ hoặc mục kết
++    // quả đang xem) và giá trị; Bảng, Thống kê: do handler của mode trả.
++    exportData() {
++      const base = { v: 1, mode: calcMode, angleUnit };
++      // Đang báo lỗi: thêm `error` (loại lỗi, biểu thức gây lỗi dạng cây và
++      // vị trí node lỗi khi máy biết) để trang chứa giải thích cách sửa.
++      if (mode === 'error') base.error = exportErrorInfo();
++      if (modeHandler && typeof modeHandler.exportData === 'function') {
++        return { ...base, ...modeHandler.exportData() };
++      }
++      if (calcMode === 'calculate') {
++        if (calcSession?.phase === 'form' || calcSession?.operation === 'solve') {
++          return { ...base, unsupported: true };
++        }
++        const entry = mode === 'result' ? viewEntry() : null;
++        const nodes = entry?.nodes || (mode === 'input' ? root : []);
++        const value = Number.isFinite(entry?.value) ? entry.value : null;
++        return {
++          ...base,
++          angleUnit: entry?.angleUnit ?? angleUnit,
++          expr: !entry?.calc && nodes.length ? serializeForExchange(nodes) : null,
++          text: nodes.length ? serializeForDisplay(nodes) : '',
++          value
++        };
++      }
++      return { ...base, unsupported: true };
++    },
++
+     // Các lệnh điều hướng màn hình của OPTN Matrix.
+     matrixCommand(name) {
+       if (calcMode !== 'matrix' || !modeHandler ||
+diff --git a/web/device.css b/web/device.css
+index cf8c6bc..1e0f9a1 100644
+--- a/web/device.css
++++ b/web/device.css
+@@ -99,3 +99,12 @@ main{display:flex;justify-content:center;align-items:center;min-height:100svh;pa
+ .lcd-status{position:absolute;top:4.8%;left:2.55%;width:94.9%;aspect-ratio:16;pointer-events:none}
+ .lcd-status-icon{position:absolute;background:var(--ink);mask-size:100% 100%;mask-repeat:no-repeat}
+ @media(prefers-reduced-motion:reduce){.caret,.empty.active,.lcd-native-cursor{animation:none}}
++
++/* Cổng trao đổi dữ liệu (bridge.js): phím trang chứa nhờ tô sáng để hướng dẫn sửa lỗi thao tác. */
++.key.bitex-guide {
++  border-radius: 50%;
++  box-shadow: 0 0 0 3px #ffd43b, 0 0 14px 4px rgba(255, 212, 59, .85);
++  animation: bitex-guide-pulse 1.1s ease-in-out infinite;
++}
++@keyframes bitex-guide-pulse { 50% { box-shadow: 0 0 0 3px #ffd43b, 0 0 4px 1px rgba(255, 212, 59, .4); } }
++@media (prefers-reduced-motion: reduce) { .key.bitex-guide { animation: none; } }
+diff --git a/web/index.html b/web/index.html
+index 827660e..03d4fdc 100644
+--- a/web/index.html
++++ b/web/index.html
+@@ -5,6 +5,8 @@
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+   <meta name="theme-color" content="#222225">
+   <title>Giả lập fx-880BTG PLUS</title>
++  <!-- Cổng trao đổi dữ liệu (bridge.js): các origin được phép đọc dữ liệu khi máy nằm trong khung, cách nhau bằng dấu cách. Để trống = tắt. -->
++  <meta name="bitex-export-origins" content="">
+   <link rel="icon" href="assets/home/1.png">
+   <link rel="stylesheet" href="device.css">
+   <script defer src="core/engine.js"></script>
+@@ -28,6 +30,7 @@
+   <script defer src="assets/lcd-classpad-880.js"></script>
+   <script defer src="lcd-pixels.js"></script>
+   <script defer src="lcd.js"></script>
++  <script defer src="bridge.js"></script>
+   <script defer src="app.js"></script>
+ </head>
+ <body>
+-- 
+2.43.0
+
