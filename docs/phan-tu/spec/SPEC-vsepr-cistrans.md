@@ -66,8 +66,10 @@ Thanh chế độ thêm **VSEPR**. Trong chế độ này cặp electron không 
 | 10 | But-1-ene | có / không đồng phân hình học | công thức + “không có” |
 | 11 | BeCl₂ | hình học Be | công thức + AXₙEₘ của Be |
 | 12 | SO₂ | hình học S | công thức + AXₙEₘ của S (AX₂E₁) |
+| 13 | Đồng phân của ethanol (C₂H₆O) | chất nào là đồng phân của ethanol | công thức C₂H₆O + đồ thị liên kết khác ethanol, trùng dimethyl ether |
+| 14 | Đồng phân mạch nhánh của butane (C₄H₁₀) | mạch thẳng hay mạch nhánh | công thức C₄H₁₀ + đồ thị liên kết trùng 2-methylpropane |
 
-Bài 11, 12 thêm theo trả lời của giáo viên ngày 28/11/2026 (12 bài).
+Bài 11, 12 thêm theo trả lời của giáo viên ngày 28/11/2026; bài 13, 14 (đồng phân cấu tạo, TT32 dòng 246) theo đề xuất giáo viên đồng ý cùng ngày – 14 bài. Bài “đủ các đồng phân của butene” (C₄H₈, so cả cách nối lẫn nhãn cis/trans) chưa làm, thêm sau nếu giáo viên cần.
 
 - Dạng đề trong `lib.js`:
 
@@ -132,7 +134,7 @@ Bài 11, 12 thêm theo trả lời của giáo viên ngày 28/11/2026 (12 bài).
 ## Out of Scope (Deferred)
 
 - Chế độ “lắp theo mẫu” tổng quát: chờ giáo viên trả lời (SPEC-chung, câu hỏi 2).
-- ~~Bài tập đồng phân cấu tạo: để V2.~~ Giáo viên chọn làm ngay ở đợt 3 (28/11/2026): thêm hàm so cấu trúc theo đồ thị liên kết, chấm được bài có nhiều đồng phân cùng công thức (danh sách bài đồng phân chờ giáo viên chốt).
+- ~~Bài tập đồng phân cấu tạo: để V2.~~ Giáo viên chọn làm ngay ở đợt 3 (28/11/2026): thêm hàm so cấu trúc theo đồ thị liên kết, chấm được bài có nhiều đồng phân cùng công thức (bài 13 C₂H₆O, bài 14 C₄H₁₀ – giáo viên đồng ý 28/11/2026).
 - Hình học electron và hình học phân tử vẽ chồng lên nhau (khung tứ diện mờ): chưa có trong kế hoạch.
 - Hoạt họa xen phủ AO cho σ/π.
 - Đồng bộ kết quả bài tập cho giáo viên.

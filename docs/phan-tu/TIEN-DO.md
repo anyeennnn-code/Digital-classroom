@@ -4,7 +4,7 @@ Spec đợt 2–4: [`spec/capability-map.md`](spec/capability-map.md). Kế ho�
 
 ## Đợt 3 (phiên bản 104) – chuẩn bị, nhánh `phan-tu-dot3`
 
-- 28/11/2026: giáo viên trả lời 4 câu hỏi mở của `spec/SPEC-vsepr-cistrans.md` – 12 bài tập (thêm BeCl₂, SO₂); làm ngay phần so đồ thị liên kết để chấm bài đồng phân cấu tạo; giữ tên hình học hiện có; nhãn cis/trans tắt mặc định ở chế độ Xem.
+- 28/11/2026: giáo viên trả lời 4 câu hỏi mở của `spec/SPEC-vsepr-cistrans.md` – 14 bài tập (thêm BeCl₂, SO₂ và 2 bài đồng phân cấu tạo C₂H₆O, C₄H₁₀); làm ngay phần so đồ thị liên kết để chấm bài đồng phân cấu tạo; giữ tên hình học hiện có; nhãn cis/trans tắt mặc định ở chế độ Xem.
 
 ## Đợt 2 (phiên bản 103, 28/11/2026) – xong, đã gộp vào `main` (PR #4) và xuất bản phiên bản 103
 
