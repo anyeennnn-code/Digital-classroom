@@ -56,8 +56,8 @@ Giáo viên duyệt spec mà chưa trả lời câu hỏi mở, nên kế hoạc
 - [x] Việc 7: Kiểm tra cấu trúc kèm câu giải thích
 - [x] Việc 8: Làm đẹp theo VSEPR
 - [x] Việc 9: Gắn nhanh nhóm
-- [ ] Việc 10: Phân tử tự dựng: lưu, mở, NoteMath, tải lại
-- [ ] Việc 11: Hộp thoại Bảng tuần hoàn
+- [x] Việc 10: Phân tử tự dựng: lưu, mở, NoteMath, tải lại
+- [x] Việc 11: Hộp thoại Bảng tuần hoàn
 - [ ] Việc 12: Hoàn thiện đợt 2 (400 px, tối, English, tài liệu, ảnh chụp)
 
 **Checkpoint đợt 2:** đủ Success Criteria của `SPEC-dung-sua.md`, giáo viên duyệt → (khi được yêu cầu) PR, gộp, xuất bản.

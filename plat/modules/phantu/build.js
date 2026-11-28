@@ -11,7 +11,8 @@
    Việc 7: nút Kiểm tra cấu trúc – viền đỏ nguyên tử thiếu / thừa hóa trị, câu giải thích ở khung thông tin (PT_MODEL.checkMessages),
    không tự sửa; sửa phân tử thì bỏ kết quả cũ. Việc 8: nút Làm đẹp theo VSEPR (PT_GEOM.relax, một bước hoàn tác).
    Việc 9: gắn nhanh −CH₃, −OH, −NH₂, −COOH, −C₆H₅ vào nguyên tử đang chọn (PT_GEOM.attachGroup: thay một H nếu có).
-   Các việc sau (docs/phan-tu/tasks/todo.md): phân tử tự dựng (lưu, mở, NoteMath), bảng tuần hoàn. */
+   Việc 10: phân tử tự dựng – tên hiển thị là công thức (ui.js), nút Phân tử mới (hoàn tác được).
+   Việc 11: hộp thoại Bảng tuần hoàn – 48 nguyên tố của PT_DATA theo vị trí (PT_DATA.pos), tên theo TT32; chọn xong thành nguyên tố đang chọn; Esc đóng. */
 (function(){
 if(!window.PHANTU||!PHANTU.addMode) return;
 const D=window.PT_DATA, M=window.PT_MODEL, G=window.PT_GEOM;
@@ -29,12 +30,15 @@ const SIGN=q=>q>0?'+'+q:q<0?'−'+(-q):'0';
 function paintBar(){ const b=bar(); if(!b) return;
   if(!B.built){ B.built=true;
     b.innerHTML='<span class="pt-blab">'+esc(T('Nguyên tố'))+'</span><div class="pt-els" id="ptEls" role="group" aria-label="'+esc(T('Nguyên tố'))+'">'+
-      QUICK.map(s=>{ const e=D.get(s); return '<button type="button" class="pt-el" data-el="'+s+'" title="'+esc(e.n)+'" style="--elc:'+e.c+'">'+s+'</button>'; }).join('')+'</div>'+
+      QUICK.map(s=>{ const e=D.get(s); return '<button type="button" class="pt-el" data-el="'+s+'" title="'+esc(e.n)+'" style="--elc:'+e.c+'">'+s+'</button>'; }).join('')+
+        '<button type="button" class="pt-el" id="ptElX" hidden></button>'+
+        '<button type="button" class="btn sm" id="ptPTBtn" aria-haspopup="dialog">'+esc(T('Bảng tuần hoàn'))+'</button></div>'+
       '<div class="pt-bops">'+
         '<button type="button" class="btn sm" id="ptAutoH" aria-pressed="true">'+esc(T('Tự thêm H'))+'</button>'+
         '<span class="pt-q" role="group" aria-label="'+esc(T('Điện tích hình thức'))+'"><span class="pt-blab">'+esc(T('Điện tích'))+'</span>'+
           '<button type="button" class="btn sm" id="ptQm" aria-label="'+esc(T('Giảm điện tích'))+'">−</button><output id="ptQv">0</output>'+
           '<button type="button" class="btn sm" id="ptQp" aria-label="'+esc(T('Tăng điện tích'))+'">+</button></span>'+
+        '<button type="button" class="btn sm" id="ptNew">'+esc(T('Phân tử mới'))+'</button>'+
         '<button type="button" class="btn sm" id="ptDel">'+esc(T('Xóa'))+'</button>'+
         '<button type="button" class="btn sm" id="ptUndo" title="Ctrl+Z">'+esc(T('Hoàn tác'))+'</button>'+
         '<button type="button" class="btn sm" id="ptRedo" title="Ctrl+Y">'+esc(T('Làm lại bước'))+'</button>'+
@@ -46,16 +50,18 @@ function paintBar(){ const b=bar(); if(!b) return;
           GRP.map(g=>'<button type="button" class="btn sm pt-gb" data-g="'+g[0]+'">'+g[1]+'</button>').join('')+'</span>'+
       '</div>'+
       '<p class="pt-bhint">'+esc(T('Bấm chỗ trống để thêm nguyên tử; bấm một nguyên tử để đổi thành nguyên tố đang chọn.'))+' '+esc(T('Kéo từ nguyên tử sang nguyên tử để nối liên kết, kéo ra chỗ trống để thêm nguyên tử nối vào; bấm liên kết để đổi đơn → đôi → ba.'))+' '+esc(T('Phím Delete xóa nguyên tử hoặc liên kết đang chọn.'))+'</p>';
-    b.addEventListener('click',e=>{ const k=e.target.closest('.pt-el'); if(k){ B.el=k.dataset.el; store.set('phantu.el',B.el); paintBar(); return; }
+    b.addEventListener('click',e=>{ if(e.target.closest('#ptPTBtn')){ ptOpen(); return; } const k=e.target.closest('.pt-el'); if(k){ B.el=k.dataset.el; store.set('phantu.el',B.el); paintBar(); return; }
       const id=e.target.closest('button')&&e.target.closest('button').id; if(!B.x) return;
       if(id==='ptAutoH'){ B.autoH=!B.autoH; store.set('phantu.autoH',B.autoH); paintBar(); }
-      else if(id==='ptQm') setCharge(B.x,-1); else if(id==='ptQp') setCharge(B.x,1); else if(id==='ptDel') del(B.x); else if(id==='ptCheck') runCheck(B.x); else if(id==='ptTidy') tidy(B.x); else if(e.target.closest('.pt-gb')) group(B.x,e.target.closest('.pt-gb').dataset.g); else if(id==='ptUndo') undo(B.x,false); else if(id==='ptRedo') undo(B.x,true); }); }
+      else if(id==='ptQm') setCharge(B.x,-1); else if(id==='ptQp') setCharge(B.x,1); else if(id==='ptDel') del(B.x); else if(id==='ptNew') newMol(B.x); else if(id==='ptCheck') runCheck(B.x); else if(id==='ptTidy') tidy(B.x); else if(e.target.closest('.pt-gb')) group(B.x,e.target.closest('.pt-gb').dataset.g); else if(id==='ptUndo') undo(B.x,false); else if(id==='ptRedo') undo(B.x,true); }); }
+  const ex=$('#ptElX'); if(ex){ const inQ=QUICK.indexOf(B.el)>=0, e=D.get(B.el); ex.hidden=inQ; if(!inQ){ ex.dataset.el=B.el; ex.textContent=B.el; ex.title=e.n; ex.style.setProperty('--elc',e.c); } }
   $$('.pt-el',b).forEach(k=>k.setAttribute('aria-pressed',String(k.dataset.el===B.el)));
   const ah=$('#ptAutoH'); if(ah) ah.setAttribute('aria-pressed',String(B.autoH));
   const x=B.x, at=x&&x.S.mol&&x.V.sel.length===1?x.S.mol.atoms[x.V.sel[0]]:null, one=at?x.V.sel[0]:-1, q=at?(at.q||0):0;
   const qv=$('#ptQv'); if(qv) qv.textContent=one>=0?SIGN(q):'–';
   const qm=$('#ptQm'), qp=$('#ptQp'); if(qm) qm.disabled=one<0||q<=QMIN; if(qp) qp.disabled=one<0||q>=QMAX;
   const n1=!!at; $$('.pt-gb',b).forEach(g=>{ g.disabled=!n1; });
+  const nw=$('#ptNew'); if(nw) nw.disabled=!(x&&x.S.mol&&x.S.mol.atoms.length);
   const mm=x&&x.S.mol, ck=$('#ptCheck'), td=$('#ptTidy'); if(ck) ck.disabled=!(mm&&mm.atoms.length); if(td) td.disabled=!(mm&&mm.atoms.length>1);
   const ud=$('#ptUndo'), rd=$('#ptRedo'); if(ud) ud.disabled=!HIST.u.length; if(rd) rd.disabled=!HIST.r.length;
   const m=x&&x.S.mol, dl=$('#ptDel'); if(dl) dl.disabled=!(m&&(x.V.sel.some(i=>i<m.atoms.length)||(x.V.selBond>=0&&x.V.selBond<m.bonds.length))); }
@@ -65,7 +71,7 @@ const snap=S=>({mol:S.mol||M.make(),k:S.k,name:S.name,file:S.file});
 function edit(x,fn,reason){ const S=x.S, V=x.V; if(!S.mol){ S.mol=M.make(); V.mol=S.mol; }
   HIST.push(snap(S)); clearCheck(x);
   const r=fn(S.mol);
-  if(S.k){ S.k=null; S.file=true; S.name=T('Phân tử tự dựng'); x.renderLib(); }
+  if(S.k){ S.k=null; S.file=true; S.name=null; x.renderLib(); }   // tên hiển thị là công thức (ui.js)
   V.mol=S.mol; V.redraw(); x.info(); x.persist(); x.emit(reason||'edit'); paintBar(); return r; }
 /* Tự thêm H trên các nguyên tử vừa đổi; trả bảng chỉ số cũ → mới (bỏ H làm dời chỉ số) */
 function fixH(m,idx,toward){ if(!B.autoH) return null; return G.fixHydrogens(m,idx,{tidy:true,toward:toward}).map; }
@@ -124,6 +130,33 @@ function setCharge(x,d){ const S=x.S, V=x.V; if(!S.mol||V.sel.length!==1) return
 
 /* phím Delete / Backspace: chỉ khi đang mở phân hệ ở chế độ Dựng và không gõ trong ô nhập */
 const typing=t=>t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+/* Việc 11: hộp thoại Bảng tuần hoàn */
+let ptBox=null, ptBack=null;
+function setEl(s){ if(!D.E[s]) return false; B.el=s; store.set('phantu.el',s); paintBar(); return true; }
+function ptOpen(){ const host=$('#v-phan-tu'); if(!host) return; const lang=window.I18N&&I18N.lang?I18N.lang():'vi';
+  if(!ptBox){ ptBox=document.createElement('div'); ptBox.className='pt-ptwrap'; ptBox.hidden=true; host.appendChild(ptBox);
+    ptBox.addEventListener('click',e=>{ if(e.target===ptBox){ ptClose(); return; } if(e.target.closest('.pt-ptx')){ ptClose(); return; }
+      const c=e.target.closest('.pt-pc'); if(c){ setEl(c.dataset.el); ptClose(); } });
+    ptBox.addEventListener('mouseover',e=>{ const c=e.target.closest('.pt-pc'); if(c) ptName(c.dataset.el); });
+    ptBox.addEventListener('focusin',e=>{ const c=e.target.closest('.pt-pc'); if(c) ptName(c.dataset.el); });
+    ptBox.addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); ptClose(); } }); }
+  let cells='';
+  D.LIST.forEach(e=>{ const ps=D.pos(e.Z); if(!ps||!ps[0]) return;
+    cells+='<button type="button" class="pt-pc'+(e.s===B.el?' on':'')+'" data-el="'+e.s+'" style="grid-column:'+ps[0]+';grid-row:'+(ps[1]+1)+';--elc:'+e.c+'" aria-label="'+esc(e.s+' – '+M.elName(e.s,lang)+', Z = '+e.Z)+'" aria-pressed="'+(e.s===B.el)+'"><small>'+e.Z+'</small><b>'+e.s+'</b></button>'; });
+  let heads=''; for(let g=1;g<=18;g++) heads+='<span class="pt-ph" style="grid-column:'+g+';grid-row:1">'+g+'</span>';
+  ptBox.innerHTML='<div class="pt-ptdlg" role="dialog" aria-modal="true" aria-label="'+esc(T('Bảng tuần hoàn'))+'">'+
+    '<div class="pt-pthead"><h3>'+esc(T('Bảng tuần hoàn'))+'</h3><button type="button" class="btn sm pt-ptx">'+esc(T('Đóng'))+'</button></div>'+
+    '<p class="hint">'+esc(T('Chọn một nguyên tố để dựng. Bảng chỉ có các nguyên tố phân hệ có dữ liệu (chu kì 1–5 và một số nguyên tố chu kì 6).'))+'</p>'+
+    '<div class="pt-ptscroll"><div class="pt-ptgrid">'+heads+cells+'</div></div>'+
+    '<p class="pt-ptname" aria-live="polite"></p></div>';
+  ptBox.hidden=false; ptName(B.el); const on=ptBox.querySelector('.pt-pc.on')||ptBox.querySelector('.pt-pc'); if(on) on.focus(); }
+function ptName(s){ const el=ptBox&&ptBox.querySelector('.pt-ptname'); if(!el||!D.E[s]) return; const e=D.get(s), lang=window.I18N&&I18N.lang?I18N.lang():'vi';
+  el.textContent=s+' – '+M.elName(s,lang)+' · Z = '+e.Z+' · '+vn(e.m,3)+' g/mol'; }
+function ptClose(){ if(!ptBox||ptBox.hidden) return; ptBox.hidden=true; const bt=$('#ptPTBtn'); if(bt) bt.focus(); }
+
+/* Việc 10: Phân tử mới – xóa khung (hoàn tác được) */
+function newMol(x){ const S=x.S, V=x.V; if(!S.mol||!S.mol.atoms.length) return false;
+  edit(x,m=>{ M.removeAtoms(m,m.atoms.map((_,i)=>i)); S.k=null; S.file=true; S.name=null; },'new'); V.b={c:[0,0,0],r:4}; x.renderLib(); done(x,[]); return true; }
 /* Việc 7: Kiểm tra cấu trúc – chỉ báo, không sửa */
 const BAD='#E03131';
 function clearCheck(x){ if(!B.chk) return; B.chk=null; if(x&&x.V){ x.V.halo={}; x.V.redraw(); } }
@@ -154,11 +187,11 @@ PHANTU.onChange(e=>{ if(e.reason==='open'){ HIST.clear(); clearCheck(B.x||B.ext)
 PHANTU.addMode('dung','Dựng',{
   enter(x){ B.x=x; B.ext=x; paintBar(); const b=bar(); if(b) b.hidden=false; x.V.editDrag=true; },
   info:x=>chkInfo(x),
-  leave(x){ clearCheck(x); const b=bar(); if(b) b.hidden=true; x.V.editDrag=false; x.V.selBond=-1; x.V.redraw(); B.x=null; },
+  leave(x){ clearCheck(x); ptClose(); const b=bar(); if(b) b.hidden=true; x.V.editDrag=false; x.V.selBond=-1; x.V.redraw(); B.x=null; },
   click:(x,h,p)=>{ const r=click(x,h,p); paintBar(); return r; },
   bondDrag:bondDrag
 });
 /* cho kiểm thử */
-PHANTU.build={get el(){ return B.el; },setEl(s){ if(D.E[s]){ B.el=s; store.set('phantu.el',s); paintBar(); return true; } return false; },QUICK:QUICK,
-  get autoH(){ return B.autoH; },setAutoH(v){ B.autoH=!!v; store.set('phantu.autoH',B.autoH); paintBar(); },del:()=>B.x?del(B.x):false,check:()=>B.x?runCheck(B.x):null,tidy:()=>B.x?tidy(B.x):false,group:g=>B.x?group(B.x,g):false,get tidyMs(){ return B.tidyMs; },get chk(){ return B.chk; },undo:()=>undo(B.x||B.ext,false),redo:()=>undo(B.x||B.ext,true),get steps(){ return [HIST.u.length,HIST.r.length]; },charge:d=>B.x?setCharge(B.x,d):false};
+PHANTU.build={get el(){ return B.el; },setEl:setEl,QUICK:QUICK,openTable:()=>ptOpen(),closeTable:()=>ptClose(),
+  get autoH(){ return B.autoH; },setAutoH(v){ B.autoH=!!v; store.set('phantu.autoH',B.autoH); paintBar(); },del:()=>B.x?del(B.x):false,newMol:()=>B.x?newMol(B.x):false,check:()=>B.x?runCheck(B.x):null,tidy:()=>B.x?tidy(B.x):false,group:g=>B.x?group(B.x,g):false,get tidyMs(){ return B.tidyMs; },get chk(){ return B.chk; },undo:()=>undo(B.x||B.ext,false),redo:()=>undo(B.x||B.ext,true),get steps(){ return [HIST.u.length,HIST.r.length]; },charge:d=>B.x?setCharge(B.x,d):false};
 })();

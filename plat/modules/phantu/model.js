@@ -93,5 +93,5 @@ History.prototype.undo=function(cur){ if(!this.u.length) return null; this.r.pus
 History.prototype.redo=function(cur){ if(!this.r.length) return null; this.u.push(JSON.stringify(cur)); return JSON.parse(this.r.pop()); };
 History.prototype.clear=function(){ this.u=[]; this.r=[]; };
 
-window.PT_MODEL={make,clone,fromLib,addAtom,removeAtoms,bondIndex,setBond,cycleBond,withH,nb,used,valOptions,valenceTarget,missingH,check,checkMessages,counts,charge,mass,formula,toFile,fromFile,History,sub,sup};
+window.PT_MODEL={make,clone,fromLib,addAtom,removeAtoms,bondIndex,setBond,cycleBond,withH,nb,used,valOptions,valenceTarget,missingH,check,checkMessages,elName:(s,lang)=>{ const n=D.get(s).n; return lang==='en'?(EN_NAME[n]||n):n; },counts,charge,mass,formula,toFile,fromFile,History,sub,sup};
 })();

@@ -46,9 +46,14 @@ function renderLib(){ topics(); const el=$('#ptLib'); if(el) el.innerHTML=libHtm
 /* ---------- mở phân tử ---------- */
 function openKey(k,view){ const d=LIB.data(k), it=LIB.byKey[k]; if(!d||!it) return false;
   S.k=k; S.file=null; S.name=it.n; S.topic=it.g; S.mol=M.fromLib(d); V.sel=[]; V.setMol(S.mol); if(view) V.setView(view); renderLib(); info(); persist(); emit('open'); return true; }
-function openMol(m,name,view){ S.k=null; S.file=true; S.name=name||T('Phân tử tự dựng'); S.mol=m; V.sel=[]; V.setMol(m); if(view) V.setView(view); renderLib(); info(); persist(); emit('open'); }
+/* phân tử tự dựng chưa đặt tên thì tên hiển thị là công thức (Hill); tên cũ “Phân tử tự dựng” (đợt 1) cũng coi là chưa đặt */
+const AUTO='Phân tử tự dựng';
+const autoName=()=>!S.k&&(!S.name||S.name===AUTO||S.name===T(AUTO));
+const dispName=()=>S.k?T(S.name):(autoName()?(S.mol&&S.mol.atoms.length?M.formula(S.mol).text:T(AUTO)):S.name);
+const fileName=()=>S.k?S.name:(autoName()?(S.mol&&S.mol.atoms.length?M.formula(S.mol).plain:'phan-tu'):S.name);
+function openMol(m,name,view){ S.k=null; S.file=true; S.name=name&&name!==AUTO?name:null; S.mol=m; V.sel=[]; V.setMol(m); if(view) V.setView(view); renderLib(); info(); persist(); emit('open'); }
 function persist(){ const o={style:S.style,labels:S.labels,lp:S.lp,topic:S.topic,mode:S.mode,view:V?V.view():null};
-  if(S.k) o.k=S.k; else if(S.mol) { o.file=M.toFile(S.mol,{name:S.name}); }
+  if(S.k) o.k=S.k; else if(S.mol) { o.file=M.toFile(S.mol,{name:autoName()?null:S.name}); }
   store.set('phantu.last',o); }
 
 /* ---------- số đo ---------- */
@@ -63,7 +68,7 @@ const lab=(i)=>{ const a=S.mol.atoms[i]; return a.el+(i+1); };
 function info(){ const el=$('#ptInfo'); if(!el) return; const m=S.mol;
   if(!m){ el.innerHTML='<p class="hint">'+esc(T('Chọn một phân tử trong thư viện.'))+'</p>'; return; }
   const f=M.formula(m), it=S.k?LIB.byKey[S.k]:null, g=it?LIB.group(it.g):null, q=M.charge(m);
-  let h='<h3 class="pt-name">'+esc(T(S.name))+'</h3><dl class="pt-dl">'+
+  let h='<h3 class="pt-name">'+esc(dispName())+'</h3>'+(S.k?'':'<p class="pt-sub">'+esc(T(AUTO))+'</p>')+'<dl class="pt-dl">'+
     '<dt>'+esc(T('Công thức phân tử'))+'</dt><dd class="pt-f">'+esc(S.k&&LIB.form[S.k]?LIB.form[S.k]:f.text)+'</dd>'+
     '<dt>'+esc(T('Khối lượng mol'))+'</dt><dd>'+vn(M.mass(m),2)+' g/mol</dd>'+
     '<dt>'+esc(T('Số nguyên tử'))+'</dt><dd>'+m.atoms.length+'</dd>'+
@@ -95,17 +100,17 @@ function bar(){ seg($('#ptStyle'),[['bs','Que – bi'],['sf','Đặc'],['stick',
 
 function pngAsk(){ const box=$('#ptPngAsk'); box.hidden=!box.hidden; }
 function exportPng(transparent){ $('#ptPngAsk').hidden=true; if(!S.mol) return;
-  const c=V.toCanvas(2,transparent,'#FFFFFF'); c.toBlob(b=>{ if(b) saveFile(b,(S.name||'phan-tu')+'.png'); },'image/png'); }
-function saveJson(){ if(!S.mol) return; const o=M.toFile(S.mol,{name:S.name,lib:S.k||null,view:V.view()});
-  saveFile(new Blob([JSON.stringify(o)],{type:'application/json'}),(S.name||'phan-tu')+'.phantu.json'); }
+  const c=V.toCanvas(2,transparent,'#FFFFFF'); c.toBlob(b=>{ if(b) saveFile(b,fileName()+'.png'); },'image/png'); }
+function saveJson(){ if(!S.mol) return; const o=M.toFile(S.mol,{name:autoName()?null:S.name,lib:S.k||null,view:V.view()});
+  saveFile(new Blob([JSON.stringify(o)],{type:'application/json'}),fileName()+'.phantu.json'); }
 function openJson(f){ if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const o=JSON.parse(String(r.result)); const m=M.fromFile(o);
-    if(o.lib&&LIB.byKey[o.lib]&&JSON.stringify(M.toFile(M.fromLib(LIB.data(o.lib))).mol)===JSON.stringify(M.toFile(m).mol)) openKey(o.lib,o.view); else openMol(m,o.name,o.view); toast(T('Đã mở')+' '+(o.name||f.name)); }
+    if(o.lib&&LIB.byKey[o.lib]&&JSON.stringify(M.toFile(M.fromLib(LIB.data(o.lib))).mol)===JSON.stringify(M.toFile(m).mol)) openKey(o.lib,o.view); else openMol(m,o.name,o.view); setMode('xem'); toast(T('Đã mở')+' '+(o.name||f.name)); }
   catch(e){ toast(T('Không mở được tệp: ')+(e.message||e)); } }; r.readAsText(f); }
 function toNoteMath(){ if(!S.mol) return; if(!window.NOTEMATH){ toast(T('Phân hệ NoteMath đang tạm dừng nên chưa gửi được.')); return; }
   const c=V.toCanvas(2,true), f=M.formula(S.mol);
-  const src={app:'phantu',title:S.name,view:V.view(),style:S.style,labels:S.labels,lp:S.lp};
-  if(S.k) src.k=S.k; else src.file=M.toFile(S.mol,{name:S.name});
-  window.NOTEMATH.insertImage(c.toDataURL('image/png'),{w:c.width/2,h:c.height/2,source:src,caption:T(S.name)+' ('+f.text+')'}); }
+  const src={app:'phantu',title:autoName()?null:S.name,view:V.view(),style:S.style,labels:S.labels,lp:S.lp};
+  if(S.k) src.k=S.k; else src.file=M.toFile(S.mol,{name:autoName()?null:S.name});
+  window.NOTEMATH.insertImage(c.toDataURL('image/png'),{w:c.width/2,h:c.height/2,source:src,caption:(dispName()===f.text?f.text:dispName()+' ('+f.text+')')}); }
 
 /* ---------- mở lại từ NoteMath ---------- */
 function open(src){ location.hash='phan-tu'; const go=()=>{ if(!ready) init(); if(!src) return true;
@@ -157,7 +162,7 @@ ONHIDE['phan-tu']=()=>{ if(V) V.setSpin(false); };
 /* cho các tệp chế độ (build.js…): trạng thái, bộ vẽ và các hàm cập nhật giao diện */
 const EXT={get S(){ return S; },get V(){ return V; },info:info,persist:persist,emit:emit,renderLib:renderLib,T:T};
 window.PHANTU={open:open,setMode:setMode,addMode:addMode,onChange:onChange,get mode(){ return S.mode; },get modes(){ return MODES.map(x=>x.id); },
-  get state(){ return {k:S.k,name:S.name,topic:S.topic,style:S.style,labels:S.labels,lp:S.lp,mode:S.mode,sel:V?V.sel.slice():[],n:S.mol?S.mol.atoms.length:0}; },
+  get state(){ return {k:S.k,name:S.mol?dispName():S.name,auto:autoName(),topic:S.topic,style:S.style,labels:S.labels,lp:S.lp,mode:S.mode,sel:V?V.sel.slice():[],n:S.mol?S.mol.atoms.length:0}; },
   get view(){ return V; }, openKey:k=>{ init(); return openKey(k); }, measure:measure,
   /* cho kiểm thử: phân tử hiện tại */ mol:()=>S.mol};
 })();

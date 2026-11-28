@@ -96,17 +96,17 @@ Kế hoạch: [`tasks/plan.md`](plan.md). Spec: [`spec/`](../spec/capability-map
   - Kiểm tra: `UNIT` nhóm 12 (5 nhóm trên CH₄, `check` không lỗi).
   - Phụ thuộc: 6. Tệp: `M/geom.js`, `M/build.js`, `M/view.html`, `M/en.js`, `tests/t_phantu.mjs`.
 
-- [ ] **Việc 10: Phân tử tự dựng — lưu, mở, NoteMath, tải lại** — M
+- [x] **Việc 10: Phân tử tự dựng — lưu, mở, NoteMath, tải lại** — M — xong 28/11/2026
   - Chấp nhận:
-    - [ ] Sửa phân tử thư viện thì bỏ `k`, tên là công thức Hill, ẩn YCCĐ; có nút “Phân tử mới” (hoàn tác được).
-    - [ ] Lưu / Mở `.phantu.json`, Gửi NoteMath với `source.file` và Mở lại ra đúng phân tử; tải lại trang giữ phân tử tự dựng.
+    - [x] Sửa phân tử thư viện thì bỏ `k`, tên là công thức Hill, ẩn YCCĐ; có nút “Phân tử mới” (hoàn tác được).
+    - [x] Lưu / Mở `.phantu.json`, Gửi NoteMath với `source.file` và Mở lại ra đúng phân tử; tải lại trang giữ phân tử tự dựng.
   - Kiểm tra: `E2E` ethanol → thay O bằng N → Gửi NoteMath → Mở lại ra C₂H₇N; `REG` (NoteMath).
   - Phụ thuộc: 7. Tệp: `M/ui.js`, `M/build.js`, `M/en.js`, `tests/t_phantu.js`.
 
-- [ ] **Việc 11: Hộp thoại Bảng tuần hoàn** — S
+- [x] **Việc 11: Hộp thoại Bảng tuần hoàn** — S — xong 28/11/2026
   - Chấp nhận:
-    - [ ] Hiện mọi nguyên tố trong `PT_DATA` theo vị trí bảng tuần hoàn, tên theo TT32; chọn xong thành nguyên tố đang chọn; đóng bằng Esc.
-    - [ ] Vừa màn 400 px không cuộn ngang trang.
+    - [x] Hiện mọi nguyên tố trong `PT_DATA` theo vị trí bảng tuần hoàn, tên theo TT32; chọn xong thành nguyên tố đang chọn; đóng bằng Esc.
+    - [x] Vừa màn 400 px không cuộn ngang trang.
   - Kiểm tra: `E2E` chọn Pt từ hộp thoại rồi đặt nguyên tử.
   - Phụ thuộc: 2. Tệp: `M/build.js`, `M/view.html`, `M/en.js`, `tests/t_phantu.js`.
 

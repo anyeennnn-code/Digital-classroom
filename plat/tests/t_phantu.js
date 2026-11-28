@@ -118,7 +118,7 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   const md2 = await p.evaluate(() => ({ mode: PHANTU.mode, k: PHANTU.state.k, sel: document.querySelector('#ptMode [data-k="dung"]').getAttribute('aria-selected') }));
   check('tải lại trang giữ chế độ Dựng và phân tử', md2.mode === 'dung' && md2.sel === 'true' && md2.k === 'NH3', JSON.stringify(md2));
   // 8c. Dựng – Việc 2: bảng nguyên tố nhanh, bấm chỗ trống thêm nguyên tử, bấm nguyên tử thay nguyên tố, chọn nguyên tử gần mắt nhất
-  const bq = await p.evaluate(() => ({ vis: !document.querySelector('#ptBuildBar').hidden, els: [...document.querySelectorAll('#ptEls .pt-el')].map((b) => b.dataset.el).join(' '),
+  const bq = await p.evaluate(() => ({ vis: !document.querySelector('#ptBuildBar').hidden, els: [...document.querySelectorAll('#ptEls .pt-el:not(#ptElX)')].map((b) => b.dataset.el).join(' '),
     on: (document.querySelector('#ptEls [aria-pressed="true"]') || {}).dataset }));
   check('Tự thêm H mặc định bật', await p.evaluate(() => PHANTU.build.autoH === true && document.querySelector('#ptAutoH').getAttribute('aria-pressed') === 'true'));
   await p.click('#ptAutoH');   // Việc 2–3 kiểm khi tắt Tự thêm H
@@ -131,7 +131,7 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   check('khung trống: bấm 2 lần chỗ trống → 2 nguyên tử C, nguyên tử đầu ở gốc tọa độ, nguyên tử sau trên mặt phẳng nhìn', b2.els === 'C,C' && b2.a0 === '0,0,0' && b2.d > 1 && b2.d < 3.5 && b2.k === null, JSON.stringify(b2));
   await p.click('#ptEls [data-el="O"]'); await cvAt();
   const b3 = await p.evaluate(() => ({ els: PHANTU.mol().atoms.map((a) => a.el).join(','), sel: PHANTU.state.sel.join(','), el: PHANTU.build.el, name: PHANTU.state.name, last: JSON.parse(localStorage.getItem('phs.phantu.el')) }));
-  check('chọn O rồi bấm vào C đầu → thành O (C, O), nguyên tử đó được chọn; nhớ nguyên tố đang chọn', b3.els === 'O,C' && b3.sel === '0' && b3.el === 'O' && b3.last === 'O' && b3.name === 'Phân tử tự dựng', JSON.stringify(b3));
+  check('chọn O rồi bấm vào C đầu → thành O (C, O), nguyên tử đó được chọn; nhớ nguyên tố đang chọn', b3.els === 'O,C' && b3.sel === '0' && b3.el === 'O' && b3.last === 'O' && b3.name === 'CO', JSON.stringify(b3));
   await cvAt(); check('bấm nguyên tử cùng nguyên tố đang chọn: chỉ chọn, không thêm, không đổi', await p.evaluate(() => PHANTU.mol().atoms.length === 2 && PHANTU.mol().atoms[0].el === 'O' && PHANTU.state.sel.join() === '0'));
   const pickTest = async (style, el) => { await p.evaluate((st) => { PHANTU.openKey('H2O'); document.querySelector('#ptStyle [data-k="' + st + '"]').click(); PHANTU.view.rotate(0.3, 0.5); PHANTU.view.draw(); }, style);
     const t = await p.evaluate(() => { const P = PHANTU.view.proj; let best = 0; P.forEach((q, i) => { if (q[2] > P[best][2]) best = i; });
@@ -259,6 +259,47 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   await p.evaluate(() => { PHANTU.view.sel = [0]; PHANTU.build.group('C6H5'); }); const g3 = await p.evaluate(() => { const m = PHANTU.mol(); let dmin = 9; for (let i = 0; i < m.atoms.length; i++) for (let j = i + 1; j < m.atoms.length; j++) dmin = Math.min(dmin, PT_GEOM.dist(m, i, j)); return [PT_MODEL.formula(m).text, PT_MODEL.check(m).ok, dmin > 0.8].join(); });
   check('Gắn nhóm: nút mờ khi chưa chọn; chọn C của CH₄ → −COOH → C₂H₄O₂ (acetic acid) đủ hóa trị; Ctrl+Z → CH₄; −C₆H₅ → C₇H₈ (toluene), không hai nguyên tử nào gần hơn 0,8 Å',
     g0 === '−CH₃:mờ −OH:mờ −NH₂:mờ −COOH:mờ −C₆H₅:mờ' && g1 === 'C₂H₄O₂,true' && g2 === 'CH₄' && g3 === 'C₇H₈,true,true', JSON.stringify([g0, g1, g2, g3]));
+  // 8h. Việc 10: phân tử tự dựng (tên là công thức, ẩn YCCĐ, Phân tử mới, NoteMath, lưu tệp); Việc 11: Bảng tuần hoàn
+  await p.evaluate(() => { PHANTU.build.setAutoH(true); PHANTU.openKey('ethanol'); }); await p.click('#ptEls [data-el="N"]');
+  const oN = await p.evaluate(() => PHANTU.mol().atoms.findIndex((a) => a.el === 'O')); P = await proj(); await cvAt(...P[oN]);
+  const c10 = await p.evaluate(() => ({ st: PHANTU.state, h3: document.querySelector('#ptInfo .pt-name').textContent, sub: (document.querySelector('#ptInfo .pt-sub') || {}).textContent,
+    yc: !!document.querySelector('#ptInfo .pt-yc'), cur: !!document.querySelector('#ptLib [aria-current="true"]') }));
+  check('ethanol → đổi O thành N: thành phân tử tự dựng, tên hiển thị là công thức C₂H₇N, ẩn yêu cầu cần đạt, bỏ tô mục thư viện', c10.st.k === null && c10.st.auto && c10.st.name === 'C₂H₇N' && c10.h3 === 'C₂H₇N' &&
+    c10.sub === 'Phân tử tự dựng' && !c10.yc && !c10.cur, JSON.stringify(c10));
+  const s10 = await p.evaluate(async () => { const w = (t) => new Promise((o) => setTimeout(o, t)); let got = null; const orig = NOTEMATH.insertImage; NOTEMATH.insertImage = (u, o) => { got = o; return Promise.resolve(true); };
+    document.querySelector('#ptNM').click(); await w(200); NOTEMATH.insertImage = orig; return got; });
+  check('Gửi sang NoteMath phân tử tự dựng: nguồn có tệp phân tử (không có khóa thư viện), chú thích là công thức', s10 && !s10.source.k && s10.source.file && s10.source.file.kind === 'phantu' && s10.caption === 'C₂H₇N', JSON.stringify(s10 && { k: s10.source.k, cap: s10.caption }));
+  await p.evaluate(() => PHANTU.openKey('CH4')); await p.evaluate(() => { location.hash = 'notemath'; }); await p.waitForTimeout(1200);
+  const r10 = await p.evaluate(async (src) => { const w = (t) => new Promise((o) => setTimeout(o, t)); const cv = document.createElement('canvas'); cv.width = 100; cv.height = 80; cv.getContext('2d').fillRect(10, 10, 50, 40);
+    await NOTEMATH.insertImage(cv.toDataURL('image/png'), { w: 100, h: 80, source: src, caption: 'x' }); await w(1200);
+    const N = window.NoteMath, img = N.store.currentPage().objects.filter((o) => o.type === 'image').pop();
+    N.tools.activate('edit.select'); N.registry._context('edit').state.sel = new Set([img.id]); N.bus.emit('tool:options-refresh', {}); await w(200);
+    const bt = document.querySelector('#nm-tool-options [data-opensource]'); if (bt) bt.click(); await w(600); return { hash: location.hash, st: PHANTU.state, f: PT_MODEL.formula(PHANTU.mol()).text }; }, s10.source);
+  check('NoteMath: Mở lại ở Cấu trúc phân tử ra đúng C₂H₇N', r10.hash === '#phan-tu' && r10.f === 'C₂H₇N' && r10.st.k === null && r10.st.name === 'C₂H₇N', JSON.stringify(r10));
+  await p.reload(); await p.waitForTimeout(1300);
+  const l10 = await p.evaluate(() => ({ f: PT_MODEL.formula(PHANTU.mol()).text, st: PHANTU.state }));
+  check('tải lại trang giữ phân tử tự dựng C₂H₇N và chế độ Dựng', l10.f === 'C₂H₇N' && l10.st.k === null && l10.st.mode === 'dung' && l10.st.name === 'C₂H₇N', JSON.stringify(l10));
+  await p.evaluate(() => { window.__dl = []; }); await p.click('#ptSave'); await p.waitForTimeout(300);
+  const sv = await p.evaluate(() => window.__dl.map((d) => d.name).join());
+  await p.click('#ptNew'); const nw = await p.evaluate(() => ({ n: PHANTU.state.n, name: PHANTU.state.name, h3: document.querySelector('#ptInfo .pt-name').textContent }));
+  await p.$eval('#ptCv', (c) => c.focus()); await p.keyboard.press('Control+z'); const nz = await fml();
+  check('Lưu tệp tên theo công thức (C2H7N.phantu.json); Phân tử mới xóa khung, Ctrl+Z lấy lại', sv === 'C2H7N.phantu.json' && nw.n === 0 && nw.h3 === 'Phân tử tự dựng' && nz === 'C₂H₇N', JSON.stringify([sv, nw, nz]));
+  const tf = await p.evaluate(() => JSON.stringify(PT_MODEL.toFile(PHANTU.mol(), {}))); const tmp2 = path.resolve('tests/_pt_tmp2.json'); fs.writeFileSync(tmp2, tf);
+  await p.setInputFiles('#ptFile', tmp2); await p.waitForTimeout(300); fs.unlinkSync(tmp2);
+  const of = await p.evaluate(() => ({ mode: PHANTU.mode, name: PHANTU.state.name, f: PT_MODEL.formula(PHANTU.mol()).text }));
+  check('Mở tệp phân tử tự dựng (không tên): về chế độ Xem, tên là công thức', of.mode === 'xem' && of.name === 'C₂H₇N' && of.f === 'C₂H₇N', JSON.stringify(of));
+  await p.click('#ptMode [data-k="dung"]');
+  // Việc 11
+  await p.click('#ptPTBtn'); const t11 = await p.evaluate(() => { const w = document.querySelector('#v-phan-tu .pt-ptwrap'); return { vis: w && !w.hidden, n: w.querySelectorAll('.pt-pc').length,
+    pt: (() => { const c = w.querySelector('.pt-pc[data-el="Pt"]'); return c && [c.style.gridColumn, c.style.gridRow].join('/'); })(), fe: (() => { const c = w.querySelector('.pt-pc[data-el="Fe"]'); return c && [c.style.gridColumn, c.style.gridRow].join('/'); })(),
+    foc: document.activeElement && document.activeElement.dataset.el, name: w.querySelector('.pt-ptname').textContent }; });
+  await p.keyboard.press('Escape'); const esc11 = await p.evaluate(() => document.querySelector('#v-phan-tu .pt-ptwrap').hidden);
+  check('Bảng tuần hoàn: 48 nguyên tố đúng ô (Fe nhóm 8 chu kì 4, Pt nhóm 10 chu kì 6), tên theo TT32, Esc đóng', t11.vis && t11.n === 48 && t11.fe === '8/5' && t11.pt === '10/7' && /nitơ/.test(t11.name) && t11.foc === 'N' && esc11, JSON.stringify(t11));
+  await p.click('#ptPTBtn'); await p.click('#v-phan-tu .pt-pc[data-el="Pt"]');
+  const p11 = await p.evaluate(() => ({ el: PHANTU.build.el, hid: document.querySelector('#v-phan-tu .pt-ptwrap').hidden, x: (() => { const b = document.querySelector('#ptElX'); return !b.hidden && b.textContent + ':' + b.getAttribute('aria-pressed'); })() }));
+  await p.click('#ptNew'); await cvAt(); const a11 = await fml();
+  check('chọn Pt trong bảng: thành nguyên tố đang chọn (hiện thêm nút Pt), hộp đóng; bấm chỗ trống đặt nguyên tử Pt (kim loại chuyển tiếp, không thêm H)', p11.el === 'Pt' && p11.hid && p11.x === 'Pt:true' && a11 === 'Pt', JSON.stringify([p11, a11]));
+  await p.click('#ptEls [data-el="C"]');
   await p.click('#ptMode [data-k="xem"]'); check('về chế độ Xem', await p.evaluate(() => PHANTU.mode === 'xem' && document.querySelector('#v-phan-tu').dataset.mode === 'xem'));
   // 9. tốc độ vẽ: 200 nguyên tử
   const ms = await p.evaluate(() => { const M = PT_MODEL, m = M.make(); for (let i = 0; i < 200; i++) { M.addAtom(m, i % 3 ? 'H' : 'C', [Math.cos(i) * (i % 17) * 0.4, Math.sin(i * 1.3) * (i % 11) * 0.4, (i % 7) * 0.5]); if (i) M.setBond(m, i - 1, i, 1); }
@@ -296,6 +337,11 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   check('English: tiêu đề Molecular Structure, không còn chữ tiếng Việt ở thanh công cụ và khung thông tin', en.h1 === 'Molecular Structure' && !en.viet, en.viet);
   check('giao diện tối', /rgb\((\d+)/.test(en.bg) && +en.bg.match(/rgb\((\d+)/)[1] < 60, en.bg);
   check('400 px không cuộn ngang', en.sw <= 401, String(en.sw));
+  await p.evaluate(() => PHANTU.setMode('dung')); await p.click('#ptPTBtn'); await p.waitForTimeout(150);
+  const pt400 = await p.evaluate(() => { const d = document.querySelector('#v-phan-tu .pt-ptdlg').getBoundingClientRect(); return { sw: document.documentElement.scrollWidth, l: d.left, r: d.right, t: document.querySelector('#v-phan-tu .pt-ptdlg h3').textContent }; });
+  await p.keyboard.press('Escape');
+  check('400 px, English: hộp Periodic table nằm trong màn hình, trang không cuộn ngang; thanh Dựng không còn chữ tiếng Việt', pt400.sw <= 401 && pt400.l >= 0 && pt400.r <= 400 && pt400.t === 'Periodic table' &&
+    !(await p.evaluate(() => (document.querySelector('#ptBuildBar').textContent.match(/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/gi) || []).join(''))), JSON.stringify(pt400));
   await p.close();
   check('Không có lỗi JavaScript', errs.length === 0, errs.join(' | '));
   await b.close(); srv.close();
