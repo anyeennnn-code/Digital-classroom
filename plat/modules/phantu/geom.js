@@ -107,6 +107,22 @@ function fixHydrogens(m,idx,opt){ opt=opt||{}; const want=[], seen=new Set(), de
   if(opt.tidy&&(added.length||del.length)){ const fixed=[]; m.atoms.forEach((a,i)=>{ if(a.el!=='H') fixed.push(i); }); relax(m,{fixed:fixed,iters:opt.iters||160}); }
   return {added:added,removed:del.length,map:map}; }
 
+/* Gắn nhanh nhóm (Việc 9) vào nguyên tử i: nếu i có H đầu mạch thì nhóm thay H đó (đúng hướng H cũ), không thì đặt theo hướng VSEPR còn trống.
+   Nhóm: CH3, OH, NH2, COOH (C(=O)OH), C6H5 (vòng benzene, liên kết đôi – đơn xen kẽ, phẳng). Trả {first: nguyên tử nối với i, atoms:[chỉ số mới]}. */
+const GROUPS=['CH3','OH','NH2','COOH','C6H5'];
+function attachGroup(m,i,gid){ if(GROUPS.indexOf(gid)<0||!m.atoms[i]) return null; const A=m.atoms[i], c=P(A);
+  const hs=M.nb(m,i).filter(x=>m.atoms[x.j].el==='H'&&M.nb(m,x.j).length===1).map(x=>x.j);
+  let dir; if(hs.length){ const h=hs[hs.length-1]; dir=unit(sub(P(m.atoms[h]),c)); const mp=M.removeAtoms(m,[h]); i=mp[i]; } else dir=freeDir(m,i);
+  const n0=m.atoms.length, first=gid==='OH'?'O':gid==='NH2'?'N':'C';
+  const f=M.addAtom(m,first,add(c,mul(dir,bondLen(m.atoms[i].el,first,1)))); M.setBond(m,i,f,1);
+  if(gid==='C6H5'){ const R=1.39, ctr=add(P(m.atoms[f]),mul(dir,R)), pv=perp(dir), ids=[f];
+    for(let k=1;k<6;k++){ const t=k*Math.PI/3; ids.push(M.addAtom(m,'C',add(ctr,add(mul(dir,-R*Math.cos(t)),mul(pv,R*Math.sin(t)))))); }
+    for(let k=0;k<6;k++) M.setBond(m,ids[k],ids[(k+1)%6],k%2?1:2);
+    for(let k=1;k<6;k++){ const p=P(m.atoms[ids[k]]); const hp=add(p,mul(unit(sub(p,ctr)),bondLen('C','H',1))); M.setBond(m,ids[k],M.addAtom(m,'H',hp),1); } }
+  else if(gid==='COOH'){ attach(m,f,'O',2); const o=attach(m,f,'O',1); attach(m,o,'H',1); }
+  else { let k=gid==='CH3'?3:gid==='NH2'?2:1; while(k-->0) attach(m,f,'H',1); }
+  const atoms=[]; for(let j=n0;j<m.atoms.length;j++) atoms.push(j); return {first:f,atom:i,atoms:atoms}; }
+
 /* ---------- số đo ---------- */
 const dist=(m,i,j)=>len(sub(P(m.atoms[i]),P(m.atoms[j])));
 function angleV(u,v){ const c=dot(u,v)/((len(u)*len(v))||1); return Math.acos(Math.max(-1,Math.min(1,c)))*DEG; }
@@ -177,6 +193,6 @@ function flipCisTrans(m,k){ const b=m.bonds[k]; if(!b||b.o!==2) return false; if
 function bounds(m){ if(!m.atoms.length) return {c:[0,0,0],r:1}; const c=mul(m.atoms.reduce((s,a)=>add(s,P(a)),[0,0,0]),1/m.atoms.length);
   let r=0; m.atoms.forEach(a=>{ r=Math.max(r,len(sub(P(a),c))+D.get(a.el).rv*0.6); }); return {c:c,r:Math.max(r,1.2)}; }
 
-window.PT_GEOM={sub,add,mul,dot,cross,len,unit,rotAxis,perp,P,TEMPL,domains,shape,hyb,refAngle,lonePairDirs,freeDir,bondLen,attach,addHydrogens,removeHydrogens,fixHydrogens,
+window.PT_GEOM={sub,add,mul,dot,cross,len,unit,rotAxis,perp,P,TEMPL,domains,shape,hyb,refAngle,lonePairDirs,freeDir,bondLen,attach,addHydrogens,removeHydrogens,fixHydrogens,attachGroup,GROUPS,
   dist,angle,dihedral,relax,cisTrans,flipCisTrans,inRing,bounds};
 })();

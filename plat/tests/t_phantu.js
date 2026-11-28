@@ -227,6 +227,38 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   ci = await cIdx(); P = await proj(); await cvAt(...mid(P, ci[0], ci[1])); const ace = await fml();
   const aceG = await p.evaluate(() => { const m = PHANTU.mol(), c = m.atoms.map((a, i) => (a.el === 'C' ? i : -1)).filter((i) => i >= 0), h = PT_MODEL.nb(m, c[0]).find((x) => m.atoms[x.j].el === 'H').j; return { ok: PT_MODEL.check(m).ok, ang: PT_GEOM.angle(m, h, c[0], c[1]) }; });
   check('Checkpoint A (chuột): khung trống → 1 lần bấm, 1 lần kéo, bấm liên kết → ethylene C₂H₄; bấm lần nữa → acetylene C₂H₂ thẳng hàng', eth === 'C₂H₄' && ethOk && ace === 'C₂H₂' && aceG.ok && Math.abs(aceG.ang - 180) < 3, JSON.stringify([eth, ace, aceG]));
+  // 8g. Việc 7: Kiểm tra cấu trúc (viền đỏ, câu giải thích, không tự sửa); Việc 8: Làm đẹp theo VSEPR; Việc 9: gắn nhanh nhóm
+  await p.evaluate(() => { const m = PHANTU.mol(); PT_MODEL.removeAtoms(m, m.atoms.map((_, i) => i)); PHANTU.view.redraw(); PHANTU.build.setEl('C'); PHANTU.build.setAutoH(false); });
+  await cvAt(); await drag([W2, H2], [W2 + 140, H2]); await p.click('#ptCheck');
+  const k7 = await p.evaluate(() => { const box = document.querySelector('#ptInfo .pt-chk'); return { halo: Object.keys(PHANTU.view.halo).sort().join(), cls: box && box.className, h: box && box.querySelector('h4').textContent,
+    li: box ? [...box.querySelectorAll('li')].map((l) => l.textContent) : [], n: PHANTU.mol().atoms.length, b: PHANTU.mol().bonds.length }; });
+  check('Kiểm tra cấu trúc (tắt Tự thêm H, C–C): viền đỏ đúng 2 nguyên tử, khung “Chưa đạt” 2 câu giải thích, không tự sửa', k7.halo === '0,1' && /bad/.test(k7.cls) && /Chưa đạt/.test(k7.h) && k7.li.length === 2 &&
+    /^C1 \(carbon\) mới tạo 1 liên kết; hóa trị IV cần 4 liên kết nên còn thiếu 3/.test(k7.li[0]) && k7.n === 2 && k7.b === 1, JSON.stringify(k7));
+  P = await proj(); await cvAt(...mid(P, 0, 1));
+  check('sửa phân tử (đổi bậc) thì kết quả kiểm tra cũ và viền đỏ mất', await p.evaluate(() => !document.querySelector('#ptInfo .pt-chk') && !Object.keys(PHANTU.view.halo).length));
+  await p.evaluate(() => { PHANTU.build.setAutoH(true); PHANTU.openKey('ethanol'); }); await p.click('#ptCheck');
+  const ok7 = await p.evaluate(() => document.querySelector('#ptInfo .pt-chk').textContent);
+  await p.evaluate(() => I18N.set('en')); await p.waitForTimeout(150); const en7 = await p.evaluate(() => document.querySelector('#ptInfo .pt-chk').textContent); await p.evaluate(() => I18N.set('vi')); await p.waitForTimeout(150);
+  check('ethanol: “Đạt · Kiểm tra cấu trúc – Cấu trúc hợp lệ…”; đổi sang English thì câu cũng đổi', /Đạt/.test(ok7) && /Cấu trúc hợp lệ/.test(ok7) && /Valid structure/.test(en7) && /Check structure/.test(en7), ok7 + ' | ' + en7);
+  // Việc 8
+  await p.evaluate(() => { PHANTU.openKey('CH4'); const m = PHANTU.mol(); [[0.5, 0.3, -0.2], [-0.4, 0.6, 0.3], [0.2, -0.5, 0.6], [-0.3, -0.2, -0.5]].forEach((d, k) => { const a = m.atoms[k + 1]; a.x += d[0]; a.y += d[1]; a.z += d[2]; }); PHANTU.view.redraw(); });
+  const angs = () => p.evaluate(() => { const m = PHANTU.mol(), r = []; for (let i = 1; i < 5; i++) for (let j = i + 1; j < 5; j++) r.push(PT_GEOM.angle(m, i, 0, j)); return r; });
+  const a0 = await angs(); await p.click('#ptTidy'); const a1 = await angs();
+  await p.$eval('#ptCv', (c) => c.focus()); await p.keyboard.press('Control+z'); const a2 = await angs();
+  check('Làm đẹp theo VSEPR: CH₄ bị kéo lệch trở về 109,5° ± 2° mọi góc H–C–H; Ctrl+Z một lần trả lại hình lệch', a0.some((v) => Math.abs(v - 109.47) > 10) && a1.every((v) => Math.abs(v - 109.47) <= 2) && JSON.stringify(a2) === JSON.stringify(a0),
+    a1.map((v) => v.toFixed(1)).join(','));
+  const t50 = await p.evaluate(() => { const M = PT_MODEL, G = PT_GEOM, m = PHANTU.mol(); M.removeAtoms(m, m.atoms.map((_, i) => i)); let prev = M.addAtom(m, 'C', [0, 0, 0]);
+    for (let k = 1; k < 16; k++) prev = G.attach(m, prev, 'C', 1); G.addHydrogens(m); m.atoms.forEach((a, i) => { a.x += Math.sin(i * 1.7) * 0.25; a.y += Math.cos(i * 2.3) * 0.25; });
+    const n = m.atoms.length; PHANTU.build.tidy(); return { n, ms: PHANTU.build.tidyMs, ok: M.check(m).ok }; });
+  check('Làm đẹp phân tử 50 nguyên tử (C₁₆H₃₄) xong dưới 300 ms', t50.n === 50 && t50.ms < 300 && t50.ok, JSON.stringify(t50));
+  // Việc 9
+  await p.evaluate(() => { PHANTU.openKey('CH4'); PHANTU.view.sel = []; PHANTU.view.redraw(); document.querySelector('#ptAutoH').click(); document.querySelector('#ptAutoH').click(); });
+  const g0 = await p.evaluate(() => [...document.querySelectorAll('.pt-gb')].map((b) => b.textContent + (b.disabled ? ':mờ' : '')).join(' '));
+  await p.click('#ptEls [data-el="C"]'); P = await proj(); await cvAt(...P[0]); await p.click('.pt-gb[data-g="COOH"]'); const g1 = await p.evaluate(() => [PT_MODEL.formula(PHANTU.mol()).text, PT_MODEL.check(PHANTU.mol()).ok].join());
+  await p.$eval('#ptCv', (c) => c.focus()); await p.keyboard.press('Control+z'); const g2 = await fml();
+  await p.evaluate(() => { PHANTU.view.sel = [0]; PHANTU.build.group('C6H5'); }); const g3 = await p.evaluate(() => { const m = PHANTU.mol(); let dmin = 9; for (let i = 0; i < m.atoms.length; i++) for (let j = i + 1; j < m.atoms.length; j++) dmin = Math.min(dmin, PT_GEOM.dist(m, i, j)); return [PT_MODEL.formula(m).text, PT_MODEL.check(m).ok, dmin > 0.8].join(); });
+  check('Gắn nhóm: nút mờ khi chưa chọn; chọn C của CH₄ → −COOH → C₂H₄O₂ (acetic acid) đủ hóa trị; Ctrl+Z → CH₄; −C₆H₅ → C₇H₈ (toluene), không hai nguyên tử nào gần hơn 0,8 Å',
+    g0 === '−CH₃:mờ −OH:mờ −NH₂:mờ −COOH:mờ −C₆H₅:mờ' && g1 === 'C₂H₄O₂,true' && g2 === 'CH₄' && g3 === 'C₇H₈,true,true', JSON.stringify([g0, g1, g2, g3]));
   await p.click('#ptMode [data-k="xem"]'); check('về chế độ Xem', await p.evaluate(() => PHANTU.mode === 'xem' && document.querySelector('#v-phan-tu').dataset.mode === 'xem'));
   // 9. tốc độ vẽ: 200 nguyên tử
   const ms = await p.evaluate(() => { const M = PT_MODEL, m = M.make(); for (let i = 0; i < 200; i++) { M.addAtom(m, i % 3 ? 'H' : 'C', [Math.cos(i) * (i % 17) * 0.4, Math.sin(i * 1.3) * (i % 11) * 0.4, (i % 7) * 0.5]); if (i) M.setBond(m, i - 1, i, 1); }

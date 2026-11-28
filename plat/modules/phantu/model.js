@@ -48,6 +48,21 @@ function check(m){ const issues=[];
     else { const t=v.find(x=>x>=s); if(t>s) issues.push({i:i,kind:'thieu',have:s,want:t}); } });
   return {ok:!issues.length, issues:issues}; }
 
+/* Câu giải thích cho kết quả check (Việc 7). Nhãn nguyên tử như khung thông tin: kí hiệu + số thứ tự (C1, O3…).
+   lang 'en' | 'vi'; tên nguyên tố tiếng Anh: 13 tên Việt theo TT32 đổi sang tên IUPAC tiếng Anh. */
+const ROMAN=['0','I','II','III','IV','V','VI','VII','VIII'];
+const EN_NAME={'nitơ':'nitrogen','natri':'sodium','nhôm':'aluminium','lưu huỳnh':'sulfur','kali':'potassium','sắt':'iron','đồng':'copper','kẽm':'zinc','bạc':'silver','thiếc':'tin','vàng':'gold','thủy ngân':'mercury','chì':'lead'};
+function checkMessages(m,r,lang){ const en=lang==='en'; r=r||check(m);
+  if(r.ok) return [en?'Valid structure: every atom has its usual valence.':'Cấu trúc hợp lệ: mọi nguyên tử đều đủ hóa trị.'];
+  return r.issues.map(x=>{ const a=m.atoms[x.i], e=D.get(a.el), nm=en?(EN_NAME[e.n]||e.n):e.n, lab=a.el+(x.i+1), q=a.q||0;
+    const qs=q?(en?', charge ':', điện tích ')+(q>0?'+':'−')+Math.abs(q):'', v=ROMAN[x.want]||String(x.want), n=x.have, d=Math.abs(x.want-x.have);
+    if(x.kind==='thua') return en
+      ? lab+' ('+nm+qs+') forms '+n+' bond'+(n===1?'':'s')+' (a double bond counts 2, a triple bond 3), more than its valence of '+v+'. Remove a bond or lower a bond order.'
+      : lab+' ('+nm+qs+') đang tạo '+n+' liên kết (liên kết đôi tính là 2, liên kết ba tính là 3), nhiều hơn hóa trị '+v+' của '+nm+'. Hãy bỏ bớt liên kết hoặc giảm bậc liên kết.';
+    return en
+      ? lab+' ('+nm+qs+') forms only '+n+' bond'+(n===1?'':'s')+'; valence '+v+' needs '+x.want+', so '+d+' more '+(d===1?'is':'are')+' missing. Add hydrogen atoms or raise a bond order.'
+      : lab+' ('+nm+qs+') mới tạo '+n+' liên kết; hóa trị '+v+' cần '+x.want+' liên kết nên còn thiếu '+d+'. Hãy thêm nguyên tử H hoặc tăng bậc liên kết.'; }); }
+
 function counts(m){ const c={}; m.atoms.forEach(a=>{ c[a.el]=(c[a.el]||0)+1; }); return c; }
 const charge=m=>m.atoms.reduce((s,a)=>s+(a.q||0),0);
 const mass=m=>m.atoms.reduce((s,a)=>s+D.get(a.el).m,0);
@@ -78,5 +93,5 @@ History.prototype.undo=function(cur){ if(!this.u.length) return null; this.r.pus
 History.prototype.redo=function(cur){ if(!this.r.length) return null; this.u.push(JSON.stringify(cur)); return JSON.parse(this.r.pop()); };
 History.prototype.clear=function(){ this.u=[]; this.r=[]; };
 
-window.PT_MODEL={make,clone,fromLib,addAtom,removeAtoms,bondIndex,setBond,cycleBond,withH,nb,used,valOptions,valenceTarget,missingH,check,counts,charge,mass,formula,toFile,fromFile,History,sub,sup};
+window.PT_MODEL={make,clone,fromLib,addAtom,removeAtoms,bondIndex,setBond,cycleBond,withH,nb,used,valOptions,valenceTarget,missingH,check,checkMessages,counts,charge,mass,formula,toFile,fromFile,History,sub,sup};
 })();

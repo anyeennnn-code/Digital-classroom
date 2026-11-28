@@ -75,24 +75,24 @@ Kế hoạch: [`tasks/plan.md`](plan.md). Spec: [`spec/`](../spec/capability-map
 - [x] Dựng ethylene, acetylene từ khung trống bằng chuột và chạm.
 - [x] Gửi giáo viên ảnh chụp chế độ Dựng để xem sớm.
 
-- [ ] **Việc 7: Kiểm tra cấu trúc kèm câu giải thích** — M
+- [x] **Việc 7: Kiểm tra cấu trúc kèm câu giải thích** — M — xong 28/11/2026
   - Chấp nhận:
-    - [ ] Nút Kiểm tra tô đỏ nguyên tử thiếu / thừa hóa trị; cột phải liệt kê từng lỗi bằng câu vi / en (`PT_MODEL.checkMessages`); không lỗi thì “Cấu trúc hợp lệ”.
-    - [ ] Không tự sửa cấu trúc.
+    - [x] Nút Kiểm tra tô đỏ nguyên tử thiếu / thừa hóa trị; cột phải liệt kê từng lỗi bằng câu vi / en (`PT_MODEL.checkMessages`); không lỗi thì “Cấu trúc hợp lệ”.
+    - [x] Không tự sửa cấu trúc.
   - Kiểm tra: `UNIT` nhóm 13 (CH₅, C₂H₃); `E2E` tắt Tự thêm H, C–C → 2 nguyên tử tô đỏ.
   - Phụ thuộc: 6. Tệp: `M/model.js`, `M/build.js`, `M/render.js`, `M/en.js`, `tests/t_phantu.mjs`.
 
-- [ ] **Việc 8: Làm đẹp theo VSEPR** — XS
+- [x] **Việc 8: Làm đẹp theo VSEPR** — XS — xong 28/11/2026
   - Chấp nhận:
-    - [ ] Nút gọi `PT_GEOM.relax`, là một bước `History`.
-    - [ ] Phân tử 50 nguyên tử xong < 300 ms.
+    - [x] Nút gọi `PT_GEOM.relax`, là một bước `History`.
+    - [x] Phân tử 50 nguyên tử xong < 300 ms.
   - Kiểm tra: `E2E` đo thời gian; góc H–C–H của CH₄ dựng lệch về 109,5° ± 2°.
   - Phụ thuộc: 6. Tệp: `M/build.js`, `tests/t_phantu.js`.
 
-- [ ] **Việc 9: Gắn nhanh nhóm** — M
+- [x] **Việc 9: Gắn nhanh nhóm** — M — xong 28/11/2026
   - Chấp nhận:
-    - [ ] −CH₃, −OH, −NH₂, −COOH, benzene gắn vào nguyên tử đang chọn (thay một H nếu có) qua `PT_GEOM.attachGroup`.
-    - [ ] Không có hai nguyên tử gần hơn 0,8 Å; là một bước `History`.
+    - [x] −CH₃, −OH, −NH₂, −COOH, benzene gắn vào nguyên tử đang chọn (thay một H nếu có) qua `PT_GEOM.attachGroup`.
+    - [x] Không có hai nguyên tử gần hơn 0,8 Å; là một bước `History`.
   - Kiểm tra: `UNIT` nhóm 12 (5 nhóm trên CH₄, `check` không lỗi).
   - Phụ thuộc: 6. Tệp: `M/geom.js`, `M/build.js`, `M/view.html`, `M/en.js`, `tests/t_phantu.mjs`.
 

@@ -125,3 +125,27 @@ test('đợt 2 – tự thêm / bỏ H trên nguyên tử vừa đổi, giữ t�
   const et = lib('ethanol'); const oi = et.atoms.findIndex((a) => a.el === 'O'); const del = M.withH(et, [oi]); assert.equal(del.length, 2);
   M.removeAtoms(et, del); assert.equal(M.formula(et).text, 'C₂H₅');
 });
+
+test('đợt 2 – câu giải thích Kiểm tra cấu trúc (vi, en)', () => {
+  const ch5 = M.make(); M.addAtom(ch5, 'C', [0, 0, 0]); G.fixHydrogens(ch5, [0]); const h = M.addAtom(ch5, 'H', [0, 0, 1.6]); M.setBond(ch5, 0, h, 1);
+  const r = M.check(ch5); assert.equal(JSON.stringify(r.issues.map((x) => [x.i, x.kind])), '[[0,"thua"]]');
+  const vi = M.checkMessages(ch5, r), en = M.checkMessages(ch5, r, 'en');
+  assert.match(vi[0], /^C1 \(carbon\) đang tạo 5 liên kết .*nhiều hơn hóa trị IV/); assert.match(en[0], /^C1 \(carbon\) forms 5 bonds .*more than its valence of IV/);
+  const c2h3 = lib('C2H4'); const hi = c2h3.atoms.findIndex((a) => a.el === 'H'); const ci = M.nb(c2h3, hi)[0].j; M.removeAtoms(c2h3, [hi]);
+  const ci2 = ci > hi ? ci - 1 : ci, r2 = M.check(c2h3); assert.equal(JSON.stringify(r2.issues.map((x) => [x.i, x.kind, x.have, x.want])), JSON.stringify([[ci2, 'thieu', 3, 4]]));
+  assert.match(M.checkMessages(c2h3, r2)[0], /mới tạo 3 liên kết; hóa trị IV cần 4 liên kết nên còn thiếu 1/); assert.match(M.checkMessages(c2h3, r2, 'en')[0], /forms only 3 bonds; valence IV needs 4, so 1 more is missing/);
+  const n = M.make(); M.addAtom(n, 'N', [0, 0, 0]); n.atoms[0].q = 1; assert.match(M.checkMessages(n, null, 'en')[0], /^N1 \(nitrogen, charge \+1\)/); assert.match(M.checkMessages(n)[0], /^N1 \(nitơ, điện tích \+1\) mới tạo 0 liên kết; hóa trị IV/);
+  assert.equal(M.checkMessages(lib('ethanol'))[0], 'Cấu trúc hợp lệ: mọi nguyên tử đều đủ hóa trị.');
+});
+
+test('đợt 2 – gắn nhanh nhóm −CH₃, −OH, −NH₂, −COOH, −C₆H₅ vào CH₄ (thay một H)', () => {
+  const want = { CH3: 'C₂H₆', OH: 'CH₄O', NH2: 'CH₅N', COOH: 'C₂H₄O₂', C6H5: 'C₇H₈' };
+  for (const g of G.GROUPS) { const m = M.make(); M.addAtom(m, 'C', [0, 0, 0]); G.fixHydrogens(m, [0]); const r = G.attachGroup(m, 0, g);
+    assert.equal(M.formula(m).text, want[g], g); assert.ok(M.check(m).ok, g + ' ' + JSON.stringify(M.check(m).issues));
+    for (let i = 0; i < m.atoms.length; i++) for (let j = i + 1; j < m.atoms.length; j++) assert.ok(G.dist(m, i, j) > 0.8, g + ': ' + i + '–' + j + ' quá gần');
+    assert.equal(M.bondIndex(m, r.atom, r.first) >= 0, true, g + ' nối với nguyên tử đã chọn'); near(G.dist(m, r.atom, r.first), G.bondLen('C', m.atoms[r.first].el, 1), 1e-6, g + ' độ dài'); }
+  const bz = M.make(); M.addAtom(bz, 'C', [0, 0, 0]); G.fixHydrogens(bz, [0]); G.attachGroup(bz, 0, 'C6H5');
+  const ring = bz.atoms.map((a, i) => (a.el === 'C' && i > 0 ? i : -1)).filter((i) => i > 0); near(Math.abs(G.dihedral(bz, ring[0], ring[1], ring[2], ring[3])), 0, 1, 'vòng benzene phẳng');
+  const none = M.make(); M.addAtom(none, 'O', [0, 0, 0]); M.addAtom(none, 'C', [1.2, 0, 0]); M.setBond(none, 0, 1, 2); const r0 = G.attachGroup(none, 0, 'CH3'); assert.equal(none.atoms[r0.first].el, 'C', 'không có H thì thêm liên kết mới');
+  assert.equal(G.attachGroup(M.make(), 0, 'CH3'), null); assert.equal(G.attachGroup(none, 0, 'XX'), null);
+});

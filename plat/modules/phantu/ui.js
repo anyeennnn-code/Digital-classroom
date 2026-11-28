@@ -83,6 +83,8 @@ function info(){ const el=$('#ptInfo'); if(!el) return; const m=S.mol;
   if(ms){ const nm={d:'Độ dài liên kết / khoảng cách',a:'Góc',t:'Góc nhị diện'}[ms.k];
     h+='<div class="pt-sel"><h4>'+esc(T(nm))+'</h4><p class="pt-meas"><b>'+esc(s.map(lab).join(ms.k==='d'?' – ':'–'))+'</b> = '+esc(ms.t)+'</p></div>'; }
   if(!s.length) h+='<p class="hint">'+esc(T('Bấm một nguyên tử để xem kiểu VSEPR, lai hóa; bấm thêm 1, 2, 3 nguyên tử để đo độ dài, góc, góc nhị diện.'))+'</p>';
+  // phần riêng của chế độ (vd. kết quả Kiểm tra cấu trúc của chế độ Dựng)
+  const md=modeOf(S.mode); if(md&&md.h.info){ try{ h+=md.h.info(EXT)||''; }catch(er){ if(window.PHS) PHS.err('phantu',er,'chế độ '+md.id+' – info'); } }
   if(g) h+='<div class="pt-yc"><h4>'+esc(T('Yêu cầu cần đạt'))+' · '+esc(T(g.lop))+'</h4><ul>'+g.yc.map(y=>'<li>'+esc(y)+'</li>').join('')+'</ul>'+(it&&it.ext?'<p class="hint">'+esc(T('Mục mở rộng, ngoài yêu cầu cần đạt.'))+'</p>':'')+'</div>';
   el.innerHTML=h; }
 

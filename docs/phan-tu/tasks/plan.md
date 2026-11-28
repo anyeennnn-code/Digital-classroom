@@ -53,9 +53,9 @@ Giáo viên duyệt spec mà chưa trả lời câu hỏi mở, nên kế hoạc
 
 **Checkpoint A (đạt 28/11/2026):** dựng ethylene từ khung trống bằng chuột và chạm; mọi kiểm thử qua.
 
-- [ ] Việc 7: Kiểm tra cấu trúc kèm câu giải thích
-- [ ] Việc 8: Làm đẹp theo VSEPR
-- [ ] Việc 9: Gắn nhanh nhóm
+- [x] Việc 7: Kiểm tra cấu trúc kèm câu giải thích
+- [x] Việc 8: Làm đẹp theo VSEPR
+- [x] Việc 9: Gắn nhanh nhóm
 - [ ] Việc 10: Phân tử tự dựng: lưu, mở, NoteMath, tải lại
 - [ ] Việc 11: Hộp thoại Bảng tuần hoàn
 - [ ] Việc 12: Hoàn thiện đợt 2 (400 px, tối, English, tài liệu, ảnh chụp)

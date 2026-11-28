@@ -82,7 +82,7 @@ function create(cv,cb){
         g.addColorStop(0,mix(e.c,'w',0.75)); g.addColorStop(0.45,e.c); g.addColorStop(1,mix(e.c,'k',0.42));
         c.fillStyle=g; c.beginPath(); c.arc(p[0],p[1],r,0,Math.PI*2); c.fill();
         c.lineWidth=0.8*dpr; c.strokeStyle='rgba(0,0,0,.28)'; c.stroke();
-        const halo=V.halo[it.i]; if(halo){ c.lineWidth=3*dpr; c.strokeStyle=halo; c.beginPath(); c.arc(p[0],p[1],r+3*dpr,0,Math.PI*2); c.stroke(); }
+        const halo=!out&&V.halo[it.i]; if(halo){ c.lineWidth=3*dpr; c.strokeStyle=halo; c.beginPath(); c.arc(p[0],p[1],r+3*dpr,0,Math.PI*2); c.stroke(); }
         if(!out&&V.sel.indexOf(it.i)>=0){ c.lineWidth=2.5*dpr; c.strokeStyle=accent; c.beginPath(); c.arc(p[0],p[1],r+4*dpr,0,Math.PI*2); c.stroke(); }
         if(V.labels!=='none'&&r>5*dpr){ const tx=V.labels==='idx'?(a.el+(it.i+1)):a.el+(a.q?(Math.abs(a.q)>1?Math.abs(a.q):'')+(a.q>0?'+':'−'):'');
           c.font='600 '+Math.max(9*dpr,Math.min(16*dpr,r*0.75))+'px system-ui,sans-serif'; c.textAlign='center'; c.textBaseline='middle';
