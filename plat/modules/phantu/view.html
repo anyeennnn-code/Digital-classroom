@@ -20,6 +20,46 @@
 #v-phan-tu .pt-bar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
 #v-phan-tu .pt-bar .seg{flex-wrap:nowrap}
 #v-phan-tu .pt-sp{flex:1}
+#v-phan-tu .pt-build[hidden],#v-phan-tu #ptMode[hidden]{display:none}
+#v-phan-tu .pt-build{border-top:1px solid var(--line);padding-top:8px}
+#v-phan-tu .pt-blab{font-size:13px;font-weight:600;color:var(--muted)}
+#v-phan-tu .pt-els{display:flex;flex-wrap:wrap;gap:4px}
+#v-phan-tu .pt-el{min-width:34px;height:32px;padding:0 6px;border-radius:8px;border:1px solid var(--line2,var(--line));background:var(--surface);color:var(--ink);font-weight:600;font-size:13.5px;line-height:1;cursor:pointer;box-shadow:inset 0 -3px 0 var(--elc)}
+#v-phan-tu .pt-el:hover{border-color:var(--accent)}
+#v-phan-tu .pt-el[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#v-phan-tu .pt-bhint{flex-basis:100%;margin:0;font-size:12.5px;color:var(--muted)}
+#v-phan-tu .pt-bops{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+#v-phan-tu .pt-q{display:inline-flex;align-items:center;gap:4px}
+#v-phan-tu .pt-q .btn{min-width:32px;padding-inline:6px;font-size:17px;font-weight:700;line-height:1}
+#v-phan-tu #ptQv{min-width:26px;text-align:center;font-weight:700;color:var(--ink)}
+#v-phan-tu .pt-bops .btn:disabled{opacity:.45;cursor:default}
+#v-phan-tu .pt-gq{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px}
+#v-phan-tu .pt-els #ptPTBtn{margin-left:4px}
+#v-phan-tu .pt-sub{margin:-2px 0 0;font-size:12.5px;color:var(--muted)}
+#v-phan-tu .pt-ptwrap{position:fixed;inset:0;z-index:60;background:rgba(10,14,30,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+#v-phan-tu .pt-ptwrap[hidden]{display:none}
+#v-phan-tu .pt-ptdlg{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.3);padding:14px 16px;max-width:min(980px,100%);max-height:calc(100vh - 32px);overflow:auto;display:flex;flex-direction:column;gap:8px;min-width:0}
+#v-phan-tu .pt-pthead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#v-phan-tu .pt-pthead h3{margin:0;font-size:17px;color:var(--title,var(--ink))}
+#v-phan-tu .pt-ptdlg .hint{margin:0;font-size:12.5px;color:var(--muted)}
+#v-phan-tu .pt-ptscroll{overflow-x:auto;max-width:100%}
+#v-phan-tu .pt-ptgrid{display:grid;grid-template-columns:repeat(18,minmax(38px,1fr));gap:3px;min-width:740px}
+#v-phan-tu .pt-ph{font-size:10.5px;color:var(--muted);text-align:center}
+#v-phan-tu .pt-pc{display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1/1;min-height:38px;padding:2px;border-radius:6px;border:1px solid var(--line2,var(--line));background:var(--surface);color:var(--ink);cursor:pointer;box-shadow:inset 0 -3px 0 var(--elc);line-height:1.05}
+#v-phan-tu .pt-pc small{font-size:9.5px;color:var(--muted)}
+#v-phan-tu .pt-pc b{font-size:14px}
+#v-phan-tu .pt-pc:hover,#v-phan-tu .pt-pc:focus-visible{border-color:var(--accent);outline:none;box-shadow:inset 0 -3px 0 var(--elc),0 0 0 2px var(--accent)}
+#v-phan-tu .pt-pc.on{background:var(--accent);color:var(--accent-ink)}
+#v-phan-tu .pt-pc.on small{color:inherit}
+#v-phan-tu .pt-ptname{margin:0;min-height:1.4em;font-weight:600}
+#v-phan-tu .pt-pthint{display:none;margin:0;font-size:12.5px;color:var(--muted)}
+@media (max-width:760px){ #v-phan-tu .pt-pthint{display:block} }
+@media (max-width:520px){ #v-phan-tu .pt-ptgrid{grid-template-columns:repeat(18,30px);min-width:0} #v-phan-tu .pt-pc{min-height:30px} #v-phan-tu .pt-pc b{font-size:12px} #v-phan-tu .pt-pc small{font-size:8px} }
+#v-phan-tu .pt-chk{border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+#v-phan-tu .pt-chk h4{margin:0 0 6px;font-size:13px}
+#v-phan-tu .pt-chk.ok h4{color:var(--good,#2B8A3E)}
+#v-phan-tu .pt-chk.bad h4{color:var(--bad,#E03131)}
+#v-phan-tu .pt-chk ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
 #v-phan-tu .pt-stage{position:relative;width:100%;aspect-ratio:4/3;max-height:70vh;min-height:280px;border-radius:8px;overflow:hidden;
   background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--mod) 7%,var(--surface)),var(--surface) 70%);border:1px solid var(--line)}
 #v-phan-tu #ptCv{width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
@@ -45,7 +85,7 @@
 @media (max-width:520px){ #v-phan-tu .pt-bar .seg button{padding:6px 8px;font-size:12.5px} #v-phan-tu .pt-stage{aspect-ratio:1/1} }
 </style>
 <section class="view" id="v-phan-tu" hidden>
-  <div class="vhead"><div><h1>Cấu trúc phân tử</h1><p>Xem mô hình phân tử theo bài học: xoay, phóng to, đổi mô hình que – bi hoặc đặc, xem cặp electron không liên kết, đo độ dài và góc liên kết.</p></div></div>
+  <div class="vhead"><div><h1>Cấu trúc phân tử</h1><p>Xem mô hình phân tử theo bài học: xoay, phóng to, đổi mô hình que – bi hoặc đặc, xem cặp electron không liên kết, đo độ dài và góc liên kết.</p></div><div class="seg" id="ptMode" aria-label="Chế độ" hidden></div></div>
   <div class="seg" id="ptTopics" aria-label="Chủ đề"></div>
   <div class="pt">
     <aside class="pt-lib" aria-label="Thư viện phân tử">
@@ -62,6 +102,7 @@
           <button type="button" class="btn sm" id="ptReset">Đặt lại góc nhìn</button>
           <button type="button" class="btn sm" id="ptClear">Bỏ chọn</button>
         </div>
+        <div class="pt-bar pt-build" id="ptBuildBar" aria-label="Công cụ dựng" hidden></div>
         <div class="pt-stage"><canvas id="ptCv" tabindex="0" aria-label="Mô hình phân tử 3D: kéo để xoay, lăn chuột để phóng to"></canvas></div>
         <p class="pt-hint">Kéo để xoay · lăn chuột hoặc chụm hai ngón để phóng to · Shift + kéo để dời · bấm nguyên tử để chọn (2, 3, 4 nguyên tử: độ dài, góc, góc nhị diện) · Esc bỏ chọn.</p>
         <div class="pt-out">

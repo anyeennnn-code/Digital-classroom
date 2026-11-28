@@ -79,8 +79,8 @@ function freeDir(m,i,prefer){ const B=bondDirs(m,i); if(!B.length) return unit(p
   return cand[0]; }
 /* độ dài liên kết: tổng bán kính cộng hóa trị, rút ngắn theo bậc */
 function bondLen(e1,e2,o){ const r=D.get(e1).rc+D.get(e2).rc; return r*(o===3?0.78:o===2?0.87:1); }
-/* thêm nguyên tử el nối vào i */
-function attach(m,i,el,o){ const a=m.atoms[i], dir=freeDir(m,i), L=bondLen(a.el,el,o||1); const j=M.addAtom(m,el,add(P(a),mul(dir,L))); M.setBond(m,i,j,o||1); return j; }
+/* thêm nguyên tử el nối vào i (prefer: hướng ưu tiên, chọn trong các hướng VSEPR còn trống) */
+function attach(m,i,el,o,prefer){ const a=m.atoms[i], dir=freeDir(m,i,prefer), L=bondLen(a.el,el,o||1); const j=M.addAtom(m,el,add(P(a),mul(dir,L))); M.setBond(m,i,j,o||1); return j; }
 /* tự thêm H cho mọi nguyên tử (hoặc danh sách idx) còn thiếu hóa trị */
 function addHydrogens(m,idx){ const list=idx||m.atoms.map((_,i)=>i), added=[];
   list.forEach(i=>{ if(m.atoms[i].el==='H') return; let k=M.missingH(m,i); while(k-->0) added.push(attach(m,i,'H',1)); });
@@ -88,6 +88,40 @@ function addHydrogens(m,idx){ const list=idx||m.atoms.map((_,i)=>i), added=[];
 function removeHydrogens(m,idx){ const set=new Set(idx||m.atoms.map((_,i)=>i)), del=[];
   m.atoms.forEach((a,i)=>{ if(a.el==='H'){ const n=M.nb(m,i); if(n.length===1&&set.has(n[0].j)&&m.atoms[n[0].j].el!=='H') del.push(i); } });
   return M.removeAtoms(m,del); }
+
+/* Tự thêm / bỏ H chỉ trên các nguyên tử nặng trong idx (chế độ Dựng, sau mỗi thao tác): số H cần = hóa trị thường gặp nhỏ nhất
+   đủ chứa các liên kết với nguyên tử nặng − các liên kết đó. Không đụng tọa độ nguyên tử nặng; kim loại, khí hiếm bỏ qua.
+   opt.toward[i]: hướng ưu tiên bỏ H (H gần hướng đó nhất bị bỏ trước); opt.tidy: có thay đổi thì đặt lại H theo VSEPR (relax, giữ nguyên tử nặng).
+   Trả {added:[chỉ số H mới], removed:số H bỏ, map:[chỉ số cũ → mới, -1 nếu bị bỏ]}. */
+function fixHydrogens(m,idx,opt){ opt=opt||{}; const want=[], seen=new Set(), del=[], add=[];
+  (idx||[]).forEach(i=>{ if(i>=0&&i<m.atoms.length&&m.atoms[i].el!=='H'&&!seen.has(i)){ seen.add(i); want.push(i); } });
+  want.forEach(i=>{ const e=D.get(m.atoms[i].el); if(e.metal||e.noble) return; const ops=M.valOptions(m,i); if(!ops||!ops.length) return;
+    const n=M.nb(m,i), hs=n.filter(x=>m.atoms[x.j].el==='H'&&M.nb(m,x.j).length===1).map(x=>x.j);
+    const heavy=n.reduce((s,x)=>s+(x.d||hs.indexOf(x.j)>=0?0:x.o),0), t=ops.find(v=>v>=heavy), need=t==null?0:t-heavy;
+    if(hs.length>need){ const tw=opt.toward&&opt.toward[i], c=P(m.atoms[i]); const list=hs.slice();
+      if(tw){ const u=unit(tw), d=j=>dot(unit(sub(P(m.atoms[j]),c)),u); list.sort((a,b)=>d(b)-d(a)); } else list.reverse();
+      list.slice(0,hs.length-need).forEach(j=>del.push(j)); }
+    else if(hs.length<need) add.push([i,need-hs.length]); });
+  const map=del.length?M.removeAtoms(m,del):m.atoms.map((_,i)=>i), added=[];
+  add.forEach(([i,k])=>{ const ni=map[i]; while(k-->0) added.push(attach(m,ni,'H',1)); });
+  if(opt.tidy&&(added.length||del.length)){ const fixed=[]; m.atoms.forEach((a,i)=>{ if(a.el!=='H') fixed.push(i); }); relax(m,{fixed:fixed,iters:opt.iters||160}); }
+  return {added:added,removed:del.length,map:map}; }
+
+/* Gắn nhanh nhóm (Việc 9) vào nguyên tử i: nếu i có H đầu mạch thì nhóm thay H đó (đúng hướng H cũ), không thì đặt theo hướng VSEPR còn trống.
+   Nhóm: CH3, OH, NH2, COOH (C(=O)OH), C6H5 (vòng benzene, liên kết đôi – đơn xen kẽ, phẳng). Trả {first: nguyên tử nối với i, atoms:[chỉ số mới]}. */
+const GROUPS=['CH3','OH','NH2','COOH','C6H5'];
+function attachGroup(m,i,gid){ if(GROUPS.indexOf(gid)<0||!m.atoms[i]) return null; const A=m.atoms[i], c=P(A);
+  const hs=M.nb(m,i).filter(x=>m.atoms[x.j].el==='H'&&M.nb(m,x.j).length===1).map(x=>x.j);
+  let dir; if(hs.length){ const h=hs[hs.length-1]; dir=unit(sub(P(m.atoms[h]),c)); const mp=M.removeAtoms(m,[h]); i=mp[i]; } else dir=freeDir(m,i);
+  const n0=m.atoms.length, first=gid==='OH'?'O':gid==='NH2'?'N':'C';
+  const f=M.addAtom(m,first,add(c,mul(dir,bondLen(m.atoms[i].el,first,1)))); M.setBond(m,i,f,1);
+  if(gid==='C6H5'){ const R=1.39, ctr=add(P(m.atoms[f]),mul(dir,R)), pv=perp(dir), ids=[f];
+    for(let k=1;k<6;k++){ const t=k*Math.PI/3; ids.push(M.addAtom(m,'C',add(ctr,add(mul(dir,-R*Math.cos(t)),mul(pv,R*Math.sin(t)))))); }
+    for(let k=0;k<6;k++) M.setBond(m,ids[k],ids[(k+1)%6],k%2?1:2);
+    for(let k=1;k<6;k++){ const p=P(m.atoms[ids[k]]); const hp=add(p,mul(unit(sub(p,ctr)),bondLen('C','H',1))); M.setBond(m,ids[k],M.addAtom(m,'H',hp),1); } }
+  else if(gid==='COOH'){ attach(m,f,'O',2); const o=attach(m,f,'O',1); attach(m,o,'H',1); }
+  else { let k=gid==='CH3'?3:gid==='NH2'?2:1; while(k-->0) attach(m,f,'H',1); }
+  const atoms=[]; for(let j=n0;j<m.atoms.length;j++) atoms.push(j); return {first:f,atom:i,atoms:atoms}; }
 
 /* ---------- số đo ---------- */
 const dist=(m,i,j)=>len(sub(P(m.atoms[i]),P(m.atoms[j])));
@@ -109,7 +143,8 @@ function relax(m,opt){ opt=opt||{}; const N=m.atoms.length; if(N<2) return m; co
   const near=new Set(), key=(i,j)=>i<j?i+'_'+j:j+'_'+i, S=[];
   const Lb=m.bonds.map(b=>bondLen(m.atoms[b.a].el,m.atoms[b.b].el,b.d?1.15:b.o)*(b.d?1.12:1));
   m.bonds.forEach((b,k)=>{ S.push({i:b.a,j:b.b,L:Lb[k],w:1}); near.add(key(b.a,b.b)); });
-  const Lof=(i,j)=>{ const k=M.bondIndex(m,i,j); return k>=0?Lb[k]:1.5; };
+  // hai nguyên tử đều giữ cố định (Tự thêm H chỉ đặt lại H) thì dùng khoảng cách thật, không dùng độ dài chuẩn
+  const Lof=(i,j)=>{ if(fixed.has(i)&&fixed.has(j)) return len(sub(X[i],X[j])); const k=M.bondIndex(m,i,j); return k>=0?Lb[k]:1.5; };
   const angSpr=[];
   m.atoms.forEach((_,c)=>{ const n=M.nb(m,c).map(x=>x.j); for(let p=0;p<n.length;p++) for(let q=p+1;q<n.length;q++){ angSpr.push([n[p],c,n[q]]); near.add(key(n[p],n[q])); } });
   const tors=[];
@@ -120,8 +155,9 @@ function relax(m,opt){ opt=opt||{}; const N=m.atoms.length; if(N<2) return m; co
     S.forEach(s=>spring(s.i,s.j,s.L,s.w));
     if(t%10===0) angSpr.forEach(s=>{ s.th=targetAngle(m,s[1],s[0],s[2],angleV(sub(X[s[0]],X[s[1]]),sub(X[s[2]],X[s[1]]))); });
     angSpr.forEach(s=>{ const a=Lof(s[0],s[1]), b=Lof(s[2],s[1]), th=(s.th||109.5)/DEG; let L=Math.sqrt(a*a+b*b-2*a*b*Math.cos(th));
-      // góc gần 180°: thêm đẩy thẳng hàng khi các vectơ gần trùng
-      spring(s[0],s[2],L,0.6); });
+      spring(s[0],s[2],L,0.6);
+      // góc 180°: lò xo 1–3 gần như hết tác dụng khi gần thẳng hàng, nên kéo thẳng mỗi đầu về điểm đối xứng qua tâm
+      if((s.th||0)>=179){ const C=X[s[1]]; [[s[0],s[2],a],[s[2],s[0],b]].forEach(([i,j,Li])=>{ const tg=add(C,mul(unit(sub(C,X[j])),Li)); F[i]=add(F[i],mul(sub(tg,X[i]),0.5)); }); } });
     tors.forEach(s=>{ const ph=dihedralP(X[s[0]],X[s[1]],X[s[2]],X[s[3]]), cis=Math.abs(ph)<90;
       const L1=Lof(s[0],s[1]), L=Lof(s[1],s[2]), L2=Lof(s[3],s[2]), c60=0.5, s60=s3;
       const c=[-L1*c60,L1*s60], d=[L+L2*c60,(cis?1:-1)*L2*s60]; spring(s[0],s[3],Math.hypot(d[0]-c[0],d[1]-c[1]),0.35); });
@@ -157,6 +193,6 @@ function flipCisTrans(m,k){ const b=m.bonds[k]; if(!b||b.o!==2) return false; if
 function bounds(m){ if(!m.atoms.length) return {c:[0,0,0],r:1}; const c=mul(m.atoms.reduce((s,a)=>add(s,P(a)),[0,0,0]),1/m.atoms.length);
   let r=0; m.atoms.forEach(a=>{ r=Math.max(r,len(sub(P(a),c))+D.get(a.el).rv*0.6); }); return {c:c,r:Math.max(r,1.2)}; }
 
-window.PT_GEOM={sub,add,mul,dot,cross,len,unit,rotAxis,perp,P,TEMPL,domains,shape,hyb,refAngle,lonePairDirs,freeDir,bondLen,attach,addHydrogens,removeHydrogens,
+window.PT_GEOM={sub,add,mul,dot,cross,len,unit,rotAxis,perp,P,TEMPL,domains,shape,hyb,refAngle,lonePairDirs,freeDir,bondLen,attach,addHydrogens,removeHydrogens,fixHydrogens,attachGroup,GROUPS,
   dist,angle,dihedral,relax,cisTrans,flipCisTrans,inRing,bounds};
 })();

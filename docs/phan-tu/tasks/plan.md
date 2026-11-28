@@ -43,24 +43,24 @@ Giáo viên duyệt spec mà chưa trả lời câu hỏi mở, nên kế hoạc
 
 ### Đợt 2 — Dựng – sửa (phiên bản 103), nhánh riêng từ `main`
 
-- [ ] Việc 0: Đối chiếu spec với mã đợt 1 (chỉ đọc)
-- [ ] Việc 1: Thanh chế độ Xem · Dựng
-- [ ] Việc 2: Thêm nguyên tử, thay nguyên tố, bảng nguyên tố nhanh
-- [ ] Việc 3: Kéo tạo liên kết, bấm đổi bậc
-- [ ] Việc 4: Xóa và điện tích hình thức
-- [ ] Việc 5: Tự thêm H
-- [ ] Việc 6: Hoàn tác / làm lại và phím tắt
+- [x] Việc 0: Đối chiếu spec với mã đợt 1 (chỉ đọc) — [biên bản](doi-chieu-viec-0.md)
+- [x] Việc 1: Thanh chế độ Xem · Dựng
+- [x] Việc 2: Thêm nguyên tử, thay nguyên tố, bảng nguyên tố nhanh
+- [x] Việc 3: Kéo tạo liên kết, bấm đổi bậc
+- [x] Việc 4: Xóa và điện tích hình thức
+- [x] Việc 5: Tự thêm H
+- [x] Việc 6: Hoàn tác / làm lại và phím tắt
 
-**Checkpoint A:** dựng ethylene từ khung trống bằng chuột và chạm; mọi kiểm thử qua.
+**Checkpoint A (đạt 28/11/2026):** dựng ethylene từ khung trống bằng chuột và chạm; mọi kiểm thử qua.
 
-- [ ] Việc 7: Kiểm tra cấu trúc kèm câu giải thích
-- [ ] Việc 8: Làm đẹp theo VSEPR
-- [ ] Việc 9: Gắn nhanh nhóm
-- [ ] Việc 10: Phân tử tự dựng: lưu, mở, NoteMath, tải lại
-- [ ] Việc 11: Hộp thoại Bảng tuần hoàn
-- [ ] Việc 12: Hoàn thiện đợt 2 (400 px, tối, English, tài liệu, ảnh chụp)
+- [x] Việc 7: Kiểm tra cấu trúc kèm câu giải thích
+- [x] Việc 8: Làm đẹp theo VSEPR
+- [x] Việc 9: Gắn nhanh nhóm
+- [x] Việc 10: Phân tử tự dựng: lưu, mở, NoteMath, tải lại
+- [x] Việc 11: Hộp thoại Bảng tuần hoàn
+- [x] Việc 12: Hoàn thiện đợt 2 (400 px, tối, English, tài liệu, ảnh chụp)
 
-**Checkpoint đợt 2:** đủ Success Criteria của `SPEC-dung-sua.md`, giáo viên duyệt → (khi được yêu cầu) PR, gộp, xuất bản.
+**Checkpoint đợt 2 (đạt 28/11/2026, chờ giáo viên duyệt):** đủ Success Criteria của `SPEC-dung-sua.md`, giáo viên duyệt → (khi được yêu cầu) PR, gộp, xuất bản.
 
 ### Đợt 3 — VSEPR, cis/trans, bài dự đoán (phiên bản 104), nhánh mới từ `main` sau khi gộp đợt 2
 

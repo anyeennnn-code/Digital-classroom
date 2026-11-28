@@ -71,7 +71,7 @@ Thêm hai loại cấu trúc không phải phân tử đơn lẻ:
 
 ## Tệp sửa
 
-- Trong module: `crystal.js` (mới), `module.json` (thêm `crystal.js` vào mục `files`; build ghép đúng các tệp có trong mục này), `render.js` (vẽ ion không liên kết, cạnh ô mạng, tô theo vị trí), `ui.js`, `en.js`, `view.html`; `data.js` (bán kính ion Na⁺, Cl⁻ nếu chưa có; số oxi hóa Cu, Pt, Co, Zn).
+- Trong module: `crystal.js` (mới), `module.json` (thêm `crystal.js` vào mục `files`; build ghép đúng các tệp có trong mục này), `render.js` (vẽ ion không liên kết, cạnh ô mạng, tô theo vị trí), `ui.js`, `en.js`, `view.html`; `data.js` (thêm bán kính ion Na⁺, Cl⁻ và số oxi hóa thường gặp của Cu, Pt, Co, Zn: đợt 1 chưa có hai trường này, trường `val` là hóa trị; Cu, Zn, Co, Pt đã có trong bảng).
 - Ngoài module: `CLAUDE.md`, `docs/phan-tu/DAC-TA.md`, `docs/phan-tu/TIEN-DO.md`.
 
 ## Testing Strategy

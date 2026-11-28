@@ -16,110 +16,110 @@ Kế hoạch: [`tasks/plan.md`](plan.md). Spec: [`spec/`](../spec/capability-map
 
 ## Đợt 2 — Dựng – sửa (phiên bản 103)
 
-- [ ] **Việc 0: Đối chiếu spec với mã đợt 1** — XS, chỉ đọc
+- [x] **Việc 0: Đối chiếu spec với mã đợt 1** — XS, chỉ đọc — xong 28/11/2026, biên bản [`doi-chieu-viec-0.md`](doi-chieu-viec-0.md)
   - Mô tả: Đọc `M/*.js`, `module.json`, `plat/modules/README.md`, `docs/phan-tu/DAC-TA.md`, `tests/t_phantu.*`. Ghi lại tên hàm thật của `PT_MODEL`, `PT_GEOM`, `PT_VIEW`, `PHANTU`, cách store, cách test trình duyệt mở trang.
   - Chấp nhận:
-    - [ ] Mọi tên hàm / khóa / tệp spec nhắc tới đã khớp mã hoặc spec đã được sửa theo mã.
-    - [ ] Biết `ui.js` hiện dài bao nhiêu dòng để chốt có tách `build.js` không.
-    - [ ] Xác nhận NoteMath (`notemath/start.js`, `nm_media/index.js`) cất và trả `source` nguyên vẹn, kể cả trường lạ, để Việc 26 không phải sửa NoteMath.
+    - [x] Mọi tên hàm / khóa / tệp spec nhắc tới đã khớp mã hoặc spec đã được sửa theo mã.
+    - [x] Biết `ui.js` hiện dài bao nhiêu dòng để chốt có tách `build.js` không.
+    - [x] Xác nhận NoteMath (`notemath/start.js`, `nm_media/index.js`) cất và trả `source` nguyên vẹn, kể cả trường lạ, để Việc 26 không phải sửa NoteMath.
   - Kiểm tra: `BUILD`, `UNIT`, `E2E` qua trên nhánh mới trước khi sửa gì.
   - Phụ thuộc: không. Tệp: `spec/*.md` (nếu phải sửa).
 
-- [ ] **Việc 1: Thanh chế độ Xem · Dựng** — S
+- [x] **Việc 1: Thanh chế độ Xem · Dựng** — S — xong 28/11/2026
   - Chấp nhận:
-    - [ ] `.seg` hiện ở đầu phân hệ; `PHANTU.setMode('xem'|'dung')` đổi chế độ, giữ phân tử và góc nhìn.
-    - [ ] Chế độ lưu trong `phantu.last`, tải lại trang giữ chế độ.
-    - [ ] Có `PHANTU.onChange(fn)` phát khi phân tử đổi.
+    - [x] `.seg` hiện ở đầu phân hệ; `PHANTU.setMode('xem'|'dung')` đổi chế độ, giữ phân tử và góc nhìn.
+    - [x] Chế độ lưu trong `phantu.last`, tải lại trang giữ chế độ.
+    - [x] Có `PHANTU.onChange(fn)` phát khi phân tử đổi.
   - Kiểm tra: `E2E` thêm mục “đổi chế độ + tải lại”.
   - Phụ thuộc: 0. Tệp: `M/ui.js`, `M/build.js` (mới, khung rỗng), `M/view.html`, `M/en.js`, `tests/t_phantu.js`.
 
-- [ ] **Việc 2: Thêm nguyên tử, thay nguyên tố, bảng nguyên tố nhanh** — M
+- [x] **Việc 2: Thêm nguyên tử, thay nguyên tố, bảng nguyên tố nhanh** — M — xong 28/11/2026
   - Chấp nhận:
-    - [ ] Bảng nhanh H C N O F P S Cl Br I B Na, mặc định C.
-    - [ ] Bấm chỗ trống thêm nguyên tử trên mặt phẳng qua tâm phân tử (rỗng thì ở gốc); bấm nguyên tử khác nguyên tố thì thay, cùng nguyên tố thì chọn.
-    - [ ] Hit-test chọn nguyên tử gần mắt nhất, đúng ở cả kiểu que – bi và đặc.
+    - [x] Bảng nhanh H C N O F P S Cl Br I B Na, mặc định C.
+    - [x] Bấm chỗ trống thêm nguyên tử trên mặt phẳng qua tâm phân tử (rỗng thì ở gốc); bấm nguyên tử khác nguyên tố thì thay, cùng nguyên tố thì chọn.
+    - [x] Hit-test chọn nguyên tử gần mắt nhất, đúng ở cả kiểu que – bi và đặc.
   - Kiểm tra: `E2E` bấm 2 lần chỗ trống → 2 nguyên tử C; bấm vào một C với O đang chọn → CO.
   - Phụ thuộc: 1. Tệp: `M/build.js`, `M/render.js`, `M/view.html`, `M/en.js`, `tests/t_phantu.js`.
 
-- [ ] **Việc 3: Kéo tạo liên kết, bấm đổi bậc** — M
+- [x] **Việc 3: Kéo tạo liên kết, bấm đổi bậc** — M — xong 28/11/2026
   - Chấp nhận:
-    - [ ] Kéo nguyên tử → nguyên tử tạo liên kết đơn (đã có thì bỏ qua); kéo nguyên tử → chỗ trống thêm nguyên tử mới qua `PT_GEOM.attach`; có nét xem trước khi kéo.
-    - [ ] Bấm liên kết đổi 1 → 2 → 3 → 1 (`PT_MODEL.cycleBond`).
-    - [ ] Kéo bắt đầu ở chỗ trống vẫn xoay; chạm hoạt động như chuột.
+    - [x] Kéo nguyên tử → nguyên tử tạo liên kết đơn (đã có thì bỏ qua); kéo nguyên tử → chỗ trống thêm nguyên tử mới qua `PT_GEOM.attach`; có nét xem trước khi kéo.
+    - [x] Bấm liên kết đổi 1 → 2 → 3 → 1 (`PT_MODEL.cycleBond`).
+    - [x] Kéo bắt đầu ở chỗ trống vẫn xoay; chạm hoạt động như chuột.
   - Kiểm tra: `UNIT` nhóm 11 (đổi bậc); `E2E` dựng C=C bằng chuột và bằng chạm.
   - Phụ thuộc: 2. Tệp: `M/model.js`, `M/build.js`, `M/render.js`, `tests/t_phantu.mjs`, `tests/t_phantu.js`.
 
-- [ ] **Việc 4: Xóa và điện tích hình thức** — S
+- [x] **Việc 4: Xóa và điện tích hình thức** — S — xong 28/11/2026
   - Chấp nhận:
-    - [ ] Nút Xóa, phím Delete / Backspace xóa nguyên tử đang chọn kèm liên kết và H của nó (`PT_MODEL.removeAtoms`), hoặc liên kết đang chọn.
-    - [ ] Ô điện tích −/+ trong −3…+3 khi chọn một nguyên tử; nhãn điện tích vẽ cạnh nguyên tử.
+    - [x] Nút Xóa, phím Delete / Backspace xóa nguyên tử đang chọn kèm liên kết và H của nó (`PT_MODEL.removeAtoms`), hoặc liên kết đang chọn.
+    - [x] Ô điện tích −/+ trong −3…+3 khi chọn một nguyên tử; nhãn điện tích vẽ cạnh nguyên tử.
   - Kiểm tra: `UNIT` nhóm 11 (xóa kèm H); `E2E` xóa O của ethanol, đặt N +1.
   - Phụ thuộc: 3. Tệp: `M/model.js`, `M/build.js`, `M/render.js`, `tests/t_phantu.mjs`, `tests/t_phantu.js`.
 
-- [ ] **Việc 5: Tự thêm H** — S
+- [x] **Việc 5: Tự thêm H** — S — xong 28/11/2026
   - Chấp nhận:
-    - [ ] Công tắc mặc định bật; sau mỗi thao tác chỉ thêm / bỏ H trên nguyên tử nặng vừa đổi; tọa độ nguyên tử nặng không đổi.
-    - [ ] Tắt thì không thêm / bỏ H.
+    - [x] Công tắc mặc định bật; sau mỗi thao tác chỉ thêm / bỏ H trên nguyên tử nặng vừa đổi; tọa độ nguyên tử nặng không đổi.
+    - [x] Tắt thì không thêm / bỏ H.
   - Kiểm tra: `E2E` 2 C + liên kết đôi → C₂H₄; tắt công tắc, dựng C–C → C₂.
   - Phụ thuộc: 4. Tệp: `M/build.js`, `M/view.html`, `M/en.js`, `tests/t_phantu.js`.
 
-- [ ] **Việc 6: Hoàn tác / làm lại và phím tắt** — S
+- [x] **Việc 6: Hoàn tác / làm lại và phím tắt** — S — xong 28/11/2026
   - Chấp nhận:
-    - [ ] Mọi thao tác ở Việc 2–5 là một bước `History`; nút và Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z.
-    - [ ] Phím tắt chỉ chạy khi phân hệ đang hiện và tiêu điểm không ở ô nhập.
+    - [x] Mọi thao tác ở Việc 2–5 là một bước `History`; nút và Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z.
+    - [x] Phím tắt chỉ chạy khi phân hệ đang hiện và tiêu điểm không ở ô nhập.
   - Kiểm tra: `E2E` Ctrl+Z ×3, Ctrl+Y ×3 về đúng trạng thái; gõ trong ô tìm không kích hoạt phím.
   - Phụ thuộc: 5. Tệp: `M/build.js`, `M/ui.js`, `tests/t_phantu.js`.
 
-### Checkpoint A
-- [ ] `BUILD`, `UNIT`, `E2E`, `REG` qua.
-- [ ] Dựng ethylene, acetylene từ khung trống bằng chuột và chạm.
-- [ ] Gửi giáo viên ảnh chụp chế độ Dựng để xem sớm.
+### Checkpoint A — đạt 28/11/2026
+- [x] `BUILD`, `UNIT`, `E2E`, `REG` qua (`t_phantu.mjs` 12/12, `t_phantu.js` 61/61, `t_notemath.js` 38/38, `t_notemath_mm.js` 45/45, `t_mob.py` 11/11, `t_iso.py` – lỗi ở `phantu` chỉ dừng Cấu trúc phân tử; `t_tour.js` 15/15, một lần lỗi thất thường ở bước tải lại trang như đã biết).
+- [x] Dựng ethylene, acetylene từ khung trống bằng chuột và chạm.
+- [x] Gửi giáo viên ảnh chụp chế độ Dựng để xem sớm.
 
-- [ ] **Việc 7: Kiểm tra cấu trúc kèm câu giải thích** — M
+- [x] **Việc 7: Kiểm tra cấu trúc kèm câu giải thích** — M — xong 28/11/2026
   - Chấp nhận:
-    - [ ] Nút Kiểm tra tô đỏ nguyên tử thiếu / thừa hóa trị; cột phải liệt kê từng lỗi bằng câu vi / en (`PT_MODEL.checkMessages`); không lỗi thì “Cấu trúc hợp lệ”.
-    - [ ] Không tự sửa cấu trúc.
+    - [x] Nút Kiểm tra tô đỏ nguyên tử thiếu / thừa hóa trị; cột phải liệt kê từng lỗi bằng câu vi / en (`PT_MODEL.checkMessages`); không lỗi thì “Cấu trúc hợp lệ”.
+    - [x] Không tự sửa cấu trúc.
   - Kiểm tra: `UNIT` nhóm 13 (CH₅, C₂H₃); `E2E` tắt Tự thêm H, C–C → 2 nguyên tử tô đỏ.
   - Phụ thuộc: 6. Tệp: `M/model.js`, `M/build.js`, `M/render.js`, `M/en.js`, `tests/t_phantu.mjs`.
 
-- [ ] **Việc 8: Làm đẹp theo VSEPR** — XS
+- [x] **Việc 8: Làm đẹp theo VSEPR** — XS — xong 28/11/2026
   - Chấp nhận:
-    - [ ] Nút gọi `PT_GEOM.relax`, là một bước `History`.
-    - [ ] Phân tử 50 nguyên tử xong < 300 ms.
+    - [x] Nút gọi `PT_GEOM.relax`, là một bước `History`.
+    - [x] Phân tử 50 nguyên tử xong < 300 ms.
   - Kiểm tra: `E2E` đo thời gian; góc H–C–H của CH₄ dựng lệch về 109,5° ± 2°.
   - Phụ thuộc: 6. Tệp: `M/build.js`, `tests/t_phantu.js`.
 
-- [ ] **Việc 9: Gắn nhanh nhóm** — M
+- [x] **Việc 9: Gắn nhanh nhóm** — M — xong 28/11/2026
   - Chấp nhận:
-    - [ ] −CH₃, −OH, −NH₂, −COOH, benzene gắn vào nguyên tử đang chọn (thay một H nếu có) qua `PT_GEOM.attachGroup`.
-    - [ ] Không có hai nguyên tử gần hơn 0,8 Å; là một bước `History`.
+    - [x] −CH₃, −OH, −NH₂, −COOH, benzene gắn vào nguyên tử đang chọn (thay một H nếu có) qua `PT_GEOM.attachGroup`.
+    - [x] Không có hai nguyên tử gần hơn 0,8 Å; là một bước `History`.
   - Kiểm tra: `UNIT` nhóm 12 (5 nhóm trên CH₄, `check` không lỗi).
   - Phụ thuộc: 6. Tệp: `M/geom.js`, `M/build.js`, `M/view.html`, `M/en.js`, `tests/t_phantu.mjs`.
 
-- [ ] **Việc 10: Phân tử tự dựng — lưu, mở, NoteMath, tải lại** — M
+- [x] **Việc 10: Phân tử tự dựng — lưu, mở, NoteMath, tải lại** — M — xong 28/11/2026
   - Chấp nhận:
-    - [ ] Sửa phân tử thư viện thì bỏ `k`, tên là công thức Hill, ẩn YCCĐ; có nút “Phân tử mới” (hoàn tác được).
-    - [ ] Lưu / Mở `.phantu.json`, Gửi NoteMath với `source.file` và Mở lại ra đúng phân tử; tải lại trang giữ phân tử tự dựng.
+    - [x] Sửa phân tử thư viện thì bỏ `k`, tên là công thức Hill, ẩn YCCĐ; có nút “Phân tử mới” (hoàn tác được).
+    - [x] Lưu / Mở `.phantu.json`, Gửi NoteMath với `source.file` và Mở lại ra đúng phân tử; tải lại trang giữ phân tử tự dựng.
   - Kiểm tra: `E2E` ethanol → thay O bằng N → Gửi NoteMath → Mở lại ra C₂H₇N; `REG` (NoteMath).
   - Phụ thuộc: 7. Tệp: `M/ui.js`, `M/build.js`, `M/en.js`, `tests/t_phantu.js`.
 
-- [ ] **Việc 11: Hộp thoại Bảng tuần hoàn** — S
+- [x] **Việc 11: Hộp thoại Bảng tuần hoàn** — S — xong 28/11/2026
   - Chấp nhận:
-    - [ ] Hiện mọi nguyên tố trong `PT_DATA` theo vị trí bảng tuần hoàn, tên theo TT32; chọn xong thành nguyên tố đang chọn; đóng bằng Esc.
-    - [ ] Vừa màn 400 px không cuộn ngang trang.
+    - [x] Hiện mọi nguyên tố trong `PT_DATA` theo vị trí bảng tuần hoàn, tên theo TT32; chọn xong thành nguyên tố đang chọn; đóng bằng Esc.
+    - [x] Vừa màn 400 px không cuộn ngang trang.
   - Kiểm tra: `E2E` chọn Pt từ hộp thoại rồi đặt nguyên tử.
   - Phụ thuộc: 2. Tệp: `M/build.js`, `M/view.html`, `M/en.js`, `tests/t_phantu.js`.
 
-- [ ] **Việc 12: Hoàn thiện đợt 2** — S
+- [x] **Việc 12: Hoàn thiện đợt 2** — S — xong 28/11/2026
   - Chấp nhận:
-    - [ ] 400 px không cuộn ngang, ≤ 900 px xếp dọc; tối và English đúng.
-    - [ ] `CLAUDE.md` (phiên bản 103, danh sách kiểm thử), `docs/phan-tu/DAC-TA.md`, `docs/phan-tu/TIEN-DO.md` cập nhật.
-    - [ ] Ảnh chụp sáng / tối, 1440 / 400 px.
+    - [x] 400 px không cuộn ngang, ≤ 900 px xếp dọc; tối và English đúng.
+    - [x] `CLAUDE.md` (phiên bản 103, danh sách kiểm thử), `docs/phan-tu/DAC-TA.md`, `docs/phan-tu/TIEN-DO.md` cập nhật.
+    - [x] Ảnh chụp sáng / tối, 1440 / 400 px.
   - Kiểm tra: `BUILD`, `UNIT`, `E2E`, `REG`, `node tests/t_tour.js`.
   - Phụ thuộc: 8–11. Tệp: `M/view.html`, `CLAUDE.md`, `docs/phan-tu/DAC-TA.md`, `docs/phan-tu/TIEN-DO.md`.
 
 ### Checkpoint đợt 2
-- [ ] Đủ Success Criteria của `spec/SPEC-dung-sua.md`.
+- [x] Đủ Success Criteria của `spec/SPEC-dung-sua.md` (28/11/2026, chi tiết ở `docs/phan-tu/TIEN-DO.md`).
 - [ ] Giáo viên duyệt. Commit / PR / gộp / xuất bản **chỉ khi giáo viên yêu cầu**.
 
 ---

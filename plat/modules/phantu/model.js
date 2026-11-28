@@ -21,6 +21,10 @@ function setBond(m,a,b,o,d){ if(a===b) return -1; const k=bondIndex(m,a,b);
   if(!o){ if(k>=0) m.bonds.splice(k,1); return -1; }
   if(k>=0){ m.bonds[k].o=o; if(d!=null) m.bonds[k].d=d?1:0; return k; }
   m.bonds.push({a:a,b:b,o:o,d:d?1:0}); return m.bonds.length-1; }
+/* chỉ số các nguyên tử idx kèm các H chỉ nối với chúng (xóa nguyên tử kèm H) */
+function withH(m,idx){ const s=new Set(idx); idx.forEach(i=>nb(m,i).forEach(x=>{ const a=m.atoms[x.j]; if(a&&a.el==='H'&&nb(m,x.j).length===1) s.add(x.j); })); return [...s].sort((a,b)=>a-b); }
+/* đổi bậc liên kết theo vòng 1 → 2 → 3 → 1 (liên kết cho – nhận thành liên kết thường) */
+function cycleBond(m,k){ const b=m.bonds[k]; if(!b) return 0; b.o=b.o>=3?1:b.o+1; b.d=0; return b.o; }
 function nb(m,i){ const r=[]; m.bonds.forEach((b,k)=>{ if(b.a===i) r.push({j:b.b,o:b.o,d:b.d,donor:b.d?true:false,k:k}); else if(b.b===i) r.push({j:b.a,o:b.o,d:b.d,donor:false,k:k}); }); return r; }
 /* tổng bậc liên kết cộng hóa trị thường (không tính liên kết cho – nhận) */
 const used=(m,i)=>nb(m,i).reduce((s,x)=>s+(x.d?0:x.o),0);
@@ -43,6 +47,21 @@ function check(m){ const issues=[];
     if(s>max) issues.push({i:i,kind:'thua',have:s,want:max});
     else { const t=v.find(x=>x>=s); if(t>s) issues.push({i:i,kind:'thieu',have:s,want:t}); } });
   return {ok:!issues.length, issues:issues}; }
+
+/* Câu giải thích cho kết quả check (Việc 7). Nhãn nguyên tử như khung thông tin: kí hiệu + số thứ tự (C1, O3…).
+   lang 'en' | 'vi'; tên nguyên tố tiếng Anh: 13 tên Việt theo TT32 đổi sang tên IUPAC tiếng Anh. */
+const ROMAN=['0','I','II','III','IV','V','VI','VII','VIII'];
+const EN_NAME={'nitơ':'nitrogen','natri':'sodium','nhôm':'aluminium','lưu huỳnh':'sulfur','kali':'potassium','sắt':'iron','đồng':'copper','kẽm':'zinc','bạc':'silver','thiếc':'tin','vàng':'gold','thủy ngân':'mercury','chì':'lead'};
+function checkMessages(m,r,lang){ const en=lang==='en'; r=r||check(m);
+  if(r.ok) return [en?'Valid structure: every atom has its usual valence.':'Cấu trúc hợp lệ: mọi nguyên tử đều đủ hóa trị.'];
+  return r.issues.map(x=>{ const a=m.atoms[x.i], e=D.get(a.el), nm=en?(EN_NAME[e.n]||e.n):e.n, lab=a.el+(x.i+1), q=a.q||0;
+    const qs=q?(en?', charge ':', điện tích ')+(q>0?'+':'−')+Math.abs(q):'', v=ROMAN[x.want]||String(x.want), n=x.have, d=Math.abs(x.want-x.have);
+    if(x.kind==='thua') return en
+      ? lab+' ('+nm+qs+') forms '+n+' bond'+(n===1?'':'s')+' (a double bond counts 2, a triple bond 3), more than its valence of '+v+'. Remove a bond or lower a bond order.'
+      : lab+' ('+nm+qs+') đang tạo '+n+' liên kết (liên kết đôi tính là 2, liên kết ba tính là 3), nhiều hơn hóa trị '+v+' của '+nm+'. Hãy bỏ bớt liên kết hoặc giảm bậc liên kết.';
+    return en
+      ? lab+' ('+nm+qs+') forms only '+n+' bond'+(n===1?'':'s')+'; valence '+v+' needs '+x.want+', so '+d+' more '+(d===1?'is':'are')+' missing. Add hydrogen atoms or raise a bond order.'
+      : lab+' ('+nm+qs+') mới tạo '+n+' liên kết; hóa trị '+v+' cần '+x.want+' liên kết nên còn thiếu '+d+'. Hãy thêm nguyên tử H hoặc tăng bậc liên kết.'; }); }
 
 function counts(m){ const c={}; m.atoms.forEach(a=>{ c[a.el]=(c[a.el]||0)+1; }); return c; }
 const charge=m=>m.atoms.reduce((s,a)=>s+(a.q||0),0);
@@ -74,5 +93,5 @@ History.prototype.undo=function(cur){ if(!this.u.length) return null; this.r.pus
 History.prototype.redo=function(cur){ if(!this.r.length) return null; this.u.push(JSON.stringify(cur)); return JSON.parse(this.r.pop()); };
 History.prototype.clear=function(){ this.u=[]; this.r=[]; };
 
-window.PT_MODEL={make,clone,fromLib,addAtom,removeAtoms,bondIndex,setBond,nb,used,valOptions,valenceTarget,missingH,check,counts,charge,mass,formula,toFile,fromFile,History,sub,sup};
+window.PT_MODEL={make,clone,fromLib,addAtom,removeAtoms,bondIndex,setBond,cycleBond,withH,nb,used,valOptions,valenceTarget,missingH,check,checkMessages,elName:(s,lang)=>{ const n=D.get(s).n; return lang==='en'?(EN_NAME[n]||n):n; },counts,charge,mass,formula,toFile,fromFile,History,sub,sup};
 })();

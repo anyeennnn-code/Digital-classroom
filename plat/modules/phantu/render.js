@@ -22,11 +22,11 @@ const BR={bs:0.085,stick:0.16,sf:0};
 function create(cv,cb){
   cb=cb||{};
   const V={mol:null,R:DEF(),zoom:1,pan:[0,0],style:'bs',labels:'none',lp:false,sel:[],halo:{},extras:[],spin:false,b:{c:[0,0,0],r:1},
-    editDrag:false,drag:null,proj:[],dpr:1,W:10,H:10,bondColor:null};
+    editDrag:false,drag:null,selBond:-1,proj:[],dpr:1,W:10,H:10,bondColor:null};
   const ctx=cv.getContext('2d');
   let raf=0;
   V.redraw=()=>{ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; try{ draw(ctx,null); }catch(e){ if(window.PHS) PHS.err('phantu',e,'draw'); } }); };
-  V.setMol=(m,keep)=>{ V.mol=m; V.b=G.bounds(m); if(!keep){ V.R=DEF(); V.zoom=1; V.pan=[0,0]; } V.sel=V.sel.filter(i=>m&&i<m.atoms.length); V.redraw(); };
+  V.setMol=(m,keep)=>{ V.mol=m; V.selBond=-1; V.b=G.bounds(m); if(!keep){ V.R=DEF(); V.zoom=1; V.pan=[0,0]; } V.sel=V.sel.filter(i=>m&&i<m.atoms.length); V.redraw(); };
   V.refit=()=>{ if(V.mol) V.b=G.bounds(V.mol); V.redraw(); };
   V.reset=()=>{ V.R=DEF(); V.zoom=1; V.pan=[0,0]; V.redraw(); };
   V.rotate=(dx,dy)=>{ V.R=mm(mm(ry(dx),rx(dy)),V.R); V.redraw(); };
@@ -73,6 +73,7 @@ function create(cv,cb){
     const br=BR[st]*s;
     L.forEach(it=>{
       if(it.t==='b'){ const col=D.get(it.el).c, n=it.o, wv=Math.max(1.5*dpr,br*2*it.p[3]*(n>1?0.62:1)), gap=wv*(n>1?1.15:0);
+        if(!out&&V.selBond===it.k){ c.lineCap='round'; c.strokeStyle=accent; c.globalAlpha=0.55; c.lineWidth=gap*(n-1)+wv+7*dpr; c.beginPath(); c.moveTo(it.p[0],it.p[1]); c.lineTo(it.q[0],it.q[1]); c.stroke(); c.globalAlpha=1; }
         for(let k=0;k<n;k++){ const sh=(k-(n-1)/2)*gap; const x1=it.p[0]+it.off[0]*sh, y1=it.p[1]+it.off[1]*sh, x2=it.q[0]+it.off[0]*sh, y2=it.q[1]+it.off[1]*sh;
           c.lineCap='round'; c.strokeStyle=mix(col,'k',0.28); c.lineWidth=wv; if(it.d){ c.setLineDash([wv*1.2,wv*0.9]); } c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
           c.strokeStyle=mix(col,'w',0.35); c.lineWidth=wv*0.38; c.beginPath(); c.moveTo(x1-wv*0.12,y1-wv*0.16); c.lineTo(x2-wv*0.12,y2-wv*0.16); c.stroke(); c.setLineDash([]); } }
@@ -81,11 +82,15 @@ function create(cv,cb){
         g.addColorStop(0,mix(e.c,'w',0.75)); g.addColorStop(0.45,e.c); g.addColorStop(1,mix(e.c,'k',0.42));
         c.fillStyle=g; c.beginPath(); c.arc(p[0],p[1],r,0,Math.PI*2); c.fill();
         c.lineWidth=0.8*dpr; c.strokeStyle='rgba(0,0,0,.28)'; c.stroke();
-        const halo=V.halo[it.i]; if(halo){ c.lineWidth=3*dpr; c.strokeStyle=halo; c.beginPath(); c.arc(p[0],p[1],r+3*dpr,0,Math.PI*2); c.stroke(); }
+        const halo=!out&&V.halo[it.i]; if(halo){ c.lineWidth=3*dpr; c.strokeStyle=halo; c.beginPath(); c.arc(p[0],p[1],r+3*dpr,0,Math.PI*2); c.stroke(); }
         if(!out&&V.sel.indexOf(it.i)>=0){ c.lineWidth=2.5*dpr; c.strokeStyle=accent; c.beginPath(); c.arc(p[0],p[1],r+4*dpr,0,Math.PI*2); c.stroke(); }
         if(V.labels!=='none'&&r>5*dpr){ const tx=V.labels==='idx'?(a.el+(it.i+1)):a.el+(a.q?(Math.abs(a.q)>1?Math.abs(a.q):'')+(a.q>0?'+':'−'):'');
           c.font='600 '+Math.max(9*dpr,Math.min(16*dpr,r*0.75))+'px system-ui,sans-serif'; c.textAlign='center'; c.textBaseline='middle';
-          c.fillStyle=lum(e.c)>0.35?'#10162E':'#FFFFFF'; c.fillText(tx,p[0],p[1]+0.5*dpr); } }
+          c.fillStyle=lum(e.c)>0.35?'#10162E':'#FFFFFF'; c.fillText(tx,p[0],p[1]+0.5*dpr); }
+        // điện tích hình thức: vòng nhỏ ở góc trên phải (nhãn nguyên tố đã ghi điện tích thì thôi)
+        if(a.q&&V.labels!=='el'){ const t=(Math.abs(a.q)>1?Math.abs(a.q):'')+(a.q>0?'+':'−'), rb=Math.max(7*dpr,Math.min(11*dpr,r*0.42)), bx=p[0]+r*0.72, by=p[1]-r*0.72;
+          c.fillStyle=a.q>0?'#C92A2A':'#1864AB'; c.beginPath(); c.arc(bx,by,rb,0,Math.PI*2); c.fill(); c.lineWidth=1.2*dpr; c.strokeStyle='#FFFFFF'; c.stroke();
+          c.font='700 '+Math.round(rb*(t.length>1?1.05:1.35))+'px system-ui,sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillStyle='#FFFFFF'; c.fillText(t,bx,by+0.5*dpr); } }
       else if(it.t==='lp'){ const dx=it.p[0]-it.pc[0], dy=it.p[1]-it.pc[1], l=Math.hypot(dx,dy), ang=Math.atan2(dy,dx), rr=0.34*s*it.p[3];
         c.fillStyle=dark?'rgba(170,130,255,.34)':'rgba(140,90,230,.30)'; c.strokeStyle=dark?'rgba(190,160,255,.85)':'rgba(120,70,210,.55)'; c.lineWidth=1*dpr; c.beginPath();
         c.ellipse(it.p[0],it.p[1],Math.max(rr*0.45,rr*(0.45+0.55*Math.min(1,l/(rr*1.6)))),rr*0.5,ang,0,Math.PI*2); c.fill(); c.stroke();
@@ -108,6 +113,7 @@ function create(cv,cb){
 
   /* ---------- chọn: nguyên tử gần nhất phía trước, rồi liên kết ---------- */
   V.pick=(x,y)=>{ const m=V.mol; if(!m) return {atom:-1,bond:-1}; let best=-1, bz=-1e9;
+    if(V.proj.length!==m.atoms.length){ try{ draw(ctx,null); }catch(e){} }   // phân tử vừa đổi mà chưa kịp vẽ lại
     V.proj.forEach((p,i)=>{ if(Math.hypot(p[0]-x,p[1]-y)<=Math.max(6,p[3]+2)&&p[2]>bz){ bz=p[2]; best=i; } });
     if(best>=0) return {atom:best,bond:-1};
     let bb=-1, bd=1e9; m.bonds.forEach((b,k)=>{ const p=V.proj[b.a], q=V.proj[b.b]; if(!p||!q) return; const dx=q[0]-p[0], dy=q[1]-p[1], l2=dx*dx+dy*dy||1, t=Math.max(0,Math.min(1,((x-p[0])*dx+(y-p[1])*dy)/l2));
@@ -118,7 +124,7 @@ function create(cv,cb){
   const ptr=new Map(); let down=null, pinch=0;
   const loc=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
   cv.addEventListener('pointerdown',e=>{ cv.focus({preventScroll:true}); try{ cv.setPointerCapture(e.pointerId); }catch(er){} const p=loc(e); ptr.set(e.pointerId,p);
-    if(ptr.size===2){ const [a,b]=[...ptr.values()]; pinch=Math.hypot(a[0]-b[0],a[1]-b[1]); down=null; return; }
+    if(ptr.size===2){ const [a,b]=[...ptr.values()]; pinch=Math.hypot(a[0]-b[0],a[1]-b[1]); down=null; V.drag=null; V.redraw(); return; }
     const hit=V.pick(p[0],p[1]);
     down={x:p[0],y:p[1],lx:p[0],ly:p[1],moved:false,pan:e.button===2||e.shiftKey,hit:hit};
     if(V.editDrag&&hit.atom>=0) V.drag={from:hit.atom,x:p[0],y:p[1],on:false}; });
