@@ -121,6 +121,7 @@ function init(){ if(ready) return; ready=true;
     click:(hit,p,e)=>{ const md=modeOf(S.mode); if(md&&md.h.click){ let done=false; try{ done=md.h.click(EXT,hit,p,e); }catch(er){ if(window.PHS) PHS.err('phantu',er,'chế độ '+md.id+' – click'); } if(done) return; }
       if(hit.atom>=0){ const i=V.sel.indexOf(hit.atom); if(i>=0) V.sel.splice(i,1); else { if(V.sel.length>=4) V.sel=[]; V.sel.push(hit.atom); } }
       else V.sel=[]; V.redraw(); info(); },
+    bondDrag:(from,to,p)=>{ const md=modeOf(S.mode); if(md&&md.h.bondDrag){ try{ md.h.bondDrag(EXT,from,to,p); }catch(er){ if(window.PHS) PHS.err('phantu',er,'chế độ '+md.id+' – bondDrag'); } } },
     rotated:()=>{ clearTimeout(init._t); init._t=setTimeout(persist,600); }
   });
   V.style=S.style; V.labels=S.labels; V.lp=S.lp;

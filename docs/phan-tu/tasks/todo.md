@@ -41,11 +41,11 @@ Kế hoạch: [`tasks/plan.md`](plan.md). Spec: [`spec/`](../spec/capability-map
   - Kiểm tra: `E2E` bấm 2 lần chỗ trống → 2 nguyên tử C; bấm vào một C với O đang chọn → CO.
   - Phụ thuộc: 1. Tệp: `M/build.js`, `M/render.js`, `M/view.html`, `M/en.js`, `tests/t_phantu.js`.
 
-- [ ] **Việc 3: Kéo tạo liên kết, bấm đổi bậc** — M
+- [x] **Việc 3: Kéo tạo liên kết, bấm đổi bậc** — M — xong 28/11/2026
   - Chấp nhận:
-    - [ ] Kéo nguyên tử → nguyên tử tạo liên kết đơn (đã có thì bỏ qua); kéo nguyên tử → chỗ trống thêm nguyên tử mới qua `PT_GEOM.attach`; có nét xem trước khi kéo.
-    - [ ] Bấm liên kết đổi 1 → 2 → 3 → 1 (`PT_MODEL.cycleBond`).
-    - [ ] Kéo bắt đầu ở chỗ trống vẫn xoay; chạm hoạt động như chuột.
+    - [x] Kéo nguyên tử → nguyên tử tạo liên kết đơn (đã có thì bỏ qua); kéo nguyên tử → chỗ trống thêm nguyên tử mới qua `PT_GEOM.attach`; có nét xem trước khi kéo.
+    - [x] Bấm liên kết đổi 1 → 2 → 3 → 1 (`PT_MODEL.cycleBond`).
+    - [x] Kéo bắt đầu ở chỗ trống vẫn xoay; chạm hoạt động như chuột.
   - Kiểm tra: `UNIT` nhóm 11 (đổi bậc); `E2E` dựng C=C bằng chuột và bằng chạm.
   - Phụ thuộc: 2. Tệp: `M/model.js`, `M/build.js`, `M/render.js`, `tests/t_phantu.mjs`, `tests/t_phantu.js`.
 

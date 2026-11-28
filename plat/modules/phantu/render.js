@@ -22,11 +22,11 @@ const BR={bs:0.085,stick:0.16,sf:0};
 function create(cv,cb){
   cb=cb||{};
   const V={mol:null,R:DEF(),zoom:1,pan:[0,0],style:'bs',labels:'none',lp:false,sel:[],halo:{},extras:[],spin:false,b:{c:[0,0,0],r:1},
-    editDrag:false,drag:null,proj:[],dpr:1,W:10,H:10,bondColor:null};
+    editDrag:false,drag:null,selBond:-1,proj:[],dpr:1,W:10,H:10,bondColor:null};
   const ctx=cv.getContext('2d');
   let raf=0;
   V.redraw=()=>{ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; try{ draw(ctx,null); }catch(e){ if(window.PHS) PHS.err('phantu',e,'draw'); } }); };
-  V.setMol=(m,keep)=>{ V.mol=m; V.b=G.bounds(m); if(!keep){ V.R=DEF(); V.zoom=1; V.pan=[0,0]; } V.sel=V.sel.filter(i=>m&&i<m.atoms.length); V.redraw(); };
+  V.setMol=(m,keep)=>{ V.mol=m; V.selBond=-1; V.b=G.bounds(m); if(!keep){ V.R=DEF(); V.zoom=1; V.pan=[0,0]; } V.sel=V.sel.filter(i=>m&&i<m.atoms.length); V.redraw(); };
   V.refit=()=>{ if(V.mol) V.b=G.bounds(V.mol); V.redraw(); };
   V.reset=()=>{ V.R=DEF(); V.zoom=1; V.pan=[0,0]; V.redraw(); };
   V.rotate=(dx,dy)=>{ V.R=mm(mm(ry(dx),rx(dy)),V.R); V.redraw(); };
@@ -73,6 +73,7 @@ function create(cv,cb){
     const br=BR[st]*s;
     L.forEach(it=>{
       if(it.t==='b'){ const col=D.get(it.el).c, n=it.o, wv=Math.max(1.5*dpr,br*2*it.p[3]*(n>1?0.62:1)), gap=wv*(n>1?1.15:0);
+        if(!out&&V.selBond===it.k){ c.lineCap='round'; c.strokeStyle=accent; c.globalAlpha=0.55; c.lineWidth=gap*(n-1)+wv+7*dpr; c.beginPath(); c.moveTo(it.p[0],it.p[1]); c.lineTo(it.q[0],it.q[1]); c.stroke(); c.globalAlpha=1; }
         for(let k=0;k<n;k++){ const sh=(k-(n-1)/2)*gap; const x1=it.p[0]+it.off[0]*sh, y1=it.p[1]+it.off[1]*sh, x2=it.q[0]+it.off[0]*sh, y2=it.q[1]+it.off[1]*sh;
           c.lineCap='round'; c.strokeStyle=mix(col,'k',0.28); c.lineWidth=wv; if(it.d){ c.setLineDash([wv*1.2,wv*0.9]); } c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
           c.strokeStyle=mix(col,'w',0.35); c.lineWidth=wv*0.38; c.beginPath(); c.moveTo(x1-wv*0.12,y1-wv*0.16); c.lineTo(x2-wv*0.12,y2-wv*0.16); c.stroke(); c.setLineDash([]); } }
@@ -118,7 +119,7 @@ function create(cv,cb){
   const ptr=new Map(); let down=null, pinch=0;
   const loc=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
   cv.addEventListener('pointerdown',e=>{ cv.focus({preventScroll:true}); try{ cv.setPointerCapture(e.pointerId); }catch(er){} const p=loc(e); ptr.set(e.pointerId,p);
-    if(ptr.size===2){ const [a,b]=[...ptr.values()]; pinch=Math.hypot(a[0]-b[0],a[1]-b[1]); down=null; return; }
+    if(ptr.size===2){ const [a,b]=[...ptr.values()]; pinch=Math.hypot(a[0]-b[0],a[1]-b[1]); down=null; V.drag=null; V.redraw(); return; }
     const hit=V.pick(p[0],p[1]);
     down={x:p[0],y:p[1],lx:p[0],ly:p[1],moved:false,pan:e.button===2||e.shiftKey,hit:hit};
     if(V.editDrag&&hit.atom>=0) V.drag={from:hit.atom,x:p[0],y:p[1],on:false}; });

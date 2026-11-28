@@ -79,8 +79,8 @@ function freeDir(m,i,prefer){ const B=bondDirs(m,i); if(!B.length) return unit(p
   return cand[0]; }
 /* độ dài liên kết: tổng bán kính cộng hóa trị, rút ngắn theo bậc */
 function bondLen(e1,e2,o){ const r=D.get(e1).rc+D.get(e2).rc; return r*(o===3?0.78:o===2?0.87:1); }
-/* thêm nguyên tử el nối vào i */
-function attach(m,i,el,o){ const a=m.atoms[i], dir=freeDir(m,i), L=bondLen(a.el,el,o||1); const j=M.addAtom(m,el,add(P(a),mul(dir,L))); M.setBond(m,i,j,o||1); return j; }
+/* thêm nguyên tử el nối vào i (prefer: hướng ưu tiên, chọn trong các hướng VSEPR còn trống) */
+function attach(m,i,el,o,prefer){ const a=m.atoms[i], dir=freeDir(m,i,prefer), L=bondLen(a.el,el,o||1); const j=M.addAtom(m,el,add(P(a),mul(dir,L))); M.setBond(m,i,j,o||1); return j; }
 /* tự thêm H cho mọi nguyên tử (hoặc danh sách idx) còn thiếu hóa trị */
 function addHydrogens(m,idx){ const list=idx||m.atoms.map((_,i)=>i), added=[];
   list.forEach(i=>{ if(m.atoms[i].el==='H') return; let k=M.missingH(m,i); while(k-->0) added.push(attach(m,i,'H',1)); });

@@ -21,6 +21,8 @@ function setBond(m,a,b,o,d){ if(a===b) return -1; const k=bondIndex(m,a,b);
   if(!o){ if(k>=0) m.bonds.splice(k,1); return -1; }
   if(k>=0){ m.bonds[k].o=o; if(d!=null) m.bonds[k].d=d?1:0; return k; }
   m.bonds.push({a:a,b:b,o:o,d:d?1:0}); return m.bonds.length-1; }
+/* đổi bậc liên kết theo vòng 1 → 2 → 3 → 1 (liên kết cho – nhận thành liên kết thường) */
+function cycleBond(m,k){ const b=m.bonds[k]; if(!b) return 0; b.o=b.o>=3?1:b.o+1; b.d=0; return b.o; }
 function nb(m,i){ const r=[]; m.bonds.forEach((b,k)=>{ if(b.a===i) r.push({j:b.b,o:b.o,d:b.d,donor:b.d?true:false,k:k}); else if(b.b===i) r.push({j:b.a,o:b.o,d:b.d,donor:false,k:k}); }); return r; }
 /* tổng bậc liên kết cộng hóa trị thường (không tính liên kết cho – nhận) */
 const used=(m,i)=>nb(m,i).reduce((s,x)=>s+(x.d?0:x.o),0);
@@ -74,5 +76,5 @@ History.prototype.undo=function(cur){ if(!this.u.length) return null; this.r.pus
 History.prototype.redo=function(cur){ if(!this.r.length) return null; this.u.push(JSON.stringify(cur)); return JSON.parse(this.r.pop()); };
 History.prototype.clear=function(){ this.u=[]; this.r=[]; };
 
-window.PT_MODEL={make,clone,fromLib,addAtom,removeAtoms,bondIndex,setBond,nb,used,valOptions,valenceTarget,missingH,check,counts,charge,mass,formula,toFile,fromFile,History,sub,sup};
+window.PT_MODEL={make,clone,fromLib,addAtom,removeAtoms,bondIndex,setBond,cycleBond,nb,used,valOptions,valenceTarget,missingH,check,counts,charge,mass,formula,toFile,fromFile,History,sub,sup};
 })();

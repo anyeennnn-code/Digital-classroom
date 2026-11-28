@@ -1,6 +1,6 @@
 // Cấu trúc phân tử (đợt 1, phiên bản 102): thư viện mở được mọi mục, xoay, phóng to, kiểu que – bi / đặc / que, nhãn, cặp electron không liên kết,
 // chọn nguyên tử – kiểu VSEPR, đo độ dài / góc / góc nhị diện, Tải PNG (có nền / không nền), Lưu – Mở tệp, Gửi sang NoteMath rồi Mở lại đúng phân tử,
-// tải lại trang giữ phân tử, thanh chế độ Xem · Dựng (đợt 2), English, tối, 400 px, tốc độ vẽ, không lỗi JS. Chạy trong plat: node tests/t_phantu.js
+// tải lại trang giữ phân tử, thanh chế độ Xem · Dựng, dựng bằng chuột và ngón tay (đợt 2), English, tối, 400 px, tốc độ vẽ, không lỗi JS. Chạy trong plat: node tests/t_phantu.js
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs'); const http = require('http');
 const results = []; const check = (n, ok, d = '') => { results.push(ok); console.log(`${ok ? '✔' : '✘'} ${n}${d && !ok ? ' — ' + d : ''}`); };
 // chạy qua máy chủ http cục bộ: Chrome đôi khi làm mất sessionStorage / localStorage khi tải lại trang file://
@@ -11,7 +11,7 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
     r.writeHead(200, { 'Content-Type': f.endsWith('.html') ? 'text/html; charset=utf-8' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') ? 'application/json' : 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
   await new Promise((o) => srv.listen(0, '127.0.0.1', o)); URL = 'http://127.0.0.1:' + srv.address().port + '/index.html';
   const b = await chromium.launch(); const errs = [];
-  const open = async (vp, init, hash) => { const ctx = await b.newContext({ viewport: vp, acceptDownloads: true }); const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message));
+  const open = async (vp, init, hash, opt) => { const ctx = await b.newContext(Object.assign({ viewport: vp, acceptDownloads: true }, opt || {})); const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message));
     await p.route('**/*', (r) => (/^(file|data|blob):|^http:\/\/127\.0\.0\.1/.test(r.request().url()) ? r.continue() : r.abort()));
     await p.addInitScript((i) => { if (!sessionStorage.getItem('pt.init')) { localStorage.clear(); Object.entries(i || {}).forEach(([k, v]) => localStorage.setItem(k, v)); sessionStorage.setItem('pt.init', '1'); }
       localStorage.setItem('phs.tour.seen', JSON.stringify({ all: 1, notemath: true, 'phan-tu': true }));
@@ -142,11 +142,44 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   const pk1 = await pickTest('bs', 'F'), pk2 = await pickTest('sf', 'S');
   check('bấm chọn đúng nguyên tử gần mắt nhất ở kiểu que – bi và kiểu đặc', pk1.ok && pk2.ok, JSON.stringify([pk1, pk2]));
   await p.click('#ptStyle [data-k="bs"]');
+  // 8d. Dựng – Việc 3: kéo tạo liên kết, kéo ra chỗ trống thêm nguyên tử nối vào, bấm liên kết đổi bậc, kéo ở chỗ trống vẫn xoay
+  const drag = async (a, bb) => { const r = await p.$eval('#ptCv', (c) => { const q = c.getBoundingClientRect(); return [q.left, q.top]; });
+    await p.mouse.move(r[0] + a[0], r[1] + a[1]); await p.mouse.down(); await p.mouse.move(r[0] + (a[0] + bb[0]) / 2, r[1] + (a[1] + bb[1]) / 2, { steps: 4 }); await p.mouse.move(r[0] + bb[0], r[1] + bb[1], { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(120); };
+  const proj = () => p.evaluate(() => { PHANTU.view.draw(); return PHANTU.view.proj.map((q) => [q[0], q[1]]); });
+  const mid = (P, i, j) => [(P[i][0] + P[j][0]) / 2, (P[i][1] + P[j][1]) / 2];
+  await p.evaluate(() => { const m = PHANTU.mol(); PT_MODEL.removeAtoms(m, m.atoms.map((_, i) => i)); PHANTU.view.redraw(); }); await p.click('#ptEls [data-el="C"]');
+  const c0 = await cvAt(); const W2 = c0[2] / 2, H2 = c0[3] / 2;
+  await drag([W2, H2], [W2 + 140, H2]);
+  const d1 = await p.evaluate(() => { const m = PHANTU.mol(); return { n: m.atoms.length, b: m.bonds.map((x) => x.a + '-' + x.b + ':' + x.o).join(','), len: Math.hypot(m.atoms[1].x - m.atoms[0].x, m.atoms[1].y - m.atoms[0].y, m.atoms[1].z - m.atoms[0].z), ref: PT_GEOM.bondLen('C', 'C', 1), sel: PHANTU.state.sel.join() }; });
+  check('kéo từ nguyên tử ra chỗ trống → thêm C nối vào, liên kết đơn dài đúng bảng (1,52 Å)', d1.n === 2 && d1.b === '0-1:1' && Math.abs(d1.len - d1.ref) < 1e-6 && d1.sel === '1', JSON.stringify(d1));
+  let P = await proj(); const ord = []; for (let k = 0; k < 4; k++) { await cvAt(...mid(P, 0, 1)); ord.push(await p.evaluate(() => PHANTU.mol().bonds[0].o)); }
+  check('bấm liên kết đổi bậc 1 → 2 → 3 → 1 → 2, liên kết được tô chọn', ord.join() === '2,3,1,2' && await p.evaluate(() => PHANTU.view.selBond === 0 && PHANTU.state.sel.length === 0), ord.join());
+  await cvAt(W2 - 150, H2 + 90); P = await proj(); await drag(P[1], P[2]);
+  const d2 = await p.evaluate(() => PHANTU.mol().bonds.map((x) => [Math.min(x.a, x.b), Math.max(x.a, x.b), x.o].join('-')).join(','));
+  P = await proj(); await drag(P[1], P[2]); await drag(P[1], P[1].map((v, i) => v + (i ? 3 : 2)));
+  const d3 = await p.evaluate(() => ({ b: PHANTU.mol().bonds.length, n: PHANTU.mol().atoms.length }));
+  check('kéo từ nguyên tử sang nguyên tử → liên kết đơn; kéo lại lần nữa không thêm liên kết trùng', d2 === '0-1-2,1-2-1' && d3.b === 2 && d3.n === 3, d2 + ' ' + JSON.stringify(d3));
+  const R0d = await p.evaluate(() => JSON.stringify(PHANTU.view.R)); await drag([30, 30], [130, 80]);
+  check('kéo bắt đầu ở chỗ trống: xoay hình, không thêm nguyên tử', await p.evaluate((r) => JSON.stringify(PHANTU.view.R) !== r && PHANTU.mol().atoms.length === 3 && PHANTU.mol().bonds.length === 2, R0d));
   await p.click('#ptMode [data-k="xem"]'); check('về chế độ Xem', await p.evaluate(() => PHANTU.mode === 'xem' && document.querySelector('#v-phan-tu').dataset.mode === 'xem'));
   // 9. tốc độ vẽ: 200 nguyên tử
   const ms = await p.evaluate(() => { const M = PT_MODEL, m = M.make(); for (let i = 0; i < 200; i++) { M.addAtom(m, i % 3 ? 'H' : 'C', [Math.cos(i) * (i % 17) * 0.4, Math.sin(i * 1.3) * (i % 11) * 0.4, (i % 7) * 0.5]); if (i) M.setBond(m, i - 1, i, 1); }
     const V = PHANTU.view; V.setMol(m); V.draw(); const t0 = performance.now(); for (let k = 0; k < 10; k++) { V.rotate(0.05, 0); V.draw(); } return (performance.now() - t0) / 10; });
   check('200 nguyên tử: một khung hình < 16 ms', ms < 16, ms.toFixed(1) + ' ms');
+  await p.close();
+
+  // 9b. Dựng bằng ngón tay (màn chạm): chạm thêm nguyên tử, vuốt từ nguyên tử nối liên kết, chạm liên kết đổi bậc
+  p = await open({ width: 820, height: 1000 }, { 'phs.phantu.last': JSON.stringify({ k: 'CH4', mode: 'dung' }) }, '#phan-tu', { hasTouch: true });
+  await p.evaluate(() => { const m = PHANTU.mol(); PT_MODEL.removeAtoms(m, m.atoms.map((_, i) => i)); PHANTU.view.redraw(); PHANTU.build.setEl('C'); });
+  await p.$eval('#ptCv', (c) => c.scrollIntoView({ block: 'center' })); await p.waitForTimeout(150);
+  const tr = await p.$eval('#ptCv', (c) => { const q = c.getBoundingClientRect(); return [q.left, q.top, q.width, q.height]; }); const tx = tr[0] + tr[2] / 2, ty = tr[1] + tr[3] / 2;
+  await p.touchscreen.tap(tx, ty); await p.waitForTimeout(150);
+  const cdp = await p.context().newCDPSession(p); const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y]) => ({ x, y })) });
+  await touch('touchStart', [[tx, ty]]); for (let k = 1; k <= 8; k++) await touch('touchMove', [[tx + 18 * k, ty]]); await touch('touchEnd', []); await p.waitForTimeout(150);
+  const tmid = await p.evaluate(() => { PHANTU.view.draw(); const P = PHANTU.view.proj; return [(P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2]; });
+  await p.touchscreen.tap(tr[0] + tmid[0], tr[1] + tmid[1]); await p.waitForTimeout(150);
+  const tch = await p.evaluate(() => ({ mode: PHANTU.mode, n: PHANTU.mol().atoms.length, b: PHANTU.mol().bonds.map((x) => x.o).join() }));
+  check('màn chạm: chạm thêm C, vuốt từ C ra chỗ trống thêm C nối vào, chạm liên kết thành liên kết đôi', tch.mode === 'dung' && tch.n === 2 && tch.b === '2', JSON.stringify(tch));
   await p.close();
 
   // 10. English, tối, 400 px

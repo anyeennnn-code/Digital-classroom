@@ -85,3 +85,16 @@ test('hoàn tác / làm lại', () => {
   const h = new M.History(3); let m = M.make(); h.push(m); M.addAtom(m, 'C', [0, 0, 0]); const a = M.clone(m); h.push(m); M.addAtom(m, 'O', [1, 0, 0]);
   m = h.undo(m); assert.equal(m.atoms.length, 1); m = h.redo(m); assert.equal(m.atoms.length, 2); m = h.undo(h.undo(m) || m) || m; assert.ok(m.atoms.length <= 1); void a;
 });
+
+test('đợt 2 – đổi bậc liên kết 1 → 2 → 3 → 1; gắn nguyên tử theo hướng ưu tiên', () => {
+  const m = M.make(); M.addAtom(m, 'C', [0, 0, 0]); M.addAtom(m, 'C', [1.5, 0, 0]); const k = M.setBond(m, 0, 1, 1);
+  assert.equal(JSON.stringify([M.cycleBond(m, k), M.cycleBond(m, k), M.cycleBond(m, k)]), '[2,3,1]'); assert.equal(M.cycleBond(m, 99), 0);
+  const d = M.make(); M.addAtom(d, 'N', [0, 0, 0]); M.addAtom(d, 'Cu', [2, 0, 0]); M.setBond(d, 0, 1, 1, 1); M.cycleBond(d, 0); assert.equal(d.bonds[0].d, 0, 'liên kết cho – nhận thành liên kết thường');
+  // nguyên tử đứng riêng: đặt đúng theo hướng ưu tiên, độ dài theo bảng
+  const a = M.make(); M.addAtom(a, 'C', [0, 0, 0]); const j = G.attach(a, 0, 'C', 1, [0, 3, 0]);
+  near(a.atoms[j].y, G.bondLen('C', 'C', 1), 1e-9, 'C đứng riêng, hướng +y'); near(Math.abs(a.atoms[j].x) + Math.abs(a.atoms[j].z), 0, 1e-9, 'không lệch');
+  // đã có liên kết: chọn hướng VSEPR còn trống gần hướng ưu tiên nhất
+  const b = M.make(); M.addAtom(b, 'C', [0, 0, 0]); G.attach(b, 0, 'C', 1, [1, 0, 0]); const pre = [0, 1, 0]; const j2 = G.attach(b, 0, 'C', 1, pre);
+  const u = G.unit(G.sub(G.P(b.atoms[j2]), G.P(b.atoms[0])));
+  assert.ok(G.dot(u, pre) > 0.5, 'gần hướng ưu tiên: ' + G.dot(u, pre).toFixed(2)); near(G.angle(b, 1, 0, j2), 109.47, 0.5, 'vẫn đúng góc tứ diện');
+});
