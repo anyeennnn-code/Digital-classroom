@@ -105,7 +105,7 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   // 8b. thanh chế độ Xem · Dựng (đợt 2, Việc 1): đổi chế độ giữ phân tử, góc nhìn; onChange; tải lại trang giữ chế độ
   const md0 = await p.evaluate(() => ({ seg: [...document.querySelectorAll('#ptMode [data-k]')].map((b) => b.dataset.k + ':' + b.getAttribute('aria-selected')).join(','),
     vis: !document.querySelector('#ptMode').hidden && document.querySelector('#ptMode').closest('.vhead') !== null, mode: PHANTU.mode, R: JSON.stringify(PHANTU.view.view()) }));
-  check('thanh chế độ ở đầu phân hệ: Xem (đang chọn) · Dựng', md0.vis && md0.seg === 'xem:true,dung:false' && md0.mode === 'xem', JSON.stringify(md0));
+  check('thanh chế độ ở đầu phân hệ: Xem (đang chọn) · Dựng · VSEPR', md0.vis && md0.seg === 'xem:true,dung:false,vsepr:false' && md0.mode === 'xem', JSON.stringify(md0));
   await p.mouse.move(700, 450); await p.evaluate(() => PHANTU.view.rotate(0.4, 0.2)); const R1 = await p.evaluate(() => JSON.stringify(PHANTU.view.view()));
   await p.click('#ptMode [data-k="dung"]'); await p.waitForTimeout(150);
   const md1 = await p.evaluate(() => ({ mode: PHANTU.mode, k: PHANTU.state.k, n: PHANTU.state.n, R: JSON.stringify(PHANTU.view.view()), dm: document.querySelector('#v-phan-tu').dataset.mode,
@@ -312,6 +312,27 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
     const o = PT_MODEL.nb(m, c).find((x) => m.atoms[x.j].el === 'O').j, P = PHANTU.view.proj; return [(P[c][0] + P[o][0]) / 2, (P[c][1] + P[o][1]) / 2]; });
   await cvAt(...ac); await p.click('#ptCheck'); const aca = await p.evaluate(() => [PT_MODEL.formula(PHANTU.mol()).text, document.querySelector('#ptInfo .pt-chk').className].join());
   check('Checkpoint đợt 2 (chuột): ethanol C₂H₆O và acetic acid C₂H₄O₂ dựng từ khung trống, Kiểm tra cấu trúc báo Đạt', eth2 === 'C₂H₆O,pt-chk ok' && aca === 'C₂H₄O₂,pt-chk ok', eth2 + ' | ' + aca);
+  // 8i. Đợt 3 – Việc 13: chế độ VSEPR (cặp electron luôn hiện, tự chọn nguyên tử trung tâm, bảng AXₙEₘ – hình học – lai hóa – góc, mở rộng, nguyên tử đầu mạch)
+  await p.evaluate(() => { PHANTU.openKey('NH3'); if (PHANTU.state.lp) document.querySelector('#ptLP').click(); });
+  await p.click('#ptMode [data-k="vsepr"]'); await p.waitForTimeout(150);
+  const v13 = await p.evaluate(() => { const box = document.querySelector('#ptInfo .pt-vs'); return { mode: PHANTU.mode, lp: PHANTU.view.lp, lpBtn: document.querySelector('#ptLP').disabled,
+    sel: PHANTU.state.sel.join(), bar: !document.querySelector('#ptVseprBar').hidden && document.querySelector('#ptBuildBar').hidden, dt: [...box.querySelectorAll('dt')].map((d) => d.textContent),
+    dd: [...box.querySelectorAll('dd')].map((d) => d.textContent), dup: document.querySelectorAll('#ptInfo .pt-sel').length }; });
+  const ddOf = (o, k) => o.dd[o.dt.indexOf(k)];
+  check('chế độ VSEPR với NH₃: tự chọn N, cặp electron luôn hiện (nút mờ), bảng AX₃E₁ – tứ diện – chóp tam giác – sp³ – 109,5° – 107° – góc đo 107°', v13.mode === 'vsepr' && v13.lp && v13.lpBtn && v13.sel === '0' && v13.bar &&
+    ddOf(v13, 'Kiểu VSEPR') === 'AX₃E₁' && ddOf(v13, 'Hình học electron') === 'Tứ diện' && ddOf(v13, 'Hình học phân tử') === 'Chóp tam giác' && ddOf(v13, 'Lai hóa') === 'sp³' &&
+    ddOf(v13, 'Góc lí tưởng') === '109,5°' && ddOf(v13, 'Góc tham khảo') === '107°' && ddOf(v13, 'Góc đo trên mô hình') === '107°' && v13.dup === 1, JSON.stringify(v13));
+  P = await proj(); await cvAt(...P[1]);
+  const v13b = await p.evaluate(() => ({ sel: PHANTU.state.sel.join(), t: document.querySelector('#ptInfo .pt-vs').textContent }));
+  check('bấm H của NH₃: báo không phải nguyên tử trung tâm', v13b.sel === '1' && /không phải nguyên tử trung tâm/.test(v13b.t), JSON.stringify(v13b));
+  await p.evaluate(() => PHANTU.openKey('PCl5')); await p.waitForTimeout(100);
+  const v13c = await p.evaluate(() => ({ sel: PHANTU.state.sel.join(), t: document.querySelector('#ptInfo .pt-vs').textContent }));
+  check('mở PCl₅ ở chế độ VSEPR: tự chọn P, AX₅ có nhãn Mở rộng, lưỡng chóp tam giác, sp³d, góc lí tưởng 90° và 120°', v13c.sel === '0' && /AX₅Mở rộng/.test(v13c.t) && /Lưỡng chóp tam giác/.test(v13c.t) && /sp³d/.test(v13c.t) && /90° và 120°/.test(v13c.t) && /90° · 120° · 180°/.test(v13c.t), v13c.t);
+  await p.reload(); await p.waitForTimeout(1300);
+  const v13d = await p.evaluate(() => ({ mode: PHANTU.mode, k: PHANTU.state.k, lp: PHANTU.view.lp, sel: PHANTU.state.sel.join() }));
+  await p.click('#ptMode [data-k="xem"]'); const v13e = await p.evaluate(() => ({ lp: PHANTU.view.lp, dis: document.querySelector('#ptLP').disabled, bar: document.querySelector('#ptVseprBar').hidden, info: document.querySelectorAll('#ptInfo .pt-vs').length }));
+  check('tải lại trang giữ chế độ VSEPR và PCl₅; về Xem thì cặp electron trở lại như trước, nút bật lại, bỏ bảng VSEPR', v13d.mode === 'vsepr' && v13d.k === 'PCl5' && v13d.lp && v13d.sel === '0' &&
+    v13e.lp === false && !v13e.dis && v13e.bar && v13e.info === 0, JSON.stringify([v13d, v13e]));
   await p.click('#ptMode [data-k="xem"]'); check('về chế độ Xem', await p.evaluate(() => PHANTU.mode === 'xem' && document.querySelector('#v-phan-tu').dataset.mode === 'xem'));
   // 9. tốc độ vẽ: 200 nguyên tử
   const ms = await p.evaluate(() => { const M = PT_MODEL, m = M.make(); for (let i = 0; i < 200; i++) { M.addAtom(m, i % 3 ? 'H' : 'C', [Math.cos(i) * (i % 17) * 0.4, Math.sin(i * 1.3) * (i % 11) * 0.4, (i % 7) * 0.5]); if (i) M.setBond(m, i - 1, i, 1); }

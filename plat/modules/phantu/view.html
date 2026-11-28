@@ -59,6 +59,8 @@
 #v-phan-tu .pt-chk h4{margin:0 0 6px;font-size:13px}
 #v-phan-tu .pt-chk.ok h4{color:var(--good,#2B8A3E)}
 #v-phan-tu .pt-chk.bad h4{color:var(--bad,#E03131)}
+#v-phan-tu .pt-vs .ext{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:11.5px;font-weight:600;background:var(--warm);color:var(--warm-ink)}
+#v-phan-tu .pt-vs .pt-dl dd b{font-weight:700}
 #v-phan-tu .pt-chk ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
 #v-phan-tu .pt-stage{position:relative;width:100%;aspect-ratio:4/3;max-height:70vh;min-height:280px;border-radius:8px;overflow:hidden;
   background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--mod) 7%,var(--surface)),var(--surface) 70%);border:1px solid var(--line)}
@@ -103,6 +105,7 @@
           <button type="button" class="btn sm" id="ptClear">Bỏ chọn</button>
         </div>
         <div class="pt-bar pt-build" id="ptBuildBar" aria-label="Công cụ dựng" hidden></div>
+        <div class="pt-bar pt-build" id="ptVseprBar" aria-label="Chế độ VSEPR" hidden></div>
         <div class="pt-stage"><canvas id="ptCv" tabindex="0" aria-label="Mô hình phân tử 3D: kéo để xoay, lăn chuột để phóng to"></canvas></div>
         <p class="pt-hint">Kéo để xoay · lăn chuột hoặc chụm hai ngón để phóng to · Shift + kéo để dời · bấm nguyên tử để chọn (2, 3, 4 nguyên tử: độ dài, góc, góc nhị diện) · Esc bỏ chọn.</p>
         <div class="pt-out">

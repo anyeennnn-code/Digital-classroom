@@ -5,6 +5,7 @@ Spec đợt 2–4: [`spec/capability-map.md`](spec/capability-map.md). Kế ho�
 ## Đợt 3 (phiên bản 104) – chuẩn bị, nhánh `phan-tu-dot3`
 
 - 28/11/2026: giáo viên trả lời 4 câu hỏi mở của `spec/SPEC-vsepr-cistrans.md` – 14 bài tập (thêm BeCl₂, SO₂ và 2 bài đồng phân cấu tạo C₂H₆O, C₄H₁₀); làm ngay phần so đồ thị liên kết để chấm bài đồng phân cấu tạo; giữ tên hình học hiện có; nhãn cis/trans tắt mặc định ở chế độ Xem.
+- Việc 13 (28/11/2026): chế độ **VSEPR** (tệp mới `vsepr.js`, ghép sau `build.js`; thanh chế độ Xem · Dựng · VSEPR). Cặp electron không liên kết luôn hiện (nút mờ, rời chế độ thì trả về như trước); vào chế độ hoặc mở phân tử mà chưa chọn gì thì tự chọn nguyên tử trung tâm (nhiều liên kết nhất, không phải H). Bấm một nguyên tử: bảng Kiểu VSEPR (AXₙEₘ), số liên kết, cặp electron không liên kết, hình học electron, hình học phân tử (tên giữ như bảng `SHAPE`), lai hóa, góc lí tưởng, góc tham khảo, góc đo trên mô hình (gom nhóm: XeF₄ “90° · 180°”, PCl₅ “90° · 120° · 180°”); dạng 5, 6 miền (sp³d, sp³d²) có nhãn Mở rộng và câu ghi ngoài chuyên đề 10.1; nguyên tử một liên kết báo không phải nguyên tử trung tâm; kim loại chuyển tiếp báo VSEPR không áp dụng. Hàm thuần `PT_GEOM.vseprInfo(m, i)`, `PT_GEOM.EGEOM`. ui.js: chế độ khai báo `atomInfo:false` để ẩn khối “Nguyên tử đang chọn” mặc định. `t_phantu.mjs` 15 nhóm, `t_phantu.js` 82 mục.
 
 ## Đợt 2 (phiên bản 103, 28/11/2026) – xong, đã gộp vào `main` (PR #4) và xuất bản phiên bản 103
 

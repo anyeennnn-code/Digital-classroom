@@ -65,7 +65,7 @@ Giáo viên duyệt spec mà chưa trả lời câu hỏi mở, nên kế hoạc
 
 ### Đợt 3 — VSEPR, cis/trans, bài dự đoán (phiên bản 104), nhánh mới từ `main` sau khi gộp đợt 2
 
-- [ ] Việc 13: Chế độ VSEPR và cột thông tin nguyên tử trung tâm
+- [x] Việc 13: Chế độ VSEPR và cột thông tin nguyên tử trung tâm
 - [ ] Việc 14: Tô σ / π
 - [ ] Việc 15: Nhãn và đổi cis/trans trên C=C
 

@@ -149,3 +149,20 @@ test('đợt 2 – gắn nhanh nhóm −CH₃, −OH, −NH₂, −COOH, −C₆
   const none = M.make(); M.addAtom(none, 'O', [0, 0, 0]); M.addAtom(none, 'C', [1.2, 0, 0]); M.setBond(none, 0, 1, 2); const r0 = G.attachGroup(none, 0, 'CH3'); assert.equal(none.atoms[r0.first].el, 'C', 'không có H thì thêm liên kết mới');
   assert.equal(G.attachGroup(M.make(), 0, 'CH3'), null); assert.equal(G.attachGroup(none, 0, 'XX'), null);
 });
+
+test('đợt 3 – vseprInfo: hình học electron, hình học phân tử, lai hóa, góc lí tưởng / tham khảo / đo, cờ mở rộng (ca vàng 12 chất)', () => {
+  const C = { CO2: ['AX2', 'Đường thẳng', 'Đường thẳng', 'sp', 180, false], BeCl2: ['AX2', 'Đường thẳng', 'Đường thẳng', 'sp', 180, false],
+    BF3: ['AX3', 'Tam giác phẳng', 'Tam giác phẳng', 'sp²', 120, false], SO2: ['AX2E1', 'Tam giác phẳng', 'Gấp khúc (chữ V)', 'sp²', 120, false],
+    CH4: ['AX4', 'Tứ diện', 'Tứ diện', 'sp³', 109.5, false], NH3: ['AX3E1', 'Tứ diện', 'Chóp tam giác', 'sp³', 109.5, false],
+    H2O: ['AX2E2', 'Tứ diện', 'Gấp khúc (chữ V)', 'sp³', 109.5, false], 'NH4+': ['AX4', 'Tứ diện', 'Tứ diện', 'sp³', 109.5, false],
+    CO3: ['AX3', 'Tam giác phẳng', 'Tam giác phẳng', 'sp²', 120, false], PCl5: ['AX5', 'Lưỡng chóp tam giác', 'Lưỡng chóp tam giác', 'sp³d', 90, true],
+    SF6: ['AX6', 'Bát diện', 'Bát diện', 'sp³d²', 90, true], XeF4: ['AX4E2', 'Bát diện', 'Vuông phẳng', 'sp³d²', 90, true] };
+  for (const [k, [axe, eg, sh, hy, ideal, ext]] of Object.entries(C)) { const m = lib(k); const i = m.atoms.findIndex((a, j) => M.nb(m, j).length >= 2); const r = G.vseprInfo(m, i);
+    assert.equal(JSON.stringify([r.central, r.axe, r.eGeom, r.shape, r.hyb, r.ideal.v, r.ext]), JSON.stringify([true, axe, eg, sh, hy, ideal, ext]), k); }
+  const w = lib('H2O'), r = G.vseprInfo(w, 0); near(r.measured.avg, 104.5, 0.05, 'góc đo H₂O'); assert.equal(r.ref.v, 104.5);
+  near(G.vseprInfo(lib('NH3'), 0).measured.avg, 107, 0.05, 'góc đo NH₃');
+  assert.equal(JSON.stringify(G.vseprInfo(w, 1)), JSON.stringify({ central: false, why: 'terminal', X: 1 }), 'H không phải nguyên tử trung tâm');
+  assert.equal(G.vseprInfo(lib('PCl5'), 0).ideal.t, '90° và 120°');
+  const pt = M.make(); M.addAtom(pt, 'Pt', [0, 0, 0]); M.addAtom(pt, 'Cl', [2.3, 0, 0]); M.addAtom(pt, 'Cl', [-2.3, 0, 0]); M.setBond(pt, 0, 1, 1); M.setBond(pt, 0, 2, 1);
+  assert.equal(G.vseprInfo(pt, 0).why, 'tm', 'kim loại chuyển tiếp không áp dụng VSEPR'); assert.equal(G.vseprInfo(pt, 9), null);
+});

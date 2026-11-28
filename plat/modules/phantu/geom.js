@@ -40,6 +40,19 @@ const hyb=d=>d.tm||d.X<2&&d.E===0?'':(HYB[d.n]||'');
 const ANG={'2,0':[180],'3,0':[120],'2,1':[119,'< 120°'],'4,0':[109.5],'3,1':[107],'2,2':[104.5],'5,0':[90,'90° và 120°'],'4,1':[90,'≈ 90° và ≈ 120°'],
   '3,2':[90,'≈ 90°'],'2,3':[180],'6,0':[90],'5,1':[90,'≈ 90°'],'4,2':[90]};
 function refAngle(X,E){ const r=ANG[X+','+E]; return r?{v:r[0],t:r[1]||null}:null; }
+/* Chế độ VSEPR (đợt 3, Việc 13): thông tin của nguyên tử i nếu là nguyên tử trung tâm.
+   Hình học electron theo số miền n (kể cả cặp electron không liên kết); góc lí tưởng theo hình học electron; góc tham khảo theo SGK;
+   góc đo: mọi góc X–A–X trên mô hình. Dạng 5, 6 miền (lai hóa sp³d, sp³d²) ngoài chuyên đề 10.1 → ext. */
+const EGEOM={2:'Đường thẳng',3:'Tam giác phẳng',4:'Tứ diện',5:'Lưỡng chóp tam giác',6:'Bát diện'};
+const IDEAL={2:{v:180},3:{v:120},4:{v:109.5},5:{v:90,t:'90° và 120°'},6:{v:90}};
+function vseprInfo(m,i){ const a=m.atoms[i]; if(!a) return null; const e=D.get(a.el), d=domains(m,i);
+  if(d.tm) return {central:false,why:'tm',X:d.X};
+  if(d.X<2) return {central:false,why:'terminal',X:d.X};
+  const n=M.nb(m,i).map(x=>x.j), angs=[];
+  for(let p=0;p<n.length;p++) for(let q=p+1;q<n.length;q++) angs.push(angle(m,n[p],i,n[q]));
+  const mn=Math.min.apply(null,angs), mx=Math.max.apply(null,angs), avg=angs.reduce((s,v)=>s+v,0)/angs.length;
+  return {central:true,X:d.X,E:d.E,n:d.n,axe:d.axe,odd:!!d.odd,eGeom:EGEOM[d.n]||'',shape:shape(d.X,d.E),hyb:hyb(d),
+    ideal:IDEAL[d.n]||null,ref:refAngle(d.X,d.E),measured:{min:mn,max:mx,avg:avg,n:angs.length,list:angs},ext:d.n>=5,el:a.el,ve:e.ve}; }
 
 /* ---------- căn mẫu hướng theo các liên kết đang có ---------- */
 function align(T,B,ref){ const k=B.length; if(!k) return {R:T.slice(),free:T.map(()=>true)};
@@ -193,6 +206,6 @@ function flipCisTrans(m,k){ const b=m.bonds[k]; if(!b||b.o!==2) return false; if
 function bounds(m){ if(!m.atoms.length) return {c:[0,0,0],r:1}; const c=mul(m.atoms.reduce((s,a)=>add(s,P(a)),[0,0,0]),1/m.atoms.length);
   let r=0; m.atoms.forEach(a=>{ r=Math.max(r,len(sub(P(a),c))+D.get(a.el).rv*0.6); }); return {c:c,r:Math.max(r,1.2)}; }
 
-window.PT_GEOM={sub,add,mul,dot,cross,len,unit,rotAxis,perp,P,TEMPL,domains,shape,hyb,refAngle,lonePairDirs,freeDir,bondLen,attach,addHydrogens,removeHydrogens,fixHydrogens,attachGroup,GROUPS,
+window.PT_GEOM={sub,add,mul,dot,cross,len,unit,rotAxis,perp,P,TEMPL,domains,shape,hyb,refAngle,vseprInfo,EGEOM,lonePairDirs,freeDir,bondLen,attach,addHydrogens,removeHydrogens,fixHydrogens,attachGroup,GROUPS,
   dist,angle,dihedral,relax,cisTrans,flipCisTrans,inRing,bounds};
 })();

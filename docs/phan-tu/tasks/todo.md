@@ -126,10 +126,10 @@ Kế hoạch: [`tasks/plan.md`](plan.md). Spec: [`spec/`](../spec/capability-map
 
 ## Đợt 3 — VSEPR, cis/trans, bài dự đoán (phiên bản 104)
 
-- [ ] **Việc 13: Chế độ VSEPR và cột thông tin** — M
+- [x] **Việc 13: Chế độ VSEPR và cột thông tin** — M — xong 28/11/2026
   - Chấp nhận:
-    - [ ] `.seg` thêm VSEPR; cặp electron luôn hiện; bấm nguyên tử trung tâm hiện AXₙEₘ, hình học electron, hình học phân tử, lai hóa, góc lí tưởng, góc tham khảo, góc đo.
-    - [ ] Dạng ngoài chuyên đề 10.1 có nhãn “mở rộng”; nguyên tử một liên kết báo “không phải trung tâm”.
+    - [x] `.seg` thêm VSEPR; cặp electron luôn hiện; bấm nguyên tử trung tâm hiện AXₙEₘ, hình học electron, hình học phân tử, lai hóa, góc lí tưởng, góc tham khảo, góc đo.
+    - [x] Dạng ngoài chuyên đề 10.1 có nhãn “mở rộng”; nguyên tử một liên kết báo “không phải trung tâm”.
   - Kiểm tra: `UNIT` bộ ca vàng 12 chất có tên hình học + cờ `ext`; `E2E` NH₃ → AX₃E₁, chóp tam giác, sp³.
   - Phụ thuộc: Checkpoint đợt 2. Tệp: `M/vsepr.js` (mới), `M/geom.js`, `M/ui.js`, `M/en.js`, `tests/t_phantu.mjs`.
 
