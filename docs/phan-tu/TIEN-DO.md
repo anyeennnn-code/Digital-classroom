@@ -1,6 +1,8 @@
 # Cấu trúc phân tử – tiến độ
 
-## Đợt 1 (phiên bản 102, 24–25/11/2026) – xong, chờ giáo viên duyệt
+Spec đợt 2–4: [`spec/capability-map.md`](spec/capability-map.md). Kế hoạch thực hiện: [`tasks/plan.md`](tasks/plan.md), danh sách việc: [`tasks/todo.md`](tasks/todo.md).
+
+## Đợt 1 (phiên bản 102, 24–25/11/2026) – xong, đã gộp vào `main` (PR #2) và xuất bản
 
 **Phân hệ và đăng kí**
 - Phân hệ `#phan-tu`, mục thứ 10 trên thanh phân hệ (sau Mô phỏng).
@@ -37,5 +39,4 @@
 **Mã đã có cho đợt 2–3**, có kiểm thử hàm thuần nhưng chưa có giao diện: dựng – sửa, tự thêm H, “Làm đẹp theo VSEPR”, “Kiểm tra cấu trúc”, cis/trans.
 
 **Còn mở**
-- Màu chính thức của phân hệ.
 - `t_ui3.py` đã hỏng từ trước phiên bản 99, do bộ chọn cũ `#v-mo-phong #bdLib` của Mô phỏng. Đã thêm bước chụp Cấu trúc phân tử nhưng bước đó chưa chạy tới được.
