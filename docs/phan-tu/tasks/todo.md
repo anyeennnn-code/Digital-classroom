@@ -25,11 +25,11 @@ Kế hoạch: [`tasks/plan.md`](plan.md). Spec: [`spec/`](../spec/capability-map
   - Kiểm tra: `BUILD`, `UNIT`, `E2E` qua trên nhánh mới trước khi sửa gì.
   - Phụ thuộc: không. Tệp: `spec/*.md` (nếu phải sửa).
 
-- [ ] **Việc 1: Thanh chế độ Xem · Dựng** — S
+- [x] **Việc 1: Thanh chế độ Xem · Dựng** — S — xong 28/11/2026
   - Chấp nhận:
-    - [ ] `.seg` hiện ở đầu phân hệ; `PHANTU.setMode('xem'|'dung')` đổi chế độ, giữ phân tử và góc nhìn.
-    - [ ] Chế độ lưu trong `phantu.last`, tải lại trang giữ chế độ.
-    - [ ] Có `PHANTU.onChange(fn)` phát khi phân tử đổi.
+    - [x] `.seg` hiện ở đầu phân hệ; `PHANTU.setMode('xem'|'dung')` đổi chế độ, giữ phân tử và góc nhìn.
+    - [x] Chế độ lưu trong `phantu.last`, tải lại trang giữ chế độ.
+    - [x] Có `PHANTU.onChange(fn)` phát khi phân tử đổi.
   - Kiểm tra: `E2E` thêm mục “đổi chế độ + tải lại”.
   - Phụ thuộc: 0. Tệp: `M/ui.js`, `M/build.js` (mới, khung rỗng), `M/view.html`, `M/en.js`, `tests/t_phantu.js`.
 

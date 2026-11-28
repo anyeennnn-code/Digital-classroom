@@ -20,6 +20,7 @@
 #v-phan-tu .pt-bar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
 #v-phan-tu .pt-bar .seg{flex-wrap:nowrap}
 #v-phan-tu .pt-sp{flex:1}
+#v-phan-tu .pt-build[hidden],#v-phan-tu #ptMode[hidden]{display:none}
 #v-phan-tu .pt-stage{position:relative;width:100%;aspect-ratio:4/3;max-height:70vh;min-height:280px;border-radius:8px;overflow:hidden;
   background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--mod) 7%,var(--surface)),var(--surface) 70%);border:1px solid var(--line)}
 #v-phan-tu #ptCv{width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
@@ -45,7 +46,7 @@
 @media (max-width:520px){ #v-phan-tu .pt-bar .seg button{padding:6px 8px;font-size:12.5px} #v-phan-tu .pt-stage{aspect-ratio:1/1} }
 </style>
 <section class="view" id="v-phan-tu" hidden>
-  <div class="vhead"><div><h1>Cấu trúc phân tử</h1><p>Xem mô hình phân tử theo bài học: xoay, phóng to, đổi mô hình que – bi hoặc đặc, xem cặp electron không liên kết, đo độ dài và góc liên kết.</p></div></div>
+  <div class="vhead"><div><h1>Cấu trúc phân tử</h1><p>Xem mô hình phân tử theo bài học: xoay, phóng to, đổi mô hình que – bi hoặc đặc, xem cặp electron không liên kết, đo độ dài và góc liên kết.</p></div><div class="seg" id="ptMode" aria-label="Chế độ" hidden></div></div>
   <div class="seg" id="ptTopics" aria-label="Chủ đề"></div>
   <div class="pt">
     <aside class="pt-lib" aria-label="Thư viện phân tử">
@@ -62,6 +63,7 @@
           <button type="button" class="btn sm" id="ptReset">Đặt lại góc nhìn</button>
           <button type="button" class="btn sm" id="ptClear">Bỏ chọn</button>
         </div>
+        <div class="pt-bar pt-build" id="ptBuildBar" aria-label="Công cụ dựng" hidden></div>
         <div class="pt-stage"><canvas id="ptCv" tabindex="0" aria-label="Mô hình phân tử 3D: kéo để xoay, lăn chuột để phóng to"></canvas></div>
         <p class="pt-hint">Kéo để xoay · lăn chuột hoặc chụm hai ngón để phóng to · Shift + kéo để dời · bấm nguyên tử để chọn (2, 3, 4 nguyên tử: độ dài, góc, góc nhị diện) · Esc bỏ chọn.</p>
         <div class="pt-out">

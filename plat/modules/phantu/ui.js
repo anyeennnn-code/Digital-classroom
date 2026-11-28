@@ -3,11 +3,26 @@
 (function(){
 const D=window.PT_DATA, M=window.PT_MODEL, G=window.PT_GEOM, LIB=window.PT_LIB;
 const T=(s,o)=>window.I18N?I18N.t(s,o):s;
-const S={k:null,name:'',file:null,mol:null,style:'bs',labels:'none',lp:false,spin:false,q:'',topic:null};
+const S={k:null,name:'',file:null,mol:null,style:'bs',labels:'none',lp:false,spin:false,q:'',topic:null,mode:'xem'};
 let V=null, ready=false;
 
 const saved=store.get('phantu.last',null);
-if(saved&&typeof saved==='object'){ ['style','labels','lp','topic'].forEach(x=>{ if(saved[x]!=null) S[x]=saved[x]; }); }
+if(saved&&typeof saved==='object'){ ['style','labels','lp','topic','mode'].forEach(x=>{ if(saved[x]!=null) S[x]=saved[x]; }); }
+
+/* ---------- chế độ: Xem có sẵn; tệp khác (build.js…) đăng kí thêm bằng PHANTU.addMode ---------- */
+const MODES=[{id:'xem',n:'Xem',h:{}}];
+const modeOf=id=>MODES.find(x=>x.id===id);
+function addMode(id,n,h){ if(modeOf(id)) return false; MODES.push({id:id,n:n,h:h||{}}); if(ready) modeBar(); return true; }
+function modeBar(){ const el=$('#ptMode'); if(!el) return; el.hidden=MODES.length<2; seg(el,MODES.map(x=>[x.id,x.n]),S.mode,k=>setMode(k)); }
+function hook(md,name){ const f=md&&md.h[name]; if(!f) return; try{ f(EXT); }catch(e){ if(window.PHS) PHS.err('phantu',e,'chế độ '+md.id+' – '+name); } }
+/* đổi chế độ: giữ phân tử, góc nhìn, lịch sử; chế độ không có thì không đổi */
+function setMode(id){ const md=modeOf(id); if(!md) return false; if(!ready){ S.mode=id; return true; }
+  const old=modeOf(S.mode); if(old&&old.id!==id) hook(old,'leave');
+  S.mode=id; const v=$('#v-phan-tu'); if(v) v.dataset.mode=id; modeBar(); if(!old||old.id!==id) hook(md,'enter'); info(); persist(); return true; }
+/* thông báo phân tử đổi: PHANTU.onChange(fn) – fn({mol, reason}); trả hàm hủy đăng kí */
+const LIS=[];
+function onChange(fn){ LIS.push(fn); return ()=>{ const i=LIS.indexOf(fn); if(i>=0) LIS.splice(i,1); }; }
+function emit(reason){ LIS.slice().forEach(fn=>{ try{ fn({mol:S.mol,reason:reason}); }catch(e){ if(window.PHS) PHS.err('phantu',e,'onChange'); } }); }
 
 /* ---------- tải tệp: claude.ai dùng khả năng downloads, nơi khác tải bình thường ---------- */
 const ascii=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^\x20-\x7e]/g,'').replace(/[\\/:*?"<>|]+/g,'_').replace(/\s+/g,'-').trim()||'phan-tu';
@@ -30,9 +45,9 @@ function renderLib(){ topics(); const el=$('#ptLib'); if(el) el.innerHTML=libHtm
 
 /* ---------- mở phân tử ---------- */
 function openKey(k,view){ const d=LIB.data(k), it=LIB.byKey[k]; if(!d||!it) return false;
-  S.k=k; S.file=null; S.name=it.n; S.topic=it.g; S.mol=M.fromLib(d); V.sel=[]; V.setMol(S.mol); if(view) V.setView(view); renderLib(); info(); persist(); return true; }
-function openMol(m,name,view){ S.k=null; S.file=true; S.name=name||T('Phân tử tự dựng'); S.mol=m; V.sel=[]; V.setMol(m); if(view) V.setView(view); renderLib(); info(); persist(); }
-function persist(){ const o={style:S.style,labels:S.labels,lp:S.lp,topic:S.topic,view:V?V.view():null};
+  S.k=k; S.file=null; S.name=it.n; S.topic=it.g; S.mol=M.fromLib(d); V.sel=[]; V.setMol(S.mol); if(view) V.setView(view); renderLib(); info(); persist(); emit('open'); return true; }
+function openMol(m,name,view){ S.k=null; S.file=true; S.name=name||T('Phân tử tự dựng'); S.mol=m; V.sel=[]; V.setMol(m); if(view) V.setView(view); renderLib(); info(); persist(); emit('open'); }
+function persist(){ const o={style:S.style,labels:S.labels,lp:S.lp,topic:S.topic,mode:S.mode,view:V?V.view():null};
   if(S.k) o.k=S.k; else if(S.mol) { o.file=M.toFile(S.mol,{name:S.name}); }
   store.set('phantu.last',o); }
 
@@ -130,10 +145,15 @@ function init(){ if(ready) return; ready=true;
   if(last&&last.k&&LIB.byKey[last.k]) ok=openKey(last.k,last.view);
   else if(last&&last.file){ try{ openMol(M.fromFile(last.file),last.file.name,last.view); ok=true; }catch(e){} }
   if(!ok) openKey('CH4');
+  // chế độ lần trước (chế độ đó không còn thì về Xem)
+  const want=modeOf(S.mode)?S.mode:'xem'; S.mode='xem'; modeBar(); setMode(want);
 }
 ONSHOW['phan-tu']=()=>{ init(); V.redraw(); if(S.spin) V.setSpin(true); };
 ONHIDE['phan-tu']=()=>{ if(V) V.setSpin(false); };
-window.PHANTU={open:open,get state(){ return {k:S.k,name:S.name,topic:S.topic,style:S.style,labels:S.labels,lp:S.lp,sel:V?V.sel.slice():[],n:S.mol?S.mol.atoms.length:0}; },
+/* cho các tệp chế độ (build.js…): trạng thái, bộ vẽ và các hàm cập nhật giao diện */
+const EXT={get S(){ return S; },get V(){ return V; },info:info,persist:persist,emit:emit,renderLib:renderLib,T:T};
+window.PHANTU={open:open,setMode:setMode,addMode:addMode,onChange:onChange,get mode(){ return S.mode; },get modes(){ return MODES.map(x=>x.id); },
+  get state(){ return {k:S.k,name:S.name,topic:S.topic,style:S.style,labels:S.labels,lp:S.lp,mode:S.mode,sel:V?V.sel.slice():[],n:S.mol?S.mol.atoms.length:0}; },
   get view(){ return V; }, openKey:k=>{ init(); return openKey(k); }, measure:measure,
   /* cho kiểm thử: phân tử hiện tại */ mol:()=>S.mol};
 })();

@@ -1,6 +1,6 @@
 // Cấu trúc phân tử (đợt 1, phiên bản 102): thư viện mở được mọi mục, xoay, phóng to, kiểu que – bi / đặc / que, nhãn, cặp electron không liên kết,
 // chọn nguyên tử – kiểu VSEPR, đo độ dài / góc / góc nhị diện, Tải PNG (có nền / không nền), Lưu – Mở tệp, Gửi sang NoteMath rồi Mở lại đúng phân tử,
-// tải lại trang giữ phân tử, English, tối, 400 px, tốc độ vẽ, không lỗi JS. Chạy trong plat: node tests/t_phantu.js
+// tải lại trang giữ phân tử, thanh chế độ Xem · Dựng (đợt 2), English, tối, 400 px, tốc độ vẽ, không lỗi JS. Chạy trong plat: node tests/t_phantu.js
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs'); const http = require('http');
 const results = []; const check = (n, ok, d = '') => { results.push(ok); console.log(`${ok ? '✔' : '✘'} ${n}${d && !ok ? ' — ' + d : ''}`); };
 // chạy qua máy chủ http cục bộ: Chrome đôi khi làm mất sessionStorage / localStorage khi tải lại trang file://
@@ -102,6 +102,22 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   await pick('benzene'); await p.click('#ptLabels [data-k="idx"]'); await p.waitForTimeout(200); await p.reload(); await p.waitForTimeout(1200);
   const rl = await p.evaluate(() => ({ st: PHANTU.state, h: location.hash, ls: localStorage.getItem('phs.phantu.last') && localStorage.getItem('phs.phantu.last').slice(0, 80) }));
   check('tải lại trang vẫn mở benzene, nhãn số thứ tự', rl.st.k === 'benzene' && rl.st.labels === 'idx', JSON.stringify(rl));
+  // 8b. thanh chế độ Xem · Dựng (đợt 2, Việc 1): đổi chế độ giữ phân tử, góc nhìn; onChange; tải lại trang giữ chế độ
+  const md0 = await p.evaluate(() => ({ seg: [...document.querySelectorAll('#ptMode [data-k]')].map((b) => b.dataset.k + ':' + b.getAttribute('aria-selected')).join(','),
+    vis: !document.querySelector('#ptMode').hidden && document.querySelector('#ptMode').closest('.vhead') !== null, mode: PHANTU.mode, R: JSON.stringify(PHANTU.view.view()) }));
+  check('thanh chế độ ở đầu phân hệ: Xem (đang chọn) · Dựng', md0.vis && md0.seg === 'xem:true,dung:false' && md0.mode === 'xem', JSON.stringify(md0));
+  await p.mouse.move(700, 450); await p.evaluate(() => PHANTU.view.rotate(0.4, 0.2)); const R1 = await p.evaluate(() => JSON.stringify(PHANTU.view.view()));
+  await p.click('#ptMode [data-k="dung"]'); await p.waitForTimeout(150);
+  const md1 = await p.evaluate(() => ({ mode: PHANTU.mode, k: PHANTU.state.k, n: PHANTU.state.n, R: JSON.stringify(PHANTU.view.view()), dm: document.querySelector('#v-phan-tu').dataset.mode,
+    sel: document.querySelector('#ptMode [data-k="dung"]').getAttribute('aria-selected') }));
+  check('bấm Dựng: chế độ dung, vẫn benzene, góc nhìn không đổi', md1.mode === 'dung' && md1.dm === 'dung' && md1.sel === 'true' && md1.k === 'benzene' && md1.n === 12 && md1.R === R1, JSON.stringify(md1));
+  const oc = await p.evaluate(() => { const got = []; const off = PHANTU.onChange((e) => got.push(e.reason + ':' + (e.mol && e.mol.atoms.length))); PHANTU.openKey('H2O'); off(); PHANTU.openKey('NH3');
+    return { got: got.join(','), bad: PHANTU.setMode('khong-co'), mode: PHANTU.mode }; });
+  check('PHANTU.onChange báo khi đổi phân tử, hủy đăng kí được; chế độ không có thì không đổi', oc.got === 'open:3' && oc.bad === false && oc.mode === 'dung', JSON.stringify(oc));
+  await p.reload(); await p.waitForTimeout(1200);
+  const md2 = await p.evaluate(() => ({ mode: PHANTU.mode, k: PHANTU.state.k, sel: document.querySelector('#ptMode [data-k="dung"]').getAttribute('aria-selected') }));
+  check('tải lại trang giữ chế độ Dựng và phân tử', md2.mode === 'dung' && md2.sel === 'true' && md2.k === 'NH3', JSON.stringify(md2));
+  await p.click('#ptMode [data-k="xem"]'); check('về chế độ Xem', await p.evaluate(() => PHANTU.mode === 'xem' && document.querySelector('#v-phan-tu').dataset.mode === 'xem'));
   // 9. tốc độ vẽ: 200 nguyên tử
   const ms = await p.evaluate(() => { const M = PT_MODEL, m = M.make(); for (let i = 0; i < 200; i++) { M.addAtom(m, i % 3 ? 'H' : 'C', [Math.cos(i) * (i % 17) * 0.4, Math.sin(i * 1.3) * (i % 11) * 0.4, (i % 7) * 0.5]); if (i) M.setBond(m, i - 1, i, 1); }
     const V = PHANTU.view; V.setMol(m); V.draw(); const t0 = performance.now(); for (let k = 0; k < 10; k++) { V.rotate(0.05, 0); V.draw(); } return (performance.now() - t0) / 10; });

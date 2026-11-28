@@ -2,6 +2,11 @@
 
 Spec đợt 2–4: [`spec/capability-map.md`](spec/capability-map.md). Kế hoạch thực hiện: [`tasks/plan.md`](tasks/plan.md), danh sách việc: [`tasks/todo.md`](tasks/todo.md).
 
+## Đợt 2 (phiên bản 103) – đang làm, nhánh `phan-tu-dot2`
+
+- Việc 0 (28/11/2026): đối chiếu spec với mã đợt 1, biên bản `tasks/doi-chieu-viec-0.md`.
+- Việc 1 (28/11/2026): thanh chế độ `#ptMode` (Xem · Dựng) ở đầu phân hệ; `PHANTU.setMode`, `addMode`, `onChange`, `mode`, `modes`; chế độ lưu trong `phantu.last` (`mode`); thuộc tính `data-mode` trên `#v-phan-tu`; tệp mới `build.js` đăng kí chế độ Dựng, thanh công cụ `#ptBuildBar` còn trống (công cụ thêm ở Việc 2–11). `t_phantu.js` 36 mục.
+
 ## Đợt 1 (phiên bản 102, 24–25/11/2026) – xong, đã gộp vào `main` (PR #2) và xuất bản
 
 **Phân hệ và đăng kí**

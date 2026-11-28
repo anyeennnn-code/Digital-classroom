@@ -28,7 +28,7 @@
 
 Mã viết dày, nhiều lệnh trên một dòng, nên số dòng thấp hơn khối lượng thật.
 
-- **Quyết định:** giữ mặc định là tách giao diện chế độ Dựng ra `build.js`. Thêm `build.js` vào mục `files` của `module.json`, đứng sau `render.js` và trước `ui.js`.
+- **Quyết định:** giữ mặc định là tách giao diện chế độ Dựng ra `build.js`. Thêm `build.js` vào mục `files` của `module.json`, đứng sau `ui.js` và trước `en.js`: `build.js` đăng kí chế độ qua `PHANTU.addMode`, nên phải chạy sau `ui.js` (sửa ở Việc 1).
 - **Thứ tự ghép trong `module.json`:** data, model, geom, lib_data, lib, render, ui, en.
 
 ## Tên thật so với spec
