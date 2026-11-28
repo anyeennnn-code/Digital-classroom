@@ -2,7 +2,11 @@
 
 Spec đợt 2–4: [`spec/capability-map.md`](spec/capability-map.md). Kế hoạch thực hiện: [`tasks/plan.md`](tasks/plan.md), danh sách việc: [`tasks/todo.md`](tasks/todo.md).
 
-## Đợt 2 (phiên bản 103, 28/11/2026) – xong, chờ giáo viên duyệt; nhánh `phan-tu-dot2`
+## Đợt 3 (phiên bản 104) – chuẩn bị, nhánh `phan-tu-dot3`
+
+- 28/11/2026: giáo viên trả lời 4 câu hỏi mở của `spec/SPEC-vsepr-cistrans.md` – 12 bài tập (thêm BeCl₂, SO₂); làm ngay phần so đồ thị liên kết để chấm bài đồng phân cấu tạo; giữ tên hình học hiện có; nhãn cis/trans tắt mặc định ở chế độ Xem.
+
+## Đợt 2 (phiên bản 103, 28/11/2026) – xong, đã gộp vào `main` (PR #4) và xuất bản phiên bản 103
 
 - Việc 0 (28/11/2026): đối chiếu spec với mã đợt 1, biên bản `tasks/doi-chieu-viec-0.md`.
 - Việc 1 (28/11/2026): thanh chế độ `#ptMode` (Xem · Dựng) ở đầu phân hệ; `PHANTU.setMode`, `addMode`, `onChange`, `mode`, `modes`; chế độ lưu trong `phantu.last` (`mode`); thuộc tính `data-mode` trên `#v-phan-tu`; tệp mới `build.js` đăng kí chế độ Dựng, thanh công cụ `#ptBuildBar` còn trống (công cụ thêm ở Việc 2–11). `t_phantu.js` 36 mục.
@@ -19,7 +23,7 @@ Spec đợt 2–4: [`spec/capability-map.md`](spec/capability-map.md). Kế ho�
 - **Checkpoint A** (28/11/2026): đạt – dựng ethylene, acetylene từ khung trống bằng chuột và bằng ngón tay; hồi quy NoteMath, 400 px, thử cô lập đều đạt. Kiểm thử Python (`t_mob.py`, `t_iso.py`) trên máy dựng cần trỏ Playwright của Python tới Chromium có sẵn `/opt/pw-browsers/chromium` (bản Python đòi Chromium bản khác).
 
 - Việc 12 (28/11/2026): hộp Bảng tuần hoàn luôn mở ở cột 1 (trước đây ở 400 px tự cuộn tới nguyên tố đang chọn nên các cột 1–8 bị khuất), màn ≤ 760 px có dòng “Vuốt ngang để xem cả bảng.”. Sửa lỗi: nút Phân tử mới làm khung thông tin đọc vùng chọn cũ trỏ tới nguyên tử đã xóa (lỗi JavaScript) – `edit()` lọc vùng chọn, `info()` bỏ chỉ số không còn. `CLAUDE.md`, `DAC-TA.md` cập nhật phiên bản 103.
-- **Checkpoint đợt 2** (28/11/2026): đạt các tiêu chí của `spec/SPEC-dung-sua.md` – dựng ethylene, acetylene, ethanol, acetic acid từ khung trống bằng chuột (ethylene, acetylene cả bằng ngón tay), Kiểm tra cấu trúc báo Đạt; lỗi hóa trị tô đúng nguyên tử, câu vi / en; mọi thao tác hoàn tác được; Xem ↔ Dựng giữ phân tử, góc nhìn; phân tử tự dựng qua lưu – mở tệp, NoteMath, tải lại trang. Kiểm thử: `t_phantu.mjs` 14/14, `t_phantu.js` 78/78, `t_notemath.js` 38/38, `t_notemath_mm.js` 45/45, `t_mob.py` 11/11, `t_mophong.js` 23/23, `t_iso.py` (lỗi ở `phantu` chỉ dừng Cấu trúc phân tử), `t_tour.js` 15/15 (một số lần lỗi thất thường ở bước tải lại trang, như trên `main`). Chưa gộp vào `main`, chưa xuất bản.
+- **Checkpoint đợt 2** (28/11/2026): đạt các tiêu chí của `spec/SPEC-dung-sua.md` – dựng ethylene, acetylene, ethanol, acetic acid từ khung trống bằng chuột (ethylene, acetylene cả bằng ngón tay), Kiểm tra cấu trúc báo Đạt; lỗi hóa trị tô đúng nguyên tử, câu vi / en; mọi thao tác hoàn tác được; Xem ↔ Dựng giữ phân tử, góc nhìn; phân tử tự dựng qua lưu – mở tệp, NoteMath, tải lại trang. Kiểm thử: `t_phantu.mjs` 14/14, `t_phantu.js` 78/78, `t_notemath.js` 38/38, `t_notemath_mm.js` 45/45, `t_mob.py` 11/11, `t_mophong.js` 23/23, `t_iso.py` (lỗi ở `phantu` chỉ dừng Cấu trúc phân tử), `t_tour.js` 15/15 (một số lần lỗi thất thường ở bước tải lại trang, như trên `main`). Gộp vào `main` (PR #4, `aed63c4`) và xuất bản phiên bản 103 ngày 28/11/2026 (bản đang chạy trước đó trùng bản dựng `db35eb5`).
 
 ## Đợt 1 (phiên bản 102, 24–25/11/2026) – xong, đã gộp vào `main` (PR #2) và xuất bản
 

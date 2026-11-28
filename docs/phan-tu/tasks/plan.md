@@ -31,9 +31,10 @@ Giáo viên duyệt spec mà chưa trả lời câu hỏi mở, nên kế hoạc
 | Thêm bước tour cho Dựng | Không thêm (tránh động `t_tour.js`) | 12 |
 | Na trong bảng nhanh | Có, theo kế hoạch | 2 |
 | Điện tích hình thức | −3…+3 | 4 |
-| 10 bài tập | Danh sách trong spec | 16 |
-| Tên hình học | Bảng trong spec, chờ đối chiếu sách | 13 |
-| Nhãn cis/trans ở chế độ Xem | Tắt mặc định | 15 |
+| 10 bài tập | **Đã trả lời 28/11/2026:** 12 bài (thêm BeCl₂, SO₂) | 16 |
+| Tên hình học | **Đã trả lời 28/11/2026:** giữ tên hiện có (`SHAPE` trong geom.js) | 13 |
+| Nhãn cis/trans ở chế độ Xem | **Đã trả lời 28/11/2026:** tắt mặc định | 15 |
+| So đồ thị liên kết (bài đồng phân cấu tạo) | **Đã trả lời 28/11/2026:** làm ngay ở đợt 3 | 16 |
 | Trường `crystal` / `complex` trong tệp | **Đã duyệt 28/11/2026:** thêm vào tệp và `source` NoteMath | 26 |
 | Phức tứ diện | [Zn(NH₃)₄]²⁺ | 23 |
 | [Cu(NH₃)₄]²⁺ | Vuông phẳng | 23 |

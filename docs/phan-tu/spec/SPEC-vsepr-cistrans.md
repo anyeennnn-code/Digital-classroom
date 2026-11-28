@@ -64,6 +64,10 @@ Thanh chế độ thêm **VSEPR**. Trong chế độ này cặp electron không 
 | 8 | Acetylene | lai hóa C, số σ / π | công thức + bậc liên kết |
 | 9 | trans-but-2-ene | có / không đồng phân hình học | công thức + nhãn trans |
 | 10 | But-1-ene | có / không đồng phân hình học | công thức + “không có” |
+| 11 | BeCl₂ | hình học Be | công thức + AXₙEₘ của Be |
+| 12 | SO₂ | hình học S | công thức + AXₙEₘ của S (AX₂E₁) |
+
+Bài 11, 12 thêm theo trả lời của giáo viên ngày 28/11/2026 (12 bài).
 
 - Dạng đề trong `lib.js`:
 
@@ -128,14 +132,16 @@ Thanh chế độ thêm **VSEPR**. Trong chế độ này cặp electron không 
 ## Out of Scope (Deferred)
 
 - Chế độ “lắp theo mẫu” tổng quát: chờ giáo viên trả lời (SPEC-chung, câu hỏi 2).
-- Bài tập đồng phân cấu tạo (so hai cấu trúc trùng / khác, đếm đồng phân): cần so đồ thị phân tử; để V2.
+- ~~Bài tập đồng phân cấu tạo: để V2.~~ Giáo viên chọn làm ngay ở đợt 3 (28/11/2026): thêm hàm so cấu trúc theo đồ thị liên kết, chấm được bài có nhiều đồng phân cùng công thức (danh sách bài đồng phân chờ giáo viên chốt).
 - Hình học electron và hình học phân tử vẽ chồng lên nhau (khung tứ diện mờ): chưa có trong kế hoạch.
 - Hoạt họa xen phủ AO cho σ/π.
 - Đồng bộ kết quả bài tập cho giáo viên.
 
 ## Open Questions
 
-1. Danh sách 10 bài trên có đúng ý giáo viên không? Có thêm bài BeCl₂, SO₂ (nhóm “theo sách”) không?
-2. Với bài có nhiều đồng phân cùng công thức (ví dụ sau này C₂H₆O), có cần so đồ thị liên kết ngay ở đợt này không? Đề xuất: chưa, vì 10 bài trên không cần.
-3. Bảng tên hình học theo bộ sách nào (Kết nối tri thức, Chân trời sáng tạo, Cánh diều)? TT32 không có kí hiệu AXₙEₘ hay tên hình học.
-4. Nhãn cis/trans có hiện ở chế độ Xem mặc định không?
+Giáo viên trả lời ngày 28/11/2026:
+
+1. ~~Danh sách 10 bài?~~ **Thêm BeCl₂, SO₂ – 12 bài** (bảng ở mục Bài tập).
+2. ~~So đồ thị liên kết ngay ở đợt này?~~ **Có, làm ngay ở đợt 3** – máy so cách các nguyên tử nối với nhau (không chỉ công thức), chấm được bài đồng phân cấu tạo như C₂H₆O (ethanol / dimethyl ether), C₄H₁₀ (butane / 2-methylpropane).
+3. ~~Bảng tên hình học theo bộ sách nào?~~ **Giữ tên hiện có** (bảng `SHAPE` trong `geom.js`: đường thẳng, tam giác phẳng, gấp khúc (chữ V), tứ diện, chóp tam giác, lưỡng chóp tam giác, bập bênh, chữ T, bát diện, chóp vuông, vuông phẳng).
+4. ~~Nhãn cis/trans ở chế độ Xem?~~ **Tắt mặc định ở chế độ Xem**, bật bằng công tắc; chế độ VSEPR luôn bật.

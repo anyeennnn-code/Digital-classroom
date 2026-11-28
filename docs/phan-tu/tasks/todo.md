@@ -152,7 +152,8 @@ Kế hoạch: [`tasks/plan.md`](plan.md). Spec: [`spec/`](../spec/capability-map
 
 - [ ] **Việc 16: Đề bài tập và hàm chấm** — M (hàm thuần)
   - Chấp nhận:
-    - [ ] `PT_LIB.tasks` có 10 bài theo spec, mỗi bài có `src`, `predict`, `target`, `explain` vi / en.
+    - [ ] `PT_LIB.tasks` có 12 bài theo spec (10 bài + BeCl₂, SO₂ – giáo viên chọn 28/11/2026), mỗi bài có `src`, `predict`, `target`, `explain` vi / en.
+    - [ ] Hàm thuần so cấu trúc theo đồ thị liên kết (`PT_MODEL.sameGraph(a, b)`: cùng nguyên tố, cùng cách nối và bậc liên kết, không so tọa độ) – giáo viên chọn làm ngay ở đợt 3; bài đồng phân cấu tạo (vd. C₂H₆O, C₄H₁₀) dùng hàm này để chấm.
     - [ ] Hàm `grade(task, mol, pred)` trả `{predOk, ok, reasons[]}`; chạy `check` trước, so công thức, điện tích, AXₙEₘ, bậc liên kết, nhãn cis/trans; không so tọa độ.
   - Kiểm tra: `UNIT` — đáp án mẫu của mọi bài Đạt; biến thể sai (BF₃ thêm cặp e, cis thay trans) Chưa đạt với lí do đúng.
   - Phụ thuộc: 15. Tệp: `M/lib.js`, `M/vsepr.js`, `M/en.js`, `tests/t_phantu.mjs`.
