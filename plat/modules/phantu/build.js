@@ -6,7 +6,9 @@
    Việc 4: Xóa (nút, phím Delete / Backspace) nguyên tử đang chọn kèm H của nó, hoặc liên kết đang chọn; điện tích hình thức −3…+3.
    Việc 5: công tắc “Tự thêm H” (mặc định bật, nhớ ở phantu.autoH): sau mỗi thao tác chỉ thêm / bỏ H trên nguyên tử nặng vừa đổi
    (PT_GEOM.fixHydrogens), tọa độ nguyên tử nặng giữ nguyên; xóa một H thì không tự thêm lại.
-   Các việc sau (docs/phan-tu/tasks/todo.md): hoàn tác, kiểm tra cấu trúc, làm đẹp, gắn nhóm, bảng tuần hoàn. */
+   Việc 6: hoàn tác / làm lại 100 bước (PT_MODEL.History: ảnh chụp phân tử + khóa thư viện, tên): nút và Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z
+   (⌘ trên máy Mac) khi phân hệ đang hiện và không gõ trong ô nhập; mở phân tử khác thì xóa lịch sử, đổi chế độ thì giữ.
+   Các việc sau (docs/phan-tu/tasks/todo.md): kiểm tra cấu trúc, làm đẹp, gắn nhóm, bảng tuần hoàn. */
 (function(){
 if(!window.PHANTU||!PHANTU.addMode) return;
 const D=window.PT_DATA, M=window.PT_MODEL, G=window.PT_GEOM;
@@ -15,7 +17,8 @@ const T=(s,o)=>window.I18N?I18N.t(s,o):s;
 const QUICK=['H','C','N','O','F','P','S','Cl','Br','I','B','Na'];
 const QMIN=-3, QMAX=3;
 const el0=store.get('phantu.el','C');
-const B={el:D.E[el0]?el0:'C', autoH:store.get('phantu.autoH',true)!==false, built:false, x:null};
+const B={el:D.E[el0]?el0:'C', autoH:store.get('phantu.autoH',true)!==false, built:false, x:null, ext:null};
+const HIST=new M.History(100);
 const bar=()=>$('#ptBuildBar');
 const SIGN=q=>q>0?'+'+q:q<0?'−'+(-q):'0';
 
@@ -29,21 +32,26 @@ function paintBar(){ const b=bar(); if(!b) return;
           '<button type="button" class="btn sm" id="ptQm" aria-label="'+esc(T('Giảm điện tích'))+'">−</button><output id="ptQv">0</output>'+
           '<button type="button" class="btn sm" id="ptQp" aria-label="'+esc(T('Tăng điện tích'))+'">+</button></span>'+
         '<button type="button" class="btn sm" id="ptDel">'+esc(T('Xóa'))+'</button>'+
+        '<button type="button" class="btn sm" id="ptUndo" title="Ctrl+Z">'+esc(T('Hoàn tác'))+'</button>'+
+        '<button type="button" class="btn sm" id="ptRedo" title="Ctrl+Y">'+esc(T('Làm lại bước'))+'</button>'+
       '</div>'+
       '<p class="pt-bhint">'+esc(T('Bấm chỗ trống để thêm nguyên tử; bấm một nguyên tử để đổi thành nguyên tố đang chọn.'))+' '+esc(T('Kéo từ nguyên tử sang nguyên tử để nối liên kết, kéo ra chỗ trống để thêm nguyên tử nối vào; bấm liên kết để đổi đơn → đôi → ba.'))+' '+esc(T('Phím Delete xóa nguyên tử hoặc liên kết đang chọn.'))+'</p>';
     b.addEventListener('click',e=>{ const k=e.target.closest('.pt-el'); if(k){ B.el=k.dataset.el; store.set('phantu.el',B.el); paintBar(); return; }
       const id=e.target.closest('button')&&e.target.closest('button').id; if(!B.x) return;
       if(id==='ptAutoH'){ B.autoH=!B.autoH; store.set('phantu.autoH',B.autoH); paintBar(); }
-      else if(id==='ptQm') setCharge(B.x,-1); else if(id==='ptQp') setCharge(B.x,1); else if(id==='ptDel') del(B.x); }); }
+      else if(id==='ptQm') setCharge(B.x,-1); else if(id==='ptQp') setCharge(B.x,1); else if(id==='ptDel') del(B.x); else if(id==='ptUndo') undo(B.x,false); else if(id==='ptRedo') undo(B.x,true); }); }
   $$('.pt-el',b).forEach(k=>k.setAttribute('aria-pressed',String(k.dataset.el===B.el)));
   const ah=$('#ptAutoH'); if(ah) ah.setAttribute('aria-pressed',String(B.autoH));
   const x=B.x, at=x&&x.S.mol&&x.V.sel.length===1?x.S.mol.atoms[x.V.sel[0]]:null, one=at?x.V.sel[0]:-1, q=at?(at.q||0):0;
   const qv=$('#ptQv'); if(qv) qv.textContent=one>=0?SIGN(q):'–';
   const qm=$('#ptQm'), qp=$('#ptQp'); if(qm) qm.disabled=one<0||q<=QMIN; if(qp) qp.disabled=one<0||q>=QMAX;
+  const ud=$('#ptUndo'), rd=$('#ptRedo'); if(ud) ud.disabled=!HIST.u.length; if(rd) rd.disabled=!HIST.r.length;
   const m=x&&x.S.mol, dl=$('#ptDel'); if(dl) dl.disabled=!(m&&(x.V.sel.some(i=>i<m.atoms.length)||(x.V.selBond>=0&&x.V.selBond<m.bonds.length))); }
 
 /* mọi thao tác sửa đi qua đây: phân tử thư viện bị sửa thì thành phân tử tự dựng (giữ góc nhìn) */
+const snap=S=>({mol:S.mol||M.make(),k:S.k,name:S.name,file:S.file});
 function edit(x,fn,reason){ const S=x.S, V=x.V; if(!S.mol){ S.mol=M.make(); V.mol=S.mol; }
+  HIST.push(snap(S));
   const r=fn(S.mol);
   if(S.k){ S.k=null; S.file=true; S.name=T('Phân tử tự dựng'); x.renderLib(); }
   V.mol=S.mol; V.redraw(); x.info(); x.persist(); x.emit(reason||'edit'); paintBar(); return r; }
@@ -104,17 +112,24 @@ function setCharge(x,d){ const S=x.S, V=x.V; if(!S.mol||V.sel.length!==1) return
 
 /* phím Delete / Backspace: chỉ khi đang mở phân hệ ở chế độ Dựng và không gõ trong ô nhập */
 const typing=t=>t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
-document.addEventListener('keydown',e=>{ if(!B.x||location.hash!=='#phan-tu'||PHANTU.mode!=='dung'||typing(e.target)) return;
+/* Việc 6: hoàn tác / làm lại; trả false khi không còn bước */
+function undo(x,redo){ if(!x) return false; const S=x.S, V=x.V; const o=redo?HIST.redo(snap(S)):HIST.undo(snap(S)); if(!o) return false;
+  S.mol=o.mol; S.k=o.k||null; S.name=o.name; S.file=o.file; V.mol=S.mol; keepAll(V,S.mol);
+  x.renderLib(); x.persist(); x.emit(redo?'redo':'undo'); done(x,[]); return true; }
+document.addEventListener('keydown',e=>{ if(location.hash!=='#phan-tu'||typing(e.target)) return;
+  const k=(e.key||'').toLowerCase(), mod=(e.ctrlKey||e.metaKey)&&!e.altKey;
+  if(mod&&(k==='z'||k==='y')){ const r=k==='y'||e.shiftKey; if(undo(B.x||B.ext,r)) e.preventDefault(); return; }
+  if(!B.x||PHANTU.mode!=='dung') return;
   if((e.key==='Delete'||e.key==='Backspace')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){ if(del(B.x)) e.preventDefault(); } });
 
-PHANTU.onChange(()=>{ if(B.x) paintBar(); });
+PHANTU.onChange(e=>{ if(e.reason==='open') HIST.clear(); if(B.x) paintBar(); });
 PHANTU.addMode('dung','Dựng',{
-  enter(x){ B.x=x; paintBar(); const b=bar(); if(b) b.hidden=false; x.V.editDrag=true; },
+  enter(x){ B.x=x; B.ext=x; paintBar(); const b=bar(); if(b) b.hidden=false; x.V.editDrag=true; },
   leave(x){ const b=bar(); if(b) b.hidden=true; x.V.editDrag=false; x.V.selBond=-1; x.V.redraw(); B.x=null; },
   click:(x,h,p)=>{ const r=click(x,h,p); paintBar(); return r; },
   bondDrag:bondDrag
 });
 /* cho kiểm thử */
 PHANTU.build={get el(){ return B.el; },setEl(s){ if(D.E[s]){ B.el=s; store.set('phantu.el',s); paintBar(); return true; } return false; },QUICK:QUICK,
-  get autoH(){ return B.autoH; },setAutoH(v){ B.autoH=!!v; store.set('phantu.autoH',B.autoH); paintBar(); },del:()=>B.x?del(B.x):false,charge:d=>B.x?setCharge(B.x,d):false};
+  get autoH(){ return B.autoH; },setAutoH(v){ B.autoH=!!v; store.set('phantu.autoH',B.autoH); paintBar(); },del:()=>B.x?del(B.x):false,undo:()=>undo(B.x||B.ext,false),redo:()=>undo(B.x||B.ext,true),get steps(){ return [HIST.u.length,HIST.r.length]; },charge:d=>B.x?setCharge(B.x,d):false};
 })();

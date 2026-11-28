@@ -49,9 +49,9 @@ Giáo viên duyệt spec mà chưa trả lời câu hỏi mở, nên kế hoạc
 - [x] Việc 3: Kéo tạo liên kết, bấm đổi bậc
 - [x] Việc 4: Xóa và điện tích hình thức
 - [x] Việc 5: Tự thêm H
-- [ ] Việc 6: Hoàn tác / làm lại và phím tắt
+- [x] Việc 6: Hoàn tác / làm lại và phím tắt
 
-**Checkpoint A:** dựng ethylene từ khung trống bằng chuột và chạm; mọi kiểm thử qua.
+**Checkpoint A (đạt 28/11/2026):** dựng ethylene từ khung trống bằng chuột và chạm; mọi kiểm thử qua.
 
 - [ ] Việc 7: Kiểm tra cấu trúc kèm câu giải thích
 - [ ] Việc 8: Làm đẹp theo VSEPR

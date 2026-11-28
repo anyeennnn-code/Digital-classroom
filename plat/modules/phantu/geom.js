@@ -127,7 +127,8 @@ function relax(m,opt){ opt=opt||{}; const N=m.atoms.length; if(N<2) return m; co
   const near=new Set(), key=(i,j)=>i<j?i+'_'+j:j+'_'+i, S=[];
   const Lb=m.bonds.map(b=>bondLen(m.atoms[b.a].el,m.atoms[b.b].el,b.d?1.15:b.o)*(b.d?1.12:1));
   m.bonds.forEach((b,k)=>{ S.push({i:b.a,j:b.b,L:Lb[k],w:1}); near.add(key(b.a,b.b)); });
-  const Lof=(i,j)=>{ const k=M.bondIndex(m,i,j); return k>=0?Lb[k]:1.5; };
+  // hai nguyên tử đều giữ cố định (Tự thêm H chỉ đặt lại H) thì dùng khoảng cách thật, không dùng độ dài chuẩn
+  const Lof=(i,j)=>{ if(fixed.has(i)&&fixed.has(j)) return len(sub(X[i],X[j])); const k=M.bondIndex(m,i,j); return k>=0?Lb[k]:1.5; };
   const angSpr=[];
   m.atoms.forEach((_,c)=>{ const n=M.nb(m,c).map(x=>x.j); for(let p=0;p<n.length;p++) for(let q=p+1;q<n.length;q++){ angSpr.push([n[p],c,n[q]]); near.add(key(n[p],n[q])); } });
   const tors=[];
@@ -138,8 +139,9 @@ function relax(m,opt){ opt=opt||{}; const N=m.atoms.length; if(N<2) return m; co
     S.forEach(s=>spring(s.i,s.j,s.L,s.w));
     if(t%10===0) angSpr.forEach(s=>{ s.th=targetAngle(m,s[1],s[0],s[2],angleV(sub(X[s[0]],X[s[1]]),sub(X[s[2]],X[s[1]]))); });
     angSpr.forEach(s=>{ const a=Lof(s[0],s[1]), b=Lof(s[2],s[1]), th=(s.th||109.5)/DEG; let L=Math.sqrt(a*a+b*b-2*a*b*Math.cos(th));
-      // góc gần 180°: thêm đẩy thẳng hàng khi các vectơ gần trùng
-      spring(s[0],s[2],L,0.6); });
+      spring(s[0],s[2],L,0.6);
+      // góc 180°: lò xo 1–3 gần như hết tác dụng khi gần thẳng hàng, nên kéo thẳng mỗi đầu về điểm đối xứng qua tâm
+      if((s.th||0)>=179){ const C=X[s[1]]; [[s[0],s[2],a],[s[2],s[0],b]].forEach(([i,j,Li])=>{ const tg=add(C,mul(unit(sub(C,X[j])),Li)); F[i]=add(F[i],mul(sub(tg,X[i]),0.5)); }); } });
     tors.forEach(s=>{ const ph=dihedralP(X[s[0]],X[s[1]],X[s[2]],X[s[3]]), cis=Math.abs(ph)<90;
       const L1=Lof(s[0],s[1]), L=Lof(s[1],s[2]), L2=Lof(s[3],s[2]), c60=0.5, s60=s3;
       const c=[-L1*c60,L1*s60], d=[L+L2*c60,(cis?1:-1)*L2*s60]; spring(s[0],s[3],Math.hypot(d[0]-c[0],d[1]-c[1]),0.35); });

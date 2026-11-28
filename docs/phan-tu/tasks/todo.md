@@ -63,17 +63,17 @@ Kế hoạch: [`tasks/plan.md`](plan.md). Spec: [`spec/`](../spec/capability-map
   - Kiểm tra: `E2E` 2 C + liên kết đôi → C₂H₄; tắt công tắc, dựng C–C → C₂.
   - Phụ thuộc: 4. Tệp: `M/build.js`, `M/view.html`, `M/en.js`, `tests/t_phantu.js`.
 
-- [ ] **Việc 6: Hoàn tác / làm lại và phím tắt** — S
+- [x] **Việc 6: Hoàn tác / làm lại và phím tắt** — S — xong 28/11/2026
   - Chấp nhận:
-    - [ ] Mọi thao tác ở Việc 2–5 là một bước `History`; nút và Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z.
-    - [ ] Phím tắt chỉ chạy khi phân hệ đang hiện và tiêu điểm không ở ô nhập.
+    - [x] Mọi thao tác ở Việc 2–5 là một bước `History`; nút và Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z.
+    - [x] Phím tắt chỉ chạy khi phân hệ đang hiện và tiêu điểm không ở ô nhập.
   - Kiểm tra: `E2E` Ctrl+Z ×3, Ctrl+Y ×3 về đúng trạng thái; gõ trong ô tìm không kích hoạt phím.
   - Phụ thuộc: 5. Tệp: `M/build.js`, `M/ui.js`, `tests/t_phantu.js`.
 
-### Checkpoint A
-- [ ] `BUILD`, `UNIT`, `E2E`, `REG` qua.
-- [ ] Dựng ethylene, acetylene từ khung trống bằng chuột và chạm.
-- [ ] Gửi giáo viên ảnh chụp chế độ Dựng để xem sớm.
+### Checkpoint A — đạt 28/11/2026
+- [x] `BUILD`, `UNIT`, `E2E`, `REG` qua (`t_phantu.mjs` 12/12, `t_phantu.js` 61/61, `t_notemath.js` 38/38, `t_notemath_mm.js` 45/45, `t_mob.py` 11/11, `t_iso.py` – lỗi ở `phantu` chỉ dừng Cấu trúc phân tử; `t_tour.js` 15/15, một lần lỗi thất thường ở bước tải lại trang như đã biết).
+- [x] Dựng ethylene, acetylene từ khung trống bằng chuột và chạm.
+- [x] Gửi giáo viên ảnh chụp chế độ Dựng để xem sớm.
 
 - [ ] **Việc 7: Kiểm tra cấu trúc kèm câu giải thích** — M
   - Chấp nhận:

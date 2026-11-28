@@ -111,6 +111,10 @@ test('đợt 2 – tự thêm / bỏ H trên nguyên tử vừa đổi, giữ t�
   const k = m.bonds.findIndex((b) => m.atoms[b.a].el === 'C' && m.atoms[b.b].el === 'C'); M.cycleBond(m, k); const cc = [m.bonds[k].a, m.bonds[k].b];
   G.fixHydrogens(m, cc, { tidy: true }); assert.equal(M.formula(m).text, 'C₂H₄'); assert.ok(M.check(m).ok);
   const a0 = m.bonds.find((b) => b.o === 2).a, H = M.nb(m, a0).filter((x) => m.atoms[x.j].el === 'H').map((x) => x.j); near(G.angle(m, H[0], a0, H[1]), 120, 6, 'H–C–H gần 120°');
+  // liên kết ba → C₂H₂ thẳng hàng (relax có lực kéo thẳng cho góc 180°)
+  const k2 = m.bonds.findIndex((b) => b.o === 2), t2 = [m.bonds[k2].a, m.bonds[k2].b]; M.cycleBond(m, k2); G.fixHydrogens(m, t2, { tidy: true });
+  assert.equal(M.formula(m).text, 'C₂H₂'); const cs = m.atoms.map((x, i) => (x.el === 'C' ? i : -1)).filter((i) => i >= 0), hh = M.nb(m, cs[0]).find((x) => m.atoms[x.j].el === 'H').j;
+  near(G.angle(m, hh, cs[0], cs[1]), 180, 1, 'H–C≡C thẳng hàng');
   // C đứng riêng đổi thành O → H₂O; O điện tích +1 → H₃O⁺; N điện tích +1 → NH₄⁺
   const o = M.make(); M.addAtom(o, 'C', [0, 0, 0]); G.fixHydrogens(o, [0]); o.atoms[0].el = 'O'; G.fixHydrogens(o, [0]); assert.equal(M.formula(o).text, 'H₂O');
   o.atoms[0].q = 1; G.fixHydrogens(o, [0]); assert.equal(M.formula(o).text, 'H₃O⁺', 'O điện tích +1 có hóa trị 3');
