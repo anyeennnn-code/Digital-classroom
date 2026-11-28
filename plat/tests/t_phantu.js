@@ -117,6 +117,31 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   await p.reload(); await p.waitForTimeout(1200);
   const md2 = await p.evaluate(() => ({ mode: PHANTU.mode, k: PHANTU.state.k, sel: document.querySelector('#ptMode [data-k="dung"]').getAttribute('aria-selected') }));
   check('tải lại trang giữ chế độ Dựng và phân tử', md2.mode === 'dung' && md2.sel === 'true' && md2.k === 'NH3', JSON.stringify(md2));
+  // 8c. Dựng – Việc 2: bảng nguyên tố nhanh, bấm chỗ trống thêm nguyên tử, bấm nguyên tử thay nguyên tố, chọn nguyên tử gần mắt nhất
+  const bq = await p.evaluate(() => ({ vis: !document.querySelector('#ptBuildBar').hidden, els: [...document.querySelectorAll('#ptEls .pt-el')].map((b) => b.dataset.el).join(' '),
+    on: (document.querySelector('#ptEls [aria-pressed="true"]') || {}).dataset }));
+  check('bảng nguyên tố nhanh: H C N O F P S Cl Br I B Na, mặc định C', bq.vis && bq.els === 'H C N O F P S Cl Br I B Na' && bq.on && bq.on.el === 'C', JSON.stringify(bq));
+  const cvAt = async (x, y) => { const r = await p.$eval('#ptCv', (c) => { const b = c.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; }); await p.mouse.click(r[0] + (x == null ? r[2] / 2 : x), r[1] + (y == null ? r[3] / 2 : y)); await p.waitForTimeout(120); return r; };
+  await p.evaluate(() => { const m = PHANTU.mol(); PT_MODEL.removeAtoms(m, m.atoms.map((_, i) => i)); PHANTU.view.redraw(); });
+  const cr = await cvAt(); await cvAt(cr[2] / 2 + 130, cr[3] / 2);
+  const b2 = await p.evaluate(() => { const m = PHANTU.mol(); return { els: m.atoms.map((a) => a.el).join(','), a0: [m.atoms[0].x, m.atoms[0].y, m.atoms[0].z].map((v) => Math.round(v * 100) / 100).join(','),
+    d: Math.hypot(m.atoms[1].x - m.atoms[0].x, m.atoms[1].y - m.atoms[0].y, m.atoms[1].z - m.atoms[0].z), k: PHANTU.state.k }; });
+  check('khung trống: bấm 2 lần chỗ trống → 2 nguyên tử C, nguyên tử đầu ở gốc tọa độ, nguyên tử sau trên mặt phẳng nhìn', b2.els === 'C,C' && b2.a0 === '0,0,0' && b2.d > 1 && b2.d < 3.5 && b2.k === null, JSON.stringify(b2));
+  await p.click('#ptEls [data-el="O"]'); await cvAt();
+  const b3 = await p.evaluate(() => ({ els: PHANTU.mol().atoms.map((a) => a.el).join(','), sel: PHANTU.state.sel.join(','), el: PHANTU.build.el, name: PHANTU.state.name, last: JSON.parse(localStorage.getItem('phs.phantu.el')) }));
+  check('chọn O rồi bấm vào C đầu → thành O (C, O), nguyên tử đó được chọn; nhớ nguyên tố đang chọn', b3.els === 'O,C' && b3.sel === '0' && b3.el === 'O' && b3.last === 'O' && b3.name === 'Phân tử tự dựng', JSON.stringify(b3));
+  await cvAt(); check('bấm nguyên tử cùng nguyên tố đang chọn: chỉ chọn, không thêm, không đổi', await p.evaluate(() => PHANTU.mol().atoms.length === 2 && PHANTU.mol().atoms[0].el === 'O' && PHANTU.state.sel.join() === '0'));
+  const pickTest = async (style, el) => { await p.evaluate((st) => { PHANTU.openKey('H2O'); document.querySelector('#ptStyle [data-k="' + st + '"]').click(); PHANTU.view.rotate(0.3, 0.5); PHANTU.view.draw(); }, style);
+    const t = await p.evaluate(() => { const P = PHANTU.view.proj; let best = 0; P.forEach((q, i) => { if (q[2] > P[best][2]) best = i; });
+      // điểm chung của nguyên tử gần mắt nhất và một nguyên tử chồng lên nó (nếu có), lệch về phía nguyên tử xa hơn
+      const q = P[best]; let x = q[0], y = q[1]; P.forEach((o, i) => { if (i !== best && Math.hypot(o[0] - q[0], o[1] - q[1]) < q[3] + o[3]) { const d = Math.hypot(o[0] - q[0], o[1] - q[1]) || 1; const s = Math.min(q[3] * 0.8, d * 0.6); x = q[0] + (o[0] - q[0]) / d * s; y = q[1] + (o[1] - q[1]) / d * s; } });
+      return { best, x, y, before: PHANTU.mol().atoms.map((a) => a.el).join(',') }; });
+    await p.click('#ptEls [data-el="' + el + '"]'); await cvAt(t.x, t.y);
+    const after = await p.evaluate(() => PHANTU.mol().atoms.map((a) => a.el));
+    const exp = t.before.split(','); exp[t.best] = el; return { ok: after.join(',') === exp.join(','), t, after: after.join(',') }; };
+  const pk1 = await pickTest('bs', 'F'), pk2 = await pickTest('sf', 'S');
+  check('bấm chọn đúng nguyên tử gần mắt nhất ở kiểu que – bi và kiểu đặc', pk1.ok && pk2.ok, JSON.stringify([pk1, pk2]));
+  await p.click('#ptStyle [data-k="bs"]');
   await p.click('#ptMode [data-k="xem"]'); check('về chế độ Xem', await p.evaluate(() => PHANTU.mode === 'xem' && document.querySelector('#v-phan-tu').dataset.mode === 'xem'));
   // 9. tốc độ vẽ: 200 nguyên tử
   const ms = await p.evaluate(() => { const M = PT_MODEL, m = M.make(); for (let i = 0; i < 200; i++) { M.addAtom(m, i % 3 ? 'H' : 'C', [Math.cos(i) * (i % 17) * 0.4, Math.sin(i * 1.3) * (i % 11) * 0.4, (i % 7) * 0.5]); if (i) M.setBond(m, i - 1, i, 1); }

@@ -1,6 +1,6 @@
 /* Bản dịch tiếng Anh: Cấu trúc phân tử */
 I18N.add({
-'Cấu trúc phân tử':'Molecular Structure','Chủ đề':'Topics','Xem':'View','Dựng':'Build','Công cụ dựng':'Build tools',
+'Cấu trúc phân tử':'Molecular Structure','Chủ đề':'Topics','Xem':'View','Dựng':'Build','Công cụ dựng':'Build tools','Bấm chỗ trống để thêm nguyên tử; bấm một nguyên tử để đổi thành nguyên tố đang chọn.':'Click empty space to add an atom; click an atom to change it to the selected element.',
 'Xem mô hình phân tử theo bài học: xoay, phóng to, đổi mô hình que – bi hoặc đặc, xem cặp electron không liên kết, đo độ dài và góc liên kết.':'View molecular models lesson by lesson: rotate, zoom, switch between ball-and-stick and space-filling, show lone pairs, measure bond lengths and angles.',
 'Thư viện phân tử':'Molecule library','Tìm phân tử…':'Search molecules…','Tìm phân tử':'Search molecules','Không tìm thấy phân tử phù hợp.':'No matching molecule.','Mở rộng':'Extension',
 'Kiểu mô hình':'Model style','Nhãn':'Labels','Que – bi':'Ball and stick','Đặc':'Space-filling','Que':'Sticks','Không nhãn':'No labels','Nguyên tố':'Element','Số thứ tự':'Index',

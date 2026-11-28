@@ -33,11 +33,11 @@ Kế hoạch: [`tasks/plan.md`](plan.md). Spec: [`spec/`](../spec/capability-map
   - Kiểm tra: `E2E` thêm mục “đổi chế độ + tải lại”.
   - Phụ thuộc: 0. Tệp: `M/ui.js`, `M/build.js` (mới, khung rỗng), `M/view.html`, `M/en.js`, `tests/t_phantu.js`.
 
-- [ ] **Việc 2: Thêm nguyên tử, thay nguyên tố, bảng nguyên tố nhanh** — M
+- [x] **Việc 2: Thêm nguyên tử, thay nguyên tố, bảng nguyên tố nhanh** — M — xong 28/11/2026
   - Chấp nhận:
-    - [ ] Bảng nhanh H C N O F P S Cl Br I B Na, mặc định C.
-    - [ ] Bấm chỗ trống thêm nguyên tử trên mặt phẳng qua tâm phân tử (rỗng thì ở gốc); bấm nguyên tử khác nguyên tố thì thay, cùng nguyên tố thì chọn.
-    - [ ] Hit-test chọn nguyên tử gần mắt nhất, đúng ở cả kiểu que – bi và đặc.
+    - [x] Bảng nhanh H C N O F P S Cl Br I B Na, mặc định C.
+    - [x] Bấm chỗ trống thêm nguyên tử trên mặt phẳng qua tâm phân tử (rỗng thì ở gốc); bấm nguyên tử khác nguyên tố thì thay, cùng nguyên tố thì chọn.
+    - [x] Hit-test chọn nguyên tử gần mắt nhất, đúng ở cả kiểu que – bi và đặc.
   - Kiểm tra: `E2E` bấm 2 lần chỗ trống → 2 nguyên tử C; bấm vào một C với O đang chọn → CO.
   - Phụ thuộc: 1. Tệp: `M/build.js`, `M/render.js`, `M/view.html`, `M/en.js`, `tests/t_phantu.js`.
 

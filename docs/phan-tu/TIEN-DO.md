@@ -6,6 +6,7 @@ Spec đợt 2–4: [`spec/capability-map.md`](spec/capability-map.md). Kế ho�
 
 - Việc 0 (28/11/2026): đối chiếu spec với mã đợt 1, biên bản `tasks/doi-chieu-viec-0.md`.
 - Việc 1 (28/11/2026): thanh chế độ `#ptMode` (Xem · Dựng) ở đầu phân hệ; `PHANTU.setMode`, `addMode`, `onChange`, `mode`, `modes`; chế độ lưu trong `phantu.last` (`mode`); thuộc tính `data-mode` trên `#v-phan-tu`; tệp mới `build.js` đăng kí chế độ Dựng, thanh công cụ `#ptBuildBar` còn trống (công cụ thêm ở Việc 2–11). `t_phantu.js` 36 mục.
+- Việc 2 (28/11/2026): thanh `#ptBuildBar` có bảng nguyên tố nhanh `#ptEls` (H C N O F P S Cl Br I B Na, mặc định C, nhớ ở `phantu.el`); bấm chỗ trống thêm nguyên tử trên mặt phẳng qua tâm vuông góc hướng nhìn (`V.unproject`; khung trống thì đặt ở gốc tọa độ, khung nhìn bán kính 4 Å, chỉ nới khi nguyên tử mới ra ngoài); bấm nguyên tử khác nguyên tố thì thay, cùng nguyên tố thì chỉ chọn; sửa phân tử thư viện thì thành “Phân tử tự dựng”. Móc `click` của chế độ (`PHANTU.addMode`) nhận lượt bấm trên hình trước chế độ Xem. `t_phantu.js` 41 mục (chọn đúng nguyên tử gần mắt nhất ở kiểu que – bi và kiểu đặc).
 
 ## Đợt 1 (phiên bản 102, 24–25/11/2026) – xong, đã gộp vào `main` (PR #2) và xuất bản
 

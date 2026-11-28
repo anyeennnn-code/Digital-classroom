@@ -45,7 +45,7 @@ Giáo viên duyệt spec mà chưa trả lời câu hỏi mở, nên kế hoạc
 
 - [x] Việc 0: Đối chiếu spec với mã đợt 1 (chỉ đọc) — [biên bản](doi-chieu-viec-0.md)
 - [x] Việc 1: Thanh chế độ Xem · Dựng
-- [ ] Việc 2: Thêm nguyên tử, thay nguyên tố, bảng nguyên tố nhanh
+- [x] Việc 2: Thêm nguyên tử, thay nguyên tố, bảng nguyên tố nhanh
 - [ ] Việc 3: Kéo tạo liên kết, bấm đổi bậc
 - [ ] Việc 4: Xóa và điện tích hình thức
 - [ ] Việc 5: Tự thêm H
