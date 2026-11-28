@@ -58,9 +58,9 @@ Giáo viên duyệt spec mà chưa trả lời câu hỏi mở, nên kế hoạc
 - [x] Việc 9: Gắn nhanh nhóm
 - [x] Việc 10: Phân tử tự dựng: lưu, mở, NoteMath, tải lại
 - [x] Việc 11: Hộp thoại Bảng tuần hoàn
-- [ ] Việc 12: Hoàn thiện đợt 2 (400 px, tối, English, tài liệu, ảnh chụp)
+- [x] Việc 12: Hoàn thiện đợt 2 (400 px, tối, English, tài liệu, ảnh chụp)
 
-**Checkpoint đợt 2:** đủ Success Criteria của `SPEC-dung-sua.md`, giáo viên duyệt → (khi được yêu cầu) PR, gộp, xuất bản.
+**Checkpoint đợt 2 (đạt 28/11/2026, chờ giáo viên duyệt):** đủ Success Criteria của `SPEC-dung-sua.md`, giáo viên duyệt → (khi được yêu cầu) PR, gộp, xuất bản.
 
 ### Đợt 3 — VSEPR, cis/trans, bài dự đoán (phiên bản 104), nhánh mới từ `main` sau khi gộp đợt 2
 

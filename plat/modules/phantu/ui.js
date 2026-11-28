@@ -73,7 +73,7 @@ function info(){ const el=$('#ptInfo'); if(!el) return; const m=S.mol;
     '<dt>'+esc(T('Khối lượng mol'))+'</dt><dd>'+vn(M.mass(m),2)+' g/mol</dd>'+
     '<dt>'+esc(T('Số nguyên tử'))+'</dt><dd>'+m.atoms.length+'</dd>'+
     (q?'<dt>'+esc(T('Điện tích'))+'</dt><dd>'+(q>0?'+':'−')+Math.abs(q)+'</dd>':'')+'</dl>';
-  const s=V.sel;
+  const s=V.sel.filter(i=>i>=0&&i<m.atoms.length);   // vùng chọn cũ có thể trỏ tới nguyên tử vừa bị xóa
   if(s.length===1){ const i=s[0], a=m.atoms[i], e=D.get(a.el), d=G.domains(m,i), sh=G.shape(d.X,d.E), hy=G.hyb(d), ra=G.refAngle(d.X,d.E);
     h+='<div class="pt-sel"><h4>'+esc(T('Nguyên tử đang chọn'))+': '+esc(lab(i))+'</h4><dl class="pt-dl">'+
       '<dt>'+esc(T('Nguyên tố'))+'</dt><dd>'+esc(T(e.n))+' ('+esc(a.el)+', Z = '+e.Z+')</dd>'+

@@ -71,6 +71,7 @@ const snap=S=>({mol:S.mol||M.make(),k:S.k,name:S.name,file:S.file});
 function edit(x,fn,reason){ const S=x.S, V=x.V; if(!S.mol){ S.mol=M.make(); V.mol=S.mol; }
   HIST.push(snap(S)); clearCheck(x);
   const r=fn(S.mol);
+  V.sel=V.sel.filter(i=>i<S.mol.atoms.length); if(V.selBond>=S.mol.bonds.length) V.selBond=-1;
   if(S.k){ S.k=null; S.file=true; S.name=null; x.renderLib(); }   // tên hiển thị là công thức (ui.js)
   V.mol=S.mol; V.redraw(); x.info(); x.persist(); x.emit(reason||'edit'); paintBar(); return r; }
 /* Tự thêm H trên các nguyên tử vừa đổi; trả bảng chỉ số cũ → mới (bỏ H làm dời chỉ số) */
@@ -147,9 +148,12 @@ function ptOpen(){ const host=$('#v-phan-tu'); if(!host) return; const lang=wind
   ptBox.innerHTML='<div class="pt-ptdlg" role="dialog" aria-modal="true" aria-label="'+esc(T('Bảng tuần hoàn'))+'">'+
     '<div class="pt-pthead"><h3>'+esc(T('Bảng tuần hoàn'))+'</h3><button type="button" class="btn sm pt-ptx">'+esc(T('Đóng'))+'</button></div>'+
     '<p class="hint">'+esc(T('Chọn một nguyên tố để dựng. Bảng chỉ có các nguyên tố phân hệ có dữ liệu (chu kì 1–5 và một số nguyên tố chu kì 6).'))+'</p>'+
+    '<p class="pt-pthint">'+esc(T('Vuốt ngang để xem cả bảng.'))+'</p>'+
     '<div class="pt-ptscroll"><div class="pt-ptgrid">'+heads+cells+'</div></div>'+
     '<p class="pt-ptname" aria-live="polite"></p></div>';
-  ptBox.hidden=false; ptName(B.el); const on=ptBox.querySelector('.pt-pc.on')||ptBox.querySelector('.pt-pc'); if(on) on.focus(); }
+  ptBox.hidden=false; ptName(B.el); const on=ptBox.querySelector('.pt-pc.on')||ptBox.querySelector('.pt-pc');
+  // luôn mở ở cột 1 (màn hẹp bảng cuộn ngang trong hộp): đặt tiêu điểm mà không cuộn theo
+  if(on) on.focus({preventScroll:true}); const sc=ptBox.querySelector('.pt-ptscroll'); if(sc) sc.scrollLeft=0; }
 function ptName(s){ const el=ptBox&&ptBox.querySelector('.pt-ptname'); if(!el||!D.E[s]) return; const e=D.get(s), lang=window.I18N&&I18N.lang?I18N.lang():'vi';
   el.textContent=s+' – '+M.elName(s,lang)+' · Z = '+e.Z+' · '+vn(e.m,3)+' g/mol'; }
 function ptClose(){ if(!ptBox||ptBox.hidden) return; ptBox.hidden=true; const bt=$('#ptPTBtn'); if(bt) bt.focus(); }

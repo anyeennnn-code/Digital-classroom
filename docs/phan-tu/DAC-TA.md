@@ -52,7 +52,8 @@ Danh pháp theo IUPAC, có tham khảo TCVN 5529/5530:2010 (TT32, dòng 451–45
 | `lib_data.js` | — | Tọa độ thư viện (sinh tự động) |
 | `lib.js` | `PT_LIB` | Nhóm bài, yêu cầu cần đạt, danh sách phân tử |
 | `render.js` | `PT_VIEW` | Bộ vẽ Canvas2D |
-| `ui.js` | `PHANTU` | Giao diện phân hệ |
+| `ui.js` | `PHANTU` | Giao diện phân hệ, thanh chế độ (`setMode`, `addMode`, `onChange`) |
+| `build.js` | `PHANTU.build` | Chế độ Dựng (đợt 2) |
 | `en.js` | — | Bản tiếng Anh |
 
 `PT_MODEL` và `PT_GEOM` là hàm thuần, chạy được trong node.
@@ -67,9 +68,44 @@ Danh pháp theo IUPAC, có tham khảo TCVN 5529/5530:2010 (TT32, dòng 451–45
 - Gửi sang NoteMath: nguồn hình `{app:'phantu', k | file, view, style, labels, lp}`. Nút “Mở lại ở Cấu trúc phân tử” trong NoteMath gọi `PHANTU.open(source)`.
 - Soạn đề: đưa hình qua NoteMath rồi kéo vào đề.
 
-**Lưu trên máy:** khóa `phs.phantu.last` ghi phân tử đang mở, kiểu mô hình, nhãn và góc nhìn.
+**Lưu trên máy:** khóa `phs.phantu.last` ghi phân tử đang mở, kiểu mô hình, nhãn, góc nhìn, chủ đề và chế độ (`mode`); `phs.phantu.el` nguyên tố đang chọn khi dựng; `phs.phantu.autoH` công tắc Tự thêm H.
+
+## Đợt 2 – chế độ Dựng (phiên bản 103)
+
+Spec đầy đủ: [`spec/SPEC-dung-sua.md`](spec/SPEC-dung-sua.md). Phần dưới đây ghi cách đã làm.
+
+**Thanh chế độ** `#ptMode` ở đầu phân hệ: Xem · Dựng. Tệp chế độ đăng kí bằng `PHANTU.addMode(id, tên, {enter, leave, click, bondDrag, info})`; đổi chế độ giữ phân tử, góc nhìn, lịch sử hoàn tác; chế độ lưu trong `phantu.last`.
+
+**Thao tác trên hình (chế độ Dựng):**
+
+| Thao tác | Kết quả |
+|---|---|
+| Bấm chỗ trống | Thêm nguyên tử của nguyên tố đang chọn trên mặt phẳng nhìn qua tâm; khung trống thì ở gốc tọa độ |
+| Bấm nguyên tử | Khác nguyên tố đang chọn thì thay; cùng nguyên tố thì chỉ chọn |
+| Kéo nguyên tử → nguyên tử | Liên kết đơn (đã có thì thôi) |
+| Kéo nguyên tử → chỗ trống | Nguyên tử mới nối vào theo hướng VSEPR còn trống gần chỗ thả nhất; nguyên tử nguồn có H thì H gần chỗ thả nhất đổi thành nguyên tử mới |
+| Bấm liên kết | Đổi bậc 1 → 2 → 3 → 1 |
+| Kéo ở chỗ trống, lăn chuột, chụm hai ngón | Xoay, phóng to như chế độ Xem |
+| Delete / Backspace | Xóa nguyên tử đang chọn (kèm H của nó) hoặc liên kết đang chọn |
+| Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z (⌘ trên Mac) | Hoàn tác / làm lại (100 bước) |
+
+Phím tắt chỉ chạy khi phân hệ đang hiện và không gõ trong ô nhập. Màn chạm: chạm = bấm, vuốt từ nguyên tử = nối liên kết.
+
+**Thanh công cụ Dựng** `#ptBuildBar`: bảng nguyên tố nhanh H C N O F P S Cl Br I B Na và nút Bảng tuần hoàn (hộp thoại 48 nguyên tố theo nhóm, chu kì); Tự thêm H (mặc định bật); Điện tích −/+ (−3…+3); Phân tử mới; Xóa; Hoàn tác; Làm lại bước; Kiểm tra cấu trúc; Làm đẹp theo VSEPR; Gắn nhóm −CH₃, −OH, −NH₂, −COOH, −C₆H₅.
+
+**Tự thêm H** (`PT_GEOM.fixHydrogens`): sau mỗi thao tác chỉ thêm / bỏ H trên nguyên tử nặng vừa đổi, số H theo hóa trị thường gặp nhỏ nhất đủ chứa các liên kết với nguyên tử nặng (có tính điện tích); tọa độ nguyên tử nặng giữ nguyên, H đặt lại theo VSEPR. Xóa một H thì không tự thêm lại. Kim loại, khí hiếm không thêm H.
+
+**Kiểm tra cấu trúc** (`PT_MODEL.check`, `checkMessages`): nguyên tử thiếu / thừa hóa trị có viền đỏ, mỗi lỗi một câu giải thích (số liên kết tính cả bậc, hóa trị số La Mã, cách sửa), tiếng Việt hoặc tiếng Anh theo ngôn ngữ đang chọn. Chỉ báo, không tự sửa (đúng tinh thần “vận dụng được quy tắc octet”).
+
+**Làm đẹp theo VSEPR** (`PT_GEOM.relax`): lò xo độ dài liên kết, khoảng cách 1–3 theo góc VSEPR, kéo thẳng hàng cho góc 180°, giữ phẳng quanh liên kết đôi.
+
+**Gắn nhóm** (`PT_GEOM.attachGroup`): thay một H đầu mạch của nguyên tử đang chọn (đúng hướng H cũ), không có H thì đặt theo hướng VSEPR còn trống; vòng benzene phẳng, liên kết đôi – đơn xen kẽ.
+
+**Phân tử tự dựng:** sửa phân tử thư viện thì bỏ khóa thư viện, ẩn yêu cầu cần đạt; chưa đặt tên thì tên hiển thị là công thức (Hill). Lưu tệp đặt tên theo công thức; Mở tệp đưa về chế độ Xem; Gửi sang NoteMath dùng `source.file`. Mở phân tử khác thì xóa lịch sử hoàn tác.
+
+**Ngoài phạm vi đợt 2** (spec): chọn vùng, di chuyển một phần phân tử; nhập số cho độ dài / góc; gắn vòng khác benzene; tối ưu MMFF94; nhập SMILES, tên chất.
 
 ## Kiểm thử
 
-- `node --test plat/tests/t_phantu.mjs`: hàm thuần.
-- `node plat/tests/t_phantu.js`: trên trình duyệt, chạy qua máy chủ http cục bộ.
+- `node --test plat/tests/t_phantu.mjs`: hàm thuần (14 nhóm sau đợt 2).
+- `node plat/tests/t_phantu.js`: trên trình duyệt, chạy qua máy chủ http cục bộ (78 mục sau đợt 2).

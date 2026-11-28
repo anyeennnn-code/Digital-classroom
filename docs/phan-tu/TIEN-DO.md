@@ -2,7 +2,7 @@
 
 Spec đợt 2–4: [`spec/capability-map.md`](spec/capability-map.md). Kế hoạch thực hiện: [`tasks/plan.md`](tasks/plan.md), danh sách việc: [`tasks/todo.md`](tasks/todo.md).
 
-## Đợt 2 (phiên bản 103) – đang làm, nhánh `phan-tu-dot2`
+## Đợt 2 (phiên bản 103, 28/11/2026) – xong, chờ giáo viên duyệt; nhánh `phan-tu-dot2`
 
 - Việc 0 (28/11/2026): đối chiếu spec với mã đợt 1, biên bản `tasks/doi-chieu-viec-0.md`.
 - Việc 1 (28/11/2026): thanh chế độ `#ptMode` (Xem · Dựng) ở đầu phân hệ; `PHANTU.setMode`, `addMode`, `onChange`, `mode`, `modes`; chế độ lưu trong `phantu.last` (`mode`); thuộc tính `data-mode` trên `#v-phan-tu`; tệp mới `build.js` đăng kí chế độ Dựng, thanh công cụ `#ptBuildBar` còn trống (công cụ thêm ở Việc 2–11). `t_phantu.js` 36 mục.
@@ -17,6 +17,9 @@ Spec đợt 2–4: [`spec/capability-map.md`](spec/capability-map.md). Kế ho�
 - Việc 10 (28/11/2026): phân tử tự dựng chưa đặt tên thì tên hiển thị là công thức (Hill), dưới tên có dòng “Phân tử tự dựng”; ẩn yêu cầu cần đạt, bỏ tô mục thư viện; tên cũ “Phân tử tự dựng” của đợt 1 cũng coi là chưa đặt (`S.name = null`, `dispName()`, `fileName()` trong ui.js; `PHANTU.state.name` trả tên hiển thị, thêm `state.auto`). Nút Phân tử mới xóa khung (hoàn tác được). Lưu tệp đặt tên theo công thức (vd. `C2H7N.phantu.json`), không ghi tên vào tệp khi chưa đặt; Mở tệp đưa về chế độ Xem; Gửi sang NoteMath dùng `source.file`, chú thích là công thức, Mở lại ra đúng phân tử; tải lại trang giữ phân tử tự dựng và chế độ.
 - Việc 11 (28/11/2026): nút Bảng tuần hoàn mở hộp thoại (`.pt-ptwrap`, `role=dialog`): 48 nguyên tố của `PT_DATA` đặt theo nhóm 1–18 và chu kì (`PT_DATA.pos`), số hiệu, vạch màu CPK, dòng tên theo TT32 khi rê chuột / di tiêu điểm (tiếng Anh: `PT_MODEL.elName(s, 'en')`), khối lượng mol; chọn xong thành nguyên tố đang chọn (hiện thêm nút cạnh bảng nguyên tố nhanh nếu không có sẵn), Esc / Đóng / bấm nền thì đóng; 400 px: bảng cuộn ngang trong hộp, trang không cuộn ngang. `t_phantu.js` 76 mục.
 - **Checkpoint A** (28/11/2026): đạt – dựng ethylene, acetylene từ khung trống bằng chuột và bằng ngón tay; hồi quy NoteMath, 400 px, thử cô lập đều đạt. Kiểm thử Python (`t_mob.py`, `t_iso.py`) trên máy dựng cần trỏ Playwright của Python tới Chromium có sẵn `/opt/pw-browsers/chromium` (bản Python đòi Chromium bản khác).
+
+- Việc 12 (28/11/2026): hộp Bảng tuần hoàn luôn mở ở cột 1 (trước đây ở 400 px tự cuộn tới nguyên tố đang chọn nên các cột 1–8 bị khuất), màn ≤ 760 px có dòng “Vuốt ngang để xem cả bảng.”. Sửa lỗi: nút Phân tử mới làm khung thông tin đọc vùng chọn cũ trỏ tới nguyên tử đã xóa (lỗi JavaScript) – `edit()` lọc vùng chọn, `info()` bỏ chỉ số không còn. `CLAUDE.md`, `DAC-TA.md` cập nhật phiên bản 103.
+- **Checkpoint đợt 2** (28/11/2026): đạt các tiêu chí của `spec/SPEC-dung-sua.md` – dựng ethylene, acetylene, ethanol, acetic acid từ khung trống bằng chuột (ethylene, acetylene cả bằng ngón tay), Kiểm tra cấu trúc báo Đạt; lỗi hóa trị tô đúng nguyên tử, câu vi / en; mọi thao tác hoàn tác được; Xem ↔ Dựng giữ phân tử, góc nhìn; phân tử tự dựng qua lưu – mở tệp, NoteMath, tải lại trang. Kiểm thử: `t_phantu.mjs` 14/14, `t_phantu.js` 78/78, `t_notemath.js` 38/38, `t_notemath_mm.js` 45/45, `t_mob.py` 11/11, `t_mophong.js` 23/23, `t_iso.py` (lỗi ở `phantu` chỉ dừng Cấu trúc phân tử), `t_tour.js` 15/15 (một số lần lỗi thất thường ở bước tải lại trang, như trên `main`). Chưa gộp vào `main`, chưa xuất bản.
 
 ## Đợt 1 (phiên bản 102, 24–25/11/2026) – xong, đã gộp vào `main` (PR #2) và xuất bản
 

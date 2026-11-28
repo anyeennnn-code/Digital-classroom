@@ -110,16 +110,16 @@ Kế hoạch: [`tasks/plan.md`](plan.md). Spec: [`spec/`](../spec/capability-map
   - Kiểm tra: `E2E` chọn Pt từ hộp thoại rồi đặt nguyên tử.
   - Phụ thuộc: 2. Tệp: `M/build.js`, `M/view.html`, `M/en.js`, `tests/t_phantu.js`.
 
-- [ ] **Việc 12: Hoàn thiện đợt 2** — S
+- [x] **Việc 12: Hoàn thiện đợt 2** — S — xong 28/11/2026
   - Chấp nhận:
-    - [ ] 400 px không cuộn ngang, ≤ 900 px xếp dọc; tối và English đúng.
-    - [ ] `CLAUDE.md` (phiên bản 103, danh sách kiểm thử), `docs/phan-tu/DAC-TA.md`, `docs/phan-tu/TIEN-DO.md` cập nhật.
-    - [ ] Ảnh chụp sáng / tối, 1440 / 400 px.
+    - [x] 400 px không cuộn ngang, ≤ 900 px xếp dọc; tối và English đúng.
+    - [x] `CLAUDE.md` (phiên bản 103, danh sách kiểm thử), `docs/phan-tu/DAC-TA.md`, `docs/phan-tu/TIEN-DO.md` cập nhật.
+    - [x] Ảnh chụp sáng / tối, 1440 / 400 px.
   - Kiểm tra: `BUILD`, `UNIT`, `E2E`, `REG`, `node tests/t_tour.js`.
   - Phụ thuộc: 8–11. Tệp: `M/view.html`, `CLAUDE.md`, `docs/phan-tu/DAC-TA.md`, `docs/phan-tu/TIEN-DO.md`.
 
 ### Checkpoint đợt 2
-- [ ] Đủ Success Criteria của `spec/SPEC-dung-sua.md`.
+- [x] Đủ Success Criteria của `spec/SPEC-dung-sua.md` (28/11/2026, chi tiết ở `docs/phan-tu/TIEN-DO.md`).
 - [ ] Giáo viên duyệt. Commit / PR / gộp / xuất bản **chỉ khi giáo viên yêu cầu**.
 
 ---

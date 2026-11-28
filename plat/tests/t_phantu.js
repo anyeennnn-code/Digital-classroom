@@ -11,7 +11,7 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
     r.writeHead(200, { 'Content-Type': f.endsWith('.html') ? 'text/html; charset=utf-8' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') ? 'application/json' : 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
   await new Promise((o) => srv.listen(0, '127.0.0.1', o)); URL = 'http://127.0.0.1:' + srv.address().port + '/index.html';
   const b = await chromium.launch(); const errs = [];
-  const open = async (vp, init, hash, opt) => { const ctx = await b.newContext(Object.assign({ viewport: vp, acceptDownloads: true }, opt || {})); const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message));
+  const open = async (vp, init, hash, opt) => { const ctx = await b.newContext(Object.assign({ viewport: vp, acceptDownloads: true }, opt || {})); const p = await ctx.newPage(); p.on('pageerror', (e) => { errs.push(e.message); if (process.env.PTDBG) console.log('PAGEERR', e.stack.split('\n').slice(0, 4).join(' | ')); });
     await p.route('**/*', (r) => (/^(file|data|blob):|^http:\/\/127\.0\.0\.1/.test(r.request().url()) ? r.continue() : r.abort()));
     await p.addInitScript((i) => { if (!sessionStorage.getItem('pt.init')) { localStorage.clear(); Object.entries(i || {}).forEach(([k, v]) => localStorage.setItem(k, v)); sessionStorage.setItem('pt.init', '1'); }
       localStorage.setItem('phs.tour.seen', JSON.stringify({ all: 1, notemath: true, 'phan-tu': true }));
@@ -300,11 +300,30 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   await p.click('#ptNew'); await cvAt(); const a11 = await fml();
   check('chọn Pt trong bảng: thành nguyên tố đang chọn (hiện thêm nút Pt), hộp đóng; bấm chỗ trống đặt nguyên tử Pt (kim loại chuyển tiếp, không thêm H)', p11.el === 'Pt' && p11.hid && p11.x === 'Pt:true' && a11 === 'Pt', JSON.stringify([p11, a11]));
   await p.click('#ptEls [data-el="C"]');
+  // Checkpoint đợt 2: ethanol, acetic acid từ khung trống chỉ bằng chuột (Tự thêm H bật), Kiểm tra báo hợp lệ
+  const atomAt = async (el, k) => p.evaluate(([e, kk]) => { PHANTU.view.draw(); const m = PHANTU.mol(), ids = m.atoms.map((a, i) => (a.el === e ? i : -1)).filter((i) => i >= 0); return PHANTU.view.proj[ids[kk]]; }, [el, k]);
+  const fromAtom = async (q, dx, dy) => { await drag([q[0], q[1]], [q[0] + dx, q[1] + dy]); };
+  await p.evaluate(() => PHANTU.build.setAutoH(true)); await p.click('#ptNew'); await p.click('#ptEls [data-el="C"]');
+  await cvAt(); await fromAtom(await atomAt('C', 0), 120, 0); await p.click('#ptEls [data-el="O"]'); await fromAtom(await atomAt('C', 1), 60, -110);
+  await p.click('#ptCheck'); const eth2 = await p.evaluate(() => [PT_MODEL.formula(PHANTU.mol()).text, document.querySelector('#ptInfo .pt-chk').className].join());
+  await p.click('#ptNew'); await p.click('#ptEls [data-el="C"]'); await cvAt(); await fromAtom(await atomAt('C', 0), 120, 0);
+  await p.click('#ptEls [data-el="O"]'); await fromAtom(await atomAt('C', 1), 60, -110); await fromAtom(await atomAt('C', 1), 80, 100);
+  const ac = await p.evaluate(() => { PHANTU.view.draw(); const m = PHANTU.mol(), c = m.atoms.findIndex((a, i) => a.el === 'C' && PT_MODEL.nb(m, i).filter((x) => m.atoms[x.j].el === 'O').length === 2);
+    const o = PT_MODEL.nb(m, c).find((x) => m.atoms[x.j].el === 'O').j, P = PHANTU.view.proj; return [(P[c][0] + P[o][0]) / 2, (P[c][1] + P[o][1]) / 2]; });
+  await cvAt(...ac); await p.click('#ptCheck'); const aca = await p.evaluate(() => [PT_MODEL.formula(PHANTU.mol()).text, document.querySelector('#ptInfo .pt-chk').className].join());
+  check('Checkpoint đợt 2 (chuột): ethanol C₂H₆O và acetic acid C₂H₄O₂ dựng từ khung trống, Kiểm tra cấu trúc báo Đạt', eth2 === 'C₂H₆O,pt-chk ok' && aca === 'C₂H₄O₂,pt-chk ok', eth2 + ' | ' + aca);
   await p.click('#ptMode [data-k="xem"]'); check('về chế độ Xem', await p.evaluate(() => PHANTU.mode === 'xem' && document.querySelector('#v-phan-tu').dataset.mode === 'xem'));
   // 9. tốc độ vẽ: 200 nguyên tử
   const ms = await p.evaluate(() => { const M = PT_MODEL, m = M.make(); for (let i = 0; i < 200; i++) { M.addAtom(m, i % 3 ? 'H' : 'C', [Math.cos(i) * (i % 17) * 0.4, Math.sin(i * 1.3) * (i % 11) * 0.4, (i % 7) * 0.5]); if (i) M.setBond(m, i - 1, i, 1); }
     const V = PHANTU.view; V.setMol(m); V.draw(); const t0 = performance.now(); for (let k = 0; k < 10; k++) { V.rotate(0.05, 0); V.draw(); } return (performance.now() - t0) / 10; });
   check('200 nguyên tử: một khung hình < 16 ms', ms < 16, ms.toFixed(1) + ' ms');
+  await p.close();
+
+  // 9a. ≤ 900 px: thư viện, hình, khung thông tin xếp dọc; thanh Dựng không tràn
+  p = await open({ width: 880, height: 900 }, { 'phs.phantu.last': JSON.stringify({ k: 'CH4', mode: 'dung' }) });
+  const st900 = await p.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); const L = r('.pt-lib'), C = r('.pt-stagebox'), I = r('#ptInfo'), B = r('#ptBuildBar');
+    return { stacked: L.bottom <= C.top + 1 && C.bottom <= I.top + 1, bar: B.right <= C.right + 1, sw: document.documentElement.scrollWidth }; });
+  check('≤ 900 px: thư viện, hình, khung thông tin xếp dọc; thanh Dựng nằm gọn trong khung; không cuộn ngang', st900.stacked && st900.bar && st900.sw <= 881, JSON.stringify(st900));
   await p.close();
 
   // 9b. Dựng bằng ngón tay (màn chạm): chạm thêm nguyên tử, vuốt từ nguyên tử nối liên kết, chạm liên kết đổi bậc
@@ -338,9 +357,11 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   check('giao diện tối', /rgb\((\d+)/.test(en.bg) && +en.bg.match(/rgb\((\d+)/)[1] < 60, en.bg);
   check('400 px không cuộn ngang', en.sw <= 401, String(en.sw));
   await p.evaluate(() => PHANTU.setMode('dung')); await p.click('#ptPTBtn'); await p.waitForTimeout(150);
-  const pt400 = await p.evaluate(() => { const d = document.querySelector('#v-phan-tu .pt-ptdlg').getBoundingClientRect(); return { sw: document.documentElement.scrollWidth, l: d.left, r: d.right, t: document.querySelector('#v-phan-tu .pt-ptdlg h3').textContent }; });
+  const pt400 = await p.evaluate(() => { const d = document.querySelector('#v-phan-tu .pt-ptdlg').getBoundingClientRect(); const h = document.querySelector('#v-phan-tu .pt-pc[data-el="H"]').getBoundingClientRect(), hint = document.querySelector('#v-phan-tu .pt-pthint');
+    return { sw: document.documentElement.scrollWidth, l: d.left, r: d.right, t: document.querySelector('#v-phan-tu .pt-ptdlg h3').textContent, sl: document.querySelector('#v-phan-tu .pt-ptscroll').scrollLeft,
+      hIn: h.left >= d.left && h.right <= d.right, hint: getComputedStyle(hint).display !== 'none' && hint.textContent }; });
   await p.keyboard.press('Escape');
-  check('400 px, English: hộp Periodic table nằm trong màn hình, trang không cuộn ngang; thanh Dựng không còn chữ tiếng Việt', pt400.sw <= 401 && pt400.l >= 0 && pt400.r <= 400 && pt400.t === 'Periodic table' &&
+  check('400 px, English: hộp Periodic table nằm trong màn hình, mở ở cột 1 (thấy H), có dòng gợi ý vuốt ngang, trang không cuộn ngang; thanh Dựng không còn chữ tiếng Việt', pt400.sw <= 401 && pt400.l >= 0 && pt400.r <= 400 && pt400.t === 'Periodic table' && pt400.sl === 0 && pt400.hIn && pt400.hint === 'Swipe sideways to see the whole table.' &&
     !(await p.evaluate(() => (document.querySelector('#ptBuildBar').textContent.match(/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/gi) || []).join(''))), JSON.stringify(pt400));
   await p.close();
   check('Không có lỗi JavaScript', errs.length === 0, errs.join(' | '));

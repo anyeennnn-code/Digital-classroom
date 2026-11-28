@@ -93,13 +93,13 @@ Phần hàm thuần đã có và đã kiểm thử ở đợt 1: `PT_MODEL` (th�
 
 ## Success Criteria
 
-- [ ] Dựng được ethylene, acetylene, ethanol, acetic acid từ khung trống chỉ bằng chuột hoặc chạm, Kiểm tra báo hợp lệ.
-- [ ] Mỗi lỗi hóa trị được tô đúng nguyên tử và có câu giải thích tiếng Việt và tiếng Anh.
-- [ ] Mọi thao tác Dựng đều hoàn tác / làm lại được, kể cả Làm đẹp và gắn nhóm.
-- [ ] Chuyển Xem ↔ Dựng không mất phân tử, góc nhìn.
-- [ ] Phân tử tự dựng lưu / mở tệp, gửi / mở lại NoteMath và qua tải lại trang đều đúng.
-- [ ] Kiểm thử hàm thuần và trình duyệt mới đều qua; kiểm thử cũ không hỏng thêm.
-- [ ] Ảnh chụp sáng / tối, 1440 px / 400 px đã gửi giáo viên.
+- [x] Dựng được ethylene, acetylene, ethanol, acetic acid từ khung trống chỉ bằng chuột hoặc chạm, Kiểm tra báo hợp lệ.
+- [x] Mỗi lỗi hóa trị được tô đúng nguyên tử và có câu giải thích tiếng Việt và tiếng Anh.
+- [x] Mọi thao tác Dựng đều hoàn tác / làm lại được, kể cả Làm đẹp và gắn nhóm.
+- [x] Chuyển Xem ↔ Dựng không mất phân tử, góc nhìn.
+- [x] Phân tử tự dựng lưu / mở tệp, gửi / mở lại NoteMath và qua tải lại trang đều đúng.
+- [x] Kiểm thử hàm thuần và trình duyệt mới đều qua; kiểm thử cũ không hỏng thêm.
+- [x] Ảnh chụp sáng / tối, 1440 px / 400 px đã gửi giáo viên.
 
 ## Boundaries (khác phần chung)
 
