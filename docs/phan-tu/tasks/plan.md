@@ -47,8 +47,8 @@ Giáo viên duyệt spec mà chưa trả lời câu hỏi mở, nên kế hoạc
 - [x] Việc 1: Thanh chế độ Xem · Dựng
 - [x] Việc 2: Thêm nguyên tử, thay nguyên tố, bảng nguyên tố nhanh
 - [x] Việc 3: Kéo tạo liên kết, bấm đổi bậc
-- [ ] Việc 4: Xóa và điện tích hình thức
-- [ ] Việc 5: Tự thêm H
+- [x] Việc 4: Xóa và điện tích hình thức
+- [x] Việc 5: Tự thêm H
 - [ ] Việc 6: Hoàn tác / làm lại và phím tắt
 
 **Checkpoint A:** dựng ethylene từ khung trống bằng chuột và chạm; mọi kiểm thử qua.

@@ -86,7 +86,11 @@ function create(cv,cb){
         if(!out&&V.sel.indexOf(it.i)>=0){ c.lineWidth=2.5*dpr; c.strokeStyle=accent; c.beginPath(); c.arc(p[0],p[1],r+4*dpr,0,Math.PI*2); c.stroke(); }
         if(V.labels!=='none'&&r>5*dpr){ const tx=V.labels==='idx'?(a.el+(it.i+1)):a.el+(a.q?(Math.abs(a.q)>1?Math.abs(a.q):'')+(a.q>0?'+':'−'):'');
           c.font='600 '+Math.max(9*dpr,Math.min(16*dpr,r*0.75))+'px system-ui,sans-serif'; c.textAlign='center'; c.textBaseline='middle';
-          c.fillStyle=lum(e.c)>0.35?'#10162E':'#FFFFFF'; c.fillText(tx,p[0],p[1]+0.5*dpr); } }
+          c.fillStyle=lum(e.c)>0.35?'#10162E':'#FFFFFF'; c.fillText(tx,p[0],p[1]+0.5*dpr); }
+        // điện tích hình thức: vòng nhỏ ở góc trên phải (nhãn nguyên tố đã ghi điện tích thì thôi)
+        if(a.q&&V.labels!=='el'){ const t=(Math.abs(a.q)>1?Math.abs(a.q):'')+(a.q>0?'+':'−'), rb=Math.max(7*dpr,Math.min(11*dpr,r*0.42)), bx=p[0]+r*0.72, by=p[1]-r*0.72;
+          c.fillStyle=a.q>0?'#C92A2A':'#1864AB'; c.beginPath(); c.arc(bx,by,rb,0,Math.PI*2); c.fill(); c.lineWidth=1.2*dpr; c.strokeStyle='#FFFFFF'; c.stroke();
+          c.font='700 '+Math.round(rb*(t.length>1?1.05:1.35))+'px system-ui,sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillStyle='#FFFFFF'; c.fillText(t,bx,by+0.5*dpr); } }
       else if(it.t==='lp'){ const dx=it.p[0]-it.pc[0], dy=it.p[1]-it.pc[1], l=Math.hypot(dx,dy), ang=Math.atan2(dy,dx), rr=0.34*s*it.p[3];
         c.fillStyle=dark?'rgba(170,130,255,.34)':'rgba(140,90,230,.30)'; c.strokeStyle=dark?'rgba(190,160,255,.85)':'rgba(120,70,210,.55)'; c.lineWidth=1*dpr; c.beginPath();
         c.ellipse(it.p[0],it.p[1],Math.max(rr*0.45,rr*(0.45+0.55*Math.min(1,l/(rr*1.6)))),rr*0.5,ang,0,Math.PI*2); c.fill(); c.stroke();
@@ -109,6 +113,7 @@ function create(cv,cb){
 
   /* ---------- chọn: nguyên tử gần nhất phía trước, rồi liên kết ---------- */
   V.pick=(x,y)=>{ const m=V.mol; if(!m) return {atom:-1,bond:-1}; let best=-1, bz=-1e9;
+    if(V.proj.length!==m.atoms.length){ try{ draw(ctx,null); }catch(e){} }   // phân tử vừa đổi mà chưa kịp vẽ lại
     V.proj.forEach((p,i)=>{ if(Math.hypot(p[0]-x,p[1]-y)<=Math.max(6,p[3]+2)&&p[2]>bz){ bz=p[2]; best=i; } });
     if(best>=0) return {atom:best,bond:-1};
     let bb=-1, bd=1e9; m.bonds.forEach((b,k)=>{ const p=V.proj[b.a], q=V.proj[b.b]; if(!p||!q) return; const dx=q[0]-p[0], dy=q[1]-p[1], l2=dx*dx+dy*dy||1, t=Math.max(0,Math.min(1,((x-p[0])*dx+(y-p[1])*dy)/l2));

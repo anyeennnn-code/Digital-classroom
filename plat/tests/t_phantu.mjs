@@ -98,3 +98,26 @@ test('đợt 2 – đổi bậc liên kết 1 → 2 → 3 → 1; gắn nguyên t
   const u = G.unit(G.sub(G.P(b.atoms[j2]), G.P(b.atoms[0])));
   assert.ok(G.dot(u, pre) > 0.5, 'gần hướng ưu tiên: ' + G.dot(u, pre).toFixed(2)); near(G.angle(b, 1, 0, j2), 109.47, 0.5, 'vẫn đúng góc tứ diện');
 });
+
+test('đợt 2 – tự thêm / bỏ H trên nguyên tử vừa đổi, giữ tọa độ nguyên tử nặng; xóa kèm H', () => {
+  const heavy = (m) => JSON.stringify(m.atoms.filter((a) => a.el !== 'H').map((a) => [a.x, a.y, a.z].map((v) => v.toFixed(6))));
+  // C đứng riêng → CH₄; thêm C thứ hai rồi nối: mỗi C bỏ một H → C₂H₆
+  const m = M.make(); M.addAtom(m, 'C', [0, 0, 0]); G.fixHydrogens(m, [0], { tidy: true }); assert.equal(M.formula(m).text, 'CH₄');
+  const c2 = M.addAtom(m, 'C', [3, 0, 0]); G.fixHydrogens(m, [c2], { tidy: true }); const h0 = heavy(m);
+  const i = m.atoms.findIndex((a) => a.el === 'C' && a.x > 2); M.setBond(m, 0, i, 1);
+  const r = G.fixHydrogens(m, [0, i], { tidy: true, toward: { 0: [1, 0, 0], [i]: [-1, 0, 0] } });
+  assert.equal(M.formula(m).text, 'C₂H₆'); assert.equal(r.removed, 2); assert.equal(heavy(m), h0, 'nguyên tử nặng không dời'); assert.ok(M.check(m).ok);
+  // đổi liên kết thành đôi → C₂H₄, phẳng sau khi đặt lại H
+  const k = m.bonds.findIndex((b) => m.atoms[b.a].el === 'C' && m.atoms[b.b].el === 'C'); M.cycleBond(m, k); const cc = [m.bonds[k].a, m.bonds[k].b];
+  G.fixHydrogens(m, cc, { tidy: true }); assert.equal(M.formula(m).text, 'C₂H₄'); assert.ok(M.check(m).ok);
+  const a0 = m.bonds.find((b) => b.o === 2).a, H = M.nb(m, a0).filter((x) => m.atoms[x.j].el === 'H').map((x) => x.j); near(G.angle(m, H[0], a0, H[1]), 120, 6, 'H–C–H gần 120°');
+  // C đứng riêng đổi thành O → H₂O; O điện tích +1 → H₃O⁺; N điện tích +1 → NH₄⁺
+  const o = M.make(); M.addAtom(o, 'C', [0, 0, 0]); G.fixHydrogens(o, [0]); o.atoms[0].el = 'O'; G.fixHydrogens(o, [0]); assert.equal(M.formula(o).text, 'H₂O');
+  o.atoms[0].q = 1; G.fixHydrogens(o, [0]); assert.equal(M.formula(o).text, 'H₃O⁺', 'O điện tích +1 có hóa trị 3');
+  const n = M.make(); M.addAtom(n, 'N', [0, 0, 0]); n.atoms[0].q = 1; G.fixHydrogens(n, [0]); assert.equal(M.formula(n).text, 'NH₄⁺');
+  // kim loại: không thêm H
+  const na = M.make(); M.addAtom(na, 'Na', [0, 0, 0]); G.fixHydrogens(na, [0]); assert.equal(na.atoms.length, 1);
+  // xóa nguyên tử kèm H của nó
+  const et = lib('ethanol'); const oi = et.atoms.findIndex((a) => a.el === 'O'); const del = M.withH(et, [oi]); assert.equal(del.length, 2);
+  M.removeAtoms(et, del); assert.equal(M.formula(et).text, 'C₂H₅');
+});

@@ -89,6 +89,24 @@ function removeHydrogens(m,idx){ const set=new Set(idx||m.atoms.map((_,i)=>i)), 
   m.atoms.forEach((a,i)=>{ if(a.el==='H'){ const n=M.nb(m,i); if(n.length===1&&set.has(n[0].j)&&m.atoms[n[0].j].el!=='H') del.push(i); } });
   return M.removeAtoms(m,del); }
 
+/* Tự thêm / bỏ H chỉ trên các nguyên tử nặng trong idx (chế độ Dựng, sau mỗi thao tác): số H cần = hóa trị thường gặp nhỏ nhất
+   đủ chứa các liên kết với nguyên tử nặng − các liên kết đó. Không đụng tọa độ nguyên tử nặng; kim loại, khí hiếm bỏ qua.
+   opt.toward[i]: hướng ưu tiên bỏ H (H gần hướng đó nhất bị bỏ trước); opt.tidy: có thay đổi thì đặt lại H theo VSEPR (relax, giữ nguyên tử nặng).
+   Trả {added:[chỉ số H mới], removed:số H bỏ, map:[chỉ số cũ → mới, -1 nếu bị bỏ]}. */
+function fixHydrogens(m,idx,opt){ opt=opt||{}; const want=[], seen=new Set(), del=[], add=[];
+  (idx||[]).forEach(i=>{ if(i>=0&&i<m.atoms.length&&m.atoms[i].el!=='H'&&!seen.has(i)){ seen.add(i); want.push(i); } });
+  want.forEach(i=>{ const e=D.get(m.atoms[i].el); if(e.metal||e.noble) return; const ops=M.valOptions(m,i); if(!ops||!ops.length) return;
+    const n=M.nb(m,i), hs=n.filter(x=>m.atoms[x.j].el==='H'&&M.nb(m,x.j).length===1).map(x=>x.j);
+    const heavy=n.reduce((s,x)=>s+(x.d||hs.indexOf(x.j)>=0?0:x.o),0), t=ops.find(v=>v>=heavy), need=t==null?0:t-heavy;
+    if(hs.length>need){ const tw=opt.toward&&opt.toward[i], c=P(m.atoms[i]); const list=hs.slice();
+      if(tw){ const u=unit(tw), d=j=>dot(unit(sub(P(m.atoms[j]),c)),u); list.sort((a,b)=>d(b)-d(a)); } else list.reverse();
+      list.slice(0,hs.length-need).forEach(j=>del.push(j)); }
+    else if(hs.length<need) add.push([i,need-hs.length]); });
+  const map=del.length?M.removeAtoms(m,del):m.atoms.map((_,i)=>i), added=[];
+  add.forEach(([i,k])=>{ const ni=map[i]; while(k-->0) added.push(attach(m,ni,'H',1)); });
+  if(opt.tidy&&(added.length||del.length)){ const fixed=[]; m.atoms.forEach((a,i)=>{ if(a.el!=='H') fixed.push(i); }); relax(m,{fixed:fixed,iters:opt.iters||160}); }
+  return {added:added,removed:del.length,map:map}; }
+
 /* ---------- số đo ---------- */
 const dist=(m,i,j)=>len(sub(P(m.atoms[i]),P(m.atoms[j])));
 function angleV(u,v){ const c=dot(u,v)/((len(u)*len(v))||1); return Math.acos(Math.max(-1,Math.min(1,c)))*DEG; }
@@ -157,6 +175,6 @@ function flipCisTrans(m,k){ const b=m.bonds[k]; if(!b||b.o!==2) return false; if
 function bounds(m){ if(!m.atoms.length) return {c:[0,0,0],r:1}; const c=mul(m.atoms.reduce((s,a)=>add(s,P(a)),[0,0,0]),1/m.atoms.length);
   let r=0; m.atoms.forEach(a=>{ r=Math.max(r,len(sub(P(a),c))+D.get(a.el).rv*0.6); }); return {c:c,r:Math.max(r,1.2)}; }
 
-window.PT_GEOM={sub,add,mul,dot,cross,len,unit,rotAxis,perp,P,TEMPL,domains,shape,hyb,refAngle,lonePairDirs,freeDir,bondLen,attach,addHydrogens,removeHydrogens,
+window.PT_GEOM={sub,add,mul,dot,cross,len,unit,rotAxis,perp,P,TEMPL,domains,shape,hyb,refAngle,lonePairDirs,freeDir,bondLen,attach,addHydrogens,removeHydrogens,fixHydrogens,
   dist,angle,dihedral,relax,cisTrans,flipCisTrans,inRing,bounds};
 })();

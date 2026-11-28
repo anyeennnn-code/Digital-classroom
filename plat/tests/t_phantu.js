@@ -120,8 +120,10 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   // 8c. Dựng – Việc 2: bảng nguyên tố nhanh, bấm chỗ trống thêm nguyên tử, bấm nguyên tử thay nguyên tố, chọn nguyên tử gần mắt nhất
   const bq = await p.evaluate(() => ({ vis: !document.querySelector('#ptBuildBar').hidden, els: [...document.querySelectorAll('#ptEls .pt-el')].map((b) => b.dataset.el).join(' '),
     on: (document.querySelector('#ptEls [aria-pressed="true"]') || {}).dataset }));
+  check('Tự thêm H mặc định bật', await p.evaluate(() => PHANTU.build.autoH === true && document.querySelector('#ptAutoH').getAttribute('aria-pressed') === 'true'));
+  await p.click('#ptAutoH');   // Việc 2–3 kiểm khi tắt Tự thêm H
   check('bảng nguyên tố nhanh: H C N O F P S Cl Br I B Na, mặc định C', bq.vis && bq.els === 'H C N O F P S Cl Br I B Na' && bq.on && bq.on.el === 'C', JSON.stringify(bq));
-  const cvAt = async (x, y) => { const r = await p.$eval('#ptCv', (c) => { const b = c.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; }); await p.mouse.click(r[0] + (x == null ? r[2] / 2 : x), r[1] + (y == null ? r[3] / 2 : y)); await p.waitForTimeout(120); return r; };
+  const cvAt = async (x, y) => { const r = await p.$eval('#ptCv', (c) => { c.scrollIntoView({ block: 'nearest' }); const b = c.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; }); await p.mouse.click(r[0] + (x == null ? r[2] / 2 : x), r[1] + (y == null ? r[3] / 2 : y)); await p.waitForTimeout(120); return r; };
   await p.evaluate(() => { const m = PHANTU.mol(); PT_MODEL.removeAtoms(m, m.atoms.map((_, i) => i)); PHANTU.view.redraw(); });
   const cr = await cvAt(); await cvAt(cr[2] / 2 + 130, cr[3] / 2);
   const b2 = await p.evaluate(() => { const m = PHANTU.mol(); return { els: m.atoms.map((a) => a.el).join(','), a0: [m.atoms[0].x, m.atoms[0].y, m.atoms[0].z].map((v) => Math.round(v * 100) / 100).join(','),
@@ -143,7 +145,7 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   check('bấm chọn đúng nguyên tử gần mắt nhất ở kiểu que – bi và kiểu đặc', pk1.ok && pk2.ok, JSON.stringify([pk1, pk2]));
   await p.click('#ptStyle [data-k="bs"]');
   // 8d. Dựng – Việc 3: kéo tạo liên kết, kéo ra chỗ trống thêm nguyên tử nối vào, bấm liên kết đổi bậc, kéo ở chỗ trống vẫn xoay
-  const drag = async (a, bb) => { const r = await p.$eval('#ptCv', (c) => { const q = c.getBoundingClientRect(); return [q.left, q.top]; });
+  const drag = async (a, bb) => { const r = await p.$eval('#ptCv', (c) => { c.scrollIntoView({ block: 'nearest' }); const q = c.getBoundingClientRect(); return [q.left, q.top]; });
     await p.mouse.move(r[0] + a[0], r[1] + a[1]); await p.mouse.down(); await p.mouse.move(r[0] + (a[0] + bb[0]) / 2, r[1] + (a[1] + bb[1]) / 2, { steps: 4 }); await p.mouse.move(r[0] + bb[0], r[1] + bb[1], { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(120); };
   const proj = () => p.evaluate(() => { PHANTU.view.draw(); return PHANTU.view.proj.map((q) => [q[0], q[1]]); });
   const mid = (P, i, j) => [(P[i][0] + P[j][0]) / 2, (P[i][1] + P[j][1]) / 2];
@@ -161,6 +163,45 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   check('kéo từ nguyên tử sang nguyên tử → liên kết đơn; kéo lại lần nữa không thêm liên kết trùng', d2 === '0-1-2,1-2-1' && d3.b === 2 && d3.n === 3, d2 + ' ' + JSON.stringify(d3));
   const R0d = await p.evaluate(() => JSON.stringify(PHANTU.view.R)); await drag([30, 30], [130, 80]);
   check('kéo bắt đầu ở chỗ trống: xoay hình, không thêm nguyên tử', await p.evaluate((r) => JSON.stringify(PHANTU.view.R) !== r && PHANTU.mol().atoms.length === 3 && PHANTU.mol().bonds.length === 2, R0d));
+  // 8e. Dựng – Việc 5: Tự thêm H (giữ tọa độ nguyên tử nặng), Việc 4: xóa, điện tích
+  const fml = () => p.evaluate(() => PT_MODEL.formula(PHANTU.mol()).text);
+  const heavyXYZ = () => p.evaluate(() => JSON.stringify(PHANTU.mol().atoms.filter((a) => a.el !== 'H').map((a) => [a.x, a.y, a.z].map((v) => v.toFixed(5)))));
+  const cIdx = () => p.evaluate(() => { PHANTU.view.draw(); return PHANTU.mol().atoms.map((a, i) => (a.el === 'C' ? i : -1)).filter((i) => i >= 0); });
+  await p.evaluate(() => { const m = PHANTU.mol(); PT_MODEL.removeAtoms(m, m.atoms.map((_, i) => i)); PHANTU.view.redraw(); PHANTU.build.setEl('C'); });
+  await p.click('#ptAutoH'); const ah = await p.evaluate(() => PHANTU.build.autoH && JSON.parse(localStorage.getItem('phs.phantu.autoH')));
+  await cvAt(); const f1 = await fml(); await cvAt(W2 + 170, H2 + 10); const f2 = await fml(); const hx0 = await heavyXYZ();
+  let ci = await cIdx(); P = await proj(); await drag(P[ci[0]], P[ci[1]]); const f3 = await fml(), hx1 = await heavyXYZ();
+  check('Tự thêm H: bấm chỗ trống ra CH₄, thêm C thứ hai, nối hai C → C₂H₆; tọa độ C không đổi', ah === true && f1 === 'CH₄' && f2 === 'C₂H₈' && f3 === 'C₂H₆' && hx0 === hx1, [f1, f2, f3].join(' '));
+  ci = await cIdx(); P = await proj(); await cvAt(...mid(P, ci[0], ci[1])); const f4 = await fml();
+  const ok4 = await p.evaluate(() => PT_MODEL.check(PHANTU.mol()).ok);
+  check('bấm liên kết C–C → C=C, tự bỏ H → C₂H₄, đủ hóa trị, tọa độ C không đổi', f4 === 'C₂H₄' && ok4 && (await heavyXYZ()) === hx1, f4);
+  ci = await cIdx(); P = await proj(); await p.click('#ptEls [data-el="O"]'); await cvAt(...P[ci[0]]); const f5 = await fml(); await p.click('#ptEls [data-el="C"]');
+  check('đổi một C của C₂H₄ thành O: O ở liên kết đôi không còn H → CH₂O (H₂C=O)', f5 === 'CH₂O', f5);
+  // tắt Tự thêm H: dựng C–C → C₂
+  await p.click('#ptAutoH'); await p.evaluate(() => { const m = PHANTU.mol(); PT_MODEL.removeAtoms(m, m.atoms.map((_, i) => i)); PHANTU.view.redraw(); });
+  await cvAt(); await drag([W2, H2], [W2 + 140, H2]); const f6 = await fml(); await p.click('#ptAutoH');
+  check('tắt Tự thêm H: dựng C–C ra C₂ (không thêm H)', f6 === 'C₂', f6);
+  // Việc 4: xóa O của ethanol (kèm H của O; C bên cạnh được thêm H lại) → ethane
+  await p.evaluate(() => PHANTU.openKey('ethanol')); await p.click('#ptEls [data-el="O"]');
+  const oi = await p.evaluate(() => PHANTU.mol().atoms.findIndex((a) => a.el === 'O')); P = await proj();
+  const delDis = await p.evaluate(() => { PHANTU.view.sel = []; PHANTU.view.selBond = -1; document.querySelector('#ptAutoH').click(); document.querySelector('#ptAutoH').click(); return document.querySelector('#ptDel').disabled; });
+  await cvAt(...P[oi]); const selO = await p.evaluate(() => PHANTU.state.sel.join()); await p.keyboard.press('Delete'); const f7 = await fml();
+  check('chọn O của ethanol, phím Delete: xóa O kèm H của nó, C bên cạnh tự thêm H → C₂H₆; nút Xóa mờ khi chưa chọn gì', delDis && selO === String(oi) && f7 === 'C₂H₆' && await p.evaluate(() => PT_MODEL.check(PHANTU.mol()).ok), selO + ' ' + f7);
+  await p.focus('#ptSearch'); ci = await cIdx(); await p.evaluate((i) => { PHANTU.view.sel = [i]; }, ci[0]); await p.keyboard.press('Delete'); const f8 = await fml(); await p.$eval('#ptSearch', (e) => e.blur());
+  check('đang gõ trong ô tìm: phím Delete không xóa nguyên tử', f8 === 'C₂H₆', f8);
+  ci = await cIdx(); P = await proj(); await cvAt(...mid(P, ci[0], ci[1])); await cvAt(...mid(P, ci[0], ci[1])); await cvAt(...mid(P, ci[0], ci[1]));   // bậc 2 → 3 → 1, đang chọn liên kết
+  await p.click('#ptDel'); const f9 = await p.evaluate(() => ({ f: PT_MODEL.formula(PHANTU.mol()).text, b: PHANTU.mol().bonds.filter((b) => PHANTU.mol().atoms[b.a].el === 'C' && PHANTU.mol().atoms[b.b].el === 'C').length }));
+  check('chọn liên kết C–C, nút Xóa: bỏ liên kết, mỗi C tự thêm H → 2 CH₄', f9.b === 0 && f9.f === 'C₂H₈', JSON.stringify(f9));
+  // điện tích: NH₃ → chọn N → +1 → NH₄⁺; −1 hai lần → NH₂⁻; giới hạn +3
+  await p.evaluate(() => PHANTU.openKey('NH3')); await p.click('#ptEls [data-el="N"]'); P = await proj(); await cvAt(...P[0]);
+  await p.click('#ptQp'); const q1 = await p.evaluate(() => ({ f: PT_MODEL.formula(PHANTU.mol()).text, v: document.querySelector('#ptQv').textContent, sel: PHANTU.state.sel.join() }));
+  const nBadge = await p.evaluate(() => { const V = PHANTU.view; V.draw(); const c = document.querySelector('#ptCv'), q = V.proj[PHANTU.state.sel[0]], d = V.dpr; const rb = Math.max(7, Math.min(11, q[3] * 0.42)), x = Math.round((q[0] + q[3] * 0.72 + rb * 0.5) * d), y = Math.round((q[1] - q[3] * 0.72 - rb * 0.5) * d);
+    const px = c.getContext('2d').getImageData(x, y, 1, 1).data; return [px[0], px[1], px[2]]; });
+  await p.click('#ptQm'); await p.click('#ptQm'); const q2 = await p.evaluate(() => ({ f: PT_MODEL.formula(PHANTU.mol()).text, v: document.querySelector('#ptQv').textContent }));
+  for (let k = 0; k < 6; k++) await p.evaluate(() => PHANTU.build.charge(1));
+  const q3 = await p.evaluate(() => ({ q: PHANTU.mol().atoms[PHANTU.state.sel[0]].q, dis: document.querySelector('#ptQp').disabled }));
+  check('điện tích: N của NH₃ +1 → NH₄⁺ (nhãn đỏ cạnh N), −1 hai lần → NH₂⁻, dừng ở +3', q1.f === 'NH₄⁺' && q1.v === '+1' && nBadge[0] > 150 && nBadge[1] < 90 && q2.f === 'NH₂⁻' && q2.v === '−1' && q3.q === 3 && q3.dis,
+    JSON.stringify([q1, nBadge, q2, q3]));
   await p.click('#ptMode [data-k="xem"]'); check('về chế độ Xem', await p.evaluate(() => PHANTU.mode === 'xem' && document.querySelector('#v-phan-tu').dataset.mode === 'xem'));
   // 9. tốc độ vẽ: 200 nguyên tử
   const ms = await p.evaluate(() => { const M = PT_MODEL, m = M.make(); for (let i = 0; i < 200; i++) { M.addAtom(m, i % 3 ? 'H' : 'C', [Math.cos(i) * (i % 17) * 0.4, Math.sin(i * 1.3) * (i % 11) * 0.4, (i % 7) * 0.5]); if (i) M.setBond(m, i - 1, i, 1); }
@@ -170,7 +211,7 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
 
   // 9b. Dựng bằng ngón tay (màn chạm): chạm thêm nguyên tử, vuốt từ nguyên tử nối liên kết, chạm liên kết đổi bậc
   p = await open({ width: 820, height: 1000 }, { 'phs.phantu.last': JSON.stringify({ k: 'CH4', mode: 'dung' }) }, '#phan-tu', { hasTouch: true });
-  await p.evaluate(() => { const m = PHANTU.mol(); PT_MODEL.removeAtoms(m, m.atoms.map((_, i) => i)); PHANTU.view.redraw(); PHANTU.build.setEl('C'); });
+  await p.evaluate(() => { const m = PHANTU.mol(); PT_MODEL.removeAtoms(m, m.atoms.map((_, i) => i)); PHANTU.view.redraw(); PHANTU.build.setEl('C'); PHANTU.build.setAutoH(false); });
   await p.$eval('#ptCv', (c) => c.scrollIntoView({ block: 'center' })); await p.waitForTimeout(150);
   const tr = await p.$eval('#ptCv', (c) => { const q = c.getBoundingClientRect(); return [q.left, q.top, q.width, q.height]; }); const tx = tr[0] + tr[2] / 2, ty = tr[1] + tr[3] / 2;
   await p.touchscreen.tap(tx, ty); await p.waitForTimeout(150);

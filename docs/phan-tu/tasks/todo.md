@@ -49,17 +49,17 @@ Kế hoạch: [`tasks/plan.md`](plan.md). Spec: [`spec/`](../spec/capability-map
   - Kiểm tra: `UNIT` nhóm 11 (đổi bậc); `E2E` dựng C=C bằng chuột và bằng chạm.
   - Phụ thuộc: 2. Tệp: `M/model.js`, `M/build.js`, `M/render.js`, `tests/t_phantu.mjs`, `tests/t_phantu.js`.
 
-- [ ] **Việc 4: Xóa và điện tích hình thức** — S
+- [x] **Việc 4: Xóa và điện tích hình thức** — S — xong 28/11/2026
   - Chấp nhận:
-    - [ ] Nút Xóa, phím Delete / Backspace xóa nguyên tử đang chọn kèm liên kết và H của nó (`PT_MODEL.removeAtoms`), hoặc liên kết đang chọn.
-    - [ ] Ô điện tích −/+ trong −3…+3 khi chọn một nguyên tử; nhãn điện tích vẽ cạnh nguyên tử.
+    - [x] Nút Xóa, phím Delete / Backspace xóa nguyên tử đang chọn kèm liên kết và H của nó (`PT_MODEL.removeAtoms`), hoặc liên kết đang chọn.
+    - [x] Ô điện tích −/+ trong −3…+3 khi chọn một nguyên tử; nhãn điện tích vẽ cạnh nguyên tử.
   - Kiểm tra: `UNIT` nhóm 11 (xóa kèm H); `E2E` xóa O của ethanol, đặt N +1.
   - Phụ thuộc: 3. Tệp: `M/model.js`, `M/build.js`, `M/render.js`, `tests/t_phantu.mjs`, `tests/t_phantu.js`.
 
-- [ ] **Việc 5: Tự thêm H** — S
+- [x] **Việc 5: Tự thêm H** — S — xong 28/11/2026
   - Chấp nhận:
-    - [ ] Công tắc mặc định bật; sau mỗi thao tác chỉ thêm / bỏ H trên nguyên tử nặng vừa đổi; tọa độ nguyên tử nặng không đổi.
-    - [ ] Tắt thì không thêm / bỏ H.
+    - [x] Công tắc mặc định bật; sau mỗi thao tác chỉ thêm / bỏ H trên nguyên tử nặng vừa đổi; tọa độ nguyên tử nặng không đổi.
+    - [x] Tắt thì không thêm / bỏ H.
   - Kiểm tra: `E2E` 2 C + liên kết đôi → C₂H₄; tắt công tắc, dựng C–C → C₂.
   - Phụ thuộc: 4. Tệp: `M/build.js`, `M/view.html`, `M/en.js`, `tests/t_phantu.js`.
 
