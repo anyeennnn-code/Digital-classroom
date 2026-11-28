@@ -92,3 +92,7 @@ BITEX đưa cổng trao đổi dữ liệu vào repo `bitexedu/emulator880PLUS` 
 - Rời màn hình lỗi bằng EXE / Quay lại / OK / AC (không bằng ← →); con trỏ đặt ở chỗ lỗi. `EMU_FIX` đổi lời và phím tô sáng theo máy (`adapt880` trong `calc/fix.js`).
 
 Cập nhật: `BITEX_EXPORT_ORIGINS='https://557b50d1-da9b-4161-a92c-fc68e415b0e7.frame.claudeusercontent.com' python3 tools/emu_sync.py fx880plus`, dựng, `node tests/t_calc_880.js`, xuất bản (kèm mọi đường dẫn trong `dist/kem.json`).
+
+## Đồng bộ 28/11/2026 (phiên bản 105)
+
+fx-580VN X lấy từ nhánh `codex/bugs-2111` của BITEX (commit `3a826ae`, bản qa.1 đã phát hành trên website; `main` vẫn ở `4060792`). Cổng `bridge.js` không đổi. Khi BITEX gộp vào `main`: `BITEX_EXPORT_ORIGINS='…' python3 tools/emu_sync.py fx580vnx` (không cần bản clone).

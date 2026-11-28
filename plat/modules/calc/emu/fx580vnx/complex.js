@@ -60,6 +60,7 @@ function complexArgument(a, angleUnit) {
 }
 
 function complexPowInteger(base, exponent) {
+  if (base.re === 0 && base.im === 0 && exponent === 0) throw new EngineError('Math ERROR');
   if (!Number.isInteger(exponent) || exponent <= -1e10 || exponent >= 1e10) {
     throw new EngineError('Math ERROR');
   }
@@ -135,6 +136,7 @@ function tokenizeComplex(expr) {
     }
     if (VARIABLE_NAMES.includes(ch)) { tokens.push({ type: 'VARIABLE', name: ch }); i++; continue; }
     if (ch === 'i') { tokens.push({ type: 'IMAGINARY' }); i++; continue; }
+    if (ch === 'e') { tokens.push({ type: 'EULER' }); i++; continue; }
     if (ch === '+') { tokens.push({ type: 'PLUS' }); i++; continue; }
     if (ch === '-') { tokens.push({ type: 'MINUS' }); i++; continue; }
     if (ch === '×') { tokens.push({ type: 'MUL' }); i++; continue; }
@@ -167,6 +169,16 @@ function evaluateComplexExpression(expr, ansValue, angleUnit, variables, numberF
   let pos = 0;
   const ans = ansValue || complexNumber(0, 0);
   const unit = ['deg', 'rad', 'grad'].includes(angleUnit) ? angleUnit : 'deg';
+  // BUG-097: check the calculator's range after each expression operation,
+  // separately for re/im. Formatting alone must not hide a value that Ans,
+  // STO, a later multiplication, or division can still use.
+  const checked = value => {
+    const component = number => {
+      if (!isCalculatorNumber(number)) throw new EngineError('Math ERROR');
+      return Math.abs(number) < 1e-99 ? 0 : number;
+    };
+    return complexNumber(component(value.re), component(value.im));
+  };
 
   function peek() {
     return pos < tokens.length ? tokens[pos].type : null;
@@ -177,7 +189,7 @@ function evaluateComplexExpression(expr, ansValue, angleUnit, variables, numberF
   }
 
   function isImplicitMultTrigger() {
-    return ['NUMBER', 'ANS', 'VARIABLE', 'IMAGINARY', 'LPAREN', 'SQRT', 'CBRT',
+    return ['NUMBER', 'ANS', 'VARIABLE', 'IMAGINARY', 'EULER', 'LPAREN', 'SQRT', 'CBRT',
       'CONJG', 'ARG', 'ABS', 'REP', 'IMP', 'ROUND', 'INT', 'INTG'].includes(peek());
   }
 
@@ -191,12 +203,16 @@ function evaluateComplexExpression(expr, ansValue, angleUnit, variables, numberF
   }
 
   function requireReal(value) {
-    const normalized = normalizeComplex(value);
+    const normalized = checked(value);
     if (normalized.im !== 0) throw new EngineError('Math ERROR');
     return normalized.re;
   }
 
   function parseAtom() {
+    return checked(parseAtomValue());
+  }
+
+  function parseAtomValue() {
     const type = peek();
     if (type === 'NUMBER') return complexNumber(advance().value, 0);
     if (type === 'VARIABLE') {
@@ -205,6 +221,7 @@ function evaluateComplexExpression(expr, ansValue, angleUnit, variables, numberF
     }
     if (type === 'ANS') { advance(); return complexNumber(ans.re, ans.im); }
     if (type === 'IMAGINARY') { advance(); return complexNumber(0, 1); }
+    if (type === 'EULER') { advance(); return complexNumber(Math.E, 0); }
     if (type === 'LPAREN') {
       advance();
       const value = parseExpression();
@@ -215,8 +232,7 @@ function evaluateComplexExpression(expr, ansValue, angleUnit, variables, numberF
     if (type === 'SQRT') {
       advance();
       const value = requireReal(parseFunctionArgument());
-      if (value < 0) throw new EngineError('Math ERROR');
-      return complexNumber(Math.sqrt(value), 0);
+      return value < 0 ? complexNumber(0, Math.sqrt(-value)) : complexNumber(Math.sqrt(value), 0);
     }
     if (type === 'CBRT') {
       advance();
@@ -257,13 +273,13 @@ function evaluateComplexExpression(expr, ansValue, angleUnit, variables, numberF
   function parsePowerBase() {
     let value = parseAtom();
     while (true) {
-      if (peek() === 'SQUARE') { advance(); value = complexMul(value, value); }
+      if (peek() === 'SQUARE') { advance(); value = checked(complexMul(value, value)); }
       else if (peek() === 'CUBE') {
         advance();
-        value = complexMul(complexMul(value, value), value);
+        value = checked(complexMul(complexMul(value, value), value));
       } else if (peek() === 'RECIPROCAL') {
         advance();
-        value = complexDiv(complexNumber(1, 0), value);
+        value = checked(complexDiv(complexNumber(1, 0), value));
       } else break;
     }
     return value;
@@ -275,20 +291,22 @@ function evaluateComplexExpression(expr, ansValue, angleUnit, variables, numberF
     advance();
     const exponentStart = pos;
     const exponent = requireReal(parsePower());
-    if (Number.isInteger(exponent)) return complexPowInteger(base, exponent);
+    if (Number.isInteger(exponent)) return checked(complexPowInteger(base, exponent));
     // CASIO 2026-11-16: Complex vẫn tính lũy thừa thực có số mũ phân số.
     // Cơ số có phần ảo vẫn giới hạn ở đường lũy thừa nguyên.
     const real = requireReal(base);
     const value = real < 0
       ? negativeBaseRationalPower(real, tokens.slice(exponentStart, pos), unit)
       : Math.pow(real, exponent);
-    return normalizeComplex(complexNumber(value, 0));
+    return checked(complexNumber(value, 0));
   }
 
   function parseImplicitFactor() {
-    const factor = () => parseLineFraction(peek, advance, parsePower, {add:complexAdd,divide:complexDiv,negate:complexNeg});
+    const factor = () => parseLineFraction(peek, advance, parsePower, {
+      add: (a,b) => checked(complexAdd(a,b)), divide: (a,b) => checked(complexDiv(a,b)), negate: complexNeg
+    });
     let value = factor();
-    while (isImplicitMultTrigger()) value = complexMul(value, factor());
+    while (isImplicitMultTrigger()) value = checked(complexMul(value, factor()));
     return value;
   }
 
@@ -300,18 +318,18 @@ function evaluateComplexExpression(expr, ansValue, angleUnit, variables, numberF
     return parseImplicitFactor();
   }
 
-  function parseUnary() {const value=parseBeforeConversion();return peek()==='CONVERSION'?parseUnitConversionSuffix(value,peek,advance,parsePower,isImplicitMultTrigger,unitConversionArithmetic('complex')):value;}
+  function parseUnary() {const value=parseBeforeConversion();return peek()==='CONVERSION'?checked(parseUnitConversionSuffix(value,peek,advance,parsePower,isImplicitMultTrigger,unitConversionArithmetic('complex'))):value;}
 
   function parseTerm() {
     let value = parseUnary();
     while (true) {
-      if (peek() === 'MUL') { advance(); value = complexMul(value, parseUnary()); }
-      else if (peek() === 'DIV') { advance(); value = complexDiv(value, parseUnary()); }
+      if (peek() === 'MUL') { advance(); value = checked(complexMul(value, parseUnary())); }
+      else if (peek() === 'DIV') { advance(); value = checked(complexDiv(value, parseUnary())); }
       else if (peek() === 'POLAR') {
         advance();
         const radius = requireReal(value);
         const angle = requireReal(parseUnary());
-        value = complexFromPolar(radius, angle, unit);
+        value = checked(complexFromPolar(radius, angle, unit));
       }
       else break;
     }
@@ -321,8 +339,8 @@ function evaluateComplexExpression(expr, ansValue, angleUnit, variables, numberF
   function parseExpression() {
     let value = parseTerm();
     while (true) {
-      if (peek() === 'PLUS') { advance(); value = complexAdd(value, parseTerm()); }
-      else if (peek() === 'MINUS') { advance(); value = complexSub(value, parseTerm()); }
+      if (peek() === 'PLUS') { advance(); value = checked(complexAdd(value, parseTerm())); }
+      else if (peek() === 'MINUS') { advance(); value = checked(complexSub(value, parseTerm())); }
       else break;
     }
     return value;
@@ -334,9 +352,9 @@ function evaluateComplexExpression(expr, ansValue, angleUnit, variables, numberF
   return result;
 }
 
-function complexDisplayNumber(value, numberFormat) {
+function complexDisplayNumber(value, numberFormat, allowRadical = true) {
   const radical = simpleComplexRadical(value);
-  if (radical !== null && (!numberFormat || numberFormat.kind === 'norm')) return radical;
+  if (allowRadical && radical !== null && (!numberFormat || numberFormat.kind === 'norm')) return radical;
   return formatNumber(normalizeComplexComponent(value), numberFormat).replace(/^-/, '−');
 }
 
@@ -415,7 +433,7 @@ function formatComplexRect(value, numberFormat, exactComponents, roundedComponen
       return (fraction.num < 0n ? '−' : '') + bigAbs(fraction.num) + '/' + fraction.den;
     }
     return complexDisplayNumber(component, format);
-  } : exactComponents ? complexExactDisplayNumber : complexDisplayNumber;
+  } : exactComponents ? complexExactDisplayNumber : (component, format) => complexDisplayNumber(component, format, false);
   const displayNumber=(component,format)=>preserveSmall && component!==0 && Math.abs(component)<1e-12
     ? formatNumber(component,format).replace(/^-/, '−') : normalDisplay(component,format);
   if (im === 0) return displayNumber(re, numberFormat);
