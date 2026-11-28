@@ -15,6 +15,8 @@ Phân hệ `#phan-tu` (module `plat/modules/phantu/`) là trình xem và dựng 
 | 3 | 104 | Chế độ VSEPR (AXₙEₘ, lai hóa, σ/π), cis/trans (nhận biết, đổi), bài “dự đoán – dựng – kiểm tra” |
 | 4 | 105 | Tinh thể NaCl (nhân ô, đếm ion), phức chất tứ diện / vuông phẳng / bát diện, đồng phân cis/trans của phức |
 
+Spec chi tiết của đợt 2–4 (duyệt 28/11/2026) ở [`spec/`](spec/capability-map.md): [`SPEC-chung.md`](spec/SPEC-chung.md), [`SPEC-dung-sua.md`](spec/SPEC-dung-sua.md), [`SPEC-vsepr-cistrans.md`](spec/SPEC-vsepr-cistrans.md), [`SPEC-tinh-the-phuc-chat.md`](spec/SPEC-tinh-the-phuc-chat.md). Kế hoạch thực hiện: [`tasks/plan.md`](tasks/plan.md), danh sách việc: [`tasks/todo.md`](tasks/todo.md). Khi làm xong một đợt, phần đặc tả của đợt đó được chép vào tệp này.
+
 ## Căn cứ chương trình (Thông tư 32/2018, số dòng theo tệp giáo viên gửi)
 
 | Yêu cầu cần đạt | Dòng | Tính năng | Đợt |
