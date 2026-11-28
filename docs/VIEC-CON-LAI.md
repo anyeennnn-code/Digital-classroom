@@ -7,6 +7,7 @@ Cập nhật ngày 16/11/2026, sau phiên bản 57, theo quyết định của g
 | # | Việc | Hiện trạng | Ưu tiên |
 |---|---|---|---|
 | 1.1 | Cổng xuất dữ liệu cho nút “Gửi sang ToánPad” | Xong phía kỹ thuật (phiên bản 51): bản giả lập đã đóng gói với origin của trang `https://557b50d1-da9b-4161-a92c-fc68e415b0e7.frame.claudeusercontent.com`. Giáo viên đã thử trên trang thật: chạy được (16/11/2026). **Còn:** báo BITEX địa chỉ trang đã khai báo (tài liệu BITEX: origin “được BITEX phê duyệt”) | Trung bình |
+| 1.5 | Cổng trao đổi dữ liệu cho bản giả lập fx-880BTG PLUS (repo `bitexedu/emulator880PLUS`, công khai) | Bản vá đề xuất đã viết (28/11/2026): `docs/may-tinh/emulator880plus-cong-trao-doi-du-lieu.patch` (1 commit trên `1c53b6f`, áp sạch, bộ kiểm 6 699/6 699 đạt), tài liệu `docs/may-tinh/CONG-TRAO-DOI-DU-LIEU-880.md`. Cùng giao thức với 580 nên `EMU_LINK`, `EMU_FIX` dùng lại được (đã thử trên máy: Gửi sang ToánPad, Cách sửa lỗi thao tác). **Còn:** giáo viên gửi BITEX; khi BITEX đưa vào repo thì thêm model 880 vào Phòng Học Số (emu_sync nhánh chép `web/`, điền origin vào thẻ meta; câu hướng dẫn sửa lỗi theo phím 880) | Cao |
 | 1.3 | Nhánh `cong-xuat-du-lieu` (1 commit) trong bản clone `/home/user/bitexedu/emulator580` | Không cần nữa: BITEX đã tự đưa cổng vào repo | Bỏ |
 
 ## 2. Chờ giáo viên đưa phương án
