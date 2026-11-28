@@ -56,5 +56,14 @@ I18N.add({
 'Chọn chủ đề bài học: liên kết hóa học, VSEPR, đồng phân, hydrocarbon…':'Pick a lesson topic: chemical bonding, VSEPR, isomers, hydrocarbons…',
 'Thư viện theo bài':'Lesson library','Phân tử xếp theo bài học của chương trình Hóa học 2018; bấm để mở.':'Molecules grouped by lesson of the 2018 Chemistry curriculum; click to open.',
 'Mô hình 3D':'3D model','Kéo để xoay, lăn chuột để phóng to; bấm nguyên tử để xem kiểu VSEPR, bấm thêm để đo góc.':'Drag to rotate, scroll to zoom; click an atom to see its VSEPR type, click more atoms to measure angles.',
-'Kiểu mô hình, nhãn':'Model style, labels','Đổi que – bi / đặc / que, hiện nhãn, cặp electron không liên kết.':'Switch ball-and-stick / space-filling / sticks, show labels and lone pairs.'
+'Kiểu mô hình, nhãn':'Model style, labels','Đổi que – bi / đặc / que, hiện nhãn, cặp electron không liên kết.':'Switch ball-and-stick / space-filling / sticks, show labels and lone pairs.',
+'Liên kết σ / π':'σ / π bonds','Bấm một liên kết đôi C=C để xem nhóm thế và đồng phân cis / trans.':'Click a C=C double bond to see its substituents and cis / trans isomerism.',
+'Nhãn cis/trans':'cis/trans labels','Liên kết đang chọn':'Selected bond','Loại liên kết':'Bond type','Liên kết đơn':'Single bond','Liên kết đôi':'Double bond','Liên kết ba':'Triple bond',
+'Đồng phân cis / trans chỉ xét ở liên kết đôi C=C.':'cis / trans isomerism is only considered for C=C double bonds.','Nhóm thế trên':'Substituents on',
+'Liên kết đôi nằm trong vòng: không xét cis / trans, không đổi được.':'The double bond is in a ring: cis / trans is not considered and cannot be switched.',
+'Không có đồng phân hình học vì {a} có hai nhóm thế giống nhau ({g}). Điều kiện: mỗi nguyên tử C của liên kết đôi phải mang hai nhóm thế khác nhau (a ≠ b, c ≠ d).':'No geometric isomers because {a} carries two identical substituents ({g}). Condition: each C atom of the double bond must carry two different substituents (a ≠ b, c ≠ d).',
+'Không có đồng phân hình học: một nguyên tử C của liên kết đôi chưa đủ hai nhóm thế.':'No geometric isomers: one C atom of the double bond does not have two substituents.',
+'Đồng phân cis: hai nhóm thế mạch chính ở cùng một phía của liên kết đôi.':'cis isomer: the two main-chain substituents are on the same side of the double bond.',
+'Đồng phân trans: hai nhóm thế mạch chính ở hai phía của liên kết đôi.':'trans isomer: the two main-chain substituents are on opposite sides of the double bond.',
+'Đổi cis ↔ trans':'Switch cis ↔ trans'
 });

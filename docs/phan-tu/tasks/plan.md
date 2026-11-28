@@ -66,10 +66,10 @@ Giáo viên duyệt spec mà chưa trả lời câu hỏi mở, nên kế hoạc
 ### Đợt 3 — VSEPR, cis/trans, bài dự đoán (phiên bản 104), nhánh mới từ `main` sau khi gộp đợt 2
 
 - [x] Việc 13: Chế độ VSEPR và cột thông tin nguyên tử trung tâm
-- [ ] Việc 14: Tô σ / π
-- [ ] Việc 15: Nhãn và đổi cis/trans trên C=C
+- [x] Việc 14: Tô σ / π
+- [x] Việc 15: Nhãn và đổi cis/trans trên C=C
 
-**Checkpoint B:** VSEPR đúng bộ ca vàng, σ/π và cis/trans đúng với mọi phân tử thư viện.
+**Checkpoint B:** VSEPR đúng bộ ca vàng, σ/π và cis/trans đúng với mọi phân tử thư viện. — đạt 28/11/2026.
 
 - [ ] Việc 16: Đề bài tập và hàm chấm (hàm thuần)
 - [ ] Việc 17: Luồng làm bài trên giao diện, lưu `phantu.tasks`

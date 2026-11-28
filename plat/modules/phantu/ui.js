@@ -18,7 +18,7 @@ function hook(md,name){ const f=md&&md.h[name]; if(!f) return; try{ f(EXT); }cat
 /* đổi chế độ: giữ phân tử, góc nhìn, lịch sử; chế độ không có thì không đổi */
 function setMode(id){ const md=modeOf(id); if(!md) return false; if(!ready){ S.mode=id; return true; }
   const old=modeOf(S.mode); if(old&&old.id!==id) hook(old,'leave');
-  S.mode=id; const v=$('#v-phan-tu'); if(v) v.dataset.mode=id; modeBar(); if(!old||old.id!==id) hook(md,'enter'); info(); persist(); return true; }
+  S.mode=id; const v=$('#v-phan-tu'); if(v) v.dataset.mode=id; modeBar(); if(!old||old.id!==id) hook(md,'enter'); info(); persist(); emit('mode'); return true; }
 /* thông báo phân tử đổi: PHANTU.onChange(fn) – fn({mol, reason}); trả hàm hủy đăng kí */
 const LIS=[];
 function onChange(fn){ LIS.push(fn); return ()=>{ const i=LIS.indexOf(fn); if(i>=0) LIS.splice(i,1); }; }

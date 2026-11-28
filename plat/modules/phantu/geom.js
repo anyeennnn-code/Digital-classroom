@@ -202,10 +202,29 @@ function flipCisTrans(m,k){ const b=m.bonds[k]; if(!b||b.o!==2) return false; if
   const o=P(m.atoms[b.a]), ax=unit(sub(P(m.atoms[b.b]),o));
   side.forEach(i=>{ setP(m.atoms[i],add(o,rotAxis(sub(P(m.atoms[i]),o),ax,Math.PI))); }); return true; }
 
+/* ---------- σ / π (đợt 3, Việc 14): liên kết đơn 1σ; đôi 1σ + 1π; ba 1σ + 2π; liên kết cho – nhận 1σ ---------- */
+function sigmaPi(m){ let sg=0, pi=0; const bonds=m.bonds.map((b,k)=>{ const o=b.d?1:(b.o||1); sg+=1; pi+=o-1; return {k:k,s:1,p:o-1}; }); return {sigma:sg,pi:pi,bonds:bonds}; }
+
+/* ---------- nhóm thế quanh liên kết đôi (đợt 3, Việc 15) ---------- */
+/* công thức của nhóm thế bắt đầu ở nguyên tử j, không đi ngược qua parent (vd. −CH₃, −C₂H₅, −Cl, −H) */
+function fragFormula(m,j,parent){ const seen=new Set([parent]), st=[j], c={}; while(st.length){ const x=st.pop(); if(seen.has(x)) continue; seen.add(x); const el=m.atoms[x].el; c[el]=(c[el]||0)+1;
+    M.nb(m,x).forEach(y=>{ if(!seen.has(y.j)) st.push(y.j); }); }
+  const ks=Object.keys(c).sort((x,y)=>x==='C'?-1:y==='C'?1:x==='H'?-1:y==='H'?1:(x<y?-1:1));
+  return ks.map(k=>k+(c[k]>1?M.sub(c[k]):'')).join(''); }
+/* chi tiết cis/trans của liên kết k: nhóm a, b trên nguyên tử thứ nhất, c, d trên nguyên tử thứ hai; kết luận hoặc lí do */
+function ctDetail(m,k){ const b=m.bonds[k]; if(!b) return null; const A=m.atoms[b.a], B=m.atoms[b.b];
+  const r=cisTrans(m,k), sideA=M.nb(m,b.a).filter(x=>x.j!==b.b).map(x=>({j:x.j,f:fragFormula(m,x.j,b.a)})), sideB=M.nb(m,b.b).filter(x=>x.j!==b.a).map(x=>({j:x.j,f:fragFormula(m,x.j,b.b)}));
+  const cc=A.el==='C'&&B.el==='C'&&b.o===2;
+  const out={k:k,a:b.a,b:b.b,cc:cc,o:b.o,sideA:sideA,sideB:sideB,ok:!!r.ok,why:r.why||null,type:r.ok?r.type:null,ring:b.o===2&&inRing(m,b.a,b.b),phi:r.phi};
+  if(r.why==='same') out.sameAt=r.side;
+  return out; }
+/* các liên kết C=C ngoài vòng có đồng phân hình học: [{k, type}] – dùng để ghi nhãn cis / trans trên hình */
+function ctLabels(m){ const r=[]; m.bonds.forEach((b,k)=>{ if(b.o!==2||m.atoms[b.a].el!=='C'||m.atoms[b.b].el!=='C') return; const c=cisTrans(m,k); if(c.ok&&!c.ring) r.push({k:k,type:c.type}); }); return r; }
+
 /* tâm hình học và bán kính bao */
 function bounds(m){ if(!m.atoms.length) return {c:[0,0,0],r:1}; const c=mul(m.atoms.reduce((s,a)=>add(s,P(a)),[0,0,0]),1/m.atoms.length);
   let r=0; m.atoms.forEach(a=>{ r=Math.max(r,len(sub(P(a),c))+D.get(a.el).rv*0.6); }); return {c:c,r:Math.max(r,1.2)}; }
 
 window.PT_GEOM={sub,add,mul,dot,cross,len,unit,rotAxis,perp,P,TEMPL,domains,shape,hyb,refAngle,vseprInfo,EGEOM,lonePairDirs,freeDir,bondLen,attach,addHydrogens,removeHydrogens,fixHydrogens,attachGroup,GROUPS,
-  dist,angle,dihedral,relax,cisTrans,flipCisTrans,inRing,bounds};
+  dist,angle,dihedral,relax,cisTrans,flipCisTrans,inRing,bounds,sigmaPi,fragFormula,ctDetail,ctLabels};
 })();
