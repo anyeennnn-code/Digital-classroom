@@ -53,7 +53,7 @@ Cách rà: tìm theo các từ khóa `tham khảo`, `lí thuyết`, `lý thuyế
 - **2.7. Thanh 3 bước.**
   - Bước 3 “Kết luận” đến khi bấm Kết thúc và xem đáp án, hoặc khi khung kết quả có kết luận Đạt / Chưa đạt. Mọi bài Vật lí, Hóa học, Sinh học đều tới được bước 3.
   - Đã sửa thêm một lỗi cũ: `steps.js` đọc `window.BENCH`, nhưng `BENCH` khai báo bằng `const` nên không có trên `window`. Vì vậy bàn có thiết bị mà chưa mở bài vẫn bị xem là bước 1.
-  - Chưa có máy trạng thái riêng `LabCore` (để tới giai đoạn 6).
+  - Lõi trạng thái `LabCore` tách riêng ở phiên bản 109 (`labcore/lab_core.js`).
 - **2.8. Hóa học: chọn lượng mỗi lần thả** (1 giọt 0,05 mL, lượng chuẩn ×1, ×5 – trong các nút của dụng cụ chứa). Nhật kí ghi “Lần n: thêm … (lượng) vào …” theo đúng thứ tự từng dụng cụ.
   - Phản ứng vẫn tính theo tổng lượng chất, chưa phụ thuộc thứ tự thêm (ví dụ NaOH vào AlCl₃ khác AlCl₃ vào NaOH). Việc này thuộc giai đoạn 3.
 - **2.9. Móc luật an toàn**: `run('safety', s, {k:'drop', t, target})` gọi trước mỗi lần thả hóa chất. Môn nào trả về một câu thì câu đó vào nhật kí dạng cảnh báo. Giai đoạn 4 sẽ viết các luật.

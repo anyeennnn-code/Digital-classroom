@@ -7,7 +7,9 @@ const URL = 'file://' + path.resolve('dist/index.html');
 const OLD = { // dữ liệu của người dùng trước khi tách: bài đã lưu, bàn Toán đang mở, môn Toán đang chọn
   'phs.bench.saved': JSON.stringify([{ n: 'Xúc xắc lớp 7A', subj: 'toan', at: 1, d: { bench: 'xs', items: [{ id: 'a', t: 'khong-co', x: 1, y: 1, p: {} }], wires: [], x: {} } }, { n: 'Mạch của tôi', subj: 'ly', at: 2, d: { bench: 'dien', items: [], wires: [], x: {} } }]),
   'phs.bench.subj': '"toan"', 'phs.bench.toan': JSON.stringify({ bench: 'tk', items: [], wires: [], x: { title_tk: 'Mẫu số liệu ghép nhóm, histogram' } }),
-  'phs.bench.simk.ly': '"proj"', 'phs.bench.ly': JSON.stringify({ bench: 'song', items: [], wires: [], x: { title_song: 'Sóng dừng trên dây' } }) };
+  'phs.bench.simk.ly': '"proj"', 'phs.bench.ly': JSON.stringify({ bench: 'song', items: [], wires: [], x: { title_song: 'Sóng dừng trên dây' } }),
+  // bài đã lưu kiểu cũ của chế độ Mô phỏng (bàn thí nghiệm): một bài có mẫu cùng tên, thông số f = 30 Hz trên máy phát; một bài tự lắp không có mẫu
+  'phs.mophong.saved': JSON.stringify([{ n: 'Sóng dây của tôi', subj: 'ly', at: 3, d: { bench: 'song', items: [{ id: 'g', t: 'gen', x: 1, y: 1, p: { f: 30, L: 9 } }], wires: [], x: { title_song: 'Sóng dừng trên dây', tpl_song: 'Sóng dừng trên dây' } } }, { n: 'Bàn sinh tự lắp', subj: 'sinh', at: 4, d: { bench: 'dt', items: [], wires: [], x: {} } }]) };
 (async () => {
   const b = await chromium.launch(); const errs = [];
   const open = async (vp, hash, init) => { const p = await b.newPage({ viewport: vp }); p.on('pageerror', (e) => errs.push(e.message));
@@ -17,7 +19,7 @@ const OLD = { // dữ liệu của người dùng trước khi tách: bài đã 
   const lib = (p) => p.evaluate(() => Array.from(document.querySelectorAll('#v-mo-phong #bdLib [data-lk=mp], #v-mo-phong #mp2Lib [data-lk=mp]')).map((x) => ({ v2: !!x.dataset.v2, id: x.dataset.id, s: x.dataset.s, n: x.firstChild.textContent, cur: x.getAttribute('aria-current'), conv: !!x.querySelector('.mpb.conv'), sub: x.querySelector('small').textContent })));
 
   let p = await open({ width: 1440, height: 900 }, 'mo-phong', OLD);
-  const MIG = await p.evaluate(() => ({ mp: store.get('mophong.saved', []).map((x) => x.n), tn: store.get('bench.saved', []).map((x) => x.n), mpToan: !!store.get('bench.mp.toan', null), oldToan: store.get('bench.toan', null), subj: store.get('bench.subj'), simk: store.get('bench.mp.simk.ly'), oldsimk: store.get('bench.simk.ly', null), lyMp: !!store.get('bench.mp.ly', null) }));
+  const MIG = await p.evaluate(() => ({ mp: store.get('mophong.saved', []).map((x) => [x.n, x.v2, x.id, x.cfg && x.cfg.p]), tn: store.get('bench.saved', []).map((x) => x.n), mpLeft: ['toan', 'ly'].filter((k) => store.get('bench.mp.' + k, null) || store.get('bench.mp.simk.' + k, null)), oldToan: store.get('bench.toan', null), subj: store.get('bench.subj'), oldsimk: store.get('bench.simk.ly', null), conv: store.get('mophong.v2conv', 0) }));
   let r = await p.evaluate(() => ({ rail: Array.from(document.querySelectorAll('#side a[data-v]')).map((a) => a.dataset.v), cur: document.querySelector('#side a[aria-current]')?.dataset.v,
     h1: document.querySelector('#v-mo-phong .vhead h1').textContent, intro: document.querySelector('#v-mo-phong .vhead p').textContent, subj: Array.from(document.querySelectorAll('#mpSubj button')).map((x) => x.textContent),
     mod: getComputedStyle(document.querySelector('#v-mo-phong')).getPropertyValue('--mod').trim(), mc: document.querySelector('#side a[data-v="mo-phong"]').style.getPropertyValue('--mc'), n: MOPHONG.items.length }));
@@ -54,10 +56,17 @@ const OLD = { // dữ liệu của người dùng trước khi tách: bài đã 
 
   // dữ liệu cũ đã chuyển
   r = MIG;
-  check('Chuyển dữ liệu cũ: bài đã lưu của bàn Toán sang Mô phỏng, bài Vật lí ở lại; bàn Toán, bàn Sóng dừng, mô phỏng ném xiên đang mở chuyển sang khóa của Mô phỏng', r.mp.join() === 'Xúc xắc lớp 7A' && r.tn.join() === 'Mạch của tôi' && r.mpToan && r.oldToan === null && r.subj === 'ly' && r.simk === 'proj' && r.oldsimk === null && r.lyMp, JSON.stringify(r));
+  check('Chuyển dữ liệu cũ: bài đã lưu của bàn Toán sang Mô phỏng, bài Vật lí ở lại Thí nghiệm ảo; bàn đang mở kiểu cũ của Mô phỏng không còn', r.tn.join() === 'Mạch của tôi' && r.mpLeft.length === 0 && r.oldToan === null && r.subj === 'ly' && r.oldsimk === null && r.conv === 1, JSON.stringify(r));
+  const byN = Object.fromEntries(r.mp.map((x) => [x[0], x]));
+  check('Phiên bản 109: mọi bài đã lưu kiểu cũ thành bài lưu của khung mới (v2) – bài Toán (nhóm xs, không có tên mẫu) gắn mục đầu của nhóm Xác suất; bài tự lắp gắn mục đầu nhóm cùng tên bàn', r.mp.length === 3 && r.mp.every((x) => x[1] === 1) && /^toan\.xs\./.test(byN['Xúc xắc lớp 7A'][2]) && /^sinh\.dt\./.test(byN['Bàn sinh tự lắp'][2]), JSON.stringify(r.mp));
+  check('Bài có mẫu cùng tên mở đúng mục ly.song.song-dung, giữ thông số trùng tên trong khoảng (f = 30 Hz), bỏ thông số ngoài khoảng (L = 9 m)', byN['Sóng dây của tôi'][2] === 'ly.song.song-dung' && JSON.stringify(byN['Sóng dây của tôi'][3]) === '{"f":30}', JSON.stringify(byN['Sóng dây của tôi']));
   await p.click('#mpSubj [data-k=toan]'); await p.waitForTimeout(250);
   r = await p.evaluate(() => Array.from(document.querySelectorAll('#v-mo-phong :is(#bdLib,#mp2Lib) [data-lk=saved]')).map((x) => x.firstChild.textContent));
   check('Bài đã lưu của bàn Toán hiện ở nhóm “Mô phỏng đã lưu” của môn Toán', r.join() === 'Xúc xắc lớp 7A', JSON.stringify(r));
+  await p.click('#mpSubj [data-k=ly]'); await p.waitForTimeout(250);
+  await p.evaluate(() => Array.from(document.querySelectorAll('#v-mo-phong [data-lk=saved]')).find((x) => x.firstChild.textContent === 'Sóng dây của tôi').click()); await p.waitForTimeout(300);
+  r = await p.evaluate(() => ({ cur: MPS2.cur, f: MPS2.state && MPS2.state.p.f, L: MPS2.state && MPS2.state.p.L, bench: !!document.querySelector('#v-mo-phong #bdWrap') }));
+  check('Bấm bài đã chuyển: mở khung mới đúng mục, f = 30 Hz, L mặc định 1,2 m; Mô phỏng không còn gắn bàn thí nghiệm cũ', r.cur === 'ly.song.song-dung' && r.f === 30 && r.L === 1.2 && !r.bench, JSON.stringify(r));
 
   // Thí nghiệm ảo
   await p.evaluate(() => { location.hash = '#thi-nghiem'; }); await p.waitForTimeout(900);

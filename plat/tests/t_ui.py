@@ -1,52 +1,44 @@
-import asyncio,os,sys
+"""Giao diện chung ở 1360 px và 400 px (phiên bản 109):
+Thí nghiệm ảo – 3 môn, mỗi môn mở được bàn, hàng chủ đề, thư viện bài, kho dụng cụ; mô phỏng hoàn chỉnh cũ (LAB) không còn ở Thí nghiệm ảo;
+Mô phỏng – 8 mục từng là mô phỏng hoàn chỉnh (con lắc đơn, ném xiên, chuẩn độ, cân bằng phương trình, Mendel, quần thể, xác suất, π)
+mở trên khung mới, không gắn bàn thí nghiệm cũ, không có nút sang ToánPad; không cuộn ngang; không lỗi JavaScript.
+Chạy trong plat: python3 tests/t_ui.py"""
+import asyncio
 from playwright.async_api import async_playwright
-D=os.path.abspath('dist')
+from _pwk import check, done, launch, page
+
+IDS = ['ly.song.con-lac-don', 'ly.co.nem-xien', 'hoa.td.chuan-do-ph', 'hoa.cc.can-bang-phuong-trinh', 'sinh.dt.lai-mendel', 'sinh.st.tang-truong-quan-the', 'toan.xs.xac-suat-thuc-nghiem', 'toan.xs.uoc-luong-pi']
+
+
 async def main():
-    open(D+'/w.html','w',encoding='utf-8').write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>'+open(D+'/index.html',encoding='utf-8').read()+'</body></html>')
+    errs = []
     async with async_playwright() as p:
-        b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1360,'height':900})
-        errs=[]; pg.on('pageerror',lambda e:errs.append('PE:'+str(e))); pg.on('console',lambda m: errs.append('C:'+m.text[:200]) if m.type=='error' and 'net::' not in m.text else None)
-        await pg.route('**/*',lambda r: r.continue_() if r.request.url.startswith('file') else r.abort())
-        await pg.goto('file://'+D+'/w.html'); await pg.wait_for_timeout(600)
-        steps=sys.argv[1] if len(sys.argv)>1 else 'home,lab,toan'
-        # mô phỏng hoàn chỉnh nằm trong thư viện bài của Thí nghiệm ảo (nút data-lk=sim), mở ra trong #simHost
-        async def sim(k):
-            await pg.evaluate(f"(()=>{{ const b=document.querySelector('#bdLib [data-lk=sim][data-li={k}]'); const d=b&&b.closest('details'); if(d) d.open=true; }})()")
-            await pg.click(f'#bdLib [data-lk=sim][data-li={k}]'); await pg.wait_for_timeout(300)
-        for st in steps.split(','):
-            if st=='home':
-                await pg.screenshot(path='s_home.png',full_page=True)
-            if st=='lab':
-                await pg.evaluate("location.hash='thi-nghiem'"); await pg.wait_for_timeout(400)
-                for s in ['ly','hoa','sinh','toan']:
-                    await pg.click(f'#bdSubj [data-k={s}]'); await pg.wait_for_timeout(300)
-                    ks=await pg.evaluate("Array.from(document.querySelectorAll('#bdLib [data-lk=sim]')).map(b=>b.dataset.li)")
-                    print('SIMS',s,ks)
-                    for k in ks:
-                        await sim(k)
-                        root=f'#simHost>[data-sb="{k}"]'
-                        # actions
-                        acts={'pend':['#pRun'],'proj':['#jGo'],'titr':['[data-dv="5"]','[data-dv="5"]','[data-dv="1"]'],'mend':['#mMode [data-k="2"]','[data-n="1000"]'],'prob':['[data-k="1000"]'],'pi':['[data-m="10000"]'],'pop':['#qMode [data-k="lv"]'],'bal':[]}
-                        for a in acts.get(k,[]):
-                            await pg.click(root+' '+a); await pg.wait_for_timeout(200)
-                        if k in('pend','proj'): await pg.wait_for_timeout(2600)
-                        if k=='pend': await pg.click(root+' #pRec')
-                        await pg.screenshot(path=f's_lab_{k}.png',full_page=True)
-                        if k=='bal':
-                            for ex in await pg.locator(root+' [data-ex]').all():
-                                await ex.click(); await pg.wait_for_timeout(80); t=(await pg.inner_text(root+' #bOut')).split('\n'); print('BAL',t[1][:90] if len(t)>1 else t)
-                        if k=='mend': print('MEND',(await pg.inner_text(root+' #mRat')).replace('\n',' | '), (await pg.inner_text(root+' #mChi'))[:160])
-                        if k=='titr': print('TITR',(await pg.inner_text(root+' .kv')).replace('\n',' '))
-                        if k=='pend': print('PEND',(await pg.inner_text(root+' .kv')).replace('\n',' '), (await pg.inner_text(root+' #pTb')).replace('\n',' '))
-                        if k=='pi': print('PI',(await pg.inner_text(root+' .kv')).replace('\n',' '))
-            if st=='toan':
-                await pg.evaluate("location.hash='thi-nghiem'"); await pg.wait_for_timeout(300); await pg.click('#bdSubj [data-k=ly]'); await pg.wait_for_timeout(300); await sim('proj')
-                await pg.click('#simHost>[data-sb=proj] #jTP'); await pg.wait_for_timeout(2500)
-                fr=pg.frame_locator('#tpFrame'); print('TP rows:',[await x.input_value() for x in await fr.locator('#flist input[type=text]').all()])
-                await pg.screenshot(path='s_toan.png')
-            if st.startswith('#'):
-                await pg.evaluate(f"location.hash='{st[1:]}'"); await pg.wait_for_timeout(700); await pg.screenshot(path=f's_{st[1:]}.png',full_page=True)
-        await pg.set_viewport_size({'width':400,'height':860}); await pg.wait_for_timeout(300); await pg.screenshot(path='s_mobile.png',full_page=False)
-        sw=await pg.evaluate('document.documentElement.scrollWidth'); print('mobile scrollWidth',sw)
-        print('ERR',errs[:10]); await b.close()
+        b = await launch(p)
+        for W, H in [(1360, 900), (400, 860)]:
+            pg = await page(b, W, H, errs=errs)
+            bad = []
+            for s in ['ly', 'hoa', 'sinh']:
+                await pg.evaluate(f"document.querySelector('#bdSubj [data-k={s}]').click()"); await pg.wait_for_timeout(300)
+                o = await pg.evaluate("""()=>({cur:BENCH.cur, chips:document.querySelectorAll('#bdBench button').length, lib:document.querySelectorAll('#bdLib [data-lk=tpl]').length,
+                  sims:document.querySelectorAll('#bdLib [data-lk=sim]').length, cv:document.querySelector('#bdCv').getBoundingClientRect().width, sw:document.documentElement.scrollWidth<=innerWidth+1})""")
+                await pg.evaluate("BENCH.setLeft('cat')"); await pg.wait_for_timeout(150)
+                o['cat'] = await pg.evaluate("document.querySelectorAll('#bdCat .bitem').length")
+                await pg.evaluate("BENCH.setLeft('lib')")
+                if not (o['cur'] == s and o['chips'] >= 2 and o['lib'] >= 1 and o['sims'] == 0 and o['cv'] > 200 and o['cat'] >= 3 and o['sw']):
+                    bad.append(s + ' ' + str(o))
+            check(f'{W} px – Thí nghiệm ảo: Vật lý, Hóa học, Sinh học có bàn, hàng chủ đề, bài mẫu, kho dụng cụ; không còn mô phỏng hoàn chỉnh cũ; không cuộn ngang', not bad, bad)
+            await pg.evaluate("location.hash='mo-phong'"); await pg.wait_for_timeout(600)
+            bad = []
+            for i in IDS:
+                ok = await pg.evaluate("id=>MOPHONG.openItem(MOPHONG.items.find(x=>x.id===id))", i); await pg.wait_for_timeout(250)
+                o = await pg.evaluate("""id=>({cur:MPS2.cur===id, frame:!!document.querySelector('#v-mo-phong .mp2'), bench:!!document.querySelector('#v-mo-phong #bdWrap'),
+                  tp:Array.from(document.querySelectorAll('#v-mo-phong button')).some(x=>x.offsetParent&&/ToánPad/.test(x.textContent)), sw:document.documentElement.scrollWidth<=innerWidth+1})""", i)
+                if not (ok and o['cur'] and o['frame'] and not o['bench'] and not o['tp'] and o['sw']):
+                    bad.append(i + ' ' + str(o))
+            check(f'{W} px – Mô phỏng: 8 mục từng là mô phỏng hoàn chỉnh mở trên khung mới, không gắn bàn cũ, không có nút ToánPad, không cuộn ngang', not bad, bad)
+            await pg.close()
+        check('Không có lỗi JavaScript', not errs, errs[:3])
+        await b.close()
+    done()
+
 asyncio.run(main())

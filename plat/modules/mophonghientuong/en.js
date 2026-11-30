@@ -8,7 +8,10 @@ I18N.add({
   'Lớp 6–9 của Vật lí, Hóa học, Sinh học.':'Grades 6–9 of Physics, Chemistry and Biology.',
   'Công cụ':'Tools','Nguyên tử, phân tử':'Atoms, molecules','Tốc độ, cân bằng':'Rate, equilibrium',
   'Đã chuyển {n} bài đã lưu của bàn Toán sang phân hệ Mô phỏng.':'Moved {n} saved Maths bench item(s) to Simulations.',
-  'Có {m} thiết bị không còn trong bàn mới; các thiết bị này không hiện khi mở bài.':'{m} piece(s) of equipment no longer exist on the new bench and will not appear when the item opens.'
+  'Có {m} thiết bị không còn trong bàn mới; các thiết bị này không hiện khi mở bài.':'{m} piece(s) of equipment no longer exist on the new bench and will not appear when the item opens.',
+  'Đã chuyển {n} mô phỏng đã lưu kiểu cũ sang dạng mới.':'Converted {n} old-style saved simulations to the new format.',
+  '{m} bài không còn mục cùng tên nên được gắn với mục gần nhất cùng chủ đề.':'{m} of them no longer have an item with the same name, so they were linked to the closest item on the same topic.',
+  '{k} bài không chuyển được.':'{k} could not be converted.',
 });
 /* Giai đoạn 6: khung 9 vùng (shell.js) và 4 mô phỏng viết mới (sims_1.js) */
 I18N.add({

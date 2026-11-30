@@ -58,7 +58,7 @@ Mục tiêu: vẽ được các hình tính thể tích của Toán 12 (khối t
 | Giai đoạn | Việc | Tình trạng |
 |---|---|---|
 | 0–1 | Thêm phân hệ Mô phỏng (`mophonghientuong`), chuyển 66 mục chạy bằng bàn cũ, nhãn “Đang chuyển đổi”, bỏ Toán khỏi Thí nghiệm ảo, sửa nhãn lớp Toán, bí danh NoteMath, chuyển bài đã lưu, `PHS_FLAGS` | Xong (phiên bản 79), chờ giáo viên xem |
-| 1.2 | Tách `BENCH` thành LabCore / LabView / LabShell | Chưa làm (để tới khi viết lại Mô phỏng, giai đoạn 6) |
+| 1.2 | Tách `BENCH` thành LabCore / LabView / LabShell | Xong (phiên bản 109, 30/11/2026) |
 | 2 | Sửa lỗi nền tảng: Kết thúc và xem đáp án, bỏ chỗ lộ đáp án (`docs/lo-dap-an.md`), chuẩn độ NaOH bằng HCl, YCCĐ Boyle, thanh 3 bước, lượng và thứ tự hóa chất, móc an toàn | Xong (phiên bản 81), chờ giáo viên xem |
 | 3 (đợt 1) | Lõi đo lường `MEAS`, sổ thí nghiệm `NOTEBOOK`; áp dụng cho mạch một chiều, chuẩn độ, pha dung dịch, khối lượng riêng (`docs/thi-nghiem/LOI-DO-LUONG.md`) | Xong (phiên bản 82), chờ giáo viên xem |
 | 3 (đợt 2) | Lõi đo lường cho các bài Vật lí còn lại: cổng quang điện, rơi tự do, Hooke, nhiệt, chất khí, cân dòng điện, quang điện, khúc xạ, tĩnh học, chất lỏng, dao động kí, xoay chiều, thấu kính, tụ điện | Xong (phiên bản 83), chờ giáo viên xem; còn bàn Dụng cụ đo KHTN 6 (đề xuất) |
@@ -72,8 +72,8 @@ Mục tiêu: vẽ được các hình tính thể tích của Toán 12 (khối t
 | 6 (đợt 2) | 12 mô phỏng lõi viết mới theo chương trình (khí và áp suất, chuyển thể, sóng âm, năng lượng, định luật Ohm, tốc độ phản ứng, bảo toàn khối lượng, thẩm thấu, nguyên phân, giảm phân, quang hợp, tái bản DNA); kiểu thời gian theo giai đoạn có tên; sửa câu giải thích Bộ NST và 5 mục khác – `docs/mo-phong/TIEN-DO.md` | Xong (phiên bản 97); phiên bản 98 đối chiếu báo cáo *Phân hệ mô phỏng theo GDPT* (YCCĐ có số trang, sửa chất khí, Ohm, tốc độ phản ứng) – `docs/mo-phong/DOI-CHIEU-12-LOI.md`; 5 lõi còn thiếu đã viết ở đợt 3 (phiên bản 99) |
 | 6 (đợt 3) | 5 lõi còn thiếu so với báo cáo: pin Galvani, điện phân, ăn mòn điện hóa, cảm ứng điện từ, tốc độ – khoảng cách phanh, tuần Trăng – nhật thực – thủy triều, trao đổi nước (85 mục); đường cong pH của chuẩn độ gắn nhãn Mở rộng | Xong (phiên bản 99) |
 | 6 (đợt 4) | Phần còn thiếu của các lõi: dẫn nhiệt, đối lưu, bức xạ nhiệt – hiệu ứng nhà kính (KHTN 8), liên kết ion – cộng hóa trị (KHTN 7, Hóa 10), acid – base – thang pH – sự điện li (KHTN 8, Hóa 11), phiên mã – dịch mã – đột biến gene (KHTN 9, Sinh 12) – 91 mục; sửa lỗi vẽ đồ thị quang hợp, trao đổi nước | Xong (phiên bản 100), chờ giáo viên xem; 12 lõi của báo cáo đã đủ |
-| 7 | Thí nghiệm STEM: lõi bàn thành module `labcore` (STEM chạy khi không có Thí nghiệm ảo), phân loại 52 bài (Sản phẩm / Đo đạc / Nguyên lí) có nút sang Thí nghiệm ảo, Mô phỏng, thanh 4 bước, bản vẽ kĩ thuật 7 sản phẩm | Xong (phiên bản 101), chờ giáo viên xem. Còn: tách `BENCH` thành LabCore / LabView / LabShell (mục 1.2); Mô phỏng vẫn cần `labcore` vì bài đã lưu kiểu cũ; bản vẽ cho bánh răng, tấm pin, hộp giữ nhiệt cần thêm thông số (mô-đun, kích thước hộp); `t_bench.py`, `t_bench2.py`, `t_ui.py` cũ cần sửa |
-| 8–9 | Tích hợp cặp song sinh; kiểm định, hiệu năng, phát hành | Chờ giáo viên duyệt |
+| 7 | Thí nghiệm STEM: lõi bàn thành module `labcore` (STEM chạy khi không có Thí nghiệm ảo), phân loại 52 bài (Sản phẩm / Đo đạc / Nguyên lí) có nút sang Thí nghiệm ảo, Mô phỏng, thanh 4 bước, bản vẽ kĩ thuật 7 sản phẩm | Xong (phiên bản 101), chờ giáo viên xem. Phiên bản 109: đã tách `BENCH` ba lớp, Mô phỏng thôi cần `labcore` (bài lưu kiểu cũ tự chuyển), đã sửa `t_bench.py`, `t_bench2.py`, `t_ui.py`, `t_ui3.py`. Còn: bản vẽ cho bánh răng, tấm pin, hộp giữ nhiệt cần thêm thông số (mô-đun, kích thước hộp) |
+| 8–9 | Tích hợp cặp song sinh; kiểm định, hiệu năng, phát hành | Giáo viên quyết định không làm (30/11/2026) |
 
 ## 8. Phân hệ Cấu trúc phân tử (giáo viên duyệt 24/11/2026; 4 đợt, mỗi đợt một phiên bản; đặc tả `docs/phan-tu/DAC-TA.md`, tiến độ `docs/phan-tu/TIEN-DO.md`)
 
@@ -85,7 +85,7 @@ Mục tiêu: vẽ được các hình tính thể tích của Toán 12 (khối t
 | 8.4 | Đợt 3 – chế độ VSEPR, σ / π, cis/trans, nút mở từ Mô phỏng | Xong (phiên bản 106, giáo viên duyệt 30/11/2026); bài “dự đoán – dựng – kiểm tra” giáo viên bỏ 30/11/2026 | Trung bình |
 | 8.5 | Đợt 4 – tinh thể NaCl, phức chất, tinh thể kim loại (mở rộng) | Xong, đã xuất bản (phiên bản 107, 30/11/2026); sau đó sửa công thức phức theo IUPAC 2005 và YCCĐ phức chất nguyên văn (phiên bản 108); còn chờ câu YCCĐ nguyên văn phần cis/trans của Chuyên đề 12.3 | Trung bình |
 | 8.6 | Tính bán kinh nghiệm (Chuyên đề 10.3), tra tên PubChem, trình vẽ 2D / Lewis, đồng phân quang học | Ngoài phạm vi, chờ giáo viên quyết định | — |
-| 8.7 | Sửa `tests/t_ui3.py` (bộ chọn Mô phỏng cũ, hỏng từ trước phiên bản 99) | Chưa làm | Thấp |
+| 8.7 | Sửa `tests/t_ui3.py` (bộ chọn Mô phỏng cũ, hỏng từ trước phiên bản 99) | Xong (phiên bản 109) | — |
 
 ## Đã xong hoặc đã quyết định không làm (13/11/2026)
 

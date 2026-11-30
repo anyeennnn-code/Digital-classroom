@@ -10,8 +10,8 @@ const BP = { beam: ['300', '8', '10', 'A – A (2 : 1)'], spring: ['24,8', 'Ø10
   const J = (m) => JSON.parse(fs.readFileSync(path.join('modules', m, 'module.json'), 'utf8'));
   const lc = J('labcore'), tn = J('thinghiem'), st = J('stem'), mp = J('mophonghientuong');
   check('Module labcore (lõi bàn: builder, art, measure, notebook, flow, report, zoom, steps…) không có phân hệ riêng; Thí nghiệm ảo chỉ còn giao diện, kịch bản Hóa',
-    lc.view === null && ['builder.js', 'art.js', 'measure.js', 'notebook.js', 'flow.js', 'steps.js'].every((f) => lc.files.includes(f)) && tn.files.join() === 'labtabs.js,scenario.js' && tn.deps.includes('labcore'), JSON.stringify([lc.files, tn.files]));
-  check('STEM, các môn và Mô phỏng cần labcore, không cần module thinghiem', ['stem', 'ly', 'hoa', 'sinh', 'toan', 'mophonghientuong'].every((m) => { const d = J(m).deps; return d.includes('labcore') && !d.includes('thinghiem'); }), JSON.stringify(st.deps));
+    lc.view === null && ['builder.js', 'lab_core.js', 'lab_view.js', 'lab_shell.js', 'art.js', 'measure.js', 'notebook.js', 'flow.js', 'steps.js'].every((f) => lc.files.includes(f)) && tn.files.join() === 'labtabs.js,scenario.js' && tn.deps.includes('labcore'), JSON.stringify([lc.files, tn.files]));
+  check('STEM và các môn cần labcore, không cần module thinghiem; Mô phỏng chỉ cần core (phiên bản 109: không còn mở bàn cũ)', ['stem', 'ly', 'hoa', 'sinh', 'toan'].every((m) => { const d = J(m).deps; return d.includes('labcore') && !d.includes('thinghiem'); }) && mp.deps.join() === 'core', JSON.stringify([st.deps, mp.deps]));
   execSync('python3 build.py --only stem', { stdio: 'ignore' });
   const b = await chromium.launch(); const errs = [];
   const open = async (url, vp, init) => { const p = await b.newPage({ viewport: vp || { width: 1366, height: 900 }, acceptDownloads: true }); p.on('pageerror', (e) => errs.push(e.message));
