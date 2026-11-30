@@ -33,7 +33,7 @@ function ctButton(){ const bt=$('#ptCT'); if(!bt) return null;
   if(!bt.dataset.wired){ bt.dataset.wired='1'; bt.hidden=false;
     bt.addEventListener('click',()=>{ if(PHANTU.mode==='vsepr'){ V0.ctVs=!V0.ctVs; store.set('phantu.ctVs',V0.ctVs); } else { V0.ctXem=!V0.ctXem; store.set('phantu.ctXem',V0.ctXem); } tags(); }); }
   return bt; }
-function tags(){ const bt=ctButton(), V=PHANTU.view, m=PHANTU.mol&&PHANTU.mol(); if(bt) bt.setAttribute('aria-pressed',String(ctOn())); if(!V) return;
+function tags(){ const bt=ctButton(), V=PHANTU.view, m=PHANTU.mol&&PHANTU.mol(); if(bt) bt.setAttribute('aria-pressed',String(ctOn())); if(!V||(PHANTU.modeOwns&&PHANTU.modeOwns('tags'))) return;
   V.tags=ctOn()&&m?G.ctLabels(m).map(r=>({k:r.k,t:r.type,c:r.type==='cis'?'#5F3DC4':'#0B7285'})):[]; V.redraw(); }
 PHANTU.onChange(e=>{ tags(); if(V0.x) paintBar();
   if(!V0.x||e.reason!=='open') return; const x=V0.x, m=x.S.mol; if(m&&!x.V.sel.length&&x.V.selBond<0){ const c=centralOf(m); if(c>=0){ x.V.sel=[c]; x.V.redraw(); x.info(); } } });

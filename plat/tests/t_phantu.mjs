@@ -5,8 +5,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const ctx = { window: {}, console };
 ctx.window = ctx; vm.createContext(ctx);
-for (const f of ['data.js', 'model.js', 'geom.js', 'lib_data.js', 'lib.js']) vm.runInContext(fs.readFileSync('modules/phantu/' + f, 'utf8'), ctx, { filename: f });
-const { PT_MODEL: M, PT_GEOM: G, PT_LIBDATA: L, PT_LIB: LIB, PT_DATA: D } = ctx;
+for (const f of ['data.js', 'model.js', 'geom.js', 'lib_data.js', 'lib.js', 'crystal.js']) vm.runInContext(fs.readFileSync('modules/phantu/' + f, 'utf8'), ctx, { filename: f });
+const { PT_MODEL: M, PT_GEOM: G, PT_LIBDATA: L, PT_LIB: LIB, PT_DATA: D, PT_CRYSTAL: CR } = ctx;
 const lib = k => M.fromLib(L[k]);
 const near = (a, b, t, msg) => assert.ok(Math.abs(a - b) <= t, `${msg}: ${a} ≠ ${b} ± ${t}`);
 
@@ -203,4 +203,88 @@ test('Checkpoint B – mọi nguyên tử trung tâm và mọi C=C trong 53 phâ
     G.ctLabels(m).forEach((l) => { labels[it.k] = l.type; }); }
   assert.ok(central > 100, 'số nguyên tử trung tâm ' + central); assert.ok(cc >= 12, 'số C=C ' + cc);
   assert.equal(JSON.stringify(labels), JSON.stringify({ but2en_cis: 'cis', but2en_trans: 'trans', dce_cis: 'cis', dce_trans: 'trans' }));
+});
+
+test('đợt 4 – tinh thể NaCl: số ion, vị trí trong ô gốc, đếm 4 Na⁺ + 4 Cl⁻, 6 ion trái dấu ở a/2', () => {
+  for (const [n, N] of [[1, 27], [2, 125], [3, 343]]) {
+    const x = CR.nacl(n); assert.equal(x.ions.length, N, 'số ion ' + n); assert.equal(x.a, 5.64);
+    const c = CR.countCell(x);
+    assert.equal(JSON.stringify(c.Cl), JSON.stringify({ corner: 8, edge: 0, face: 6, body: 0, total: 4 }), 'Cl⁻ ' + n);
+    assert.equal(JSON.stringify(c.Na), JSON.stringify({ corner: 0, edge: 12, face: 0, body: 1, total: 4 }), 'Na⁺ ' + n);
+    assert.equal(x.ions.filter((o) => o.site).length, 27, 'ô gốc có 27 ion (tính cả ion dùng chung) ' + n);
+    assert.equal(CR.formula(x), 'NaCl');
+    assert.equal(CR.edges(x).length, 3 * n * (n + 1) * (n + 1), 'số cạnh ô ' + n); assert.equal(CR.edges(x).filter((e) => e.ref).length, 12, 'ô gốc 12 cạnh ' + n);
+    // ion trong khối: đúng 6 ion trái dấu, cùng cách a/2; điện tích trái dấu
+    x.ions.forEach((o, i) => { if (!CR.inner(x, i)) return; const nb = CR.neighbors(x, i);
+      assert.equal(nb.length, 6, 'ion ' + i + ' khối ' + n); nb.forEach((v) => { near(v.d, 2.82, 1e-9, 'a/2'); assert.ok(x.ions[v.j].q * o.q < 0, 'trái dấu'); }); });
+    const m = CR.toMol(x); assert.equal(m.bonds.length, 0); assert.equal(m.atoms.length, N);
+    assert.equal(M.charge(m), x.ions.reduce((s, o) => s + o.q, 0), 'tổng điện tích khớp'); }
+  // ion ở đỉnh khối 1×1×1: 3 ion trái dấu; ion giữa mặt ngoài: 5
+  const x = CR.nacl(1), corner = x.ions.findIndex((o) => o.g.join() === '0,0,0'), face = x.ions.findIndex((o) => o.g.join() === '1,1,0');
+  assert.equal(CR.neighbors(x, corner).length, 3); assert.equal(CR.neighbors(x, face).length, 5);
+  assert.equal(x.ions[x.ions.findIndex((o) => o.g.join() === '1,1,1')].el, 'Na', 'tâm ô là Na⁺');
+  // bán kính ion: hai ion kề nhau chạm nhau (r Na⁺ + r Cl⁻ ≈ a/2)
+  near(D.ION['Na+'].r + D.ION['Cl-'].r, 5.64 / 2, 0.02, 'r⁺ + r⁻ = a/2');
+  assert.throws(() => CR.nacl(4));
+});
+
+test('đợt 4 – phức chất: 5 mẫu (số phối trí, hình học, công thức, điện tích), thay phối tử, cis/trans MA₂B₂ – MA₄B₂', () => {
+  const want = { cu_aq: [6, 'octahedral', '[Cu(H₂O)₆]²⁺', 2], cu_nh3: [4, 'square-planar', '[Cu(NH₃)₄]²⁺', 2], pt: [4, 'square-planar', '[PtCl₂(NH₃)₂]', 0],
+    co: [6, 'octahedral', '[CoCl₂(NH₃)₄]⁺', 1], zn: [4, 'tetrahedral', '[Zn(NH₃)₄]²⁺', 2] };
+  for (const [k, [cn, geo, f, q]] of Object.entries(want)) { const t = CR.CX_TPL[k].cx, x = CR.complex(t.geom, t.center, t.ligands), r = CR.cxMol(x), m = r.mol;
+    assert.equal(JSON.stringify([x.ligands.length, x.geom, CR.cxFormula(x), CR.charge(x), M.charge(m)]), JSON.stringify([cn, geo, f, q, q]), k);
+    assert.ok(M.check(m).ok, k + ' ' + JSON.stringify(M.check(m).issues));
+    // nguyên tử cho hướng vào tâm: liên kết cho – nhận từ nguyên tử cho tới nguyên tử trung tâm, độ dài = tổng bán kính cộng hóa trị
+    const dat = m.bonds.filter((b) => b.d); assert.equal(dat.length, cn, k + ' số liên kết cho – nhận');
+    dat.forEach((b) => { assert.equal(b.b, 0); near(G.dist(m, b.a, 0), D.get('Cu').rc * 0 + D.get(m.atoms[0].el).rc + D.get(m.atoms[b.a].el).rc, 1e-9, k); assert.equal(r.map[b.a] >= 0, true); });
+    // góc giữa các liên kết cho – nhận đúng hình học (bát diện, vuông phẳng 90° / 180°, tứ diện 109,5°)
+    const ang = []; for (let i = 0; i < dat.length; i++) for (let j = i + 1; j < dat.length; j++) ang.push(Math.round(G.angle(m, dat[i].a, 0, dat[j].a) * 10) / 10);
+    const set = [...new Set(ang)].sort((a, b) => a - b).join(); assert.equal(set, geo === 'tetrahedral' ? '109.5' : '90,180', k + ' góc'); }
+  // thay 4 H₂O bằng NH₃ trong [Cu(H₂O)₆]²⁺
+  let x = CR.complex('octahedral', { el: 'Cu', ox: 2 }, Array(6).fill('H2O')); for (const i of [0, 1, 2, 3]) x = CR.replaceLigand(x, i, 'NH3');
+  assert.equal(CR.cxFormula(x), '[Cu(NH₃)₄(H₂O)₂]²⁺'); assert.equal(CR.charge(x), 2);
+  x = CR.replaceLigand(x, 4, 'Cl'); assert.equal(CR.cxFormula(x), '[CuCl(NH₃)₄(H₂O)]⁺'); assert.equal(CR.charge(x), 1);
+  x = CR.replaceLigand(x, 5, 'OH'); assert.equal(CR.cxFormula(x), '[CuCl(OH)(NH₃)₄]'); assert.equal(CR.replaceLigand(x, 9, 'NH3'), null); assert.equal(CR.replaceLigand(x, 0, 'CN'), null);
+  // đồng phân
+  const pt = CR.CX_TPL.pt.cx, co = CR.CX_TPL.co.cx;
+  assert.equal(CR.isomer(pt).type, 'cis'); const pt2 = CR.flipIsomer(pt); assert.equal(CR.isomer(pt2).type, 'trans'); assert.equal(CR.isomer(CR.flipIsomer(pt2)).type, 'cis');
+  assert.equal(CR.cxFormula(pt2), '[PtCl₂(NH₃)₂]', 'đổi đồng phân không đổi công thức');
+  assert.equal(CR.isomer(co).type, 'trans'); const co2 = CR.flipIsomer(co); assert.equal(CR.isomer(co2).type, 'cis'); assert.equal(CR.isomer(CR.flipIsomer(co2)).type, 'trans');
+  assert.equal(JSON.stringify(['cu_aq', 'zn', 'cu_nh3'].map((k) => CR.isomer(CR.CX_TPL[k].cx).why)), JSON.stringify(['same', 'tet', 'same']));
+  assert.equal(CR.isomer(CR.complex('octahedral', { el: 'Co', ox: 3 }, ['NH3', 'NH3', 'NH3', 'Cl', 'Cl', 'Cl'])).why, 'form', 'MA₃B₃ (fac/mer) ngoài phạm vi');
+  assert.equal(CR.flipIsomer(CR.CX_TPL.zn.cx), null);
+  // trans trong bát diện: hai Cl đối diện, góc Cl–Co–Cl 180°; cis 90°
+  const ang = (cx) => { const r = CR.cxMol(cx), m = r.mol, cl = m.atoms.map((a, i) => (a.el === 'Cl' ? i : -1)).filter((i) => i > 0); return Math.round(G.angle(m, cl[0], 0, cl[1])); };
+  assert.equal(ang(co) + '/' + ang(co2), '180/90');
+  assert.throws(() => CR.complex('octahedral', { el: 'Cu', ox: 2 }, ['H2O']));
+});
+
+test('đợt 4 – tinh thể kim loại (mở rộng): số nguyên tử mỗi ô 2, 4, 6; số phối trí; nguyên tử kề nhau chạm nhau', () => {
+  const want = { bcc: [9, 2, 8, 'Fe'], fcc: [14, 4, 12, 'Cu'], hcp: [17, 6, 12, 'Mg'] };
+  for (const [t, [n, per, cn, el]] of Object.entries(want)) { const x = CR.metal(t), c = CR.countCell(x)[el], m = CR.toMol(x);
+    assert.equal(JSON.stringify([x.ions.length, c.total, x.per, x.cn, x.ext, CR.formula(x)]), JSON.stringify([n, per, per, cn, true, el]), t);
+    let dmin = 9; for (let i = 0; i < m.atoms.length; i++) for (let j = i + 1; j < m.atoms.length; j++) dmin = Math.min(dmin, G.dist(m, i, j));
+    near(dmin, 2 * x.r, t === 'hcp' ? 0.02 : 1e-9, t + ' 2r'); assert.equal(m.bonds.length, 0); }
+  assert.equal(JSON.stringify(CR.countCell(CR.metal('hcp')).Mg), JSON.stringify({ corner: 12, edge: 0, face: 2, body: 3, total: 6 }));
+  const b = CR.metal('bcc'), body = b.ions.findIndex((o) => o.site === 'body'), nb = CR.neighbors(b, body);
+  assert.equal(nb.length, 8); nb.forEach((v) => near(v.d, Math.sqrt(3) * 2.87 / 2, 1e-9, 'bcc √3a/2'));
+  assert.equal(CR.edges(CR.metal('hcp')).length, 18); assert.throws(() => CR.metal('xyz'));
+});
+
+test('đợt 4 – tệp tinh thể, phức chất (v:1, trường crystal / complex); tệp cũ và bản đọc cũ', () => {
+  const f = CR.crystalFile({ type: 'nacl', n: 3, count: true }, { name: 'Tinh thể NaCl' });
+  assert.equal(JSON.stringify(CR.readSpecial(JSON.parse(JSON.stringify(f)))), JSON.stringify({ crystal: { type: 'nacl', n: 3, count: true } }));
+  assert.equal(f.v, 1); assert.equal(f.mol, undefined, 'tệp tinh thể không có mol');
+  assert.throws(() => M.fromFile(f), /không phải phân tử/, 'bản đọc cũ báo không mở được tệp tinh thể');
+  assert.equal(JSON.stringify(CR.readSpecial(CR.crystalFile({ type: 'fcc' }))), JSON.stringify({ crystal: { type: 'fcc', n: 1, count: false } }));
+  assert.throws(() => CR.readSpecial(CR.crystalFile({ type: 'nacl', n: 5 }))); assert.throws(() => CR.readSpecial(CR.crystalFile({ type: 'cscl', n: 1 })));
+  let cx = CR.flipIsomer(CR.CX_TPL.pt.cx); cx = CR.replaceLigand(cx, 2, 'H2O');
+  const cf = JSON.parse(JSON.stringify(CR.complexFile(cx, { view: { zoom: 1.5 } })));
+  const r = CR.readSpecial(cf).complex;
+  assert.equal(JSON.stringify([r.geom, r.center, r.ligands, CR.cxFormula(r), CR.isomer(r).type]), JSON.stringify([cx.geom, cx.center, cx.ligands, CR.cxFormula(cx), CR.isomer(cx).type]));
+  assert.equal(cf.name, CR.cxFormula(cx)); assert.equal(cf.view.zoom, 1.5);
+  const old = M.fromFile(cf); assert.equal(old.atoms.length, CR.cxMol(cx).mol.atoms.length, 'bản đọc cũ mở tệp phức thành phân tử thường'); assert.equal(old.bonds.filter((b) => b.d).length, 4);
+  // tệp phân tử đợt 1–3: không có trường mới
+  const mf = M.toFile(lib('CH4'), { name: 'Methane', lib: 'CH4' }); assert.equal(CR.readSpecial(mf), null); assert.equal(M.fromFile(mf).atoms.length, 5);
+  assert.equal(CR.readSpecial({ kind: 'khac', crystal: { type: 'nacl', n: 1 } }), null);
 });

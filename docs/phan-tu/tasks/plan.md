@@ -80,20 +80,20 @@ Giáo viên duyệt spec mà chưa trả lời câu hỏi mở, nên kế hoạc
 
 ### Đợt 4 — Tinh thể NaCl, phức chất (phiên bản 107), nhánh mới từ `main` sau khi gộp đợt 3
 
-- [ ] Việc 20: `crystal.js` — ô mạng NaCl, đếm ion, láng giềng (hàm thuần)
-- [ ] Việc 21: Chế độ Tinh thể – phức chất, vẽ ô NaCl, nhân ô
-- [ ] Việc 22: Tô 6 ion bao quanh và “Đếm ion”
+- [x] Việc 20: `crystal.js` — ô mạng NaCl, đếm ion, láng giềng (hàm thuần)
+- [x] Việc 21: Chế độ Tinh thể – phức chất, vẽ ô NaCl, nhân ô
+- [x] Việc 22: Tô 6 ion bao quanh và “Đếm ion”
 
-**Checkpoint C:** NaCl 1/2/3 ô đúng, đếm ra 4 Na⁺ + 4 Cl⁻, 3×3×3 < 16 ms.
+**Checkpoint C:** NaCl 1/2/3 ô đúng, đếm ra 4 Na⁺ + 4 Cl⁻, 3×3×3 < 16 ms. — đạt 30/11/2026.
 
-- [ ] Việc 23: Phức chất — dựng mẫu, thay phối tử, công thức, đồng phân (hàm thuần)
-- [ ] Việc 24: Giao diện phức chất và thay phối tử
-- [ ] Việc 25: cis/trans của phức trên giao diện
-- [ ] Việc 26: Lưu tệp, PNG, NoteMath cho tinh thể và phức
-- [ ] Việc 27: Mẫu tinh thể kim loại (mở rộng, cắt được)
-- [ ] Việc 28: Hoàn thiện đợt 4
+- [x] Việc 23: Phức chất — dựng mẫu, thay phối tử, công thức, đồng phân (hàm thuần)
+- [x] Việc 24: Giao diện phức chất và thay phối tử
+- [x] Việc 25: cis/trans của phức trên giao diện
+- [x] Việc 26: Lưu tệp, PNG, NoteMath cho tinh thể và phức
+- [x] Việc 27: Mẫu tinh thể kim loại (mở rộng, cắt được)
+- [x] Việc 28: Hoàn thiện đợt 4
 
-**Checkpoint đợt 4:** đủ Success Criteria của `SPEC-tinh-the-phuc-chat.md`, giáo viên duyệt.
+**Checkpoint đợt 4:** đủ Success Criteria của `SPEC-tinh-the-phuc-chat.md`, giáo viên duyệt. — đạt 30/11/2026, giáo viên duyệt 30/11/2026, xuất bản phiên bản 107.
 
 ## Risks and Mitigations
 

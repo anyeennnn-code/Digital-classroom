@@ -181,7 +181,7 @@ function group(x,g){ const S=x.S, V=x.V; if(!S.mol||V.sel.length!==1) return fal
 function undo(x,redo){ if(!x) return false; const S=x.S, V=x.V; const o=redo?HIST.redo(snap(S)):HIST.undo(snap(S)); if(!o) return false; clearCheck(x);
   S.mol=o.mol; S.k=o.k||null; S.name=o.name; S.file=o.file; V.mol=S.mol; keepAll(V,S.mol);
   x.renderLib(); x.persist(); x.emit(redo?'redo':'undo'); done(x,[]); return true; }
-document.addEventListener('keydown',e=>{ if(location.hash!=='#phan-tu'||typing(e.target)) return;
+document.addEventListener('keydown',e=>{ if(location.hash!=='#phan-tu'||typing(e.target)||PHANTU.exclusive||PHANTU.modeOwns('undo')) return;   // đang xem tinh thể, phức chất: chế độ đó tự lo hoàn tác
   const k=(e.key||'').toLowerCase(), mod=(e.ctrlKey||e.metaKey)&&!e.altKey;
   if(mod&&(k==='z'||k==='y')){ const r=k==='y'||e.shiftKey; if(undo(B.x||B.ext,r)) e.preventDefault(); return; }
   if(!B.x||PHANTU.mode!=='dung') return;

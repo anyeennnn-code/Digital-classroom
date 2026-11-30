@@ -186,71 +186,72 @@ Kế hoạch: [`tasks/plan.md`](plan.md). Spec: [`spec/`](../spec/capability-map
 
 ## Đợt 4 — Tinh thể NaCl, phức chất (phiên bản 107)
 
-- [ ] **Việc 20: `crystal.js` — NaCl (hàm thuần)** — S
+- [x] **Việc 20: `crystal.js` — NaCl (hàm thuần)** — S — xong 30/11/2026
   - Chấp nhận:
-    - [ ] `nacl(n)` n ∈ {1,2,3}, a = 5,64 Å, mỗi ion có `site` theo ô gốc.
-    - [ ] `countCell` = 4 Na⁺ + 4 Cl⁻ đúng từng vị trí; `neighbors(i)` cho 6 ion trái dấu ở a/2.
+    - [x] `nacl(n)` n ∈ {1,2,3}, a = 5,64 Å, mỗi ion có `site` theo ô gốc.
+    - [x] `countCell` = 4 Na⁺ + 4 Cl⁻ đúng từng vị trí; `neighbors(i)` cho 6 ion trái dấu ở a/2.
   - Kiểm tra: `UNIT` nhóm đếm ion và láng giềng.
   - Phụ thuộc: Checkpoint đợt 3. Tệp: `M/crystal.js` (mới), `M/module.json`, `M/data.js` (bán kính ion), `tests/t_phantu.mjs`.
 
-- [ ] **Việc 21: Chế độ Tinh thể – phức chất, vẽ ô NaCl, nhân ô** — M
+- [x] **Việc 21: Chế độ Tinh thể – phức chất, vẽ ô NaCl, nhân ô** — M — xong 30/11/2026
   - Chấp nhận:
-    - [ ] `.seg` thêm chế độ; cột trái là danh sách mẫu; chế độ phân tử bị mờ khi đang xem tinh thể.
-    - [ ] Vẽ ion không liên kết, cạnh ô nét mảnh, nhãn điện tích; nút 1×1×1 / 2×2×2 / 3×3×3; đặc / que – bi.
-    - [ ] 3×3×3 vẽ < 16 ms một khung.
+    - [x] `.seg` thêm chế độ; cột trái là danh sách mẫu; chế độ phân tử bị mờ khi đang xem tinh thể.
+    - [x] Vẽ ion không liên kết, cạnh ô nét mảnh, nhãn điện tích; nút 1×1×1 / 2×2×2 / 3×3×3; đặc / que – bi.
+    - [x] 3×3×3 vẽ < 16 ms một khung (≈ 2 ms trên máy kiểm thử).
   - Kiểm tra: `E2E` NaCl 2×2×2 số ion đúng; đo khung hình 3×3×3.
   - Phụ thuộc: 20. Tệp: `M/render.js`, `M/ui.js`, `M/view.html`, `M/en.js`, `tests/t_phantu.js`.
 
-- [ ] **Việc 22: Tô 6 ion bao quanh và “Đếm ion”** — S
+- [x] **Việc 22: Tô 6 ion bao quanh và “Đếm ion”** — S — xong 30/11/2026
   - Chấp nhận:
-    - [ ] Bấm ion → tô 6 ion trái dấu, nối nét đứt, “Số phối trí: 6”.
-    - [ ] Công tắc Đếm ion tô theo vị trí, bảng đếm và tổng 4 Na⁺ + 4 Cl⁻.
+    - [x] Bấm ion → tô 6 ion trái dấu, nối nét đứt, “Số phối trí: 6”.
+    - [x] Công tắc Đếm ion tô theo vị trí, bảng đếm và tổng 4 Na⁺ + 4 Cl⁻.
   - Kiểm tra: `E2E` bấm Na⁺ giữa ô 2×2×2 → 6 Cl⁻ được tô; bật Đếm ion → bảng đúng.
   - Phụ thuộc: 21. Tệp: `M/ui.js`, `M/render.js`, `M/en.js`, `tests/t_phantu.js`.
 
-### Checkpoint C
-- [ ] `BUILD`, `UNIT`, `E2E`, `REG` qua; ảnh chụp NaCl gửi giáo viên.
+### Checkpoint C — đạt 30/11/2026
+- [x] `BUILD`, `UNIT`, `E2E`, `REG` qua; ảnh chụp NaCl gửi giáo viên.
 
-- [ ] **Việc 23: Phức chất (hàm thuần)** — M
+- [x] **Việc 23: Phức chất (hàm thuần)** — M — xong 30/11/2026
   - Chấp nhận:
-    - [ ] `complex(geom, center, ligands)` cho tứ diện, vuông phẳng, bát diện; nguyên tử cho hướng vào tâm; liên kết cho – nhận.
-    - [ ] `replaceLigand`, `formula`, `charge`; 5 mẫu ([Cu(H₂O)₆]²⁺, [Cu(NH₃)₄]²⁺, [PtCl₂(NH₃)₂], [Co(NH₃)₄Cl₂]⁺, [Zn(NH₃)₄]²⁺) đúng số phối trí, công thức, điện tích.
-    - [ ] `isomer` / `flipIsomer` cho MA₂B₂ vuông phẳng và MA₄B₂ bát diện; dạng khác `null` kèm lí do.
+    - [x] `complex(geom, center, ligands)` cho tứ diện, vuông phẳng, bát diện; nguyên tử cho hướng vào tâm; liên kết cho – nhận.
+    - [x] `replaceLigand`, `formula`, `charge`; 5 mẫu ([Cu(H₂O)₆]²⁺, [Cu(NH₃)₄]²⁺, [PtCl₂(NH₃)₂], [Co(NH₃)₄Cl₂]⁺, [Zn(NH₃)₄]²⁺) đúng số phối trí, công thức, điện tích.
+    - [x] `isomer` / `flipIsomer` cho MA₂B₂ vuông phẳng và MA₄B₂ bát diện; dạng khác `null` kèm lí do.
   - Kiểm tra: `UNIT` nhóm phức và đồng phân phức.
   - Phụ thuộc: 20. Tệp: `M/crystal.js`, `M/data.js`, `tests/t_phantu.mjs`.
 
-- [ ] **Việc 24: Giao diện phức chất và thay phối tử** — M
+- [x] **Việc 24: Giao diện phức chất và thay phối tử** — M — xong 30/11/2026
   - Chấp nhận:
-    - [ ] Mở mẫu phức; cột phải hiện trung tâm, số oxi hóa, phối tử, nguyên tử cho, số phối trí, hình học, công thức, điện tích.
-    - [ ] Bấm phối tử → chọn H₂O / NH₃ / Cl⁻ / OH⁻; mỗi lần thay là một bước `History`.
-    - [ ] Chuyển sang Xem / VSEPR thì phức hiện như phân tử thường.
+    - [x] Mở mẫu phức; cột phải hiện trung tâm, số oxi hóa, phối tử, nguyên tử cho, số phối trí, hình học, công thức, điện tích.
+    - [x] Bấm phối tử → chọn H₂O / NH₃ / Cl⁻ / OH⁻; mỗi lần thay là một bước `History`.
+    - [x] Chuyển sang Xem / VSEPR thì phức hiện như phân tử thường.
   - Kiểm tra: `E2E` [Cu(H₂O)₆]²⁺ thay 1 phối tử → công thức đổi → Ctrl+Z trả lại.
   - Phụ thuộc: 21, 23. Tệp: `M/ui.js`, `M/render.js`, `M/view.html`, `M/en.js`, `tests/t_phantu.js`.
 
-- [ ] **Việc 25: cis/trans của phức trên giao diện** — S
+- [x] **Việc 25: cis/trans của phức trên giao diện** — S — xong 30/11/2026
   - Chấp nhận:
-    - [ ] Nhãn cis / trans cho MA₂B₂ vuông phẳng, MA₄B₂ bát diện; nút Đổi là một bước `History`; dạng khác báo không có.
+    - [x] Nhãn cis / trans cho MA₂B₂ vuông phẳng, MA₄B₂ bát diện; nút Đổi là một bước `History`; dạng khác báo không có.
   - Kiểm tra: `E2E` [PtCl₂(NH₃)₂] Đổi → nhãn trans.
   - Phụ thuộc: 24. Tệp: `M/ui.js`, `M/render.js`, `M/en.js`, `tests/t_phantu.js`.
 
-- [ ] **Việc 26: Lưu tệp, PNG, NoteMath cho tinh thể và phức** — M — định dạng đã duyệt 28/11/2026
+- [x] **Việc 26: Lưu tệp, PNG, NoteMath cho tinh thể và phức** — M — định dạng đã duyệt 28/11/2026 — xong 30/11/2026
   - Chấp nhận:
-    - [ ] Tệp và `source` NoteMath thêm trường tùy chọn `crystal: {type, n}` / `complex: {geom, center, ligands}`, giữ `v:1`; tệp và ảnh NoteMath đợt 1–3 vẫn mở được.
-    - [ ] Mở tệp có trường mới: phức khôi phục được thay phối tử và cis/trans; tinh thể khôi phục đúng mẫu và kích thước ô.
-    - [ ] Tải PNG, Gửi NoteMath, Mở lại đúng cho NaCl và phức; `phantu.last` nhớ mẫu, kích thước ô, Đếm ion.
+    - [x] Tệp và `source` NoteMath thêm trường tùy chọn `crystal: {type, n}` / `complex: {geom, center, ligands}`, giữ `v:1`; tệp và ảnh NoteMath đợt 1–3 vẫn mở được.
+    - [x] Mở tệp có trường mới: phức khôi phục được thay phối tử và cis/trans; tinh thể khôi phục đúng mẫu và kích thước ô.
+    - [x] Tải PNG, Gửi NoteMath, Mở lại đúng cho NaCl và phức; `phantu.last` nhớ mẫu, kích thước ô, Đếm ion.
   - Kiểm tra: `UNIT` lưu / mở tinh thể, phức, tệp đợt 1; `E2E` NoteMath vòng đi – về; `REG`.
   - Phụ thuộc: 22, 25. Tệp: `M/model.js`, `M/ui.js`, `M/crystal.js`, `tests/t_phantu.mjs`, `tests/t_phantu.js`.
 
-- [ ] **Việc 27: Mẫu tinh thể kim loại (mở rộng)** — S — cắt được nếu giáo viên muốn
+- [x] **Việc 27: Mẫu tinh thể kim loại (mở rộng)** — S — giáo viên yêu cầu làm 30/11/2026 — xong 30/11/2026
   - Chấp nhận:
-    - [ ] `metal('bcc'|'fcc'|'hcp')` với `ext: true`; trong danh sách mẫu có nhãn “Mở rộng — TT32 không nêu kiểu mạng”.
+    - [x] `metal('bcc'|'fcc'|'hcp')` với `ext: true`; trong danh sách mẫu có nhãn “Mở rộng — TT32 không nêu kiểu mạng”.
   - Kiểm tra: `UNIT` số nguyên tử mỗi ô (2, 4, 6); `E2E` mở được cả ba mẫu.
   - Phụ thuộc: 21. Tệp: `M/crystal.js`, `M/ui.js`, `M/en.js`, `tests/t_phantu.mjs`.
 
-- [ ] **Việc 28: Hoàn thiện đợt 4** — S
+- [x] **Việc 28: Hoàn thiện đợt 4** — S — xong 30/11/2026
   - Chấp nhận: như Việc 12 cho phiên bản 107.
   - Kiểm tra: `BUILD`, `UNIT`, `E2E`, `REG`, `t_tour.js`.
   - Phụ thuộc: 26, 27. Tệp: `M/view.html`, `CLAUDE.md`, `docs/phan-tu/*.md`.
 
 ### Checkpoint đợt 4
-- [ ] Đủ Success Criteria của `spec/SPEC-tinh-the-phuc-chat.md`; giáo viên duyệt.
+- [x] Đủ Success Criteria của `spec/SPEC-tinh-the-phuc-chat.md` (30/11/2026, chi tiết ở `docs/phan-tu/TIEN-DO.md`).
+- [x] Giáo viên duyệt và yêu cầu xuất bản (30/11/2026) – phiên bản 107.

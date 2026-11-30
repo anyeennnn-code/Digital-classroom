@@ -69,6 +69,16 @@
 #v-phan-tu .pt-ct dd small{color:var(--muted);font-weight:500}
 #v-phan-tu .pt-ct .pt-ctres{margin:6px 0 0;font-weight:700}
 #v-phan-tu .pt-ct .pt-ctres.no{color:var(--muted);font-weight:600}
+/* đợt 4: chế độ Tinh thể – phức chất */
+#v-phan-tu #ptMode button.pt-mdim{opacity:.5}
+#v-phan-tu[data-mode="tinhthe"] #ptCT,#v-phan-tu[data-mode="tinhthe"] #ptLP{display:none}
+#v-phan-tu .pt-cnt table.t{font-size:12.5px;width:100%}
+#v-phan-tu .pt-cnt td,#v-phan-tu .pt-cnt th{padding:4px 6px}
+#v-phan-tu .pt-cnt td:first-child{white-space:nowrap}
+#v-phan-tu .pt-cnt .pt-ctres{margin:8px 0 0;font-weight:700}
+#v-phan-tu .pt-cdl{grid-template-columns:minmax(0,46%) minmax(0,54%)}
+#v-phan-tu .pt-ext{display:inline-block;padding:0 6px;border-radius:4px;font-size:11.5px;font-weight:600;background:var(--warm);color:var(--warm-ink)}
+#v-phan-tu .pt-sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 #v-phan-tu .pt-chk ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
 #v-phan-tu .pt-stage{position:relative;width:100%;aspect-ratio:4/3;max-height:70vh;min-height:280px;border-radius:8px;overflow:hidden;
   background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--mod) 7%,var(--surface)),var(--surface) 70%);border:1px solid var(--line)}
@@ -115,6 +125,7 @@
         </div>
         <div class="pt-bar pt-build" id="ptBuildBar" aria-label="Công cụ dựng" hidden></div>
         <div class="pt-bar pt-build" id="ptVseprBar" aria-label="Chế độ VSEPR" hidden></div>
+        <div class="pt-bar pt-build" id="ptCryBar" aria-label="Tinh thể – phức chất" hidden></div>
         <div class="pt-stage"><canvas id="ptCv" tabindex="0" aria-label="Mô hình phân tử 3D: kéo để xoay, lăn chuột để phóng to"></canvas></div>
         <p class="pt-hint">Kéo để xoay · lăn chuột hoặc chụm hai ngón để phóng to · Shift + kéo để dời · bấm nguyên tử để chọn (2, 3, 4 nguyên tử: độ dài, góc, góc nhị diện) · Esc bỏ chọn.</p>
         <div class="pt-out">

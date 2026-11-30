@@ -119,8 +119,20 @@ Spec đầy đủ: [`spec/SPEC-vsepr-cistrans.md`](spec/SPEC-vsepr-cistrans.md).
 
 **Không làm** (giáo viên quyết định 30/11/2026): bài tập “dự đoán – dựng – kiểm tra”, hàm chấm và so đồ thị liên kết (`sameGraph`) – Việc 16, 17 của danh sách việc.
 
+## Đợt 4 – tinh thể, phức chất (phiên bản 107)
+
+Spec đầy đủ: [`spec/SPEC-tinh-the-phuc-chat.md`](spec/SPEC-tinh-the-phuc-chat.md). Hàm thuần `crystal.js` (`PT_CRYSTAL`), giao diện `tinhthe.js` (chế độ **Tinh thể – phức chất**, ghép sau vsepr.js). Cột trái của chế độ là danh sách mẫu thay cho thư viện phân tử: Tinh thể ion (NaCl), Phức chất (5 mẫu), Tinh thể kim loại (mở rộng).
+
+**Tinh thể NaCl** (TT32 dòng 190–191: “Nêu được cấu tạo tinh thể NaCl”, “Lắp được mô hình phân tử, tinh thể NaCl (theo mô hình có sẵn)”): a = 5,64 Å, nhân ô 1×1×1 / 2×2×2 / 3×3×3 (27 / 125 / 343 ion, 3×3×3 vẽ khoảng 2 ms một khung); ion là quả cầu theo bán kính ion Shannon (Na⁺ 1,02 Å, Cl⁻ 1,81 Å – kiểu Đặc ion kề nhau chạm nhau), không có liên kết, cạnh ô mạng nét mảnh; nhãn Nguyên tố ghi Na⁺, Cl⁻. Bấm một ion: 6 ion trái dấu gần nhất (a/2 = 2,82 Å) có vòng sáng và nét đứt, Số phối trí 6; ion ở mặt ngoài khối thì giải thích vì sao thấy ít hơn. Đếm ion: ô gốc (Cl⁻ ở 8 đỉnh, 6 tâm mặt; Na⁺ ở 12 trung điểm cạnh, tâm ô) tô theo vị trí, bảng 8 × 1/8 + 6 × 1/2 = 4 Cl⁻, 12 × 1/4 + 1 = 4 Na⁺. Đang xem tinh thể thì Xem · Dựng · VSEPR mờ (“Chế độ này dành cho phân tử”), bấm vào thì trở về phân tử đang mở trước đó.
+
+**Phức chất** (Hóa học 12, CĐ 12.3 – yêu cầu cần đạt dạng tóm tắt giáo viên gửi): [Cu(H₂O)₆]²⁺ bát diện, [Cu(NH₃)₄]²⁺ vuông phẳng, [PtCl₂(NH₃)₂] vuông phẳng, [CoCl₂(NH₃)₄]⁺ bát diện, [Zn(NH₃)₄]²⁺ tứ diện (giáo viên chọn mẫu tứ diện và hình học của [Cu(NH₃)₄]²⁺). Phối tử H₂O, NH₃, Cl⁻, OH⁻; nguyên tử cho hướng vào tâm, liên kết cho – nhận nét đứt. Cột phải: nguyên tử trung tâm, số oxi hóa, phối tử, nguyên tử cho, số phối trí, hình học, công thức, điện tích. Bấm một phối tử → Thay bằng H₂O · NH₃ · Cl⁻ · OH⁻, mỗi lần thay một bước hoàn tác (Ctrl+Z, Ctrl+Y). cis / trans cho MA₂B₂ vuông phẳng, MA₄B₂ bát diện: nhãn ở nguyên tử trung tâm, nét đứt nối hai phối tử B, nút Đổi cis ↔ trans; dạng khác báo không có đồng phân cis/trans kèm lí do. Công thức viết phối tử anion trước, rồi NH₃, rồi H₂O (IUPAC 2005, chờ giáo viên xác nhận). Sang chế độ Xem / Dựng / VSEPR thì phức thành phân tử thường, tên là công thức phức.
+
+**Tinh thể kim loại – mở rộng** (TT32 dòng 311 không nêu kiểu mạng; nhãn “Mở rộng — TT32 không nêu kiểu mạng”): lập phương tâm khối (α-Fe, a = 2,87 Å, 2 nguyên tử / ô, số phối trí 8, độ đặc khít 68 %), lập phương tâm diện (Cu, a = 3,61 Å, 4, 12, 74 %), lục phương (Mg, a = 3,21 Å, c = 5,21 Å, lăng trụ lục giác, 6, 12, 74 %); một ô mạng, Đếm nguyên tử theo vị trí.
+
+**Tệp, ảnh, NoteMath** (định dạng giáo viên duyệt 28/11/2026): giữ `v:1`; tệp phức có `mol` (bản cũ mở thành phân tử thường) và `complex:{geom, center, ligands}`; tệp tinh thể chỉ có `crystal:{type, n, count}` (bản cũ báo không mở được). Nguồn hình NoteMath thêm `crystal` / `complex` (phức kèm `file` cho bản cũ). Tải PNG tên `NaCl-3x3x3.png`, `[PtCl2(NH3)2].png`, `Fe-bcc.png`. `phantu.last.tinhthe` nhớ mẫu, số ô, Đếm ion, phức đang sửa.
+
 ## Kiểm thử
 
-- `node --test plat/tests/t_phantu.mjs`: hàm thuần (18 nhóm sau đợt 3).
-- `node plat/tests/t_phantu.js`: trên trình duyệt, chạy qua máy chủ http cục bộ (91 mục sau đợt 3).
+- `node --test plat/tests/t_phantu.mjs`: hàm thuần (22 nhóm sau đợt 4).
+- `node plat/tests/t_phantu.js`: trên trình duyệt, chạy qua máy chủ http cục bộ (113 mục sau đợt 4).
 - `node plat/tests/t_mophong.js`: thêm 2 mục nút mở sang từ mục VSEPR (25 mục).

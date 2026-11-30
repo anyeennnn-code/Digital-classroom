@@ -105,7 +105,7 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   // 8b. thanh chế độ Xem · Dựng (đợt 2, Việc 1): đổi chế độ giữ phân tử, góc nhìn; onChange; tải lại trang giữ chế độ
   const md0 = await p.evaluate(() => ({ seg: [...document.querySelectorAll('#ptMode [data-k]')].map((b) => b.dataset.k + ':' + b.getAttribute('aria-selected')).join(','),
     vis: !document.querySelector('#ptMode').hidden && document.querySelector('#ptMode').closest('.vhead') !== null, mode: PHANTU.mode, R: JSON.stringify(PHANTU.view.view()) }));
-  check('thanh chế độ ở đầu phân hệ: Xem (đang chọn) · Dựng · VSEPR', md0.vis && md0.seg === 'xem:true,dung:false,vsepr:false' && md0.mode === 'xem', JSON.stringify(md0));
+  check('thanh chế độ ở đầu phân hệ: Xem (đang chọn) · Dựng · VSEPR · Tinh thể – phức chất', md0.vis && md0.seg === 'xem:true,dung:false,vsepr:false,tinhthe:false' && md0.mode === 'xem', JSON.stringify(md0));
   await p.mouse.move(700, 450); await p.evaluate(() => PHANTU.view.rotate(0.4, 0.2)); const R1 = await p.evaluate(() => JSON.stringify(PHANTU.view.view()));
   await p.click('#ptMode [data-k="dung"]'); await p.waitForTimeout(150);
   const md1 = await p.evaluate(() => ({ mode: PHANTU.mode, k: PHANTU.state.k, n: PHANTU.state.n, R: JSON.stringify(PHANTU.view.view()), dm: document.querySelector('#v-phan-tu').dataset.mode,
@@ -376,6 +376,161 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   const cpB = await p.evaluate(() => { let bad = []; for (const it of PT_LIB.items) { PHANTU.openKey(it.k); const m = PHANTU.mol();
       m.atoms.forEach((a, i) => { const r = PT_GEOM.vseprInfo(m, i); if (PT_MODEL.nb(m, i).length >= 2 && r.why !== 'tm' && !(r.central && r.shape && r.hyb)) bad.push(it.k + ':' + i); }); } return bad; });
   check('Checkpoint B: mọi nguyên tử trung tâm trong 53 phân tử có AXₙEₘ, hình học, lai hóa', cpB.length === 0, cpB.join());
+  // 8k. Đợt 4 – Việc 21–22: chế độ Tinh thể – phức chất, ô mạng NaCl, nhân ô, bấm ion → 6 ion trái dấu, Đếm ion
+  await p.evaluate(() => { PHANTU.openKey('H2O'); }); await p.click('#ptMode [data-k="xem"]');
+  await p.click('#ptMode [data-k="tinhthe"]'); await p.waitForTimeout(200);
+  const cr1 = await p.evaluate(() => ({ mode: PHANTU.mode, st: PHANTU.crystal.state, n: PHANTU.view.mol.atoms.length, bonds: PHANTU.view.mol.bonds.length, ex: PHANTU.view.extras.length,
+    dim: [...document.querySelectorAll('#ptMode .pt-mdim')].map((b) => b.dataset.k).join(), topics: document.querySelector('#ptTopics').hidden, search: document.querySelector('#ptSearch').hidden,
+    lib: [...document.querySelectorAll('#ptLib .pt-tpl')].map((b) => b.textContent).join('|'), bar: !document.querySelector('#ptCryBar').hidden, save: document.querySelector('#ptSave').disabled,
+    nm: document.querySelector('#ptNM').disabled, f: document.querySelector('#ptInfo .pt-f').textContent, yc: document.querySelector('#ptInfo .pt-yc').textContent }));
+  check('Tinh thể – phức chất: mẫu Tinh thể NaCl ở cột trái (ẩn chủ đề, ô tìm), 2×2×2 = 125 ion, không liên kết, 54 cạnh ô; Xem · Dựng · VSEPR mờ; Lưu tệp, NoteMath dùng được; YCCĐ nêu cấu tạo, lắp mô hình tinh thể NaCl',
+    cr1.mode === 'tinhthe' && cr1.st.n === 2 && cr1.n === 125 && cr1.bonds === 0 && cr1.ex === 54 && cr1.dim === 'xem,dung,vsepr' && cr1.topics && cr1.search && /^Tinh thể NaCl/.test(cr1.lib) && cr1.bar && !cr1.save && !cr1.nm && /Nêu được cấu tạo tinh thể NaCl/.test(cr1.yc) &&
+    cr1.f === 'NaCl' && /tinh thể NaCl \(theo mô hình có sẵn\)/.test(cr1.yc), JSON.stringify(cr1));
+  const cnN = async (k) => { await p.click('#ptCryN [data-k="' + k + '"]'); await p.waitForTimeout(80); return p.evaluate(() => [PHANTU.view.mol.atoms.length, PHANTU.view.extras.length].join('/')); };
+  const nn = [await cnN('1'), await cnN('3')];
+  const ms3 = await p.evaluate(() => { const V = PHANTU.view; V.draw(); const t0 = performance.now(); for (let k = 0; k < 10; k++) { V.rotate(0.05, 0); V.draw(); } return (performance.now() - t0) / 10; });
+  check('nhân ô: 1×1×1 = 27 ion, 12 cạnh; 3×3×3 = 343 ion, 144 cạnh; 3×3×3 vẽ < 16 ms một khung', nn[0] === '27/12' && nn[1] === '343/144' && ms3 < 16, nn.join(' ') + ' ' + ms3.toFixed(1) + ' ms');
+  const rad = await p.evaluate(() => [PT_VIEW.radius({ el: 'Na', r: 1.02 }, 'sf'), PT_VIEW.radius({ el: 'Cl', r: 1.81 }, 'sf'), PT_VIEW.radius({ el: 'Na', r: 1.02 }, 'bs') < 1.02].join());
+  check('kiểu Đặc vẽ đúng bán kính ion (Na⁺ 1,02 Å, Cl⁻ 1,81 Å – chạm nhau ở a/2), Que – bi thu nhỏ', rad === '1.02,1.81,true', rad);
+  await cnN('2');
+  // bấm bằng chuột một ion Na⁺ ở giữa khối (không bị ion khác che)
+  const tgt = await p.evaluate(() => { const V = PHANTU.view, c = PHANTU.crystal.cell; V.draw(); const cv = document.querySelector('#ptCv'); cv.scrollIntoView({ block: 'center' }); V.draw(); const r = cv.getBoundingClientRect();
+    for (let i = 0; i < c.ions.length; i++) { const o = c.ions[i]; if (o.el !== 'Na' || !PT_CRYSTAL.inner(c, i)) continue; const q = V.proj[i]; if (V.pick(q[0], q[1]).atom === i) return { i: i, x: r.left + q[0], y: r.top + q[1] }; } return null; });
+  await p.mouse.click(tgt.x, tgt.y); await p.waitForTimeout(150);
+  const cr2 = await p.evaluate(() => { const V = PHANTU.view, c = PHANTU.crystal.cell, h = Object.keys(V.halo).map(Number);
+    return { sel: PHANTU.crystal.state.sel, halo: h.length, cl: h.every((j) => c.ions[j].el === 'Cl'), d: h.map((j) => Math.round(PT_GEOM.dist(V.mol, j, PHANTU.crystal.state.sel) * 100) / 100).join(), dash: V.extras.filter((e) => e.dash).length,
+      dim: Object.keys(V.aal).length, t: document.querySelector('#ptInfo .pt-cry').textContent }; });
+  check('bấm Na⁺ giữa khối 2×2×2 (chuột): tô đúng 6 Cl⁻ cách 2,82 Å, 6 nét đứt, các ion khác mờ; “Số phối trí 6”, “6 Cl⁻”', cr2.sel === tgt.i && cr2.halo === 6 && cr2.cl && cr2.d === '2.82,2.82,2.82,2.82,2.82,2.82' && cr2.dash === 6 &&
+    cr2.dim === 125 - 7 && /Số phối trí6/.test(cr2.t) && /6 Cl⁻/.test(cr2.t), JSON.stringify(cr2));
+  await p.keyboard.press('Escape'); const esc1 = await p.evaluate(() => [PHANTU.crystal.state.sel, Object.keys(PHANTU.view.halo).length].join());
+  await p.click('#ptCount'); await p.waitForTimeout(100);
+  const cr3 = await p.evaluate(() => { const V = PHANTU.view, rows = [...document.querySelectorAll('#ptInfo .pt-cnt tbody tr')].map((r) => [...r.children].map((td) => td.textContent.trim()).join(';'));
+    return { rows: rows, res: document.querySelector('#ptInfo .pt-cnt .pt-ctres').textContent, col: Object.keys(V.acol).length, ref: V.extras.filter((e) => e.w > 2).length, pr: document.querySelector('#ptCount').getAttribute('aria-pressed') }; });
+  check('Esc bỏ chọn; Đếm ion: 27 ion của ô gốc tô theo vị trí, 12 cạnh ô gốc đậm; bảng Đỉnh ô 8 × 1/8 = 1 Cl⁻, Trung điểm cạnh 12 × 1/4 = 3 Na⁺, Tâm mặt 6 × 1/2 = 3 Cl⁻, Tâm ô 1 × 1 = 1 Na⁺; “4 Na⁺ và 4 Cl⁻ … NaCl”',
+    esc1 === '-1,0' && cr3.pr === 'true' && cr3.col === 27 && cr3.ref === 12 && cr3.rows.join('|') === 'Đỉnh ô;Cl⁻;8 × 1/8;1|Trung điểm cạnh;Na⁺;12 × 1/4;3|Tâm mặt;Cl⁻;6 × 1/2;3|Tâm ô;Na⁺;1 × 1;1' &&
+    /4 Na⁺ và 4 Cl⁻: tỉ lệ 1 : 1, công thức NaCl/.test(cr3.res), JSON.stringify([esc1, cr3]));
+  await p.keyboard.press('Control+z'); const und = await p.evaluate(() => [PHANTU.mode, PHANTU.mol().atoms.length, PHANTU.view.mol.atoms.length].join());
+  await p.reload(); await p.waitForTimeout(1300);
+  const cr4 = await p.evaluate(() => ({ mode: PHANTU.mode, st: PHANTU.crystal.state, n: PHANTU.view.mol.atoms.length }));
+  await p.click('#ptMode [data-k="xem"]'); await p.waitForTimeout(150);
+  const cr5 = await p.evaluate(() => ({ mode: PHANTU.mode, k: PHANTU.state.k, n: PHANTU.view.mol.atoms.length, ex: PHANTU.view.extras.length, save: document.querySelector('#ptSave').disabled, topics: document.querySelector('#ptTopics').hidden, dim: document.querySelectorAll('#ptMode .pt-mdim').length, f: document.querySelector('#ptInfo .pt-f').textContent }));
+  check('Ctrl+Z không đụng phân tử ẩn phía sau; tải lại trang giữ Tinh thể, 2×2×2, Đếm ion; bấm Xem trở về đúng H₂O, mở lại Lưu tệp, thư viện, bỏ mờ',
+    und === 'tinhthe,3,125' && cr4.mode === 'tinhthe' && cr4.st.n === 2 && cr4.st.count && cr4.n === 125 && cr5.mode === 'xem' && cr5.k === 'H2O' && cr5.n === 3 && cr5.ex === 0 && !cr5.save && !cr5.topics && cr5.dim === 0 && cr5.f === 'H₂O', JSON.stringify([und, cr4, cr5]));
+  await p.evaluate(() => { PHANTU.setMode('tinhthe'); }); await p.waitForTimeout(100); await p.evaluate(() => PHANTU.openKey('CH4')); await p.waitForTimeout(100);
+  const cr6 = await p.evaluate(() => [PHANTU.mode, PHANTU.view.mol.atoms.length].join());
+  check('đang ở Tinh thể mà mở một phân tử (NoteMath, Mô phỏng…): tự về chế độ Xem với phân tử đó', cr6 === 'xem,5', cr6);
+  // 8l. Đợt 4 – Việc 24–25: phức chất – mẫu, cột thông tin, bấm phối tử thay bằng phối tử khác (hoàn tác), cis/trans, chuyển sang phân tử
+  await p.evaluate(() => PHANTU.openKey('H2O')); await p.click('#ptMode [data-k="tinhthe"]'); await p.waitForTimeout(150);
+  await p.click('#ptLib .pt-tpl[data-ck="cu_aq"]'); await p.waitForTimeout(150);
+  const ddi = () => p.evaluate(() => { const box = document.querySelector('#ptInfo'), dt = [...box.querySelectorAll('.pt-cdl dt')].map((d) => d.textContent), dd = [...box.querySelectorAll('.pt-cdl dd')].map((d) => d.textContent); const o = {}; dt.forEach((k, i) => { o[k] = dd[i]; }); return o; });
+  const cx1 = await p.evaluate(() => ({ st: PHANTU.crystal.state, dim: document.querySelectorAll('#ptMode .pt-mdim').length, dat: PHANTU.view.mol.bonds.filter((b) => b.d).length, tpl: [...document.querySelectorAll('#ptLib .pt-tpl')].map((b) => b.querySelector('span').textContent).join('|'),
+    noIso: /không có đồng phân cis\/trans/.test(document.querySelector('#ptInfo .pt-cxiso').textContent), mol: PHANTU.mol().atoms.length }));
+  const cx1d = await ddi();
+  check('Phức chất: 5 mẫu [Cu(H₂O)₆]²⁺, [Cu(NH₃)₄]²⁺, [PtCl₂(NH₃)₂], [CoCl₂(NH₃)₄]⁺, [Zn(NH₃)₄]²⁺; mở [Cu(H₂O)₆]²⁺: 6 liên kết cho – nhận, trung tâm Cu²⁺, số oxi hóa +2, 6 H₂O, nguyên tử cho O, số phối trí 6, bát diện, điện tích +2; chế độ phân tử không mờ',
+    cx1.tpl === 'Tinh thể NaCl|[Cu(H₂O)₆]²⁺|[Cu(NH₃)₄]²⁺|[PtCl₂(NH₃)₂]|[CoCl₂(NH₃)₄]⁺|[Zn(NH₃)₄]²⁺|Lập phương tâm khối|Lập phương tâm diện|Lục phương' && cx1.st.kind === 'complex' && cx1.dat === 6 && cx1.dim === 0 && cx1.noIso &&
+    cx1d['Nguyên tử trung tâm'] === 'Cu²⁺ (đồng)' && cx1d['Số oxi hóa'] === '+2' && cx1d['Phối tử'] === '6 H₂O' && cx1d['Nguyên tử cho'] === 'O' && cx1d['Số phối trí'] === '6' && cx1d['Hình học'] === 'Bát diện' && cx1d['Điện tích'] === '+2' && cx1d['Công thức'] === '[Cu(H₂O)₆]²⁺',
+    JSON.stringify([cx1, cx1d]));
+  // bấm bằng chuột một nguyên tử O của phối tử H₂O (không bị che)
+  const lxy = await p.evaluate(() => { const V = PHANTU.view, mp = PHANTU.crystal.map, cv = document.querySelector('#ptCv'); cv.scrollIntoView({ block: 'center' }); V.draw(); const r = cv.getBoundingClientRect();
+    for (let i = 1; i < mp.length; i++) { if (V.mol.atoms[i].el !== 'O') continue; const q = V.proj[i]; if (V.pick(q[0], q[1]).atom === i) return { x: r.left + q[0], y: r.top + q[1], pos: mp[i] }; } return null; });
+  await p.mouse.click(lxy.x, lxy.y); await p.waitForTimeout(120);
+  const cx2 = await p.evaluate(() => ({ lig: PHANTU.crystal.state.lig, btn: [...document.querySelectorAll('#ptInfo .pt-lig')].map((b) => b.textContent + ':' + b.getAttribute('aria-pressed')).join(','), halo: Object.keys(PHANTU.view.halo).length }));
+  await p.click('#ptInfo .pt-lig[data-l="NH3"]'); await p.waitForTimeout(120);
+  const cx3 = await p.evaluate(() => PHANTU.crystal.state); const cx3d = await ddi();
+  await p.click('#ptInfo .pt-lig[data-l="Cl"]'); await p.waitForTimeout(120); const cx4d = await ddi();
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(80); const xu1 = await p.evaluate(() => PHANTU.crystal.state.formula);
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(80); const xu2 = await p.evaluate(() => [PHANTU.crystal.state.formula, PHANTU.mol().atoms.length].join());
+  await p.keyboard.press('Control+y'); await p.waitForTimeout(80); const xu3 = await p.evaluate(() => PHANTU.crystal.state.formula);
+  check('bấm một phối tử H₂O (chuột): tô phối tử, bảng thay H₂O · NH₃ · Cl⁻ · OH⁻ (H₂O đang chọn); thay bằng NH₃ → [Cu(NH₃)(H₂O)₅]²⁺, số phối trí 6; thay tiếp bằng Cl⁻ → [CuCl(H₂O)₅]⁺, điện tích +1, phối tử 1 Cl⁻, 5 H₂O; Ctrl+Z hai lần về [Cu(H₂O)₆]²⁺ (phân tử H₂O phía sau không đổi), Ctrl+Y lại [Cu(NH₃)(H₂O)₅]²⁺',
+    lxy && cx2.lig === lxy.pos && cx2.btn === 'H₂O:true,NH₃:false,Cl⁻:false,OH⁻:false' && cx2.halo === 3 && cx3.formula === '[Cu(NH₃)(H₂O)₅]²⁺' && cx3.undo === 1 && cx3d['Số phối trí'] === '6' &&
+    cx4d['Công thức'] === '[CuCl(H₂O)₅]⁺' && cx4d['Điện tích'] === '+1' && cx4d['Phối tử'] === '1 Cl⁻, 5 H₂O' && cx4d['Nguyên tử cho'] === 'Cl, O' && xu1 === '[Cu(NH₃)(H₂O)₅]²⁺' && xu2 === '[Cu(H₂O)₆]²⁺,3' && xu3 === '[Cu(NH₃)(H₂O)₅]²⁺',
+    JSON.stringify([cx2, cx3, cx4d, xu1, xu2, xu3]));
+  await p.click('#ptLib .pt-tpl[data-ck="pt"]'); await p.waitForTimeout(120);
+  const xiso = () => p.evaluate(() => ({ t: PHANTU.view.tags.map((x) => x.a + ':' + x.t).join(), dash: PHANTU.view.extras.filter((e) => e.dash).length, txt: document.querySelector('#ptInfo .pt-cxiso .pt-ctres').textContent, st: PHANTU.crystal.state }));
+  const pi1 = await xiso(); await p.click('#ptCxFlip'); await p.waitForTimeout(120); const pi2 = await xiso();
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(80); const pi3 = await xiso();
+  check('[PtCl₂(NH₃)₂]: nhãn cis ở Pt, nét đứt nối hai Cl⁻, “Đồng phân cis … góc 90°”; Đổi cis ↔ trans → nhãn trans, “góc 180°”, công thức giữ nguyên; Ctrl+Z → cis',
+    pi1.t === '0:cis' && pi1.dash === 1 && /Đồng phân cis: hai phối tử Cl⁻ ở cạnh nhau \(góc 90°\)/.test(pi1.txt) && pi2.t === '0:trans' && /góc 180°/.test(pi2.txt) && pi2.st.formula === '[PtCl₂(NH₃)₂]' && pi2.st.undo === 1 && pi3.t === '0:cis', JSON.stringify([pi1, pi2, pi3]));
+  await p.click('#ptLib .pt-tpl[data-ck="co"]'); await p.waitForTimeout(100); const co1 = await xiso(); await p.click('#ptCxFlip'); await p.waitForTimeout(100); const co2 = await xiso();
+  await p.click('#ptLib .pt-tpl[data-ck="zn"]'); await p.waitForTimeout(100);
+  const xzn = await p.evaluate(() => ({ t: PHANTU.view.tags.length, txt: document.querySelector('#ptInfo .pt-cxiso').textContent, flip: !!document.querySelector('#ptCxFlip'), geo: document.querySelector('#ptInfo .pt-sub').textContent }));
+  await p.click('#ptLib .pt-tpl[data-ck="cu_nh3"]'); await p.waitForTimeout(100); const cun = await ddi();
+  check('[CoCl₂(NH₃)₄]⁺ (MA₄B₂): trans → Đổi → cis; [Zn(NH₃)₄]²⁺ tứ diện: không nhãn, “Phức này không có đồng phân cis/trans” và lí do, không có nút Đổi; [Cu(NH₃)₄]²⁺ vuông phẳng, số phối trí 4',
+    co1.t === '0:trans' && co2.t === '0:cis' && xzn.t === 0 && /Phức này không có đồng phân cis\/trans\.Phức tứ diện/.test(xzn.txt) && !xzn.flip && /Tứ diện/.test(xzn.geo) && cun['Hình học'] === 'Vuông phẳng' && cun['Số phối trí'] === '4' && cun['Điện tích'] === '+2',
+    JSON.stringify([co1.t, co2.t, xzn, cun]));
+  await p.click('#ptLib .pt-tpl[data-ck="pt"]'); await p.click('#ptCxFlip'); await p.waitForTimeout(100);
+  await p.reload(); await p.waitForTimeout(1300);
+  const xrl = await p.evaluate(() => ({ mode: PHANTU.mode, st: PHANTU.crystal.state, t: PHANTU.view.tags.map((x) => x.t).join() }));
+  await p.click('#ptMode [data-k="xem"]'); await p.waitForTimeout(150);
+  const xasm = await p.evaluate(() => ({ mode: PHANTU.mode, st: PHANTU.state, dat: PHANTU.mol().bonds.filter((b) => b.d).length, n: PHANTU.mol().atoms.length, name: document.querySelector('#ptInfo .pt-name').textContent, save: document.querySelector('#ptSave').disabled }));
+  await p.click('#ptMode [data-k="tinhthe"]'); await p.waitForTimeout(150); const xback = await p.evaluate(() => PHANTU.crystal.state);
+  check('tải lại trang giữ phức trans-[PtCl₂(NH₃)₂]; sang Xem: phức thành phân tử thường tên [PtCl₂(NH₃)₂], 11 nguyên tử, 4 liên kết cho – nhận, mở lại Lưu tệp; quay lại chế độ thì vẫn là phức đó',
+    xrl.mode === 'tinhthe' && xrl.st.k === 'pt' && xrl.st.iso === 'trans' && xrl.t === 'trans' && xasm.mode === 'xem' && xasm.st.k === null && xasm.name === '[PtCl₂(NH₃)₂]' && xasm.n === 11 && xasm.dat === 4 && !xasm.save &&
+    xback.k === 'pt' && xback.iso === 'trans', JSON.stringify([xrl, xasm, xback]));
+  await p.evaluate(() => PHANTU.openKey('H2O')); await p.click('#ptMode [data-k="xem"]');
+  // 8m. Đợt 4 – Việc 26–27: Tải PNG, Lưu – Mở tệp, Gửi NoteMath – Mở lại cho tinh thể và phức chất; tinh thể kim loại (mở rộng)
+  const saveCap = () => p.evaluate(async () => { const w = (t) => new Promise((o) => setTimeout(o, t)); const orig = window.claude.use; const got = [];
+    window.claude.use = (k) => Promise.resolve({ save: (o) => { got.push(o); return Promise.resolve(); } }); document.querySelector('#ptSave').click(); await w(300); window.claude.use = orig;
+    return got.length ? { name: got[0].filename, text: await got[0].data.text() } : null; });
+  const nmCap = () => p.evaluate(async () => { const w = (t) => new Promise((o) => setTimeout(o, t)); let got = null; const orig = NOTEMATH.insertImage; NOTEMATH.insertImage = (u, o) => { got = { u: u.slice(0, 22), o }; return Promise.resolve(true); };
+    document.querySelector('#ptNM').click(); await w(200); NOTEMATH.insertImage = orig; return got; });
+  const reopenNM = (src) => p.evaluate(async (src) => { location.hash = 'notemath'; const w = (t) => new Promise((o) => setTimeout(o, t)); await w(1200); const cv = document.createElement('canvas'); cv.width = 100; cv.height = 80; cv.getContext('2d').fillRect(10, 10, 50, 40);
+    await NOTEMATH.insertImage(cv.toDataURL('image/png'), { w: 100, h: 80, source: src, caption: 'x' }); await w(1200);
+    const N = window.NoteMath, img = N.store.currentPage().objects.filter((o) => o.type === 'image').pop();
+    N.tools.activate('edit.select'); N.registry._context('edit').state.sel = new Set([img.id]); N.bus.emit('tool:options-refresh', {}); await w(200);
+    const bt = document.querySelector('#nm-tool-options [data-opensource]'); if (bt) bt.click(); await w(700); return { hash: location.hash, mode: PHANTU.mode, st: PHANTU.crystal.state }; }, src);
+  const openFile = async (text) => { const t = path.resolve('tests/_pt_tmp3.json'); fs.writeFileSync(t, text); await p.setInputFiles('#ptFile', t); await p.waitForTimeout(350); fs.unlinkSync(t); };
+  await p.click('#ptMode [data-k="tinhthe"]'); await p.waitForTimeout(120); await p.click('#ptLib .pt-tpl[data-ck="nacl"]'); await p.click('#ptCryN [data-k="3"]');
+  if (!(await p.evaluate(() => PHANTU.crystal.state.count))) await p.click('#ptCount');
+  await p.evaluate(() => { window.__dl = []; }); await p.click('#ptPng'); await p.click('#ptPngBg'); await p.waitForTimeout(400);
+  const png1 = await p.evaluate(() => window.__dl.map((d) => d.name + ':' + d.type + ':' + (d.size > 5000)).join());
+  const sf1 = await saveCap(); const sf1o = JSON.parse(sf1.text);
+  const nm1 = await nmCap();
+  check('NaCl 3×3×3 + Đếm ion: Tải PNG “NaCl-3x3x3.png”; Lưu tệp “NaCl-3x3x3.phantu.json” {v:1, crystal:{nacl, 3, Đếm ion}, không có mol}; Gửi NoteMath: nguồn crystal, chú thích “Tinh thể NaCl · 3×3×3 ô mạng”',
+    png1 === 'NaCl-3x3x3.png:image/png:true' && sf1.name === 'NaCl-3x3x3.phantu.json' && sf1o.v === 1 && sf1o.kind === 'phantu' && JSON.stringify(sf1o.crystal) === '{"type":"nacl","n":3,"count":true}' && !sf1o.mol && sf1o.view &&
+    nm1 && nm1.u === 'data:image/png;base64,' && nm1.o.source.app === 'phantu' && JSON.stringify(nm1.o.source.crystal) === '{"type":"nacl","n":3,"count":true}' && nm1.o.caption === 'Tinh thể NaCl · 3×3×3 ô mạng', JSON.stringify([png1, sf1.name, sf1o, nm1 && nm1.o]));
+  // trở về phân tử, rồi mở tệp tinh thể và Mở lại từ NoteMath
+  await p.evaluate(() => { PHANTU.openKey('CH4'); }); await p.waitForTimeout(100);
+  await openFile(sf1.text); const of1 = await p.evaluate(() => ({ mode: PHANTU.mode, st: PHANTU.crystal.state, n: PHANTU.view.mol.atoms.length }));
+  await p.evaluate(() => { PHANTU.openKey('CH4'); }); const rn1 = await reopenNM(nm1.o.source);
+  check('Mở tệp tinh thể khi đang xem CH₄: sang chế độ Tinh thể, NaCl 3×3×3 (343 ion), Đếm ion bật; NoteMath “Mở lại” ra đúng tinh thể đó',
+    of1.mode === 'tinhthe' && of1.st.k === 'nacl' && of1.st.n === 3 && of1.st.count && of1.n === 343 && rn1.hash === '#phan-tu' && rn1.mode === 'tinhthe' && rn1.st.k === 'nacl' && rn1.st.n === 3, JSON.stringify([of1, rn1]));
+  // phức chất: trans-[PtCl₂(NH₃)₂] có một NH₃ thay bằng H₂O
+  await p.evaluate(() => PHANTU.crystal.open('pt')); await p.click('#ptCxFlip'); await p.waitForTimeout(80);
+  const ligXY = await p.evaluate(() => { const V = PHANTU.view, mp = PHANTU.crystal.map, cv = document.querySelector('#ptCv'); cv.scrollIntoView({ block: 'center' }); V.draw(); const r = cv.getBoundingClientRect();
+    for (let i = 1; i < mp.length; i++) { if (V.mol.atoms[i].el !== 'N') continue; const q = V.proj[i]; if (V.pick(q[0], q[1]).atom === i) return [r.left + q[0], r.top + q[1]]; } return null; });
+  await p.mouse.click(ligXY[0], ligXY[1]); await p.click('#ptInfo .pt-lig[data-l="H2O"]'); await p.waitForTimeout(100);
+  const cxSt = await p.evaluate(() => PHANTU.crystal.state);
+  await p.evaluate(() => { window.__dl = []; }); await p.click('#ptPng'); await p.click('#ptPngNo'); await p.waitForTimeout(300);
+  const png2 = await p.evaluate(() => window.__dl.map((d) => d.name).join()); const sf2 = await saveCap(); const sf2o = JSON.parse(sf2.text); const nm2 = await nmCap();
+  check('phức [PtCl₂(NH₃)(H₂O)] (trans, đã thay phối tử): PNG, tệp “[PtCl2(NH3)(H2O)].phantu.json” có mol 10 nguyên tử (bản cũ mở thành phân tử) và complex; NoteMath: nguồn complex + tệp phân tử, chú thích là công thức',
+    cxSt.formula === '[PtCl₂(NH₃)(H₂O)]' && png2 === '[PtCl2(NH3)(H2O)].png' && sf2.name === '[PtCl2(NH3)(H2O)].phantu.json' && sf2o.mol && sf2o.mol.atoms.length === 10 &&
+    sf2o.complex && sf2o.complex.geom === 'square-planar' && sf2o.name === '[PtCl₂(NH₃)(H₂O)]' && nm2.o.source.complex && nm2.o.source.file && nm2.o.source.file.kind === 'phantu' && nm2.o.caption === '[PtCl₂(NH₃)(H₂O)]',
+    JSON.stringify([cxSt, png2, sf2.name, nm2 && nm2.o.caption]));
+  await p.evaluate(() => PHANTU.crystal.open('zn')); await openFile(sf2.text);
+  const of2 = await p.evaluate(() => ({ mode: PHANTU.mode, st: PHANTU.crystal.state, cur: (document.querySelector('#ptLib [aria-current="true"]') || {}).dataset }));
+  await p.evaluate(() => { PHANTU.openKey('H2O'); }); const rn2 = await reopenNM(nm2.o.source);
+  check('Mở tệp phức (đang xem [Zn(NH₃)₄]²⁺): khôi phục phối tử đã thay, Cl⁻ vẫn trans, lịch sử hoàn tác trống, mẫu gốc Pt được tô; NoteMath “Mở lại” ra đúng phức đó',
+    of2.mode === 'tinhthe' && of2.st.formula === '[PtCl₂(NH₃)(H₂O)]' && of2.st.iso === null && of2.st.undo === 0 && of2.cur && of2.cur.ck === 'pt' &&
+    rn2.hash === '#phan-tu' && rn2.mode === 'tinhthe' && rn2.st.formula === '[PtCl₂(NH₃)(H₂O)]', JSON.stringify([of2, rn2]));
+  await openFile(JSON.stringify({ v: 1, kind: 'phantu', crystal: { type: 'nacl', n: 9 } }));
+  const bad = await p.evaluate(() => ({ t: (document.querySelector('#toast') || {}).textContent || '', st: PHANTU.crystal.state }));
+  check('tệp tinh thể hỏng (n = 9): báo “Không mở được tệp”, giữ phức đang xem', /Không mở được tệp/.test(bad.t) && bad.st.formula === '[PtCl₂(NH₃)(H₂O)]', JSON.stringify(bad));
+  // Việc 27: tinh thể kim loại (mở rộng)
+  const mt = [];
+  for (const k of ['bcc', 'fcc', 'hcp']) { await p.click('#ptLib .pt-tpl[data-ck="' + k + '"]'); await p.waitForTimeout(80); if (!(await p.evaluate(() => PHANTU.crystal.state.count))) await p.click('#ptCount');
+    mt.push(await p.evaluate(() => ({ n: PHANTU.view.mol.atoms.length, ext: (document.querySelector('#ptInfo .pt-ext') || {}).textContent, cryN: !!document.querySelector('#ptCryN'), res: document.querySelector('#ptInfo .pt-cnt .pt-ctres').textContent,
+      dim: document.querySelectorAll('#ptMode .pt-mdim').length, cnt: document.querySelector('#ptCount').textContent, edges: PHANTU.view.extras.length }))); }
+  const grp = await p.evaluate(() => [...document.querySelectorAll('#ptLib .pt-grp h3')].map((h) => h.textContent).join('|'));
+  await p.evaluate(() => { window.__dl = []; }); await p.click('#ptPng'); await p.click('#ptPngBg'); await p.waitForTimeout(300); const png3 = await p.evaluate(() => window.__dl.map((d) => d.name).join());
+  check('tinh thể kim loại (mở rộng): nhóm “Tinh thể kim loại – Mở rộng — TT32 không nêu kiểu mạng”; lập phương tâm khối 9 nguyên tử – 2 Fe mỗi ô, tâm diện 14 – 4 Cu, lục phương 17 – 6 Mg (18 cạnh); nhãn Mở rộng, nút Đếm nguyên tử, không có nút số ô; chế độ phân tử mờ; PNG “Mg-hcp.png”',
+    /Tinh thể kim loại\s*Mở rộng — TT32 không nêu kiểu mạng/.test(grp) && mt.map((x) => x.n).join() === '9,14,17' && mt.every((x) => x.ext === 'Mở rộng — TT32 không nêu kiểu mạng' && !x.cryN && x.dim === 3 && x.cnt === 'Đếm nguyên tử') &&
+    /2 nguyên tử Fe/.test(mt[0].res) && /4 nguyên tử Cu/.test(mt[1].res) && /6 nguyên tử Mg/.test(mt[2].res) && mt[2].edges === 18 && png3 === 'Mg-hcp.png', JSON.stringify([grp, mt, png3]));
+  await p.reload(); await p.waitForTimeout(1300); const rlm = await p.evaluate(() => ({ mode: PHANTU.mode, st: PHANTU.crystal.state }));
+  check('tải lại trang giữ mẫu kim loại lục phương và Đếm nguyên tử', rlm.mode === 'tinhthe' && rlm.st.k === 'hcp' && rlm.st.count && rlm.st.ions === 17, JSON.stringify(rlm));
+  await p.click('#ptLib .pt-tpl[data-ck="nacl"]'); if (await p.evaluate(() => PHANTU.crystal.state.count)) await p.click('#ptCount');
+  await p.evaluate(() => PHANTU.openKey('H2O')); await p.click('#ptMode [data-k="xem"]');
+  await p.evaluate(() => { const v = JSON.parse(localStorage.getItem('phs.phantu.last')); v.tinhthe = { k: 'nacl', n: 2, count: false }; localStorage.setItem('phs.phantu.last', JSON.stringify(v)); });
   await p.click('#ptMode [data-k="xem"]'); check('về chế độ Xem', await p.evaluate(() => PHANTU.mode === 'xem' && document.querySelector('#v-phan-tu').dataset.mode === 'xem'));
   // 9. tốc độ vẽ: 200 nguyên tử
   const ms = await p.evaluate(() => { const M = PT_MODEL, m = M.make(); for (let i = 0; i < 200; i++) { M.addAtom(m, i % 3 ? 'H' : 'C', [Math.cos(i) * (i % 17) * 0.4, Math.sin(i * 1.3) * (i % 11) * 0.4, (i % 7) * 0.5]); if (i) M.setBond(m, i - 1, i, 1); }
@@ -435,6 +590,20 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
     return { sw: document.documentElement.scrollWidth, viet: (t.match(/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/gi) || []).join(''), cis: /cis isomer/.test(t), flip: document.querySelector('#ptFlip').textContent,
       bar: document.querySelector('#ptVseprBar').getBoundingClientRect().right <= 400 }; });
   check('400 px, English, tối: chế độ VSEPR – thanh σ / π và khung liên kết đôi bằng tiếng Anh (cis isomer, Switch cis ↔ trans), không cuộn ngang', vs400.sw <= 401 && !vs400.viet && vs400.cis && vs400.flip === 'Switch cis ↔ trans' && vs400.bar, JSON.stringify(vs400));
+  await p.close();
+  p = await open({ width: 400, height: 860 }, { 'phs.lang': '"en"', 'phs.theme': '"dark"', 'phs.phantu.last': JSON.stringify({ k: 'CH4', mode: 'tinhthe', tinhthe: { k: 'nacl', n: 2, count: true } }) });
+  const cr400 = await p.evaluate(() => { const t = document.querySelector('#ptCryBar').textContent + ' ' + document.querySelector('#ptInfo').textContent + ' ' + document.querySelector('#ptLib').textContent + ' ' + document.querySelector('#ptMode').textContent;
+    return { sw: document.documentElement.scrollWidth, viet: (t.match(/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/gi) || []).join(''), res: (document.querySelector('#ptInfo .pt-ctres') || {}).textContent, n: PHANTU.view.mol.atoms.length }; });
+  await p.evaluate(() => PHANTU.crystal.open('pt')); await p.waitForTimeout(150);
+  const cx400 = await p.evaluate(() => { const t = document.querySelector('#ptCryBar').textContent + ' ' + document.querySelector('#ptInfo').textContent;
+    return { sw: document.documentElement.scrollWidth, viet: (t.match(/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/gi) || []).join(''), iso: document.querySelector('#ptInfo .pt-cxiso .pt-ctres').textContent }; });
+  check('400 px, English, tối: phức [PtCl₂(NH₃)₂] (khung thông tin, cis isomer, nút thay phối tử) không còn chữ tiếng Việt, không cuộn ngang', cx400.sw <= 401 && !cx400.viet && /^cis isomer/.test(cx400.iso), JSON.stringify(cx400));
+  await p.evaluate(() => PHANTU.crystal.open('hcp')); await p.waitForTimeout(150);
+  const kl400 = await p.evaluate(() => { const t = document.querySelector('#ptCryBar').textContent + ' ' + document.querySelector('#ptInfo').textContent + ' ' + document.querySelector('#ptLib').textContent;
+    return { sw: document.documentElement.scrollWidth, viet: (t.match(/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/gi) || []).join(''), ext: (document.querySelector('#ptInfo .pt-ext') || {}).textContent }; });
+  check('400 px, English, tối: mẫu kim loại lục phương (nhãn Extension, bảng đếm, danh sách mẫu) không còn chữ tiếng Việt, không cuộn ngang', kl400.sw <= 401 && !kl400.viet && /^Extension/.test(kl400.ext || ''), JSON.stringify(kl400));
+  await p.evaluate(() => PHANTU.crystal.open('nacl')); await p.waitForTimeout(100);
+  check('400 px, English, tối: chế độ Tinh thể (thanh, danh sách mẫu, bảng đếm “Each unit cell holds 4 Na⁺ and 4 Cl⁻”) không còn chữ tiếng Việt, không cuộn ngang', cr400.sw <= 401 && !cr400.viet && /Each unit cell holds 4 Na⁺ and 4 Cl⁻/.test(cr400.res) && cr400.n === 125, JSON.stringify(cr400));
   await p.close();
   // 10b. Đợt 3 – Việc 18: từ Mô phỏng (mục VSEPR, English) mở sang Cấu trúc phân tử ở chế độ VSEPR
   p = await open({ width: 1440, height: 900 }, { 'phs.lang': '"en"' }, '#mo-phong');

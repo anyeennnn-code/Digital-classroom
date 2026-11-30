@@ -15,14 +15,15 @@ const rx=a=>[[1,0,0],[0,Math.cos(a),-Math.sin(a)],[0,Math.sin(a),Math.cos(a)]];
 const ry=a=>[[Math.cos(a),0,Math.sin(a)],[0,1,0],[-Math.sin(a),0,Math.cos(a)]];
 const DEF=()=>mm(rx(0.28),ry(-0.42));
 /* bán kính quả cầu (Å) theo kiểu mô hình */
-function radius(a,style){ const e=D.get(a.el); if(a.r) return style==='sf'?a.r*1.15:a.r*0.62;
+/* a.r: bán kính riêng (ion trong tinh thể, đợt 4): kiểu đặc vẽ đúng bán kính ion (các ion kề nhau chạm nhau), que – bi thu nhỏ để nhìn xuyên */
+function radius(a,style){ const e=D.get(a.el); if(a.r) return style==='sf'?a.r:style==='stick'?a.r*0.3:a.r*0.45;
   if(style==='sf') return e.rv; if(style==='stick') return 0.16; return 0.2+0.26*e.rc; }
 const BR={bs:0.085,stick:0.16,sf:0};
 
 function create(cv,cb){
   cb=cb||{};
   const V={mol:null,R:DEF(),zoom:1,pan:[0,0],style:'bs',labels:'none',lp:false,sel:[],halo:{},extras:[],spin:false,b:{c:[0,0,0],r:1},
-    editDrag:false,drag:null,selBond:-1,sigmaPi:false,tags:[],proj:[],dpr:1,W:10,H:10,bondColor:null};
+    editDrag:false,drag:null,selBond:-1,sigmaPi:false,tags:[],acol:{},aal:{},noQ:false,proj:[],dpr:1,W:10,H:10,bondColor:null};
   const ctx=cv.getContext('2d');
   let raf=0;
   V.redraw=()=>{ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; try{ draw(ctx,null); }catch(e){ if(window.PHS) PHS.err('phantu',e,'draw'); } }); };
@@ -83,19 +84,22 @@ function create(cv,cb){
           if(sp!==PI){ c.strokeStyle=sp?mix(sp,'w',0.45):mix(col,'w',0.35); c.lineWidth=wv*0.38; c.beginPath(); c.moveTo(x1-wv*0.12,y1-wv*0.16); c.lineTo(x2-wv*0.12,y2-wv*0.16); c.stroke(); }
           c.setLineDash([]); } }
       else if(it.t==='a'){ const a=m.atoms[it.i], e=D.get(a.el), p=PJ[it.i], r=Math.max(2*dpr,RA[it.i]);
+        // màu và độ mờ riêng từng nguyên tử (tinh thể: tô theo vị trí trong ô, làm mờ ion không liên quan)
+        const ec=(V.acol&&V.acol[it.i])||e.c, al=V.aal&&V.aal[it.i]!=null?V.aal[it.i]:1; if(al<1) c.globalAlpha=al;
         const g=c.createRadialGradient(p[0]-r*0.35,p[1]-r*0.38,r*0.08,p[0],p[1],r);
-        g.addColorStop(0,mix(e.c,'w',0.75)); g.addColorStop(0.45,e.c); g.addColorStop(1,mix(e.c,'k',0.42));
+        g.addColorStop(0,mix(ec,'w',0.75)); g.addColorStop(0.45,ec); g.addColorStop(1,mix(ec,'k',0.42));
         c.fillStyle=g; c.beginPath(); c.arc(p[0],p[1],r,0,Math.PI*2); c.fill();
         c.lineWidth=0.8*dpr; c.strokeStyle='rgba(0,0,0,.28)'; c.stroke();
         const halo=!out&&V.halo[it.i]; if(halo){ c.lineWidth=3*dpr; c.strokeStyle=halo; c.beginPath(); c.arc(p[0],p[1],r+3*dpr,0,Math.PI*2); c.stroke(); }
         if(!out&&V.sel.indexOf(it.i)>=0){ c.lineWidth=2.5*dpr; c.strokeStyle=accent; c.beginPath(); c.arc(p[0],p[1],r+4*dpr,0,Math.PI*2); c.stroke(); }
         if(V.labels!=='none'&&r>5*dpr){ const tx=V.labels==='idx'?(a.el+(it.i+1)):a.el+(a.q?(Math.abs(a.q)>1?Math.abs(a.q):'')+(a.q>0?'+':'−'):'');
           c.font='600 '+Math.max(9*dpr,Math.min(16*dpr,r*0.75))+'px system-ui,sans-serif'; c.textAlign='center'; c.textBaseline='middle';
-          c.fillStyle=lum(e.c)>0.35?'#10162E':'#FFFFFF'; c.fillText(tx,p[0],p[1]+0.5*dpr); }
+          c.fillStyle=lum(ec)>0.35?'#10162E':'#FFFFFF'; c.fillText(tx,p[0],p[1]+0.5*dpr); }
         // điện tích hình thức: vòng nhỏ ở góc trên phải (nhãn nguyên tố đã ghi điện tích thì thôi)
-        if(a.q&&V.labels!=='el'){ const t=(Math.abs(a.q)>1?Math.abs(a.q):'')+(a.q>0?'+':'−'), rb=Math.max(7*dpr,Math.min(11*dpr,r*0.42)), bx=p[0]+r*0.72, by=p[1]-r*0.72;
+        if(a.q&&V.labels!=='el'&&!V.noQ){ const t=(Math.abs(a.q)>1?Math.abs(a.q):'')+(a.q>0?'+':'−'), rb=Math.max(7*dpr,Math.min(11*dpr,r*0.42)), bx=p[0]+r*0.72, by=p[1]-r*0.72;
           c.fillStyle=a.q>0?'#C92A2A':'#1864AB'; c.beginPath(); c.arc(bx,by,rb,0,Math.PI*2); c.fill(); c.lineWidth=1.2*dpr; c.strokeStyle='#FFFFFF'; c.stroke();
-          c.font='700 '+Math.round(rb*(t.length>1?1.05:1.35))+'px system-ui,sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillStyle='#FFFFFF'; c.fillText(t,bx,by+0.5*dpr); } }
+          c.font='700 '+Math.round(rb*(t.length>1?1.05:1.35))+'px system-ui,sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillStyle='#FFFFFF'; c.fillText(t,bx,by+0.5*dpr); }
+        c.globalAlpha=1; }
       else if(it.t==='lp'){ const dx=it.p[0]-it.pc[0], dy=it.p[1]-it.pc[1], l=Math.hypot(dx,dy), ang=Math.atan2(dy,dx), rr=0.34*s*it.p[3];
         c.fillStyle=dark?'rgba(170,130,255,.34)':'rgba(140,90,230,.30)'; c.strokeStyle=dark?'rgba(190,160,255,.85)':'rgba(120,70,210,.55)'; c.lineWidth=1*dpr; c.beginPath();
         c.ellipse(it.p[0],it.p[1],Math.max(rr*0.45,rr*(0.45+0.55*Math.min(1,l/(rr*1.6)))),rr*0.5,ang,0,Math.PI*2); c.fill(); c.stroke();
@@ -103,9 +107,12 @@ function create(cv,cb){
       else if(it.t==='l'){ const e=it.e; c.strokeStyle=e.c||tok('--muted')||'#888'; c.lineWidth=(e.w||1.2)*dpr; c.setLineDash(e.dash?[5*dpr,4*dpr]:[]); c.beginPath(); c.moveTo(it.p[0],it.p[1]); c.lineTo(it.q[0],it.q[1]); c.stroke(); c.setLineDash([]); }
     });
     // nhãn trên liên kết (Việc 15: cis / trans), đặt lệch khỏi trung điểm liên kết để không che liên kết
-    (V.tags||[]).forEach(tg=>{ const b=m.bonds[tg.k]; if(!b) return; const p=PJ[b.a], q=PJ[b.b]; if(!p||!q) return;
+    // nhãn đặt ở nguyên tử (tg.a, vd. cis / trans của phức chất – đợt 4): ngay trên quả cầu
+    (V.tags||[]).forEach(tg=>{ let x, y;
+      if(tg.a!=null){ const p=PJ[tg.a]; if(!p) return; x=p[0]; y=p[1]-Math.max(2*dpr,RA[tg.a])-14*dpr; }
+      else { const b=m.bonds[tg.k]; if(!b) return; const p=PJ[b.a], q=PJ[b.b]; if(!p||!q) return;
       const mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2, dx=q[0]-p[0], dy=q[1]-p[1], l=Math.hypot(dx,dy)||1, nx=-dy/l, ny=dx/l, sg=ny>0?-1:1, off=18*dpr;
-      const x=mx+nx*off*sg, y=my+ny*off*sg; c.font='700 '+(12*dpr)+'px system-ui,sans-serif'; const w=c.measureText(tg.t).width+12*dpr, h=19*dpr;
+      x=mx+nx*off*sg; y=my+ny*off*sg; } c.font='700 '+(12*dpr)+'px system-ui,sans-serif'; const w=c.measureText(tg.t).width+12*dpr, h=19*dpr;
       c.fillStyle=tg.c||accent; c.beginPath(); if(c.roundRect) c.roundRect(x-w/2,y-h/2,w,h,9*dpr); else c.rect(x-w/2,y-h/2,w,h); c.fill();
       c.fillStyle='#FFFFFF'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(tg.t,x,y+0.5*dpr); });
     // số đo của các nguyên tử đang chọn
