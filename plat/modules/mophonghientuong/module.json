@@ -2,7 +2,7 @@
     "id": "mophonghientuong",
     "name": "Mô phỏng",
     "order": 58,
-    "desc": "Phân hệ Mô phỏng (#mo-phong): quan sát hiện tượng, đổi từng đại lượng, xem quá trình theo thời gian. Cả 66 mục chạy trên khung 9 vùng MPS2 (shell.js, kit.js, sims_*.js); bàn cũ (BENCH chế độ 'mp') chỉ mở bài đã lưu kiểu cũ. Không dùng db, không có chức năng giáo viên.",
+    "desc": "Phân hệ Mô phỏng (#mo-phong): quan sát hiện tượng, đổi từng đại lượng, xem quá trình theo thời gian. Cả 66 mục chạy trên khung 9 vùng MPS2 (shell.js, kit.js, sims_*.js); bài đã lưu kiểu cũ (bàn thí nghiệm) được chuyển sang khung mới; lõi bàn (labcore) chỉ dùng nếu có, để Thí nghiệm ảo bỏ các mục đã chuyển. Không dùng db, không có chức năng giáo viên.",
     "view": "mo-phong",
     "html": "view.html",
     "files": [
@@ -18,8 +18,7 @@
         "en.js"
     ],
     "deps": [
-        "core",
-        "labcore"
+        "core"
     ],
     "tests": [
         "tests/t_mophong.js",

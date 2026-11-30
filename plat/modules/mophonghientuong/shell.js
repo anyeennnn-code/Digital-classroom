@@ -40,7 +40,6 @@ function prep(sim,it){ if(!sim.yc){ const y=window.MOPHONG&&MOPHONG.ycOf?MOPHONG
   if(!sim.levels) sim.levels=[{k:'L',l:window.MOPHONG?MOPHONG.lop(it):''}];
   if(!sim.rec) sim.rec={cols:sim.show||[]}; if(!sim.qty) sim.qty={}; if(!sim.time) sim.time='none'; if(!sim.limits) sim.limits=[]; if(!sim.explain) sim.explain=()=>[]; }
 function open(it,cfg){ const sim=REG[it.id]; if(!sim) return false; host=$('#mpHost'); if(!host) return false; prep(sim,it);
-  if(typeof BENCH!=='undefined'&&BENCH.mode==='mp'){ try{ BENCH.stop(); BENCH.unmount(); }catch(e){} }
   stop(); S=fresh(sim,cfg); S.it=it; store.set('mophong.last',{id:it.id}); store.set('mophong.cur',it.s);
   host.innerHTML=layout(); wire(); renderAll(); return true; }
 function close(){ stop(); if(ro){ ro.disconnect(); ro=null; } if(S&&host&&host.querySelector('.mp2')) host.innerHTML=''; S=null; }
