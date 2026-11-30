@@ -12,8 +12,8 @@ Phân hệ `#phan-tu` (module `plat/modules/phantu/`) là trình xem và dựng 
 |---|---|---|
 | 1 | 102 | Khung phân hệ, thư viện theo bài học, bộ vẽ, chế độ Xem (que – bi / đặc / que, nhãn, cặp electron không liên kết, đo độ dài – góc – góc nhị diện), Tải PNG, Lưu – Mở tệp, Gửi sang NoteMath và Mở lại |
 | 2 | 103 | Dựng – sửa: thêm, thay nguyên tố, liên kết bậc 1–3, xóa, điện tích, tự thêm H, “Làm đẹp theo VSEPR”, “Kiểm tra cấu trúc”, hoàn tác, gắn nhanh nhóm |
-| 3 | 104 | Chế độ VSEPR (AXₙEₘ, lai hóa, σ/π), cis/trans (nhận biết, đổi), bài “dự đoán – dựng – kiểm tra” |
-| 4 | 105 | Tinh thể NaCl (nhân ô, đếm ion), phức chất tứ diện / vuông phẳng / bát diện, đồng phân cis/trans của phức |
+| 3 | 106 | Chế độ VSEPR (AXₙEₘ, lai hóa, σ/π), cis/trans (nhận biết, đổi), nút mở sang từ Mô phỏng (bài “dự đoán – dựng – kiểm tra” giáo viên bỏ ngày 30/11/2026) |
+| 4 | 107 | Tinh thể NaCl (nhân ô, đếm ion), phức chất tứ diện / vuông phẳng / bát diện, đồng phân cis/trans của phức |
 
 Spec chi tiết của đợt 2–4 (duyệt 28/11/2026) ở [`spec/`](spec/capability-map.md): [`SPEC-chung.md`](spec/SPEC-chung.md), [`SPEC-dung-sua.md`](spec/SPEC-dung-sua.md), [`SPEC-vsepr-cistrans.md`](spec/SPEC-vsepr-cistrans.md), [`SPEC-tinh-the-phuc-chat.md`](spec/SPEC-tinh-the-phuc-chat.md). Kế hoạch thực hiện: [`tasks/plan.md`](tasks/plan.md), danh sách việc: [`tasks/todo.md`](tasks/todo.md). Khi làm xong một đợt, phần đặc tả của đợt đó được chép vào tệp này.
 
@@ -105,7 +105,22 @@ Phím tắt chỉ chạy khi phân hệ đang hiện và không gõ trong ô nh�
 
 **Ngoài phạm vi đợt 2** (spec): chọn vùng, di chuyển một phần phân tử; nhập số cho độ dài / góc; gắn vòng khác benzene; tối ưu MMFF94; nhập SMILES, tên chất.
 
+## Đợt 3 – chế độ VSEPR, σ / π, cis/trans (phiên bản 106)
+
+Spec đầy đủ: [`spec/SPEC-vsepr-cistrans.md`](spec/SPEC-vsepr-cistrans.md). Tệp `vsepr.js` (ghép sau `build.js`), thanh chế độ Xem · Dựng · VSEPR.
+
+**Chế độ VSEPR:** cặp electron không liên kết luôn hiện; vào chế độ hoặc mở phân tử mà chưa chọn gì thì tự chọn nguyên tử trung tâm. Bấm một nguyên tử: kiểu VSEPR (AXₙEₘ), số liên kết, số cặp electron không liên kết, hình học electron, hình học phân tử (tên theo bảng `SHAPE`, giáo viên chọn giữ), lai hóa, góc lí tưởng, góc tham khảo, góc đo trên mô hình (`PT_GEOM.vseprInfo`). Dạng 5, 6 miền (sp³d, sp³d²) có nhãn Mở rộng; nguyên tử một liên kết báo không phải nguyên tử trung tâm; kim loại chuyển tiếp báo VSEPR không áp dụng.
+
+**σ / π:** nút “Liên kết σ / π” (chỉ ở chế độ VSEPR, nhớ `phantu.sp`): vạch σ xanh nét liền, vạch π cam nét đứt mảnh hơn; liên kết đơn 1 σ, đôi 1 σ + 1 π, ba 1 σ + 2 π, cho – nhận 1 σ; chú giải và số đếm (`PT_GEOM.sigmaPi`).
+
+**cis / trans:** nút “Nhãn cis/trans” ở mọi chế độ – bật mặc định ở VSEPR, tắt ở Xem và Dựng (giáo viên chọn). Nhãn đặt cạnh C=C ngoài vòng có đồng phân hình học (`PT_GEOM.ctLabels`). Bấm một liên kết ở chế độ VSEPR: loại liên kết, số σ / π; với C=C: nhóm thế trên từng nguyên tử C (`fragFormula`), kết luận cis / trans hoặc câu “Không có đồng phân hình học vì C… có hai nhóm thế giống nhau (…)” (điều kiện a ≠ b, c ≠ d theo TT32 dòng 250); liên kết đôi trong vòng chỉ nêu lí do. Nút “Đổi cis ↔ trans” (`flipCisTrans`) là một bước hoàn tác (`PHANTU.build.apply`); đổi xong phân tử thành phân tử tự dựng mang tên công thức.
+
+**Liên kết với Mô phỏng:** mục `hoa.nt.vsepr` có nút xanh lá “Mở trong Cấu trúc phân tử” (thuộc tính chung `link:{l, when, go}` của khung `MPS2`), chỉ hiện khi có `window.PHANTU`; bấm thì mở đúng phân tử đang chọn (7 chất) ở chế độ VSEPR – `PHANTU.open({k, mode})`.
+
+**Không làm** (giáo viên quyết định 30/11/2026): bài tập “dự đoán – dựng – kiểm tra”, hàm chấm và so đồ thị liên kết (`sameGraph`) – Việc 16, 17 của danh sách việc.
+
 ## Kiểm thử
 
-- `node --test plat/tests/t_phantu.mjs`: hàm thuần (14 nhóm sau đợt 2).
-- `node plat/tests/t_phantu.js`: trên trình duyệt, chạy qua máy chủ http cục bộ (78 mục sau đợt 2).
+- `node --test plat/tests/t_phantu.mjs`: hàm thuần (18 nhóm sau đợt 3).
+- `node plat/tests/t_phantu.js`: trên trình duyệt, chạy qua máy chủ http cục bộ (91 mục sau đợt 3).
+- `node plat/tests/t_mophong.js`: thêm 2 mục nút mở sang từ mục VSEPR (25 mục).

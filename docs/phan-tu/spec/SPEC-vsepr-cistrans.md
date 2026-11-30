@@ -1,6 +1,6 @@
 # Spec: Cấu trúc phân tử — VSEPR, cis/trans, bài dự đoán (`vsepr-cistrans`) — V1
 
-*Đợt 3, phiên bản 104. Phụ thuộc: `xem`, `dung-sua`. Phần chung: [SPEC-chung.md](SPEC-chung.md).*
+*Đợt 3, phiên bản 106 (dự kiến 104; 104, 105 đã dùng cho Giả lập máy tính). Phụ thuộc: `xem`, `dung-sua`. Phần chung: [SPEC-chung.md](SPEC-chung.md).*
 
 ## Objective
 
@@ -64,6 +64,12 @@ Thanh chế độ thêm **VSEPR**. Trong chế độ này cặp electron không 
 | 8 | Acetylene | lai hóa C, số σ / π | công thức + bậc liên kết |
 | 9 | trans-but-2-ene | có / không đồng phân hình học | công thức + nhãn trans |
 | 10 | But-1-ene | có / không đồng phân hình học | công thức + “không có” |
+| 11 | BeCl₂ | hình học Be | công thức + AXₙEₘ của Be |
+| 12 | SO₂ | hình học S | công thức + AXₙEₘ của S (AX₂E₁) |
+| 13 | Đồng phân của ethanol (C₂H₆O) | chất nào là đồng phân của ethanol | công thức C₂H₆O + đồ thị liên kết khác ethanol, trùng dimethyl ether |
+| 14 | Đồng phân mạch nhánh của butane (C₄H₁₀) | mạch thẳng hay mạch nhánh | công thức C₄H₁₀ + đồ thị liên kết trùng 2-methylpropane |
+
+Bài 11, 12 thêm theo trả lời của giáo viên ngày 28/11/2026; bài 13, 14 (đồng phân cấu tạo, TT32 dòng 246) theo đề xuất giáo viên đồng ý cùng ngày – 14 bài. Bài “đủ các đồng phân của butene” (C₄H₈, so cả cách nối lẫn nhãn cis/trans) chưa làm, thêm sau nếu giáo viên cần.
 
 - Dạng đề trong `lib.js`:
 
@@ -113,12 +119,12 @@ Thanh chế độ thêm **VSEPR**. Trong chế độ này cặp electron không 
 
 ## Success Criteria
 
-- [ ] Bấm bất kì nguyên tử trung tâm nào trong 53 phân tử thư viện đều có AXₙEₘ, hình học, lai hóa đúng với bộ ca vàng.
-- [ ] Tô σ/π đúng số σ, π cho mọi phân tử thư viện và đọc rõ ở cả sáng / tối.
-- [ ] Mọi C=C trong thư viện được ghi nhãn đúng cis / trans hoặc báo không có; đổi cis ↔ trans hoàn tác được.
-- [ ] 10 bài đều làm trọn được, chấm đúng cả đáp án đúng và biến thể sai, kết quả còn sau khi tải lại trang.
-- [ ] Nút mở sang từ Mô phỏng chạy đúng 7 phân tử và không hiện khi thiếu `window.PHANTU`.
-- [ ] Kiểm thử mới qua, kiểm thử cũ không hỏng thêm; ảnh chụp đã gửi giáo viên.
+- [x] Bấm bất kì nguyên tử trung tâm nào trong 53 phân tử thư viện đều có AXₙEₘ, hình học, lai hóa đúng với bộ ca vàng.
+- [x] Tô σ/π đúng số σ, π cho mọi phân tử thư viện và đọc rõ ở cả sáng / tối.
+- [x] Mọi C=C trong thư viện được ghi nhãn đúng cis / trans hoặc báo không có; đổi cis ↔ trans hoàn tác được.
+- [ ] ~~10 bài đều làm trọn được, chấm đúng cả đáp án đúng và biến thể sai, kết quả còn sau khi tải lại trang.~~ – bỏ: giáo viên xác nhận bỏ Việc 16, 17 ngày 30/11/2026.
+- [x] Nút mở sang từ Mô phỏng chạy đúng 7 phân tử và không hiện khi thiếu `window.PHANTU`.
+- [x] Kiểm thử mới qua, kiểm thử cũ không hỏng thêm; ảnh chụp đã gửi giáo viên (30/11/2026).
 
 ## Boundaries (khác phần chung)
 
@@ -128,14 +134,16 @@ Thanh chế độ thêm **VSEPR**. Trong chế độ này cặp electron không 
 ## Out of Scope (Deferred)
 
 - Chế độ “lắp theo mẫu” tổng quát: chờ giáo viên trả lời (SPEC-chung, câu hỏi 2).
-- Bài tập đồng phân cấu tạo (so hai cấu trúc trùng / khác, đếm đồng phân): cần so đồ thị phân tử; để V2.
+- ~~Bài tập đồng phân cấu tạo: để V2.~~ Giáo viên chọn làm ngay ở đợt 3 (28/11/2026): thêm hàm so cấu trúc theo đồ thị liên kết, chấm được bài có nhiều đồng phân cùng công thức (bài 13 C₂H₆O, bài 14 C₄H₁₀ – giáo viên đồng ý 28/11/2026).
 - Hình học electron và hình học phân tử vẽ chồng lên nhau (khung tứ diện mờ): chưa có trong kế hoạch.
 - Hoạt họa xen phủ AO cho σ/π.
 - Đồng bộ kết quả bài tập cho giáo viên.
 
 ## Open Questions
 
-1. Danh sách 10 bài trên có đúng ý giáo viên không? Có thêm bài BeCl₂, SO₂ (nhóm “theo sách”) không?
-2. Với bài có nhiều đồng phân cùng công thức (ví dụ sau này C₂H₆O), có cần so đồ thị liên kết ngay ở đợt này không? Đề xuất: chưa, vì 10 bài trên không cần.
-3. Bảng tên hình học theo bộ sách nào (Kết nối tri thức, Chân trời sáng tạo, Cánh diều)? TT32 không có kí hiệu AXₙEₘ hay tên hình học.
-4. Nhãn cis/trans có hiện ở chế độ Xem mặc định không?
+Giáo viên trả lời ngày 28/11/2026:
+
+1. ~~Danh sách 10 bài?~~ **Thêm BeCl₂, SO₂ – 12 bài** (bảng ở mục Bài tập).
+2. ~~So đồ thị liên kết ngay ở đợt này?~~ **Có, làm ngay ở đợt 3** – máy so cách các nguyên tử nối với nhau (không chỉ công thức), chấm được bài đồng phân cấu tạo như C₂H₆O (ethanol / dimethyl ether), C₄H₁₀ (butane / 2-methylpropane).
+3. ~~Bảng tên hình học theo bộ sách nào?~~ **Giữ tên hiện có** (bảng `SHAPE` trong `geom.js`: đường thẳng, tam giác phẳng, gấp khúc (chữ V), tứ diện, chóp tam giác, lưỡng chóp tam giác, bập bênh, chữ T, bát diện, chóp vuông, vuông phẳng).
+4. ~~Nhãn cis/trans ở chế độ Xem?~~ **Tắt mặc định ở chế độ Xem**, bật bằng công tắc; chế độ VSEPR luôn bật.

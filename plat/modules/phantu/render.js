@@ -22,7 +22,7 @@ const BR={bs:0.085,stick:0.16,sf:0};
 function create(cv,cb){
   cb=cb||{};
   const V={mol:null,R:DEF(),zoom:1,pan:[0,0],style:'bs',labels:'none',lp:false,sel:[],halo:{},extras:[],spin:false,b:{c:[0,0,0],r:1},
-    editDrag:false,drag:null,selBond:-1,proj:[],dpr:1,W:10,H:10,bondColor:null};
+    editDrag:false,drag:null,selBond:-1,sigmaPi:false,tags:[],proj:[],dpr:1,W:10,H:10,bondColor:null};
   const ctx=cv.getContext('2d');
   let raf=0;
   V.redraw=()=>{ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; try{ draw(ctx,null); }catch(e){ if(window.PHS) PHS.err('phantu',e,'draw'); } }); };
@@ -55,7 +55,7 @@ function create(cv,cb){
     const L=[];
     // liên kết: hai nửa, mỗi nửa màu nguyên tử của nó
     if(st!=='sf') m.bonds.forEach((b,k)=>{ const A=m.atoms[b.a], B=m.atoms[b.b], pa=PJ[b.a], pb=PJ[b.b];
-      const o=st==='stick'?1:(b.d?1:b.o);
+      const o=b.d?1:(st==='stick'&&!V.sigmaPi?1:b.o);   // tô σ / π thì kiểu que cũng vẽ đủ vạch
       // hướng tách các vạch của liên kết bội: nằm trong mặt phẳng của liên kết và một nguyên tử bên cạnh
       let off=[0,0];
       if(o>1){ const nb=M.nb(m,b.a).find(x=>x.j!==b.b)||M.nb(m,b.b).find(x=>x.j!==b.a); const ax=sub([B.x,B.y,B.z],[A.x,A.y,A.z]);
@@ -72,11 +72,16 @@ function create(cv,cb){
     L.sort((x,y)=>x.z-y.z);
     const br=BR[st]*s;
     L.forEach(it=>{
-      if(it.t==='b'){ const col=D.get(it.el).c, n=it.o, wv=Math.max(1.5*dpr,br*2*it.p[3]*(n>1?0.62:1)), gap=wv*(n>1?1.15:0);
+      if(it.t==='b'){ const col=D.get(it.el).c, n=it.o, wv=Math.max(1.5*dpr,br*2*it.p[3]*(n>1?(st==='stick'&&V.sigmaPi?0.4:0.62):1)), gap=wv*(n>1?1.15:0);   // kiểu que + σ / π: vạch nhỏ lại để các vạch không đè nhau
         if(!out&&V.selBond===it.k){ c.lineCap='round'; c.strokeStyle=accent; c.globalAlpha=0.55; c.lineWidth=gap*(n-1)+wv+7*dpr; c.beginPath(); c.moveTo(it.p[0],it.p[1]); c.lineTo(it.q[0],it.q[1]); c.stroke(); c.globalAlpha=1; }
+        // tô σ / π (Việc 14): vạch σ màu xanh nét liền, vạch π màu cam nét đứt; liên kết ba thì vạch giữa là σ
+        const sIdx=n===3?1:0, SIG=dark?'#74C0FC':'#1C7ED6', PI=dark?'#FFA94D':'#E8590C';
         for(let k=0;k<n;k++){ const sh=(k-(n-1)/2)*gap; const x1=it.p[0]+it.off[0]*sh, y1=it.p[1]+it.off[1]*sh, x2=it.q[0]+it.off[0]*sh, y2=it.q[1]+it.off[1]*sh;
-          c.lineCap='round'; c.strokeStyle=mix(col,'k',0.28); c.lineWidth=wv; if(it.d){ c.setLineDash([wv*1.2,wv*0.9]); } c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
-          c.strokeStyle=mix(col,'w',0.35); c.lineWidth=wv*0.38; c.beginPath(); c.moveTo(x1-wv*0.12,y1-wv*0.16); c.lineTo(x2-wv*0.12,y2-wv*0.16); c.stroke(); c.setLineDash([]); } }
+          const sp=V.sigmaPi?(k===sIdx||it.d?SIG:PI):null;
+          const pw=sp===PI?Math.max(1.5*dpr,wv*0.55):wv;   // vạch π mảnh hơn, đoạn nét đứt dài gấp ba bề rộng để không thành ô vuông
+          c.lineCap=sp===PI?'butt':'round'; c.strokeStyle=sp||mix(col,'k',0.28); c.lineWidth=pw; if(sp===PI) c.setLineDash([Math.max(4*dpr,pw*3),Math.max(3*dpr,pw*1.6)]); else if(it.d){ c.setLineDash([wv*1.2,wv*0.9]); } c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
+          if(sp!==PI){ c.strokeStyle=sp?mix(sp,'w',0.45):mix(col,'w',0.35); c.lineWidth=wv*0.38; c.beginPath(); c.moveTo(x1-wv*0.12,y1-wv*0.16); c.lineTo(x2-wv*0.12,y2-wv*0.16); c.stroke(); }
+          c.setLineDash([]); } }
       else if(it.t==='a'){ const a=m.atoms[it.i], e=D.get(a.el), p=PJ[it.i], r=Math.max(2*dpr,RA[it.i]);
         const g=c.createRadialGradient(p[0]-r*0.35,p[1]-r*0.38,r*0.08,p[0],p[1],r);
         g.addColorStop(0,mix(e.c,'w',0.75)); g.addColorStop(0.45,e.c); g.addColorStop(1,mix(e.c,'k',0.42));
@@ -97,6 +102,12 @@ function create(cv,cb){
         const px=-Math.sin(ang), py=Math.cos(ang); c.fillStyle=dark?'#E2D6FF':'rgba(90,50,180,.9)'; [-1,1].forEach(sg=>{ c.beginPath(); c.arc(it.p[0]+px*rr*0.2*sg,it.p[1]+py*rr*0.2*sg,Math.max(1.5*dpr,rr*0.09),0,Math.PI*2); c.fill(); }); }
       else if(it.t==='l'){ const e=it.e; c.strokeStyle=e.c||tok('--muted')||'#888'; c.lineWidth=(e.w||1.2)*dpr; c.setLineDash(e.dash?[5*dpr,4*dpr]:[]); c.beginPath(); c.moveTo(it.p[0],it.p[1]); c.lineTo(it.q[0],it.q[1]); c.stroke(); c.setLineDash([]); }
     });
+    // nhãn trên liên kết (Việc 15: cis / trans), đặt lệch khỏi trung điểm liên kết để không che liên kết
+    (V.tags||[]).forEach(tg=>{ const b=m.bonds[tg.k]; if(!b) return; const p=PJ[b.a], q=PJ[b.b]; if(!p||!q) return;
+      const mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2, dx=q[0]-p[0], dy=q[1]-p[1], l=Math.hypot(dx,dy)||1, nx=-dy/l, ny=dx/l, sg=ny>0?-1:1, off=18*dpr;
+      const x=mx+nx*off*sg, y=my+ny*off*sg; c.font='700 '+(12*dpr)+'px system-ui,sans-serif'; const w=c.measureText(tg.t).width+12*dpr, h=19*dpr;
+      c.fillStyle=tg.c||accent; c.beginPath(); if(c.roundRect) c.roundRect(x-w/2,y-h/2,w,h,9*dpr); else c.rect(x-w/2,y-h/2,w,h); c.fill();
+      c.fillStyle='#FFFFFF'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(tg.t,x,y+0.5*dpr); });
     // số đo của các nguyên tử đang chọn
     if(!out&&V.sel.length>=2&&V.sel.length<=4){ const pts=V.sel.map(i=>PJ[i]); c.strokeStyle=accent; c.lineWidth=1.6*dpr; c.setLineDash([6*dpr,4*dpr]); c.beginPath(); pts.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.stroke(); c.setLineDash([]);
       const t=cb.measureText?cb.measureText():''; if(t){ const mx=pts.reduce((s,p)=>s+p[0],0)/pts.length, my=pts.reduce((s,p)=>s+p[1],0)/pts.length;

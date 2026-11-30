@@ -98,6 +98,22 @@ const OLD = { // dữ liệu của người dùng trước khi tách: bài đã 
   check('“Mở lại” bài ở lại Thí nghiệm ảo: vẫn mở ở Thí nghiệm ảo', r.v === 'thi-nghiem' && r.t === 'Mạch nối tiếp: đo I và U' && r.mode === 'tna', JSON.stringify(r));
   await p.close();
 
+  // Cấu trúc phân tử đợt 3, Việc 18: mục VSEPR có nút “Mở trong Cấu trúc phân tử” – đúng 7 phân tử, chế độ VSEPR; không hiện khi thiếu window.PHANTU
+  p = await open({ width: 1440, height: 900 }, 'mo-phong');
+  const vsOpen = async () => { await p.evaluate(() => { location.hash = '#mo-phong'; }); await p.waitForTimeout(400); await p.evaluate(() => MOPHONG.open('hoa.nt.vsepr')); await p.waitForTimeout(700); };
+  const got = [];
+  for (const k of ['BeCl2', 'CO2', 'BF3', 'SO2', 'CH4', 'NH3', 'H2O']) {
+    await vsOpen(); await p.selectOption('#v-mo-phong select[data-k="m"]', k); await p.waitForTimeout(150);
+    await p.click('#mp2Link'); await p.waitForTimeout(700);
+    got.push(await p.evaluate(() => { const st = PHANTU.state, m = PHANTU.mol(), c = st.sel[0]; return [curView, st.k, st.mode, c != null && PT_MODEL.nb(m, c).length >= 2, !!document.querySelector('#ptInfo .pt-vs dl')].join(); })); }
+  check('Mục VSEPR → nút “Mở trong Cấu trúc phân tử”: 7 phân tử mở đúng, chế độ VSEPR, tự chọn nguyên tử trung tâm, có bảng VSEPR',
+    got.every((g, i) => g === 'phan-tu,' + ['BeCl2', 'CO2', 'BF3', 'SO2', 'CH4', 'NH3', 'H2O'][i] + ',vsepr,true,true'), got.join(' | '));
+  await vsOpen(); r = await p.evaluate(() => { const a = !!document.querySelector('#mp2Link'), cls = document.querySelector('#mp2Link').className; const it = MOPHONG.items.find((x) => x.id === 'hoa.nt.vsepr');
+    const keep = window.PHANTU; delete window.PHANTU; MPS2.close(); MOPHONG.openItem(it); const b = !!document.querySelector('#mp2Link'); window.PHANTU = keep;
+    MPS2.close(); MOPHONG.openItem(MOPHONG.items.find((x) => x.id === 'hoa.nt.tinh-the-nacl')); const c = !!document.querySelector('#mp2Link'); return [a, cls, b, c]; });
+  check('Nút là nút liên kết phân hệ (.btn.go); không hiện khi thiếu window.PHANTU; mục khác không có nút', r[0] && /\bgo\b/.test(r[1]) && !r[2] && !r[3], JSON.stringify(r));
+  await p.close();
+
   // English, tối, 400 px
   p = await open({ width: 1440, height: 900 }, 'mo-phong', { 'phs.lang': '"en"', 'phs.theme': '"dark"' });
   r = await p.evaluate(() => ({ h1: document.querySelector('#v-mo-phong .vhead h1').textContent, subj: Array.from(document.querySelectorAll('#mpSubj button')).map((x) => x.textContent).join('|'), conv: document.querySelector('#v-mo-phong .mpb.conv')?.textContent, q: document.querySelector('#mp2Q').placeholder, rail: document.querySelector('#side a[data-v="mo-phong"]').textContent.trim(), bg: getComputedStyle(document.body).backgroundColor }));

@@ -31,9 +31,10 @@ Giáo viên duyệt spec mà chưa trả lời câu hỏi mở, nên kế hoạc
 | Thêm bước tour cho Dựng | Không thêm (tránh động `t_tour.js`) | 12 |
 | Na trong bảng nhanh | Có, theo kế hoạch | 2 |
 | Điện tích hình thức | −3…+3 | 4 |
-| 10 bài tập | Danh sách trong spec | 16 |
-| Tên hình học | Bảng trong spec, chờ đối chiếu sách | 13 |
-| Nhãn cis/trans ở chế độ Xem | Tắt mặc định | 15 |
+| 10 bài tập | **Đã trả lời 28/11/2026:** 14 bài (thêm BeCl₂, SO₂ và 2 bài đồng phân cấu tạo C₂H₆O, C₄H₁₀) | 16 |
+| Tên hình học | **Đã trả lời 28/11/2026:** giữ tên hiện có (`SHAPE` trong geom.js) | 13 |
+| Nhãn cis/trans ở chế độ Xem | **Đã trả lời 28/11/2026:** tắt mặc định | 15 |
+| So đồ thị liên kết (bài đồng phân cấu tạo) | **Đã trả lời 28/11/2026:** làm ngay ở đợt 3 | 16 |
 | Trường `crystal` / `complex` trong tệp | **Đã duyệt 28/11/2026:** thêm vào tệp và `source` NoteMath | 26 |
 | Phức tứ diện | [Zn(NH₃)₄]²⁺ | 23 |
 | [Cu(NH₃)₄]²⁺ | Vuông phẳng | 23 |
@@ -62,22 +63,22 @@ Giáo viên duyệt spec mà chưa trả lời câu hỏi mở, nên kế hoạc
 
 **Checkpoint đợt 2 (đạt 28/11/2026, chờ giáo viên duyệt):** đủ Success Criteria của `SPEC-dung-sua.md`, giáo viên duyệt → (khi được yêu cầu) PR, gộp, xuất bản.
 
-### Đợt 3 — VSEPR, cis/trans, bài dự đoán (phiên bản 104), nhánh mới từ `main` sau khi gộp đợt 2
+### Đợt 3 — VSEPR, cis/trans, bài dự đoán (phiên bản 106), nhánh mới từ `main` sau khi gộp đợt 2
 
-- [ ] Việc 13: Chế độ VSEPR và cột thông tin nguyên tử trung tâm
-- [ ] Việc 14: Tô σ / π
-- [ ] Việc 15: Nhãn và đổi cis/trans trên C=C
+- [x] Việc 13: Chế độ VSEPR và cột thông tin nguyên tử trung tâm
+- [x] Việc 14: Tô σ / π
+- [x] Việc 15: Nhãn và đổi cis/trans trên C=C
 
-**Checkpoint B:** VSEPR đúng bộ ca vàng, σ/π và cis/trans đúng với mọi phân tử thư viện.
+**Checkpoint B:** VSEPR đúng bộ ca vàng, σ/π và cis/trans đúng với mọi phân tử thư viện. — đạt 28/11/2026.
 
-- [ ] Việc 16: Đề bài tập và hàm chấm (hàm thuần)
-- [ ] Việc 17: Luồng làm bài trên giao diện, lưu `phantu.tasks`
-- [ ] Việc 18: Nút “Mở trong Cấu trúc phân tử” ở Mô phỏng
-- [ ] Việc 19: Hoàn thiện đợt 3
+- ~~Việc 16: Đề bài tập và hàm chấm (hàm thuần)~~ – bỏ (30/11/2026)
+- ~~Việc 17: Luồng làm bài trên giao diện, lưu `phantu.tasks`~~ – bỏ (30/11/2026)
+- [x] Việc 18: Nút “Mở trong Cấu trúc phân tử” ở Mô phỏng
+- [x] Việc 19: Hoàn thiện đợt 3
 
-**Checkpoint đợt 3:** đủ Success Criteria của `SPEC-vsepr-cistrans.md`, giáo viên duyệt.
+**Checkpoint đợt 3:** đủ Success Criteria của `SPEC-vsepr-cistrans.md`, giáo viên duyệt. — đạt 30/11/2026 (trừ tiêu chí bài tập đã bỏ), giáo viên duyệt 30/11/2026, xuất bản phiên bản 106.
 
-### Đợt 4 — Tinh thể NaCl, phức chất (phiên bản 105), nhánh mới từ `main` sau khi gộp đợt 3
+### Đợt 4 — Tinh thể NaCl, phức chất (phiên bản 107), nhánh mới từ `main` sau khi gộp đợt 3
 
 - [ ] Việc 20: `crystal.js` — ô mạng NaCl, đếm ion, láng giềng (hàm thuần)
 - [ ] Việc 21: Chế độ Tinh thể – phức chất, vẽ ô NaCl, nhân ô
@@ -111,7 +112,7 @@ Giáo viên duyệt spec mà chưa trả lời câu hỏi mở, nên kế hoạc
 ## Parallelization
 
 - Giữa các đợt: **tuần tự**.
-- Trong một đợt có thể làm trước, độc lập: hàm thuần Việc 16 (chấm bài), Việc 20 và 23 (`crystal.js`) chỉ đụng tệp riêng và `t_phantu.mjs`. Chỉ tách ra phiên khác khi giáo viên yêu cầu.
+- Trong một đợt có thể làm trước, độc lập: Việc 20 và 23 (`crystal.js`) chỉ đụng tệp riêng và `t_phantu.mjs`. Chỉ tách ra phiên khác khi giáo viên yêu cầu.
 
 ## Open Questions
 

@@ -197,5 +197,5 @@ PHANTU.addMode('dung','Dựng',{
 });
 /* cho kiểm thử */
 PHANTU.build={get el(){ return B.el; },setEl:setEl,QUICK:QUICK,openTable:()=>ptOpen(),closeTable:()=>ptClose(),
-  get autoH(){ return B.autoH; },setAutoH(v){ B.autoH=!!v; store.set('phantu.autoH',B.autoH); paintBar(); },del:()=>B.x?del(B.x):false,newMol:()=>B.x?newMol(B.x):false,check:()=>B.x?runCheck(B.x):null,tidy:()=>B.x?tidy(B.x):false,group:g=>B.x?group(B.x,g):false,get tidyMs(){ return B.tidyMs; },get chk(){ return B.chk; },undo:()=>undo(B.x||B.ext,false),redo:()=>undo(B.x||B.ext,true),get steps(){ return [HIST.u.length,HIST.r.length]; },charge:d=>B.x?setCharge(B.x,d):false};
+  get autoH(){ return B.autoH; },setAutoH(v){ B.autoH=!!v; store.set('phantu.autoH',B.autoH); paintBar(); },apply:(x,fn,reason)=>{ B.ext=B.ext||x; return edit(x,fn,reason); },del:()=>B.x?del(B.x):false,newMol:()=>B.x?newMol(B.x):false,check:()=>B.x?runCheck(B.x):null,tidy:()=>B.x?tidy(B.x):false,group:g=>B.x?group(B.x,g):false,get tidyMs(){ return B.tidyMs; },get chk(){ return B.chk; },undo:()=>undo(B.x||B.ext,false),redo:()=>undo(B.x||B.ext,true),get steps(){ return [HIST.u.length,HIST.r.length]; },charge:d=>B.x?setCharge(B.x,d):false};
 })();

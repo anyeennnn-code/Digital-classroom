@@ -149,3 +149,58 @@ test('đợt 2 – gắn nhanh nhóm −CH₃, −OH, −NH₂, −COOH, −C₆
   const none = M.make(); M.addAtom(none, 'O', [0, 0, 0]); M.addAtom(none, 'C', [1.2, 0, 0]); M.setBond(none, 0, 1, 2); const r0 = G.attachGroup(none, 0, 'CH3'); assert.equal(none.atoms[r0.first].el, 'C', 'không có H thì thêm liên kết mới');
   assert.equal(G.attachGroup(M.make(), 0, 'CH3'), null); assert.equal(G.attachGroup(none, 0, 'XX'), null);
 });
+
+test('đợt 3 – vseprInfo: hình học electron, hình học phân tử, lai hóa, góc lí tưởng / tham khảo / đo, cờ mở rộng (ca vàng 12 chất)', () => {
+  const C = { CO2: ['AX2', 'Đường thẳng', 'Đường thẳng', 'sp', 180, false], BeCl2: ['AX2', 'Đường thẳng', 'Đường thẳng', 'sp', 180, false],
+    BF3: ['AX3', 'Tam giác phẳng', 'Tam giác phẳng', 'sp²', 120, false], SO2: ['AX2E1', 'Tam giác phẳng', 'Gấp khúc (chữ V)', 'sp²', 120, false],
+    CH4: ['AX4', 'Tứ diện', 'Tứ diện', 'sp³', 109.5, false], NH3: ['AX3E1', 'Tứ diện', 'Chóp tam giác', 'sp³', 109.5, false],
+    H2O: ['AX2E2', 'Tứ diện', 'Gấp khúc (chữ V)', 'sp³', 109.5, false], 'NH4+': ['AX4', 'Tứ diện', 'Tứ diện', 'sp³', 109.5, false],
+    CO3: ['AX3', 'Tam giác phẳng', 'Tam giác phẳng', 'sp²', 120, false], PCl5: ['AX5', 'Lưỡng chóp tam giác', 'Lưỡng chóp tam giác', 'sp³d', 90, true],
+    SF6: ['AX6', 'Bát diện', 'Bát diện', 'sp³d²', 90, true], XeF4: ['AX4E2', 'Bát diện', 'Vuông phẳng', 'sp³d²', 90, true] };
+  for (const [k, [axe, eg, sh, hy, ideal, ext]] of Object.entries(C)) { const m = lib(k); const i = m.atoms.findIndex((a, j) => M.nb(m, j).length >= 2); const r = G.vseprInfo(m, i);
+    assert.equal(JSON.stringify([r.central, r.axe, r.eGeom, r.shape, r.hyb, r.ideal.v, r.ext]), JSON.stringify([true, axe, eg, sh, hy, ideal, ext]), k); }
+  const w = lib('H2O'), r = G.vseprInfo(w, 0); near(r.measured.avg, 104.5, 0.05, 'góc đo H₂O'); assert.equal(r.ref.v, 104.5);
+  near(G.vseprInfo(lib('NH3'), 0).measured.avg, 107, 0.05, 'góc đo NH₃');
+  assert.equal(JSON.stringify(G.vseprInfo(w, 1)), JSON.stringify({ central: false, why: 'terminal', X: 1 }), 'H không phải nguyên tử trung tâm');
+  assert.equal(G.vseprInfo(lib('PCl5'), 0).ideal.t, '90° và 120°');
+  const pt = M.make(); M.addAtom(pt, 'Pt', [0, 0, 0]); M.addAtom(pt, 'Cl', [2.3, 0, 0]); M.addAtom(pt, 'Cl', [-2.3, 0, 0]); M.setBond(pt, 0, 1, 1); M.setBond(pt, 0, 2, 1);
+  assert.equal(G.vseprInfo(pt, 0).why, 'tm', 'kim loại chuyển tiếp không áp dụng VSEPR'); assert.equal(G.vseprInfo(pt, 9), null);
+});
+
+test('đợt 3 – σ / π: đơn 1σ, đôi 1σ + 1π, ba 1σ + 2π, cho – nhận 1σ', () => {
+  const C = { C2H4: [5, 1], C2H2: [3, 2], CO2: [2, 2], benzene: [12, 3], styrene: [16, 4], HCN: [2, 2], CH4: [4, 0], N2: [1, 2] };
+  for (const [k, [s, p]] of Object.entries(C)) { const r = G.sigmaPi(lib(k)); assert.equal(r.sigma + '/' + r.pi, s + '/' + p, k); }
+  const r = G.sigmaPi(lib('C2H2')); assert.equal(JSON.stringify(r.bonds.map((b) => b.p).sort()), JSON.stringify([0, 0, 2]));
+});
+
+test('đợt 3 – cis/trans: nhóm thế, lí do không có đồng phân hình học, đổi cis ↔ trans', () => {
+  const c = lib('but2en_cis'), d = G.ctDetail(c, 1);
+  assert.equal(JSON.stringify([d.ok, d.type, d.ring, d.sideA.map((g) => g.f).sort(), d.sideB.map((g) => g.f).sort()]), JSON.stringify([true, 'cis', false, ['CH₃', 'H'], ['CH₃', 'H']]));
+  assert.ok(G.flipCisTrans(c, 1)); assert.equal(G.ctDetail(c, 1).type, 'trans'); assert.ok(M.check(c).ok, 'đổi xong vẫn đủ hóa trị');
+  assert.ok(G.flipCisTrans(c, 1)); assert.equal(G.ctDetail(c, 1).type, 'cis');
+  const b1 = G.ctDetail(lib('but1en'), 0); assert.equal(JSON.stringify([b1.ok, b1.why, b1.sameAt]), JSON.stringify([false, 'same', 0]), 'but-1-ene: C1 có hai H');
+  // 2-methylbut-2-ene dựng từ cis-but-2-ene: thay H trên C2 bằng −CH₃ → C2 mang hai −CH₃, không còn đồng phân hình học
+  const mb = lib('but2en_cis'); G.attachGroup(mb, 1, 'CH3'); assert.equal(M.formula(mb).text, 'C₅H₁₀');
+  const k = mb.bonds.findIndex((b) => b.o === 2), r = G.ctDetail(mb, k);
+  assert.equal(JSON.stringify([r.ok, r.why, r.sameAt, r.sideA.map((g) => g.f)]), JSON.stringify([false, 'same', 1, ['CH₃', 'CH₃']]));
+  assert.equal(G.ctLabels(mb).length, 0);
+  assert.equal(G.fragFormula(lib('but1en'), 2, 1), 'C₂H₅');
+  const bz = G.ctDetail(lib('benzene'), lib('benzene').bonds.findIndex((b) => b.o === 2)); assert.ok(bz.ring, 'C=C của benzene nằm trong vòng');
+  const co = G.ctDetail(lib('methanal'), lib('methanal').bonds.findIndex((b) => b.o === 2)); assert.equal(co.cc, false, 'C=O không phải C=C');
+});
+
+test('Checkpoint B – mọi nguyên tử trung tâm và mọi C=C trong 53 phân tử thư viện', () => {
+  let central = 0, cc = 0; const labels = {};
+  for (const it of LIB.items) { const m = lib(it.k);
+    m.atoms.forEach((a, i) => { const r = G.vseprInfo(m, i); const X = M.nb(m, i).length;
+      if (X < 2) { assert.equal(r.central, false, it.k + ' ' + i); return; }
+      if (r.why === 'tm') return; central++;
+      assert.ok(r.central && r.shape && r.hyb && r.eGeom && r.ideal, it.k + ' nguyên tử ' + (i + 1) + ' ' + JSON.stringify(r));
+      assert.equal(r.X + r.E, r.n, it.k + ' ' + i);
+      // góc đo trên mô hình gần góc lí tưởng (lệch ≤ 12°, trừ dạng có cặp electron không liên kết hoặc vòng nhỏ)
+      if (r.ideal.v && !r.E && r.n <= 4) assert.ok(Math.abs(r.measured.avg - r.ideal.v) <= 12, it.k + ' nguyên tử ' + (i + 1) + ' góc ' + r.measured.avg); });
+    m.bonds.forEach((b, k) => { if (b.o === 2 && m.atoms[b.a].el === 'C' && m.atoms[b.b].el === 'C') cc++; });
+    G.ctLabels(m).forEach((l) => { labels[it.k] = l.type; }); }
+  assert.ok(central > 100, 'số nguyên tử trung tâm ' + central); assert.ok(cc >= 12, 'số C=C ' + cc);
+  assert.equal(JSON.stringify(labels), JSON.stringify({ but2en_cis: 'cis', but2en_trans: 'trans', dce_cis: 'cis', dce_trans: 'trans' }));
+});

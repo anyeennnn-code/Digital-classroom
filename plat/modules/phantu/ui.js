@@ -18,7 +18,7 @@ function hook(md,name){ const f=md&&md.h[name]; if(!f) return; try{ f(EXT); }cat
 /* đổi chế độ: giữ phân tử, góc nhìn, lịch sử; chế độ không có thì không đổi */
 function setMode(id){ const md=modeOf(id); if(!md) return false; if(!ready){ S.mode=id; return true; }
   const old=modeOf(S.mode); if(old&&old.id!==id) hook(old,'leave');
-  S.mode=id; const v=$('#v-phan-tu'); if(v) v.dataset.mode=id; modeBar(); if(!old||old.id!==id) hook(md,'enter'); info(); persist(); return true; }
+  S.mode=id; const v=$('#v-phan-tu'); if(v) v.dataset.mode=id; modeBar(); if(!old||old.id!==id) hook(md,'enter'); info(); persist(); emit('mode'); return true; }
 /* thông báo phân tử đổi: PHANTU.onChange(fn) – fn({mol, reason}); trả hàm hủy đăng kí */
 const LIS=[];
 function onChange(fn){ LIS.push(fn); return ()=>{ const i=LIS.indexOf(fn); if(i>=0) LIS.splice(i,1); }; }
@@ -74,7 +74,8 @@ function info(){ const el=$('#ptInfo'); if(!el) return; const m=S.mol;
     '<dt>'+esc(T('Số nguyên tử'))+'</dt><dd>'+m.atoms.length+'</dd>'+
     (q?'<dt>'+esc(T('Điện tích'))+'</dt><dd>'+(q>0?'+':'−')+Math.abs(q)+'</dd>':'')+'</dl>';
   const s=V.sel.filter(i=>i>=0&&i<m.atoms.length);   // vùng chọn cũ có thể trỏ tới nguyên tử vừa bị xóa
-  if(s.length===1){ const i=s[0], a=m.atoms[i], e=D.get(a.el), d=G.domains(m,i), sh=G.shape(d.X,d.E), hy=G.hyb(d), ra=G.refAngle(d.X,d.E);
+  const mdi=modeOf(S.mode);
+  if(s.length===1&&!(mdi&&mdi.h.atomInfo===false)){ const i=s[0], a=m.atoms[i], e=D.get(a.el), d=G.domains(m,i), sh=G.shape(d.X,d.E), hy=G.hyb(d), ra=G.refAngle(d.X,d.E);
     h+='<div class="pt-sel"><h4>'+esc(T('Nguyên tử đang chọn'))+': '+esc(lab(i))+'</h4><dl class="pt-dl">'+
       '<dt>'+esc(T('Nguyên tố'))+'</dt><dd>'+esc(T(e.n))+' ('+esc(a.el)+', Z = '+e.Z+')</dd>'+
       '<dt>'+esc(T('Số liên kết'))+'</dt><dd>'+d.X+'</dd>'+
@@ -118,6 +119,7 @@ function open(src){ location.hash='phan-tu'; const go=()=>{ if(!ready) init(); i
     bar(); let ok=false;
     if(src.k&&LIB.byKey[src.k]) ok=openKey(src.k,src.view);
     else if(src.file){ try{ openMol(M.fromFile(src.file),src.title||src.file.name,src.view); ok=true; }catch(e){ ok=false; } }
+    if(ok&&src.mode) setMode(src.mode);   // vd. Mô phỏng mở thẳng chế độ VSEPR (đợt 3, Việc 18)
     if(!ok) toast(T('Không tìm thấy phân tử để mở lại.')); return ok; };
   return go(); }
 

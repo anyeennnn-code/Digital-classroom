@@ -124,40 +124,41 @@ Kế hoạch: [`tasks/plan.md`](plan.md). Spec: [`spec/`](../spec/capability-map
 
 ---
 
-## Đợt 3 — VSEPR, cis/trans, bài dự đoán (phiên bản 104)
+## Đợt 3 — VSEPR, cis/trans, bài dự đoán (phiên bản 106)
 
-- [ ] **Việc 13: Chế độ VSEPR và cột thông tin** — M
+- [x] **Việc 13: Chế độ VSEPR và cột thông tin** — M — xong 28/11/2026
   - Chấp nhận:
-    - [ ] `.seg` thêm VSEPR; cặp electron luôn hiện; bấm nguyên tử trung tâm hiện AXₙEₘ, hình học electron, hình học phân tử, lai hóa, góc lí tưởng, góc tham khảo, góc đo.
-    - [ ] Dạng ngoài chuyên đề 10.1 có nhãn “mở rộng”; nguyên tử một liên kết báo “không phải trung tâm”.
+    - [x] `.seg` thêm VSEPR; cặp electron luôn hiện; bấm nguyên tử trung tâm hiện AXₙEₘ, hình học electron, hình học phân tử, lai hóa, góc lí tưởng, góc tham khảo, góc đo.
+    - [x] Dạng ngoài chuyên đề 10.1 có nhãn “mở rộng”; nguyên tử một liên kết báo “không phải trung tâm”.
   - Kiểm tra: `UNIT` bộ ca vàng 12 chất có tên hình học + cờ `ext`; `E2E` NH₃ → AX₃E₁, chóp tam giác, sp³.
   - Phụ thuộc: Checkpoint đợt 2. Tệp: `M/vsepr.js` (mới), `M/geom.js`, `M/ui.js`, `M/en.js`, `tests/t_phantu.mjs`.
 
-- [ ] **Việc 14: Tô σ / π** — S
+- [x] **Việc 14: Tô σ / π** — S — xong 28/11/2026
   - Chấp nhận:
-    - [ ] Công tắc σ/π; đơn = σ, đôi = σ + π, ba = σ + 2π; vạch π khác nét; có chú giải; rõ ở sáng và tối.
+    - [x] Công tắc σ/π; đơn = σ, đôi = σ + π, ba = σ + 2π; vạch π khác nét; có chú giải; rõ ở sáng và tối.
   - Kiểm tra: `UNIT` ethylene 5σ+1π, acetylene 3σ+2π, CO₂ 2σ+2π; ảnh chụp tối.
   - Phụ thuộc: 13. Tệp: `M/geom.js`, `M/render.js`, `M/vsepr.js`, `M/view.html`, `tests/t_phantu.mjs`.
 
-- [ ] **Việc 15: Nhãn và đổi cis/trans** — M
+- [x] **Việc 15: Nhãn và đổi cis/trans** — M — xong 28/11/2026
   - Chấp nhận:
-    - [ ] Công tắc “Nhãn cis/trans” (bật ở VSEPR, tắt ở Xem); nhãn đặt cạnh C=C.
-    - [ ] Bấm C=C hiện a, b, c, d, kết luận hoặc “Không có đồng phân hình học” nêu nhóm trùng; nút Đổi (`flipCisTrans`) là một bước `History`.
+    - [x] Công tắc “Nhãn cis/trans” (bật ở VSEPR, tắt ở Xem); nhãn đặt cạnh C=C.
+    - [x] Bấm C=C hiện a, b, c, d, kết luận hoặc “Không có đồng phân hình học” nêu nhóm trùng; nút Đổi (`flipCisTrans`) là một bước `History`.
   - Kiểm tra: `UNIT` but-2-ene, but-1-ene, 2-methylbut-2-ene; `E2E` cis → Đổi → trans → Ctrl+Z → cis.
   - Phụ thuộc: 13. Tệp: `M/render.js`, `M/vsepr.js`, `M/en.js`, `tests/t_phantu.mjs`, `tests/t_phantu.js`.
 
-### Checkpoint B
-- [ ] `BUILD`, `UNIT`, `E2E`, `REG` qua.
-- [ ] Mọi nguyên tử trung tâm và mọi C=C trong 53 phân tử cho kết quả đúng.
+### Checkpoint B — đạt 28/11/2026
+- [x] `BUILD`, `UNIT`, `E2E`, `REG` qua (`t_tour.js` mục “Tải lại trang: NoteMath…” chập chờn, hỏng cả trên bản trước thay đổi).
+- [x] Mọi nguyên tử trung tâm và mọi C=C trong 53 phân tử cho kết quả đúng (172 nguyên tử trung tâm, 23 liên kết C=C; nhãn cis/trans chỉ ở cis-, trans-but-2-ene và cis-, trans-1,2-dichloroethene).
 
-- [ ] **Việc 16: Đề bài tập và hàm chấm** — M (hàm thuần)
+- [ ] ~~**Việc 16: Đề bài tập và hàm chấm** — M (hàm thuần)~~ — **bỏ** (giáo viên xác nhận 30/11/2026)
   - Chấp nhận:
-    - [ ] `PT_LIB.tasks` có 10 bài theo spec, mỗi bài có `src`, `predict`, `target`, `explain` vi / en.
+    - [ ] `PT_LIB.tasks` có 14 bài theo spec (10 bài + BeCl₂, SO₂ + đồng phân C₂H₆O, C₄H₁₀ – giáo viên chọn 28/11/2026), mỗi bài có `src`, `predict`, `target`, `explain` vi / en.
+    - [ ] Hàm thuần so cấu trúc theo đồ thị liên kết (`PT_MODEL.sameGraph(a, b)`: cùng nguyên tố, cùng cách nối và bậc liên kết, không so tọa độ) – giáo viên chọn làm ngay ở đợt 3; bài 13 (đồng phân của ethanol → dimethyl ether) và bài 14 (đồng phân mạch nhánh của butane → 2-methylpropane) dùng hàm này để chấm; dựng lại đúng chất gốc thì Chưa đạt kèm giải thích.
     - [ ] Hàm `grade(task, mol, pred)` trả `{predOk, ok, reasons[]}`; chạy `check` trước, so công thức, điện tích, AXₙEₘ, bậc liên kết, nhãn cis/trans; không so tọa độ.
   - Kiểm tra: `UNIT` — đáp án mẫu của mọi bài Đạt; biến thể sai (BF₃ thêm cặp e, cis thay trans) Chưa đạt với lí do đúng.
   - Phụ thuộc: 15. Tệp: `M/lib.js`, `M/vsepr.js`, `M/en.js`, `tests/t_phantu.mjs`.
 
-- [ ] **Việc 17: Luồng làm bài trên giao diện** — M
+- [ ] ~~**Việc 17: Luồng làm bài trên giao diện** — M~~ — **bỏ** (giáo viên xác nhận 30/11/2026)
   - Chấp nhận:
     - [ ] Mục “Bài tập” trong thư viện có danh sách và dấu Đạt.
     - [ ] Đề → chọn dự đoán (bắt buộc) → Dựng với khung trống → Nộp → hai kết quả Dự đoán / Cấu trúc kèm lí do và giải thích → làm lại được.
@@ -165,24 +166,25 @@ Kế hoạch: [`tasks/plan.md`](plan.md). Spec: [`spec/`](../spec/capability-map
   - Kiểm tra: `E2E` làm trọn bài BF₃ → Đạt → tải lại thấy dấu Đạt.
   - Phụ thuộc: 16. Tệp: `M/vsepr.js`, `M/ui.js`, `M/view.html`, `M/en.js`, `tests/t_phantu.js`.
 
-- [ ] **Việc 18: Nút mở sang từ Mô phỏng** — S
+- [x] **Việc 18: Nút mở sang từ Mô phỏng** — S — xong 30/11/2026
   - Chấp nhận:
-    - [ ] Mục `hoa.nt.vsepr` có nút “Mở trong Cấu trúc phân tử”, chỉ hiện khi có `window.PHANTU`.
-    - [ ] Bấm thì sang `#phan-tu`, chế độ VSEPR, đúng phân tử cho cả 7 mục.
+    - [x] Mục `hoa.nt.vsepr` có nút “Mở trong Cấu trúc phân tử”, chỉ hiện khi có `window.PHANTU`.
+    - [x] Bấm thì sang `#phan-tu`, chế độ VSEPR, đúng phân tử cho cả 7 mục.
   - Kiểm tra: `node tests/t_mophong.js`; `E2E` thêm mục mở sang.
   - Phụ thuộc: 13. Tệp: `mophonghientuong/sims_hoa.js`, `tests/t_mophong.js`, `tests/t_phantu.js`.
 
-- [ ] **Việc 19: Hoàn thiện đợt 3** — S
-  - Chấp nhận: như Việc 12 cho phiên bản 104.
+- [x] **Việc 19: Hoàn thiện đợt 3** — S — xong 30/11/2026
+  - Chấp nhận: như Việc 12 cho phiên bản 106.
   - Kiểm tra: `BUILD`, `UNIT`, `E2E`, `REG`, `t_mophong.js`, `t_tour.js`.
-  - Phụ thuộc: 14, 17, 18. Tệp: `M/view.html`, `CLAUDE.md`, `docs/phan-tu/*.md`.
+  - Phụ thuộc: 14, 18 (17 đã bỏ). Tệp: `M/view.html`, `CLAUDE.md`, `docs/phan-tu/*.md`.
 
 ### Checkpoint đợt 3
-- [ ] Đủ Success Criteria của `spec/SPEC-vsepr-cistrans.md`; giáo viên duyệt.
+- [x] Đủ Success Criteria của `spec/SPEC-vsepr-cistrans.md`, trừ tiêu chí bài tập (bỏ theo quyết định 30/11/2026) – 30/11/2026, chi tiết ở `docs/phan-tu/TIEN-DO.md`.
+- [x] Giáo viên duyệt và yêu cầu xuất bản (30/11/2026) – phiên bản 106.
 
 ---
 
-## Đợt 4 — Tinh thể NaCl, phức chất (phiên bản 105)
+## Đợt 4 — Tinh thể NaCl, phức chất (phiên bản 107)
 
 - [ ] **Việc 20: `crystal.js` — NaCl (hàm thuần)** — S
   - Chấp nhận:
@@ -246,7 +248,7 @@ Kế hoạch: [`tasks/plan.md`](plan.md). Spec: [`spec/`](../spec/capability-map
   - Phụ thuộc: 21. Tệp: `M/crystal.js`, `M/ui.js`, `M/en.js`, `tests/t_phantu.mjs`.
 
 - [ ] **Việc 28: Hoàn thiện đợt 4** — S
-  - Chấp nhận: như Việc 12 cho phiên bản 105.
+  - Chấp nhận: như Việc 12 cho phiên bản 107.
   - Kiểm tra: `BUILD`, `UNIT`, `E2E`, `REG`, `t_tour.js`.
   - Phụ thuộc: 26, 27. Tệp: `M/view.html`, `CLAUDE.md`, `docs/phan-tu/*.md`.
 
