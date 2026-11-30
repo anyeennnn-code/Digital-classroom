@@ -2810,5 +2810,6 @@ I18N.add({
 "KHTN 9: “Dựa vào sơ đồ, hình ảnh quá trình phiên mã…”; “… dịch mã”.": "Natural Science 9: “Use diagrams and pictures of transcription…”; “… translation”.",
 "Sinh học 12: “… phiên mã…”; “… dịch mã”; “… cơ chế phát sinh của đột biến gene”.": "Biology 12: “… transcription…”; “… translation”; “… mechanism of gene mutation”.",
 "Acid": "Acid",
-"Base": "Base"
+"Base": "Base",
+"Mở trong Cấu trúc phân tử": "Open in Molecular Structure"
 });

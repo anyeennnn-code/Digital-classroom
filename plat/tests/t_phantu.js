@@ -427,6 +427,22 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   await p.keyboard.press('Escape');
   check('400 px, English: hộp Periodic table nằm trong màn hình, mở ở cột 1 (thấy H), có dòng gợi ý vuốt ngang, trang không cuộn ngang; thanh Dựng không còn chữ tiếng Việt', pt400.sw <= 401 && pt400.l >= 0 && pt400.r <= 400 && pt400.t === 'Periodic table' && pt400.sl === 0 && pt400.hIn && pt400.hint === 'Swipe sideways to see the whole table.' &&
     !(await p.evaluate(() => (document.querySelector('#ptBuildBar').textContent.match(/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/gi) || []).join(''))), JSON.stringify(pt400));
+  // Việc 19: chế độ VSEPR ở 400 px, English, tối – thanh σ / π, khung liên kết đôi, không cuộn ngang
+  await p.evaluate(() => { PHANTU.setMode('vsepr'); PHANTU.openKey('but2en_cis'); }); await p.waitForTimeout(150); await p.click('#ptSP');
+  const bm = await p.evaluate(() => { const c = document.querySelector('#ptCv'); c.scrollIntoView({ block: 'center' }); PHANTU.view.draw(); const r = c.getBoundingClientRect(), b = PHANTU.mol().bonds[1], P = PHANTU.view.proj; return [r.left + (P[b.a][0] + P[b.b][0]) / 2, r.top + (P[b.a][1] + P[b.b][1]) / 2]; });
+  await p.mouse.click(bm[0], bm[1]); await p.waitForTimeout(150);
+  const vs400 = await p.evaluate(() => { const t = document.querySelector('#ptVseprBar').textContent + ' ' + document.querySelector('#ptInfo .pt-ct').textContent + ' ' + document.querySelector('#ptCT').textContent;
+    return { sw: document.documentElement.scrollWidth, viet: (t.match(/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/gi) || []).join(''), cis: /cis isomer/.test(t), flip: document.querySelector('#ptFlip').textContent,
+      bar: document.querySelector('#ptVseprBar').getBoundingClientRect().right <= 400 }; });
+  check('400 px, English, tối: chế độ VSEPR – thanh σ / π và khung liên kết đôi bằng tiếng Anh (cis isomer, Switch cis ↔ trans), không cuộn ngang', vs400.sw <= 401 && !vs400.viet && vs400.cis && vs400.flip === 'Switch cis ↔ trans' && vs400.bar, JSON.stringify(vs400));
+  await p.close();
+  // 10b. Đợt 3 – Việc 18: từ Mô phỏng (mục VSEPR, English) mở sang Cấu trúc phân tử ở chế độ VSEPR
+  p = await open({ width: 1440, height: 900 }, { 'phs.lang': '"en"' }, '#mo-phong');
+  await p.evaluate(() => MOPHONG.open('hoa.nt.vsepr')); await p.waitForTimeout(800);
+  const lk = await p.evaluate(() => document.querySelector('#mp2Link')?.textContent);
+  await p.click('#mp2Link'); await p.waitForTimeout(800);
+  const lk2 = await p.evaluate(() => ({ v: location.hash, k: PHANTU.state.k, mode: PHANTU.state.mode, seg: document.querySelector('#ptMode [aria-selected="true"]')?.dataset.k, t: document.querySelector('#ptInfo .pt-vs')?.textContent || '' }));
+  check('Mô phỏng (English): nút “Open in Molecular Structure”; bấm thì sang #phan-tu, H₂O, chế độ VSEPR, bảng AX₂E₂ – Bent', lk === 'Open in Molecular Structure' && lk2.v === '#phan-tu' && lk2.k === 'H2O' && lk2.mode === 'vsepr' && lk2.seg === 'vsepr' && /AX₂E₂/.test(lk2.t), JSON.stringify([lk, lk2]));
   await p.close();
   check('Không có lỗi JavaScript', errs.length === 0, errs.join(' | '));
   await b.close(); srv.close();

@@ -119,6 +119,7 @@ function open(src){ location.hash='phan-tu'; const go=()=>{ if(!ready) init(); i
     bar(); let ok=false;
     if(src.k&&LIB.byKey[src.k]) ok=openKey(src.k,src.view);
     else if(src.file){ try{ openMol(M.fromFile(src.file),src.title||src.file.name,src.view); ok=true; }catch(e){ ok=false; } }
+    if(ok&&src.mode) setMode(src.mode);   // vd. Mô phỏng mở thẳng chế độ VSEPR (đợt 3, Việc 18)
     if(!ok) toast(T('Không tìm thấy phân tử để mở lại.')); return ok; };
   return go(); }
 

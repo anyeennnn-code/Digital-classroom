@@ -81,8 +81,8 @@ Mục tiêu: vẽ được các hình tính thể tích của Toán 12 (khối t
 |---|---|---|---|
 | 8.1 | Đợt 1 – khung phân hệ, thư viện 53 phân tử, chế độ Xem, PNG, tệp, NoteMath | Xong (phiên bản 102, nhánh `phan-tu-3d`), chờ giáo viên duyệt | Cao |
 | 8.2 | Màu, tên phân hệ | Xong: màu như Phiếu học tập (#E64980), tên “Cấu trúc phân tử”, thêm thanh chủ đề, bỏ dòng trích dẫn chương trình (giáo viên yêu cầu 25/11/2026) | — |
-| 8.3 | Đợt 2 – dựng, sửa phân tử | Hàm thuần đã có; còn giao diện | Cao |
-| 8.4 | Đợt 3 – chế độ VSEPR, cis/trans, bài “dự đoán – dựng – kiểm tra” | Hàm thuần cis/trans đã có | Trung bình |
+| 8.3 | Đợt 2 – dựng, sửa phân tử | Xong (phiên bản 103, đã gộp và xuất bản 28/11/2026) | — |
+| 8.4 | Đợt 3 – chế độ VSEPR, σ / π, cis/trans, nút mở từ Mô phỏng | Xong (phiên bản 104, nhánh `phan-tu-dot3`), chờ giáo viên duyệt; bài “dự đoán – dựng – kiểm tra” giáo viên bỏ 30/11/2026 | Trung bình |
 | 8.5 | Đợt 4 – tinh thể NaCl, phức chất | Chưa làm | Trung bình |
 | 8.6 | Tính bán kinh nghiệm (Chuyên đề 10.3), tra tên PubChem, trình vẽ 2D / Lewis, đồng phân quang học | Ngoài phạm vi, chờ giáo viên quyết định | — |
 | 8.7 | Sửa `tests/t_ui3.py` (bộ chọn Mô phỏng cũ, hỏng từ trước phiên bản 99) | Chưa làm | Thấp |

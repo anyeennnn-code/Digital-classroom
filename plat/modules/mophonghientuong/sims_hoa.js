@@ -42,7 +42,9 @@ R({ id:'hoa.nt.vsepr', time:'cont', tscale:1, q:'Vì sao phân tử H₂O có d�
   card:(p,d,lv,ctx)=>{ const m=VS[p.m]; return K.card(['AX<sub>'+m.x+'</sub>E<sub>'+m.e+'</sub>: '+esc(T(m.g)),esc(T('Các cặp electron hóa trị đẩy nhau để xa nhau nhất')),esc(T('Cặp electron không liên kết đẩy mạnh hơn cặp liên kết nên góc liên kết bị ép nhỏ lại'))]); },
   explain(st,p,d,lv,ctx){ const m=VS[p.m]; return [{t:T('{f} có {x} nguyên tử liên kết và {e} cặp electron không liên kết quanh {a}: dạng {g}, góc liên kết {g2}°.',{f:m.f,x:m.x,e:m.e,a:m.a,g:T(m.g).toLowerCase(),g2:vn(m.ang,1)})}].concat(m.e?[{t:T('Cặp electron không liên kết chiếm chỗ nhưng không nhìn thấy trong hình dạng phân tử, làm phân tử gấp khúc hoặc chóp.')}]:[]); },
   poe:[{q:'Góc liên kết trong H₂O so với CH₄ (109,5°) thế nào?',opts:[['lt','Nhỏ hơn'],['eq','Bằng'],['gt','Lớn hơn']],ans:'lt',need:0,why:'Hai cặp electron không liên kết của O đẩy mạnh hơn, ép góc H–O–H còn 104,5°.',mis:'H₂O có 2 liên kết nên thẳng hàng 180° như CO₂.'}],
-  limits:['Góc liên kết là giá trị thực nghiệm tham khảo','Hình 3D vẽ đơn giản, không theo tỉ lệ kích thước nguyên tử'] });
+  limits:['Góc liên kết là giá trị thực nghiệm tham khảo','Hình 3D vẽ đơn giản, không theo tỉ lệ kích thước nguyên tử'],
+  /* mở đúng phân tử ở chế độ VSEPR của phân hệ Cấu trúc phân tử (đợt 3, Việc 18); 7 khóa của VS trùng khóa thư viện PT_LIB */
+  link:{l:'Mở trong Cấu trúc phân tử',when:()=>!!(window.PHANTU&&PHANTU.open),go:p=>PHANTU.open({k:p.m,mode:'vsepr'})} });
 
 /* 3. Tinh thể ion NaCl */
 const CRY={NaCl:{f:'NaCl',a:564,M:58.44,c:'Na⁺',an:'Cl⁻'},KCl:{f:'KCl',a:629,M:74.55,c:'K⁺',an:'Cl⁻'},MgO:{f:'MgO',a:421,M:40.30,c:'Mg²⁺',an:'O²⁻'}};

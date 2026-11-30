@@ -13,7 +13,8 @@
      model:{init(p,seed), step(st,p,dt), derived(st,p) → {valid, why, …số}, done?(st,p)}, tscale (giây mô hình mỗi giây thực ở ×1), batch? (gen),
      views:{macro(c,W,H,st,p,d,ctx), second(c,W,H,st,p,d,ctx), secondName}, card(p,d,lv) → html, graph(st,p,recs,lv) → tham số drawChart,
      rec:{cols:[khóa…], row?(st,p,d)}, sweep?:{k, vals:[…], l}, explain(st,p,d,lv,ctx) → [{t, warn?}], poe:[{q, opts:[[k,nhãn]], ans, why, mis}],
-     apply:{t, table?:{cols:[…], rows:[[…]]}, q, opts:[[k,nhãn]], ans, why}, limits:[…], scale?(p) → chuỗi, casio?, toanpad? } */
+     apply:{t, table?:{cols:[…], rows:[[…]]}, q, opts:[[k,nhãn]], ans, why}, limits:[…], scale?(p) → chuỗi, casio?, toanpad?,
+     link?:{l, when() → có hiện nút không, go(p)} – nút xanh lá mở sang phân hệ khác (vd. Cấu trúc phân tử) } */
 (function(){
 const REG={}, T=(s,v)=>I18N.t(s,v);
 const FL=()=>window.PHS_FLAGS||{};
@@ -53,6 +54,7 @@ function layout(){ const sim=S.sim, it=S.it;
   +'<div class="mp2-main">'
    +'<div class="mp2-head"><h2 id="mp2Title">'+esc(T(window.MOPHONG?MOPHONG.title(it):it.n))+'</h2><span class="mpbadges">'+(it.fit==='mo_rong'?'<span class="mpb ext">'+esc(T('Mở rộng'))+'</span>':'')+'</span>'
     +'<span class="mp2-sp"></span><button type="button" class="btn" id="mp2Save">'+esc(T('Lưu cấu hình'))+'</button>'
+    +(sim.link&&sim.link.when()?'<button type="button" class="btn go" id="mp2Link">'+esc(T(sim.link.l))+'</button>':'')   // mở sang phân hệ khác (vd. Cấu trúc phân tử), chỉ khi phân hệ đó có trên trang
     +(window.NOTEMATH?'<button type="button" class="btn go" id="mp2NM">'+esc(T('Chụp vào NoteMath'))+'</button>':'')
     +'</div>'
    +'<div class="mp2-bar">'
@@ -80,6 +82,7 @@ function wire(){ const R=$('#mp2');
   const lv=$('#mp2Lv'); if(lv){ lv.value=S.lv; lv.onchange=()=>{ S.lv=lv.value; renderAll(); }; }
   $$('#mp2Reps button').forEach(b=>b.onclick=()=>{ const k=b.dataset.k; S.rep[k]=!S.rep[k]; if(!S.rep.macro&&!S.rep.second) S.rep.macro=true; renderAll(); });
   $('#mp2Save').onclick=PHS.guard('mophonghientuong',save,'lưu cấu hình');
+  const lk=$('#mp2Link'); if(lk) lk.onclick=PHS.guard('mophonghientuong',()=>S.sim.link.go(S.p),'mở sang phân hệ khác');
   const nm=$('#mp2NM'); if(nm) nm.onclick=PHS.guard('mophonghientuong',toNM,'chụp vào NoteMath');
   ro=new ResizeObserver(()=>draw()); [$('#mpCvA'),$('#mpCvB')].forEach(c=>ro.observe(c.parentNode)); }
 function setScreen(k){ S.screen=k; if(k==='exp'){ S.rep.second=!!S.sim.views.second; S.rep.sym=true; } if(k==='obs'){ S.rep.sym=false; } renderAll(); }

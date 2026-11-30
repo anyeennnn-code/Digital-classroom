@@ -119,12 +119,12 @@ Bài 11, 12 thêm theo trả lời của giáo viên ngày 28/11/2026; bài 13, 
 
 ## Success Criteria
 
-- [ ] Bấm bất kì nguyên tử trung tâm nào trong 53 phân tử thư viện đều có AXₙEₘ, hình học, lai hóa đúng với bộ ca vàng.
-- [ ] Tô σ/π đúng số σ, π cho mọi phân tử thư viện và đọc rõ ở cả sáng / tối.
-- [ ] Mọi C=C trong thư viện được ghi nhãn đúng cis / trans hoặc báo không có; đổi cis ↔ trans hoàn tác được.
-- [ ] 10 bài đều làm trọn được, chấm đúng cả đáp án đúng và biến thể sai, kết quả còn sau khi tải lại trang.
-- [ ] Nút mở sang từ Mô phỏng chạy đúng 7 phân tử và không hiện khi thiếu `window.PHANTU`.
-- [ ] Kiểm thử mới qua, kiểm thử cũ không hỏng thêm; ảnh chụp đã gửi giáo viên.
+- [x] Bấm bất kì nguyên tử trung tâm nào trong 53 phân tử thư viện đều có AXₙEₘ, hình học, lai hóa đúng với bộ ca vàng.
+- [x] Tô σ/π đúng số σ, π cho mọi phân tử thư viện và đọc rõ ở cả sáng / tối.
+- [x] Mọi C=C trong thư viện được ghi nhãn đúng cis / trans hoặc báo không có; đổi cis ↔ trans hoàn tác được.
+- [ ] ~~10 bài đều làm trọn được, chấm đúng cả đáp án đúng và biến thể sai, kết quả còn sau khi tải lại trang.~~ – bỏ: giáo viên xác nhận bỏ Việc 16, 17 ngày 30/11/2026.
+- [x] Nút mở sang từ Mô phỏng chạy đúng 7 phân tử và không hiện khi thiếu `window.PHANTU`.
+- [x] Kiểm thử mới qua, kiểm thử cũ không hỏng thêm; ảnh chụp đã gửi giáo viên (30/11/2026).
 
 ## Boundaries (khác phần chung)
 

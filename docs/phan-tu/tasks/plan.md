@@ -71,12 +71,12 @@ Giáo viên duyệt spec mà chưa trả lời câu hỏi mở, nên kế hoạc
 
 **Checkpoint B:** VSEPR đúng bộ ca vàng, σ/π và cis/trans đúng với mọi phân tử thư viện. — đạt 28/11/2026.
 
-- [ ] Việc 16: Đề bài tập và hàm chấm (hàm thuần)
-- [ ] Việc 17: Luồng làm bài trên giao diện, lưu `phantu.tasks`
-- [ ] Việc 18: Nút “Mở trong Cấu trúc phân tử” ở Mô phỏng
-- [ ] Việc 19: Hoàn thiện đợt 3
+- ~~Việc 16: Đề bài tập và hàm chấm (hàm thuần)~~ – bỏ (30/11/2026)
+- ~~Việc 17: Luồng làm bài trên giao diện, lưu `phantu.tasks`~~ – bỏ (30/11/2026)
+- [x] Việc 18: Nút “Mở trong Cấu trúc phân tử” ở Mô phỏng
+- [x] Việc 19: Hoàn thiện đợt 3
 
-**Checkpoint đợt 3:** đủ Success Criteria của `SPEC-vsepr-cistrans.md`, giáo viên duyệt.
+**Checkpoint đợt 3:** đủ Success Criteria của `SPEC-vsepr-cistrans.md`, giáo viên duyệt. — đạt 30/11/2026 (trừ tiêu chí bài tập đã bỏ), chờ giáo viên duyệt.
 
 ### Đợt 4 — Tinh thể NaCl, phức chất (phiên bản 105), nhánh mới từ `main` sau khi gộp đợt 3
 
@@ -112,7 +112,7 @@ Giáo viên duyệt spec mà chưa trả lời câu hỏi mở, nên kế hoạc
 ## Parallelization
 
 - Giữa các đợt: **tuần tự**.
-- Trong một đợt có thể làm trước, độc lập: hàm thuần Việc 16 (chấm bài), Việc 20 và 23 (`crystal.js`) chỉ đụng tệp riêng và `t_phantu.mjs`. Chỉ tách ra phiên khác khi giáo viên yêu cầu.
+- Trong một đợt có thể làm trước, độc lập: Việc 20 và 23 (`crystal.js`) chỉ đụng tệp riêng và `t_phantu.mjs`. Chỉ tách ra phiên khác khi giáo viên yêu cầu.
 
 ## Open Questions
 
