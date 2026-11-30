@@ -2,7 +2,7 @@
     "id": "labcore",
     "name": "Lõi bàn thí nghiệm",
     "order": 25,
-    "desc": "Khung bàn thí nghiệm dùng chung (BENCH, BENCHIFY), bộ vẽ ART, lõi đo lường MEAS, sổ NOTEBOOK, quy trình LABFLOW, báo cáo LABREPORT, ô Cận cảnh LABZOOM, thanh bước. Không có phân hệ riêng: Thí nghiệm ảo, STEM, Mô phỏng (bài đã lưu kiểu cũ) gắn bàn vào chỗ của mình. Lỗi ở đây làm dừng cả ba.",
+    "desc": "Khung bàn thí nghiệm dùng chung, ba lớp LabCore (trạng thái, mô hình, không chạm DOM) / LabView (canvas, kéo thả) / LabShell (khung, nút, gắn bàn), ghép thành BENCH; BENCHIFY, bộ vẽ ART, lõi đo lường MEAS, sổ NOTEBOOK, quy trình LABFLOW, báo cáo LABREPORT, ô Cận cảnh LABZOOM, thanh bước. Không có phân hệ riêng: Thí nghiệm ảo, STEM gắn bàn vào chỗ của mình. Lỗi ở đây làm dừng cả hai (Mô phỏng không còn cần).",
     "view": null,
     "html": "view.html",
     "files": [
@@ -11,6 +11,9 @@
         "measure.js",
         "flow.js",
         "report.js",
+        "lab_core.js",
+        "lab_view.js",
+        "lab_shell.js",
         "builder.js",
         "zoom.js",
         "benchify.js",
@@ -28,6 +31,7 @@
         "tests/t_thinghiem_yc.js",
         "tests/t_gd3.js",
         "tests/t_gd4.js",
-        "tests/t_gd7.js"
+        "tests/t_gd7.js",
+        "tests/t_labcore.js"
     ]
 }
