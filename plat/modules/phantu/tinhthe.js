@@ -20,9 +20,14 @@ const TPL=[{g:'ion',k:'nacl',kind:'crystal'}].concat(Object.keys(C.CX_TPL).map(k
 const GRP=[{id:'ion',n:'Tinh thể ion',lop:'Hóa học 10'},{id:'cx',n:'Phức chất',lop:'Hóa học 12'},{id:'kl',n:'Tinh thể kim loại',lop:'Mở rộng — TT32 không nêu kiểu mạng'}];
 /* NaCl: TT32/2018, dòng 190–191 (giáo viên xác nhận câu chữ 30/11/2026) */
 const YC_NACL=['Nêu được cấu tạo tinh thể NaCl.','Lắp được mô hình phân tử, tinh thể NaCl (theo mô hình có sẵn).'];
-/* phức chất: tóm tắt nội dung theo chương trình (giáo viên gửi 30/11/2026), chưa phải câu chữ nguyên văn */
-const YC_CX=['Nguyên tử trung tâm, phối tử, liên kết cho – nhận; dạng hình học tứ diện, vuông phẳng, bát diện; thay thế phối tử (Hóa học 12).',
-  'Đồng phân cis/trans của phức chất (Chuyên đề 12.3).'];
+/* phức chất: Hóa học 12, câu chữ nguyên văn giáo viên gửi 30/11/2026 (chỉ đổi chỉ số, điện tích thành kí tự dưới / trên dòng) */
+const YC_CX=['Nêu được nguyên tử trung tâm; phối tử; liên kết cho nhận giữa nguyên tử trung tâm và phối tử trong phức chất.',
+  'Nêu được một số dạng hình học của phức chất (tứ diện, vuông phẳng, bát diện).',
+  'Trình bày được một số dấu hiệu của phản ứng tạo phức chất trong dung dịch (đổi màu, kết tủa, hoà tan...).',
+  'Trình bày được sự hình thành phức chất aqua của ion kim loại chuyển tiếp và H₂O trong dung dịch nước.',
+  'Mô tả được phản ứng thay thế phối tử của phức chất bởi một số phối tử đơn giản trong dung dịch nước.',
+  'Thực hiện được một số thí nghiệm tạo phức chất của một ion kim loại chuyển tiếp trong dung dịch với một số phối tử đơn giản khác nhau (ví dụ: sự tạo phức của dung dịch Cu(II) với NH₃, OH⁻, Cl⁻,...).',
+  'Nêu được một số ứng dụng của phức chất.'];
 /* màu tô theo vị trí trong ô gốc (Đếm ion) */
 const SC={corner:'#E8590C',edge:'#2B8A3E',face:'#1C7ED6',body:'#AE3EC9'};
 const SN={corner:'Đỉnh ô',edge:'Trung điểm cạnh',face:'Tâm mặt',body:'Tâm ô'};
@@ -124,8 +129,8 @@ function paintCx(){ const V=X.x.V; if(!X.cx) return; const acc=cvTok('--accent')
   V.redraw(); }
 function ligCount(cx){ const c={}; cx.ligands.forEach(l=>{ c[l]=(c[l]||0)+1; }); return c; }
 function infoCx(){ const cx=X.cx; if(!cx) return ''; const g=C.GEO[cx.geom], e=D.get(cx.center.el), q=C.charge(cx), c=ligCount(cx), iso=C.isomer(cx);
-  const ligs=['Cl','OH','NH3','H2O'].filter(l=>c[l]).map(l=>c[l]+' '+C.LIG[l].n).join(', ');
-  const donors=[...new Set(['Cl','OH','NH3','H2O'].filter(l=>c[l]).map(l=>C.LIG[l].donor))].join(', ');
+  const ligs=C.LORD.filter(l=>c[l]).map(l=>c[l]+' '+C.LIG[l].n).join(', ');
+  const donors=[...new Set(C.LORD.filter(l=>c[l]).map(l=>C.LIG[l].donor))].join(', ');
   let h='<h3 class="pt-name pt-f">'+esc(C.cxFormula(cx))+'</h3><p class="pt-sub">'+esc(T('Phức chất'))+' · '+esc(T(g.n))+'</p>'+
     '<dl class="pt-dl pt-cdl">'+
     '<dt>'+esc(T('Nguyên tử trung tâm'))+'</dt><dd>'+esc(cx.center.el+supQ(cx.center.ox))+' ('+esc(T(e.n))+')</dd>'+
@@ -152,7 +157,7 @@ function infoCx(){ const cx=X.cx; if(!cx) return ''; const g=C.GEO[cx.geom], e=D
     h+='<p class="pt-ctres no">'+esc(T('Phức này không có đồng phân cis/trans.'))+'</p><p class="hint">'+esc(T(why))+'</p>'; }
   h+='</div>';
   if(X.lig<0) h+='<p class="hint">'+esc(T('Bấm một phối tử trên hình để thay bằng H₂O, NH₃, Cl⁻ hoặc OH⁻.'))+'</p>';
-  h+='<div class="pt-yc"><h4>'+esc(T('Yêu cầu cần đạt (tóm tắt)'))+' · '+esc(T('Hóa học 12'))+'</h4><ul>'+YC_CX.map(y=>'<li>'+esc(T(y))+'</li>').join('')+'</ul></div>';
+  h+='<div class="pt-yc"><h4>'+esc(T('Yêu cầu cần đạt'))+' · '+esc(T('Hóa học 12'))+'</h4><ul>'+YC_CX.map(y=>'<li>'+esc(T(y))+'</li>').join('')+'</ul></div>';
   return h; }
 /* một bước sửa phức (thay phối tử, đổi cis/trans): lưu lịch sử để hoàn tác */
 function change(nx){ if(!nx) return false; X.hist.push(X.cx); X.cx=nx; buildCx(true); X.x.info(); X.x.persist(); paintBar(); return true; }
