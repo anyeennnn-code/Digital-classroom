@@ -11,10 +11,12 @@
         "geom.js",
         "lib_data.js",
         "lib.js",
+        "crystal.js",
         "render.js",
         "ui.js",
         "build.js",
         "vsepr.js",
+        "tinhthe.js",
         "en.js"
     ],
     "deps": [

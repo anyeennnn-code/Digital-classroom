@@ -186,30 +186,30 @@ Kế hoạch: [`tasks/plan.md`](plan.md). Spec: [`spec/`](../spec/capability-map
 
 ## Đợt 4 — Tinh thể NaCl, phức chất (phiên bản 107)
 
-- [ ] **Việc 20: `crystal.js` — NaCl (hàm thuần)** — S
+- [x] **Việc 20: `crystal.js` — NaCl (hàm thuần)** — S — xong 30/11/2026
   - Chấp nhận:
-    - [ ] `nacl(n)` n ∈ {1,2,3}, a = 5,64 Å, mỗi ion có `site` theo ô gốc.
-    - [ ] `countCell` = 4 Na⁺ + 4 Cl⁻ đúng từng vị trí; `neighbors(i)` cho 6 ion trái dấu ở a/2.
+    - [x] `nacl(n)` n ∈ {1,2,3}, a = 5,64 Å, mỗi ion có `site` theo ô gốc.
+    - [x] `countCell` = 4 Na⁺ + 4 Cl⁻ đúng từng vị trí; `neighbors(i)` cho 6 ion trái dấu ở a/2.
   - Kiểm tra: `UNIT` nhóm đếm ion và láng giềng.
   - Phụ thuộc: Checkpoint đợt 3. Tệp: `M/crystal.js` (mới), `M/module.json`, `M/data.js` (bán kính ion), `tests/t_phantu.mjs`.
 
-- [ ] **Việc 21: Chế độ Tinh thể – phức chất, vẽ ô NaCl, nhân ô** — M
+- [x] **Việc 21: Chế độ Tinh thể – phức chất, vẽ ô NaCl, nhân ô** — M — xong 30/11/2026
   - Chấp nhận:
-    - [ ] `.seg` thêm chế độ; cột trái là danh sách mẫu; chế độ phân tử bị mờ khi đang xem tinh thể.
-    - [ ] Vẽ ion không liên kết, cạnh ô nét mảnh, nhãn điện tích; nút 1×1×1 / 2×2×2 / 3×3×3; đặc / que – bi.
-    - [ ] 3×3×3 vẽ < 16 ms một khung.
+    - [x] `.seg` thêm chế độ; cột trái là danh sách mẫu; chế độ phân tử bị mờ khi đang xem tinh thể.
+    - [x] Vẽ ion không liên kết, cạnh ô nét mảnh, nhãn điện tích; nút 1×1×1 / 2×2×2 / 3×3×3; đặc / que – bi.
+    - [x] 3×3×3 vẽ < 16 ms một khung (≈ 2 ms trên máy kiểm thử).
   - Kiểm tra: `E2E` NaCl 2×2×2 số ion đúng; đo khung hình 3×3×3.
   - Phụ thuộc: 20. Tệp: `M/render.js`, `M/ui.js`, `M/view.html`, `M/en.js`, `tests/t_phantu.js`.
 
-- [ ] **Việc 22: Tô 6 ion bao quanh và “Đếm ion”** — S
+- [x] **Việc 22: Tô 6 ion bao quanh và “Đếm ion”** — S — xong 30/11/2026
   - Chấp nhận:
-    - [ ] Bấm ion → tô 6 ion trái dấu, nối nét đứt, “Số phối trí: 6”.
-    - [ ] Công tắc Đếm ion tô theo vị trí, bảng đếm và tổng 4 Na⁺ + 4 Cl⁻.
+    - [x] Bấm ion → tô 6 ion trái dấu, nối nét đứt, “Số phối trí: 6”.
+    - [x] Công tắc Đếm ion tô theo vị trí, bảng đếm và tổng 4 Na⁺ + 4 Cl⁻.
   - Kiểm tra: `E2E` bấm Na⁺ giữa ô 2×2×2 → 6 Cl⁻ được tô; bật Đếm ion → bảng đúng.
   - Phụ thuộc: 21. Tệp: `M/ui.js`, `M/render.js`, `M/en.js`, `tests/t_phantu.js`.
 
-### Checkpoint C
-- [ ] `BUILD`, `UNIT`, `E2E`, `REG` qua; ảnh chụp NaCl gửi giáo viên.
+### Checkpoint C — đạt 30/11/2026
+- [x] `BUILD`, `UNIT`, `E2E`, `REG` qua; ảnh chụp NaCl gửi giáo viên.
 
 - [ ] **Việc 23: Phức chất (hàm thuần)** — M
   - Chấp nhận:

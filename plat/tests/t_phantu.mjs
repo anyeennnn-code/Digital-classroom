@@ -5,8 +5,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const ctx = { window: {}, console };
 ctx.window = ctx; vm.createContext(ctx);
-for (const f of ['data.js', 'model.js', 'geom.js', 'lib_data.js', 'lib.js']) vm.runInContext(fs.readFileSync('modules/phantu/' + f, 'utf8'), ctx, { filename: f });
-const { PT_MODEL: M, PT_GEOM: G, PT_LIBDATA: L, PT_LIB: LIB, PT_DATA: D } = ctx;
+for (const f of ['data.js', 'model.js', 'geom.js', 'lib_data.js', 'lib.js', 'crystal.js']) vm.runInContext(fs.readFileSync('modules/phantu/' + f, 'utf8'), ctx, { filename: f });
+const { PT_MODEL: M, PT_GEOM: G, PT_LIBDATA: L, PT_LIB: LIB, PT_DATA: D, PT_CRYSTAL: CR } = ctx;
 const lib = k => M.fromLib(L[k]);
 const near = (a, b, t, msg) => assert.ok(Math.abs(a - b) <= t, `${msg}: ${a} ≠ ${b} ± ${t}`);
 
@@ -203,4 +203,27 @@ test('Checkpoint B – mọi nguyên tử trung tâm và mọi C=C trong 53 phâ
     G.ctLabels(m).forEach((l) => { labels[it.k] = l.type; }); }
   assert.ok(central > 100, 'số nguyên tử trung tâm ' + central); assert.ok(cc >= 12, 'số C=C ' + cc);
   assert.equal(JSON.stringify(labels), JSON.stringify({ but2en_cis: 'cis', but2en_trans: 'trans', dce_cis: 'cis', dce_trans: 'trans' }));
+});
+
+test('đợt 4 – tinh thể NaCl: số ion, vị trí trong ô gốc, đếm 4 Na⁺ + 4 Cl⁻, 6 ion trái dấu ở a/2', () => {
+  for (const [n, N] of [[1, 27], [2, 125], [3, 343]]) {
+    const x = CR.nacl(n); assert.equal(x.ions.length, N, 'số ion ' + n); assert.equal(x.a, 5.64);
+    const c = CR.countCell(x);
+    assert.equal(JSON.stringify(c.Cl), JSON.stringify({ corner: 8, edge: 0, face: 6, body: 0, total: 4 }), 'Cl⁻ ' + n);
+    assert.equal(JSON.stringify(c.Na), JSON.stringify({ corner: 0, edge: 12, face: 0, body: 1, total: 4 }), 'Na⁺ ' + n);
+    assert.equal(x.ions.filter((o) => o.site).length, 27, 'ô gốc có 27 ion (tính cả ion dùng chung) ' + n);
+    assert.equal(CR.formula(x), 'NaCl');
+    assert.equal(CR.edges(x).length, 3 * n * (n + 1) * (n + 1), 'số cạnh ô ' + n); assert.equal(CR.edges(x).filter((e) => e.ref).length, 12, 'ô gốc 12 cạnh ' + n);
+    // ion trong khối: đúng 6 ion trái dấu, cùng cách a/2; điện tích trái dấu
+    x.ions.forEach((o, i) => { if (!CR.inner(x, i)) return; const nb = CR.neighbors(x, i);
+      assert.equal(nb.length, 6, 'ion ' + i + ' khối ' + n); nb.forEach((v) => { near(v.d, 2.82, 1e-9, 'a/2'); assert.ok(x.ions[v.j].q * o.q < 0, 'trái dấu'); }); });
+    const m = CR.toMol(x); assert.equal(m.bonds.length, 0); assert.equal(m.atoms.length, N);
+    assert.equal(M.charge(m), x.ions.reduce((s, o) => s + o.q, 0), 'tổng điện tích khớp'); }
+  // ion ở đỉnh khối 1×1×1: 3 ion trái dấu; ion giữa mặt ngoài: 5
+  const x = CR.nacl(1), corner = x.ions.findIndex((o) => o.g.join() === '0,0,0'), face = x.ions.findIndex((o) => o.g.join() === '1,1,0');
+  assert.equal(CR.neighbors(x, corner).length, 3); assert.equal(CR.neighbors(x, face).length, 5);
+  assert.equal(x.ions[x.ions.findIndex((o) => o.g.join() === '1,1,1')].el, 'Na', 'tâm ô là Na⁺');
+  // bán kính ion: hai ion kề nhau chạm nhau (r Na⁺ + r Cl⁻ ≈ a/2)
+  near(D.ION['Na+'].r + D.ION['Cl-'].r, 5.64 / 2, 0.02, 'r⁺ + r⁻ = a/2');
+  assert.throws(() => CR.nacl(4));
 });

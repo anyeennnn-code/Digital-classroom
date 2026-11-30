@@ -80,11 +80,11 @@ Giáo viên duyệt spec mà chưa trả lời câu hỏi mở, nên kế hoạc
 
 ### Đợt 4 — Tinh thể NaCl, phức chất (phiên bản 107), nhánh mới từ `main` sau khi gộp đợt 3
 
-- [ ] Việc 20: `crystal.js` — ô mạng NaCl, đếm ion, láng giềng (hàm thuần)
-- [ ] Việc 21: Chế độ Tinh thể – phức chất, vẽ ô NaCl, nhân ô
-- [ ] Việc 22: Tô 6 ion bao quanh và “Đếm ion”
+- [x] Việc 20: `crystal.js` — ô mạng NaCl, đếm ion, láng giềng (hàm thuần)
+- [x] Việc 21: Chế độ Tinh thể – phức chất, vẽ ô NaCl, nhân ô
+- [x] Việc 22: Tô 6 ion bao quanh và “Đếm ion”
 
-**Checkpoint C:** NaCl 1/2/3 ô đúng, đếm ra 4 Na⁺ + 4 Cl⁻, 3×3×3 < 16 ms.
+**Checkpoint C:** NaCl 1/2/3 ô đúng, đếm ra 4 Na⁺ + 4 Cl⁻, 3×3×3 < 16 ms. — đạt 30/11/2026.
 
 - [ ] Việc 23: Phức chất — dựng mẫu, thay phối tử, công thức, đồng phân (hàm thuần)
 - [ ] Việc 24: Giao diện phức chất và thay phối tử

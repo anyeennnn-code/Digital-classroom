@@ -67,5 +67,7 @@ function pos(Z){ if(Z<=2) return Z===1?[1,1]:[18,1];
   if(per<=3) return [k<2?k+1:k+10,per];
   if(per===6){ const map={55:1,56:2,78:10,79:11,80:12,82:14}; return [map[Z]||0,6]; }
   return [k+1,per]; }
-window.PT_DATA={E,LIST,get,pos};
+/* bán kính ion (Å, Shannon 1976, số phối trí 6) – dùng cho tinh thể (đợt 4); khóa: kí hiệu + điện tích */
+const ION={'Na+':{el:'Na',q:1,r:1.02},'Cl-':{el:'Cl',q:-1,r:1.81}};
+window.PT_DATA={E,LIST,get,pos,ION};
 })();

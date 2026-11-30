@@ -65,5 +65,17 @@ I18N.add({
 'Không có đồng phân hình học: một nguyên tử C của liên kết đôi chưa đủ hai nhóm thế.':'No geometric isomers: one C atom of the double bond does not have two substituents.',
 'Đồng phân cis: hai nhóm thế mạch chính ở cùng một phía của liên kết đôi.':'cis isomer: the two main-chain substituents are on the same side of the double bond.',
 'Đồng phân trans: hai nhóm thế mạch chính ở hai phía của liên kết đôi.':'trans isomer: the two main-chain substituents are on opposite sides of the double bond.',
-'Đổi cis ↔ trans':'Switch cis ↔ trans'
+'Đổi cis ↔ trans':'Switch cis ↔ trans',
+'Chế độ này dành cho phân tử':'This mode is for molecules','Tinh thể – phức chất':'Crystals – complexes','Tinh thể NaCl':'NaCl crystal','Tinh thể ion':'Ionic crystals',
+'ô mạng lập phương':'cubic unit cell','ô mạng':'unit cells','Số ô mạng':'Unit cells','Đếm ion':'Count ions',
+'Bấm một ion để xem các ion trái dấu bao quanh. Bật Đếm ion để đếm số ion thuộc một ô mạng theo vị trí.':'Click an ion to see the oppositely charged ions around it. Turn on Count ions to count the ions belonging to one unit cell by position.',
+'Công thức':'Formula','Kiểu mạng':'Lattice type','Lập phương tâm diện':'Face-centred cubic','Hằng số mạng':'Lattice constant',
+'Khoảng cách Na⁺ – Cl⁻':'Na⁺ – Cl⁻ distance','Ion Cl⁻ xếp theo mạng lập phương tâm diện; ion Na⁺ nằm ở trung điểm các cạnh và tâm ô, cũng tạo thành mạng lập phương tâm diện.':'The Cl⁻ ions form a face-centred cubic lattice; the Na⁺ ions sit at the edge centres and the body centre, also forming a face-centred cubic lattice.','Số ion đang vẽ':'Ions drawn','Ion đang chọn':'Selected ion','Ion trái dấu gần nhất':'Nearest oppositely charged ions','Khoảng cách':'Distance',
+'Ion này nằm ở mặt ngoài của khối mô hình nên chỉ thấy {n} ion trái dấu. Trong tinh thể, mỗi ion đều được 6 ion trái dấu bao quanh; hãy bấm một ion ở giữa khối hoặc nhân lên 2×2×2, 3×3×3.':'This ion is on the outer face of the model block, so only {n} oppositely charged ions are shown. In the crystal every ion is surrounded by 6 oppositely charged ions; click an ion in the middle of the block or enlarge to 2×2×2, 3×3×3.',
+'Mỗi ion {a} được 6 ion {b} bao quanh ở trên, dưới, trước, sau, trái, phải (hình bát diện).':'Each {a} ion is surrounded by 6 {b} ions above, below, in front, behind, left and right (an octahedron).',
+'Đỉnh ô':'Cell corner','Trung điểm cạnh':'Edge centre','Tâm mặt':'Face centre','Tâm ô':'Body centre','Đếm ion trong một ô mạng':'Counting the ions in one unit cell','Vị trí':'Position','Ion':'Ion','Số ion × phần thuộc ô':'Ions × share in the cell','Số ion':'Ions',
+'Mỗi ô mạng có {na} Na⁺ và {cl} Cl⁻: tỉ lệ 1 : 1, công thức NaCl.':'Each unit cell holds {na} Na⁺ and {cl} Cl⁻: a 1 : 1 ratio, formula NaCl.',
+'Ion ở đỉnh thuộc chung 8 ô, ở trung điểm cạnh thuộc 4 ô, ở tâm mặt thuộc 2 ô, ở tâm ô chỉ thuộc ô đó.':'An ion at a corner is shared by 8 cells, at an edge centre by 4 cells, at a face centre by 2 cells; an ion at the body centre belongs to that cell only.',
+'Trong tinh thể NaCl không có phân tử NaCl riêng lẻ: mỗi ion bị các ion trái dấu bao quanh và hút nhau bằng lực hút tĩnh điện (liên kết ion).':'There are no separate NaCl molecules in the crystal: each ion is surrounded by oppositely charged ions and held by electrostatic attraction (ionic bonding).',
+'Chưa dùng được với tinh thể.':'Not available for crystals yet.'
 });
