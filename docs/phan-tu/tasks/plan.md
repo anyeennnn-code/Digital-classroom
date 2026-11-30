@@ -89,11 +89,11 @@ Giáo viên duyệt spec mà chưa trả lời câu hỏi mở, nên kế hoạc
 - [x] Việc 23: Phức chất — dựng mẫu, thay phối tử, công thức, đồng phân (hàm thuần)
 - [x] Việc 24: Giao diện phức chất và thay phối tử
 - [x] Việc 25: cis/trans của phức trên giao diện
-- [ ] Việc 26: Lưu tệp, PNG, NoteMath cho tinh thể và phức
-- [ ] Việc 27: Mẫu tinh thể kim loại (mở rộng, cắt được)
-- [ ] Việc 28: Hoàn thiện đợt 4
+- [x] Việc 26: Lưu tệp, PNG, NoteMath cho tinh thể và phức
+- [x] Việc 27: Mẫu tinh thể kim loại (mở rộng, cắt được)
+- [x] Việc 28: Hoàn thiện đợt 4
 
-**Checkpoint đợt 4:** đủ Success Criteria của `SPEC-tinh-the-phuc-chat.md`, giáo viên duyệt.
+**Checkpoint đợt 4:** đủ Success Criteria của `SPEC-tinh-the-phuc-chat.md`, giáo viên duyệt. — đạt 30/11/2026, chờ giáo viên duyệt.
 
 ## Risks and Mitigations
 

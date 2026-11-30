@@ -77,7 +77,6 @@ I18N.add({
 'Mỗi ô mạng có {na} Na⁺ và {cl} Cl⁻: tỉ lệ 1 : 1, công thức NaCl.':'Each unit cell holds {na} Na⁺ and {cl} Cl⁻: a 1 : 1 ratio, formula NaCl.',
 'Ion ở đỉnh thuộc chung 8 ô, ở trung điểm cạnh thuộc 4 ô, ở tâm mặt thuộc 2 ô, ở tâm ô chỉ thuộc ô đó.':'An ion at a corner is shared by 8 cells, at an edge centre by 4 cells, at a face centre by 2 cells; an ion at the body centre belongs to that cell only.',
 'Trong tinh thể NaCl không có phân tử NaCl riêng lẻ: mỗi ion bị các ion trái dấu bao quanh và hút nhau bằng lực hút tĩnh điện (liên kết ion).':'There are no separate NaCl molecules in the crystal: each ion is surrounded by oppositely charged ions and held by electrostatic attraction (ionic bonding).',
-'Chưa dùng được với tinh thể, phức chất.':'Not available for crystals and complexes yet.',
 'Nêu được cấu tạo tinh thể NaCl.':'Describe the structure of the NaCl crystal.',
 'Phức chất':'Complexes','số phối trí':'coordination number','Tứ diện':'Tetrahedral','Vuông phẳng':'Square planar','Bát diện':'Octahedral',
 'Nguyên tử trung tâm':'Central atom','Số oxi hóa':'Oxidation state','Phối tử':'Ligands','Nguyên tử cho':'Donor atoms','Hình học':'Geometry','phức trung hòa':'neutral complex',
@@ -94,5 +93,13 @@ I18N.add({
 'Nguyên tử trung tâm, phối tử, liên kết cho – nhận; dạng hình học tứ diện, vuông phẳng, bát diện; thay thế phối tử (Hóa học 12).':'Central atom, ligands, coordinate bonds; tetrahedral, square-planar and octahedral geometry; ligand substitution (Chemistry 12).',
 'Đồng phân cis/trans của phức chất (Chuyên đề 12.3).':'cis/trans isomers of complexes (Topic 12.3).',
 'Bấm một phối tử để thay phối tử. Nét đứt là liên kết cho – nhận.':'Click a ligand to replace it. Dashed lines are coordinate bonds.',
-'Chưa dùng được với tinh thể.':'Not available for crystals yet.'
+'Tinh thể kim loại':'Metallic crystals','Mở rộng — TT32 không nêu kiểu mạng':'Extension — the curriculum does not name lattice types',
+'Lập phương tâm khối':'Body-centred cubic','Lục phương':'Hexagonal close-packed','Kim loại tạo mạng':'Metal','Số nguyên tử trong một ô':'Atoms per unit cell','Độ đặc khít':'Packing efficiency',
+'Ion kim loại ở các nút mạng, các electron hóa trị chuyển động tự do giữa chúng (liên kết kim loại).':'Metal ions sit at the lattice points and the valence electrons move freely between them (metallic bonding).',
+'Nguyên tử gần nhất thấy trong ô':'Nearest atoms shown in the cell',
+'Mô hình chỉ vẽ một ô mạng nên thấy {n} nguyên tử gần nhất; trong tinh thể mỗi nguyên tử có {cn} nguyên tử gần nhất.':'The model shows only one unit cell, so {n} nearest atoms are visible; in the crystal every atom has {cn} nearest neighbours.',
+'Đếm nguyên tử trong một ô mạng':'Counting the atoms in one unit cell','Số nguyên tử × phần thuộc ô':'Atoms × share in the cell','Số nguyên tử':'Atoms',
+'Mỗi ô mạng có {n} nguyên tử {el}.':'Each unit cell holds {n} {el} atoms.','Đếm nguyên tử':'Count atoms',
+'Bấm một nguyên tử để xem các nguyên tử gần nhất. Bật Đếm nguyên tử để đếm số nguyên tử thuộc một ô mạng.':'Click an atom to see its nearest neighbours. Turn on Count atoms to count the atoms belonging to one unit cell.',
+'Đỉnh lăng trụ':'Prism corner','Tâm mặt đáy':'Base centre','Bên trong ô':'Inside the cell'
 });

@@ -95,13 +95,13 @@ Thêm hai loại cấu trúc không phải phân tử đơn lẻ:
 
 ## Success Criteria
 
-- [ ] Ô mạng NaCl nhân được 1×1×1 / 2×2×2 / 3×3×3, vẽ mượt, đếm ion cho đúng 4 Na⁺ + 4 Cl⁻ kèm bảng theo vị trí.
-- [ ] Bấm ion bất kì (không ở biên) đều thấy đúng 6 ion trái dấu bao quanh.
-- [ ] Mẫu kim loại có nhãn “mở rộng”.
-- [ ] Đủ ba hình học phức; thay phối tử cập nhật công thức, điện tích, số phối trí và hoàn tác được.
-- [ ] cis/trans của phức vuông phẳng MA₂B₂ và bát diện MA₄B₂ nhận đúng và đổi được; dạng khác báo không có.
-- [ ] Tệp, PNG, NoteMath hoạt động cho cả tinh thể và phức; tệp cũ vẫn mở được.
-- [ ] Kiểm thử mới qua, kiểm thử cũ không hỏng thêm; ảnh chụp đã gửi giáo viên.
+- [x] Ô mạng NaCl nhân được 1×1×1 / 2×2×2 / 3×3×3, vẽ mượt, đếm ion cho đúng 4 Na⁺ + 4 Cl⁻ kèm bảng theo vị trí.
+- [x] Bấm ion bất kì (không ở biên) đều thấy đúng 6 ion trái dấu bao quanh.
+- [x] Mẫu kim loại có nhãn “mở rộng”.
+- [x] Đủ ba hình học phức; thay phối tử cập nhật công thức, điện tích, số phối trí và hoàn tác được.
+- [x] cis/trans của phức vuông phẳng MA₂B₂ và bát diện MA₄B₂ nhận đúng và đổi được; dạng khác báo không có.
+- [x] Tệp, PNG, NoteMath hoạt động cho cả tinh thể và phức; tệp cũ vẫn mở được.
+- [x] Kiểm thử mới qua, kiểm thử cũ không hỏng thêm; ảnh chụp đã gửi giáo viên.
 
 ## Boundaries (khác phần chung)
 
@@ -124,4 +124,4 @@ Thêm hai loại cấu trúc không phải phân tử đơn lẻ:
 2. ~~Ví dụ phức tứ diện dùng chất nào?~~ **[Zn(NH₃)₄]²⁺** (giáo viên chọn 30/11/2026).
 3. ~~[Cu(NH₃)₄]²⁺ vuông phẳng hay theo bộ sách?~~ **Vuông phẳng** (giáo viên chọn 30/11/2026).
 5. Thứ tự viết phối tử trong công thức: bảng mẫu ở trên viết [PtCl₂(NH₃)₂] nhưng [Co(NH₃)₄Cl₂]⁺ – hai quy tắc ngược nhau. Bản làm theo IUPAC 2005 (phối tử anion trước, rồi NH₃, rồi H₂O): [PtCl₂(NH₃)₂], [CoCl₂(NH₃)₄]⁺, [Cu(NH₃)₄(H₂O)₂]²⁺ – chờ giáo viên xác nhận hoặc chọn cách SGK đang dùng.
-4. Tinh thể kim loại có cần ở đợt này không, hay để hẳn sang V2 vì TT32 không nêu kiểu mạng?
+4. ~~Tinh thể kim loại có cần ở đợt này không?~~ **Có** – giáo viên yêu cầu làm Việc 27 (30/11/2026); để ở nhóm “Tinh thể kim loại – Mở rộng — TT32 không nêu kiểu mạng”.

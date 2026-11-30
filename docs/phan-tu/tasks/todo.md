@@ -233,24 +233,25 @@ Kế hoạch: [`tasks/plan.md`](plan.md). Spec: [`spec/`](../spec/capability-map
   - Kiểm tra: `E2E` [PtCl₂(NH₃)₂] Đổi → nhãn trans.
   - Phụ thuộc: 24. Tệp: `M/ui.js`, `M/render.js`, `M/en.js`, `tests/t_phantu.js`.
 
-- [ ] **Việc 26: Lưu tệp, PNG, NoteMath cho tinh thể và phức** — M — định dạng đã duyệt 28/11/2026
+- [x] **Việc 26: Lưu tệp, PNG, NoteMath cho tinh thể và phức** — M — định dạng đã duyệt 28/11/2026 — xong 30/11/2026
   - Chấp nhận:
-    - [ ] Tệp và `source` NoteMath thêm trường tùy chọn `crystal: {type, n}` / `complex: {geom, center, ligands}`, giữ `v:1`; tệp và ảnh NoteMath đợt 1–3 vẫn mở được.
-    - [ ] Mở tệp có trường mới: phức khôi phục được thay phối tử và cis/trans; tinh thể khôi phục đúng mẫu và kích thước ô.
-    - [ ] Tải PNG, Gửi NoteMath, Mở lại đúng cho NaCl và phức; `phantu.last` nhớ mẫu, kích thước ô, Đếm ion.
+    - [x] Tệp và `source` NoteMath thêm trường tùy chọn `crystal: {type, n}` / `complex: {geom, center, ligands}`, giữ `v:1`; tệp và ảnh NoteMath đợt 1–3 vẫn mở được.
+    - [x] Mở tệp có trường mới: phức khôi phục được thay phối tử và cis/trans; tinh thể khôi phục đúng mẫu và kích thước ô.
+    - [x] Tải PNG, Gửi NoteMath, Mở lại đúng cho NaCl và phức; `phantu.last` nhớ mẫu, kích thước ô, Đếm ion.
   - Kiểm tra: `UNIT` lưu / mở tinh thể, phức, tệp đợt 1; `E2E` NoteMath vòng đi – về; `REG`.
   - Phụ thuộc: 22, 25. Tệp: `M/model.js`, `M/ui.js`, `M/crystal.js`, `tests/t_phantu.mjs`, `tests/t_phantu.js`.
 
-- [ ] **Việc 27: Mẫu tinh thể kim loại (mở rộng)** — S — cắt được nếu giáo viên muốn
+- [x] **Việc 27: Mẫu tinh thể kim loại (mở rộng)** — S — giáo viên yêu cầu làm 30/11/2026 — xong 30/11/2026
   - Chấp nhận:
-    - [ ] `metal('bcc'|'fcc'|'hcp')` với `ext: true`; trong danh sách mẫu có nhãn “Mở rộng — TT32 không nêu kiểu mạng”.
+    - [x] `metal('bcc'|'fcc'|'hcp')` với `ext: true`; trong danh sách mẫu có nhãn “Mở rộng — TT32 không nêu kiểu mạng”.
   - Kiểm tra: `UNIT` số nguyên tử mỗi ô (2, 4, 6); `E2E` mở được cả ba mẫu.
   - Phụ thuộc: 21. Tệp: `M/crystal.js`, `M/ui.js`, `M/en.js`, `tests/t_phantu.mjs`.
 
-- [ ] **Việc 28: Hoàn thiện đợt 4** — S
+- [x] **Việc 28: Hoàn thiện đợt 4** — S — xong 30/11/2026
   - Chấp nhận: như Việc 12 cho phiên bản 107.
   - Kiểm tra: `BUILD`, `UNIT`, `E2E`, `REG`, `t_tour.js`.
   - Phụ thuộc: 26, 27. Tệp: `M/view.html`, `CLAUDE.md`, `docs/phan-tu/*.md`.
 
 ### Checkpoint đợt 4
-- [ ] Đủ Success Criteria của `spec/SPEC-tinh-the-phuc-chat.md`; giáo viên duyệt.
+- [x] Đủ Success Criteria của `spec/SPEC-tinh-the-phuc-chat.md` (30/11/2026, chi tiết ở `docs/phan-tu/TIEN-DO.md`).
+- [ ] Giáo viên duyệt. Commit / PR / gộp / xuất bản **chỉ khi giáo viên yêu cầu**.
