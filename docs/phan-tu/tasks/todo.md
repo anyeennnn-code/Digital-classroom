@@ -124,7 +124,7 @@ Kế hoạch: [`tasks/plan.md`](plan.md). Spec: [`spec/`](../spec/capability-map
 
 ---
 
-## Đợt 3 — VSEPR, cis/trans, bài dự đoán (phiên bản 104)
+## Đợt 3 — VSEPR, cis/trans, bài dự đoán (phiên bản 106)
 
 - [x] **Việc 13: Chế độ VSEPR và cột thông tin** — M — xong 28/11/2026
   - Chấp nhận:
@@ -174,17 +174,17 @@ Kế hoạch: [`tasks/plan.md`](plan.md). Spec: [`spec/`](../spec/capability-map
   - Phụ thuộc: 13. Tệp: `mophonghientuong/sims_hoa.js`, `tests/t_mophong.js`, `tests/t_phantu.js`.
 
 - [x] **Việc 19: Hoàn thiện đợt 3** — S — xong 30/11/2026
-  - Chấp nhận: như Việc 12 cho phiên bản 104.
+  - Chấp nhận: như Việc 12 cho phiên bản 106.
   - Kiểm tra: `BUILD`, `UNIT`, `E2E`, `REG`, `t_mophong.js`, `t_tour.js`.
   - Phụ thuộc: 14, 18 (17 đã bỏ). Tệp: `M/view.html`, `CLAUDE.md`, `docs/phan-tu/*.md`.
 
 ### Checkpoint đợt 3
 - [x] Đủ Success Criteria của `spec/SPEC-vsepr-cistrans.md`, trừ tiêu chí bài tập (bỏ theo quyết định 30/11/2026) – 30/11/2026, chi tiết ở `docs/phan-tu/TIEN-DO.md`.
-- [ ] Giáo viên duyệt. Commit / PR / gộp / xuất bản **chỉ khi giáo viên yêu cầu**.
+- [x] Giáo viên duyệt và yêu cầu xuất bản (30/11/2026) – phiên bản 106.
 
 ---
 
-## Đợt 4 — Tinh thể NaCl, phức chất (phiên bản 105)
+## Đợt 4 — Tinh thể NaCl, phức chất (phiên bản 107)
 
 - [ ] **Việc 20: `crystal.js` — NaCl (hàm thuần)** — S
   - Chấp nhận:
@@ -248,7 +248,7 @@ Kế hoạch: [`tasks/plan.md`](plan.md). Spec: [`spec/`](../spec/capability-map
   - Phụ thuộc: 21. Tệp: `M/crystal.js`, `M/ui.js`, `M/en.js`, `tests/t_phantu.mjs`.
 
 - [ ] **Việc 28: Hoàn thiện đợt 4** — S
-  - Chấp nhận: như Việc 12 cho phiên bản 105.
+  - Chấp nhận: như Việc 12 cho phiên bản 107.
   - Kiểm tra: `BUILD`, `UNIT`, `E2E`, `REG`, `t_tour.js`.
   - Phụ thuộc: 26, 27. Tệp: `M/view.html`, `CLAUDE.md`, `docs/phan-tu/*.md`.
 

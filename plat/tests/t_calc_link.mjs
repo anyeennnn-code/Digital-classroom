@@ -104,3 +104,8 @@ test('plan bất phương trình: đường y = đa thức, miền nghiệm và 
   assert.equal(plan(IN({ type: null, coefficients: [], solved: false })).why, 'empty');
   assert.equal(plan({ v: 1, mode: 'inequality', unsupported: true }).why, 'eqport');
 });
+test('plan fx-880BTG PLUS: màn hình chọn ứng dụng → home; ứng dụng chưa có cổng → mode; ứng dụng có cổng như 580', () => {
+  assert.deepEqual(J(plan({ v: 1, mode: 'calculate', model: 'fx-880BTG PLUS', app: null, unsupported: true, expr: '1+2', value: 3 })), { ok: false, why: 'home', mode: null });
+  assert.equal(plan({ v: 1, mode: 'calculate', model: 'fx-880BTG PLUS', app: 'spreadsheet', unsupported: true }).why, 'mode');
+  assert.equal(plan({ v: 1, mode: 'calculate', model: 'fx-880BTG PLUS', app: 'calculate', expr: '1+2', text: '1+2', value: 3 }).ok, true);
+});

@@ -1,6 +1,6 @@
 # Spec: Cấu trúc phân tử — VSEPR, cis/trans, bài dự đoán (`vsepr-cistrans`) — V1
 
-*Đợt 3, phiên bản 104. Phụ thuộc: `xem`, `dung-sua`. Phần chung: [SPEC-chung.md](SPEC-chung.md).*
+*Đợt 3, phiên bản 106 (dự kiến 104; 104, 105 đã dùng cho Giả lập máy tính). Phụ thuộc: `xem`, `dung-sua`. Phần chung: [SPEC-chung.md](SPEC-chung.md).*
 
 ## Objective
 

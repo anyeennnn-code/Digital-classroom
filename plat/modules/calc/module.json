@@ -2,7 +2,7 @@
     "id": "calc",
     "name": "Giả lập máy tính",
     "order": 81,
-    "desc": "Giả lập máy tính cầm tay: chọn model, nạp bản giả lập trong khung riêng (fx-580VN X của BITEX, repo bitexedu/emulator580; tệp ở emu/<model>/, cập nhật bằng tools/emu_sync.py).",
+    "desc": "Giả lập máy tính cầm tay: chọn model, nạp bản giả lập trong khung riêng (fx-580VN X và fx-880BTG PLUS của BITEX, repo bitexedu/emulator580, bitexedu/emulator880PLUS; tệp ở emu/<model>/, cập nhật bằng tools/emu_sync.py).",
     "view": "may-tinh",
     "html": "view.html",
     "files": [
@@ -23,6 +23,7 @@
         "tests/t_calc_fix.js"
     ],
     "kem": [
-        "emu/fx580vnx"
+        "emu/fx580vnx",
+        "emu/fx880plus"
     ]
 }

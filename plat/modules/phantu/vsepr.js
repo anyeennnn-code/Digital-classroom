@@ -1,4 +1,4 @@
-/* Cấu trúc phân tử – chế độ VSEPR (đợt 3, phiên bản 104). Đăng kí với ui.js qua PHANTU.addMode (ghép sau build.js).
+/* Cấu trúc phân tử – chế độ VSEPR (đợt 3, phiên bản 106). Đăng kí với ui.js qua PHANTU.addMode (ghép sau build.js).
    Việc 13: cặp electron không liên kết luôn hiện; bấm một nguyên tử: AXₙEₘ, hình học electron, hình học phân tử (tên giữ như bảng SHAPE –
    giáo viên chọn 28/11/2026), lai hóa, góc lí tưởng, góc tham khảo, góc đo trên mô hình (PT_GEOM.vseprInfo); dạng 5, 6 miền có nhãn
    Mở rộng; nguyên tử chỉ có một liên kết báo không phải nguyên tử trung tâm. Vào chế độ mà chưa chọn gì thì tự chọn nguyên tử trung tâm.

@@ -1,6 +1,6 @@
 # Spec: Cấu trúc phân tử — Tinh thể NaCl, phức chất (`tinh-the-phuc-chat`) — V1
 
-*Đợt 4, phiên bản 105. Phụ thuộc: `xem` (dùng thanh chế độ `.seg` của `dung-sua`). Phần chung: [SPEC-chung.md](SPEC-chung.md).*
+*Đợt 4, phiên bản 107. Phụ thuộc: `xem` (dùng thanh chế độ `.seg` của `dung-sua`). Phần chung: [SPEC-chung.md](SPEC-chung.md).*
 
 ## Objective
 

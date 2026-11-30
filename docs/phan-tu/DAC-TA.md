@@ -12,8 +12,8 @@ Phân hệ `#phan-tu` (module `plat/modules/phantu/`) là trình xem và dựng 
 |---|---|---|
 | 1 | 102 | Khung phân hệ, thư viện theo bài học, bộ vẽ, chế độ Xem (que – bi / đặc / que, nhãn, cặp electron không liên kết, đo độ dài – góc – góc nhị diện), Tải PNG, Lưu – Mở tệp, Gửi sang NoteMath và Mở lại |
 | 2 | 103 | Dựng – sửa: thêm, thay nguyên tố, liên kết bậc 1–3, xóa, điện tích, tự thêm H, “Làm đẹp theo VSEPR”, “Kiểm tra cấu trúc”, hoàn tác, gắn nhanh nhóm |
-| 3 | 104 | Chế độ VSEPR (AXₙEₘ, lai hóa, σ/π), cis/trans (nhận biết, đổi), nút mở sang từ Mô phỏng (bài “dự đoán – dựng – kiểm tra” giáo viên bỏ ngày 30/11/2026) |
-| 4 | 105 | Tinh thể NaCl (nhân ô, đếm ion), phức chất tứ diện / vuông phẳng / bát diện, đồng phân cis/trans của phức |
+| 3 | 106 | Chế độ VSEPR (AXₙEₘ, lai hóa, σ/π), cis/trans (nhận biết, đổi), nút mở sang từ Mô phỏng (bài “dự đoán – dựng – kiểm tra” giáo viên bỏ ngày 30/11/2026) |
+| 4 | 107 | Tinh thể NaCl (nhân ô, đếm ion), phức chất tứ diện / vuông phẳng / bát diện, đồng phân cis/trans của phức |
 
 Spec chi tiết của đợt 2–4 (duyệt 28/11/2026) ở [`spec/`](spec/capability-map.md): [`SPEC-chung.md`](spec/SPEC-chung.md), [`SPEC-dung-sua.md`](spec/SPEC-dung-sua.md), [`SPEC-vsepr-cistrans.md`](spec/SPEC-vsepr-cistrans.md), [`SPEC-tinh-the-phuc-chat.md`](spec/SPEC-tinh-the-phuc-chat.md). Kế hoạch thực hiện: [`tasks/plan.md`](tasks/plan.md), danh sách việc: [`tasks/todo.md`](tasks/todo.md). Khi làm xong một đợt, phần đặc tả của đợt đó được chép vào tệp này.
 
@@ -105,7 +105,7 @@ Phím tắt chỉ chạy khi phân hệ đang hiện và không gõ trong ô nh�
 
 **Ngoài phạm vi đợt 2** (spec): chọn vùng, di chuyển một phần phân tử; nhập số cho độ dài / góc; gắn vòng khác benzene; tối ưu MMFF94; nhập SMILES, tên chất.
 
-## Đợt 3 – chế độ VSEPR, σ / π, cis/trans (phiên bản 104)
+## Đợt 3 – chế độ VSEPR, σ / π, cis/trans (phiên bản 106)
 
 Spec đầy đủ: [`spec/SPEC-vsepr-cistrans.md`](spec/SPEC-vsepr-cistrans.md). Tệp `vsepr.js` (ghép sau `build.js`), thanh chế độ Xem · Dựng · VSEPR.
 

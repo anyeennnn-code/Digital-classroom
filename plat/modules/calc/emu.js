@@ -9,7 +9,7 @@ const saved=store.get('calc.model',''); if(M.some(m=>m.k===saved)) sel.value=sav
 function info(){ const m=cur(); $('#emuInfo').hidden=!m; $('#emuSrc').textContent=m?m.nguon:''; }
 function load(){ const m=cur(); $('#emuNone').hidden=!!m; fr.hidden=!m; if(!m) return;
   if(fr.dataset.k===m.k) return; fr.dataset.k=m.k; fr.title=m.n; fr.src=m.src; info(); }
-sel.addEventListener('change',()=>{ store.set('calc.model',sel.value); load(); });
+sel.addEventListener('change',()=>{ store.set('calc.model',sel.value); if(window.CALC_EMU) CALC_EMU.closeFix(); load(); });
 info();
 ONSHOW['may-tinh']=()=>{ try{ load(); }catch(e){ PHS.err('calc',e,'nạp bản giả lập'); } };
 /* ---- Gửi sang ToánPad: hỏi cổng xuất dữ liệu của bản giả lập (bridge.js, {bitex:'export'}), đổi bằng EMU_LINK.plan rồi gửi lệnh ToánPad ---- */
@@ -19,7 +19,8 @@ const MSG={ port:'Chưa đọc được số liệu từ bản giả lập: cổ
   dim:'Hệ phương trình 4 ẩn không vẽ được. ToánPad vẽ đa thức, hệ 2 ẩn (hai đường thẳng) và hệ 3 ẩn (ba mặt phẳng).',
   unsolved:'Đã gửi đồ thị sang ToánPad. Bấm = trên máy để giải rồi gửi lại thì có thêm điểm nghiệm.',
   eqport:'Bản giả lập hiện tại chưa xuất dữ liệu Phương trình, Bất phương trình. Cần bản cập nhật cổng xuất dữ liệu của BITEX.',
-  msg:'Đã gửi sang ToánPad; hệ vô nghiệm hoặc vô số nghiệm nên không có giao điểm.' };
+  msg:'Đã gửi sang ToánPad; hệ vô nghiệm hoặc vô số nghiệm nên không có giao điểm.',
+  home:'Máy đang ở màn hình chọn ứng dụng. Hãy mở Ptính thường, Bảng giá trị, Thống kê, Ptrình hoặc Bất Ptrình, nhập số liệu rồi gửi lại.' };
 let seq=0;
 function ask(){ return new Promise(res=>{ const w=fr.contentWindow; if(!w||!fr.getAttribute('src')){ res(null); return; } const id='e'+(++seq)+'.'+Date.now();
   const on=e=>{ const d=e.data; if(e.source!==w||!d||d.bitex!=='export'||d.id!==id) return; clearTimeout(t); removeEventListener('message',on); res(d); };
@@ -69,5 +70,5 @@ async function fix(){ const b=$('#emuFixBtn'); b.disabled=true;
   catch(e){ PHS.err('calc',e,'cách sửa lỗi'); toast(I18N.t(MSG.format)); }
   finally{ b.disabled=false; } }
 $('#emuFixBtn').addEventListener('click',fix);
-window.CALC_EMU={ send:send, ask:ask, fix:fix, closeFix:closeFix,  models:M, current:()=>cur()&&cur().k, select:k=>{ if(M.some(m=>m.k===k)){ sel.value=k; store.set('calc.model',k); load(); } } };
+window.CALC_EMU={ send:send, ask:ask, fix:fix, closeFix:closeFix,  models:M, current:()=>cur()&&cur().k, select:k=>{ if(M.some(m=>m.k===k)){ sel.value=k; store.set('calc.model',k); if(window.CALC_EMU) closeFix(); load(); } } };
 })();

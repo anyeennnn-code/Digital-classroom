@@ -63,7 +63,7 @@ Giáo viên duyệt spec mà chưa trả lời câu hỏi mở, nên kế hoạc
 
 **Checkpoint đợt 2 (đạt 28/11/2026, chờ giáo viên duyệt):** đủ Success Criteria của `SPEC-dung-sua.md`, giáo viên duyệt → (khi được yêu cầu) PR, gộp, xuất bản.
 
-### Đợt 3 — VSEPR, cis/trans, bài dự đoán (phiên bản 104), nhánh mới từ `main` sau khi gộp đợt 2
+### Đợt 3 — VSEPR, cis/trans, bài dự đoán (phiên bản 106), nhánh mới từ `main` sau khi gộp đợt 2
 
 - [x] Việc 13: Chế độ VSEPR và cột thông tin nguyên tử trung tâm
 - [x] Việc 14: Tô σ / π
@@ -76,9 +76,9 @@ Giáo viên duyệt spec mà chưa trả lời câu hỏi mở, nên kế hoạc
 - [x] Việc 18: Nút “Mở trong Cấu trúc phân tử” ở Mô phỏng
 - [x] Việc 19: Hoàn thiện đợt 3
 
-**Checkpoint đợt 3:** đủ Success Criteria của `SPEC-vsepr-cistrans.md`, giáo viên duyệt. — đạt 30/11/2026 (trừ tiêu chí bài tập đã bỏ), chờ giáo viên duyệt.
+**Checkpoint đợt 3:** đủ Success Criteria của `SPEC-vsepr-cistrans.md`, giáo viên duyệt. — đạt 30/11/2026 (trừ tiêu chí bài tập đã bỏ), giáo viên duyệt 30/11/2026, xuất bản phiên bản 106.
 
-### Đợt 4 — Tinh thể NaCl, phức chất (phiên bản 105), nhánh mới từ `main` sau khi gộp đợt 3
+### Đợt 4 — Tinh thể NaCl, phức chất (phiên bản 107), nhánh mới từ `main` sau khi gộp đợt 3
 
 - [ ] Việc 20: `crystal.js` — ô mạng NaCl, đếm ion, láng giềng (hàm thuần)
 - [ ] Việc 21: Chế độ Tinh thể – phức chất, vẽ ô NaCl, nhân ô

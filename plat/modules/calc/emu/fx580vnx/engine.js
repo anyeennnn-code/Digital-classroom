@@ -92,7 +92,7 @@ function unitConversionFraction(value,id) {
   return entry.inverse?fracDiv(value,factor):fracMul(value,factor);
 }
 function normalizeUnitConversionNumber(value) {
-  if(!Number.isFinite(value)||Math.abs(value)>9.999999999e99) throw new EngineError('Math ERROR');
+  if(!isCalculatorNumber(value)) throw new EngineError('Math ERROR');
   return Math.abs(value)<1e-99?0:value;
 }
 function unitConversionNumber(value,id) {
@@ -276,17 +276,41 @@ const DEFAULT_NUMBER_FORMAT = { kind: 'norm', digits: 1 };
 // Biên TRÊN dùng chung cho cả ba kiểu (đã bấm ở Norm 1, Norm 2 và Fix 3).
 const EXPONENT_UPPER = 10;
 
+// Miền giá trị tính khác giới hạn 10 chữ số trên LCD. CASIO 23/11/2026:
+// 9.9999999999×10^99 vẫn hợp lệ; ±10^100 và số không hữu hạn thì không.
+function isCalculatorNumber(value) {
+  return typeof value === 'number' && Number.isFinite(value) && Math.abs(value) < 1e100;
+}
+
 // Tách một số thành phần định trị + số mũ với đúng số chữ số có nghĩa.
 // Làm tròn có thể đẩy phần định trị lên 10 (vd 9.99 lấy 2 chữ số → "10"),
 // khi đó phải tăng số mũ rồi tính lại để phần định trị luôn nằm trong [1,10).
 function scientificParts(value, significantDigits) {
-  let exponent = Math.floor(Math.log10(Math.abs(value)));
-  let mantissaStr = (value / Math.pow(10, exponent)).toFixed(significantDigits - 1);
+  let exponent = Number(Math.abs(value).toExponential().split('e')[1]);
+  let mantissaStr = decimalFixed(value, significantDigits - 1, exponent);
   if (Math.abs(parseFloat(mantissaStr)) >= 10) {
+    // Không làm tròn một giá trị hợp lệ ra ngoài miền LCD. Chỉ giới hạn
+    // chuỗi hiển thị; Ans, STO và các phép tính sau giữ đủ giá trị gốc.
+    if(exponent===99 && isCalculatorNumber(value)) {
+      mantissaStr=(value<0?'-':'')+'9'+(significantDigits>1?'.'+'9'.repeat(significantDigits-1):'');
+      return {mantissaStr,exponent};
+    }
     exponent += 1;
-    mantissaStr = (value / Math.pow(10, exponent)).toFixed(significantDigits - 1);
+    mantissaStr = decimalFixed(value, significantDigits - 1, exponent);
   }
   return { mantissaStr, exponent };
+}
+
+// Decimal midpoint rounding, including signed values and mantissa carry.
+function decimalFixed(value, places, exponent = 0) {
+  const fraction = roundedNumberFraction(Math.abs(value));
+  const scale = places - exponent;
+  const numerator = scale >= 0 ? fraction.num * 10n ** BigInt(scale) : fraction.num;
+  const denominator = scale >= 0 ? fraction.den : fraction.den * 10n ** BigInt(-scale);
+  let rounded = numerator / denominator;
+  if (2n * (numerator % denominator) >= denominator) rounded++;
+  const digits = rounded.toString().padStart(places + 1, '0');
+  return (value < 0 ? '-' : '') + (places ? digits.slice(0, -places) + '.' + digits.slice(-places) : digits);
 }
 
 function formatNumber(value, format) {
@@ -308,7 +332,7 @@ function formatNumber(value, format) {
     if (abs !== 0 && Math.floor(Math.log10(abs)) >= EXPONENT_UPPER) {
       return formatNumber(value, DEFAULT_NUMBER_FORMAT);
     }
-    const fixed = value.toFixed(fmt.digits);
+    const fixed = decimalFixed(value, fmt.digits);
     // toFixed(0) bỏ mất dấu chấm, mà máy vẫn hiện "1." — thêm lại.
     return fmt.digits === 0 ? fixed + '.' : fixed;
   }
@@ -333,8 +357,7 @@ function formatNumber(value, format) {
   // dưới của nó là 10⁻²) nên lỗi này nằm im cho tới khi có Norm 2.
   // toFixed với đúng (9 − số mũ) chữ số thập phân cho ra 10 chữ số có nghĩa,
   // rồi cắt số 0 thừa ở đuôi.
-  const rounded = roundToSignificantDigits(value, 10);
-  return trimTrailingZeros(rounded.toFixed(Math.max(0, 9 - exponent)));
+  return trimTrailingZeros(decimalFixed(value, Math.max(0, 9 - exponent)));
 }
 
 // CASIO 2026-10-06: nghiệm và L−R bỏ qua Fix/Sci/Norm2, dùng Norm1.
@@ -412,7 +435,7 @@ function coordinateCallRange(source, start) {
 // không bị float kéo vào: Int(9.9999999999999)=9 nhưng
 // Int(29.9999999999999)=30. Giá trị dưới 10^-99 đã underflow thành 0.
 function integerPartForCalculation(value, floor = false) {
-  if (!Number.isFinite(value) || Math.abs(value) > 9.999999999e99) {
+  if (!isCalculatorNumber(value)) {
     throw new EngineError('Math ERROR');
   }
   if (Math.abs(value) < 1e-99) return 0;
@@ -1254,6 +1277,7 @@ function tokenize(expr) {
     if (ch === '%') { tokens.push({ type: 'PERCENT' }); i++; continue; }
     if (ch === '^') { tokens.push({ type: 'CARET' }); i++; continue; }
     if (ch === 'π') { tokens.push({ type: 'PI' }); i++; continue; }
+    if (ch === 'e') { tokens.push({ type: 'EULER' }); i++; continue; }
 
     throw new EngineError('Syntax ERROR');
   }
@@ -1550,6 +1574,11 @@ function parseLineFraction(peek, advance, parsePower, arithmetic) {
 
 // Phân giải + tính giá trị biểu thức theo đúng thứ tự ưu tiên đã xác nhận:
 // ngoặc > nhân ẩn > × ÷ > dấu đổi dấu áp dụng ngay trên một số/ngoặc > + −.
+function algebraicRadicalTokens(tokens) {
+  return tokens.every(t => ['NUMBER','PLUS','MINUS','MUL','DIV','LPAREN','RPAREN','SQRT','CARET',
+    'SQUARE','CUBE','VARIABLE','ANS','PREANS','PERCENT','RECIPROCAL'].includes(t.type));
+}
+
 function evaluateExpression(expr, ansValue, variables, angleUnit, minimumMagnitude = 0,
                             numberFormat = DEFAULT_NUMBER_FORMAT, coordinateContext = null, remainderContext = null, domainContext = null) {
   expr = expandDmsLiterals(expr);
@@ -1559,10 +1588,27 @@ function evaluateExpression(expr, ansValue, variables, angleUnit, minimumMagnitu
   const tokens = tokenize(expr);
   let pos = 0;
   let logarithmDepth = 0;
+  const logarithms = [];
+  const ordinaryArithmetic = !domainContext ? minimumMagnitude === 0
+    : domainContext.exactArithmetic === true || Object.keys(domainContext).every(k => k === 'underflow');
+  function inverseLogarithm(start, end, kind) {
+    while (tokens[start]?.type === 'LPAREN' && tokens[end - 1]?.type === 'RPAREN') { start++; end--; }
+    return ordinaryArithmetic && !underflow
+      ? logarithms.find(log => log.start === start && log.end === end && log.kind === kind)
+      : null;
+  }
   // [ĐÃ XÁC NHẬN 2026-11-04] 24 dấu trừ chưa có toán hạng: Syntax;
   // dấu thứ25: Stack. Toán tử nhị phân đang đợi vế phải chiếm thêm1 ô.
   // Đếm phép đang chờ, không đếm tổng phím của một biểu thức dài đã rút gọn.
   let pendingOperators = 0;
+  let pendingNumbers = 0;
+  let underflow = false;
+  const withPendingNumber = evaluate => {
+    if (pendingNumbers >= 10) throw new EngineError('Stack ERROR');
+    pendingNumbers++;
+    try { return withPendingOperators(1, evaluate); }
+    finally { pendingNumbers--; }
+  };
   const withPendingOperators = (count, evaluate) => {
     if (pendingOperators + count > 24) throw new EngineError('Stack ERROR');
     pendingOperators += count;
@@ -1574,10 +1620,11 @@ function evaluateExpression(expr, ansValue, variables, angleUnit, minimumMagnitu
   // Calculate 100^99÷10^99 phải báo Math ERROR tại 100^99. Caller Solve
   // truyền ngưỡng dưới 10^-99; các caller khác giữ ngưỡng dưới mặc định 0.
   const normalize = value => {
-    if (!Number.isFinite(value) || Math.abs(value) > 9.999999999e99) {
+    if (!isCalculatorNumber(value)) {
       throw new EngineError('Math ERROR');
     }
-    if (Math.abs(value) < minimumMagnitude) {
+    if (Math.abs(value) < (minimumMagnitude || 1e-99)) {
+      if (value !== 0) underflow = true;
       if (domainContext && value !== 0) domainContext.underflow = true;
       return 0;
     }
@@ -1608,7 +1655,7 @@ function evaluateExpression(expr, ansValue, variables, angleUnit, minimumMagnitu
     return t === 'NUMBER' || t === 'ANS' || t === 'PREANS' || t === 'LPAREN' || t === 'SQRT' || t === 'CBRT' || t === 'VARIABLE' ||
       t === 'SIN' || t === 'COS' || t === 'TAN' || t === 'ASIN' || t === 'ACOS' || t === 'ATAN' ||
       t === 'SINH' || t === 'COSH' || t === 'TANH' || t === 'ASINH' || t === 'ACOSH' || t === 'ATANH' ||
-      t === 'LOGBASE' || t === 'LOG' || t === 'LN' || t === 'EXP' || t === 'ABS' || t === 'PI' ||
+      t === 'LOGBASE' || t === 'LOG' || t === 'LN' || t === 'EXP' || t === 'ABS' || t === 'PI' || t === 'EULER' ||
       t === 'NORMP' || t === 'NORMQ' || t === 'NORMR' || t === 'GCD' || t === 'LCM' || t === 'ROUND' || t === 'INT' || t === 'INTG' || t === 'POL' || t === 'REC';
   }
 
@@ -1646,6 +1693,7 @@ function evaluateExpression(expr, ansValue, variables, angleUnit, minimumMagnitu
       advance();
       return Math.PI;
     }
+    if (type === 'EULER') { advance(); return Math.E; }
     // Biến thống kê đọc từ chính bảng biến truyền vào (engine trộn giá trị
     // thống kê vào đó khi đang ở mode Statistics). Chỉ bộ tính SỐ THỰC biết
     // chúng: giá trị thống kê vốn là số thập phân, ba bộ tính chính xác
@@ -1668,7 +1716,7 @@ function evaluateExpression(expr, ansValue, variables, angleUnit, minimumMagnitu
     }
     if (type === 'LPAREN') {
       advance();
-      const value = parseExpression();
+      const value = withPendingOperators(1, parseExpression);
       if (peek() !== 'RPAREN') {
         throw new EngineError('Syntax ERROR');
       }
@@ -1852,11 +1900,20 @@ function evaluateExpression(expr, ansValue, variables, angleUnit, minimumMagnitu
         parseIntegerPairArguments(peek, advance, parseExpression));
       return calculationLogarithm(argument, base);
     }
-    if (type === 'LOG') { advance(); return calculationLogarithm(logarithmArguments(parseFunctionArgument), 10); }
-    if (type === 'LN') { advance(); return calculationLogarithm(parseFunctionArgument()); }
+    if (type === 'LOG' || type === 'LN') {
+      const start = pos;
+      advance();
+      const argument = type === 'LOG' ? logarithmArguments(parseFunctionArgument) : parseFunctionArgument();
+      const value = type === 'LOG' ? calculationLogarithm(argument, 10) : calculationLogarithm(argument);
+      logarithms.push({ start, end: pos, argument, kind: type });
+      return value;
+    }
     if (type === 'EXP') {
       advance();
-      return Math.exp(parseFunctionArgument());
+      const start = pos;
+      const value = parseFunctionArgument();
+      const inverse = inverseLogarithm(start, pos, 'LN');
+      return inverse ? inverse.argument : Math.exp(value);
     }
     // Hàm phân phối chuẩn (menu Norm Dist). Nhận z ĐÃ chuẩn hoá trực tiếp; kết
     // quả làm tròn 5 chữ số thập phân — xem statNormP/Q/R trong statistics.js.
@@ -1934,9 +1991,11 @@ function evaluateExpression(expr, ansValue, variables, angleUnit, minimumMagnitu
     advance();
     const exponentStart = pos;
     const exponent = parsePower();
-    if (base === 0 && exponent < 0) {
+    if (base === 0 && exponent <= 0) {
       throw new EngineError('Math ERROR');
     }
+    const inverse = base === 10 && inverseLogarithm(exponentStart, pos, 'LOG');
+    if (inverse) return normalize(inverse.argument);
     const result = domainContext?.solveFiniteZeroProbe && exponent===2 ? solveProbeSquare(base)
       : domainContext?.solveZeroProbe ? solveProbeIntegerPower(base, exponent) : Math.pow(base, exponent);
     if (Number.isNaN(result)) {
@@ -1995,14 +2054,14 @@ function evaluateExpression(expr, ansValue, variables, angleUnit, minimumMagnitu
     while (true) {
       if (peek() === 'MUL') {
         advance();
-        value = normalize(multiply(value, withPendingOperators(1, parseCombinatoric)));
+        value = normalize(multiply(value, withPendingNumber(parseCombinatoric)));
       } else if (peek() === 'REMDIV') {
         const token=advance();const pair=divisionRemainderNumber(value,parseCombinatoric());
         value=normalize(pair.value);
         if(remainderContext){remainderContext.accept(pair,token.start);if(pair.remainder!==null){variables.E=pair.value;variables.F=pair.remainder;}}
       } else if (peek() === 'DIV') {
         advance();
-        const rhs = withPendingOperators(1, parseCombinatoric);
+        const rhs = withPendingNumber(parseCombinatoric);
         if (rhs === 0) {
           throw new EngineError('Math ERROR');
         }
@@ -2019,12 +2078,12 @@ function evaluateExpression(expr, ansValue, variables, angleUnit, minimumMagnitu
     while (true) {
       if (peek() === 'PLUS') {
         advance();
-        const rhs = withPendingOperators(1, parseTerm);
+        const rhs = withPendingNumber(parseTerm);
         value = normalize(domainContext?.sumForResidual ? domainContext.sumForResidual(value, rhs)
           : domainContext?.solveFiniteZeroProbe ? solveProbeSum(value,rhs) : value + rhs);
       } else if (peek() === 'MINUS') {
         advance();
-        const rhs = withPendingOperators(1, parseTerm);
+        const rhs = withPendingNumber(parseTerm);
         value = normalize(domainContext?.sumForResidual ? domainContext.sumForResidual(value, -rhs)
           : domainContext?.solveFiniteZeroProbe ? solveProbeSum(value,-rhs) : value - rhs);
       } else {
@@ -2038,7 +2097,7 @@ function evaluateExpression(expr, ansValue, variables, angleUnit, minimumMagnitu
     throw new EngineError('Syntax ERROR');
   }
 
-  const result = parseExpression();
+  let result = parseExpression();
 
   if (pos !== tokens.length) {
     throw new EngineError('Syntax ERROR');
@@ -2047,6 +2106,18 @@ function evaluateExpression(expr, ansValue, variables, angleUnit, minimumMagnitu
     throw new EngineError('Math ERROR');
   }
 
+  // A proved radical identity must not retain a binary rounding residue.
+  // This is algebra, not an epsilon clamp: a genuine tiny term survives.
+  // SOLVE keeps its independently measured arithmetic path.
+  if (!underflow && ordinaryArithmetic && tokens.some(t => t.type === 'SQRT') && algebraicRadicalTokens(tokens)) {
+    try {
+      const exactVars = Object.fromEntries(Object.entries(variables)
+        .filter(([, v]) => Number.isFinite(v)).map(([k, v]) => [k, surdFromFraction(roundedNumberFraction(v))]));
+      const exact = evaluateExpressionExactSurd(expr,
+        surdFromFraction(roundedNumberFraction(ansValue || 0)), exactVars, angleUnit);
+      if (exact.radicand === 1n) result = normalize(fracToNumber(exact.rational));
+    } catch (unsupported) { /* Non-algebraic functions keep the numeric result. */ }
+  }
   return result;
 }
 
@@ -3457,6 +3528,9 @@ function groupCalculationNodes(nodes) {
       continue;
     }
     if(node.type==='times10') {
+      // Phím ×10ˣ chỉ cho số mũ tối đa hai chữ số, kể cả khi có số 0
+      // đầu. Đây là lỗi cú pháp nhập; phím 10^ với mũ100 vẫn là Math ERROR.
+      if(/^[+-]?\d{3,}$/.test(serializeForDisplay(node.exp)))throw new EngineError('Syntax ERROR');
       // CASIO: chu kỳ không được làm mantissa của phím ×10ˣ.
       if (grouped[grouped.length - 1]?.type === 'recurring-number') throw new EngineError('Syntax ERROR');
       const mantissa=[];
@@ -3714,6 +3788,59 @@ function serializeForExchange(nodes) {
 }
 
 // Dịch cây thành chuỗi một dòng để hiển thị (getDisplay và getState().buffer).
+// CASIO 20/11/2026: sau =, mẫu số nhân ngầm được làm rõ bằng ngoặc.
+// Chỉ dựng bản sao để hiển thị; không đổi cây tính, Ans hay chuỗi xuất dữ liệu.
+function implicitDivisionDisplayNodes(nodes) {
+  const source = cloneNodes(nodes);
+  for (const node of source) for (const field of TEMPLATE_SLOT_FIELDS[node.type] || [])
+    node[field] = implicitDivisionDisplayNodes(node[field]);
+  const ch = i => source[i]?.type === 'char' && !source[i].constant && !source[i].stat && !source[i].eng ? source[i].ch : null;
+  const textAt = (i, text) => [...text].every((letter,k) => ch(i+k) === letter);
+  const groupEnd = start => {
+    let depth = 0;
+    for(let i=start;i<source.length;i++) {
+      if(ch(i)==='(')depth++;
+      if(ch(i)===')' && --depth===0)return i+1;
+    }
+    return source.length;
+  };
+  // Gom ngoặc/hàm trước khi nhận dạng atom; phần trong ngoặc được xử lý riêng.
+  for(let i=0;i<source.length;i++)if(ch(i)==='('){
+    const end=groupEnd(i);const inside=implicitDivisionDisplayNodes(source.slice(i+1,end-1));
+    source.splice(i+1,end-i-2,...inside);i+=inside.length+1;
+  }
+  const atomEnd = start => {
+    const node=source[start];if(!node)return start;
+    if(node.type!=='char')return ['sup','times10'].includes(node.type)?start:start+1;
+    if(node.constant||node.stat||node.eng)return start+1;
+    const fn=FUNCTION_OPEN_TEXTS.find(t=>t.endsWith('(')&&textAt(start,t));
+    if(fn)return groupEnd(start+fn.length-1);
+    if(ch(start)==='(')return groupEnd(start);
+    if(/[0-9.]/.test(ch(start)||'~')){let end=start+1;while(/[0-9.]/.test(ch(end)||'~'))end++;return end;}
+    for(const name of ['PreAns','Ans'])if(textAt(start,name))return start+name.length;
+    return /^[πeiA-FMxyz]$/.test(ch(start)||'')?start+1:start;
+  };
+  const powerEnd = start => {
+    let end=atomEnd(start);if(end===start)return start;
+    while(source[end]?.type==='sup'||source[end]?.type==='times10'||/^[²³!%°′″]$/.test(ch(end)||'')||textAt(end,'⁻¹'))
+      end+=textAt(end,'⁻¹')?2:1;
+    if(ch(end)==='^'){
+      let exponent=end+1;while(ch(exponent)==='-'||ch(exponent)==='−'||ch(exponent)==='+')exponent++;
+      const next=powerEnd(exponent);if(next>exponent)end=next;
+    }
+    return end;
+  };
+  const result=[];
+  for(let i=0;i<source.length;i++){
+    result.push(source[i]);if(ch(i)!=='÷')continue;
+    const start=i+1;let end=start,count=0;
+    while(ch(end)==='-'||ch(end)==='−'||ch(end)==='+')end++;
+    while(true){const next=powerEnd(end);if(next===end)break;count++;end=next;}
+    if(count>1){result.push(...charNodes('('),...source.slice(start,end),...charNodes(')'));i=end-1;}
+  }
+  return result;
+}
+
 function serializeForDisplay(nodes) {
   return nodes.map((node) => {
     switch (node.type) {
@@ -5808,6 +5935,9 @@ function createEngine(options = {}) {
   let errorMessage = '';
   let ans = null;
   let preAns = 0;
+  // Nguồn phân số tách khỏi giá trị hữu tỉ dùng để tính: LineO phân biệt
+  // Ans từ phím phân số với Ans từ phép chia ÷ (CASIO 20/11/2026).
+  let fractionInputs = Object.fromEntries(['Ans','PreAns',...VARIABLE_NAMES].map(name=>[name,false]));
   // Ans của Complex giữ cả hai thành phần trong khi còn ở mode Complex.
   // Khi rời mode, phần ảo bị xóa và `ans` tiếp tục giữ phần thực (manual tr.47).
   let ansComplex = null;
@@ -5905,9 +6035,21 @@ function createEngine(options = {}) {
   }
 
   // Bước đầu của chu trình S⇔D cho một kết quả mới.
-  function initialResultDisplayMode() {
+  function hasLineFractionInput(nodes) {
+    const text=serializeForDisplay(nodes);
+    if(text.includes('┘') || nodes.some(node=>node.type==='frac'||node.type==='mixed'||templateSlots(node).some(hasLineFractionInput)))return true;
+    try {
+      return tokenize(serializeForEval(nodes)).some(token=>token.type==='ANS' ? fractionInputs.Ans :
+        token.type==='PREANS' ? fractionInputs.PreAns : token.type==='VARIABLE' && fractionInputs[token.name]);
+    } catch(unsupported) {return false;}
+  }
+
+  function initialResultDisplayMode(nodes, fractionInput) {
     fractionDisplayOverride = null;
-    return inputOutput.endsWith('do') ? 'decimal' : 'exact';
+    // LineO: phép chia ÷ bắt đầu bằng số thập phân; phím phân số ┘ vẫn
+    // giữ phân số. Bộ nhớ chính xác không phụ thuộc lựa chọn hiển thị.
+    const lineDecimal = inputOutput === 'lineio' && nodes && !(fractionInput ?? hasLineFractionInput(nodes));
+    return inputOutput.endsWith('do') || lineDecimal ? 'decimal' : 'exact';
   }
 
   function usesLineInput() {
@@ -6444,7 +6586,8 @@ function createEngine(options = {}) {
       const fromSolve = calcSession && calcSession.operation === 'solve' && calcSession.phase === 'result';
       if (fromSolve) calcSession = null;
       return { ok: true, value: ans, exact: ansExact && fracDigitCount(ansExact) <= 10 ? ansExact : null, memoryExact: ansExact, exactSurd: ansExactSurd, exactPi: ansExactPi,
-        closedExpr: fromSolve ? 'Ans' : frozenExpression, nodes: fromSolve ? charNodes('Ans') : frozenNodes };
+        closedExpr: fromSolve ? 'Ans' : frozenExpression, nodes: fromSolve ? charNodes('Ans') : frozenNodes,
+        fractionInput: fractionInputs.Ans };
     }
     if (mode !== 'input' || root.length === 0) {
       return { ok: false };
@@ -6466,7 +6609,7 @@ function createEngine(options = {}) {
     // CASIO 2026-10-07: ô nhập SOLVE cũng áp ngưỡng 10^-99 sau
     // từng phép tính. Ghi nhận underflow để nhánh Fraction không phục hồi
     // một số đã trở thành zero ở giữa biểu thức (kể cả dùng Ans/x).
-    const minimumMagnitude = calcSession?.operation === 'solve' && calcSession.phase === 'form' ? 1e-99 : 0;
+    const minimumMagnitude = 1e-99;
     const domainContext = { underflow: false };
     let exactVariables = variablesExact;
     let exactAns = ansExact;
@@ -6506,7 +6649,7 @@ function createEngine(options = {}) {
         try {
           const exactValue=evaluateExpressionExact(sampledExpression,exactAns,exactVariables,angleUnit,hasUnitConversion(inputNodes) && !hasExplicitFraction(inputNodes) ? 'casio' : 0);
           const precise=fracToNumber(exactValue);
-          if(Number.isFinite(precise) && (precise!==0 || exactValue.num===0n) && Math.abs(precise)<=9.999999999e99) {
+          if(isCalculatorNumber(precise) && (precise!==0 || exactValue.num===0n)) {
             result=hasUnitConversion(inputNodes)?normalizeUnitConversionNumber(precise):precise;
             finiteRational=exactValue;
           }
@@ -6554,7 +6697,11 @@ function createEngine(options = {}) {
           sx = null;
         }
       }
-      if (sx !== null && surdRoughlyEqualsFloat(sx, result)) {
+      const radicalIdentity = sx !== null && sx.radicand === 1n && sx.rational.num === 0n && algebraicRadicalTokens(tokenize(exactClosed)) &&
+        tokenize(exactClosed).some(t => t.type === 'SQRT' || t.type === 'ANS' && ansExactSurd?.radicand !== 1n && ansExactSurd != null ||
+          t.type === 'VARIABLE' && variablesExactSurd[t.name] != null && variablesExactSurd[t.name].radicand !== 1n);
+      if (sx !== null && !domainContext.underflow && (surdRoughlyEqualsFloat(sx, result) || radicalIdentity)) {
+        if (radicalIdentity) result = 0;
         if (sx.radicand === 1n) {
           // Suy biến về hữu tỉ thuần (vd √2×√8=4, hoặc sin(90)=1) — đẩy
           // NGƯỢC vào đúng slot Fraction sẵn có, để exactFraction/S⇔D/Ans
@@ -6669,7 +6816,7 @@ function createEngine(options = {}) {
       complexFormat: forcedFormat || complexFormat,
       // Nhập r∠θ từ phím giữ các thành phần hữu tỉ/căn thức ở MathO, như
       // ca chính thức 5∠30 → 5√3/2+5/2i.
-      complexExactComponents: closed.includes('∠'),
+      complexExactComponents: closed.includes('∠') || inputOutput === 'mathio' && !closed.includes('Rnd('),
       complexRoundedComponents: closed.includes('Rnd(') ||
         (inputOutput === 'mathio' && /Ran(?:Int)?#/.test(closed)),
       // Arg trong Radian được CASIO giữ dưới dạng bội π (1+i → π/4).
@@ -6794,6 +6941,7 @@ function createEngine(options = {}) {
     variablesExact[name] = value.memoryExact || value.exact;
     variablesExactSurd[name] = value.exactSurd;
     variablesExactPi[name] = value.exactPi;
+    fractionInputs[name] = value.fractionInput ?? (inputOutput==='mathio' && !!value.exact && value.exact.den!==1n || hasLineFractionInput(value.nodes || []));
   }
 
   function openCalcForm() {
@@ -6977,7 +7125,10 @@ function createEngine(options = {}) {
         calcSession.statementIndex++;
         runCalcStatement();
       } else if (calcSession.names.length) openCalcForm();
-      else runCalcStatement();
+      else {
+        if (calcSession.operation === 'multi') calcSession.statementIndex = 0;
+        runCalcStatement();
+      }
     } else if (hasDraft()) commitCalcDraft();
     else if (calcSession.operation === 'solve') runSolve();
     // CASIO 2026-11-02: không có draft thì = tính ngay bằng tất cả giá trị
@@ -7009,17 +7160,20 @@ function createEngine(options = {}) {
 
   // Chuyển sang trạng thái hiển thị kết quả — dùng chung cho "=", STO và M±.
   function showResult(evalResult, recordHistory = true) {
+    const fractionInput = evalResult.fractionInput ?? (inputOutput==='mathio' && !!evalResult.exact && evalResult.exact.den!==1n || hasLineFractionInput(evalResult.nodes));
     if (calcMode === 'calculate') {
       preAns = ans === null ? 0 : ans;
       variablesExact.PreAns = ansExact;
       variablesExactSurd.PreAns = ansExactSurd;
       variablesExactPi.PreAns = ansExactPi;
     }
+    fractionInputs.PreAns = fractionInputs.Ans;
+    fractionInputs.Ans = fractionInput;
     ans = evalResult.value;
     ansExact = evalResult.memoryExact || evalResult.exact;
     ansExactSurd = evalResult.exactSurd;
     ansExactPi = evalResult.exactPi;
-    resultDisplayMode = initialResultDisplayMode();
+    resultDisplayMode = initialResultDisplayMode(evalResult.nodes, fractionInput);
     engExponent = null;
     frozenExpression = evalResult.closedExpr;
     frozenNodes = evalResult.nodes;
@@ -7030,6 +7184,7 @@ function createEngine(options = {}) {
       nodes: evalResult.nodes,
       expression: evalResult.closedExpr,
       value: evalResult.value,
+      fractionInput,
       angleUnit,
       coordinateResult: evalResult.coordinateResult || null,
       remainderResult: evalResult.remainderResult || null,
@@ -7052,6 +7207,7 @@ function createEngine(options = {}) {
   }
 
   function showComplexResult(evalResult) {
+    fractionInputs.Ans = false;
     ansComplex = { re: evalResult.value.re, im: evalResult.value.im };
     // Kho số thực song song luôn giữ phần thực; khi rời Complex chỉ cần xóa
     // `ansComplex`, đúng luật manual mà không phải chuyển đổi thêm.
@@ -7202,6 +7358,15 @@ function createEngine(options = {}) {
     }
   }
 
+  function attachExactAlgebraic(target, surd, pi) {
+    if (resultDisplayMode !== 'exact' || usesLineInput() || exactFormsSuppressed()) return;
+    if (surd && surd.radicand !== 1n) {
+      target.exactSurd = surdForDisplay(surd);
+      target.exactSurdNodes = commonSurdNodes(surd, surdToNumber(surd) < 0) || undefined;
+    }
+    if (pi) target.exactPi = { negative: pi.negative, num: pi.num.toString(), den: pi.den.toString() };
+  }
+
   function createRatioHandler() {
     let type = RATIO_TYPES[0];
     // Lưới Ratio là MỘT HÀNG × N cột (`▓0▓:__0 = X:__0` nằm trọn một dòng),
@@ -7213,12 +7378,16 @@ function createEngine(options = {}) {
     let solution = null;
     // Dạng phân số chính xác của nghiệm, giữ riêng vì Ratio không ghi Ans.
     let solutionExact = null;
+    let coefficients = type.cells.map(() => null);
+    let solutionSurd = null;
+    let solutionPi = null;
 
     // Đổi kiểu tỷ lệ làm "mọi hệ số bị đổi thành không" (manual trang 178).
     function setType(typeId) {
       type = ratioTypeById(typeId);
       editor = createCoefficientEditor(type.cells, 0, type.cells.length);
       solution = null;
+      coefficients = type.cells.map(() => null);
     }
 
     // Trả về true nếu handler đã xử lý phím; false thì engine bỏ qua phím đó
@@ -7231,8 +7400,12 @@ function createEngine(options = {}) {
       setType,
 
       // Engine đã tính xong biểu thức trong ô và gọi vào đây để đăng ký.
-      commitValue(value) {
-        if (editing()) editor.commit(value);
+      commitValue(value, metadata) {
+        if (editing()) {
+          const index = editor.getState(numberFormat).cells.findIndex(cell => cell.selected);
+          coefficients[index] = metadata || null;
+          editor.commit(value);
+        }
       },
 
       // AC đặt lại tất cả hệ số thành KHÔNG, giống hệt mode Equation.
@@ -7248,6 +7421,7 @@ function createEngine(options = {}) {
           return;
         }
         editor.resetAll(0);
+        coefficients.fill(null);
       },
 
       moveCursor(direction) {
@@ -7285,6 +7459,8 @@ function createEngine(options = {}) {
         // Dạng phân số chính xác của nghiệm vì thế phải giữ RIÊNG ở đây thay
         // vì mượn slot của Ans.
         solutionExact = null;
+        solutionSurd = null;
+        solutionPi = null;
         // Nghiệm mới thì chu trình S⇔D bắt đầu lại từ bước đầu.
         resultDisplayMode = initialResultDisplayMode();
         engExponent = null;
@@ -7292,12 +7468,29 @@ function createEngine(options = {}) {
         // tròn: 1:3=X:1 cho X = 1/3, mà đường cũ (dựng phân số từ chuỗi
         // "0.3333333333") lại ra 3333333333/10000000000 — máy hiện 1/3.
         try {
-          solutionExact = solveRatioExact(type.id, editor.getValues().map(
-            (value) => fractionFromDecimalString(trimTrailingZeros(value.toFixed(10)))
-          ));
+          solutionExact = solveRatioExact(type.id, coefficients.map(c => c?.memoryExact || c?.exact || null));
+          solution = fracToNumber(solutionExact);
         } catch (e) {
           solutionExact = null;
         }
+        if (!solutionExact) {
+          const [a, b, c] = coefficients.map(v => v?.exactSurd || (v?.exact ? surdFromFraction(v.exact) : null));
+          if (a && b && c) try {
+            solutionSurd = type.id === 'ABCX' ? surdDiv(surdMul(b, c), a) : surdDiv(surdMul(a, c), b);
+            solution = surdToNumber(solutionSurd);
+            if (solutionSurd.radicand === 1n) solutionExact = solutionSurd.rational;
+          } catch (unsupported) { solutionSurd = null; }
+        }
+        if (!solutionExact && !solutionSurd) try {
+          const [a, b, c] = coefficients.map(v => v?.exactPi
+            ? { rational: piFractionToFraction(v.exactPi), degree: 1 }
+            : v?.exact ? piValFromFraction(v.exact) : null);
+          if (a && b && c) {
+            const result = type.id === 'ABCX' ? piValDiv(piValMul(b, c), a) : piValDiv(piValMul(a, c), b);
+            if (result.degree === 0) solutionExact = result.rational;
+            else solutionPi = piValToPiFraction(result);
+          }
+        } catch (unsupported) { solutionPi = null; }
       },
 
       // Cho phép S⇔D biết mode này đang hiện nghiệm (mode chung của engine
@@ -7309,7 +7502,7 @@ function createEngine(options = {}) {
       // Có dạng chính xác đáng đổi hay không (S⇔D hỏi chỗ này). Nghiệm nguyên
       // thì không có gì để đổi.
       hasExactForm() {
-        return solutionExact !== null && solutionExact.den !== 1n;
+        return solutionExact !== null && solutionExact.den !== 1n || !!solutionPi || !!(solutionSurd && solutionSurd.radicand !== 1n);
       },
 
       getState() {
@@ -7325,7 +7518,10 @@ function createEngine(options = {}) {
         // ĐÃ XÁC NHẬN 2026-08-17: nghiệm Ratio hiện dạng PHÂN SỐ CHÍNH XÁC
         // (3:8=X:12 → 9/2 xếp tầng), S⇔D mới đổi sang 4.5. Dùng lại đúng bộ
         // Fraction BigInt của mode Calculate nên không có đường tính riêng.
-        if (solution !== null) attachExactFraction(state, solutionExact);
+        if (solution !== null) {
+          attachExactFraction(state, solutionExact);
+          attachExactAlgebraic(state, solutionSurd, solutionPi);
+        }
         return state;
       }
     };
@@ -8349,7 +8545,7 @@ function createEngine(options = {}) {
         // Giữ phép cộng/trừ thập phân khi thế x: tại x=.300000001,
         // 1/(x−.3)=10^9; không ép các điểm gần cực thành chính cực.
         const v = evaluateExpression(expr, ans, vars, angleUnit, 0, numberFormat,
-          null, remainderContextFor(expr), { sumForResidual: (a, b) => tableStepValue(a, b) });
+          null, remainderContextFor(expr), { exactArithmetic: true, sumForResidual: (a, b) => tableStepValue(a, b) });
         return Number.isFinite(v) ? v : TABLE_ERROR;
       } catch (e) {
         // Cú pháp sai làm hỏng hàm, không chỉ một ô trong bảng.
@@ -9117,7 +9313,7 @@ function createEngine(options = {}) {
       ensureFreshInputIfNeeded();
       // SHIFT+( là mẫu |□| trên MathI: ▶ bước ra khỏi vùng nhập, giống √.
       // Chuỗi tính vẫn là Abs(...) để dùng chung bộ đánh giá Calculate/Solve.
-      if (openText === 'Abs(') return insertTemplate({ type: 'abs', arg: [] });
+      if (openText === 'Abs(' && calcMode !== 'matrix' && calcMode !== 'vector') return insertTemplate({ type: 'abs', arg: [] });
       insertText(openText);
       return displayString();
     },
@@ -9312,7 +9508,7 @@ function createEngine(options = {}) {
           calcSession = null;
           standaloneResult = null;
           viewIndex = history.length - 1;
-          resultDisplayMode = initialResultDisplayMode();
+          resultDisplayMode = initialResultDisplayMode(viewEntry()?.nodes,viewEntry()?.fractionInput);
           engExponent = null;
         }
         return displayString();
@@ -9362,7 +9558,7 @@ function createEngine(options = {}) {
           // Đổi mục thì chu trình S⇔D bắt đầu lại từ bước đầu — ĐÃ XÁC NHẬN
           // 2026-08-20: đổi mục 1÷3 sang 0.‹3›, cuộn đi rồi cuộn về thì nó
           // hiện lại 1/3, tức trạng thái S⇔D KHÔNG lưu theo từng mục.
-          resultDisplayMode = initialResultDisplayMode();
+          resultDisplayMode = initialResultDisplayMode(viewEntry()?.nodes,viewEntry()?.fractionInput);
           engExponent = null;
         }
         // Đến hai đầu thì bấm thêm KHÔNG làm gì: không quay vòng, không báo
@@ -9376,7 +9572,7 @@ function createEngine(options = {}) {
       if (mode === 'input' && direction === 'up' && root.length === 0 && history.length > 0) {
         viewIndex = history.length - 1;
         mode = 'result';
-        resultDisplayMode = initialResultDisplayMode();
+        resultDisplayMode = initialResultDisplayMode(viewEntry()?.nodes,viewEntry()?.fractionInput);
         engExponent = null;
         return displayString();
       }
@@ -9954,6 +10150,7 @@ function createEngine(options = {}) {
       if (kind !== 'setup') {
         ans = 0;
         preAns = 0;
+        fractionInputs = Object.fromEntries(['Ans','PreAns',...VARIABLE_NAMES].map(name=>[name,false]));
         ansComplex = null;
         ansExact = ZERO_FRACTION;
         ansExactSurd = ZERO_SURD;
@@ -10112,7 +10309,7 @@ function createEngine(options = {}) {
         // hiệu thì màn hình đang là số trần (chưa ở dạng kỹ thuật) nên nấc đầu
         // chính là mức chuẩn; bật ký hiệu thì màn hình VỐN ĐÃ ở mức chuẩn
         // (xem engineerResultText) nên nấc đầu là mức chuẩn trừ 3.
-        engExponent = canonicalEngineerExponent(value) - (engineerSymbol ? 3 : 0);
+        engExponent = canonicalEngineerExponent(value) + (direction === 'up' ? 3 : engineerSymbol ? -3 : 0);
       } else {
         engExponent += direction === 'up' ? 3 : -3;
       }
@@ -10423,7 +10620,7 @@ function createEngine(options = {}) {
           // Ô có thể TỪ CHỐI giá trị: cột Freq của Statistics báo Math ERROR
           // với số âm (ĐÃ XÁC NHẬN 2026-08-26).
           try {
-            return modeHandler.commitValue(cellValue.value);
+            return modeHandler.commitValue(cellValue.value, cellValue);
           } catch (e) {
             mode = 'error';
             errorMessage = e instanceof EngineError ? e.message : 'Math ERROR';
@@ -10485,6 +10682,19 @@ function createEngine(options = {}) {
         runBaseN();
         return;
       }
+      if (['calculate', 'complex'].includes(calcMode) && root.some(node => node.type === 'char' && node.ch === ':')) {
+        try {
+          const nodes = cloneNodes(root);
+          const statements = calcStatements(nodes);
+          calcSession = { operation: 'multi', nodes, statements, names: [], selectedIndex: 0,
+            statementIndex: 0, phase: 'form', errorSource: null };
+          runCalcStatement();
+        } catch (e) {
+          calcSession = null;
+          mode = 'error'; errorMessage = e instanceof EngineError ? e.message : 'Math ERROR';
+        }
+        return displayString();
+      }
       if (calcMode === 'complex') {
         const complexResult = evaluateCurrentComplexValue();
         if (!complexResult.ok) return;
@@ -10545,6 +10755,10 @@ function createEngine(options = {}) {
     // với "=", chỉ khác bước cuối ép resultDisplayMode.
     approxEquals() {
       if(mode==='result' && viewEntry().remainderResult){resultDisplayMode='decimal';return displayString();}
+      if (mode === 'result' && !calcSession) {
+        resultDisplayMode = 'decimal';
+        return displayString();
+      }
       if (calcSession) {
         advanceCalcSession();
         if (calcMode === 'calculate' && mode === 'result') resultDisplayMode = 'decimal';
@@ -10555,7 +10769,7 @@ function createEngine(options = {}) {
       }
       if (calcMode === 'complex') {
         const complexResult = evaluateCurrentComplexValue();
-        if (complexResult.ok) showComplexResult(complexResult);
+        if (complexResult.ok) { showComplexResult(complexResult); resultDisplayMode = 'decimal'; }
         return displayString();
       }
       const evalResult = evaluateCurrentValue();
@@ -10623,6 +10837,10 @@ function createEngine(options = {}) {
       }
       const entry = viewEntry();
       const exact = entry === null ? null : (entry.exact || entry.displayFraction || null);
+      if (showingResult && entry?.complex !== undefined && entry.complexExactComponents) {
+        resultDisplayMode = resultDisplayMode === 'exact' ? 'decimal' : 'exact';
+        return displayString();
+      }
       if (showingResult && exact !== null && exact.den !== 1n) {
         const hasRecurring = recurringDecimalEnabled &&
           fracRecurringDecimalString(exact) !== null;
@@ -10728,6 +10946,78 @@ function createEngine(options = {}) {
     // khi duyệt cây để biết chỗ đặt con trỏ.
     getSolveParameters() { return {...solveParameters}; },
 
+    // Only durable memory and SETUP are persisted, never an unfinished
+    // expression, error, key log, or SOLVE session. No DOM/storage dependency.
+    exportPersistentState() {
+      return JSON.stringify({ v: 1,
+        memory: { ans, preAns, ansComplex, ansExact, ansExactSurd, ansExactPi, fractionInputs, variables,
+          variablesImaginary, variablesExact, variablesExactSurd, variablesExactPi },
+        setup: { angleUnit, numberFormat, inputOutput, complexFormat, recurringDecimalEnabled,
+          fractionResultFormat, equationComplexResults, engineerSymbol, statisticsFrequency,
+          tableFunctions, decimalMark, digitSeparatorEnabled }
+      }, (key, value) => typeof value === 'bigint' ? value.toString() + 'n' : value);
+    },
+
+    restorePersistentState(serialized) {
+      try {
+        if (typeof serialized !== 'string' || serialized.length > 100000) return false;
+        const data = JSON.parse(serialized, (key, value) => {
+          if (typeof value === 'string' && /^-?\d+n$/.test(value)) {
+            if (value.length > 202) throw new Error('Invalid integer');
+            return BigInt(value.slice(0, -1));
+          }
+          return value;
+        });
+        const m = data.memory, s = data.setup;
+        if(m?.fractionInputs!==undefined && (!m.fractionInputs || ['Ans','PreAns',...VARIABLE_NAMES].some(name=>typeof m.fractionInputs[name]!=='boolean')))return false;
+        const finite = isCalculatorNumber;
+        const fraction = value => value === null || !!value && typeof value.num === 'bigint' &&
+          typeof value.den === 'bigint' && value.den > 0n;
+        const surd = value => value === null || !!value && fraction(value.rational) && value.rational !== null &&
+          fraction(value.coeff) && value.coeff !== null && typeof value.radicand === 'bigint' && value.radicand >= 1n &&
+          (!value.extra || fraction(value.extra.coeff) && value.extra.coeff !== null &&
+            typeof value.extra.radicand === 'bigint' && value.extra.radicand > 1n);
+        const pi = value => value === null || !!value && typeof value.negative === 'boolean' &&
+          typeof value.num === 'bigint' && value.num >= 0n && typeof value.den === 'bigint' && value.den > 0n;
+        if (data.v !== 1 || !m || !s || !(m.ans === null || finite(m.ans)) || !finite(m.preAns) ||
+            !(m.ansComplex === null || finite(m.ansComplex?.re) && finite(m.ansComplex?.im)) ||
+            !fraction(m.ansExact) || !surd(m.ansExactSurd) || !pi(m.ansExactPi)) return false;
+        for (const name of VARIABLE_NAMES) if (!finite(m.variables?.[name]) || !finite(m.variablesImaginary?.[name])) return false;
+        for (const name of [...VARIABLE_NAMES, 'PreAns']) if (!fraction(m.variablesExact?.[name]) ||
+            !surd(m.variablesExactSurd?.[name]) || !pi(m.variablesExactPi?.[name])) return false;
+        const agrees = (a, b) => Number.isFinite(b) && (a === b || Math.abs(a - b) <= Math.max(Math.abs(a), Math.abs(b)) * 1e-12);
+        const consistent = (value, f, root, multiple) => (f === null || agrees(value, fracToNumber(f))) &&
+          (root === null || agrees(value, surdToNumber(root))) && (multiple === null || agrees(value, piMultipleToNumber(multiple)));
+        if (m.ans !== null && !consistent(m.ans, m.ansExact, m.ansExactSurd, m.ansExactPi)) return false;
+        for (const name of [...VARIABLE_NAMES, 'PreAns']) if (!consistent(name === 'PreAns' ? m.preAns : m.variables[name],
+            m.variablesExact[name], m.variablesExactSurd[name], m.variablesExactPi[name])) return false;
+        if (!['deg','rad','grad'].includes(s.angleUnit) || !['mathio','mathido','lineio','lineido'].includes(s.inputOutput) ||
+            !['rect','polar'].includes(s.complexFormat) || !['improper','mixed'].includes(s.fractionResultFormat) ||
+            !['f','fg'].includes(s.tableFunctions) || !['dot','comma'].includes(s.decimalMark) ||
+            !['norm','fix','sci'].includes(s.numberFormat?.kind) || !Number.isInteger(s.numberFormat.digits) ||
+            (s.numberFormat.kind === 'norm' ? s.numberFormat.digits < 1 || s.numberFormat.digits > 2 : s.numberFormat.digits < 0 || s.numberFormat.digits > 9) ||
+            ['recurringDecimalEnabled','equationComplexResults','engineerSymbol','statisticsFrequency','digitSeparatorEnabled']
+              .some(key => typeof s[key] !== 'boolean')) return false;
+        // Validate everything before changing the running calculator.
+        ans = m.ans; preAns = m.preAns; ansComplex = m.ansComplex;
+        fractionInputs = Object.fromEntries(['Ans','PreAns',...VARIABLE_NAMES].map(name=>[name,m.fractionInputs?.[name]===true]));
+        ansExact = m.ansExact; ansExactSurd = m.ansExactSurd; ansExactPi = m.ansExactPi;
+        variables = Object.fromEntries(VARIABLE_NAMES.map(k => [k, m.variables[k]]));
+        variablesImaginary = Object.fromEntries(VARIABLE_NAMES.map(k => [k, m.variablesImaginary[k]]));
+        const exactNames = [...VARIABLE_NAMES, 'PreAns'];
+        variablesExact = Object.fromEntries(exactNames.map(k => [k, m.variablesExact[k]]));
+        variablesExactSurd = Object.fromEntries(exactNames.map(k => [k, m.variablesExactSurd[k]]));
+        variablesExactPi = Object.fromEntries(exactNames.map(k => [k, m.variablesExactPi[k]]));
+        angleUnit = s.angleUnit; numberFormat = { ...s.numberFormat }; inputOutput = s.inputOutput;
+        complexFormat = s.complexFormat; recurringDecimalEnabled = s.recurringDecimalEnabled;
+        fractionResultFormat = s.fractionResultFormat; equationComplexResults = s.equationComplexResults;
+        engineerSymbol = s.engineerSymbol; statisticsFrequency = s.statisticsFrequency;
+        tableFunctions = s.tableFunctions; decimalMark = s.decimalMark; digitSeparatorEnabled = s.digitSeparatorEnabled;
+        api.powerOn();
+        return true;
+      } catch (invalidData) { return false; }
+    },
+
     getState() {
       // Lỗi vẽ giống nhau ở mọi mode nên kiểm TRƯỚC khi giao cho handler.
       if (mode === 'error') {
@@ -10752,6 +11042,24 @@ function createEngine(options = {}) {
       }
       if (handlerOwnsInput()) {
         const state = modeHandler.getState();
+        if (['matrix', 'vector'].includes(state.mode) && ['editor', 'result'].includes(state.screen)) {
+          const value = Number(state.selectedText);
+          state.selectedText = displayNumber(value);
+          // Compact cells show a preview; the selected value below keeps
+          // the full 10 significant digits and a matching simple fraction.
+          const compact = value => {
+            const text = formatNumber(value, { kind: 'norm', digits: 1 });
+            if (text.includes('×10')) return formatNumber(value, { kind: 'sci', digits: 3 });
+            const preview = text.slice(0, 6);
+            return preview.includes('.') ? trimTrailingZeros(preview) : preview;
+          };
+          state.displayValues = state.values.map(row => Array.isArray(row)
+            ? row.map(compact) : compact(row));
+          const rational = approximateComplexRational(value, 1000);
+          if (rational && rational.denominator !== 1 && inputOutput === 'mathio') {
+            state.selectedFraction = fractionResultForDisplay({ num: BigInt(rational.numerator), den: BigInt(rational.denominator) });
+          }
+        }
         // Phần biểu thức đang gõ dở vào ô hệ số: đưa nguyên cây node + con trỏ
         // cho UI vẽ, dùng lại đúng đường vẽ của mode Calculate nên phân số,
         // căn, sin... trong ô hệ số trông giống hệt ngoài màn hình chính.
@@ -10771,6 +11079,7 @@ function createEngine(options = {}) {
         // nhau khi cuộn lại lịch sử. ĐÃ XÁC NHẬN 2026-08-20: 2+3= rồi 10+10=
         // rồi ▲ (về xem 2+3), AC, "Ans =" vẫn ra 20 — xem mục cũ KHÔNG đổi Ans.
         const entry = viewEntry();
+        const expressionNodes = implicitDivisionDisplayNodes(entry.nodes);
         const state = {
           mode: 'result',
           // Bỏ hai ký tự mốc vô hình trước khi đưa ra ngoài engine: chúng
@@ -10780,16 +11089,20 @@ function createEngine(options = {}) {
           expression: (entry.expression.includes(ANGLE_UNIT_MARK) || hasScientificConstant(entry.nodes) || hasUnitConversion(entry.nodes))
             ? serializeForDisplay(entry.nodes)
             : entry.expression.split(STAT_MARK).join('').split(ENGSYM_MARK).join(''),
-          expressionNodes: entry.nodes,
+          expressionNodes,
           result: engineerResultText(entry.value)
         };
+        if (serializeForDisplay(expressionNodes) !== serializeForDisplay(entry.nodes))
+          state.expression = serializeForDisplay(expressionNodes);
+        state.moreStatements = !!(calcSession && calcSession.phase === 'result' && calcSession.statements &&
+          calcSession.statementIndex < calcSession.statements.length - 1);
         if (entry.complex !== undefined) {
           if (entry.complexFormat === 'polar') {
             state.result = formatResultText(formatComplexPolar(entry.complex, numberFormat, angleUnit, hasUnitConversion(entry.nodes)));
           } else if (entry.complexAngleResult && entry.complex.im === 0) {
             state.result = formatResultText(formatPolarAngle(entry.complex.re, numberFormat, angleUnit));
           } else {
-            state.result = formatResultText(formatComplexRect(entry.complex, numberFormat, entry.complexExactComponents, entry.complexRoundedComponents,hasUnitConversion(entry.nodes)));
+            state.result = formatResultText(formatComplexRect(entry.complex, numberFormat, entry.complexExactComponents && resultDisplayMode === 'exact', entry.complexRoundedComponents,hasUnitConversion(entry.nodes)));
           }
           state.complexResult = { re: entry.complex.re, im: entry.complex.im };
         }

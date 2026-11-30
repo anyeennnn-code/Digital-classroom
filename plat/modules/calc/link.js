@@ -1,6 +1,6 @@
 /* ===== Giả lập máy tính → ToánPad: chuyển dữ liệu của cổng xuất (bridge.js của bản giả lập) thành lệnh ToánPad =====
    Hàm thuần, không đụng DOM (kiểm thử bằng Node: tests/t_calc_link.mjs). Đặc tả cổng xuất: docs/may-tinh/CONG-XUAT-DU-LIEU.md; tình trạng: docs/may-tinh/LIEN-KET-TOANPAD.md.
-   plan(data) → { ok:true, msgs:[lệnh ToánPad…], tab, note } hoặc { ok:false, why:'format'|'empty'|'mode', mode }.
+   plan(data) → { ok:true, msgs:[lệnh ToánPad…], tab, note } hoặc { ok:false, why:'format'|'empty'|'mode'|'home', mode }.
    Tính toán → {toanpad:'cas'}; Bảng giá trị → {toanpad:'graphData'} (đường f, g và các điểm); Thống kê → {toanpad:'stat'};
    Phương trình: đa thức → {toanpad:'graphData'} (đồ thị y = đa thức, điểm nghiệm thực trên Ox, đỉnh / cực trị); hệ 2 ẩn → hai đường thẳng
    và giao điểm; hệ 3 ẩn → {toanpad:'solid'} (ba mặt phẳng và giao điểm trong Hình không gian); hệ 4 ẩn → why:'dim'.
@@ -65,6 +65,8 @@ function inequality(d){
   return { ok:true, tab:'graph', msgs:[{ toanpad:'graphData', funcs:[f, f+op+'0'], points:pts.length?[pts]:[] }], note:!d.solved?'unsolved':'' }; }
 function plan(d){
   if(!d||typeof d!=='object'||d.v!==1) return { ok:false, why:'format' };
+  /* fx-880BTG PLUS ghi thêm app (null ở màn hình chọn ứng dụng); ứng dụng chưa có cổng thì unsupported, mode vẫn là mode của bộ máy tính toán */
+  if('app' in d&&d.unsupported&&d.mode!=='equation'&&d.mode!=='inequality') return { ok:false, why:d.app?'mode':'home', mode:d.app };
   if(d.mode==='calculate'){
     const cmd=toTP(d.expr,d.angleUnit);
     if(cmd) return { ok:true, tab:'cas', msgs:[{ toanpad:'cas', cmd:cmd }], note:'' };
