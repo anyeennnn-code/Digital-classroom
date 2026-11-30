@@ -254,4 +254,4 @@ Kế hoạch: [`tasks/plan.md`](plan.md). Spec: [`spec/`](../spec/capability-map
 
 ### Checkpoint đợt 4
 - [x] Đủ Success Criteria của `spec/SPEC-tinh-the-phuc-chat.md` (30/11/2026, chi tiết ở `docs/phan-tu/TIEN-DO.md`).
-- [ ] Giáo viên duyệt. Commit / PR / gộp / xuất bản **chỉ khi giáo viên yêu cầu**.
+- [x] Giáo viên duyệt và yêu cầu xuất bản (30/11/2026) – phiên bản 107.

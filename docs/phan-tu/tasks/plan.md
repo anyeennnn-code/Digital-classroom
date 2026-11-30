@@ -93,7 +93,7 @@ Giáo viên duyệt spec mà chưa trả lời câu hỏi mở, nên kế hoạc
 - [x] Việc 27: Mẫu tinh thể kim loại (mở rộng, cắt được)
 - [x] Việc 28: Hoàn thiện đợt 4
 
-**Checkpoint đợt 4:** đủ Success Criteria của `SPEC-tinh-the-phuc-chat.md`, giáo viên duyệt. — đạt 30/11/2026, chờ giáo viên duyệt.
+**Checkpoint đợt 4:** đủ Success Criteria của `SPEC-tinh-the-phuc-chat.md`, giáo viên duyệt. — đạt 30/11/2026, giáo viên duyệt 30/11/2026, xuất bản phiên bản 107.
 
 ## Risks and Mitigations
 
