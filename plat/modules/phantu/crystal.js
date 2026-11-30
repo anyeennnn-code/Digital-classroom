@@ -95,8 +95,9 @@ function readSpecial(o){ if(!o||o.kind!=='phantu') return null;
    Khoảng cách M – nguyên tử cho = tổng bán kính cộng hóa trị (Cordero 2008), gần đúng giá trị thực nghiệm (Cu–N 2,03 Å, Co–N 1,97 Å). */
 const LIG={H2O:{n:'H₂O',f:'H₂O',donor:'O',q:0,poly:true},NH3:{n:'NH₃',f:'NH₃',donor:'N',q:0,poly:true},
   Cl:{n:'Cl⁻',f:'Cl',donor:'Cl',q:-1,poly:false},OH:{n:'OH⁻',f:'OH',donor:'O',q:-1,poly:true}};
-/* thứ tự viết phối tử trong công thức: phối tử anion trước, rồi phối tử trung hòa (NH₃ trước H₂O) */
-const LORD=['Cl','OH','NH3','H2O'];
+/* thứ tự viết phối tử trong công thức theo IUPAC 2005 (Red Book, IR-9.2.3.1, IR-4.4.2.2; giáo viên chọn 30/11/2026):
+   theo thứ tự chữ cái của công thức phối tử, không xét điện tích – Cl, H₂O, NH₃, OH */
+const LORD=['Cl','H2O','NH3','OH'];
 const s3=1/Math.sqrt(3);
 const GEO={tetrahedral:{n:'Tứ diện',d:[[s3,s3,s3],[-s3,-s3,s3],[-s3,s3,-s3],[s3,-s3,-s3]],opp:null},
   'square-planar':{n:'Vuông phẳng',d:[[1,0,0],[0,1,0],[-1,0,0],[0,-1,0]],opp:[2,3,0,1]},
@@ -111,7 +112,7 @@ const cxCharge=cx=>cx.center.ox+cx.ligands.reduce((s,l)=>s+LIG[l].q,0);
 const SUBD='₀₁₂₃₄₅₆₇₈₉', SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹';
 const subN=n=>n>1?String(n).split('').map(c=>SUBD[+c]).join(''):'';
 const qStr=q=>q?(Math.abs(q)>1?String(Math.abs(q)).split('').map(c=>SUPD[+c]).join(''):'')+(q>0?'⁺':'⁻'):'';
-/* công thức phức: [Cu(NH₃)₄(H₂O)₂]²⁺, [PtCl₂(NH₃)₂] */
+/* công thức phức: [Cu(H₂O)₂(NH₃)₄]²⁺, [PtCl₂(NH₃)₂], [Cu(NH₃)₃(OH)]⁺ */
 function cxFormula(cx){ const c={}; cx.ligands.forEach(l=>{ c[l]=(c[l]||0)+1; });
   const body=LORD.filter(l=>c[l]).map(l=>{ const L=LIG[l]; return (L.poly&&(c[l]>1||l!=='Cl')?'('+L.f+')':L.f)+subN(c[l]); }).join('');
   return '['+cx.center.el+body+']'+qStr(cxCharge(cx)); }
@@ -150,5 +151,5 @@ const CX_TPL={
   zn:{n:'Phức amine của kẽm(II)',cx:{geom:'tetrahedral',center:{el:'Zn',ox:2},ligands:['NH3','NH3','NH3','NH3']}}};
 
 window.PT_CRYSTAL={A_NACL:A_NACL,W:W,SITES:SITES,nacl:nacl,METAL:METAL,metal:metal,crystalFile:crystalFile,complexFile:complexFile,readSpecial:readSpecial,countCell:countCell,neighbors:neighbors,inner:inner,edges:edges,toMol:toMol,formula:formula,
-  LIG:LIG,GEO:GEO,CX_TPL:CX_TPL,complex:complex,replaceLigand:replaceLigand,charge:cxCharge,cxFormula:cxFormula,isomer:isomer,flipIsomer:flipIsomer,cxMol:cxMol,cxClone:cxClone};
+  LIG:LIG,LORD:LORD,GEO:GEO,CX_TPL:CX_TPL,complex:complex,replaceLigand:replaceLigand,charge:cxCharge,cxFormula:cxFormula,isomer:isomer,flipIsomer:flipIsomer,cxMol:cxMol,cxClone:cxClone};
 })();

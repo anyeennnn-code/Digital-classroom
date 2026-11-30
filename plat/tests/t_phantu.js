@@ -424,11 +424,13 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   await p.click('#ptLib .pt-tpl[data-ck="cu_aq"]'); await p.waitForTimeout(150);
   const ddi = () => p.evaluate(() => { const box = document.querySelector('#ptInfo'), dt = [...box.querySelectorAll('.pt-cdl dt')].map((d) => d.textContent), dd = [...box.querySelectorAll('.pt-cdl dd')].map((d) => d.textContent); const o = {}; dt.forEach((k, i) => { o[k] = dd[i]; }); return o; });
   const cx1 = await p.evaluate(() => ({ st: PHANTU.crystal.state, dim: document.querySelectorAll('#ptMode .pt-mdim').length, dat: PHANTU.view.mol.bonds.filter((b) => b.d).length, tpl: [...document.querySelectorAll('#ptLib .pt-tpl')].map((b) => b.querySelector('span').textContent).join('|'),
-    noIso: /không có đồng phân cis\/trans/.test(document.querySelector('#ptInfo .pt-cxiso').textContent), mol: PHANTU.mol().atoms.length }));
+    noIso: /không có đồng phân cis\/trans/.test(document.querySelector('#ptInfo .pt-cxiso').textContent), mol: PHANTU.mol().atoms.length,
+    yc: (() => { const y = [...document.querySelectorAll('#ptInfo .pt-yc')].pop(); return y ? { h: y.querySelector('h4').textContent, n: y.querySelectorAll('li').length, first: y.querySelector('li').textContent } : null; })() }));
   const cx1d = await ddi();
-  check('Phức chất: 5 mẫu [Cu(H₂O)₆]²⁺, [Cu(NH₃)₄]²⁺, [PtCl₂(NH₃)₂], [CoCl₂(NH₃)₄]⁺, [Zn(NH₃)₄]²⁺; mở [Cu(H₂O)₆]²⁺: 6 liên kết cho – nhận, trung tâm Cu²⁺, số oxi hóa +2, 6 H₂O, nguyên tử cho O, số phối trí 6, bát diện, điện tích +2; chế độ phân tử không mờ',
+  check('Phức chất: 5 mẫu [Cu(H₂O)₆]²⁺, [Cu(NH₃)₄]²⁺, [PtCl₂(NH₃)₂], [CoCl₂(NH₃)₄]⁺, [Zn(NH₃)₄]²⁺; mở [Cu(H₂O)₆]²⁺: 6 liên kết cho – nhận, trung tâm Cu²⁺, số oxi hóa +2, 6 H₂O, nguyên tử cho O, số phối trí 6, bát diện, điện tích +2; chế độ phân tử không mờ; YCCĐ Hóa học 12 nguyên văn 7 ý, không còn chữ “tóm tắt”',
     cx1.tpl === 'Tinh thể NaCl|[Cu(H₂O)₆]²⁺|[Cu(NH₃)₄]²⁺|[PtCl₂(NH₃)₂]|[CoCl₂(NH₃)₄]⁺|[Zn(NH₃)₄]²⁺|Lập phương tâm khối|Lập phương tâm diện|Lục phương' && cx1.st.kind === 'complex' && cx1.dat === 6 && cx1.dim === 0 && cx1.noIso &&
-    cx1d['Nguyên tử trung tâm'] === 'Cu²⁺ (đồng)' && cx1d['Số oxi hóa'] === '+2' && cx1d['Phối tử'] === '6 H₂O' && cx1d['Nguyên tử cho'] === 'O' && cx1d['Số phối trí'] === '6' && cx1d['Hình học'] === 'Bát diện' && cx1d['Điện tích'] === '+2' && cx1d['Công thức'] === '[Cu(H₂O)₆]²⁺',
+    cx1d['Nguyên tử trung tâm'] === 'Cu²⁺ (đồng)' && cx1d['Số oxi hóa'] === '+2' && cx1d['Phối tử'] === '6 H₂O' && cx1d['Nguyên tử cho'] === 'O' && cx1d['Số phối trí'] === '6' && cx1d['Hình học'] === 'Bát diện' && cx1d['Điện tích'] === '+2' && cx1d['Công thức'] === '[Cu(H₂O)₆]²⁺' &&
+    cx1.yc && cx1.yc.h === 'Yêu cầu cần đạt · Hóa học 12' && cx1.yc.n === 7 && /^Nêu được nguyên tử trung tâm; phối tử; liên kết cho nhận/.test(cx1.yc.first),
     JSON.stringify([cx1, cx1d]));
   // bấm bằng chuột một nguyên tử O của phối tử H₂O (không bị che)
   const lxy = await p.evaluate(() => { const V = PHANTU.view, mp = PHANTU.crystal.map, cv = document.querySelector('#ptCv'); cv.scrollIntoView({ block: 'center' }); V.draw(); const r = cv.getBoundingClientRect();
@@ -441,9 +443,9 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   await p.keyboard.press('Control+z'); await p.waitForTimeout(80); const xu1 = await p.evaluate(() => PHANTU.crystal.state.formula);
   await p.keyboard.press('Control+z'); await p.waitForTimeout(80); const xu2 = await p.evaluate(() => [PHANTU.crystal.state.formula, PHANTU.mol().atoms.length].join());
   await p.keyboard.press('Control+y'); await p.waitForTimeout(80); const xu3 = await p.evaluate(() => PHANTU.crystal.state.formula);
-  check('bấm một phối tử H₂O (chuột): tô phối tử, bảng thay H₂O · NH₃ · Cl⁻ · OH⁻ (H₂O đang chọn); thay bằng NH₃ → [Cu(NH₃)(H₂O)₅]²⁺, số phối trí 6; thay tiếp bằng Cl⁻ → [CuCl(H₂O)₅]⁺, điện tích +1, phối tử 1 Cl⁻, 5 H₂O; Ctrl+Z hai lần về [Cu(H₂O)₆]²⁺ (phân tử H₂O phía sau không đổi), Ctrl+Y lại [Cu(NH₃)(H₂O)₅]²⁺',
-    lxy && cx2.lig === lxy.pos && cx2.btn === 'H₂O:true,NH₃:false,Cl⁻:false,OH⁻:false' && cx2.halo === 3 && cx3.formula === '[Cu(NH₃)(H₂O)₅]²⁺' && cx3.undo === 1 && cx3d['Số phối trí'] === '6' &&
-    cx4d['Công thức'] === '[CuCl(H₂O)₅]⁺' && cx4d['Điện tích'] === '+1' && cx4d['Phối tử'] === '1 Cl⁻, 5 H₂O' && cx4d['Nguyên tử cho'] === 'Cl, O' && xu1 === '[Cu(NH₃)(H₂O)₅]²⁺' && xu2 === '[Cu(H₂O)₆]²⁺,3' && xu3 === '[Cu(NH₃)(H₂O)₅]²⁺',
+  check('bấm một phối tử H₂O (chuột): tô phối tử, bảng thay H₂O · NH₃ · Cl⁻ · OH⁻ (H₂O đang chọn); thay bằng NH₃ → [Cu(H₂O)₅(NH₃)]²⁺, số phối trí 6; thay tiếp bằng Cl⁻ → [CuCl(H₂O)₅]⁺, điện tích +1, phối tử 1 Cl⁻, 5 H₂O; Ctrl+Z hai lần về [Cu(H₂O)₆]²⁺ (phân tử H₂O phía sau không đổi), Ctrl+Y lại [Cu(H₂O)₅(NH₃)]²⁺',
+    lxy && cx2.lig === lxy.pos && cx2.btn === 'H₂O:true,NH₃:false,Cl⁻:false,OH⁻:false' && cx2.halo === 3 && cx3.formula === '[Cu(H₂O)₅(NH₃)]²⁺' && cx3.undo === 1 && cx3d['Số phối trí'] === '6' &&
+    cx4d['Công thức'] === '[CuCl(H₂O)₅]⁺' && cx4d['Điện tích'] === '+1' && cx4d['Phối tử'] === '1 Cl⁻, 5 H₂O' && cx4d['Nguyên tử cho'] === 'Cl, O' && xu1 === '[Cu(H₂O)₅(NH₃)]²⁺' && xu2 === '[Cu(H₂O)₆]²⁺,3' && xu3 === '[Cu(H₂O)₅(NH₃)]²⁺',
     JSON.stringify([cx2, cx3, cx4d, xu1, xu2, xu3]));
   await p.click('#ptLib .pt-tpl[data-ck="pt"]'); await p.waitForTimeout(120);
   const xiso = () => p.evaluate(() => ({ t: PHANTU.view.tags.map((x) => x.a + ':' + x.t).join(), dash: PHANTU.view.extras.filter((e) => e.dash).length, txt: document.querySelector('#ptInfo .pt-cxiso .pt-ctres').textContent, st: PHANTU.crystal.state }));
@@ -503,19 +505,19 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   const cxSt = await p.evaluate(() => PHANTU.crystal.state);
   await p.evaluate(() => { window.__dl = []; }); await p.click('#ptPng'); await p.click('#ptPngNo'); await p.waitForTimeout(300);
   const png2 = await p.evaluate(() => window.__dl.map((d) => d.name).join()); const sf2 = await saveCap(); const sf2o = JSON.parse(sf2.text); const nm2 = await nmCap();
-  check('phức [PtCl₂(NH₃)(H₂O)] (trans, đã thay phối tử): PNG, tệp “[PtCl2(NH3)(H2O)].phantu.json” có mol 10 nguyên tử (bản cũ mở thành phân tử) và complex; NoteMath: nguồn complex + tệp phân tử, chú thích là công thức',
-    cxSt.formula === '[PtCl₂(NH₃)(H₂O)]' && png2 === '[PtCl2(NH3)(H2O)].png' && sf2.name === '[PtCl2(NH3)(H2O)].phantu.json' && sf2o.mol && sf2o.mol.atoms.length === 10 &&
-    sf2o.complex && sf2o.complex.geom === 'square-planar' && sf2o.name === '[PtCl₂(NH₃)(H₂O)]' && nm2.o.source.complex && nm2.o.source.file && nm2.o.source.file.kind === 'phantu' && nm2.o.caption === '[PtCl₂(NH₃)(H₂O)]',
+  check('phức [PtCl₂(H₂O)(NH₃)] (trans, đã thay phối tử): PNG, tệp “[PtCl2(H2O)(NH3)].phantu.json” có mol 10 nguyên tử (bản cũ mở thành phân tử) và complex; NoteMath: nguồn complex + tệp phân tử, chú thích là công thức',
+    cxSt.formula === '[PtCl₂(H₂O)(NH₃)]' && png2 === '[PtCl2(H2O)(NH3)].png' && sf2.name === '[PtCl2(H2O)(NH3)].phantu.json' && sf2o.mol && sf2o.mol.atoms.length === 10 &&
+    sf2o.complex && sf2o.complex.geom === 'square-planar' && sf2o.name === '[PtCl₂(H₂O)(NH₃)]' && nm2.o.source.complex && nm2.o.source.file && nm2.o.source.file.kind === 'phantu' && nm2.o.caption === '[PtCl₂(H₂O)(NH₃)]',
     JSON.stringify([cxSt, png2, sf2.name, nm2 && nm2.o.caption]));
   await p.evaluate(() => PHANTU.crystal.open('zn')); await openFile(sf2.text);
   const of2 = await p.evaluate(() => ({ mode: PHANTU.mode, st: PHANTU.crystal.state, cur: (document.querySelector('#ptLib [aria-current="true"]') || {}).dataset }));
   await p.evaluate(() => { PHANTU.openKey('H2O'); }); const rn2 = await reopenNM(nm2.o.source);
   check('Mở tệp phức (đang xem [Zn(NH₃)₄]²⁺): khôi phục phối tử đã thay, Cl⁻ vẫn trans, lịch sử hoàn tác trống, mẫu gốc Pt được tô; NoteMath “Mở lại” ra đúng phức đó',
-    of2.mode === 'tinhthe' && of2.st.formula === '[PtCl₂(NH₃)(H₂O)]' && of2.st.iso === null && of2.st.undo === 0 && of2.cur && of2.cur.ck === 'pt' &&
-    rn2.hash === '#phan-tu' && rn2.mode === 'tinhthe' && rn2.st.formula === '[PtCl₂(NH₃)(H₂O)]', JSON.stringify([of2, rn2]));
+    of2.mode === 'tinhthe' && of2.st.formula === '[PtCl₂(H₂O)(NH₃)]' && of2.st.iso === null && of2.st.undo === 0 && of2.cur && of2.cur.ck === 'pt' &&
+    rn2.hash === '#phan-tu' && rn2.mode === 'tinhthe' && rn2.st.formula === '[PtCl₂(H₂O)(NH₃)]', JSON.stringify([of2, rn2]));
   await openFile(JSON.stringify({ v: 1, kind: 'phantu', crystal: { type: 'nacl', n: 9 } }));
   const bad = await p.evaluate(() => ({ t: (document.querySelector('#toast') || {}).textContent || '', st: PHANTU.crystal.state }));
-  check('tệp tinh thể hỏng (n = 9): báo “Không mở được tệp”, giữ phức đang xem', /Không mở được tệp/.test(bad.t) && bad.st.formula === '[PtCl₂(NH₃)(H₂O)]', JSON.stringify(bad));
+  check('tệp tinh thể hỏng (n = 9): báo “Không mở được tệp”, giữ phức đang xem', /Không mở được tệp/.test(bad.t) && bad.st.formula === '[PtCl₂(H₂O)(NH₃)]', JSON.stringify(bad));
   // Việc 27: tinh thể kim loại (mở rộng)
   const mt = [];
   for (const k of ['bcc', 'fcc', 'hcp']) { await p.click('#ptLib .pt-tpl[data-ck="' + k + '"]'); await p.waitForTimeout(80); if (!(await p.evaluate(() => PHANTU.crystal.state.count))) await p.click('#ptCount');

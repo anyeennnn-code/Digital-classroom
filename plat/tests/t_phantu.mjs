@@ -242,9 +242,13 @@ test('đợt 4 – phức chất: 5 mẫu (số phối trí, hình học, công 
     const set = [...new Set(ang)].sort((a, b) => a - b).join(); assert.equal(set, geo === 'tetrahedral' ? '109.5' : '90,180', k + ' góc'); }
   // thay 4 H₂O bằng NH₃ trong [Cu(H₂O)₆]²⁺
   let x = CR.complex('octahedral', { el: 'Cu', ox: 2 }, Array(6).fill('H2O')); for (const i of [0, 1, 2, 3]) x = CR.replaceLigand(x, i, 'NH3');
-  assert.equal(CR.cxFormula(x), '[Cu(NH₃)₄(H₂O)₂]²⁺'); assert.equal(CR.charge(x), 2);
-  x = CR.replaceLigand(x, 4, 'Cl'); assert.equal(CR.cxFormula(x), '[CuCl(NH₃)₄(H₂O)]⁺'); assert.equal(CR.charge(x), 1);
-  x = CR.replaceLigand(x, 5, 'OH'); assert.equal(CR.cxFormula(x), '[CuCl(OH)(NH₃)₄]'); assert.equal(CR.replaceLigand(x, 9, 'NH3'), null); assert.equal(CR.replaceLigand(x, 0, 'CN'), null);
+  assert.equal(CR.cxFormula(x), '[Cu(H₂O)₂(NH₃)₄]²⁺'); assert.equal(CR.charge(x), 2);
+  x = CR.replaceLigand(x, 4, 'Cl'); assert.equal(CR.cxFormula(x), '[CuCl(H₂O)(NH₃)₄]⁺'); assert.equal(CR.charge(x), 1);
+  x = CR.replaceLigand(x, 5, 'OH'); assert.equal(CR.cxFormula(x), '[CuCl(NH₃)₄(OH)]'); assert.equal(CR.replaceLigand(x, 9, 'NH3'), null); assert.equal(CR.replaceLigand(x, 0, 'CN'), null);
+  // IUPAC 2005: phối tử theo thứ tự chữ cái của công thức, không xét điện tích (Cl, H₂O, NH₃, OH)
+  assert.equal(CR.LORD.join(','), 'Cl,H2O,NH3,OH');
+  assert.equal(CR.cxFormula(CR.complex('square-planar', { el: 'Cu', ox: 2 }, ['NH3', 'OH', 'NH3', 'NH3'])), '[Cu(NH₃)₃(OH)]⁺');
+  assert.equal(CR.cxFormula(CR.complex('octahedral', { el: 'Co', ox: 3 }, ['H2O', 'Cl', 'NH3', 'NH3', 'NH3', 'NH3'])), '[CoCl(H₂O)(NH₃)₄]²⁺');
   // đồng phân
   const pt = CR.CX_TPL.pt.cx, co = CR.CX_TPL.co.cx;
   assert.equal(CR.isomer(pt).type, 'cis'); const pt2 = CR.flipIsomer(pt); assert.equal(CR.isomer(pt2).type, 'trans'); assert.equal(CR.isomer(CR.flipIsomer(pt2)).type, 'cis');
