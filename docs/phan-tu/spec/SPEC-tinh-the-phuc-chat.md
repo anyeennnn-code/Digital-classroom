@@ -121,6 +121,7 @@ Thêm hai loại cấu trúc không phải phân tử đơn lẻ:
 ## Open Questions
 
 1. ~~Có đồng ý mở rộng định dạng tệp và `source` NoteMath bằng trường `crystal` / `complex` không?~~ **Đã trả lời 28/11/2026: đồng ý.**
-2. Ví dụ phức tứ diện dùng chất nào? Đề xuất [Zn(NH₃)₄]²⁺ hoặc [ZnCl₄]²⁻.
-3. [Cu(NH₃)₄]²⁺ hiện là vuông phẳng như đề xuất, hay theo cách bộ sách giáo viên đang dùng?
+2. ~~Ví dụ phức tứ diện dùng chất nào?~~ **[Zn(NH₃)₄]²⁺** (giáo viên chọn 30/11/2026).
+3. ~~[Cu(NH₃)₄]²⁺ vuông phẳng hay theo bộ sách?~~ **Vuông phẳng** (giáo viên chọn 30/11/2026).
+5. Thứ tự viết phối tử trong công thức: bảng mẫu ở trên viết [PtCl₂(NH₃)₂] nhưng [Co(NH₃)₄Cl₂]⁺ – hai quy tắc ngược nhau. Bản làm theo IUPAC 2005 (phối tử anion trước, rồi NH₃, rồi H₂O): [PtCl₂(NH₃)₂], [CoCl₂(NH₃)₄]⁺, [Cu(NH₃)₄(H₂O)₂]²⁺ – chờ giáo viên xác nhận hoặc chọn cách SGK đang dùng.
 4. Tinh thể kim loại có cần ở đợt này không, hay để hẳn sang V2 vì TT32 không nêu kiểu mạng?

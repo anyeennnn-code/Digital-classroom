@@ -211,25 +211,25 @@ Kế hoạch: [`tasks/plan.md`](plan.md). Spec: [`spec/`](../spec/capability-map
 ### Checkpoint C — đạt 30/11/2026
 - [x] `BUILD`, `UNIT`, `E2E`, `REG` qua; ảnh chụp NaCl gửi giáo viên.
 
-- [ ] **Việc 23: Phức chất (hàm thuần)** — M
+- [x] **Việc 23: Phức chất (hàm thuần)** — M — xong 30/11/2026
   - Chấp nhận:
-    - [ ] `complex(geom, center, ligands)` cho tứ diện, vuông phẳng, bát diện; nguyên tử cho hướng vào tâm; liên kết cho – nhận.
-    - [ ] `replaceLigand`, `formula`, `charge`; 5 mẫu ([Cu(H₂O)₆]²⁺, [Cu(NH₃)₄]²⁺, [PtCl₂(NH₃)₂], [Co(NH₃)₄Cl₂]⁺, [Zn(NH₃)₄]²⁺) đúng số phối trí, công thức, điện tích.
-    - [ ] `isomer` / `flipIsomer` cho MA₂B₂ vuông phẳng và MA₄B₂ bát diện; dạng khác `null` kèm lí do.
+    - [x] `complex(geom, center, ligands)` cho tứ diện, vuông phẳng, bát diện; nguyên tử cho hướng vào tâm; liên kết cho – nhận.
+    - [x] `replaceLigand`, `formula`, `charge`; 5 mẫu ([Cu(H₂O)₆]²⁺, [Cu(NH₃)₄]²⁺, [PtCl₂(NH₃)₂], [Co(NH₃)₄Cl₂]⁺, [Zn(NH₃)₄]²⁺) đúng số phối trí, công thức, điện tích.
+    - [x] `isomer` / `flipIsomer` cho MA₂B₂ vuông phẳng và MA₄B₂ bát diện; dạng khác `null` kèm lí do.
   - Kiểm tra: `UNIT` nhóm phức và đồng phân phức.
   - Phụ thuộc: 20. Tệp: `M/crystal.js`, `M/data.js`, `tests/t_phantu.mjs`.
 
-- [ ] **Việc 24: Giao diện phức chất và thay phối tử** — M
+- [x] **Việc 24: Giao diện phức chất và thay phối tử** — M — xong 30/11/2026
   - Chấp nhận:
-    - [ ] Mở mẫu phức; cột phải hiện trung tâm, số oxi hóa, phối tử, nguyên tử cho, số phối trí, hình học, công thức, điện tích.
-    - [ ] Bấm phối tử → chọn H₂O / NH₃ / Cl⁻ / OH⁻; mỗi lần thay là một bước `History`.
-    - [ ] Chuyển sang Xem / VSEPR thì phức hiện như phân tử thường.
+    - [x] Mở mẫu phức; cột phải hiện trung tâm, số oxi hóa, phối tử, nguyên tử cho, số phối trí, hình học, công thức, điện tích.
+    - [x] Bấm phối tử → chọn H₂O / NH₃ / Cl⁻ / OH⁻; mỗi lần thay là một bước `History`.
+    - [x] Chuyển sang Xem / VSEPR thì phức hiện như phân tử thường.
   - Kiểm tra: `E2E` [Cu(H₂O)₆]²⁺ thay 1 phối tử → công thức đổi → Ctrl+Z trả lại.
   - Phụ thuộc: 21, 23. Tệp: `M/ui.js`, `M/render.js`, `M/view.html`, `M/en.js`, `tests/t_phantu.js`.
 
-- [ ] **Việc 25: cis/trans của phức trên giao diện** — S
+- [x] **Việc 25: cis/trans của phức trên giao diện** — S — xong 30/11/2026
   - Chấp nhận:
-    - [ ] Nhãn cis / trans cho MA₂B₂ vuông phẳng, MA₄B₂ bát diện; nút Đổi là một bước `History`; dạng khác báo không có.
+    - [x] Nhãn cis / trans cho MA₂B₂ vuông phẳng, MA₄B₂ bát diện; nút Đổi là một bước `History`; dạng khác báo không có.
   - Kiểm tra: `E2E` [PtCl₂(NH₃)₂] Đổi → nhãn trans.
   - Phụ thuộc: 24. Tệp: `M/ui.js`, `M/render.js`, `M/en.js`, `tests/t_phantu.js`.
 

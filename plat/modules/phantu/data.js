@@ -69,5 +69,7 @@ function pos(Z){ if(Z<=2) return Z===1?[1,1]:[18,1];
   return [k+1,per]; }
 /* bán kính ion (Å, Shannon 1976, số phối trí 6) – dùng cho tinh thể (đợt 4); khóa: kí hiệu + điện tích */
 const ION={'Na+':{el:'Na',q:1,r:1.02},'Cl-':{el:'Cl',q:-1,r:1.81}};
-window.PT_DATA={E,LIST,get,pos,ION};
+/* số oxi hóa thường gặp của nguyên tử trung tâm trong phức chất (đợt 4) */
+const OX={Cu:[1,2],Pt:[2,4],Co:[2,3],Zn:[2],Fe:[2,3],Ni:[2],Ag:[1]};
+window.PT_DATA={E,LIST,get,pos,ION,OX};
 })();

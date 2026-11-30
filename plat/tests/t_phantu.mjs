@@ -227,3 +227,34 @@ test('đợt 4 – tinh thể NaCl: số ion, vị trí trong ô gốc, đếm 4
   near(D.ION['Na+'].r + D.ION['Cl-'].r, 5.64 / 2, 0.02, 'r⁺ + r⁻ = a/2');
   assert.throws(() => CR.nacl(4));
 });
+
+test('đợt 4 – phức chất: 5 mẫu (số phối trí, hình học, công thức, điện tích), thay phối tử, cis/trans MA₂B₂ – MA₄B₂', () => {
+  const want = { cu_aq: [6, 'octahedral', '[Cu(H₂O)₆]²⁺', 2], cu_nh3: [4, 'square-planar', '[Cu(NH₃)₄]²⁺', 2], pt: [4, 'square-planar', '[PtCl₂(NH₃)₂]', 0],
+    co: [6, 'octahedral', '[CoCl₂(NH₃)₄]⁺', 1], zn: [4, 'tetrahedral', '[Zn(NH₃)₄]²⁺', 2] };
+  for (const [k, [cn, geo, f, q]] of Object.entries(want)) { const t = CR.CX_TPL[k].cx, x = CR.complex(t.geom, t.center, t.ligands), r = CR.cxMol(x), m = r.mol;
+    assert.equal(JSON.stringify([x.ligands.length, x.geom, CR.cxFormula(x), CR.charge(x), M.charge(m)]), JSON.stringify([cn, geo, f, q, q]), k);
+    assert.ok(M.check(m).ok, k + ' ' + JSON.stringify(M.check(m).issues));
+    // nguyên tử cho hướng vào tâm: liên kết cho – nhận từ nguyên tử cho tới nguyên tử trung tâm, độ dài = tổng bán kính cộng hóa trị
+    const dat = m.bonds.filter((b) => b.d); assert.equal(dat.length, cn, k + ' số liên kết cho – nhận');
+    dat.forEach((b) => { assert.equal(b.b, 0); near(G.dist(m, b.a, 0), D.get('Cu').rc * 0 + D.get(m.atoms[0].el).rc + D.get(m.atoms[b.a].el).rc, 1e-9, k); assert.equal(r.map[b.a] >= 0, true); });
+    // góc giữa các liên kết cho – nhận đúng hình học (bát diện, vuông phẳng 90° / 180°, tứ diện 109,5°)
+    const ang = []; for (let i = 0; i < dat.length; i++) for (let j = i + 1; j < dat.length; j++) ang.push(Math.round(G.angle(m, dat[i].a, 0, dat[j].a) * 10) / 10);
+    const set = [...new Set(ang)].sort((a, b) => a - b).join(); assert.equal(set, geo === 'tetrahedral' ? '109.5' : '90,180', k + ' góc'); }
+  // thay 4 H₂O bằng NH₃ trong [Cu(H₂O)₆]²⁺
+  let x = CR.complex('octahedral', { el: 'Cu', ox: 2 }, Array(6).fill('H2O')); for (const i of [0, 1, 2, 3]) x = CR.replaceLigand(x, i, 'NH3');
+  assert.equal(CR.cxFormula(x), '[Cu(NH₃)₄(H₂O)₂]²⁺'); assert.equal(CR.charge(x), 2);
+  x = CR.replaceLigand(x, 4, 'Cl'); assert.equal(CR.cxFormula(x), '[CuCl(NH₃)₄(H₂O)]⁺'); assert.equal(CR.charge(x), 1);
+  x = CR.replaceLigand(x, 5, 'OH'); assert.equal(CR.cxFormula(x), '[CuCl(OH)(NH₃)₄]'); assert.equal(CR.replaceLigand(x, 9, 'NH3'), null); assert.equal(CR.replaceLigand(x, 0, 'CN'), null);
+  // đồng phân
+  const pt = CR.CX_TPL.pt.cx, co = CR.CX_TPL.co.cx;
+  assert.equal(CR.isomer(pt).type, 'cis'); const pt2 = CR.flipIsomer(pt); assert.equal(CR.isomer(pt2).type, 'trans'); assert.equal(CR.isomer(CR.flipIsomer(pt2)).type, 'cis');
+  assert.equal(CR.cxFormula(pt2), '[PtCl₂(NH₃)₂]', 'đổi đồng phân không đổi công thức');
+  assert.equal(CR.isomer(co).type, 'trans'); const co2 = CR.flipIsomer(co); assert.equal(CR.isomer(co2).type, 'cis'); assert.equal(CR.isomer(CR.flipIsomer(co2)).type, 'trans');
+  assert.equal(JSON.stringify(['cu_aq', 'zn', 'cu_nh3'].map((k) => CR.isomer(CR.CX_TPL[k].cx).why)), JSON.stringify(['same', 'tet', 'same']));
+  assert.equal(CR.isomer(CR.complex('octahedral', { el: 'Co', ox: 3 }, ['NH3', 'NH3', 'NH3', 'Cl', 'Cl', 'Cl'])).why, 'form', 'MA₃B₃ (fac/mer) ngoài phạm vi');
+  assert.equal(CR.flipIsomer(CR.CX_TPL.zn.cx), null);
+  // trans trong bát diện: hai Cl đối diện, góc Cl–Co–Cl 180°; cis 90°
+  const ang = (cx) => { const r = CR.cxMol(cx), m = r.mol, cl = m.atoms.map((a, i) => (a.el === 'Cl' ? i : -1)).filter((i) => i > 0); return Math.round(G.angle(m, cl[0], 0, cl[1])); };
+  assert.equal(ang(co) + '/' + ang(co2), '180/90');
+  assert.throws(() => CR.complex('octahedral', { el: 'Cu', ox: 2 }, ['H2O']));
+});

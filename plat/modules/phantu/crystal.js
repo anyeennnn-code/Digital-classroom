@@ -47,5 +47,67 @@ function formula(cell){ const c=countCell(cell), na=c.Na?c.Na.total:0, cl=c.Cl?c
   const g=(x,y)=>y?g(y,x%y):x, k=g(Math.round(na),Math.round(cl)); const s=n=>n>1?String(n).split('').map(d=>'₀₁₂₃₄₅₆₇₈₉'[+d]).join(''):'';
   return 'Na'+s(Math.round(na)/k)+'Cl'+s(Math.round(cl)/k); }
 
-window.PT_CRYSTAL={A_NACL:A_NACL,W:W,SITES:SITES,nacl:nacl,countCell:countCell,neighbors:neighbors,inner:inner,edges:edges,toMol:toMol,formula:formula};
+/* ================= Phức chất (Việc 23) =================
+   Phức: {geom, center:{el, ox}, ligands:[khóa phối tử theo vị trí]}. Vị trí theo hình học:
+   tứ diện 4 hướng (±1, ±1, ±1) xen kẽ; vuông phẳng +x, +y, −x, −y; bát diện +x, +y, −x, −y, +z, −z (vị trí i và opp[i] đối diện nhau).
+   Phối tử một càng: H₂O, NH₃, Cl⁻, OH⁻ (theo ví dụ của chương trình); nguyên tử cho hướng vào nguyên tử trung tâm, liên kết cho – nhận (d = 1).
+   Khoảng cách M – nguyên tử cho = tổng bán kính cộng hóa trị (Cordero 2008), gần đúng giá trị thực nghiệm (Cu–N 2,03 Å, Co–N 1,97 Å). */
+const LIG={H2O:{n:'H₂O',f:'H₂O',donor:'O',q:0,poly:true},NH3:{n:'NH₃',f:'NH₃',donor:'N',q:0,poly:true},
+  Cl:{n:'Cl⁻',f:'Cl',donor:'Cl',q:-1,poly:false},OH:{n:'OH⁻',f:'OH',donor:'O',q:-1,poly:true}};
+/* thứ tự viết phối tử trong công thức: phối tử anion trước, rồi phối tử trung hòa (NH₃ trước H₂O) */
+const LORD=['Cl','OH','NH3','H2O'];
+const s3=1/Math.sqrt(3);
+const GEO={tetrahedral:{n:'Tứ diện',d:[[s3,s3,s3],[-s3,-s3,s3],[-s3,s3,-s3],[s3,-s3,-s3]],opp:null},
+  'square-planar':{n:'Vuông phẳng',d:[[1,0,0],[0,1,0],[-1,0,0],[0,-1,0]],opp:[2,3,0,1]},
+  octahedral:{n:'Bát diện',d:[[1,0,0],[0,1,0],[-1,0,0],[0,-1,0],[0,0,1],[0,0,-1]],opp:[2,3,0,1,5,4]}};
+function complex(geom,center,ligands){ const g=GEO[geom]; if(!g) throw new Error('Hình học không hỗ trợ: '+geom);
+  if(!Array.isArray(ligands)||ligands.length!==g.d.length) throw new Error('Cần '+g.d.length+' phối tử');
+  ligands.forEach(l=>{ if(!LIG[l]) throw new Error('Phối tử không hỗ trợ: '+l); });
+  return {geom:geom,center:{el:center.el,ox:center.ox},ligands:ligands.slice()}; }
+const cxClone=cx=>({geom:cx.geom,center:{el:cx.center.el,ox:cx.center.ox},ligands:cx.ligands.slice()});
+function replaceLigand(cx,pos,lig){ if(!LIG[lig]||pos<0||pos>=cx.ligands.length) return null; const o=cxClone(cx); o.ligands[pos]=lig; return o; }
+const cxCharge=cx=>cx.center.ox+cx.ligands.reduce((s,l)=>s+LIG[l].q,0);
+const SUBD='₀₁₂₃₄₅₆₇₈₉', SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const subN=n=>n>1?String(n).split('').map(c=>SUBD[+c]).join(''):'';
+const qStr=q=>q?(Math.abs(q)>1?String(Math.abs(q)).split('').map(c=>SUPD[+c]).join(''):'')+(q>0?'⁺':'⁻'):'';
+/* công thức phức: [Cu(NH₃)₄(H₂O)₂]²⁺, [PtCl₂(NH₃)₂] */
+function cxFormula(cx){ const c={}; cx.ligands.forEach(l=>{ c[l]=(c[l]||0)+1; });
+  const body=LORD.filter(l=>c[l]).map(l=>{ const L=LIG[l]; return (L.poly&&(c[l]>1||l!=='Cl')?'('+L.f+')':L.f)+subN(c[l]); }).join('');
+  return '['+cx.center.el+body+']'+qStr(cxCharge(cx)); }
+/* đồng phân cis / trans: vuông phẳng MA₂B₂, bát diện MA₄B₂ – hai phối tử “ít” (B) cạnh nhau là cis, đối diện là trans */
+function isomer(cx){ const g=GEO[cx.geom], c={}; cx.ligands.forEach(l=>{ c[l]=(c[l]||0)+1; }); const ks=Object.keys(c);
+  if(!g.opp) return {type:null,why:'tet'};
+  if(ks.length<2) return {type:null,why:'same'};
+  const n=cx.ligands.length, ok=ks.length===2&&((n===4&&c[ks[0]]===2)||(n===6&&(c[ks[0]]===2||c[ks[1]]===2)));
+  if(!ok) return {type:null,why:'form'};
+  const B=n===4?ks[0]:(c[ks[0]]===2?ks[0]:ks[1]), A=ks[0]===B?ks[1]:ks[0], pos=cx.ligands.map((l,i)=>l===B?i:-1).filter(i=>i>=0);
+  return {type:g.opp[pos[0]]===pos[1]?'trans':'cis',A:A,B:B,pos:pos,form:n===4?'MA₂B₂':'MA₄B₂'}; }
+/* đổi cis ↔ trans: chuyển một phối tử B sang vị trí đối diện (trans) hoặc kề bên (cis) với phối tử B kia */
+function flipIsomer(cx){ const r=isomer(cx); if(!r.type) return null; const g=GEO[cx.geom], o=cxClone(cx), p=r.pos[0], q=r.pos[1];
+  let t; if(r.type==='cis') t=g.opp[p]; else t=o.ligands.findIndex((l,i)=>l===r.A&&i!==g.opp[p]);
+  o.ligands[t]=r.B; o.ligands[q]=r.A; return o; }
+/* phân tử cho bộ vẽ: nguyên tử trung tâm mang điện tích bằng số oxi hóa, phối tử anion mang điện tích −1 ở nguyên tử cho;
+   map[i] = vị trí phối tử của nguyên tử i (−1: nguyên tử trung tâm) */
+function cxMol(cx){ const D2=window.PT_DATA, g=GEO[cx.geom], atoms=[{el:cx.center.el,x:0,y:0,z:0,q:cx.center.ox}], bonds=[], map=[-1];
+  const add=(el,p,q,L)=>{ atoms.push({el:el,x:p[0],y:p[1],z:p[2],q:q||0}); map.push(L); return atoms.length-1; };
+  const cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], nz=v=>{ const l=Math.hypot(v[0],v[1],v[2])||1; return v.map(x=>x/l); };
+  cx.ligands.forEach((l,i)=>{ const L=LIG[l], u=g.d[i], d=D2.get(cx.center.el).rc+D2.get(L.donor).rc, P=u.map(x=>x*d);
+    const di=add(L.donor,P,L.q,i); bonds.push({a:di,b:0,o:1,d:1});
+    const p=nz(cr(u,Math.abs(u[2])<0.9?[0,0,1]:[1,0,0])), q=cr(u,p), H=(ang,phi,bl)=>{ const c=Math.cos(ang), sn=Math.sin(ang);
+      const v=[0,1,2].map(k=>u[k]*c+sn*(p[k]*Math.cos(phi)+q[k]*Math.sin(phi))); const hi=add('H',[P[0]+v[0]*bl,P[1]+v[1]*bl,P[2]+v[2]*bl],0,i); bonds.push({a:di,b:hi,o:1,d:0}); };
+    // góc giữa liên kết X–H và hướng ra ngoài u: NH₃ 70,5° (tứ diện quanh N), H₂O 52,25° (H–O–H 104,5°), OH⁻ 70°
+    if(l==='NH3') [0,1,2].forEach(k=>H(70.53*Math.PI/180,(k*120+30+i*17)*Math.PI/180,1.01));
+    else if(l==='H2O') [-1,1].forEach(sg=>H(52.25*Math.PI/180,(i*37)*Math.PI/180+(sg<0?Math.PI:0),0.96));
+    else if(l==='OH') H(70*Math.PI/180,(i*37)*Math.PI/180,0.96); });
+  return {mol:{atoms:atoms,bonds:bonds},map:map}; }
+/* mẫu phức chất (giáo viên chọn mẫu tứ diện [Zn(NH₃)₄]²⁺, [Cu(NH₃)₄]²⁺ vuông phẳng – 30/11/2026) */
+const CX_TPL={
+  cu_aq:{n:'Phức aqua của đồng(II)',cx:{geom:'octahedral',center:{el:'Cu',ox:2},ligands:['H2O','H2O','H2O','H2O','H2O','H2O']}},
+  cu_nh3:{n:'Phức amine của đồng(II)',cx:{geom:'square-planar',center:{el:'Cu',ox:2},ligands:['NH3','NH3','NH3','NH3']}},
+  pt:{n:'Phức của platinum(II)',cx:{geom:'square-planar',center:{el:'Pt',ox:2},ligands:['Cl','Cl','NH3','NH3']}},
+  co:{n:'Phức của cobalt(III)',cx:{geom:'octahedral',center:{el:'Co',ox:3},ligands:['NH3','NH3','NH3','NH3','Cl','Cl']}},
+  zn:{n:'Phức amine của kẽm(II)',cx:{geom:'tetrahedral',center:{el:'Zn',ox:2},ligands:['NH3','NH3','NH3','NH3']}}};
+
+window.PT_CRYSTAL={A_NACL:A_NACL,W:W,SITES:SITES,nacl:nacl,countCell:countCell,neighbors:neighbors,inner:inner,edges:edges,toMol:toMol,formula:formula,
+  LIG:LIG,GEO:GEO,CX_TPL:CX_TPL,complex:complex,replaceLigand:replaceLigand,charge:cxCharge,cxFormula:cxFormula,isomer:isomer,flipIsomer:flipIsomer,cxMol:cxMol,cxClone:cxClone};
 })();

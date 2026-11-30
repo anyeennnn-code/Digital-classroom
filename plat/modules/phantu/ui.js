@@ -173,7 +173,8 @@ ONHIDE['phan-tu']=()=>{ if(V) V.setSpin(false); };
 /* cho các tệp chế độ (build.js…): trạng thái, bộ vẽ và các hàm cập nhật giao diện */
 const EXT={get S(){ return S; },get V(){ return V; },info:info,persist:persist,emit:emit,renderLib:renderLib,T:T,saveFile:saveFile};
 window.PHANTU={open:open,setMode:setMode,addMode:addMode,onChange:onChange,get mode(){ return S.mode; },
-  /* chế độ riêng (không phải phân tử): phím hoàn tác của chế độ Dựng không chạy */ get exclusive(){ const md=modeOf(S.mode); return !!(md&&md.h.exclusive); },get modes(){ return MODES.map(x=>x.id); },
+  /* chế độ riêng (không phải phân tử, vd. đang xem tinh thể): các chế độ khác mờ đi */ get exclusive(){ const md=modeOf(S.mode); return !!(md&&md.h.exclusive); },
+  /* chế độ hiện tại tự lo phần name (vd. 'undo': phím hoàn tác, 'tags': nhãn trên hình) – tệp khác không can thiệp */ modeOwns(name){ const md=modeOf(S.mode); return !!(md&&md.h.owns&&md.h.owns.indexOf(name)>=0); },get modes(){ return MODES.map(x=>x.id); },
   get state(){ return {k:S.k,name:S.mol?dispName():S.name,auto:autoName(),topic:S.topic,style:S.style,labels:S.labels,lp:S.lp,mode:S.mode,sel:V?V.sel.slice():[],n:S.mol?S.mol.atoms.length:0}; },
   get view(){ return V; }, openKey:k=>{ init(); return openKey(k); }, measure:measure,
   /* cho kiểm thử: phân tử hiện tại */ mol:()=>S.mol};

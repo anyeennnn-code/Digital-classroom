@@ -86,9 +86,9 @@ Giáo viên duyệt spec mà chưa trả lời câu hỏi mở, nên kế hoạc
 
 **Checkpoint C:** NaCl 1/2/3 ô đúng, đếm ra 4 Na⁺ + 4 Cl⁻, 3×3×3 < 16 ms. — đạt 30/11/2026.
 
-- [ ] Việc 23: Phức chất — dựng mẫu, thay phối tử, công thức, đồng phân (hàm thuần)
-- [ ] Việc 24: Giao diện phức chất và thay phối tử
-- [ ] Việc 25: cis/trans của phức trên giao diện
+- [x] Việc 23: Phức chất — dựng mẫu, thay phối tử, công thức, đồng phân (hàm thuần)
+- [x] Việc 24: Giao diện phức chất và thay phối tử
+- [x] Việc 25: cis/trans của phức trên giao diện
 - [ ] Việc 26: Lưu tệp, PNG, NoteMath cho tinh thể và phức
 - [ ] Việc 27: Mẫu tinh thể kim loại (mở rộng, cắt được)
 - [ ] Việc 28: Hoàn thiện đợt 4

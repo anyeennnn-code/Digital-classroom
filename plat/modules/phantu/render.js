@@ -107,9 +107,12 @@ function create(cv,cb){
       else if(it.t==='l'){ const e=it.e; c.strokeStyle=e.c||tok('--muted')||'#888'; c.lineWidth=(e.w||1.2)*dpr; c.setLineDash(e.dash?[5*dpr,4*dpr]:[]); c.beginPath(); c.moveTo(it.p[0],it.p[1]); c.lineTo(it.q[0],it.q[1]); c.stroke(); c.setLineDash([]); }
     });
     // nhãn trên liên kết (Việc 15: cis / trans), đặt lệch khỏi trung điểm liên kết để không che liên kết
-    (V.tags||[]).forEach(tg=>{ const b=m.bonds[tg.k]; if(!b) return; const p=PJ[b.a], q=PJ[b.b]; if(!p||!q) return;
+    // nhãn đặt ở nguyên tử (tg.a, vd. cis / trans của phức chất – đợt 4): ngay trên quả cầu
+    (V.tags||[]).forEach(tg=>{ let x, y;
+      if(tg.a!=null){ const p=PJ[tg.a]; if(!p) return; x=p[0]; y=p[1]-Math.max(2*dpr,RA[tg.a])-14*dpr; }
+      else { const b=m.bonds[tg.k]; if(!b) return; const p=PJ[b.a], q=PJ[b.b]; if(!p||!q) return;
       const mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2, dx=q[0]-p[0], dy=q[1]-p[1], l=Math.hypot(dx,dy)||1, nx=-dy/l, ny=dx/l, sg=ny>0?-1:1, off=18*dpr;
-      const x=mx+nx*off*sg, y=my+ny*off*sg; c.font='700 '+(12*dpr)+'px system-ui,sans-serif'; const w=c.measureText(tg.t).width+12*dpr, h=19*dpr;
+      x=mx+nx*off*sg; y=my+ny*off*sg; } c.font='700 '+(12*dpr)+'px system-ui,sans-serif'; const w=c.measureText(tg.t).width+12*dpr, h=19*dpr;
       c.fillStyle=tg.c||accent; c.beginPath(); if(c.roundRect) c.roundRect(x-w/2,y-h/2,w,h,9*dpr); else c.rect(x-w/2,y-h/2,w,h); c.fill();
       c.fillStyle='#FFFFFF'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(tg.t,x,y+0.5*dpr); });
     // số đo của các nguyên tử đang chọn
