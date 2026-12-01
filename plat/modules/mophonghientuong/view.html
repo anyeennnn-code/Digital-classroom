@@ -64,6 +64,11 @@
 @media (max-width:820px){ #v-mo-phong .mp2-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:none} #v-mo-phong .z{grid-area:auto!important}
   #v-mo-phong .z1{order:1} #v-mo-phong .z2{order:2} #v-mo-phong .z3{order:3} #v-mo-phong .z4{order:4} #v-mo-phong .z7{order:5} #v-mo-phong .z5{order:6} #v-mo-phong .z6{order:7} #v-mo-phong .z9{order:9}
   #v-mo-phong .mp2-stage{grid-template-columns:1fr} #v-mo-phong .mp2-cv{height:240px} #v-mo-phong .mp2[data-screen="obs"] .mp2-grid{grid-template-areas:none} }
+/* Phiên bản 110: khi khung máy tính bên phải mở (body.calc-side), bố trí theo bề rộng vùng còn lại (ngưỡng màn hình − 132 px) */
+body.calc-side #v-mo-phong{container-type:inline-size;container-name:view}
+@container view (max-width:968px){ body.calc-side #v-mo-phong .mp2{grid-template-columns:1fr} body.calc-side #v-mo-phong .mp2-lib{position:static;max-height:260px} }
+@container view (max-width:688px){ body.calc-side #v-mo-phong .mp2-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:none} body.calc-side #v-mo-phong .z{grid-area:auto!important} body.calc-side #v-mo-phong .z1{order:1} body.calc-side #v-mo-phong .z2{order:2} body.calc-side #v-mo-phong .z3{order:3} body.calc-side #v-mo-phong .z4{order:4} body.calc-side #v-mo-phong .z7{order:5} body.calc-side #v-mo-phong .z5{order:6} body.calc-side #v-mo-phong .z6{order:7} body.calc-side #v-mo-phong .z9{order:9} body.calc-side #v-mo-phong .mp2-stage{grid-template-columns:1fr} }
+#v-mo-phong #mpTask:not([hidden]){margin-top:10px}
 </style>
 <section class="view" id="v-mo-phong" hidden>
   <div class="vhead"><div><h1>Mô phỏng</h1><p>Quan sát hiện tượng, đổi từng đại lượng để thấy mối liên hệ, xem quá trình diễn ra theo thời gian rồi tự giải thích. Có KHTN, Vật lí, Hóa học, Sinh học và Toán. Muốn đo bằng dụng cụ và làm đúng quy trình, dùng phân hệ Thí nghiệm ảo.</p></div><div class="seg" id="mpSubj" aria-label="Môn học"></div></div>

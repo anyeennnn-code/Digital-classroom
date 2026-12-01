@@ -96,3 +96,13 @@ Cập nhật: `BITEX_EXPORT_ORIGINS='https://557b50d1-da9b-4161-a92c-fc68e415b0e
 ## Đồng bộ 28/11/2026 (phiên bản 105)
 
 fx-580VN X lấy từ nhánh `codex/bugs-2111` của BITEX (commit `3a826ae`, bản qa.1 đã phát hành trên website; `main` vẫn ở `4060792`). Cổng `bridge.js` không đổi. Khi BITEX gộp vào `main`: `BITEX_EXPORT_ORIGINS='…' python3 tools/emu_sync.py fx580vnx` (không cần bản clone).
+
+## Chiều ngược: nhiệm vụ máy tính từ Mô phỏng, Thí nghiệm ảo (01/12/2026, phiên bản 110)
+
+Đặc tả: `docs/lien-ket/SPEC.md` (F4–F8). Cổng của BITEX chỉ đọc nên trang **không nhập số liệu thay học sinh**:
+
+- `calc/task.js` (`CALC_TASK`, hàm thuần): `norm` (≤ 80 dòng hai biến, 160 dòng một biến), `regress` (đúng dạng 8 kiểu thống kê của máy), `compare` (so `data` của lệnh export từng dòng, sai số tương đối 1e-6; fx-880BTG PLUS chỉ xét 1 biến / 2 biến vì kiểu hồi quy chọn lúc tính), `checkCoef` (a, b, c, r hoặc x̄, σx đúng tới 3 chữ số có nghĩa), `keySteps` / `allKeys` (dãy phím: MENU 6 [▼] kiểu, cột x mỗi số `=`, ▶ rồi ▲ n lần, cột y; fx-880BTG PLUS HOME 2 1|2, EXE).
+- Giao diện nhiệm vụ (`CALC_TASKUI`, cũng qua `CALC_EMU.task(nhiệm vụ, {from, label, host})`): bảng số liệu, Chỉ phím (`bitex:'highlight'`), Kiểm tra số liệu (`bitex:'export'`, ✓ / ✗ từng dòng), ô hệ số, câu hỏi ý nghĩa.
+- Màn ≥ 1280 px CSS: khung máy tính bên phải (`calc/side.js`, iframe riêng `#calcSideFrame`, rộng `clamp(340, 0,49 × chiều cao khung + 24, 460)` px); màn hẹp hơn: chuyển sang `#may-tinh`, dải `#emuTask`, nút Quay lại (`PHS.back`).
+- `CALC_EMU.ask(khung)`, `CALC_EMU.hl(phím, khung)` nhận khung làm tham số (mặc định `#emuFrame`).
+- Trình tự phím đã thử trên cả hai bản giả lập (kiểm thử `tests/t_lienket.js` nhập bằng bấm phím thật rồi đọc lại qua cổng).

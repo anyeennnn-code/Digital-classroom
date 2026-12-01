@@ -22,7 +22,7 @@ const MSG={ port:'Chưa đọc được số liệu từ bản giả lập: cổ
   msg:'Đã gửi sang ToánPad; hệ vô nghiệm hoặc vô số nghiệm nên không có giao điểm.',
   home:'Máy đang ở màn hình chọn ứng dụng. Hãy mở Ptính thường, Bảng giá trị, Thống kê, Ptrình hoặc Bất Ptrình, nhập số liệu rồi gửi lại.' };
 let seq=0;
-function ask(){ return new Promise(res=>{ const w=fr.contentWindow; if(!w||!fr.getAttribute('src')){ res(null); return; } const id='e'+(++seq)+'.'+Date.now();
+function ask(f){ f=f||fr; return new Promise(res=>{ const w=f.contentWindow; if(!w||!f.getAttribute('src')){ res(null); return; } const id='e'+(++seq)+'.'+Date.now();
   const on=e=>{ const d=e.data; if(e.source!==w||!d||d.bitex!=='export'||d.id!==id) return; clearTimeout(t); removeEventListener('message',on); res(d); };
   const t=setTimeout(()=>{ removeEventListener('message',on); res(null); },1500);
   addEventListener('message',on); try{ w.postMessage({ bitex:'export', id:id },'*'); }catch(e){ clearTimeout(t); removeEventListener('message',on); res(null); } }); }
@@ -47,7 +47,7 @@ async function send(){ const b=$('#emuSend'); b.disabled=true;
 $('#emuSend').addEventListener('click',send);
 /* ---- Cách sửa lỗi thao tác: đọc lỗi qua cổng xuất (data.error), giải thích bằng EMU_FIX, tô sáng phím cần bấm (lệnh highlight) ---- */
 const box=$('#emuFix');
-function hl(keys){ try{ const w=fr.contentWindow; if(w) w.postMessage({ bitex:'highlight', id:'h'+Date.now(), keys:keys||[] },'*'); }catch(e){} }
+function hl(keys,f){ try{ const w=(f||fr).contentWindow; if(w) w.postMessage({ bitex:'highlight', id:'h'+Date.now(), keys:keys||[] },'*'); }catch(e){} }
 function closeFix(){ box.hidden=true; box.innerHTML=''; hl([]); }
 function showFix(r){
   box.classList.toggle('ok',!r); box.hidden=false;
@@ -70,5 +70,6 @@ async function fix(){ const b=$('#emuFixBtn'); b.disabled=true;
   catch(e){ PHS.err('calc',e,'cách sửa lỗi'); toast(I18N.t(MSG.format)); }
   finally{ b.disabled=false; } }
 $('#emuFixBtn').addEventListener('click',fix);
-window.CALC_EMU={ send:send, ask:ask, fix:fix, closeFix:closeFix,  models:M, current:()=>cur()&&cur().k, select:k=>{ if(M.some(m=>m.k===k)){ sel.value=k; store.set('calc.model',k); if(window.CALC_EMU) closeFix(); load(); } } };
+/* nhiệm vụ máy tính (task.js): CALC_EMU.task(nhiệm vụ, {from, label, host}); ask(khung), hl(phím, khung) dùng được cho khung bên phải (side.js) */
+window.CALC_EMU={ send:send, ask:ask, hl:hl, fix:fix, closeFix:closeFix, task:(t,o)=>window.CALC_TASKUI?CALC_TASKUI.task(t,o):false, taskClose:()=>{ if(window.CALC_TASKUI) CALC_TASKUI.close(); }, models:M, current:()=>cur()&&cur().k, select:k=>{ if(M.some(m=>m.k===k)){ sel.value=k; store.set('calc.model',k); if(window.CALC_EMU) closeFix(); load(); } } };
 })();

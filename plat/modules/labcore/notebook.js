@@ -2,7 +2,8 @@
    Bảng số đo có cột “Lần đo”; các cột đo do dụng cụ ghi (MEAS); cột tính do học sinh tự gõ công thức theo tên cột (ví dụ U/I);
    đồ thị đồng bộ với bảng, học sinh tự chọn trục và vùng khớp đường thẳng; hệ thống không tính sẵn cột kết luận.
    Dòng tổng hợp theo cấp học (MEAS.level): KHTN 6 không có; KHTN 7–9 trung bình; Vật lí 10–12 trung bình ± Δ; Hóa học, Sinh học độ lặp lại.
-   Nút Sao chép bảng (chữ cách nhau bằng tab). Nút sang Giả lập máy tính chỉ có khi PHS_FLAGS.thinghiem_casio bật (hiện đang tắt: không có nút, không có tin nhắn bitex).
+   Nút Sao chép bảng (chữ cách nhau bằng tab). Phiên bản 110 (docs/lien-ket/SPEC.md F8): nút “Mở trong ToánPad” (cờ thinghiem_toanpad) và “Xử lí trên máy tính CASIO” (cờ thinghiem_casio)
+   chỉ gửi số đo học sinh đã ghi theo trục đang chọn, không có đường lí thuyết; không có ở mức KHTN 6, cần ít nhất 2 lần đo.
    Dùng: NOTEBOOK.html(s, key, cfg) trong panel, NOTEBOOK.bind(el, s, key, cfg) sau khi gán innerHTML, NOTEBOOK.add(s, key, {cột: số}) khi ghi số đo.
    cfg = { cols:[{k:'U', l:'U', u:'V', dec:2, err:0.05}], level:'k6'|'k79'|'thpt'|'lap', x:'I', y:'U' (trục mặc định), hint, example,
            repeat:false khi mỗi lần đo ở một điều kiện khác (đường đặc trưng, đồ thị) – khi đó không có dòng trung bình }
@@ -35,6 +36,28 @@ function rowVals(d,cfg,r){ const v=Object.assign({},r); d.calc.forEach(c=>{ try{
 const fmt=(x,dec)=>typeof x==='number'&&isFinite(x)?vn(x,dec):'—';
 function fit(pts){ const n=pts.length; if(n<2) return null; let sx=0,sy=0,sxx=0,sxy=0,syy=0; pts.forEach(([x,y])=>{ sx+=x; sy+=y; sxx+=x*x; sxy+=x*y; syy+=y*y; }); const den=n*sxx-sx*sx; if(Math.abs(den)<1e-18) return null;
   const b=(n*sxy-sx*sy)/den, a=(sy-b*sx)/n, rd=Math.sqrt(den*(n*syy-sy*sy)); return {a:a,b:b,r:rd>0?(n*sxy-sx*sy)/rd:1}; }
+/* ---- phiên bản 110: sang ToánPad, Giả lập máy tính ---- */
+const FLG=k=>!!(window.PHS_FLAGS&&PHS_FLAGS[k]);
+function links(V,lv){ if(lv==='k6'||V.length<2) return ''; const T=I18N.t; let h='';
+  if(FLG('thinghiem_toanpad')&&window.TOANPAD) h+='<span data-keep><button type="button" class="btn sm go" data-nb-tp>'+esc(T('Mở trong ToánPad'))+'</button></span>';
+  if(FLG('thinghiem_casio')&&window.CALC_EMU) h+='<span data-keep><button type="button" class="btn sm go" data-nb-cs>'+esc(T('Xử lí trên máy tính CASIO'))+'</button></span>';
+  return h; }
+function axisData(d,cfg,round){ const C=colsOf(d,cfg), V=d.rows.map(r=>rowVals(d,cfg,r)), ax=d.ax||{x:cfg.x||C[0].k,y:cfg.y||(C[1]||C[0]).k}, cx=C.find(c=>c.k===ax.x)||C[0], cy=C.find(c=>c.k===ax.y)||C[1]||C[0];
+  const r=(v,c)=>round?+(+v).toFixed(c.dec):v;
+  const P=V.map(v=>[v[cx.k],v[cy.k]]).filter(p=>typeof p[0]==='number'&&typeof p[1]==='number'&&isFinite(p[0])&&isFinite(p[1])).map(p=>[r(p[0],cx),r(p[1],cy)]);
+  const nm=c=>(c.calc?c.k:c.l)+(c.u?' ('+c.u+')':''); return {P:P,cx:cx,cy:cy,lx:nm(cx),ly:nm(cy),one:C.length<2}; }
+function label(s){ const b=s&&s.bench, x=(s&&s.x)||{}; return x['title_'+b]||x['tpl_'+b]||I18N.t('Thí nghiệm ảo'); }
+function taskHost(box){ let h=document.getElementById('nbTask'); const out=box.closest('#bdOut')||box.parentNode;
+  if(!h){ h=document.createElement('div'); h.id='nbTask'; h.hidden=true; }
+  if(h.previousElementSibling!==out&&out&&out.parentNode) out.parentNode.insertBefore(h,out.nextSibling); return h; }
+function toTP(s,key,cfg){ const d=st(s,key), A=axisData(d,cfg,false), T=I18N.t; if(A.P.length<2){ toast(T('Cần ít nhất 2 lần đo.')); return; }
+  const from=typeof curView!=='undefined'&&curView?curView:'thi-nghiem'; PHS.back.set(from,label(s));
+  if(A.one) toToanPad({toanpad:'stat',kind:'one',rows:A.P.map(p=>[p[0],0,1])});
+  else { toToanPad({toanpad:'graphData',funcs:[],points:[A.P]}); toToanPad({toanpad:'stat',kind:'two',rows:A.P.map(p=>[p[0],p[1],1]),reg:'lin',lab:{x:A.lx,y:A.ly}}); } }
+function toCS(box,s,key,cfg){ const d=st(s,key), A=axisData(d,cfg,true), T=I18N.t; if(A.P.length<2){ toast(T('Cần ít nhất 2 lần đo.')); return; }
+  const from=typeof curView!=='undefined'&&curView?curView:'thi-nghiem', t=A.one?{kind:'stat',title:label(s),cols:[A.lx],rows:A.P.map(p=>[p[0]]),reg:'1var'}
+    :{kind:'stat',title:label(s),cols:[A.lx,A.ly],rows:A.P,reg:'linear',ask:T('Hệ số b của y = a + bx là độ dốc của đồ thị {y} theo {x}. Đại lượng nào của thí nghiệm được suy ra từ b?',{x:A.lx,y:A.ly})};
+  CALC_EMU.task(t,{from:from,label:label(s),host:taskHost(box)}); }
 /* ---- giao diện ---- */
 function html(s,key,cfg){ const d=st(s,key), C=colsOf(d,cfg), V=d.rows.map(r=>rowVals(d,cfg,r)), lv=cfg.level||'k79', T=I18N.t;
   let h='<div class="nb" data-nb="'+esc(key)+'"><h3>'+esc(T('Sổ thí nghiệm'))+'</h3>';
@@ -50,7 +73,7 @@ function html(s,key,cfg){ const d=st(s,key), C=colsOf(d,cfg), V=d.rows.map(r=>ro
   if(lv==='k6') h+='<p class="hint">'+esc(T('Đọc đúng số chỉ của dụng cụ theo độ chia nhỏ nhất; lớp 6 không yêu cầu tính sai số.'))+'</p>';
   h+='<div class="row nbcalc"><input type="text" class="nbn" placeholder="'+esc(T('Tên cột'))+'" aria-label="'+esc(T('Tên cột tính'))+'" style="width:96px"><input type="text" class="nbe" placeholder="'+esc(T('Công thức, ví dụ'))+' '+esc(cfg.example||'')+'" aria-label="'+esc(T('Công thức của cột tính'))+'" style="flex:1;min-width:120px"><button type="button" class="btn sm" data-nb-add>'+esc(T('Thêm cột tính'))+'</button></div><p class="hint nbmsg" hidden></p>';
   h+='<div class="row"><button type="button" class="btn sm" data-nb-undo'+(V.length?'':' disabled')+'>'+esc(T('Xóa lần đo cuối'))+'</button><button type="button" class="btn sm" data-nb-clr'+(V.length?'':' disabled')+'>'+esc(T('Xóa bảng'))+'</button><span data-keep><button type="button" class="btn sm" data-nb-copy'+(V.length?'':' disabled')+'>'+esc(T('Sao chép bảng'))+'</button></span>'
-    +(window.PHS_FLAGS&&PHS_FLAGS.thinghiem_casio?'':'')+'<label class="lab" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-nb-quiet'+(window.MEAS&&MEAS.quiet(s)?' checked':'')+'> '+esc(T('Làm quen dụng cụ (tắt nhiễu)'))+'</label></div>';
+    +links(V,lv)+'<label class="lab" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-nb-quiet'+(window.MEAS&&MEAS.quiet(s)?' checked':'')+'> '+esc(T('Làm quen dụng cụ (tắt nhiễu)'))+'</label></div>';
   if(V.length>=2){ const opt=sel=>C.map(c=>'<option value="'+esc(c.k)+'"'+(c.k===sel?' selected':'')+'>'+esc(c.calc?c.k:c.l)+'</option>').join(''), ax=d.ax||{x:cfg.x||C[0].k,y:cfg.y||(C[1]||C[0]).k};
     h+='<div data-keep><div class="row nbax"><label class="lab">'+esc(T('Trục ngang'))+' <select data-nb-x>'+opt(ax.x)+'</select></label><label class="lab">'+esc(T('Trục đứng'))+' <select data-nb-y>'+opt(ax.y)+'</select></label></div>'
       +'<canvas class="chart" data-nb-ch style="height:190px" aria-label="'+esc(T('Đồ thị số đo'))+'"></canvas>'
@@ -73,6 +96,8 @@ function bind(el,s,key,cfg){ const box=el.querySelector('.nb[data-nb="'+(window.
     const done=()=>toast(T('Đã sao chép bảng (dán vào Excel, Word hoặc NoteMath).'));
     const fb=()=>{ const ta=document.createElement('textarea'); ta.value=txt; ta.style.cssText='position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); done(); }catch(e){ toast(T('Không sao chép được. Hãy chọn bảng rồi bấm Ctrl+C.')); } ta.remove(); };
     try{ navigator.clipboard.writeText(txt).then(done,fb); }catch(e){ fb(); } window.__nbCopied=txt; };
+  const tb=box.querySelector('[data-nb-tp]'); if(tb) tb.onclick=PHS.guard('labcore',()=>toTP(s,key,cfg),'mở trong ToánPad');
+  const cb2=box.querySelector('[data-nb-cs]'); if(cb2) cb2.onclick=PHS.guard('labcore',()=>toCS(box,s,key,cfg),'xử lí trên máy tính');
   const cv=box.querySelector('[data-nb-ch]'); if(!cv) return; const C=colsOf(d,cfg), V=d.rows.map(r=>rowVals(d,cfg,r));
   const xs=box.querySelector('[data-nb-x]'), ys=box.querySelector('[data-nb-y]'), fo=box.querySelector('[data-nb-fit]'), fa=box.querySelector('[data-nb-fa]'), fb2=box.querySelector('[data-nb-fb]');
   const upd=()=>{ d.ax={x:xs.value,y:ys.value}; d.fit={on:fo.checked,a:Math.max(1,+fa.value||1),b:Math.max(1,+fb2.value||V.length)}; draw(); };
@@ -87,5 +112,5 @@ function bind(el,s,key,cfg){ const box=el.querySelector('.nb[data-nb="'+(window.
     const [x0,x1]=pad(Math.min(...X),Math.max(...X)), [y0,y1]=pad(Math.min(...Y),Math.max(...Y));
     drawChart(cv,{x0:x0,x1:x1,y0:y0,y1:y1,series:ser,xlab:(cx.calc?cx.k:cx.l)+(cx.u?' ('+cx.u+')':''),ylab:(cy.calc?cy.k:cy.l)+(cy.u?' ('+cy.u+')':'')}); }
   draw(); }
-window.NOTEBOOK={html:html,bind:bind,add:add,state:st,evalExpr:evalExpr,compile:compile,fit:fit,rows:(s,key,cfg)=>{ const d=st(s,key); return d.rows.map(r=>rowVals(d,cfg||{cols:[]},r)); }};
+window.NOTEBOOK={axisData:(s,key,cfg,round)=>axisData(st(s,key),cfg,round),html:html,bind:bind,add:add,state:st,evalExpr:evalExpr,compile:compile,fit:fit,rows:(s,key,cfg)=>{ const d=st(s,key); return d.rows.map(r=>rowVals(d,cfg||{cols:[]},r)); }};
 })();

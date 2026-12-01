@@ -358,6 +358,10 @@ INIT.stat=function(){ regBoxes(); setMode1('table'); setMode2('table'); stForm('
 function statImport(d){
   const rep=r=>{ const k=Math.round(+r[2]); return isFinite(k)?Math.max(0,Math.min(5000,k)):1; };
   const rows=(d.rows||[]).filter(r=>r&&isFinite(r[0])&&r[0]!==null&&(d.kind!=='two'||(isFinite(r[1])&&r[1]!==null)));
+  /* nhãn hai cột (Mô phỏng, Thí nghiệm ảo gửi {lab:{x,y}}): dòng chú thích trên bảng hai biến; nhập số liệu mới không có nhãn thì bỏ dòng cũ */
+  if(d.kind==='two'){ let lb=document.getElementById('st2Lab'); const box=document.getElementById('st2Box');
+    if(d.lab&&(d.lab.x||d.lab.y)&&box){ if(!lb){ lb=document.createElement('p'); lb.id='st2Lab'; lb.className='hint st-lab'; box.parentNode.insertBefore(lb,box); } lb.textContent='x: '+String(d.lab.x||'x')+' · y: '+String(d.lab.y||'y'); }
+    else if(lb) lb.remove(); }
   if(d.kind==='two'){ const L=[]; rows.forEach(r=>{ for(let j=0;j<rep(r);j++) L.push(vn(r[0])+'; '+vn(r[1])); });
     $('#st2').value=L.join('\n'); mode2='list'; setMode2('table');
     if(d.reg&&REGS.some(R=>R[0]===d.reg)){ regSel=new Set([d.reg]); regBoxes(); stat2(); }

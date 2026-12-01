@@ -1,0 +1,166 @@
+// Phiên bản 110 – kết nối Mô phỏng, Thí nghiệm ảo với ToánPad và Giả lập máy tính (docs/lien-ket/SPEC.md).
+// Mô phỏng → ToánPad (mục Toán: đồ thị; mục Lý: thống kê hai biến có nhãn, nút Quay lại giữ các lần ghi), Thí nghiệm ảo → ToánPad,
+// nhiệm vụ máy tính ở khung bên phải (màn ≥ 1280 px: bề rộng theo máy, bố cục theo vùng còn lại, Chỉ phím, nhập số bằng bấm phím thật, Kiểm tra số liệu ✓ / ✗, hệ số a, b, r),
+// đường chuyển trang (màn hẹp), fx-880BTG PLUS, tắt cờ thì không còn dấu vết (không nút, không tin nhắn bitex / ToánPad), English, tối, 400 px.
+// Cổng bản giả lập chỉ trả lời origin khai báo trong thẻ meta: máy chủ kiểm thử thay thẻ đó bằng origin của chính nó.
+// Chạy trong thư mục plat sau khi dựng: node tests/t_lienket.js
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const results = [];
+const check = (name, pass, detail = '') => { results.push(pass); console.log(`${pass ? '✔' : '✘'} ${name}${detail && !pass ? ' — ' + detail : ''}`); };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
+const root = path.resolve('dist');
+const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); const f = path.join(root, u);
+  if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+  let body = fs.readFileSync(f);
+  if (/^\/emu\/[^/]+\/index\.html$/.test(u)) body = Buffer.from(body.toString('utf8').replace(/name="bitex-export-origins" content="[^"]*"/, `name="bitex-export-origins" content="http://${q.headers.host}"`));
+  r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(body); });
+
+(async () => {
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const base = `http://127.0.0.1:${srv.address().port}/`;
+  const b = await chromium.launch(); const errs = [];
+  const open = async (opt = {}) => { const ctx = await b.newContext({ viewport: opt.vp || { width: 1920, height: 1080 }, colorScheme: opt.dark ? 'dark' : 'light' }); const p = await ctx.newPage();
+    p.on('pageerror', (e) => errs.push(e.message));
+    await p.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
+    await p.addInitScript((o) => { try { localStorage.setItem('phs.tour.seen', JSON.stringify({ all: 1 })); if (o.model) localStorage.setItem('phs.calc.model', JSON.stringify(o.model)); if (o.lang) localStorage.setItem('phs.lang', JSON.stringify(o.lang)); } catch (e) {}
+      if (o.off) window.PHS_FLAGS = { mophong_toanpad: false, mophong_casio: false, thinghiem_toanpad: false, thinghiem_casio: false, stem_toanpad: false };
+      window.__bitex = 0; window.__tpMsg = 0; const pm = Window.prototype.postMessage; Window.prototype.postMessage = function (m) { try { if (m && m.bitex) window.__bitex++; if (m && m.toanpad && !/^(lang|theme|rects)$/.test(m.toanpad)) window.__tpMsg++; } catch (e) {} return pm.apply(this, arguments); }; }, opt);
+    await p.goto(base + 'index.html' + (opt.hash || '#mo-phong')); await p.waitForTimeout(600); return p; };
+  const openItem = async (p, id) => { await p.evaluate((id) => { location.hash = 'mo-phong'; }, id); await p.waitForTimeout(150); await p.evaluate((id) => MOPHONG.openItem(MOPHONG.items.find((x) => x.id === id)), id); await p.waitForTimeout(200); };
+  const rec = (p, k, vals) => p.evaluate(([k, vals]) => { const S = MPS2.state; vals.forEach((v) => { S.p[k] = v; MPS2.record(); }); return S.recs.length; }, [k, vals]);
+  const tpFrame = async (p) => { for (let i = 0; i < 60; i++) { const h = await p.$('#tpFrame'); const t = h && await h.contentFrame(); if (t && await t.$('#st2Tbl').catch(() => null)) { await p.waitForTimeout(700); return t; } await p.waitForTimeout(200); } return null; };
+  const emuF = (p, sel) => p.frames().find((f) => { const e = f.parentFrame() && f.name !== undefined && f.url().includes('/emu/'); return e && (!sel || f === sel); });
+  const sideFrame = async (p) => { for (let i = 0; i < 80; i++) { const h = await p.$('#calcSideFrame'); const f = h && await h.contentFrame(); if (f && await f.$('#keypad .key').catch(() => null)) { await p.waitForTimeout(400); return f; } await p.waitForTimeout(150); } return null; };
+  const tap = async (f, keys) => { const is880 = f.url().includes('fx880plus'); const MAP = { menu: 'home', equals: 'exe', 'cursor-right': 'right', 'cursor-up': 'up', 'cursor-down': 'down', dot: 'dot' };
+    for (const k of keys) { const sel = is880 ? `#keypad .key[data-key="${MAP[k] || k}"]` : `#keypad .key[data-action="${k}"], #keypad .key[data-digit="${k}"]`;
+      const ok = await f.$eval(sel, (e) => { e.click(); return true; }).catch(() => false); if (!ok) throw new Error('không có phím ' + k); await f.waitForTimeout(25); } };
+  const numK = (v) => { const out = []; let s = String(v); if (s[0] === '-') { out.push('negative'); s = s.slice(1); } for (const ch of s) out.push(ch === '.' ? 'dot' : ch); return out; };
+  const enter = async (f, model, reg, rows) => { const two = rows[0].length > 1; const is880 = /880/.test(model);
+    const R = { '1var': [0, '1'], linear: [0, '2'], quad: [0, '3'], log: [0, '4'], 'exp-e': [1, '1'], 'exp-ab': [1, '2'], power: [1, '3'], inverse: [1, '4'] }[reg];
+    await tap(f, is880 ? ['menu', '2', two ? '2' : '1'] : ['menu', '6'].concat(R[0] ? ['cursor-down'] : [], [R[1]]));
+    for (const r of rows) await tap(f, numK(r[0]).concat(['equals']));
+    if (two) { await tap(f, ['cursor-right'].concat(rows.map(() => 'cursor-up'))); for (const r of rows) await tap(f, numK(r[1]).concat(['equals'])); } };
+
+  // ===== 1. Mô phỏng Toán → ToánPad =====
+  let p = await open();
+  await openItem(p, 'toan.ds.ham-bac-hai');
+  let r = await p.evaluate(() => ({ tp: !!document.querySelector('#mp2TP'), cs: !!document.querySelector('#mp2CS'), msgs: MPS2.tpMsgs() }));
+  check('Mục Toán (hàm bậc hai): có nút Mở trong ToánPad, Xử lí trên máy tính CASIO; tin nhắn là đồ thị theo tham số đang chọn', r.tp && r.cs && r.msgs.length === 1 && r.msgs[0].expr === 'x^2-2*x-3', JSON.stringify(r));
+  await p.click('#mp2TP'); let t = await tpFrame(p);
+  r = await t.evaluate(() => [...document.querySelectorAll('#flist input[type=text]')].map((i) => i.value));
+  check('ToánPad nhận đồ thị y = x² − 2x − 3', r.some((x) => x.replace(/\s/g, '') === 'x^2-2*x-3'), JSON.stringify(r));
+  r = await p.evaluate(() => ({ h: location.hash, back: (document.querySelector('#v-toan .vhead .phs-back') || {}).textContent || '' }));
+  check('Chuyển sang ToánPad, đầu phân hệ có nút “← Quay lại: Hàm số bậc hai…”', r.h === '#toan' && /Quay lại/.test(r.back), JSON.stringify(r));
+
+  // ===== 2. Mô phỏng Lý (chất khí) → ToánPad: thống kê hai biến có nhãn, Quay lại giữ các lần ghi =====
+  await openItem(p, 'ly.nhiet.khi-ap-suat');
+  r = await p.evaluate(() => { document.querySelector('#mp2TP').click(); return { h: location.hash, toast: (document.getElementById('toast') || {}).textContent }; });
+  check('Chưa đủ 3 lần ghi: báo “Cần ít nhất 3 lần ghi”, không chuyển trang', r.h === '#mo-phong' && /ít nhất 3/.test(r.toast), JSON.stringify(r));
+  const n = await rec(p, 'V', [1, 1.5, 2, 3]);
+  await p.click('#mp2TP'); t = await tpFrame(p); await p.waitForTimeout(300);
+  r = await t.evaluate(() => ({ rows: document.querySelectorAll('#st2Tbl tbody tr').length || document.querySelectorAll('#st2Tbl tr').length, reg: [...document.querySelectorAll('#st2Reg input:checked')].map((x) => x.dataset.rg), lab: (document.getElementById('st2Lab') || {}).textContent || '', st2: document.getElementById('st2').value.split('\n').length }));
+  check('Chất khí, 4 lần ghi → ToánPad thống kê hai biến: 4 dòng, hồi quy nghịch đảo, dòng nhãn x: Thể tích (L) · y: Áp suất p (kPa)', n === 4 && r.st2 === 4 && r.reg.indexOf('inv') >= 0 && /Thể tích \(L\)/.test(r.lab) && /kPa/.test(r.lab), JSON.stringify(r));
+  await p.click('#v-toan .phs-back'); await p.waitForTimeout(400);
+  r = await p.evaluate(() => ({ h: location.hash, id: MPS2.cur, recs: MPS2.state.recs.length, back: !!document.querySelector('.phs-back') }));
+  check('Bấm Quay lại: về đúng mục Chất khí, còn đủ 4 lần ghi, nút Quay lại biến mất', r.h === '#mo-phong' && r.id === 'ly.nhiet.khi-ap-suat' && r.recs === 4 && !r.back, JSON.stringify(r));
+
+  // ===== 3. Khung máy tính bên phải (1920×1080), Ohm, fx-580VN X =====
+  await openItem(p, 'ly.dien.dinh-luat-ohm'); await rec(p, 'U', [2, 4, 6]);
+  const task = await p.evaluate(() => MPS2.csTask());
+  check('Ohm: nhiệm vụ máy tính dạng thống kê y = a + bx, 3 dòng đúng số hiện trong bảng (làm tròn theo bảng), có câu hỏi ý nghĩa', task.kind === 'stat' && task.reg === 'linear' && task.rows.length === 3 && task.rows.every((x) => x.length === 2) && !!task.ask, JSON.stringify(task));
+  await p.click('#mp2CS'); let f = await sideFrame(p);
+  r = await p.evaluate(() => { const s = document.getElementById('calcSide'), mt = document.querySelector('#mpTask'), main = document.getElementById('main'), cv = document.getElementById('mpCvA');
+    return { side: !!s && getComputedStyle(s).display !== 'none', w: s && Math.round(s.getBoundingClientRect().width), h: location.hash, task: mt && !mt.hidden && mt.querySelectorAll('.ct-tbl tbody tr').length, stage: Math.round(cv.getBoundingClientRect().width), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }; });
+  check('1920×1080: máy hiện ở khung bên phải rộng 430–460 px, không chuyển trang, bảng nhiệm vụ 3 dòng ngay trong Mô phỏng', r.side && r.w >= 430 && r.w <= 460 && r.h === '#mo-phong' && r.task === 3, JSON.stringify(r));
+  check('1920×1080 có khung: sân khấu Mô phỏng ≥ 500 px, không cuộn ngang', r.stage >= 500 && r.sw <= r.cw, JSON.stringify(r));
+  r = await f.evaluate(() => { const k = document.querySelector('#keypad'), d = document.querySelector('.calculator,.device'); const a = d.getBoundingClientRect(); return { b: a.bottom <= innerHeight + 1, r: a.right <= innerWidth + 1 }; });
+  check('Máy nằm trọn trong khung bên phải', r.b && r.r, JSON.stringify(r));
+  await p.click('#calcSide #calcSideKeys'); await p.waitForTimeout(300);
+  r = await f.evaluate(() => document.querySelectorAll('#keypad .key.bitex-guide').length);
+  check('Chỉ phím: phím đầu tiên (MENU) được tô sáng trong khung bên phải', r === 1);
+  await enter(f, 'fx580vnx', 'linear', task.rows);
+  await p.click('#calcSide #calcSideCheck'); await p.waitForTimeout(500);
+  r = await p.evaluate(() => ({ ok: document.querySelectorAll('#mpTask .ct-tbl tr.ok').length, msg: (document.querySelector('#mpTask .ct-msg') || {}).textContent || '', coef: document.querySelectorAll('#mpTask [data-cf]').length }));
+  check('Nhập đúng bằng bấm phím thật → Kiểm tra số liệu: ✓ cả 3 dòng, hiện ô a, b, r', r.ok === 3 && /khớp/.test(r.msg) && r.coef === 3, JSON.stringify(r));
+  const want = await p.evaluate((rows) => CALC_TASK.regress(rows, 'linear'), task.rows);
+  await p.evaluate((w) => { const s = (k, v) => { document.querySelector('#mpTask [data-cf=' + k + ']').value = v; }; s('a', String(+w.a.toPrecision(4)).replace('.', ',')); s('b', '999'); s('r', String(+w.r.toPrecision(4))); document.querySelector('#mpTask [data-ct=coef]').click(); }, want); await p.waitForTimeout(150);
+  r = await p.evaluate(() => (document.querySelector('#mpTask .ct-coef ~ .msg') || {}).textContent || '');
+  check('Gõ b sai: báo “Chưa đúng: b”', /Chưa đúng: b/.test(r), r);
+  await p.evaluate((w) => { const s = (k, v) => { document.querySelector('#mpTask [data-cf=' + k + ']').value = v; }; s('a', String(+w.a.toPrecision(4))); s('b', String(+w.b.toPrecision(4)).replace('.', ',')); s('r', String(+w.r.toPrecision(4))); document.querySelector('#mpTask [data-ct=coef]').click(); }, want); await p.waitForTimeout(150);
+  r = await p.evaluate(() => ({ m: (document.querySelector('#mpTask .ct-coef ~ .msg') || {}).textContent || '', ask: !!document.querySelector('#mpTask .ct-ask') }));
+  check('Gõ đúng a, b, r: báo đúng và hiện câu hỏi ý nghĩa', /đúng/.test(r.m) && r.ask, JSON.stringify(r));
+  // sửa một dòng trên máy cho sai → ✗ đúng dòng
+  await tap(f, ['cursor-up', 'cursor-up', '9', 'equals']); await p.click('#calcSide #calcSideCheck'); await p.waitForTimeout(500);
+  r = await p.evaluate(() => [...document.querySelectorAll('#mpTask .ct-tbl tbody tr')].map((x) => x.className));
+  check('Sửa một ô trên máy cho sai → Kiểm tra đánh ✗ đúng một dòng', r.filter((x) => x === 'bad').length === 1 && r.filter((x) => x === 'ok').length === 2, JSON.stringify(r));
+  // rời phân hệ thì ẩn khung, quay lại hiện lại
+  await p.evaluate(() => { location.hash = 'notemath'; }); await p.waitForTimeout(300);
+  r = await p.evaluate(() => document.body.classList.contains('calc-side'));
+  await p.evaluate(() => { location.hash = 'mo-phong'; }); await p.waitForTimeout(400);
+  const r2 = await p.evaluate(() => document.body.classList.contains('calc-side') && !!document.querySelector('#mpTask .ct-tbl'));
+  check('Rời Mô phỏng thì ẩn khung máy tính; quay lại thì khung và nhiệm vụ còn nguyên', !r && r2);
+  await p.evaluate(() => { window.innerWidth; }); await p.setViewportSize({ width: 1200, height: 900 }); await p.waitForTimeout(400);
+  r = await p.evaluate(() => ({ side: document.body.classList.contains('calc-side'), page: !!document.querySelector('#mpTask [data-ct=page]') }));
+  check('Thu cửa sổ xuống 1200 px khi khung đang mở: khung đóng, bảng nhiệm vụ còn và có nút Mở máy tính', !r.side && r.page, JSON.stringify(r));
+  await p.close();
+
+  // ===== 4. 1366×768: bề rộng khung, bố cục Thí nghiệm ảo theo vùng còn lại =====
+  p = await open({ vp: { width: 1366, height: 768 }, hash: '#thi-nghiem' }); await p.waitForTimeout(400);
+  await p.evaluate(() => { const sb = document.querySelector('#bdSubj [data-k=ly]'); if (sb.getAttribute('aria-selected') !== 'true') sb.click(); const i = BENCH.def('ly').templates.findIndex((t) => /Hooke/.test(t[0])); BENCH.loadTpl(i); }); await p.waitForTimeout(400);
+  r = await p.evaluate(() => { const s = BENCH.S(), keys = Object.keys(s.x).filter((k) => /^nb_/.test(k)); return keys; });
+  const key = (r.find((k) => /co_hk/.test(k)) || 'nb_co_hk').slice(3);
+  await p.evaluate((key) => { const s = BENCH.S(); [[1, 0.012], [2, 0.025], [3, 0.036]].forEach((v) => NOTEBOOK.add(s, key, { m: v[0] * 0.05, dl: v[1] })); BENCH.change(); }, key); await p.waitForTimeout(300);
+  r = await p.evaluate(() => ({ tp: !!document.querySelector('#v-thi-nghiem [data-nb-tp]'), cs: !!document.querySelector('#v-thi-nghiem [data-nb-cs]') }));
+  check('Thí nghiệm ảo (Hooke), 3 lần đo: sổ thí nghiệm có nút Mở trong ToánPad và Xử lí trên máy tính CASIO', r.tp && r.cs, JSON.stringify(r));
+  await p.click('#v-thi-nghiem [data-nb-cs]'); f = await sideFrame(p);
+  r = await p.evaluate(() => { const s = document.getElementById('calcSide'), cv = document.getElementById('bdCv'); return { w: Math.round(s.getBoundingClientRect().width), bench: cv ? Math.round(cv.getBoundingClientRect().width) : 0, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, task: document.querySelectorAll('#nbTask .ct-tbl tbody tr').length }; });
+  check('1366×768: khung bên phải rộng 340–360 px, bàn Thí nghiệm ảo ≥ 580 px, không cuộn ngang, bảng nhiệm vụ 3 dòng dưới khung kết quả', r.w >= 340 && r.w <= 360 && r.bench >= 580 && r.sw <= r.cw && r.task === 3, JSON.stringify(r));
+  r = await f.evaluate(() => { const d = document.querySelector('.calculator,.device').getBoundingClientRect(); return d.bottom <= innerHeight + 1 && d.right <= innerWidth + 1; });
+  check('Máy nằm trọn trong khung bên phải ở 1366×768', r);
+  await p.click('#v-thi-nghiem [data-nb-tp]'); t = await tpFrame(p);
+  r = await t.evaluate(() => ({ st2: document.getElementById('st2').value.split('\n').length, lab: (document.getElementById('st2Lab') || {}).textContent || '' }));
+  check('Sổ thí nghiệm → ToánPad: đúng 3 lần đo theo trục đang chọn, có nhãn cột', r.st2 === 3 && /x: .+ · y: .+/.test(r.lab), JSON.stringify(r));
+  await p.close();
+
+  // ===== 5. Màn hẹp (1093 px CSS): chuyển trang, dải nhiệm vụ, fx-880BTG PLUS =====
+  p = await open({ vp: { width: 1093, height: 615 }, model: 'fx880plus' });
+  await openItem(p, 'ly.dien.dinh-luat-ohm'); await rec(p, 'U', [3, 6, 9]); const task2 = await p.evaluate(() => MPS2.csTask());
+  await p.click('#mp2CS'); await p.waitForTimeout(600);
+  r = await p.evaluate(() => ({ h: location.hash, side: document.body.classList.contains('calc-side'), task: !document.getElementById('emuTask').hidden && document.querySelectorAll('#emuTask .ct-tbl tbody tr').length, back: !!document.querySelector('#v-may-tinh .phs-back'), steps: (document.querySelector('#emuTask .ct-steps') || {}).textContent || '' }));
+  check('1093 px: chuyển sang Giả lập máy tính, dải nhiệm vụ 3 dòng, có nút Quay lại, lời hướng dẫn theo phím 880 (HOME, EXE)', r.h === '#may-tinh' && !r.side && r.task === 3 && r.back && /HOME/.test(r.steps) && /EXE/.test(r.steps), JSON.stringify(r));
+  for (let i = 0; i < 80 && !(f = p.frames().find((x) => x.url().includes('emu/fx880plus/index.html'))); i++) await p.waitForTimeout(150);
+  for (let i = 0; i < 60 && !(await f.$('#keypad .key[data-key="7"]').catch(() => null)); i++) await p.waitForTimeout(150); await p.waitForTimeout(400);
+  await enter(f, 'fx880plus', 'linear', task2.rows);
+  await p.click('#emuTask [data-ct=check]'); await p.waitForTimeout(500);
+  r = await p.evaluate(() => ({ ok: document.querySelectorAll('#emuTask .ct-tbl tr.ok').length, msg: (document.querySelector('#emuTask .ct-msg') || {}).textContent }));
+  check('fx-880BTG PLUS: nhập bằng phím của 880 → Kiểm tra ✓ cả 3 dòng', r.ok === 3, JSON.stringify(r));
+  await p.click('#v-may-tinh .phs-back'); await p.waitForTimeout(400);
+  r = await p.evaluate(() => ({ h: location.hash, id: MPS2.cur, recs: MPS2.state.recs.length }));
+  check('Quay lại từ Giả lập: về Mô phỏng Ohm, còn 3 lần ghi', r.h === '#mo-phong' && r.id === 'ly.dien.dinh-luat-ohm' && r.recs === 3, JSON.stringify(r));
+  await p.close();
+
+  // ===== 6. Tắt cờ: không còn dấu vết =====
+  p = await open({ off: true });
+  await openItem(p, 'ly.dien.dinh-luat-ohm'); await rec(p, 'U', [2, 4, 6]); await openItem(p, 'toan.ds.ham-bac-hai');
+  r = await p.evaluate(() => ({ b: document.querySelectorAll('#mp2TP,#mp2CS,[data-nb-tp],[data-nb-cs],#calcSide:not([hidden])').length, txt: /ToánPad|CASIO|Giả lập máy tính/.test(document.querySelector('#v-mo-phong .mp2').innerText) }));
+  await p.evaluate(() => { location.hash = 'thi-nghiem'; }); await p.waitForTimeout(300);
+  await p.evaluate(() => { const i = BENCH.def('ly').templates.findIndex((t) => /Hooke/.test(t[0])); BENCH.loadTpl(i); const s = BENCH.S(); const k = Object.keys(s.x).find((x) => /^nb_co_hk/.test(x)) || 'nb_co_hk'; [[1, 0.012], [2, 0.025]].forEach((v) => NOTEBOOK.add(s, k.slice(3), { m: v[0] * 0.05, dl: v[1] })); BENCH.change(); }); await p.waitForTimeout(300);
+  const r3 = await p.evaluate(() => ({ nb: document.querySelectorAll('[data-nb-tp],[data-nb-cs]').length, bitex: window.__bitex, tp: window.__tpMsg }));
+  await p.evaluate(() => { location.hash = 'stem'; }); await p.waitForTimeout(300);
+  check('Tắt mọi cờ: Mô phỏng, sổ thí nghiệm không có nút, chữ ToánPad / CASIO; không có tin nhắn bitex, ToánPad', r.b === 0 && !r.txt && r3.nb === 0 && r3.bitex === 0 && r3.tp === 0, JSON.stringify([r, r3]));
+  await p.close();
+
+  // ===== 7. English, tối, 400 px =====
+  p = await open({ lang: 'en', dark: true, vp: { width: 400, height: 860 } });
+  await openItem(p, 'ly.dien.dinh-luat-ohm'); await rec(p, 'U', [2, 4, 6]);
+  r = await p.evaluate(() => ({ tp: (document.querySelector('#mp2TP') || {}).textContent, cs: (document.querySelector('#mp2CS') || {}).textContent, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
+  check('English, tối, 400 px: nút dịch sang tiếng Anh, không cuộn ngang', /MathPad/.test(r.tp) && /calculator/i.test(r.cs) && r.sw <= r.cw, JSON.stringify(r));
+  await p.click('#mp2CS'); await p.waitForTimeout(600);
+  r = await p.evaluate(() => ({ h: location.hash, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, t: (document.querySelector('#emuTask h3') || {}).textContent }));
+  check('400 px: nhiệm vụ máy tính chuyển trang, không cuộn ngang, tiêu đề tiếng Anh', r.h === '#may-tinh' && r.sw <= r.cw && /calculator/i.test(r.t), JSON.stringify(r));
+  await p.close();
+
+  check('Không có lỗi JavaScript trên trang', !errs.length, errs.slice(0, 3).join(' | '));
+  await b.close(); srv.close();
+  const fail = results.filter((x) => !x).length; console.log(`\n${results.length - fail}/${results.length} đạt`); process.exit(fail ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

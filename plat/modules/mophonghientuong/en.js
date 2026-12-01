@@ -2816,3 +2816,25 @@ I18N.add({
 "Base": "Base",
 "Mở trong Cấu trúc phân tử": "Open in Molecular Structure"
 });
+/* Phiên bản 110: câu hỏi ý nghĩa, tên nhiệm vụ máy tính của lien_ket.js */
+I18N.add({
+  'Giữ nguyên nhiệt độ và lượng khí khi ghi. Hệ số b của y = a + b/x xấp xỉ đại lượng nào của khối khí, và vì sao a gần bằng 0?':'Keep temperature and amount of gas fixed while recording. Which quantity of the gas does b in y = a + b/x approximate, and why is a close to 0?',
+  'Hệ số b của y = a + bx bằng nghịch đảo của đại lượng nào của dây dẫn? Từ b, tính điện trở của dây.':'The coefficient b of y = a + bx is the reciprocal of which property of the wire? Use b to find the resistance of the wire.',
+  'Số mũ b của y = a·x^b gần bằng bao nhiêu? Điều đó cho biết chu kì phụ thuộc chiều dài dây như thế nào?':'What is the exponent b of y = a·x^b close to? What does it tell you about how the period depends on the length?',
+  'Hệ số b của y = a + b/x có ý nghĩa vật lí gì đối với sóng trên dây?':'What is the physical meaning of b in y = a + b/x for the wave on the string?',
+  'Hệ số b của y = a + bx bằng tỉ số nào giữa bước sóng và khoảng cách hai khe?':'The coefficient b of y = a + bx equals which ratio of the wavelength and the slit separation?',
+  'Cảm ứng từ thay đổi thế nào khi khoảng cách tới dây tăng gấp đôi? Hệ số b phụ thuộc vào đại lượng nào của dòng điện?':'How does the magnetic field change when the distance to the wire doubles? Which property of the current does b depend on?',
+  'Bán kính quỹ đạo thay đổi thế nào khi cảm ứng từ tăng gấp đôi?':'How does the orbit radius change when the magnetic field doubles?',
+  'Hệ số b (bậc nhất) gắn với quãng đường phản ứng, hệ số c (bậc hai) gắn với quãng đường phanh. Khi tốc độ tăng gấp đôi, phần nào tăng nhanh hơn?':'Coefficient b (first degree) relates to the reaction distance, c (second degree) to the braking distance. When the speed doubles, which part grows faster?',
+  'Từ hệ số b của y = a·e^(bx), tính chu kì bán rã T = ln 2 / |b| và so với chu kì bán rã đã đặt.':'From b of y = a·e^(bx), find the half-life T = ln 2 / |b| and compare it with the half-life you set.',
+  'Khối lượng Cu tăng đều theo thời gian. Hệ số b của y = a + bx phụ thuộc vào cường độ dòng điện như thế nào (định luật Faraday)?':'The mass of Cu increases steadily with time. How does b of y = a + bx depend on the current (Faraday’s law)?',
+  'Từ hệ số b của y = a·e^(bx), tốc độ phản ứng tăng bao nhiêu lần khi nhiệt độ tăng 10 °C (e^(10b))? So với hệ số nhiệt độ Van’t Hoff.':'From b of y = a·e^(bx), by what factor does the rate increase when the temperature rises by 10 °C (e^(10b))? Compare with the Van’t Hoff coefficient.',
+  'Ở pha lũy thừa, lg N tăng đều theo thời gian. Từ hệ số b, tính thời gian thế hệ g = lg 2 / b.':'In the exponential phase, lg N increases steadily with time. From b, find the generation time g = lg 2 / b.',
+  'Trong bảng, giá trị của f(x) đổi chiều tăng – giảm ở đâu? So với hoành độ đỉnh −b/(2a).':'Where in the table does f(x) change from increasing to decreasing or back? Compare with the vertex x-coordinate −b/(2a).',
+  'Giữa hai giá trị x nào thì f(x) đổi từ tăng sang giảm hoặc ngược lại? Đó là gần điểm cực trị nào?':'Between which two x values does f(x) change from increasing to decreasing or back? Which extremum is it near?',
+  'Khi x tăng thêm 1, giá trị của hàm số được nhân với số nào?':'When x increases by 1, the value of the function is multiplied by what number?',
+  'Trong bảng, x nào cho thể tích lớn nhất? So với x = a/6.':'Which x in the table gives the largest volume? Compare with x = a/6.',
+  'Sau mỗi năm, số tiền được nhân với số nào? Vì sao khoảng cách giữa lãi kép và lãi đơn ngày càng lớn?':'Each year the amount is multiplied by what number? Why does the gap between compound and simple interest keep growing?',
+  'So số trung bình và độ lệch chuẩn khi có và khi bỏ giá trị khác thường. Giá trị ngoại lệ ảnh hưởng tới số đặc trưng nào nhiều hơn?':'Compare the mean and standard deviation with and without the unusual value. Which statistic does the outlier affect more?',
+  'Hàm số bậc hai':'Quadratic function','Cực trị của hàm số bậc ba':'Extrema of a cubic function','Hàm số mũ':'Exponential function','Hộp không nắp':'Open-top box','Lãi kép':'Compound interest','Giá trị ngoại lệ':'Outliers'
+});

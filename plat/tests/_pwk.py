@@ -24,11 +24,13 @@ async def launch(p):
         return await p.chromium.launch(executable_path=os.environ.get('CHROMIUM', '/opt/pw-browsers/chromium'))
 
 
-async def page(b, w=1440, h=950, hash='thi-nghiem', errs=None):
+async def page(b, w=1440, h=950, hash='thi-nghiem', errs=None, init=None):
     pg = await b.new_page(viewport={'width': w, 'height': h})
     if errs is not None:
         pg.on('pageerror', lambda e: errs.append('PE:' + str(e)[:300]))
     await pg.add_init_script("try{ localStorage.setItem('phs.tour.seen', JSON.stringify({all:1})); }catch(e){}")
+    if init:
+        await pg.add_init_script(init)
     await pg.route('**/*', lambda r: r.continue_() if r.request.url.startswith(('file', 'data', 'blob')) else r.abort())
     await pg.goto(URL + '#' + hash)
     await pg.wait_for_timeout(1200)

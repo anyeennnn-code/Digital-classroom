@@ -9,7 +9,8 @@ def check(name,ok,detail=''):
     res.append(bool(ok)); print(('✔ ' if ok else '✘ ')+name+('' if ok or not detail else ' — '+str(detail)))
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':400,'height':800})
+        import sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from _pwk import launch   # Chromium của Python lệch bản thì dùng /opt/pw-browsers/chromium
+        b=await launch(p); pg=await b.new_page(viewport={'width':400,'height':800})
         errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
         await pg.route('**/*',lambda r: r.continue_() if r.request.url.startswith('file') else r.abort())
         await pg.goto('file://'+D+'/w.html'); await pg.wait_for_timeout(600)

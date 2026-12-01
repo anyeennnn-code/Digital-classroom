@@ -26,6 +26,39 @@
 @media (max-width:900px){ #emuFrame{height:calc(100vh - 130px);min-height:520px} }
 /* Phiên bản 61: khung chứa bản giả lập nền vùng làm việc như NoteMath, viền rõ */
 #emuHost{background:var(--work);border-color:var(--line2)} #emuFrame{background:var(--work)}
+/* Phiên bản 110: nhiệm vụ máy tính (task.js) — dải bên cạnh bản giả lập khi chuyển trang, hoặc trong phân hệ gọi khi máy ở khung bên phải */
+#v-may-tinh .emuwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+#v-may-tinh .emuwrap.has-task{grid-template-columns:minmax(0,1fr) minmax(280px,380px)}
+#v-may-tinh .emuwrap.has-task #emuTask{order:2}
+@media (max-width:900px){ #v-may-tinh .emuwrap.has-task{grid-template-columns:minmax(0,1fr)} }
+.ct-box{border:1px solid var(--line);border-left:4px solid #0B7285;border-radius:10px;background:var(--surface);padding:12px 14px;margin-top:10px;min-width:0}
+.ct-box .ct-h{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.ct-box .ct-h h3{margin:0;font-size:15.5px;flex:1 1 200px}
+.ct-box .ct-sub{margin:6px 0;color:var(--muted);font-size:13.5px}
+.ct-box .ct-steps{margin:6px 0 8px;padding-left:20px;font-size:13.5px;line-height:1.5}
+.ct-box .ct-tbl td,.ct-box .ct-tbl th{white-space:nowrap}
+.ct-box .ct-tbl tr.ok td{background:color-mix(in srgb,var(--good) 12%,transparent)}
+.ct-box .ct-tbl tr.bad td{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.ct-box .ct-st{font-weight:600}
+.ct-box tr.ok .ct-st{color:var(--good)} .ct-box tr.bad .ct-st{color:var(--bad)}
+.ct-box .ct-bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.ct-box .ct-msg{margin:10px 0 0}
+.ct-box .ct-coef{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px}
+.ct-box .ct-coef p{flex:1 1 100%;margin:0;font-size:13.5px}
+.ct-box .ct-coef input{width:110px}
+.ct-box .ct-ask{margin:10px 0 0;padding:8px 10px;border-radius:8px;background:var(--panel)}
+/* khung máy tính bên phải (side.js): bề rộng theo máy, đặt bằng biến --cside */
+#calcSide{display:none}
+body.calc-side .shell{grid-template-columns:84px minmax(0,1fr) var(--cside,350px)}
+body.calc-side #calcSide{display:flex;flex-direction:column;position:sticky;top:0;height:100vh;min-width:0;border-left:1px solid var(--line);background:var(--work,var(--bg))}
+#calcSide .cs-h{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#0B7285;color:#fff}
+#calcSide .cs-ic{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.18);flex:none}
+#calcSide .cs-t{font-size:14px;white-space:nowrap}
+#calcSide select{min-width:0;flex:1 1 auto;max-width:150px;font-size:13px;padding:3px 6px}
+#calcSide .cs-b{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:7px;padding:4px 8px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+#calcSide .cs-b:hover{background:rgba(255,255,255,.26)}
+#calcSide .cs-bar{display:flex;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+#calcSide iframe{flex:1 1 auto;width:100%;border:0;background:var(--work,var(--bg));min-height:0}
 </style>
 <section class="view" id="v-may-tinh" hidden>
   <div class="vhead"><div><h1>Giả lập máy tính</h1><p>Bản giả lập máy tính cầm tay dùng trong học tập; chọn model ở ô bên dưới.</p></div></div>
@@ -37,8 +70,11 @@
     <button type="button" class="btn sm go" id="emuSend" title="Gửi số liệu đang có trên máy (Tính toán, Bảng giá trị, Thống kê) sang ToánPad">Gửi sang ToánPad</button>
   </div>
   <div id="emuFix" hidden aria-live="polite"></div>
+  <div class="emuwrap">
   <div id="emuHost">
     <iframe id="emuFrame" title="Giả lập máy tính" allow="clipboard-write"></iframe>
     <p class="msg bad" id="emuNone" hidden>Chưa có bản giả lập nào.</p>
+  </div>
+  <div id="emuTask" hidden aria-live="polite"></div>
   </div>
 </section>

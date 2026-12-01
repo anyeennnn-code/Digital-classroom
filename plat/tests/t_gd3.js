@@ -10,7 +10,7 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
   const b = await chromium.launch(); const errs = [], bitex = [];
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
   const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (/bitex/i.test(m.text())) bitex.push(m.text()); });
-  await p.addInitScript(() => { localStorage.setItem('phs.tour.seen', JSON.stringify({ 'thi-nghiem': true })); localStorage.setItem('phs.lab.device', '"maykiemthu01"'); window.addEventListener('message', (e) => { if (e.data && e.data.bitex) window.__bitex = (window.__bitex || 0) + 1; }); });
+  await p.addInitScript(() => { /* phiên bản 110: các liên kết sang ToánPad, Giả lập máy tính mặc định bật; kiểm thử này kiểm “tắt cờ thì không có dấu vết” nên tắt mọi cờ (t_lienket.js kiểm khi bật) */ window.PHS_FLAGS={mophong_toanpad:false,mophong_casio:false,thinghiem_toanpad:false,thinghiem_casio:false,stem_toanpad:false}; localStorage.setItem('phs.tour.seen', JSON.stringify({ 'thi-nghiem': true })); localStorage.setItem('phs.lab.device', '"maykiemthu01"'); window.addEventListener('message', (e) => { if (e.data && e.data.bitex) window.__bitex = (window.__bitex || 0) + 1; }); });
   await p.goto(URL + '#thi-nghiem'); await p.waitForTimeout(1500);
   const open = (subj, name) => p.evaluate(([subj, name]) => { const sb = document.querySelector(`#bdSubj [data-k=${subj}]`); if (sb.getAttribute('aria-selected') !== 'true') sb.click(); const i = BENCH.def(subj).templates.findIndex((t) => t[0].indexOf(name) === 0); BENCH.loadTpl(i); return i; }, [subj, name]);
 

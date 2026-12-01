@@ -72,7 +72,7 @@ P.push({k:'box',n:'Hộp giấy không nắp có thể tích lớn nhất',meta:
  build(el,refresh){ const pj=this, S=this.S;
   el.innerHTML='<div class="ctl"><label for="bxA">Chiều dài a</label><input type="range" id="bxA" min="20" max="60" step="0.1" value="42"><output id="bxAo"></output><label for="bxB">Chiều rộng b</label><input type="range" id="bxB" min="15" max="45" step="0.1" value="29.7"><output id="bxBo"></output><label for="bxX">Cạnh cắt x</label><input type="range" id="bxX" min="0.2" max="14" step="0.1" value="5"><output id="bxXo"></output></div>'
    +'<canvas class="stage" id="bxCv" style="height:230px" aria-label="Tấm bìa và hộp sau khi gấp"></canvas><div class="kv"><div><span>Thể tích V(x)</span><b id="bxV"></b></div><div><span>x tối ưu (V′ = 0)</span><b id="bxO"></b></div><div><span>V lớn nhất</span><b id="bxM"></b></div></div>'
-   +'<div class="row"><button class="btn sm" id="bxOpt">Đặt x tối ưu</button><button class="btn sm" id="bxTP">Khảo sát V(x) trong ToánPad</button></div>';
+   +'<div class="row"><button class="btn sm" id="bxOpt">Đặt x tối ưu</button>'+(window.PHS_FLAGS&&PHS_FLAGS.stem_toanpad===false?'':'<button class="btn sm" id="bxTP">Khảo sát V(x) trong ToánPad</button>')+'</div>';   /* cờ stem_toanpad (phiên bản 110) */
   const upd=()=>{ S.a=+$('#bxA',el).value; S.b=+$('#bxB',el).value; if(S.b>S.a){ S.b=S.a; $('#bxB',el).value=S.a; } const xm=S.b/2-0.1; $('#bxX',el).max=xm; S.x=Math.min(+$('#bxX',el).value,xm);
     $('#bxAo',el).textContent=vn(S.a,1)+' cm'; $('#bxBo',el).textContent=vn(S.b,1)+' cm'; $('#bxXo',el).textContent=vn(S.x,1)+' cm'; $('#bxV',el).textContent=vn(pj.V(S.x),0)+' cm³'; $('#bxO',el).textContent=vn(pj.xopt(),2)+' cm'; $('#bxM',el).textContent=vn(pj.V(pj.xopt()),0)+' cm³'; draw(); refresh(); };
   function draw(){ const f=fitCanvas($('#bxCv',el),230), c=f.c, W=f.W, H=f.H; c.clearRect(0,0,W,H); const half=W/2-12, sc=Math.min((half-20)/S.a,(H-30)/S.b), ox=14, oy=(H-S.b*sc)/2, x=S.x*sc;
@@ -88,7 +88,7 @@ P.push({k:'box',n:'Hộp giấy không nắp có thể tích lớn nhất',meta:
     c.fillStyle=css('--muted'); c.fillText(vn(L,1)+' × '+vn(Wd,1)+' × '+vn(Hh,1)+' cm',W/2+20,16); }
   ['bxA','bxB','bxX'].forEach(id=>$('#'+id,el).addEventListener('input',upd));
   $('#bxOpt',el).addEventListener('click',()=>{ $('#bxX',el).value=pj.xopt().toFixed(1); upd(); });
-  $('#bxTP',el).addEventListener('click',()=>toToanPad({toanpad:'graph',expr:'x*('+S.a+'-2x)*('+S.b+'-2x) | 0<x<'+(S.b/2)}));
+  if($('#bxTP',el)) $('#bxTP',el).addEventListener('click',()=>toToanPad({toanpad:'graph',expr:'x*('+S.a+'-2x)*('+S.b+'-2x) | 0<x<'+(S.b/2)}));
   upd(); this.redraw=draw; }});
 
 /* ---- Dự án 2: tên lửa nước ---- */

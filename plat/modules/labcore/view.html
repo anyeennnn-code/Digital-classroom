@@ -185,6 +185,11 @@ body.bdpresent #bdOut{font-size:19px} body.bdpresent #bdOut h3{font-size:22px} b
 @media (max-width:560px){ .lzoom-eye{width:44px} }
 /* Phiên bản 109: khung bên phải (thuộc tính, kết quả) không tràn khỏi cột 330 px ở bố cục 3 cột; bảng rộng thì cuộn trong khung */
 .bwrap>.bside{min-width:0} .bwrap>.bside>*{min-width:0;max-width:100%;box-sizing:border-box} #bdOut{overflow-x:auto}
+/* Phiên bản 110: khi khung máy tính bên phải mở (body.calc-side, calc/side.js), bàn bố trí theo bề rộng vùng còn lại thay vì bề rộng màn hình.
+   Ngưỡng = ngưỡng màn hình − 132 px (thanh phân hệ 84 px + lề 2 × 24 px); khung đóng thì không có quy tắc nào dưới đây áp dụng. */
+body.calc-side #v-thi-nghiem{container-type:inline-size;container-name:view}
+@container view (max-width:1067px){ body.calc-side #v-thi-nghiem .bwrap{grid-template-columns:240px minmax(0,1fr);grid-template-rows:auto auto 1fr} body.calc-side #v-thi-nghiem .bwrap>.bcatbox{grid-row:2 / span 2} body.calc-side #v-thi-nghiem .bwrap>.bside{grid-column:2;grid-row:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))} }
+@container view (max-width:768px){ body.calc-side #v-thi-nghiem .bwrap>.bside{grid-template-columns:minmax(0,1fr)} }
 </style>
 <!-- Bàn thí nghiệm dùng chung (lõi labcore): nằm ở đây khi không phân hệ nào gắn; Thí nghiệm ảo gắn vào #tnaHost, STEM vào #stemShop, Mô phỏng (bài cũ) vào #mpHost -->
 <div id="labHome" hidden>

@@ -13,7 +13,12 @@
         "sims_toan.js",
         "sims_ly.js",
         "sims_hoa.js",
-        "sims_sinh.js", "sims_moi_1.js", "sims_moi_2.js", "sims_moi_3.js", "sims_moi_4.js",
+        "sims_sinh.js",
+        "sims_moi_1.js",
+        "sims_moi_2.js",
+        "sims_moi_3.js",
+        "sims_moi_4.js",
+        "lien_ket.js",
         "mp.js",
         "en.js"
     ],

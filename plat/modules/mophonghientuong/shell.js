@@ -40,7 +40,7 @@ function prep(sim,it){ if(!sim.yc){ const y=window.MOPHONG&&MOPHONG.ycOf?MOPHONG
   if(!sim.levels) sim.levels=[{k:'L',l:window.MOPHONG?MOPHONG.lop(it):''}];
   if(!sim.rec) sim.rec={cols:sim.show||[]}; if(!sim.qty) sim.qty={}; if(!sim.time) sim.time='none'; if(!sim.limits) sim.limits=[]; if(!sim.explain) sim.explain=()=>[]; }
 function open(it,cfg){ const sim=REG[it.id]; if(!sim) return false; host=$('#mpHost'); if(!host) return false; prep(sim,it);
-  stop(); S=fresh(sim,cfg); S.it=it; store.set('mophong.last',{id:it.id}); store.set('mophong.cur',it.s);
+  stop(); if(S&&window.CALC_TASKUI&&CALC_TASKUI.cur&&CALC_TASKUI.cur.from==='mo-phong') CALC_TASKUI.close(); S=fresh(sim,cfg); S.it=it; store.set('mophong.last',{id:it.id}); store.set('mophong.cur',it.s);
   host.innerHTML=layout(); wire(); renderAll(); return true; }
 function close(){ stop(); if(ro){ ro.disconnect(); ro=null; } if(S&&host&&host.querySelector('.mp2')) host.innerHTML=''; S=null; }
 function stop(){ if(raf) cancelAnimationFrame(raf); raf=0; if(S) S.run=false; }
@@ -54,6 +54,8 @@ function layout(){ const sim=S.sim, it=S.it;
    +'<div class="mp2-head"><h2 id="mp2Title">'+esc(T(window.MOPHONG?MOPHONG.title(it):it.n))+'</h2><span class="mpbadges">'+(it.fit==='mo_rong'?'<span class="mpb ext">'+esc(T('Mở rộng'))+'</span>':'')+'</span>'
     +'<span class="mp2-sp"></span><button type="button" class="btn" id="mp2Save">'+esc(T('Lưu cấu hình'))+'</button>'
     +(sim.link&&sim.link.when()?'<button type="button" class="btn go" id="mp2Link">'+esc(T(sim.link.l))+'</button>':'')   // mở sang phân hệ khác (vd. Cấu trúc phân tử), chỉ khi phân hệ đó có trên trang
+    +(hasTP(sim)?'<button type="button" class="btn go" id="mp2TP">'+esc(T('Mở trong ToánPad'))+'</button>':'')   // phiên bản 110: chỉ khi cờ mophong_toanpad bật và có phân hệ ToánPad
+    +(hasCS(sim)?'<button type="button" class="btn go" id="mp2CS">'+esc(T('Xử lí trên máy tính CASIO'))+'</button>':'')   // cờ mophong_casio, có Giả lập máy tính
     +(window.NOTEMATH?'<button type="button" class="btn go" id="mp2NM">'+esc(T('Chụp vào NoteMath'))+'</button>':'')
     +'</div>'
    +'<div class="mp2-bar">'
@@ -67,7 +69,7 @@ function layout(){ const sim=S.sim, it=S.it;
     +'<section class="z z2" id="mpZ2"><div class="mp2-stage"><div class="mp2-cv mp2-macro"><canvas id="mpCvA" aria-label="'+esc(T('Sân khấu vĩ mô'))+'"></canvas></div><div class="mp2-cv mp2-second"><span class="mp2-lens">'+esc(T(sim.views.secondName||'Vi mô'))+'</span><canvas id="mpCvB"></canvas></div></div><div class="mp2-scale" id="mpScale"></div></section>'
     +'<section class="z z3" id="mpZ3"></section>'
     +'<section class="z z4" id="mpZ4"></section>'
-    +'<section class="z z5" id="mpZ5"></section>'
+    +'<section class="z z5" id="mpZ5"><div id="mpZ5c"></div><div id="mpTask" hidden></div></section>'
     +'<section class="z z6" id="mpZ6"></section>'
     +'<section class="z z7" id="mpZ7" aria-live="polite"></section>'
     +'<section class="z z9" id="mpZ9"></section>'
@@ -83,6 +85,8 @@ function wire(){ const R=$('#mp2');
   $('#mp2Save').onclick=PHS.guard('mophonghientuong',save,'lưu cấu hình');
   const lk=$('#mp2Link'); if(lk) lk.onclick=PHS.guard('mophonghientuong',()=>S.sim.link.go(S.p),'mở sang phân hệ khác');
   const nm=$('#mp2NM'); if(nm) nm.onclick=PHS.guard('mophonghientuong',toNM,'chụp vào NoteMath');
+  const tp=$('#mp2TP'); if(tp) tp.onclick=PHS.guard('mophonghientuong',toTP,'mở trong ToánPad');
+  const cs=$('#mp2CS'); if(cs) cs.onclick=PHS.guard('mophonghientuong',toCS,'xử lí trên máy tính');
   ro=new ResizeObserver(()=>draw()); [$('#mpCvA'),$('#mpCvB')].forEach(c=>ro.observe(c.parentNode)); }
 function setScreen(k){ S.screen=k; if(k==='exp'){ S.rep.second=!!S.sim.views.second; S.rep.sym=true; } if(k==='obs'){ S.rep.sym=false; } renderAll(); }
 
@@ -96,6 +100,7 @@ function renderAll(){ if(!S) return; const sim=S.sim, R=$('#mp2'); if(!R) return
   $$('#mp2Mode button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.k===S.mode)));
   $$('#mp2Reps button').forEach(b=>b.setAttribute('aria-pressed',String(!!S.rep[b.dataset.k])));
   R.dataset.screen=S.screen; R.dataset.second=S.rep.second?'1':'0'; R.dataset.macro=S.rep.macro?'1':'0';
+  const thcs=LV().thcs&&!sim.toan; ['#mp2TP','#mp2CS'].forEach(k=>{ const b=$(k); if(b) b.hidden=thcs; });
   z1(); z3(); z4(); z5(); z6(); z7(); z9(); draw(); }
 function locked(){ return S.mode==='pred'&&!S.pred; }
 
@@ -143,7 +148,7 @@ function z4(){ const sim=S.sim, el=$('#mpZ4'), lk=locked(); let h='<h3>'+esc(T('
     const set=()=>{ S.p[x.k]=x.text?inp.value:x.opts?(isNaN(+inp.value)?inp.value:+inp.value):+inp.value; const b=$('[data-v="'+x.k+'"]',el); if(b) b.textContent=vn(S.p[x.k],x.dec||0)+(x.u?(x.u==='°'?'°':' '+x.u):''); if(sim.keepState&&!x.reset){ sim.keepState(S.st,S.p,x.k); } else reset(); after(); z3(); };
     if(x.text){ inp.onchange=set; return; } inp.oninput=set; inp.onchange=()=>{ set(); if(x.opts) z4(); }; }); }
 
-function z5(){ const sim=S.sim, el=$('#mpZ5'), d=D(), lv=LV();
+function z5(){ const sim=S.sim, el=$('#mpZ5c'), d=D(), lv=LV();
   if(S.screen==='app'&&sim.apply&&sim.apply.table){ const tb=sim.apply.table; el.innerHTML='<h3>'+esc(T('Bảng số liệu của tình huống'))+'</h3>'+table(tb.cols.map(T),tb.rows)+copyBtn(); wireCopy(el,[tb.cols.map(T)].concat(tb.rows)); return; }
   if(lv.thcs){ el.innerHTML='<h3>'+esc(T('Số đo, đồ thị'))+'</h3><p class="hint">'+esc(T('Ở mức này chỉ mô tả định tính: quan sát hiện tượng trên sân khấu và đọc câu giải thích. Chọn mức THPT để xem số liệu, công thức và đồ thị.'))+'</p>'; return; }
   let h='<h3>'+esc(T('Số đo, đồ thị, bảng'))+'</h3>';
@@ -207,8 +212,31 @@ function toNM(){ if(!window.NOTEMATH){ toast(T('Chưa có hình để chụp.'))
   if(S.recs.length){ lines.push(sim.rec.cols.map(k=>ql(sim,k)).join(' | ')); S.recs.slice(-6).forEach(r=>lines.push(sim.rec.cols.map(k=>fnum(sim,k,r[k])).join(' | '))); }
   const dpr=window.devicePixelRatio||1; window.NOTEMATH.insertImage(c.toDataURL('image/png'),{w:W/dpr,h:H/dpr,source:{app:'mophong',subj:it.s,title:it.n,id:it.id,cfg:cfgNow()},caption:lines.join('\n')}); toast(T('Đã chụp vào NoteMath.')); }
 
+/* ---- phiên bản 110: sang ToánPad, Giả lập máy tính (docs/lien-ket/SPEC.md F3, F7; trường data, toanpad, casio gắn ở lien_ket.js) ---- */
+const TPREG={lin:'linear',inv:'inverse',pow:'power',exp:'exp-e',abexp:'exp-ab',quad:'quad',log:'log'};
+function hasTP(sim){ return !!(FL().mophong_toanpad&&window.TOANPAD&&(sim.toanpad||(sim.data&&sim.data.x))); }
+function hasCS(sim){ return !!(FL().mophong_casio&&window.CALC_EMU&&(sim.casio||(sim.data&&sim.data.x&&sim.data.creg!==false&&sim.data.reg))); }
+function lab(sim,k){ const q=(sim.qty||{})[k], pr=(sim.params||[]).find(x=>x.k===k), l=q&&q.l||pr&&pr.l||k, u=q?q.u:pr&&pr.u; return T(l)+(u?' ('+u+')':''); }
+function decOf(sim,k){ const q=(sim.qty||{})[k], pr=(sim.params||[]).find(x=>x.k===k); return q&&q.dec!=null?q.dec:pr&&pr.dec!=null?pr.dec:2; }
+function pairs(sim,round){ const a=sim.data; return S.recs.map(r=>[r[a.x],r[a.y]]).filter(r=>isFinite(r[0])&&isFinite(r[1])&&(!a.pos||r[1]>0))
+  .map(r=>round?[+(+r[0]).toFixed(decOf(sim,a.x)),+(+r[1]).toFixed(decOf(sim,a.y))]:r); }
+function tpMsgs(){ const sim=S.sim; if(sim.toanpad) return sim.toanpad(S.p,S.recs,LV());
+  const a=sim.data, P=pairs(sim,false); if(P.length<NEEDN) return {need:NEEDN};
+  const m=[], fn=a.fn&&a.fn(S.p); m.push({toanpad:'graphData',funcs:fn?[fn]:[],points:[P]});
+  m.push({toanpad:'stat',kind:'two',rows:P.map(r=>[r[0],r[1],1]),reg:a.reg||undefined,lab:{x:lab(sim,a.x),y:lab(sim,a.y)}}); return m; }
+function csTask(){ const sim=S.sim, title=T(window.MOPHONG?MOPHONG.title(S.it):S.it.n); if(sim.casio){ const t=sim.casio(S.p,S.recs,LV()); if(t&&!t.need) t.title=t.title?T(t.title):title; return t; }
+  const a=sim.data, P=pairs(sim,true); if(P.length<NEEDN) return {need:NEEDN};
+  return {kind:'stat',title:title,cols:[lab(sim,a.x),lab(sim,a.y)],rows:P,reg:a.creg||TPREG[a.reg]||'linear',ask:a.ask?T(a.ask):''}; }
+const NEEDN=3;
+function toTP(){ const m=tpMsgs(), title=T(window.MOPHONG?MOPHONG.title(S.it):S.it.n);
+  if(m&&m.need){ toast(T('Cần ít nhất {n} lần ghi.',{n:m.need})); return; } if(!m||!m.length){ toast(T('Chưa có số liệu để gửi.')); return; }
+  PHS.back.set('mo-phong',title); m.forEach(x=>toToanPad(x)); }
+function toCS(){ const t=csTask(); if(!t){ toast(T('Chưa có số liệu để đưa sang máy tính.')); return; } if(t.need){ toast(T('Cần ít nhất {n} lần ghi.',{n:t.need})); return; }
+  CALC_EMU.task(t,{from:'mo-phong',label:t.title,host:$('#mpTask')}); }
+
 window.MPS2={reg:reg, has:has, open:open, close:close, get cur(){ return S?S.it.id:null; }, get state(){ return S; }, REG:REG, fq:fq,
   /* cho kiểm thử: chạy mô hình không cần giao diện */
   run(id,p,until,seed){ const sim=REG[id]; const pp={}; sim.params.forEach(x=>pp[x.k]=p&&p[x.k]!=null?p[x.k]:x.def); const st=sim.model.init(pp,seed||1); let n=0; const lim=sim.time==='none'?0:(until||200000); while(n<lim&&!(sim.model.done&&sim.model.done(st,pp))){ sim.model.step(st,pp,sim.time==='gen'?1:0.001); n++; } return {st:st,d:sim.model.derived(st,pp),p:pp}; },
+  tpMsgs:()=>S?tpMsgs():null, csTask:()=>S?csTask():null,
   record:()=>record(), sweep:()=>sweep(), setScreen:setScreen, pause:()=>stop(), resume:()=>{ if(S){ lib(); renderAll(); } }};
 })();

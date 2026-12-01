@@ -19,8 +19,9 @@ const PHS=(function(){ const E={}, seen={};
   return {err:err,guard:guard,status:status,errors:m=>m?(E[m]||[]):E}; })();
 
 /* ----- điều hướng theo #hash ----- */
-/* cờ tạm ẩn liên kết (kế hoạch tách Thí nghiệm ảo – Mô phỏng): bật lại thì hiện nút sang ToánPad, Giả lập máy tính trong Mô phỏng và Thí nghiệm ảo */
-const PHS_FLAGS=window.PHS_FLAGS=Object.assign({mophong_casio:false,mophong_toanpad:false,thinghiem_casio:false},window.PHS_FLAGS||{});
+/* cờ liên kết sang ToánPad, Giả lập máy tính (phiên bản 110, docs/lien-ket/SPEC.md F1): tắt cờ thì không có nút, chữ, khung, tin nhắn nào của liên kết đó.
+   Đặt window.PHS_FLAGS trước khi trang nạp để ghi đè từng cờ. */
+const PHS_FLAGS=window.PHS_FLAGS=Object.assign({mophong_casio:true,mophong_toanpad:true,thinghiem_casio:true,thinghiem_toanpad:true,stem_toanpad:true},window.PHS_FLAGS||{});
 const VIEWS=['notemath','soan-de','mo-phong','phan-tu','thi-nghiem','stem','toan','video','may-tinh','phieu'], ONSHOW={}, ONHIDE={};
 let curView='';
 function route(){ let h=(location.hash||'').slice(1); if(VIEWS.indexOf(h)<0||!$('#v-'+h)) h=VIEWS[0];
@@ -28,8 +29,20 @@ function route(){ let h=(location.hash||'').slice(1); if(VIEWS.indexOf(h)<0||!$(
   curView=h; VIEWS.forEach(v=>{ const el=$('#v-'+v); if(el) el.hidden=v!==h; });
   $$('#side a').forEach(a=>{ if(a.dataset.v===h) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   if(ONSHOW[h]) try{ const r=ONSHOW[h](); if(r&&r.catch) r.catch(e=>PHS.err(h,e,'mở phân hệ')); }catch(e){ PHS.err(h,e,'mở phân hệ'); }
+  try{ backBtn(h); }catch(e){ PHS.err('core',e,'nút quay lại'); }
   window.scrollTo(0,0); if(typeof SHELL!=='undefined') SHELL.menu(false); }
 window.addEventListener('hashchange',route);
+
+/* ----- nút “Quay lại” sau khi một phân hệ gửi số liệu sang ToánPad / Giả lập máy tính (docs/lien-ket/SPEC.md F2).
+   PHS.back.set(hash, nhãn) trước khi chuyển trang; đầu phân hệ đích có nút “← Quay lại: nhãn”, bấm thì về rồi xóa. ----- */
+const BACK_TO=['toan','may-tinh'];
+PHS.back=(function(){ let cur=store.get('back',null);
+  return { set(hash,label){ cur={hash:String(hash),label:String(label||'')}; store.set('back',cur); if(curView&&BACK_TO.indexOf(curView)>=0) backBtn(curView); },
+    get:()=>cur, clear(){ cur=null; store.set('back',null); $$('.vhead .phs-back').forEach(b=>b.remove()); } }; })();
+function backBtn(view){ $$('.vhead .phs-back').forEach(b=>b.remove()); const b=PHS.back.get(); if(BACK_TO.indexOf(view)<0||!b||b.hash===view) return;
+  const hd=$('#v-'+view+' .vhead'); if(!hd) return; const T=s=>window.I18N?I18N.t(s):s;
+  const btn=document.createElement('button'); btn.type='button'; btn.className='btn phs-back'; btn.textContent='← '+T('Quay lại')+': '+T(b.label);
+  btn.title=T('Quay lại bài đang làm'); btn.onclick=()=>{ const to=b.hash; PHS.back.clear(); location.hash=to; }; hd.appendChild(btn); }
 
 /* ----- giao diện sáng/tối dùng chung: THEME.get() 'system'|'light'|'dark', THEME.set(v), THEME.on(fn). Lưu ở store 'theme'.
    'system' bỏ data-theme (theo hệ thống hoặc claude.ai). Khung ToánPad nhận { toanpad:'theme' }. ----- */

@@ -196,17 +196,15 @@ Vĩ mô, vi mô, kí hiệu, đồ thị. Mỗi cấp bật/tắt riêng và m�
 - **Theo giai đoạn có tên:** nguyên phân, giảm phân, tái bản DNA, synapse.
 - **Theo thế hệ:** lai, chọn lọc tự nhiên, quần thể; với Toán là số lần lặp.
 
-### 5.7. Lớp CASIO và ToánPad: tạm ẩn
+### 5.7. Lớp CASIO và ToánPad (bật từ phiên bản 110)
 
-**Phần hiển thị trước mắt.**
-- Không có nút "Xử lí trên máy CASIO", không có nút "Mở trong ToánPad".
-- Không mở khung giả lập, không gửi tin `bitex`, không gọi `TOANPAD.send`.
-- Bảng số liệu trong vùng 5 có nút **"Sao chép bảng"** (văn bản cách nhau bằng tab). Học sinh tự đưa số liệu vào máy tính cầm tay của mình hoặc vào bảng tính. Nút này không liên kết tới phân hệ nào.
-- Trên bảng ghi rõ "Số liệu từ mô hình, không có sai số đo", để học sinh không nhầm với số đo của Thí nghiệm ảo.
+Liên kết bật lại ngày 01/12/2026 theo [docs/lien-ket/SPEC.md](../lien-ket/SPEC.md) (F3, F7). Trước đó (phiên bản 79–109) hai liên kết này tạm ẩn.
 
-**Phần giữ chỗ để bật lại sau.**
-- Trường `casio` và `toanpad` vẫn có trong hợp đồng mỗi mô phỏng, nhưng chưa viết phần nối.
-- Cờ `PHS_FLAGS.mophong_casio = false` và `PHS_FLAGS.mophong_toanpad = false`. Khi An Yênnn cho bật, cách nối dùng lại các cổng sẵn có: `NOTEMATH.dock` cho khung bên, `bitex:'highlight'` / `bitex:'export'` cho giả lập, `TOANPAD.send` cho ToánPad.
+- **Nút "Mở trong ToánPad"** (`#mp2TP`, cờ `PHS_FLAGS.mophong_toanpad`): mục Toán gửi đồ thị theo tham số đang chọn; mục Lý / Hóa / Sinh có bảng ghi gửi thống kê hai biến (số thô, kiểu hồi quy, nhãn cột) và các điểm. Cần ít nhất 3 lần ghi. Chuyển sang ToánPad, có nút Quay lại giữ nguyên mục, tham số, các lần ghi.
+- **Nút "Xử lí trên máy tính CASIO"** (`#mp2CS`, cờ `PHS_FLAGS.mophong_casio`): học sinh tự nhập số liệu (đúng số đã làm tròn trong bảng) vào chế độ Thống kê hoặc Bảng giá trị. Trang chỉ phím (`bitex:'highlight'`), đọc lại máy (`bitex:'export'`) để đánh ✓ / ✗ từng dòng, rồi kiểm a, b, r học sinh gõ và hỏi về ý nghĩa. Màn ≥ 1280 px: máy ở khung bên phải; màn hẹp: chuyển trang.
+- Không có nút ở mức THCS chỉ định tính. Tắt cờ thì không có nút, chữ, khung, tin nhắn nào.
+- Vẫn giữ nút **"Sao chép bảng"** và dòng "Số liệu từ mô hình, không có sai số đo".
+- Các trường của hợp đồng: `data:{x, y, reg, fn?, ask, creg?}` (Lý / Hóa / Sinh) hoặc `toanpad(p, recs, lv)`, `casio(p, recs, lv)` (Toán), gắn ở `lien_ket.js`.
 
 ### 5.8. Lưu và mở lại (chỉ trên máy người dùng)
 

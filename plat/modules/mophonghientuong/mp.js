@@ -2,7 +2,7 @@
    Danh mục ở catalog.js (window.MP_CAT); mọi mục chạy trên khung MPS2 (shell.js). Từ phiên bản 109 không còn mở bàn thí nghiệm cũ:
    bài đã lưu kiểu cũ (bố trí thiết bị trên bàn, store 'mophong.saved' không có v2) được chuyển một lần sang dạng {v2, id, cfg} (convertOld).
    Lõi bàn thí nghiệm (BENCH, module labcore) là tùy chọn: có thì báo cho Thí nghiệm ảo bỏ các mục đã chuyển và lấy yêu cầu cần đạt của mẫu cũ.
-   Không gọi db, không có chức năng giáo viên. Khi PHS_FLAGS.mophong_toanpad / mophong_casio tắt thì không có nút sang ToánPad, Giả lập máy tính. */
+   Không gọi db, không có chức năng giáo viên. Nút sang ToánPad, Giả lập máy tính (lien_ket.js, shell.js) chỉ có khi PHS_FLAGS.mophong_toanpad / mophong_casio bật. */
 (function(){
 const CAT=window.MP_CAT, ITEMS=CAT.items;
 const SUBJ=[['khtn','KHTN'],['ly','Vật lí'],['hoa','Hóa học'],['sinh','Sinh học'],['toan','Toán']], SCI=['ly','hoa','sinh'];
