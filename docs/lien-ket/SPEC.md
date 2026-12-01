@@ -344,5 +344,5 @@ Mỗi câu ghi cách xử lí tạm khi làm.
 - **O1.** `ONHIDE` của Mô phỏng có giữ `MPS2.state` (mục, tham số, các lần ghi) khi chuyển sang `#toan` rồi quay lại không? Làm bước đầu tiên là kiểm. Nếu mất thì lưu tạm `{id, cfg, recs}` vào biến trong bộ nhớ trước khi rời và khôi phục ở `ONSHOW`. Không ghi store vì các lần ghi không thuộc cấu hình đã lưu.
 - **O2.** Tên phím để chỉ đường vào chế độ Thống kê, chọn kiểu, nhập ô trên fx-580VN X và fx-880BTG PLUS: lấy từ `data-action` / `data-digit` / `data-shift-action` của `#keypad` và `KEYMAP` của bản 880. Khi làm phải liệt kê và thử từng bước trên bản giả lập thật. Bước nào không tô được thì chỉ ghi lời, không bỏ bước.
 - **O3.** ~~Có cần nút “Phóng to máy” trên màn tương tác không?~~ Giáo viên trả lời 01/12/2026: không cần, vì nút Toàn trang ở đầu khung đã chuyển sang Giả lập máy tính toàn trang.
-- **O4.** Câu hỏi ý nghĩa (`ask`) của từng mục: Claude soạn theo YCCĐ của mục. Giáo viên duyệt danh sách trước khi xuất bản.
+- **O4.** Câu hỏi ý nghĩa (`ask`) của từng mục: Claude soạn theo YCCĐ của mục. Giáo viên duyệt danh sách trước khi xuất bản. **Đã duyệt 01/12/2026: 19 câu giữ nguyên.**
 - **O5.** Bàn Thí nghiệm ảo có nhiều sổ (vd. `ms_dien` và `ms_xc`) cùng mở khung máy tính: mỗi lần chỉ một nhiệm vụ. Mở nhiệm vụ mới thì thay nhiệm vụ cũ, có báo.
