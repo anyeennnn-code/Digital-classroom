@@ -1,4 +1,4 @@
-/* ===== Nhiệm vụ máy tính (phiên bản 110, docs/lien-ket/SPEC.md F4): học sinh tự nhập số liệu từ Mô phỏng / Thí nghiệm ảo vào bản giả lập,
+/* ===== Nhiệm vụ máy tính (phiên bản 111, docs/lien-ket/SPEC.md F4): học sinh tự nhập số liệu từ Mô phỏng / Thí nghiệm ảo vào bản giả lập,
    trang chỉ phím (lệnh highlight của cổng BITEX) rồi đọc lại máy (lệnh export) để kiểm tra. Trang không ghi gì vào máy.
    Phần đầu (window.CALC_TASK) là hàm thuần, chạy được trong Node: chuẩn hóa nhiệm vụ, hồi quy theo đúng dạng của máy, so số liệu, so hệ số, dãy phím.
    Nhiệm vụ: { kind:'stat', title, cols:[nhãn x, nhãn y?], rows:[[x,y?]…], reg:'1var'|'linear'|'quad'|'log'|'exp-e'|'exp-ab'|'power'|'inverse', ask }

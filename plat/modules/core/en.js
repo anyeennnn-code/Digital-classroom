@@ -23,6 +23,6 @@ I18N.add({
 });
 
 I18N.add({'Cài đặt':'Settings','Ngôn ngữ, giao diện sáng hoặc tối':'Language, light or dark theme','Hướng dẫn':'Guide'});
-/* Phiên bản 110: liên kết sang ToánPad, Giả lập máy tính (dùng chung cho Mô phỏng, Thí nghiệm ảo) */
+/* Phiên bản 111: liên kết sang ToánPad, Giả lập máy tính (dùng chung cho Mô phỏng, Thí nghiệm ảo) */
 I18N.add({'Quay lại':'Back','Quay lại bài đang làm':'Back to the task in progress','Mở trong ToánPad':'Open in MathPad','Xử lí trên máy tính CASIO':'Work on the CASIO calculator',
   'Cần ít nhất {n} lần ghi.':'At least {n} records are needed.','Chưa có số liệu để gửi.':'There is no data to send yet.','Chưa có số liệu để đưa sang máy tính.':'There is no data to take to the calculator yet.','Cần ít nhất 2 lần đo.':'At least 2 measurements are needed.'});

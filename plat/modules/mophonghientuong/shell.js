@@ -54,7 +54,7 @@ function layout(){ const sim=S.sim, it=S.it;
    +'<div class="mp2-head"><h2 id="mp2Title">'+esc(T(window.MOPHONG?MOPHONG.title(it):it.n))+'</h2><span class="mpbadges">'+(it.fit==='mo_rong'?'<span class="mpb ext">'+esc(T('Mở rộng'))+'</span>':'')+'</span>'
     +'<span class="mp2-sp"></span><button type="button" class="btn" id="mp2Save">'+esc(T('Lưu cấu hình'))+'</button>'
     +(sim.link&&sim.link.when()?'<button type="button" class="btn go" id="mp2Link">'+esc(T(sim.link.l))+'</button>':'')   // mở sang phân hệ khác (vd. Cấu trúc phân tử), chỉ khi phân hệ đó có trên trang
-    +(hasTP(sim)?'<button type="button" class="btn go" id="mp2TP">'+esc(T('Mở trong ToánPad'))+'</button>':'')   // phiên bản 110: chỉ khi cờ mophong_toanpad bật và có phân hệ ToánPad
+    +(hasTP(sim)?'<button type="button" class="btn go" id="mp2TP">'+esc(T('Mở trong ToánPad'))+'</button>':'')   // phiên bản 111: chỉ khi cờ mophong_toanpad bật và có phân hệ ToánPad
     +(hasCS(sim)?'<button type="button" class="btn go" id="mp2CS">'+esc(T('Xử lí trên máy tính CASIO'))+'</button>':'')   // cờ mophong_casio, có Giả lập máy tính
     +(window.NOTEMATH?'<button type="button" class="btn go" id="mp2NM">'+esc(T('Chụp vào NoteMath'))+'</button>':'')
     +'</div>'
@@ -212,7 +212,7 @@ function toNM(){ if(!window.NOTEMATH){ toast(T('Chưa có hình để chụp.'))
   if(S.recs.length){ lines.push(sim.rec.cols.map(k=>ql(sim,k)).join(' | ')); S.recs.slice(-6).forEach(r=>lines.push(sim.rec.cols.map(k=>fnum(sim,k,r[k])).join(' | '))); }
   const dpr=window.devicePixelRatio||1; window.NOTEMATH.insertImage(c.toDataURL('image/png'),{w:W/dpr,h:H/dpr,source:{app:'mophong',subj:it.s,title:it.n,id:it.id,cfg:cfgNow()},caption:lines.join('\n')}); toast(T('Đã chụp vào NoteMath.')); }
 
-/* ---- phiên bản 110: sang ToánPad, Giả lập máy tính (docs/lien-ket/SPEC.md F3, F7; trường data, toanpad, casio gắn ở lien_ket.js) ---- */
+/* ---- phiên bản 111: sang ToánPad, Giả lập máy tính (docs/lien-ket/SPEC.md F3, F7; trường data, toanpad, casio gắn ở lien_ket.js) ---- */
 const TPREG={lin:'linear',inv:'inverse',pow:'power',exp:'exp-e',abexp:'exp-ab',quad:'quad',log:'log'};
 function hasTP(sim){ return !!(FL().mophong_toanpad&&window.TOANPAD&&(sim.toanpad||(sim.data&&sim.data.x))); }
 function hasCS(sim){ return !!(FL().mophong_casio&&window.CALC_EMU&&(sim.casio||(sim.data&&sim.data.x&&sim.data.creg!==false&&sim.data.reg))); }

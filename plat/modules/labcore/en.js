@@ -195,5 +195,5 @@ I18N.add({
 "Đặt mắt ngang vạch, nhìn vuông góc khi đọc dụng cụ": "Eye level with the mark, looking straight on, when reading",
 "Đọc sai tư thế": "Wrong reading posture"
 });
-/* Phiên bản 110: sổ thí nghiệm sang Giả lập máy tính */
+/* Phiên bản 111: sổ thí nghiệm sang Giả lập máy tính */
 I18N.add({'Hệ số b của y = a + bx là độ dốc của đồ thị {y} theo {x}. Đại lượng nào của thí nghiệm được suy ra từ b?':'The coefficient b of y = a + bx is the slope of the graph of {y} against {x}. Which quantity of the experiment can be found from b?'});

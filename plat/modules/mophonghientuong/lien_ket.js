@@ -1,4 +1,4 @@
-/* ===== Mô phỏng → ToánPad, Giả lập máy tính (phiên bản 110, docs/lien-ket/SPEC.md F3, F7) =====
+/* ===== Mô phỏng → ToánPad, Giả lập máy tính (phiên bản 111, docs/lien-ket/SPEC.md F3, F7) =====
    Gắn vào mô phỏng đã đăng ký (MPS2.REG) các trường của hợp đồng:
    - data:{x, y, reg, fn?(p) → biểu thức ToánPad theo x, ask, creg?} — mục Lý / Hóa / Sinh có bảng các lần ghi: khung tự dựng tin nhắn ToánPad
      (thống kê hai biến + đường mô hình) và nhiệm vụ máy tính (thống kê, kiểu hồi quy theo tên của máy); creg:false thì không có nút máy tính;

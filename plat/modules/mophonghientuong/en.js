@@ -2816,7 +2816,7 @@ I18N.add({
 "Base": "Base",
 "Mở trong Cấu trúc phân tử": "Open in Molecular Structure"
 });
-/* Phiên bản 110: câu hỏi ý nghĩa, tên nhiệm vụ máy tính của lien_ket.js */
+/* Phiên bản 111: câu hỏi ý nghĩa, tên nhiệm vụ máy tính của lien_ket.js */
 I18N.add({
   'Giữ nguyên nhiệt độ và lượng khí khi ghi. Hệ số b của y = a + b/x xấp xỉ đại lượng nào của khối khí, và vì sao a gần bằng 0?':'Keep temperature and amount of gas fixed while recording. Which quantity of the gas does b in y = a + b/x approximate, and why is a close to 0?',
   'Hệ số b của y = a + bx bằng nghịch đảo của đại lượng nào của dây dẫn? Từ b, tính điện trở của dây.':'The coefficient b of y = a + bx is the reciprocal of which property of the wire? Use b to find the resistance of the wire.',

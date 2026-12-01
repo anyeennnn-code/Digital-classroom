@@ -1,4 +1,4 @@
-// Phiên bản 110 – kết nối Mô phỏng, Thí nghiệm ảo với ToánPad và Giả lập máy tính (docs/lien-ket/SPEC.md).
+// Phiên bản 111 – kết nối Mô phỏng, Thí nghiệm ảo với ToánPad và Giả lập máy tính (docs/lien-ket/SPEC.md).
 // Mô phỏng → ToánPad (mục Toán: đồ thị; mục Lý: thống kê hai biến có nhãn, nút Quay lại giữ các lần ghi), Thí nghiệm ảo → ToánPad,
 // nhiệm vụ máy tính ở khung bên phải (màn ≥ 1280 px: bề rộng theo máy, bố cục theo vùng còn lại, Chỉ phím, nhập số bằng bấm phím thật, Kiểm tra số liệu ✓ / ✗, hệ số a, b, r),
 // đường chuyển trang (màn hẹp), fx-880BTG PLUS, tắt cờ thì không còn dấu vết (không nút, không tin nhắn bitex / ToánPad), English, tối, 400 px.

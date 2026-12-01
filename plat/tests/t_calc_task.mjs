@@ -1,4 +1,4 @@
-// Nhiệm vụ máy tính (calc/task.js, phiên bản 110): hàm thuần CALC_TASK – chuẩn hóa, hồi quy theo dạng của máy, so số liệu đọc từ cổng export,
+// Nhiệm vụ máy tính (calc/task.js, phiên bản 111): hàm thuần CALC_TASK – chuẩn hóa, hồi quy theo dạng của máy, so số liệu đọc từ cổng export,
 // so hệ số học sinh gõ, dãy phím. Dữ liệu `data` theo đúng định dạng cổng của BITEX (fx-580VN X, fx-880BTG PLUS). Chạy: node --test tests/t_calc_task.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

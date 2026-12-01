@@ -27,7 +27,7 @@ I18N.add({
   'Đã gửi số liệu sang ToánPad; biểu thức có thành phần ToánPad chưa đọc được nên không vẽ lại đường.':'Data sent to MathPad; the expression has parts MathPad cannot read, so the curve was not redrawn.',
   'Chưa có phân hệ ToánPad để nhận số liệu.':'MathPad is not available to receive the data.'
 });
-/* Phiên bản 110: nhiệm vụ máy tính (task.js), khung máy tính bên phải (side.js) */
+/* Phiên bản 111: nhiệm vụ máy tính (task.js), khung máy tính bên phải (side.js) */
 I18N.add({'Xử lí trên máy tính':'Work on the calculator','Đóng nhiệm vụ':'Close task','Nhập {n} dòng vào chế độ Thống kê, kiểu {t}.':'Enter {n} rows in Statistics mode, type {t}.',
   'Máy chỉ chứa được {m} dòng nên chỉ lấy {m} dòng đầu.':'The calculator holds only {m} rows, so only the first {m} rows are used.','Lập bảng giá trị của f(x) = {f} trên máy.':'Make a table of values of f(x) = {f} on the calculator.',
   'Máy':'Calculator','máy':'calculator','chưa có':'missing','Chỉ phím':'Show keys','Kiểm tra số liệu':'Check data','Mở máy tính':'Open the calculator',

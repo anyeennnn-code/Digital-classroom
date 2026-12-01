@@ -1,4 +1,4 @@
-/* ===== Khung máy tính bên phải (phiên bản 110, docs/lien-ket/SPEC.md F5) =====
+/* ===== Khung máy tính bên phải (phiên bản 111, docs/lien-ket/SPEC.md F5) =====
    Mô phỏng, Thí nghiệm ảo mở nhiệm vụ máy tính khi màn rộng từ 1280 px CSS: bản giả lập riêng (iframe #calcSideFrame, cùng origin) hiện ở cột phải,
    bảng số liệu và nút Kiểm tra nằm ngay trong phân hệ gọi. Không chuyển #v-may-tinh (chuyển iframe là nạp lại máy).
    Bề rộng theo máy, không chia tỉ lệ: bản giả lập bị giới hạn theo chiều cao (fx-580VN X 375 : 760, fx-880BTG PLUS 506 : 1059),

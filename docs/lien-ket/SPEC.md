@@ -1,6 +1,6 @@
 # Spec: Kết nối Mô phỏng, Thí nghiệm ảo với ToánPad và Giả lập máy tính (`lien-ket`) — V1
 
-*Phiên bản 110 (dự kiến). Theo kế hoạch đã duyệt ngày 01/12/2026: [KE-HOACH.md](KE-HOACH.md). Spec này là căn cứ để làm và nghiệm thu. Chỗ nào khác kế hoạch thì theo spec; chỗ nào chưa rõ thì ghi ở mục Open Questions, chưa tự quyết.*
+*Phiên bản 111 (dự kiến). Theo kế hoạch đã duyệt ngày 01/12/2026: [KE-HOACH.md](KE-HOACH.md). Spec này là căn cứ để làm và nghiệm thu. Chỗ nào khác kế hoạch thì theo spec; chỗ nào chưa rõ thì ghi ở mục Open Questions, chưa tự quyết.*
 
 ## Objective
 

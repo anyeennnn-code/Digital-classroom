@@ -19,7 +19,7 @@ const PHS=(function(){ const E={}, seen={};
   return {err:err,guard:guard,status:status,errors:m=>m?(E[m]||[]):E}; })();
 
 /* ----- điều hướng theo #hash ----- */
-/* cờ liên kết sang ToánPad, Giả lập máy tính (phiên bản 110, docs/lien-ket/SPEC.md F1): tắt cờ thì không có nút, chữ, khung, tin nhắn nào của liên kết đó.
+/* cờ liên kết sang ToánPad, Giả lập máy tính (phiên bản 111, docs/lien-ket/SPEC.md F1): tắt cờ thì không có nút, chữ, khung, tin nhắn nào của liên kết đó.
    Đặt window.PHS_FLAGS trước khi trang nạp để ghi đè từng cờ. */
 const PHS_FLAGS=window.PHS_FLAGS=Object.assign({mophong_casio:true,mophong_toanpad:true,thinghiem_casio:true,thinghiem_toanpad:true,stem_toanpad:true},window.PHS_FLAGS||{});
 const VIEWS=['notemath','soan-de','mo-phong','phan-tu','thi-nghiem','stem','toan','video','may-tinh','phieu'], ONSHOW={}, ONHIDE={};

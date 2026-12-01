@@ -1,6 +1,30 @@
 # Việc còn lại của Phòng Học Số
 
-Cập nhật ngày 16/11/2026, sau phiên bản 57, theo quyết định của giáo viên. Sửa tệp này mỗi khi xong hoặc bỏ một việc.
+Cập nhật ngày 01/12/2026, sau phiên bản 110 (tắt Phiếu học tập), theo quyết định của giáo viên. Bảng tổng hợp có đánh giá ảnh hưởng – khả thi ở mục 0. Sửa tệp này mỗi khi xong hoặc bỏ một việc.
+
+## 0. Tổng hợp việc chưa làm (01/12/2026): ảnh hưởng và khả thi
+
+Ảnh hưởng: mức thiệt hại cho giáo viên, học sinh nếu để nguyên. Khả thi: em làm được trong một phiên bản hay không, cần gì từ giáo viên / BITEX.
+
+| # | Việc | Ảnh hưởng | Khả thi | Ghi chú |
+|---|---|---|---|---|
+| A | Kết nối Mô phỏng, Thí nghiệm ảo với ToánPad và Giả lập máy tính (`docs/lien-ket/KE-HOACH.md`, `SPEC.md`, giáo viên duyệt 01/12/2026) | Cao | Cao (2 phiên bản) | Kế hoạch, spec đã có; cổng BITEX chỉ đọc nên học sinh tự nhập số |
+| B | 4.2 Đề Soạn đề chỉ lưu trên một máy | Cao | Cao | Làm được ngay: Sao lưu / Khôi phục tất cả đề ra một tệp, nhắc sao lưu; lưu lên máy chủ claude.ai thì cần khả năng lưu trữ của trang |
+| C | Bàn Thấu kính vẽ sẵn ảnh, cân dòng điện cho xem B, màn số nhiệt kế – jun kế hiện giá trị thật (`LOI-DO-LUONG.md` mục 5) | Trung bình (lộ đáp án bài đo) | Cao | Ẩn tới khi Kết thúc, như các bài khác |
+| D | 3.4 Dùng thử trên iPad, Safari, bút cảm ứng | Trung bình | Thấp với em | Cần giáo viên thử trên máy thật; em chỉ có Chromium |
+| E | 4.4 Đo hiệu năng Soạn đề với đề lớn | Trung bình | Cao | Sinh đề 50 câu, 20 hình, 200 công thức rồi đo |
+| F | 4.1 `build.ps1` chưa chạy thử | Thấp (giáo viên đang dựng bằng em) | Trung bình | Cần cài PowerShell trong máy dựng |
+| G | Quy trình bước chuẩn cho các bài Thí nghiệm ảo còn lại, luật an toàn Sinh học (`QUY-TRINH-AN-TOAN-BAO-CAO.md` mục 9) | Trung bình | Trung bình (nhiều bài, cần giáo viên duyệt nội dung) | Làm theo từng môn |
+| H | Kết nối STEM với Giả lập, ToánPad (mục B của `KE-HOACH.md`) | Thấp – trung bình | Cao sau việc A | Đợt sau theo kế hoạch |
+| I | Bản vẽ kĩ thuật bánh răng, tấm pin, hộp giữ nhiệt | Thấp | Trung bình | Cần giáo viên chọn kích thước mô hình |
+| J | Đối chiếu số trang PDF: YCCĐ Boyle / Charles, bàn Phòng thực hành | Thấp | Cao khi có PDF | Cần tệp chương trình |
+| K | 8.5 Câu YCCĐ cis/trans của Chuyên đề 12.3 | Thấp | Cao khi có câu | Chờ giáo viên gửi |
+| L | 1.1 Báo BITEX địa chỉ trang đã khai báo | Thấp | Cao | Việc của giáo viên |
+| M | 5.3 Chép công thức từ PDF chữ thật bị tách chữ | Thấp | Thấp | Phải đổi cách sinh lớp chữ ẩn của công thức |
+| N | 5.4 Tiếng Anh còn thiếu | Thấp | Thấp (khối lượng lớn) | Nội dung bài, chữ trên canvas, câu ghép số |
+| O | 4.5, 4.6 Dự phòng đề nhiều ảnh, số mục kiểm thử ghi lệch | Thấp | Cao | Việc nhỏ |
+
+Không còn cần làm vì đã tắt Phiếu học tập (phiên bản 110): 3.3 (phát đề cho lớp thật), 4.3 (đáp án trong dữ liệu phiếu), nộp bài qua `submissions` (`QUY-TRINH-AN-TOAN-BAO-CAO.md` mục 9).
 
 ## 1. Đang chờ BITEX
 
@@ -21,7 +45,7 @@ Cập nhật ngày 16/11/2026, sau phiên bản 57, theo quyết định của g
 
 | # | Việc | Ưu tiên |
 |---|---|---|
-| 3.3 | Phát đề cho lớp thật qua Phiếu học tập (giáo viên phát, học sinh làm bằng tài khoản khác, đề có hình) — mới thử bằng giả lập `window.claude` | Cao |
+| 3.3 | Phát đề cho lớp thật qua Phiếu học tập | Bỏ: Phiếu học tập tắt từ phiên bản 110 |
 | 3.4 | Dùng thử trên iPad (Safari), bút cảm ứng — mới thử bằng Chrome | Trung bình |
 
 ## 4. Rủi ro kỹ thuật
@@ -30,7 +54,7 @@ Cập nhật ngày 16/11/2026, sau phiên bản 57, theo quyết định của g
 |---|---|---|
 | 4.1 | `build.ps1` chưa chạy thử lần nào từ phiên bản 10 (máy dựng không có PowerShell), dù build.py đã đổi nhiều | Cao nếu giáo viên tự dựng trên Windows |
 | 4.2 | Đề Soạn đề chỉ lưu trên máy đang soạn (IndexedDB); đổi máy hoặc xóa dữ liệu trình duyệt là mất; “Mở đề gốc” chỉ chạy trên máy đã soạn | Cao |
-| 4.3 | Đáp án nằm trong dữ liệu phiếu (`sheets`) mà học sinh đọc được; giao diện chỉ hiện sau khi nộp | Trung bình (cao nếu dùng phiếu để kiểm tra lấy điểm) |
+| 4.3 | Đáp án nằm trong dữ liệu phiếu (`sheets`) | Bỏ: Phiếu học tập tắt từ phiên bản 110 |
 | 4.4 | Chưa đo hiệu năng Soạn đề với đề lớn (50 câu, 20 hình, 200 công thức; đặc tả: Word < 5 giây, PDF < 10 giây) | Trung bình |
 | 4.5 | Bản dự phòng khi tải lại trang của Soạn đề không chứa nổi đề rất nhiều ảnh (quá dung lượng localStorage) | Thấp |
 | 4.6 | Số mục kiểm thử ghi trong CLAUDE.md lệch thực tế vài chỗ (vd. `t_video.js` ghi 21, chạy ra 18, đều đạt) | Thấp |
@@ -40,7 +64,7 @@ Cập nhật ngày 16/11/2026, sau phiên bản 57, theo quyết định của g
 | # | Việc | Ưu tiên |
 |---|---|---|
 | 5.3 | PDF chữ thật: chép chữ trong công thức còn bị tách (“x 2”, “vớ i”); chữ thường chép đủ | Thấp |
-| 5.4 | Tiếng Anh: chưa dịch nội dung bài giảng, câu hỏi Phiếu học tập, chữ vẽ trên bàn thí nghiệm, câu nhận xét có số liệu, thẻ mục tiêu – yêu cầu cần đạt | Thấp |
+| 5.4 | Tiếng Anh: chưa dịch nội dung bài giảng, chữ vẽ trên bàn thí nghiệm, câu nhận xét có số liệu, thẻ mục tiêu – yêu cầu cần đạt | Thấp |
 
 ## 6. ToánPad – Hình không gian: mặt cong và khối theo thiết diện (giáo viên duyệt 18/11/2026, làm lần lượt, xuất bản sau mỗi bước để giáo viên xem)
 
@@ -89,7 +113,7 @@ Mục tiêu: vẽ được các hình tính thể tích của Toán 12 (khối t
 
 ## 9. Kết nối Mô phỏng, Thí nghiệm ảo với ToánPad và Giả lập máy tính (giáo viên duyệt 01/12/2026; kế hoạch `docs/lien-ket/KE-HOACH.md`, spec `docs/lien-ket/SPEC.md`)
 
-- **Đã làm (phiên bản 110):** cờ `PHS_FLAGS` bật mặc định; nút Quay lại; Mô phỏng → ToánPad (14 mục Toán, 12 mục Lý / Hóa / Sinh có bảng ghi, mục Quang hợp chỉ ToánPad) và → Giả lập máy tính (nhiệm vụ thống kê / bảng giá trị); sổ Thí nghiệm ảo → cả hai; khung máy tính bên phải từ 1280 px; STEM chỉ gắn cờ `stem_toanpad`.
+- **Đã làm (phiên bản 111):** cờ `PHS_FLAGS` bật mặc định; nút Quay lại; Mô phỏng → ToánPad (14 mục Toán, 12 mục Lý / Hóa / Sinh có bảng ghi, mục Quang hợp chỉ ToánPad) và → Giả lập máy tính (nhiệm vụ thống kê / bảng giá trị); sổ Thí nghiệm ảo → cả hai; khung máy tính bên phải từ 1280 px; STEM chỉ gắn cờ `stem_toanpad`.
 - **Khác spec:** mục xác suất `toan.xs.*` và biểu đồ hộp chưa có nút (số liệu là tần số theo lượt / hai lớp, chưa có dạng phù hợp để gửi); `toan.tk.ngoai-le` có cả hai nút.
 - **Giáo viên duyệt 01/12/2026:** 19 câu hỏi ý nghĩa (`mophonghientuong/lien_ket.js` 18 câu, câu chung của sổ thí nghiệm) giữ nguyên.
 - **Quyết định 01/12/2026:** không làm nút phóng to máy (spec O3) – nút Toàn trang ở đầu khung máy tính bên phải đã chuyển sang Giả lập máy tính toàn trang.

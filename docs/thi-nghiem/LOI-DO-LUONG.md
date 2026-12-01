@@ -52,7 +52,7 @@ Mỗi dụng cụ được mô tả bằng các trường sau:
 - **Đồ thị:** đồng bộ với bảng. Học sinh tự chọn trục ngang, trục đứng (cả cột tính) và vùng khớp đường thẳng (từ lần … đến lần …). Kết quả khớp ghi y = a + b·x và r.
 - **Các nút khác:** Xóa lần đo cuối, Xóa bảng (bấm hai lần), **Sao chép bảng** (chữ cách nhau bằng tab, dán được vào Excel, Word, NoteMath).
   - Sau khi kết thúc bài, nút Sao chép bảng và ô chọn trục vẫn dùng được (vùng `data-keep`).
-- **Giả lập máy tính, ToánPad** (phiên bản 110, `docs/lien-ket/SPEC.md` F8): sổ thí nghiệm có nút “Mở trong ToánPad” (cờ `thinghiem_toanpad`) và “Xử lí trên máy tính CASIO” (cờ `thinghiem_casio`) khi có ít nhất 2 lần đo, trừ mức KHTN 6. Chỉ gửi số đo học sinh đã ghi theo trục đang chọn, không có đường lí thuyết.
+- **Giả lập máy tính, ToánPad** (phiên bản 111, `docs/lien-ket/SPEC.md` F8): sổ thí nghiệm có nút “Mở trong ToánPad” (cờ `thinghiem_toanpad`) và “Xử lí trên máy tính CASIO” (cờ `thinghiem_casio`) khi có ít nhất 2 lần đo, trừ mức KHTN 6. Chỉ gửi số đo học sinh đã ghi theo trục đang chọn, không có đường lí thuyết.
 - **Dữ liệu:** `s.x['nb_<khóa>'] = {rows, calc, ax, fit}`, lưu cùng trạng thái bàn.
 
 ## 3. Các bài đã áp dụng (đợt 1)
@@ -99,4 +99,4 @@ Kiểm thử: `tests/t_gd3b.js` (40).
 - **Dụng cụ đo KHTN 6** (thước, nhiệt kế, đồng hồ bấm giây, lực kế): chưa có bàn riêng. Đề xuất: một bàn “Dụng cụ đo” với chế độ Làm quen dụng cụ, chờ giáo viên duyệt.
 - **Cân dòng điện**: khung Thuộc tính vẫn cho xem B của nam châm (ghi ở giai đoạn 5).
 - Một số màn số vẽ trên hình (nhiệt kế, jun kế của nhiệt lượng kế) vẫn hiện giá trị thật; khung kết quả là số chỉ chuẩn.
-- **Mục 3.5** (bàn giao sang fx-580VN X) làm ở phiên bản 110: học sinh tự nhập, trang kiểm tra lại qua cổng của BITEX (`docs/lien-ket/SPEC.md`).
+- **Mục 3.5** (bàn giao sang fx-580VN X) làm ở phiên bản 111: học sinh tự nhập, trang kiểm tra lại qua cổng của BITEX (`docs/lien-ket/SPEC.md`).

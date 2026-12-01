@@ -2,7 +2,7 @@
    Bảng số đo có cột “Lần đo”; các cột đo do dụng cụ ghi (MEAS); cột tính do học sinh tự gõ công thức theo tên cột (ví dụ U/I);
    đồ thị đồng bộ với bảng, học sinh tự chọn trục và vùng khớp đường thẳng; hệ thống không tính sẵn cột kết luận.
    Dòng tổng hợp theo cấp học (MEAS.level): KHTN 6 không có; KHTN 7–9 trung bình; Vật lí 10–12 trung bình ± Δ; Hóa học, Sinh học độ lặp lại.
-   Nút Sao chép bảng (chữ cách nhau bằng tab). Phiên bản 110 (docs/lien-ket/SPEC.md F8): nút “Mở trong ToánPad” (cờ thinghiem_toanpad) và “Xử lí trên máy tính CASIO” (cờ thinghiem_casio)
+   Nút Sao chép bảng (chữ cách nhau bằng tab). Phiên bản 111 (docs/lien-ket/SPEC.md F8): nút “Mở trong ToánPad” (cờ thinghiem_toanpad) và “Xử lí trên máy tính CASIO” (cờ thinghiem_casio)
    chỉ gửi số đo học sinh đã ghi theo trục đang chọn, không có đường lí thuyết; không có ở mức KHTN 6, cần ít nhất 2 lần đo.
    Dùng: NOTEBOOK.html(s, key, cfg) trong panel, NOTEBOOK.bind(el, s, key, cfg) sau khi gán innerHTML, NOTEBOOK.add(s, key, {cột: số}) khi ghi số đo.
    cfg = { cols:[{k:'U', l:'U', u:'V', dec:2, err:0.05}], level:'k6'|'k79'|'thpt'|'lap', x:'I', y:'U' (trục mặc định), hint, example,
@@ -36,7 +36,7 @@ function rowVals(d,cfg,r){ const v=Object.assign({},r); d.calc.forEach(c=>{ try{
 const fmt=(x,dec)=>typeof x==='number'&&isFinite(x)?vn(x,dec):'—';
 function fit(pts){ const n=pts.length; if(n<2) return null; let sx=0,sy=0,sxx=0,sxy=0,syy=0; pts.forEach(([x,y])=>{ sx+=x; sy+=y; sxx+=x*x; sxy+=x*y; syy+=y*y; }); const den=n*sxx-sx*sx; if(Math.abs(den)<1e-18) return null;
   const b=(n*sxy-sx*sy)/den, a=(sy-b*sx)/n, rd=Math.sqrt(den*(n*syy-sy*sy)); return {a:a,b:b,r:rd>0?(n*sxy-sx*sy)/rd:1}; }
-/* ---- phiên bản 110: sang ToánPad, Giả lập máy tính ---- */
+/* ---- phiên bản 111: sang ToánPad, Giả lập máy tính ---- */
 const FLG=k=>!!(window.PHS_FLAGS&&PHS_FLAGS[k]);
 function links(V,lv){ if(lv==='k6'||V.length<2) return ''; const T=I18N.t; let h='';
   if(FLG('thinghiem_toanpad')&&window.TOANPAD) h+='<span data-keep><button type="button" class="btn sm go" data-nb-tp>'+esc(T('Mở trong ToánPad'))+'</button></span>';

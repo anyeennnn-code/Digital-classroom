@@ -2,6 +2,8 @@
     "id": "sheet",
     "name": "Phiếu học tập",
     "order": 83,
+    "tat": true,
+    "tat_ly_do": "Tắt từ phiên bản 110 (giáo viên quyết định 01/12/2026).",
     "desc": "Phiếu 3 phần, chấm tự động, gửi kết quả.",
     "view": "phieu",
     "html": "view.html",

@@ -19,6 +19,7 @@ foreach($d in Get-ChildItem modules -Directory | Sort-Object Name){
   $p=Join-Path $d.FullName 'module.json'; if(-not (Test-Path $p)){ continue }
   $m=(ReadU "modules\$($d.Name)\module.json") | ConvertFrom-Json
   if($m.id -ne $d.Name){ throw "Lỗi: $p có id `"$($m.id)`" khác tên thư mục `"$($d.Name)`"." }
+  if($m.tat){ continue }  # module đang tắt (giáo viên quyết định): giữ mã, không ghép vào trang
   $m | Add-Member -NotePropertyName dir -NotePropertyValue "modules\$($d.Name)"
   $mods+=$m }
 $mods=@($mods | Sort-Object @{e={[int]$_.order}},@{e={$_.id}})

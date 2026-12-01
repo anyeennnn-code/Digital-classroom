@@ -15,7 +15,7 @@ async def main():
     async with async_playwright() as p:
         b = await launch(p)
         for W, H in [(1360, 900), (400, 860)]:
-            # phiên bản 110: liên kết ToánPad / Giả lập mặc định bật; kiểm thử này kiểm khi tắt cờ (t_lienket.js kiểm khi bật)
+            # phiên bản 111: liên kết ToánPad / Giả lập mặc định bật; kiểm thử này kiểm khi tắt cờ (t_lienket.js kiểm khi bật)
             pg = await page(b, W, H, errs=errs, init="window.PHS_FLAGS={mophong_toanpad:false,mophong_casio:false,thinghiem_toanpad:false,thinghiem_casio:false,stem_toanpad:false}")
             bad = []
             for s in ['ly', 'hoa', 'sinh']:

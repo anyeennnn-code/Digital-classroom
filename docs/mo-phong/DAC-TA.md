@@ -196,7 +196,7 @@ Vĩ mô, vi mô, kí hiệu, đồ thị. Mỗi cấp bật/tắt riêng và m�
 - **Theo giai đoạn có tên:** nguyên phân, giảm phân, tái bản DNA, synapse.
 - **Theo thế hệ:** lai, chọn lọc tự nhiên, quần thể; với Toán là số lần lặp.
 
-### 5.7. Lớp CASIO và ToánPad (bật từ phiên bản 110)
+### 5.7. Lớp CASIO và ToánPad (bật từ phiên bản 111)
 
 Liên kết bật lại ngày 01/12/2026 theo [docs/lien-ket/SPEC.md](../lien-ket/SPEC.md) (F3, F7). Trước đó (phiên bản 79–109) hai liên kết này tạm ẩn.
 

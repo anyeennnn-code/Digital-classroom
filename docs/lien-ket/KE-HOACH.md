@@ -1,6 +1,6 @@
 <!-- Kế hoạch đã được An Yênnn duyệt ngày 01/12/2026. Spec chi tiết: SPEC.md cùng thư mục. -->
 
-# Kế hoạch: kết nối Mô phỏng, Thí nghiệm ảo với ToánPad và Giả lập máy tính (phiên bản 110)
+# Kế hoạch: kết nối Mô phỏng, Thí nghiệm ảo với ToánPad và Giả lập máy tính (phiên bản 111)
 
 ## Bối cảnh
 
