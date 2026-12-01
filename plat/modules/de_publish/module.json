@@ -2,6 +2,8 @@
     "id": "de_publish",
     "name": "Soạn đề – phát đề qua Phiếu học tập",
     "order": 91,
+    "tat": true,
+    "tat_ly_do": "Tắt từ phiên bản 110 cùng Phiếu học tập (nút Phát cho học sinh không còn nơi nhận phiếu).",
     "desc": "Giai đoạn E: chuyển đề thành phiếu (công thức, hình), phát cho học sinh qua Phiếu học tập, cập nhật phiếu đã phát.",
     "view": "soan-de",
     "html": "view.html",
