@@ -91,7 +91,8 @@ Mục tiêu: vẽ được các hình tính thể tích của Toán 12 (khối t
 
 - **Đã làm (phiên bản 110):** cờ `PHS_FLAGS` bật mặc định; nút Quay lại; Mô phỏng → ToánPad (14 mục Toán, 12 mục Lý / Hóa / Sinh có bảng ghi, mục Quang hợp chỉ ToánPad) và → Giả lập máy tính (nhiệm vụ thống kê / bảng giá trị); sổ Thí nghiệm ảo → cả hai; khung máy tính bên phải từ 1280 px; STEM chỉ gắn cờ `stem_toanpad`.
 - **Khác spec:** mục xác suất `toan.xs.*` và biểu đồ hộp chưa có nút (số liệu là tần số theo lượt / hai lớp, chưa có dạng phù hợp để gửi); `toan.tk.ngoai-le` có cả hai nút.
-- **Chờ giáo viên:** duyệt các câu hỏi ý nghĩa (`mophonghientuong/lien_ket.js`, câu chung của sổ thí nghiệm); có cần nút phóng to máy trên màn tương tác (phím 22–30 px ở màn cao 768 px) không (spec O3).
+- **Chờ giáo viên:** duyệt các câu hỏi ý nghĩa (`mophonghientuong/lien_ket.js`, câu chung của sổ thí nghiệm).
+- **Quyết định 01/12/2026:** không làm nút phóng to máy (spec O3) – nút Toàn trang ở đầu khung máy tính bên phải đã chuyển sang Giả lập máy tính toàn trang.
 - **Đợt sau:** kết nối STEM (KE-HOACH.md mục B: pin trái cây, bộ thu nhận dữ liệu, hộp giấy, thước cặp), Sao chép bảng cho STEM, NoteMath mở lại hình `app:'stem'`.
 - Nút cũ sang ToánPad trong `mophong/lab.js` (`#pTP`, `#jTP`) và bàn Toán (`#soTP`, `#fpTP`) theo cờ `mophong_toanpad` nhưng không còn hiện trên trang (8 mô phỏng hoàn chỉnh và bàn Toán đã chuyển sang khung Mô phỏng mới).
 
