@@ -17,6 +17,7 @@ def load_modules():
         if not os.path.isfile(p): continue
         m=json.load(open(p,encoding='utf-8-sig')); m['dir']=os.path.join(MD,d)
         if m['id']!=d: sys.exit(f'Lỗi: {p} có id "{m["id"]}" khác tên thư mục "{d}".')
+        if m.get('tat'): continue  # module đang tắt (giáo viên quyết định): giữ mã, không ghép vào trang
         mods.append(m)
     mods.sort(key=lambda m:(m['order'],m['id']))
     ids=[m['id'] for m in mods]; pos={k:i for i,k in enumerate(ids)}; errs=[]

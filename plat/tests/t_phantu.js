@@ -34,10 +34,10 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   // 2b. thanh chủ đề như Thí nghiệm ảo, màu như Phiếu học tập, tên Cấu trúc phân tử
   const tp = await p.evaluate(() => { const T = [...document.querySelectorAll('#ptTopics button')]; const cur = T.find((b) => b.getAttribute('aria-selected') === 'true');
     const v = document.querySelector('#v-phan-tu'); return { n: T.length, cur: cur && cur.dataset.k, nItems: document.querySelectorAll('#ptLib .pt-item').length,
-      mod: getComputedStyle(v).getPropertyValue('--mod').trim(), modP: getComputedStyle(document.querySelector('#v-phieu')).getPropertyValue('--mod').trim(), mc: document.querySelector('#side a[data-v="phan-tu"]').style.getPropertyValue('--mc'),
+      mod: getComputedStyle(v).getPropertyValue('--mod').trim(), mc: document.querySelector('#side a[data-v="phan-tu"]').style.getPropertyValue('--mc'),
       h1: v.querySelector('h1').textContent, hsx: document.querySelector('#ptTopics').classList.contains('hsx') }; });
   check('thanh chủ đề: 6 chủ đề, đang chọn chủ đề của phân tử đang mở (glycine → Ester, carbohydrate…)', tp.n === 6 && tp.cur === 'n12' && tp.nItems === 8, JSON.stringify(tp));
-  check('tên “Cấu trúc phân tử”, màu như Phiếu học tập (#E64980), thanh chủ đề cuộn ngang', tp.h1 === 'Cấu trúc phân tử' && /E64980/i.test(tp.mod) && tp.mod.toUpperCase() === tp.modP.toUpperCase() && /E64980/i.test(tp.mc) && tp.hsx, JSON.stringify(tp));
+  check('tên “Cấu trúc phân tử”, màu như Phiếu học tập (#E64980), thanh chủ đề cuộn ngang', tp.h1 === 'Cấu trúc phân tử' && /E64980/i.test(tp.mod) && /E64980/i.test(tp.mc) && tp.hsx, JSON.stringify(tp));
   await p.click('#ptTopics [data-k="hc"]');
   check('bấm chủ đề Hydrocarbon: thư viện chỉ còn 14 phân tử của chủ đề', await p.evaluate(() => { const it = [...document.querySelectorAll('#ptLib .pt-item')]; return it.length === 14 && it.every((x) => PT_LIB.byKey[x.dataset.k].g === 'hc') && document.querySelectorAll('#ptLib .pt-grp').length === 1; }));
   // 3. tìm kiếm (tìm trong mọi chủ đề)
