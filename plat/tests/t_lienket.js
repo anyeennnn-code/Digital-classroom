@@ -57,6 +57,8 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   r = await p.evaluate(() => { document.querySelector('#mp2TP').click(); return { h: location.hash, toast: (document.getElementById('toast') || {}).textContent }; });
   check('Chưa đủ 3 lần ghi: báo “Cần ít nhất 3 lần ghi”, không chuyển trang', r.h === '#mo-phong' && /ít nhất 3/.test(r.toast), JSON.stringify(r));
   const n = await rec(p, 'V', [1, 1.5, 2, 3]);
+  r = await p.evaluate(() => { const o = document.querySelector('#mpZ5 .mp2-out'); return { tp: !!(o && o.querySelector('#mp2TP')), cs: !!(o && o.querySelector('#mp2CS')), copy: !!(o && o.querySelector('.mp2-copy')), head: !!document.querySelector('.mp2-head #mp2TP, .mp2-head #mp2CS') }; });
+  check('Nút Mở trong ToánPad, Xử lí trên máy tính CASIO nằm cạnh nút Sao chép bảng (vùng 5), không còn ở đầu mục', r.tp && r.cs && r.copy && !r.head, JSON.stringify(r));
   await p.click('#mp2TP'); t = await tpFrame(p); await p.waitForTimeout(300);
   r = await t.evaluate(() => ({ rows: document.querySelectorAll('#st2Tbl tbody tr').length || document.querySelectorAll('#st2Tbl tr').length, reg: [...document.querySelectorAll('#st2Reg input:checked')].map((x) => x.dataset.rg), lab: (document.getElementById('st2Lab') || {}).textContent || '', st2: document.getElementById('st2').value.split('\n').length }));
   check('Chất khí, 4 lần ghi → ToánPad thống kê hai biến: 4 dòng, hồi quy nghịch đảo, dòng nhãn x: Thể tích (L) · y: Áp suất p (kPa)', n === 4 && r.st2 === 4 && r.reg.indexOf('inv') >= 0 && /Thể tích \(L\)/.test(r.lab) && /kPa/.test(r.lab), JSON.stringify(r));

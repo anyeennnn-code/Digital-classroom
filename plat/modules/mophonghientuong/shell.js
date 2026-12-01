@@ -54,8 +54,6 @@ function layout(){ const sim=S.sim, it=S.it;
    +'<div class="mp2-head"><h2 id="mp2Title">'+esc(T(window.MOPHONG?MOPHONG.title(it):it.n))+'</h2><span class="mpbadges">'+(it.fit==='mo_rong'?'<span class="mpb ext">'+esc(T('Mở rộng'))+'</span>':'')+'</span>'
     +'<span class="mp2-sp"></span><button type="button" class="btn" id="mp2Save">'+esc(T('Lưu cấu hình'))+'</button>'
     +(sim.link&&sim.link.when()?'<button type="button" class="btn go" id="mp2Link">'+esc(T(sim.link.l))+'</button>':'')   // mở sang phân hệ khác (vd. Cấu trúc phân tử), chỉ khi phân hệ đó có trên trang
-    +(hasTP(sim)?'<button type="button" class="btn go" id="mp2TP">'+esc(T('Mở trong ToánPad'))+'</button>':'')   // phiên bản 111: chỉ khi cờ mophong_toanpad bật và có phân hệ ToánPad
-    +(hasCS(sim)?'<button type="button" class="btn go" id="mp2CS">'+esc(T('Xử lí trên máy tính CASIO'))+'</button>':'')   // cờ mophong_casio, có Giả lập máy tính
     +(window.NOTEMATH?'<button type="button" class="btn go" id="mp2NM">'+esc(T('Chụp vào NoteMath'))+'</button>':'')
     +'</div>'
    +'<div class="mp2-bar">'
@@ -85,8 +83,6 @@ function wire(){ const R=$('#mp2');
   $('#mp2Save').onclick=PHS.guard('mophonghientuong',save,'lưu cấu hình');
   const lk=$('#mp2Link'); if(lk) lk.onclick=PHS.guard('mophonghientuong',()=>S.sim.link.go(S.p),'mở sang phân hệ khác');
   const nm=$('#mp2NM'); if(nm) nm.onclick=PHS.guard('mophonghientuong',toNM,'chụp vào NoteMath');
-  const tp=$('#mp2TP'); if(tp) tp.onclick=PHS.guard('mophonghientuong',toTP,'mở trong ToánPad');
-  const cs=$('#mp2CS'); if(cs) cs.onclick=PHS.guard('mophonghientuong',toCS,'xử lí trên máy tính');
   ro=new ResizeObserver(()=>draw()); [$('#mpCvA'),$('#mpCvB')].forEach(c=>ro.observe(c.parentNode)); }
 function setScreen(k){ S.screen=k; if(k==='exp'){ S.rep.second=!!S.sim.views.second; S.rep.sym=true; } if(k==='obs'){ S.rep.sym=false; } renderAll(); }
 
@@ -100,7 +96,6 @@ function renderAll(){ if(!S) return; const sim=S.sim, R=$('#mp2'); if(!R) return
   $$('#mp2Mode button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.k===S.mode)));
   $$('#mp2Reps button').forEach(b=>b.setAttribute('aria-pressed',String(!!S.rep[b.dataset.k])));
   R.dataset.screen=S.screen; R.dataset.second=S.rep.second?'1':'0'; R.dataset.macro=S.rep.macro?'1':'0';
-  const thcs=LV().thcs&&!sim.toan; ['#mp2TP','#mp2CS'].forEach(k=>{ const b=$(k); if(b) b.hidden=thcs; });
   z1(); z3(); z4(); z5(); z6(); z7(); z9(); draw(); }
 function locked(){ return S.mode==='pred'&&!S.pred; }
 
@@ -157,12 +152,18 @@ function z5(){ const sim=S.sim, el=$('#mpZ5c'), d=D(), lv=LV();
   h+='<div class="mp2-rec"><button type="button" class="btn" id="mpRec"'+(locked()?' disabled':'')+'>'+esc(T('Ghi trạng thái'))+'</button>'+(sim.sweep?'<button type="button" class="btn" id="mpSweep"'+(locked()?' disabled':'')+'>'+esc(T(sim.sweep.l||'Quét tham số'))+'</button>':'')+'<button type="button" class="btn" id="mpClr"'+(S.recs.length?'':' disabled')+'>'+esc(T('Xóa bảng'))+'</button></div>';
   if(S.rep.graph){ if(sim.graphExt) h+='<p class="mp2-gext"><span class="mpb ext">'+esc(T('Mở rộng'))+'</span> '+esc(T(sim.graphExt))+'</p>'; h+='<canvas class="mp2-graph" id="mpGraph" aria-label="'+esc(T('Đồ thị'))+'"></canvas>'; }
   const cols=sim.rec.cols, head=['#'].concat(cols.map(k=>ql(sim,k))), rows=S.recs.map((r,i)=>[i+1].concat(cols.map(k=>fnum(sim,k,r[k]))));
-  if(S.recs.length) h+=table(head,rows)+copyBtn();
+  /* phiên bản 111: nút Mở trong ToánPad, Xử lí trên máy tính CASIO nằm cạnh nút Sao chép bảng (giáo viên yêu cầu 01/12/2026);
+     mục Toán vẽ hàm số không cần lần ghi nên vẫn có nút khi bảng còn trống */
+  if(S.recs.length) h+=table(head,rows);
+  const outBtns=(hasTP(sim)?'<button type="button" class="btn go" id="mp2TP">'+esc(T('Mở trong ToánPad'))+'</button>':'')+(hasCS(sim)?'<button type="button" class="btn go" id="mp2CS">'+esc(T('Xử lí trên máy tính CASIO'))+'</button>':'');
+  if(S.recs.length||outBtns) h+='<div class="mp2-out">'+(S.recs.length?copyBtn():'')+outBtns+'</div>';
   h+='<p class="mp2-note">'+esc(T('Số liệu từ mô hình, không có sai số đo.'))+'</p>';
   el.innerHTML=h;
   const rb=$('#mpRec'); if(rb) rb.onclick=()=>{ record(); };
   const sw=$('#mpSweep'); if(sw) sw.onclick=()=>{ sweep(); };
   const cb=$('#mpClr'); if(cb) cb.onclick=()=>{ S.recs=[]; S.revealed=false; renderAll(); };
+  const tp=$('#mp2TP'); if(tp) tp.onclick=PHS.guard('mophonghientuong',toTP,'mở trong ToánPad');
+  const cs=$('#mp2CS'); if(cs) cs.onclick=PHS.guard('mophonghientuong',toCS,'xử lí trên máy tính');
   wireCopy(el,[head].concat(rows));
   if(S.rep.graph&&sim.graph){ const g=$('#mpGraph'); if(g){ try{ const o=sim.graph(S.st,S.p,S.recs,lv); if(o) drawChart(g,o); else g.remove(); }catch(e){ PHS.err('mophonghientuong',e,'đồ thị '+sim.id); } } } }
 function table(head,rows){ return '<div class="tbl"><table class="t"><thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(String(x))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'; }
