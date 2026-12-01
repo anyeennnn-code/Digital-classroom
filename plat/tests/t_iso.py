@@ -7,7 +7,8 @@ MODS=['none']+[m['id'] for m in json.load(open(os.path.join(D,'modules.json'),en
 if len(sys.argv)>1: MODS=sys.argv[1].split(',')
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch()
+        import sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from _pwk import launch   # Chromium của Python lệch bản thì dùng /opt/pw-browsers/chromium
+        b=await launch(p)
         for g in MODS:
             pg=await b.new_page(viewport={'width':1280,'height':900}); errs=[]
             pg.on('pageerror',lambda e:errs.append(str(e)[:90]))
