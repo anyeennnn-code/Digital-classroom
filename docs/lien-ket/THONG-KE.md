@@ -1,4 +1,40 @@
-# Thống kê liên kết ToánPad, Giả lập máy tính (01/12/2026, phiên bản 111)
+# Thống kê liên kết ToánPad, Giả lập máy tính
+
+## Cập nhật phiên bản 112 (01/12/2026)
+
+Giáo viên chọn nhóm A, C và E1, E2, E3 trong danh sách đề xuất (01/12/2026). Các nhóm B, D, E4–E14 chưa làm, chờ quyết định.
+
+| Mô phỏng | Số mục | Có ToánPad | Có máy tính | Chưa có liên kết |
+|---|---|---|---|---|
+| Vật lí | 23 | 19 | 15 | 4 |
+| Hóa học | 14 | 5 | 3 | 9 |
+| Sinh học | 20 | 9 | 5 | 11 |
+| Toán | 34 | 15 | 6 | 19 |
+| **Cộng** | **91** | **48** | **29** | **43** |
+
+**Nhóm A – có hồi quy trên máy** (`mophonghientuong/lien_ket.js`; hệ số kiểm tra bằng `tests/t_lienket.js` mục 8):
+
+| Mục | x → y | Kiểu | Hệ số theo mô hình |
+|---|---|---|---|
+| Giao thoa sóng nước | f → λ | y = a + b/x | b = v |
+| Chùm êlectron lệch trong tụ | U → y | y = a + bx | a = 0 |
+| Chuyển động ném xiên | v₀ → R | y = a·x^b | b = 2 (h = 0) |
+| Sóng âm (Vật lí 11) | f → λ | y = a + b/x | b = v |
+| Chuyển hóa năng lượng | h → Wt | y = a + bx | b = mg |
+| Cảm ứng điện từ (Vật lí 12) | N → e (dừng ở một thời điểm) | y = a + bx | a = 0 |
+| Acid, base (chỉ mức Hóa học 11, `data.lv`) | C → pH | y = a + b·ln x | acid mạnh b = −1/ln 10 |
+| Hardy – Weinberg, tự thụ phấn | n → Aa | y = a·b^x | b = 0,5 |
+| Tháp sinh thái | số bậc → năng lượng bậc cao nhất | y = a·b^x | b = hiệu suất |
+| Tái bản DNA (Sinh học 12) | n → số phân tử | y = a·b^x | b = 2 |
+| Tăng trưởng quần thể (mô hình hàm mũ) | t → N | y = a·e^(bx) | b = r; mô hình chữ S chỉ có ToánPad |
+
+**Nhóm C – chỉ ToánPad** (bảng hai biến, không hồi quy): Chuẩn độ axit – bazơ (V → pH), Xu hướng trong bảng tuần hoàn (Z → giá trị), Tuần Trăng (t → phần đĩa sáng), Dẫn nhiệt (t → T ở 10 cm), Đối lưu (t → T lớp dưới), Bức xạ nhiệt (t → T), Chọn lọc bướm bạch dương (n → tỉ lệ bướm đen), Morgan (n → tỉ lệ kiểu hình mới), Menđen (n → tỉ lệ kiểu hình trội).
+
+**Thí nghiệm ảo**: Vật lí 37 / 55 bài có liên kết (thêm 3).
+- Đo chu kì bán rã, Khả năng đâm xuyên của tia phóng xạ: bảng đếm của bàn (không phải sổ) có nút qua `NOTEBOOK.link`; trục N theo t → y = a·e^(bx) (T½ = ln 2 / |b|), theo d → y = a·x^b, theo bề dày tấm chắn (mới, khi mọi lần đo dùng một loại tấm chắn) → y = a·e^(bx).
+- Dùng lực kế giữ thanh cân bằng: sổ mới `mo_tinh` (d, F của lực kế), hồi quy y = a + b/x (`cfg.reg` của sổ), b = tổng momen các quả nặng. Bài “Quy tắc momen lực” chỉ có sổ khi học sinh đặt thêm lực kế lên thanh.
+
+## Phiên bản 111 (01/12/2026)
 
 Đếm bằng cách mở từng mục trên bản dựng (Chromium). Mô phỏng: mục có nút “Mở trong ToánPad” / “Xử lí trên máy tính CASIO”. Thí nghiệm ảo: bài có sổ thí nghiệm (NOTEBOOK) ở mức khác KHTN 6 – nút hiện khi có ít nhất 2 lần đo.
 

@@ -2838,3 +2838,16 @@ I18N.add({
   'So số trung bình và độ lệch chuẩn khi có và khi bỏ giá trị khác thường. Giá trị ngoại lệ ảnh hưởng tới số đặc trưng nào nhiều hơn?':'Compare the mean and standard deviation with and without the unusual value. Which statistic does the outlier affect more?',
   'Hàm số bậc hai':'Quadratic function','Cực trị của hàm số bậc ba':'Extrema of a cubic function','Hàm số mũ':'Exponential function','Hộp không nắp':'Open-top box','Lãi kép':'Compound interest','Giá trị ngoại lệ':'Outliers'
 });
+/* phiên bản 112: câu hỏi ý nghĩa hệ số của các mục nhóm A */
+I18N.add({
+  'Giữ nguyên tốc độ truyền sóng khi đổi tần số. Hệ số b của y = a + b/x bằng đại lượng nào của sóng trên mặt nước?':'Keep the wave speed fixed while changing the frequency. Which quantity of the water wave does b of y = a + b/x equal?',
+  'Giữ nguyên vận tốc ban đầu và kích thước tụ. Vì sao a gần bằng 0? Độ lệch thay đổi thế nào khi hiệu điện thế tăng gấp đôi?':'Keep the initial velocity and the capacitor size fixed. Why is a close to 0? How does the deflection change when the voltage doubles?',
+  'Giữ nguyên góc ném, độ cao ban đầu bằng 0. Số mũ b của y = a·x^b gần bằng bao nhiêu? Tầm xa thay đổi thế nào khi vận tốc ban đầu tăng gấp đôi?':'Keep the launch angle fixed and the initial height at 0. What is the exponent b of y = a·x^b close to? How does the range change when the initial speed doubles?',
+  'Giữ nguyên môi trường truyền âm. Hệ số b của y = a + b/x bằng đại lượng nào của âm trong môi trường đó?':'Keep the medium fixed. Which quantity of sound in that medium does b of y = a + b/x equal?',
+  'Hệ số b của y = a + bx bằng tích của những đại lượng nào? Từ b, tính khối lượng của vật (g ≈ 9,8 m/s²).':'Which quantities multiply to give b of y = a + bx? From b, compute the mass of the object (g ≈ 9.8 m/s²).',
+  'Dừng mô phỏng ở một thời điểm, chỉ đổi số vòng dây rồi ghi. Vì sao a gần bằng 0? Hệ số b là suất điện động của bao nhiêu vòng dây?':'Pause the simulation at one moment, change only the number of turns and record. Why is a close to 0? Coefficient b is the emf of how many turns?',
+  'Giữ nguyên một dung dịch, chỉ đổi nồng độ. Với acid mạnh, b của y = a + b·ln x gần bằng −1/ln 10 ≈ −0,434 (pH = −lg C). Với acid yếu, b gần bằng bao nhiêu và vì sao?':'Keep one solution and change only the concentration. For a strong acid, b of y = a + b·ln x is close to −1/ln 10 ≈ −0.434 (pH = −log C). For a weak acid, what is b close to, and why?',
+  'Chọn kiểu Tự thụ phấn. Hệ số b của y = a·b^x cho biết tỉ lệ Aa thay đổi thế nào sau mỗi thế hệ?':'Choose Self-pollination. What does b of y = a·b^x tell you about how the Aa proportion changes each generation?',
+  'Giữ nguyên năng lượng sinh vật sản xuất và hiệu suất sinh thái, chỉ đổi số bậc dinh dưỡng. Hệ số b của y = a·b^x bằng đại lượng nào?':'Keep the producer energy and ecological efficiency fixed, change only the number of trophic levels. Which quantity does b of y = a·b^x equal?',
+  'Hệ số b của y = a·b^x bằng bao nhiêu? Sau k lần nhân đôi, từ một phân tử DNA tạo ra bao nhiêu phân tử?':'What is b of y = a·b^x? After k replications, how many molecules come from one DNA molecule?',
+  'Hệ số b của y = a·e^(bx) bằng đại lượng nào của quần thể? So với tốc độ tăng trưởng r đã đặt.':'Which quantity of the population does b of y = a·e^(bx) equal? Compare with the growth rate r you set.'});

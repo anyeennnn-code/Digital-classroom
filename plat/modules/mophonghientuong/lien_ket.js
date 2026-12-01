@@ -31,6 +31,25 @@ set('hoa.ts.toc-do-phan-ung',{data:{x:'T',y:'v0',reg:'exp',pos:true,fn:p=>null, 
 set('sinh.tdc.quang-hop',{data:{x:'I',y:'Pn',reg:null,creg:false,fn:p=>null}});
 set('sinh.vs.sinh-truong-vi-khuan',{data:{x:'t',y:'lgN',reg:'lin',fn:p=>null, ask:'Ở pha lũy thừa, lg N tăng đều theo thời gian. Từ hệ số b, tính thời gian thế hệ g = lg 2 / b.'}});
 
+/* ---- phiên bản 112 (giáo viên chọn nhóm A, C ngày 01/12/2026) ---- */
+/* A: có kiểu hồi quy trên máy. lv: chỉ có nút ở các mức lớp này (mức THCS định tính vốn không có bảng số liệu) */
+set('ly.song.giao-thoa-song-nuoc',{data:{x:'f',y:'lam',reg:'inv',fn:p=>p.v?n(p.v)+'/x':null, ask:'Giữ nguyên tốc độ truyền sóng khi đổi tần số. Hệ số b của y = a + b/x bằng đại lượng nào của sóng trên mặt nước?'}});
+set('ly.truong.electron-trong-tu',{data:{x:'U',y:'y',reg:'lin',fn:p=>null, ask:'Giữ nguyên vận tốc ban đầu và kích thước tụ. Vì sao a gần bằng 0? Độ lệch thay đổi thế nào khi hiệu điện thế tăng gấp đôi?'}});
+set('ly.co.nem-xien',{data:{x:'v0',y:'R',reg:'pow',fn:p=>p.h?null:'x^2*'+n(Math.sin(2*p.a*Math.PI/180)/p.g), ask:'Giữ nguyên góc ném, độ cao ban đầu bằng 0. Số mũ b của y = a·x^b gần bằng bao nhiêu? Tầm xa thay đổi thế nào khi vận tốc ban đầu tăng gấp đôi?'}});
+set('ly.song.song-am',{data:{x:'f',y:'lam',reg:'inv',fn:p=>null, ask:'Giữ nguyên môi trường truyền âm. Hệ số b của y = a + b/x bằng đại lượng nào của âm trong môi trường đó?'}});
+set('ly.co.nang-luong',{data:{x:'hh',y:'Wt',reg:'lin',fn:p=>null, ask:'Hệ số b của y = a + bx bằng tích của những đại lượng nào? Từ b, tính khối lượng của vật (g ≈ 9,8 m/s²).'}});
+set('ly.truong.cam-ung-dien-tu',{data:{x:'N',y:'e',reg:'lin',fn:p=>null, ask:'Dừng mô phỏng ở một thời điểm, chỉ đổi số vòng dây rồi ghi. Vì sao a gần bằng 0? Hệ số b là suất điện động của bao nhiêu vòng dây?'}});
+set('hoa.td.acid-base-dien-li',{data:{x:'C',y:'pH',reg:'log',lv:['H11'],fn:p=>null, ask:'Giữ nguyên một dung dịch, chỉ đổi nồng độ. Với acid mạnh, b của y = a + b·ln x gần bằng −1/ln 10 ≈ −0,434 (pH = −lg C). Với acid yếu, b gần bằng bao nhiêu và vì sao?'}});
+set('sinh.dt.hardy-weinberg',{data:{x:'n',y:'Aa',reg:'abexp',pos:true,fn:p=>null, ask:'Chọn kiểu Tự thụ phấn. Hệ số b của y = a·b^x cho biết tỉ lệ Aa thay đổi thế nào sau mỗi thế hệ?'}});
+set('sinh.st.thap-sinh-thai',{data:{x:'n',y:'Etop',reg:'abexp',pos:true,fn:p=>null, ask:'Giữ nguyên năng lượng sinh vật sản xuất và hiệu suất sinh thái, chỉ đổi số bậc dinh dưỡng. Hệ số b của y = a·b^x bằng đại lượng nào?'}});
+set('sinh.dt.tai-ban-dna',{data:{x:'n',y:'mol',reg:'abexp',pos:true,fn:p=>'2^x', ask:'Hệ số b của y = a·b^x bằng bao nhiêu? Sau k lần nhân đôi, từ một phân tử DNA tạo ra bao nhiêu phân tử?'}});
+set('sinh.st.tang-truong-quan-the',{data:{x:'t',y:'N',reg:p=>p.m==='exp'?'exp':null,pos:true,fn:p=>p.m==='exp'?n(p.N0)+'*exp('+n(p.r)+'*x)':null, ask:'Hệ số b của y = a·e^(bx) bằng đại lượng nào của quần thể? So với tốc độ tăng trưởng r đã đặt.'}});
+/* C: chỉ gửi ToánPad (máy không có kiểu hồi quy phù hợp) */
+const TPO=(id,x,y)=>set(id,{data:{x:x,y:y,reg:null,creg:false,fn:p=>null}});
+TPO('hoa.td.chuan-do-ph','V','pH'); TPO('hoa.nt.bang-tuan-hoan','Z','v'); TPO('ly.tv.trang-nhat-nguyet-thuc','t','k');
+TPO('ly.nhiet.dan-nhiet','t','T10'); TPO('ly.nhiet.doi-luu','t','Tdu'); TPO('ly.nhiet.buc-xa','t','T');
+TPO('sinh.st.buom-bach-duong','n','q'); TPO('sinh.dt.morgan','n','pr'); TPO('sinh.dt.lai-mendel','n','r1');
+
 /* ---- Toán: hàm số sang ToánPad (đồ thị), sang máy tính (bảng giá trị) ---- */
 const G=e=>({toanpad:'graph',expr:e});
 set('toan.ds.ham-bac-hai',{ toanpad:p=>[G(poly([p.a,p.b,p.c]))],

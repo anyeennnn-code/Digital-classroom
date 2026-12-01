@@ -50,14 +50,24 @@ function label(s){ const b=s&&s.bench, x=(s&&s.x)||{}; return x['title_'+b]||x['
 function taskHost(box){ let h=document.getElementById('nbTask'); const out=box.closest('#bdOut')||box.parentNode;
   if(!h){ h=document.createElement('div'); h.id='nbTask'; h.hidden=true; }
   if(h.previousElementSibling!==out&&out&&out.parentNode) out.parentNode.insertBefore(h,out.nextSibling); return h; }
-function toTP(s,key,cfg){ const d=st(s,key), A=axisData(d,cfg,false), T=I18N.t; if(A.P.length<2){ toast(T('Cần ít nhất 2 lần đo.')); return; }
-  const from=typeof curView!=='undefined'&&curView?curView:'thi-nghiem'; PHS.back.set(from,label(s));
+/* kiểu hồi quy: mặc định đường thẳng; cfg.reg = {tp:'inv'|'pow'|'exp'…, cs:'inverse'|'power'|'exp-e'…, ask} dùng khi trục đang chọn trùng trục mặc định của sổ */
+const RG={lin:'linear',inv:'inverse',pow:'power',exp:'exp-e',abexp:'exp-ab',quad:'quad',log:'log'};
+function regOf(d,cfg){ const R=cfg.reg; if(!R) return null; const ax=d.ax; return !ax||(ax.x===(cfg.x||ax.x)&&ax.y===(cfg.y||ax.y))?R:null; }
+function sendTP(s,A){ const T=I18N.t; if(A.P.length<2){ toast(T('Cần ít nhất 2 lần đo.')); return; }
+  const from=typeof curView!=='undefined'&&curView?curView:'thi-nghiem'; PHS.back.set(from,A.title||label(s));
   if(A.one) toToanPad({toanpad:'stat',kind:'one',rows:A.P.map(p=>[p[0],0,1])});
-  else { toToanPad({toanpad:'graphData',funcs:[],points:[A.P]}); toToanPad({toanpad:'stat',kind:'two',rows:A.P.map(p=>[p[0],p[1],1]),reg:'lin',lab:{x:A.lx,y:A.ly}}); } }
-function toCS(box,s,key,cfg){ const d=st(s,key), A=axisData(d,cfg,true), T=I18N.t; if(A.P.length<2){ toast(T('Cần ít nhất 2 lần đo.')); return; }
-  const from=typeof curView!=='undefined'&&curView?curView:'thi-nghiem', t=A.one?{kind:'stat',title:label(s),cols:[A.lx],rows:A.P.map(p=>[p[0]]),reg:'1var'}
-    :{kind:'stat',title:label(s),cols:[A.lx,A.ly],rows:A.P,reg:'linear',ask:T('Hệ số b của y = a + bx là độ dốc của đồ thị {y} theo {x}. Đại lượng nào của thí nghiệm được suy ra từ b?',{x:A.lx,y:A.ly})};
-  CALC_EMU.task(t,{from:from,label:label(s),host:taskHost(box)}); }
+  else { toToanPad({toanpad:'graphData',funcs:[],points:[A.P]}); toToanPad({toanpad:'stat',kind:'two',rows:A.P.map(p=>[p[0],p[1],1]),reg:A.reg&&A.reg.tp||'lin',lab:{x:A.lx,y:A.ly}}); } }
+function sendCS(box,s,A){ const T=I18N.t; if(A.P.length<2){ toast(T('Cần ít nhất 2 lần đo.')); return; }
+  const from=typeof curView!=='undefined'&&curView?curView:'thi-nghiem', ttl=A.title||label(s), R=A.reg, cs=R&&(R.cs||RG[R.tp])||'linear';
+  const t=A.one?{kind:'stat',title:ttl,cols:[A.lx],rows:A.P.map(p=>[p[0]]),reg:'1var'}
+    :{kind:'stat',title:ttl,cols:[A.lx,A.ly],rows:A.P,reg:cs,ask:R&&R.ask?T(R.ask):T('Hệ số b của y = a + bx là độ dốc của đồ thị {y} theo {x}. Đại lượng nào của thí nghiệm được suy ra từ b?',{x:A.lx,y:A.ly})};
+  CALC_EMU.task(t,{from:from,label:ttl,host:taskHost(box)}); }
+function toTP(s,key,cfg){ const d=st(s,key), A=axisData(d,cfg,false); A.reg=regOf(d,cfg); sendTP(s,A); }
+function toCS(box,s,key,cfg){ const d=st(s,key), A=axisData(d,cfg,true); A.reg=regOf(d,cfg); sendCS(box,s,A); }
+/* bảng riêng của một bàn (không phải sổ): link.html(số dòng, mức) đặt nút; link.bind(box, s, get) – get(round) trả {P, lx, ly, one?, reg?, title?} */
+const link={html:(n,lv)=>links({length:n},lv), bind(box,s,get){ if(!box) return;
+  const tb=box.querySelector('[data-nb-tp]'); if(tb) tb.onclick=PHS.guard('labcore',()=>sendTP(s,get(false)),'mở trong ToánPad');
+  const cb=box.querySelector('[data-nb-cs]'); if(cb) cb.onclick=PHS.guard('labcore',()=>sendCS(box,s,get(true)),'xử lí trên máy tính'); }};
 /* ---- giao diện ---- */
 function html(s,key,cfg){ const d=st(s,key), C=colsOf(d,cfg), V=d.rows.map(r=>rowVals(d,cfg,r)), lv=cfg.level||'k79', T=I18N.t;
   let h='<div class="nb" data-nb="'+esc(key)+'"><h3>'+esc(T('Sổ thí nghiệm'))+'</h3>';
@@ -112,5 +122,5 @@ function bind(el,s,key,cfg){ const box=el.querySelector('.nb[data-nb="'+(window.
     const [x0,x1]=pad(Math.min(...X),Math.max(...X)), [y0,y1]=pad(Math.min(...Y),Math.max(...Y));
     drawChart(cv,{x0:x0,x1:x1,y0:y0,y1:y1,series:ser,xlab:(cx.calc?cx.k:cx.l)+(cx.u?' ('+cx.u+')':''),ylab:(cy.calc?cy.k:cy.l)+(cy.u?' ('+cy.u+')':'')}); }
   draw(); }
-window.NOTEBOOK={axisData:(s,key,cfg,round)=>axisData(st(s,key),cfg,round),html:html,bind:bind,add:add,state:st,evalExpr:evalExpr,compile:compile,fit:fit,rows:(s,key,cfg)=>{ const d=st(s,key); return d.rows.map(r=>rowVals(d,cfg||{cols:[]},r)); }};
+window.NOTEBOOK={link:link,axisData:(s,key,cfg,round)=>axisData(st(s,key),cfg,round),html:html,bind:bind,add:add,state:st,evalExpr:evalExpr,compile:compile,fit:fit,rows:(s,key,cfg)=>{ const d=st(s,key); return d.rows.map(r=>rowVals(d,cfg||{cols:[]},r)); }};
 })();

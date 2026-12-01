@@ -215,19 +215,22 @@ function toNM(){ if(!window.NOTEMATH){ toast(T('Chưa có hình để chụp.'))
 
 /* ---- phiên bản 111: sang ToánPad, Giả lập máy tính (docs/lien-ket/SPEC.md F3, F7; trường data, toanpad, casio gắn ở lien_ket.js) ---- */
 const TPREG={lin:'linear',inv:'inverse',pow:'power',exp:'exp-e',abexp:'exp-ab',quad:'quad',log:'log'};
-function hasTP(sim){ return !!(FL().mophong_toanpad&&window.TOANPAD&&(sim.toanpad||(sim.data&&sim.data.x))); }
-function hasCS(sim){ return !!(FL().mophong_casio&&window.CALC_EMU&&(sim.casio||(sim.data&&sim.data.x&&sim.data.creg!==false&&sim.data.reg))); }
+/* phiên bản 112: data.lv – chỉ có nút ở các mức lớp này; reg, creg nhận cả hàm (p) theo tham số đang chọn */
+const dv=(v)=>typeof v==='function'?v(S.p):v;
+function lvOk(sim){ const a=sim.data; return !a||!a.lv||a.lv.indexOf(LV().k)>=0; }
+function hasTP(sim){ return !!(FL().mophong_toanpad&&window.TOANPAD&&(sim.toanpad||(sim.data&&sim.data.x&&lvOk(sim)))); }
+function hasCS(sim){ return !!(FL().mophong_casio&&window.CALC_EMU&&(sim.casio||(sim.data&&sim.data.x&&lvOk(sim)&&dv(sim.data.creg)!==false&&dv(sim.data.reg)))); }
 function lab(sim,k){ const q=(sim.qty||{})[k], pr=(sim.params||[]).find(x=>x.k===k), l=q&&q.l||pr&&pr.l||k, u=q?q.u:pr&&pr.u; return T(l)+(u?' ('+u+')':''); }
 function decOf(sim,k){ const q=(sim.qty||{})[k], pr=(sim.params||[]).find(x=>x.k===k); return q&&q.dec!=null?q.dec:pr&&pr.dec!=null?pr.dec:2; }
-function pairs(sim,round){ const a=sim.data; return S.recs.map(r=>[r[a.x],r[a.y]]).filter(r=>isFinite(r[0])&&isFinite(r[1])&&(!a.pos||r[1]>0))
+function pairs(sim,round){ const a=sim.data; return S.recs.map(r=>[r[a.x],r[a.y]]).filter(r=>r[0]!=null&&r[1]!=null&&isFinite(r[0])&&isFinite(r[1])&&(!a.pos||r[1]>0))
   .map(r=>round?[+(+r[0]).toFixed(decOf(sim,a.x)),+(+r[1]).toFixed(decOf(sim,a.y))]:r); }
 function tpMsgs(){ const sim=S.sim; if(sim.toanpad) return sim.toanpad(S.p,S.recs,LV());
   const a=sim.data, P=pairs(sim,false); if(P.length<NEEDN) return {need:NEEDN};
   const m=[], fn=a.fn&&a.fn(S.p); m.push({toanpad:'graphData',funcs:fn?[fn]:[],points:[P]});
-  m.push({toanpad:'stat',kind:'two',rows:P.map(r=>[r[0],r[1],1]),reg:a.reg||undefined,lab:{x:lab(sim,a.x),y:lab(sim,a.y)}}); return m; }
+  m.push({toanpad:'stat',kind:'two',rows:P.map(r=>[r[0],r[1],1]),reg:dv(a.reg)||undefined,lab:{x:lab(sim,a.x),y:lab(sim,a.y)}}); return m; }
 function csTask(){ const sim=S.sim, title=T(window.MOPHONG?MOPHONG.title(S.it):S.it.n); if(sim.casio){ const t=sim.casio(S.p,S.recs,LV()); if(t&&!t.need) t.title=t.title?T(t.title):title; return t; }
   const a=sim.data, P=pairs(sim,true); if(P.length<NEEDN) return {need:NEEDN};
-  return {kind:'stat',title:title,cols:[lab(sim,a.x),lab(sim,a.y)],rows:P,reg:a.creg||TPREG[a.reg]||'linear',ask:a.ask?T(a.ask):''}; }
+  return {kind:'stat',title:title,cols:[lab(sim,a.x),lab(sim,a.y)],rows:P,reg:dv(a.creg)||TPREG[dv(a.reg)]||'linear',ask:dv(a.ask)?T(dv(a.ask)):''}; }
 const NEEDN=3;
 function toTP(){ const m=tpMsgs(), title=T(window.MOPHONG?MOPHONG.title(S.it):S.it.n);
   if(m&&m.need){ toast(T('Cần ít nhất {n} lần ghi.',{n:m.need})); return; } if(!m||!m.length){ toast(T('Chưa có số liệu để gửi.')); return; }

@@ -181,7 +181,7 @@ const pHcol=pH=>{ const st=[[0,[220,40,40]],[3,[245,120,30]],[5,[245,200,40]],[7
 R({ id:'hoa.td.acid-base-dien-li', q:'Vì sao giấm có vị chua và làm giấy chỉ thị chuyển đỏ? Vì sao dung dịch giấm dẫn điện yếu hơn dung dịch HCl, còn nước đường không dẫn điện?',
   levels:[{k:'K8',l:'KHTN 8'},{k:'H11',l:'Hóa học 11'}],
   params:[{k:'k',l:'Dung dịch',opts:Object.keys(SOL).map(k=>[k,SOL[k].l]),def:'ch3cooh'},{k:'C',l:'Nồng độ',opts:[[0.001,'0,001 M'],[0.01,'0,01 M'],[0.1,'0,1 M'],[1,'1 M']],def:0.1}],
-  qty:{pH:{l:'pH',dec:2},H:{l:'[H⁺]',u:'mol/L',dec:6},alpha:{l:'Độ điện li α',u:'%',dec:2},kap:{l:'Độ dẫn điện (tương đối)',dec:3},loai:{l:'Môi trường'}},
+  qty:{C:{l:'Nồng độ',u:'mol/L',dec:3},pH:{l:'pH',dec:2},H:{l:'[H⁺]',u:'mol/L',dec:6},alpha:{l:'Độ điện li α',u:'%',dec:2},kap:{l:'Độ dẫn điện (tương đối)',dec:3},loai:{l:'Môi trường'}},
   show:['pH','loai','alpha','kap'], rec:{cols:['C','pH','alpha','kap']},
   model:{ init(){ return {}; }, derived(st,p){ const r=KM4.ab(p.k,p.C); return {valid:true,pH:r.pH,H:r.H,alpha:r.alpha==null?null:r.alpha*100,kap:r.kap,kind:r.kind,loai:r.pH<6.95?'Acid':r.pH>7.05?'Base':'Trung tính'}; } },
   views:{ secondName:'Các hạt trong dung dịch (vi mô)',

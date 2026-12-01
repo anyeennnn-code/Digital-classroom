@@ -162,6 +162,50 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   check('400 px: nhiệm vụ máy tính chuyển trang, không cuộn ngang, tiêu đề tiếng Anh', r.h === '#may-tinh' && r.sw <= r.cw && /calculator/i.test(r.t), JSON.stringify(r));
   await p.close();
 
+  // ===== 8. Phiên bản 112: nhóm A (có hồi quy), nhóm C (chỉ ToánPad), bảng đếm phóng xạ, lực kế giữ thanh =====
+  p = await open();
+  const capTP = (id, o, k, vals) => p.evaluate(async ([id, o, k, vals]) => { location.hash = 'mo-phong'; await new Promise((r) => setTimeout(r, 80)); MOPHONG.openItem(MOPHONG.items.find((x) => x.id === id)); await new Promise((r) => setTimeout(r, 150));
+    const S = MPS2.state; if (o.lv) { const l = document.querySelector('#mp2Lv'); l.value = o.lv; l.onchange(); } Object.keys(o).forEach((q) => { if (!['lv', 'run', 'gen'].includes(q)) S.p[q] = o[q]; });
+    S.st = S.sim.model.init(S.p, 1); S.recs = [];
+    const step = (t) => { let i = 0; if (S.sim.time === 'gen') { while (S.st.n < t && i++ < 1000) S.sim.model.step(S.st, S.p, 1); } else { while ((S.st.t || 0) < t && i++ < 2e6) S.sim.model.step(S.st, S.p, 0.001); } };
+    if (o.run || o.gen) (o.run || o.gen).forEach((t) => { step(t); MPS2.record(); }); else vals.forEach((v) => { S.p[k] = v; MPS2.record(); });
+    await new Promise((r) => setTimeout(r, 50)); const msgs = []; const old = window.toToanPad; window.toToanPad = (m) => msgs.push(m); const tp = document.querySelector('#mp2TP'); if (tp) tp.click(); window.toToanPad = old;
+    const st = msgs.find((m) => m.toanpad === 'stat'), R = { lin: 'linear', inv: 'inverse', pow: 'power', exp: 'exp-e', abexp: 'exp-ab', log: 'log' }, f = st && st.reg && CALC_TASK.regress(st.rows.map((x) => [x[0], x[1]]), R[st.reg]);
+    return { tp: !!tp, cs: !!document.querySelector('#mp2CS'), reg: st && st.reg, a: f && f.a, b: f && f.b, n: st && st.rows.length }; }, [id, o, k, vals]);
+  const near = (x, y, e) => typeof x === 'number' && Math.abs(x - y) <= e * Math.max(1, Math.abs(y));
+  const A = [['ly.song.giao-thoa-song-nuoc', {}, 'f', [5, 10, 15, 20], 'inv', 30], ['ly.co.nem-xien', { a: 45, h: 0 }, 'v0', [5, 10, 15, 20], 'pow', 2], ['ly.song.song-am', { lv: 'VL11' }, 'f', [100, 262, 440, 1000], 'inv', 343],
+    ['ly.co.nang-luong', { lv: 'VL10', run: [0.1, 0.2, 0.3, 0.4] }, '', [], 'lin', 9.8], ['hoa.td.acid-base-dien-li', { lv: 'H11', k: 'hcl' }, 'C', [0.001, 0.01, 0.1, 1], 'log', -1 / Math.LN10],
+    ['sinh.dt.hardy-weinberg', { gen: [1, 2, 3, 4] }, '', [], 'abexp', 0.5], ['sinh.st.thap-sinh-thai', {}, 'n', [3, 4, 5, 6], 'abexp', 0.1], ['sinh.dt.tai-ban-dna', { lv: 'S12', gen: [1, 2, 3] }, '', [], 'abexp', 2],
+    ['sinh.st.tang-truong-quan-the', { m: 'exp', run: [2, 4, 6, 8] }, '', [], 'exp', 0.5]];
+  const bad = []; for (const [id, o, k, vals, reg, b] of A) { const q = await capTP(id, o, k, vals); if (!(q.tp && q.cs && q.reg === reg && near(q.b, b, 0.01))) bad.push(id + ' ' + JSON.stringify(q)); }
+  check('Nhóm A: 9 mục gửi đúng kiểu hồi quy, hệ số b đúng mô hình (λ = v/f, R ∝ v₀², Wt = mgh, pH = −lg C, Aa giảm một nửa, 2ⁿ, e^(rt)…)', !bad.length, bad.join(' | '));
+  r = [await capTP('ly.truong.electron-trong-tu', {}, 'U', [20, 40, 60, 80]), await capTP('ly.truong.cam-ung-dien-tu', { lv: 'VL12', run: [0.3] }, 'N', [])];
+  r.push(await p.evaluate(() => { const S = MPS2.state; S.recs = []; [200, 400, 600, 800].forEach((v) => { S.p.N = v; MPS2.record(); }); const P = S.recs.map((x) => [x.N, x.e]); const f = CALC_TASK.regress(P, 'linear'); return { a: f.a, b: f.b, r: f.r }; }));
+  check('Êlectron trong tụ: y tỉ lệ U (a ≈ 0); cảm ứng điện từ: e tỉ lệ N khi dừng ở một thời điểm', r[0].reg === 'lin' && Math.abs(r[0].a) < 1e-6 && r[0].b > 0 && r[1].tp && r[1].cs && Math.abs(r[2].a) < 1e-9 && Math.abs(Math.abs(r[2].r) - 1) < 1e-9, JSON.stringify(r));
+  const C = [['hoa.td.chuan-do-ph', 'V', [2, 5, 8]], ['hoa.nt.bang-tuan-hoan', 'Z', [3, 4, 5]], ['sinh.st.buom-bach-duong', '', []], ['sinh.dt.morgan', '', []], ['sinh.dt.lai-mendel', '', []], ['ly.nhiet.dan-nhiet', '', []], ['ly.nhiet.doi-luu', '', []], ['ly.nhiet.buc-xa', '', []], ['ly.tv.trang-nhat-nguyet-thuc', '', []]];
+  const badC = []; for (const [id, k, vals] of C) { const q = await capTP(id, k ? {} : { run: [0.5, 1, 1.5], gen: undefined }, k, vals).catch((e) => ({ e: e.message })); if (!(q.tp && !q.cs && q.reg === undefined)) badC.push(id + ' ' + JSON.stringify(q)); }
+  check('Nhóm C: 9 mục chỉ có nút ToánPad (không có nút máy tính), gửi bảng hai biến không kèm hồi quy', !badC.length, badC.join(' | '));
+  r = await capTP('hoa.td.acid-base-dien-li', { lv: 'K8' }, 'C', [0.01, 0.1, 1]);
+  check('Acid – base ở mức KHTN 8: không có nút (pH = −lg C thuộc Hóa học 11)', !r.tp && !r.cs, JSON.stringify(r));
+  r = await capTP('sinh.st.tang-truong-quan-the', { m: 'log', run: [2, 4, 6] }, '', []);
+  check('Tăng trưởng quần thể có giới hạn (chữ S): chỉ ToánPad, không hồi quy', r.tp && !r.cs && r.reg === undefined, JSON.stringify(r));
+  // Thí nghiệm ảo: bảng đếm phóng xạ, lực kế giữ thanh
+  const tna = (name) => p.evaluate(async (n) => { location.hash = 'thi-nghiem'; await new Promise((r) => setTimeout(r, 150)); document.querySelector('#bdSubj [data-k=ly]').click(); await new Promise((r) => setTimeout(r, 100)); [...document.querySelectorAll('#bdLib .litem[data-lk=tpl]')].find((x) => x.firstChild.textContent.trim() === n).click(); await new Promise((r) => setTimeout(r, 200)); }, name);
+  const grab = () => p.evaluate(async () => { const msgs = []; const o = window.toToanPad; window.toToanPad = (m) => msgs.push(m); const tp = document.querySelector('#bdOut [data-nb-tp]'); if (tp) tp.click(); window.toToanPad = o; location.hash = 'thi-nghiem'; await new Promise((r) => setTimeout(r, 200));
+    let task = null; const oc = CALC_EMU.task; CALC_EMU.task = (t) => { task = t; }; const cs = document.querySelector('#bdOut [data-nb-cs]'); if (cs) cs.click(); CALC_EMU.task = oc;
+    const st = msgs.find((m) => m.toanpad === 'stat'), R = { inv: 'inverse', pow: 'power', exp: 'exp-e' }, f = st && CALC_TASK.regress(st.rows.map((x) => [x[0], x[1]]), R[st.reg]);
+    return { tp: !!tp, cs: !!cs, reg: st && st.reg, creg: task && task.reg, lab: st && st.lab, b: f && f.b, r: f && f.r }; });
+  await tna('Đo chu kì bán rã'); const G = {};
+  for (const ax of ['t', 'd', 'th']) { await p.evaluate((ax) => { const s = BENCH.S(); s.x.grows_hn = [0, 20, 40, 60, 80].map((t, i) => ({ t: t, d: 5 + i * 2, sh: ax === 'th' ? 'Nhôm ' + [1, 3, 5, 10, 20][i] + ' mm' : 'không', n: Math.round(800 * Math.pow(0.5, t / 30)) })); s.x.gax_hn = ax; BENCH.change(); }, ax); await p.waitForTimeout(150); G[ax] = await grab(); }
+  check('Đo chu kì bán rã: N theo t → hàm mũ (T½ = ln 2 / |b| ≈ 30 s), theo d → lũy thừa, theo bề dày tấm chắn → hàm mũ; có nút máy tính', G.t.reg === 'exp' && G.t.creg === 'exp-e' && near(Math.LN2 / -G.t.b, 30, 0.03) && G.d.reg === 'pow' && G.d.creg === 'power' && G.th.reg === 'exp' && /Bề dày/.test(G.th.lab.x), JSON.stringify(G));
+  r = await p.evaluate(() => { const s = BENCH.S(); s.x.grows_hn = [{ t: 0, d: 5, sh: 'không', n: 800 }]; s.x.gax_hn = 't'; BENCH.change(); return { tp: !!document.querySelector('#bdOut [data-nb-tp]') }; });
+  check('Bảng đếm phóng xạ một lần đo: chưa có nút', !r.tp, JSON.stringify(r));
+  await tna('Dùng lực kế giữ thanh cân bằng');
+  await p.evaluate(async () => { const s = BENCH.S(), sb = s.items.find((o) => o.t === 'sbal'); for (const h of [45, 50, 55, 60]) { sb.p.hole = h; BENCH.change(); await new Promise((r) => setTimeout(r, 60)); document.querySelector('#moRec').click(); await new Promise((r) => setTimeout(r, 60)); } });
+  r = await grab();
+  check('Lực kế giữ thanh: sổ ghi d, F; ToánPad, máy tính dùng hồi quy nghịch đảo F = a + b/d (b > 0, r > 0,99)', r.tp && r.cs && r.reg === 'inv' && r.creg === 'inverse' && r.b > 0 && r.r > 0.99, JSON.stringify(r));
+  await p.close();
+
   check('Không có lỗi JavaScript trên trang', !errs.length, errs.slice(0, 3).join(' | '));
   await b.close(); srv.close();
   const fail = results.filter((x) => !x).length; console.log(`\n${results.length - fail}/${results.length} đạt`); process.exit(fail ? 1 : 0);
