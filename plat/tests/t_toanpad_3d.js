@@ -1,5 +1,5 @@
 // Kiểm thử ToánPad: thẻ Hình không gian (khối, lệnh, công cụ, số đo, chọn – ẩn – xóa – sửa, hoàn tác, góc nhìn, lưu)
-// và nút tải hình ở mọi thẻ có hình (đứng riêng và trong Phòng Học Số). Chạy trong plat sau python3 build.py:  node tests/t_toanpad_3d.js
+// và nút tải hình ở mọi thẻ có hình (đứng riêng và trong BITEX EduHub). Chạy trong plat sau python3 build.py:  node tests/t_toanpad_3d.js
 // Không có mạng: đặt JSXGRAPH_FILE=…/jsxgraphcore.js để thẻ Dãy số, Thống kê có bảng vẽ (bỏ qua các kiểm tra đó nếu thiếu).
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -128,7 +128,7 @@ const D = path.resolve('dist'), JSX = process.env.JSXGRAPH_FILE && fs.existsSync
     f = await dl('seq', 'svg');
     check('Dãy số: tải SVG có chữ số trên trục', !!f && f.body.toString().includes('<text'), f && f.name);
 
-    // ===== trong Phòng Học Số: tải qua trang chính, gửi sang NoteMath giữ màu =====
+    // ===== trong BITEX EduHub: tải qua trang chính, gửi sang NoteMath giữ màu =====
     const p2 = await ctx.newPage(); await p2.route('**/*', route);
     p2.on('pageerror', (e) => errors.push('PHS: ' + e.message));
     await p2.goto('file://' + D + '/index.html#toan');
@@ -136,7 +136,7 @@ const D = path.resolve('dist'), JSX = process.env.JSXGRAPH_FILE && fs.existsSync
     await fr.waitForSelector('#solidSvg', { state: 'attached' }); await p2.waitForTimeout(800);
     await fr.click('.tab[data-tab=solid]'); await fr.waitForTimeout(300);
     const [d3] = await Promise.all([p2.waitForEvent('download', { timeout: 5000 }).catch(() => null), fr.locator('#pane-solid .dlrow [data-dlf=png]').first().click().then(() => fr.click('.tp-bgask [data-bg="1"]'))]);
-    check('Trong Phòng Học Số: bấm Tải hình → trang chính lưu tệp (tên không dấu)', !!d3 && /^ToanPad - Hinh khong gian .*\.png$/.test(d3.suggestedFilename()), d3 && d3.suggestedFilename());
+    check('Trong BITEX EduHub: bấm Tải hình → trang chính lưu tệp (tên không dấu)', !!d3 && /^ToanPad - Hinh khong gian .*\.png$/.test(d3.suggestedFilename()), d3 && d3.suggestedFilename());
     const snap = await fr.evaluate(() => window.TPSnapshot().then((r) => new Promise((res) => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let dark = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 90) dark++; res(dark / (d.length / 4)); }; im.src = r.dataURL; })));
     check('Gửi sang NoteMath: ảnh hình không gian giữ màu (không bị tô đen)', snap < 0.08, String(snap));
     await p2.setViewportSize({ width: 400, height: 900 }); await p2.waitForTimeout(400);

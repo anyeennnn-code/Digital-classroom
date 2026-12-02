@@ -508,7 +508,7 @@ INIT.graph=function(){
   redraw(); pl.draw(); gSyncView(); gSpecial(); pl.draw();
 };
 
-/* ----- nhận số liệu từ Giả lập máy tính (Phòng Học Số, lệnh {toanpad:'graphData'}): thêm hàm f, g và các điểm của bảng giá trị, đặt khung nhìn vừa các điểm ----- */
+/* ----- nhận số liệu từ Giả lập máy tính (BITEX EduHub, lệnh {toanpad:'graphData'}): thêm hàm f, g và các điểm của bảng giá trị, đặt khung nhìn vừa các điểm ----- */
 function numTxt(v){ const s=String(+(+v).toPrecision(12)); if(!/e/i.test(s)) return s; const p=s.toLowerCase().split('e'); return '('+p[0]+'*10^('+p[1]+'))'; }
 function graphImport(d){
   const lists=(d.points||[]).map(L=>(L||[]).filter(p=>p&&isFinite(p[0])&&isFinite(p[1])&&p[0]!==null&&p[1]!==null)).filter(L=>L.length);

@@ -3,7 +3,7 @@ NM.def('modules/shapes/index', function (__req, __exp) {
  * MODULE: Chữ, đường kẻ, tô màu (Phần D — mục 19, 20, 26)
  * Khung chữ, bảng, đường kẻ & mũi tên (thẳng, gấp khúc, cong, cung, ngoặc; dính vào khung), khung chú thích,
  * tô màu khung / tô vùng kín bao bởi nét bút, đường kẻ, ảnh.
- * Hình có sẵn (mục 21), dựng hình (22) và đồ thị hàm số (23, 24) KHÔNG làm trong NoteMath: Phòng Học Số đã có ở phân hệ ToánPad.
+ * Hình có sẵn (mục 21), dựng hình (22) và đồ thị hàm số (23, 24) KHÔNG làm trong NoteMath: BITEX EduHub đã có ở phân hệ ToánPad.
  * Hình và đồ thị đã có trong các sổ cũ vẫn được vẽ ra (chỉ vẽ, không còn công cụ tạo mới) để không mất dữ liệu.
  */
 const { makeObject, findFreeSpot } = __req('core/objects');

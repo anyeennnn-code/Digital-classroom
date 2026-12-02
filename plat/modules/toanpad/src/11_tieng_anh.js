@@ -1,5 +1,5 @@
 /* ================= TIẾNG ANH =================
-   Đổi chữ trên giao diện ToánPad sang tiếng Anh theo ngôn ngữ của Phòng Học Số (trang chính gửi { toanpad:'lang' },
+   Đổi chữ trên giao diện ToánPad sang tiếng Anh theo ngôn ngữ của BITEX EduHub (trang chính gửi { toanpad:'lang' },
    hoặc đọc localStorage phs.lang). Khóa là câu tiếng Việt đúng như trên giao diện (cả chữ, placeholder, title, aria-label);
    chữ chưa có bản dịch giữ tiếng Việt. Khi mở ToánPad riêng có nút chọn ngôn ngữ trên thanh thẻ. Từ điển: 12_tu_dien_en.js (EN câu nguyên văn, ENP mẫu có số, ENF cụm từ). */
 const EN={}, ENP=[];
@@ -32,6 +32,6 @@ function setTpLang(l){ l=l==='en'?'en':'vi'; if(l===tpLang) return; tpLang=l; en
 window.TPLang=setTpLang;
 const T=s=>tpLang==='en'&&EN[s]!=null?EN[s]:s;
 window.addEventListener('message',e=>{ const d=e.data; if(d&&d.toanpad==='lang') setTpLang(d.lang); if(d&&d.toanpad==='theme') setTpTheme(d.theme); });
-/* giao diện sáng/tối theo Phòng Học Số (store 'theme' = localStorage phs.theme; trang chính gửi { toanpad:'theme' }) */
+/* giao diện sáng/tối theo BITEX EduHub (store 'theme' = localStorage phs.theme; trang chính gửi { toanpad:'theme' }) */
 function setTpTheme(v){ const r=document.documentElement; if(v==='light'||v==='dark') r.dataset.theme=v; else r.removeAttribute('data-theme'); }
 try{ const v=JSON.parse(localStorage.getItem('phs.theme')||'null'); if(v) setTpTheme(v); }catch(e){}

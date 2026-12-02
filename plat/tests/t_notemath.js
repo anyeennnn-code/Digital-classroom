@@ -1,5 +1,5 @@
 // Kiểm thử NoteMath trên trình duyệt thật (chạy trong thư mục plat, sau python3 build.py):  node tests/t_notemath.js
-// Mở phân hệ NoteMath của Phòng Học Số, chạy self-test mọi phân hệ con, thao tác từng phân hệ, bút cảm ứng, hoàn tác sổ lớn,
+// Mở phân hệ NoteMath của BITEX EduHub, chạy self-test mọi phân hệ con, thao tác từng phân hệ, bút cảm ứng, hoàn tác sổ lớn,
 // thư viện IndexedDB, cách ly khi tắt module, English, giao diện tối, 400 px. (Chuyển từ tests/e2e/smoke.mjs của repo noteMath cũ;
 // bỏ phần máy tính riêng và phần dùng ngoại tuyến bằng service worker.)
 const { chromium } = require('playwright');
@@ -25,7 +25,7 @@ try {
   check('10 phân hệ con đều hoạt động', mods.length === 10 && mods.every(([, s]) => s === 'active'), JSON.stringify(mods));
   check('mỗi phân hệ con có tính năng', mods.every(([, , n]) => n >= 3));
   const phs = await page.evaluate(() => (window.__BAD || []).join());
-  check('Phòng Học Số: không module nào lỗi', phs === '', phs);
+  check('BITEX EduHub: không module nào lỗi', phs === '', phs);
 
   const tests = await page.evaluate(async () => {
     const out = [];

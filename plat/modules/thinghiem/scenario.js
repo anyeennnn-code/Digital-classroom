@@ -27,7 +27,7 @@ function exportFile(sc){ const name='kich-ban-'+String(sc.n).normalize('NFD').re
   window.__labScen={name:name,json:JSON.stringify(sc)};
   const fallback=()=>{ const u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); toast(t('Đã tạo')+' '+name); };
   return cap('downloads').then(dl=>{ if(dl) return dl.save({filename:name,data:blob}).then(()=>toast(t('Đã tạo')+' '+name)).catch(er=>{ if(!er||er.code!=='declined') toast(t('Không lưu được tệp: ')+((er&&er.message)||er)); }); fallback(); }).catch(fallback); }
-function readFile(f){ return f.text().then(txt=>{ let o; try{ o=JSON.parse(txt); }catch(e){ throw new Error(t('Tệp không phải JSON hợp lệ.')); } if(!valid(o)) throw new Error(t('Tệp này không phải kịch bản thí nghiệm của Phòng Học Số.')); return clean(o); }); }
+function readFile(f){ return f.text().then(txt=>{ let o; try{ o=JSON.parse(txt); }catch(e){ throw new Error(t('Tệp không phải JSON hợp lệ.')); } if(!valid(o)) throw new Error(t('Tệp này không phải kịch bản thí nghiệm của BITEX EduHub.')); return clean(o); }); }
 /* ---------- hộp thoại ---------- */
 let dlg=null;
 function form(sc){ const D=BENCH.def(SUBJ), e=esc, b=sc.bench||(D.benches||[])[0][0], h=HID[b];

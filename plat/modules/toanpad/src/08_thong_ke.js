@@ -354,7 +354,7 @@ $('#st2Add').addEventListener('click',()=>{ rows2.push(['','']); $('#st2Tbl')._d
 $('#st2Reg').addEventListener('change',e=>{ const k=e.target.dataset.rg; if(!k) return; if(e.target.checked) regSel.add(k); else regSel.delete(k); stat2(); });
 $('#stTabs').addEventListener('click',e=>{ const b=e.target.closest('[data-sv]'); if(b) stShow(b.dataset.sv); });
 INIT.stat=function(){ regBoxes(); setMode1('table'); setMode2('table'); stForm('#stdForm',DIST,'#stdSvg','dist'); stForm('#sttForm',TEST,'#sttSvg','test'); stForm('#stcForm',CI,'#stcSvg','ci'); };
-/* ----- nhận số liệu từ Giả lập máy tính (Phòng Học Số, lệnh {toanpad:'stat'}): kind 'one' (x, tần số) hoặc 'two' (x, y, tần số) và dạng hồi quy ----- */
+/* ----- nhận số liệu từ Giả lập máy tính (BITEX EduHub, lệnh {toanpad:'stat'}): kind 'one' (x, tần số) hoặc 'two' (x, y, tần số) và dạng hồi quy ----- */
 function statImport(d){
   const rep=r=>{ const k=Math.round(+r[2]); return isFinite(k)?Math.max(0,Math.min(5000,k)):1; };
   const rows=(d.rows||[]).filter(r=>r&&isFinite(r[0])&&r[0]!==null&&(d.kind!=='two'||(isFinite(r[1])&&r[1]!==null)));

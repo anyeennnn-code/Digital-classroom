@@ -147,7 +147,7 @@ const D = path.resolve('dist');
     await page.click('#tpLang'); await page.waitForTimeout(150);
     check('Về tiếng Việt', (await txt('.tab[data-tab=fin]')).includes('Tài chính') && (await txt('#finOut')).includes('Tiền lãi SI'));
 
-    // ===== trong Phòng Học Số: theo ngôn ngữ trang chính =====
+    // ===== trong BITEX EduHub: theo ngôn ngữ trang chính =====
     const p2 = await browser.newPage({ viewport: { width: 1300, height: 1000 } });
     await p2.addInitScript(() => { try { localStorage.setItem('toanpad.ui.expand', '1'); } catch (e) {} }); // bố cục cũ (kiểm thử bố cục mới: t_toanpad_ui.js)
     p2.on('pageerror', (e) => errors.push('PHS: ' + e.message));
@@ -156,10 +156,10 @@ const D = path.resolve('dist');
     let fr = null; for (let i = 0; i < 40 && !fr; i++) { await p2.waitForTimeout(250); fr = p2.frame({ url: /toanpad\.html/ }); }
     await fr.waitForSelector('.tab[data-tab=fin]'); await p2.waitForTimeout(600);
     await p2.evaluate(() => window.I18N.set('en')); await p2.waitForTimeout(400);
-    check('Phòng Học Số chọn English: ToánPad đổi theo', (await fr.textContent('.tab[data-tab=stat]')).includes('Statistics'));
-    check('Trong Phòng Học Số: không có nút chọn ngôn ngữ riêng', (await fr.locator('#tpLang').count()) === 0);
+    check('BITEX EduHub chọn English: ToánPad đổi theo', (await fr.textContent('.tab[data-tab=stat]')).includes('Statistics'));
+    check('Trong BITEX EduHub: không có nút chọn ngôn ngữ riêng', (await fr.locator('#tpLang').count()) === 0);
     await p2.evaluate(() => window.I18N.set('vi')); await p2.waitForTimeout(300);
-    check('Phòng Học Số về tiếng Việt: ToánPad về theo', (await fr.textContent('.tab[data-tab=stat]')).includes('Thống kê'));
+    check('BITEX EduHub về tiếng Việt: ToánPad về theo', (await fr.textContent('.tab[data-tab=stat]')).includes('Thống kê'));
     await p2.setViewportSize({ width: 400, height: 900 }); await p2.waitForTimeout(300);
     for (const t of ['stat', 'fin', 'seq', 'nl']) { await fr.click(`.tab[data-tab=${t}]`); await p2.waitForTimeout(250); const sw = await fr.evaluate(() => document.documentElement.scrollWidth); check(`Rộng 400 px: thẻ ${t} không cuộn ngang`, sw <= 400, String(sw)); }
     check('Không có lỗi JavaScript', errors.length === 0, errors.join(' | '));

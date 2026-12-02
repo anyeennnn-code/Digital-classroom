@@ -1,4 +1,4 @@
-"""Dựng Phòng Học Số từ các module trong plat/modules/<id>/ (mỗi module có module.json).
+"""Dựng BITEX EduHub từ các module trong plat/modules/<id>/ (mỗi module có module.json).
 
   python3 build.py                 dist/index.html, dist/toanpad.html (ghép từ modules/toanpad/src/), dist/w.html (bản bọc để kiểm thử), dist/tpcore.js (cho tests/t_core*.js)
   python3 build.py --only ly       thêm dist/m_ly.html: chỉ gồm module ly và các module nó phụ thuộc (để sửa lỗi riêng)
@@ -61,7 +61,7 @@ def script(m,broken):
 POST='''<script>
 "use strict";
 (function(){ const G=%s; window.__MODS=G; const name=k=>(G.find(x=>x[0]===k)||[k,k])[1], bad=G.filter(x=>!window.__MOD[x[0]]);
-  if(bad.some(x=>x[0]==='core')){ document.body.insertAdjacentHTML('afterbegin','<div role="alert" style="margin:16px;padding:14px 16px;border-radius:10px;background:#FDECEA;color:#8A1C12;font:15px system-ui">Lõi nền tảng đang gặp lỗi nên Phòng Học Số chưa chạy được. Vui lòng tải lại trang hoặc báo cho người quản trị.</div>'); return; }
+  if(bad.some(x=>x[0]==='core')){ document.body.insertAdjacentHTML('afterbegin','<div role="alert" style="margin:16px;padding:14px 16px;border-radius:10px;background:#FDECEA;color:#8A1C12;font:15px system-ui">Lõi nền tảng đang gặp lỗi nên BITEX EduHub chưa chạy được. Vui lòng tải lại trang hoặc báo cho người quản trị.</div>'); return; }
   document.querySelectorAll('#side a[data-v]').forEach(a=>{ if(!document.getElementById('v-'+a.dataset.v)) a.hidden=true; });
   const byView={}; bad.forEach(x=>{ if(x[2]) (byView[x[2]]=byView[x[2]]||[]).push(x); });
   Object.keys(byView).forEach(v=>{ const el=document.getElementById('v-'+v); if(!el) return;

@@ -16,7 +16,7 @@ function downloadBlob(blob, filename) {
     if (/\.(nrn|nmath)$/i.test(name)) name += '.json';
     const say = (m) => (typeof toast === 'function' ? toast(m) : console.warn(m));
     return globalThis.claude.use('downloads').then((d) => {
-      if (!d) { say('Trang đang mở ở nơi không cho lưu tệp. Hãy mở Phòng Học Số trên claude.ai hoặc bằng máy chủ riêng.'); return; }
+      if (!d) { say('Trang đang mở ở nơi không cho lưu tệp. Hãy mở BITEX EduHub trên claude.ai hoặc bằng máy chủ riêng.'); return; }
       return d.save({ filename: name, data: blob }).catch((e) => {
         if (e && e.code === 'declined') return;
         say(e && e.code === 'rate_limited' ? 'Đang có một hộp thoại lưu tệp, hãy thử lại sau giây lát.' : 'Không lưu được tệp: ' + ((e && e.message) || e));

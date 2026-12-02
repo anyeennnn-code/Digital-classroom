@@ -1,6 +1,6 @@
 // Kiểm thử đơn vị NoteMath (không cần trình duyệt), chạy trong thư mục plat:  node --test tests/t_notemath.mjs
 // Chuyển từ tests/core.test.mjs, logic.test.mjs, modules.test.mjs của repo noteMath cũ. Phần biểu thức và máy tính
-// của noteMath đã bỏ (dùng lõi tính toán và Giả lập máy tính của Phòng Học Số), kiểm thử của chúng nằm ở tests/t_core*.js.
+// của noteMath đã bỏ (dùng lõi tính toán và Giả lập máy tính của BITEX EduHub), kiểm thử của chúng nằm ở tests/t_core*.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
