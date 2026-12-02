@@ -1,7 +1,7 @@
 /* ================= ToánPad ↔ Soạn đề (docs/soan-de/DAC-TA.md, F-B3, F-B5, F-D4) =================
    Trạng thái hình (scene) để dựng lại đúng hình: thẻ, biểu thức đồ thị + khung nhìn, hình khối + kích thước + điểm, đoạn,
    mặt, thiết diện, số đo, mặt tô, cỡ tên điểm, góc xoay, tùy chọn hiển thị. Có trường version.
-   Trang cha (Phòng Học Số) gửi: {toanpad:'getScene', reqId} → trả {de:'scene', reqId, state}; {toanpad:'setScene', state, figureId};
+   Trang cha (BITEX EduHub) gửi: {toanpad:'getScene', reqId} → trả {de:'scene', reqId, state}; {toanpad:'setScene', state, figureId};
    {toanpad:'deMode', on} (bật / tắt tay nắm "⤴ Kéo vào đề" và nút "Gửi vào đề"); {toanpad:'deLink', figureId} (hình vừa vào đề, liên kết).
    ToánPad gửi: {de:'insert', payload}, {de:'drag-start', payload}, {de:'drag-move', x, y}, {de:'drag-end', x, y}, {de:'drag-cancel'},
    {de:'scene-changed', figureId, payload}. Toạ độ x, y là toạ độ trong khung ToánPad; trang cha cộng vị trí khung. */

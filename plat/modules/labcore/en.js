@@ -170,7 +170,7 @@ I18N.add({
 "Đã mở kịch bản": "Opened scenario",
 "Kịch bản không tên": "Untitled scenario",
 "Tệp không phải JSON hợp lệ.": "The file is not valid JSON.",
-"Tệp này không phải kịch bản thí nghiệm của Phòng Học Số.": "This file is not a Phòng Học Số experiment scenario.",
+"Tệp này không phải kịch bản thí nghiệm của BITEX EduHub.": "This file is not a BITEX EduHub experiment scenario.",
 "Nồng độ dung dịch cần chuẩn độ (M)": "Concentration of the solution to titrate (M)"
 });
 /* giai đoạn 5: ô Cận cảnh, thị sai */

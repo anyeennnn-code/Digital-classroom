@@ -3,7 +3,7 @@ NM.def('modules/formula/index', function (__req, __exp) {
  * MODULE: Công thức toán (Phần D — mục 25, phần công thức)
  * Bảng ký hiệu theo nhóm + ô tìm ký hiệu (có dấu hay không dấu), ô soạn LaTeX xem trước ngay, phương trình hóa học (\ce{…}, mhchem).
  * Hiển thị bằng MathJax 3 (tải từ cdnjs khi dùng lần đầu, xuất SVG). Công thức lưu kèm ảnh SVG nên mở lại, xuất PNG/PDF không cần mạng.
- * Công cụ thí nghiệm, mạch điện, sơ đồ… của mục 25 không làm ở đây: Phòng Học Số đã có ở Thí nghiệm ảo và Thí nghiệm STEM.
+ * Công cụ thí nghiệm, mạch điện, sơ đồ… của mục 25 không làm ở đây: BITEX EduHub đã có ở Thí nghiệm ảo và Thí nghiệm STEM.
  */
 const { makeObject } = __req('core/objects');
 const { GROUPS, searchSymbols, insertSnippet, svgSize, texToPlain } = __req('modules/formula/logic');

@@ -47,7 +47,7 @@ async function startApp(root = document, { moduleIds = [], isVisible = () => tru
   window.addEventListener('unhandledrejection', (e) => logger.child('window').error(String(e.reason?.message ?? e.reason)));
 
   // Tải từng module riêng biệt: một file lỗi cú pháp không chặn các module khác.
-  // Mỗi phân hệ con là một module Phòng Học Số riêng (nm_<id>); module nào lỗi khi tải thì chỉ phân hệ đó "Khởi tạo lỗi".
+  // Mỗi phân hệ con là một module BITEX EduHub riêng (nm_<id>); module nào lỗi khi tải thì chỉ phân hệ đó "Khởi tạo lỗi".
   for (const id of moduleIds) {
     try {
       if (!NM.added.includes(id)) throw new Error(`Module nm_${id} chưa tải được`);

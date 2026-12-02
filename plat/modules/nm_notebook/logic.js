@@ -20,7 +20,7 @@ const PAPER_COLORS = [
 ];
 
 function serializeDoc(doc) {
-  return JSON.stringify({ ...doc, savedWith: 'NoteMath – Phòng Học Số' });
+  return JSON.stringify({ ...doc, savedWith: 'NoteMath – BITEX EduHub' });
 }
 
 function parseDoc(text) {

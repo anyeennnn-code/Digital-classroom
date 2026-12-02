@@ -4,7 +4,7 @@ NM.def('core/ui', function (__req, __exp) {
  * thanh trạng thái, thông báo nổi, hộp thoại.
  * Nút/panel của module bị tắt sẽ tự ẩn khi refresh().
  */
-/* Biểu tượng vẽ bằng SVG thay cho emoji (quy ước của Phòng Học Số: không dùng emoji trên giao diện).
+/* Biểu tượng vẽ bằng SVG thay cho emoji (quy ước của BITEX EduHub: không dùng emoji trên giao diện).
    Chuỗi chữ chứa một trong các ký tự dưới đây được h() tự đổi thành hình vẽ; emoji khác (ví dụ sticker) giữ nguyên. */
 const ICON_PATHS = {
   '📄': 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',

@@ -1,7 +1,7 @@
 /* Bản dịch tiếng Anh: khung trang và các chữ dùng chung ở nhiều phân hệ. Khóa là câu tiếng Việt đúng như trên giao diện. */
 I18N.add({
 'ToánPad':'MathPad',
-  'Phòng Học Số':'Digital Classroom',
+  'BITEX EduHub':'BITEX EduHub',
   'Bản minh họa':'Demo',
   'Nền tảng học tập GDPT 2018':'K-12 learning platform', 'Ngôn ngữ':'Language', 'Giao diện':'Theme', 'Tự động':'Auto', 'Sáng':'Light', 'Tối':'Dark',
   'Mở danh sách phân hệ':'Open the module list', 'Giao diện sáng hoặc tối':'Light or dark theme',

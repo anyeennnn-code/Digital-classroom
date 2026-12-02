@@ -58,9 +58,9 @@ __exp.default = {
     const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
     const origTheme = document.documentElement.getAttribute('data-theme');
     const applyTheme = ctx.guard(() => {
-      // Phòng Học Số mặc định theo giao diện của hệ thống (hoặc của claude.ai); chỉ đặt data-theme khi người dùng chọn hẳn Sáng/Tối.
+      // BITEX EduHub mặc định theo giao diện của hệ thống (hoặc của claude.ai); chỉ đặt data-theme khi người dùng chọn hẳn Sáng/Tối.
       const v = settings.get('theme') || 'system', root = document.documentElement;
-      // Trong Phòng Học Số: giao diện là lựa chọn chung (nút Tự động / Sáng / Tối ở thanh phân hệ, window.THEME).
+      // Trong BITEX EduHub: giao diện là lựa chọn chung (nút Tự động / Sáng / Tối ở thanh phân hệ, window.THEME).
       if (window.THEME) { if (THEME.get() !== v) THEME.set(v); return; }
       if (v === 'system') { if (root.dataset.nmTheme) { if (origTheme == null) root.removeAttribute('data-theme'); else root.dataset.theme = origTheme; delete root.dataset.nmTheme; } }
       else { root.dataset.theme = v; root.dataset.nmTheme = '1'; }

@@ -69,7 +69,7 @@ function validate(doc){ const err=[], ids=new Set(), seen=id=>{ if(!id) err.push
 function gcAssets(doc){ const used=new Set(); const walk=bs=>(bs||[]).forEach(b=>{ (b.figures||[]).forEach(f=>used.add(f.assetId)); if(b.figure) used.add(b.figure.assetId); walk(b.solution); }); walk(doc.blocks);
   Object.keys(doc.assets||{}).forEach(k=>{ if(!used.has(k)) delete doc.assets[k]; }); return doc; }
 /** Nâng cấp đề bản cũ lên VERSION (hiện chỉ có bản 1: bổ sung trường thiếu). */
-function upgrade(doc){ doc=clone(doc||{}); if(doc.format!==FORMAT) throw new Error('Tệp không phải đề Phòng Học Số');
+function upgrade(doc){ doc=clone(doc||{}); if(doc.format!==FORMAT) throw new Error('Tệp không phải đề BITEX EduHub');
   const d=newDoc(); ['header','page','numbering','meta'].forEach(k=>{ doc[k]=Object.assign({},d[k],doc[k]||{}); });
   doc.assets=doc.assets||{}; doc.blocks=Array.isArray(doc.blocks)&&doc.blocks.length?doc.blocks:d.blocks; doc.title=doc.title||d.title; doc.id=doc.id||d.id;
   const fix=bs=>(bs||[]).forEach(b=>{ if(b.kind==='question'){ b.figures=b.figures||[]; b.solution=b.solution||[]; b.optionLayout=b.optionLayout==null?'auto':b.optionLayout; if(!b.options) b.options=[]; if(b.qtype==='sa'&&typeof b.answer!=='string') b.answer=''; fix(b.solution); } if(b.content) b.content=norm(b.content); if(b.stem) b.stem=norm(b.stem); });

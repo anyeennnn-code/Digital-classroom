@@ -68,7 +68,7 @@ function askBg(btn,cb){ const old=document.querySelector('.tp-bgask'); if(old){ 
   m.addEventListener('click',e=>{ const b=e.target.closest('[data-bg]'); if(!b) return; close(); cb(b.dataset.bg==='1'); });
   setTimeout(()=>{ document.addEventListener('pointerdown',out,true); document.addEventListener('keydown',esc,true); },0); m.querySelector('button').focus(); }
 const tr=s=>(typeof tpLang!=='undefined'&&tpLang==='en'&&typeof EN!=='undefined'&&EN[s])?EN[s]:s;
-/* ---------- Gửi hình đang xem sang NoteMath (chỉ khi ToánPad chạy trong Phòng Học Số) ----------
+/* ---------- Gửi hình đang xem sang NoteMath (chỉ khi ToánPad chạy trong BITEX EduHub) ----------
    Chụp bảng vẽ của thẻ đang mở (canvas, hoặc SVG) thành ảnh PNG, kèm "nguồn" để NoteMath mở lại đúng thẻ, đúng hàm số. */
 function tpSnapshot(bg){
   const pane=$$('.pane').find(p=>!p.hidden); if(!pane) return Promise.reject(new Error('Chưa mở thẻ nào'));
@@ -84,7 +84,7 @@ function tpSnapshot(bg){
 }
 
 /* ---------- Tải hình xuống (PNG; SVG cho hình vẽ bằng SVG) ----------
-   Trong Phòng Học Số: gửi tệp sang trang chính để lưu (trên claude.ai trang chính hỏi người dùng cho phép lưu). */
+   Trong BITEX EduHub: gửi tệp sang trang chính để lưu (trên claude.ai trang chính hỏi người dùng cho phép lưu). */
 function saveBlob(blob,name){
   if(window.parent!==window){ window.parent.postMessage({ toanpad:'download', name:name, blob:blob },'*'); return; }
   if(window.claude&&window.claude.use){ window.claude.use('downloads').then(d=>d&&d.save({ filename:name, data:blob })).catch(()=>{}); return; }
@@ -123,7 +123,7 @@ DLT.forEach(t=>{
 });
 window.TPDownload=(tab,fmt,bg)=>{ const t=DLT.find(x=>x.tab===tab); if(t) doDownload(t,fmt||'png',document.createElement('span'),bg); };
 
-/* ---------- Ngôn ngữ: theo Phòng Học Số (phs.lang, tin nhắn của trang chính); mở riêng thì có nút chọn ---------- */
+/* ---------- Ngôn ngữ: theo BITEX EduHub (phs.lang, tin nhắn của trang chính); mở riêng thì có nút chọn ---------- */
 try{ const l=JSON.parse(localStorage.getItem('phs.lang')||'"vi"'); if(l==='en') setTpLang('en'); }catch(e){}
 if(window.parent===window){ const nav=$('nav.tabs'); if(nav){ const b=document.createElement('button'); b.type='button'; b.id='tpLang'; b.setAttribute('data-noen','');
   b.style.cssText='margin-left:auto;border:1px solid currentColor;border-radius:8px;background:none;color:inherit;font:inherit;font-size:13px;padding:4px 10px;cursor:pointer;white-space:nowrap';
