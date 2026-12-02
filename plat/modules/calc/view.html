@@ -55,6 +55,8 @@ body.calc-side #calcSide{display:flex;flex-direction:column;position:sticky;top:
 #calcSide .cs-ic{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.18);flex:none}
 #calcSide .cs-t{font-size:14px;white-space:nowrap}
 #calcSide select{min-width:0;flex:1 1 auto;max-width:150px;font-size:13px;padding:3px 6px}
+/* phiên bản 114: dải đầu chữ trắng nên ô chọn model và danh sách thả xuống phải đặt màu riêng (trước đây chữ trắng trên nền trắng) */
+#calcSide .cs-h select,#calcSide .cs-h select option{color:var(--ink);background:var(--surface)}
 #calcSide .cs-b{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:7px;padding:4px 8px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
 #calcSide .cs-b:hover{background:rgba(255,255,255,.26)}
 #calcSide .cs-bar{display:flex;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}

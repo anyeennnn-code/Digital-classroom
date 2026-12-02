@@ -206,6 +206,17 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   check('Lực kế giữ thanh: sổ ghi d, F; ToánPad, máy tính dùng hồi quy nghịch đảo F = a + b/d (b > 0, r > 0,99)', r.tp && r.cs && r.reg === 'inv' && r.creg === 'inverse' && r.b > 0 && r.r > 0.99, JSON.stringify(r));
   await p.close();
 
+  // ===== 9. Phiên bản 114: ô chọn model trong khung máy tính bên phải đọc được (trước đây chữ trắng trên nền trắng) =====
+  for (const dark of [false, true]) {
+    p = await open({ dark });
+    await openItem(p, 'ly.dien.dinh-luat-ohm'); await rec(p, 'U', [2, 4, 6]); await p.click('#mp2CS'); await p.waitForTimeout(600);
+    r = await p.evaluate(() => { const s = document.querySelector('#calcSideModel'); if (!s) return null; const c = (e) => { const g = getComputedStyle(e); return [g.color, g.backgroundColor]; }; return { n: s.options.length, sel: c(s), opts: [...s.options].map(c) }; });
+    const lum = (rgb) => { const m = rgb.match(/[\d.]+/g).map(Number).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
+    const ratio = ([f, bg]) => { const a = lum(f), b = lum(bg); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+    check('Khung máy tính bên phải (' + (dark ? 'tối' : 'sáng') + '): ô chọn model và mọi dòng trong danh sách có chữ tương phản với nền (≥ 4,5 : 1)', r && r.n >= 2 && ratio(r.sel) >= 4.5 && r.opts.every((o) => ratio(o) >= 4.5), JSON.stringify(r));
+    await p.close();
+  }
+
   check('Không có lỗi JavaScript trên trang', !errs.length, errs.slice(0, 3).join(' | '));
   await b.close(); srv.close();
   const fail = results.filter((x) => !x).length; console.log(`\n${results.length - fail}/${results.length} đạt`); process.exit(fail ? 1 : 0);
