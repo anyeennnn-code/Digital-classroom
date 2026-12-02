@@ -183,5 +183,25 @@ function createLibrary(kv) {
   };
   return api;
 }
-Object.assign(__exp, { PROJECT_COLORS, normalizeText, createLibrary });
+/**
+ * Gộp hai chỉ mục thư viện (core/kv.js mergeFromLocalStorage: bản IndexedDB và bản lưu tạm ở localStorage khi IndexedDB mở không kịp).
+ * Hợp theo id: sổ, project, thư mục có ở bản tạm mà bản IndexedDB chưa có thì thêm vào; trùng id thì giữ bản sửa sau (updated lớn hơn).
+ */
+function mergeIndex(a, b) {
+  const ok = (v) => v && typeof v === 'object';
+  if (!ok(a)) return b; if (!ok(b)) return a;
+  const un = (x, y) => {
+    const out = (Array.isArray(x) ? x : []).slice();
+    (Array.isArray(y) ? y : []).forEach((it) => {
+      if (!it || it.id == null) return;
+      const i = out.findIndex((o) => o && o.id === it.id);
+      if (i < 0) out.push(it); else if ((it.updated || 0) > (out[i].updated || 0)) out[i] = it;
+    });
+    return out;
+  };
+  return { ...a, notebooks: un(a.notebooks, b.notebooks), projects: un(a.projects, b.projects), folders: un(a.folders, b.folders) };
+}
+const libMerge = (key, idbVal, lsVal) => (key === IDX ? mergeIndex(idbVal, lsVal) : idbVal);
+
+Object.assign(__exp, { PROJECT_COLORS, normalizeText, createLibrary, mergeIndex, libMerge });
 });

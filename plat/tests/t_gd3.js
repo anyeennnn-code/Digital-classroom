@@ -18,6 +18,8 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
   let r = await p.evaluate(() => ({ a: NOTEBOOK.evalExpr('U/I*1000', { U: 2, I: 100 }), b: NOTEBOOK.evalExpr('2U^2 + sqrt(9) - (1,5)', { U: 3 }), c: NOTEBOOK.evalExpr('0.1*V/10', { V: 12.5 }), d: (() => { try { NOTEBOOK.evalExpr('U+X', { U: 1 }); return 'ok'; } catch (e) { return e.message; } })(), e: NOTEBOOK.evalExpr('m/(V2-V1)', { m: 54, V1: 50, V2: 70 }), st: MEAS.stats([1, 2, 3], 0.5), f: NOTEBOOK.fit([[0, 1], [1, 3], [2, 5]]) }));
   check('Bộ tính công thức của cột tính: tên cột, phép nhân ngầm, ^, sqrt, dấu phẩy thập phân, báo tên chưa có', r.a === 20 && r.b === 19.5 && Math.abs(r.c - 0.125) < 1e-12 && r.d === 'name:X' && r.e === 2.7, JSON.stringify(r));
   check('Thống kê lần đo (trung bình, Δ = sai số ngẫu nhiên + dụng cụ, độ lặp lại) và khớp đường thẳng', r.st.mean === 2 && Math.abs(r.st.delta - (2 / 3 + 0.5)) < 1e-12 && r.st.spread === 2 && Math.abs(r.f.a - 1) < 1e-12 && Math.abs(r.f.b - 2) < 1e-12, JSON.stringify(r));
+  r = await p.evaluate(() => [['-x^2', { x: 3 }], ['-2^2', {}], ['2^-1', {}], ['2^3^2', {}], ['1-x^2', { x: 3 }], ['2x^2', { x: 3 }], ['2*-x', { x: 3 }], ['(-x)^2', { x: 3 }]].map((c) => NOTEBOOK.evalExpr(c[0], c[1])));
+  check('Cột tính: lũy thừa tính trước dấu trừ đứng đầu (-x^2 = −9, -2^2 = −4), số mũ âm, ^ kết hợp phải', JSON.stringify(r) === JSON.stringify([-9, -4, 0.5, 512, -8, 18, -6, 9]), JSON.stringify(r));
 
   // ---- dụng cụ đo ----
   r = await p.evaluate(() => { const s = { bench: 'z', x: { title_z: 'Bài thử' } }, A = { range: [0, 0.6], unit: 'A', div: 0.02, overrange: 'damage' }, o = { p: {} };
