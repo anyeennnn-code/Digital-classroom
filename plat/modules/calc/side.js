@@ -33,6 +33,9 @@ function open(){ if(!usable()) return false; build(); open_=true; load(); apply(
 /* đóng khung; nhiệm vụ do task.js giữ hoặc xóa */
 function close(){ open_=false; if(fr){ fr.removeAttribute('src'); delete fr.dataset.k; } apply(); }
 window.addEventListener('hashchange',()=>setTimeout(apply,0));
-window.addEventListener('resize',()=>{ if(!open_) return; if(!usable()){ close(); if(window.CALC_TASKUI) CALC_TASKUI.render(); return; } apply(); });
+/* màn hẹp lại dưới 1280 px thì đóng khung, nhiệm vụ vẫn giữ where:'side' (có nút Mở máy tính); màn rộng lại thì mở lại khung cho nhiệm vụ đó */
+window.addEventListener('resize',()=>{ const c=window.CALC_TASKUI&&CALC_TASKUI.cur;
+  if(!open_){ if(c&&c.where==='side'&&usable()){ open(); CALC_TASKUI.render(); } return; }
+  if(!usable()){ close(); if(window.CALC_TASKUI) CALC_TASKUI.render(); return; } apply(); });
 window.CALC_SIDE={ open:open, close:close, usable:usable, apply:apply, width:width, get isOpen(){ return open_; }, frame:()=>fr };
 })();

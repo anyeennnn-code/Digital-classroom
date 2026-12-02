@@ -104,6 +104,14 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   await p.evaluate(() => { window.innerWidth; }); await p.setViewportSize({ width: 1200, height: 900 }); await p.waitForTimeout(400);
   r = await p.evaluate(() => ({ side: document.body.classList.contains('calc-side'), page: !!document.querySelector('#mpTask [data-ct=page]') }));
   check('Thu cửa sổ xuống 1200 px khi khung đang mở: khung đóng, bảng nhiệm vụ còn và có nút Mở máy tính', !r.side && r.page, JSON.stringify(r));
+  await p.setViewportSize({ width: 1920, height: 1080 }); await p.waitForTimeout(400);
+  r = await p.evaluate(() => ({ side: document.body.classList.contains('calc-side'), shown: !document.getElementById('calcSide').hidden, src: !!document.getElementById('calcSideFrame').getAttribute('src'), tbl: !!document.querySelector('#mpTask .ct-tbl'), page: !!document.querySelector('#mpTask [data-ct=page]') }));
+  check('Mở rộng lại 1920 px: khung máy tính bên phải hiện lại, có bản giả lập, bảng nhiệm vụ còn, hết nút Mở máy tính', r.side && r.shown && r.src && r.tbl && !r.page, JSON.stringify(r));
+  /* Đóng nhiệm vụ trong lúc Kiểm tra số liệu đang chờ cổng trả lời: không lỗi, nhiệm vụ không hiện lại */
+  r = await p.evaluate(async () => { const errs = []; const on = (e) => errs.push(String(e.reason || e.message)); addEventListener('unhandledrejection', on); addEventListener('error', on);
+    const pr = CALC_TASKUI.check(); CALC_TASKUI.close(); await pr; await new Promise((res) => setTimeout(res, 100));
+    removeEventListener('unhandledrejection', on); removeEventListener('error', on); return { errs, cur: CALC_TASKUI.cur, tbl: !!document.querySelector('#mpTask .ct-tbl') }; });
+  check('Đóng nhiệm vụ khi Kiểm tra số liệu đang chờ: không lỗi JS, nhiệm vụ không hiện lại', !r.errs.length && r.cur === null && !r.tbl, JSON.stringify(r));
   await p.close();
 
   // ===== 4. 1366×768: bề rộng khung, bố cục Thí nghiệm ảo theo vùng còn lại =====

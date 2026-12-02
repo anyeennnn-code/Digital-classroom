@@ -67,7 +67,7 @@ function numKeys(v){ if(!fin(v)) return []; let s=String(+(+v).toPrecision(10));
   for(const ch of m) out.push(ch==='.'?'dot':ch);
   if(e!=null){ out.push('times10'); if(e[0]==='-'){ out.push('negative'); e=e.slice(1); } else if(e[0]==='+') e=e.slice(1); for(const ch of e) out.push(ch); }
   return out; }
-const SHOW=v=>String(+(+v).toPrecision(10)).replace('.',',').replace('-','−').replace(/e\+?(−?)(\d+)/i,'×10^$1$2');
+const SHOW=v=>String(+(+v).toPrecision(10)).replace('.',',').replace(/e\+?(-?)(\d+)/i,'×10^$1$2').replace(/-/g,'−');
 function keySteps(t,model){ t=norm(t); if(!t) return []; const is880=/880/.test(String(model||'')), S=[], eq=is880?'EXE':'=';
   /* lời hướng dẫn là khóa dịch có chỗ trống {…}; vars điền số liệu */
   if(t.kind==='table'){ S.push({text:is880?'Bấm HOME rồi 5 (Bảng giá trị).':'Bấm MENU rồi 8 (Bảng giá trị).', keys:is880?['menu','5']:['menu','8']});
@@ -135,7 +135,8 @@ function msgOf(r){ if(r.ok) return T(CUR.task.kind==='stat'?'Số liệu trên m
   if(w==='rows'){ const bad=r.rows.filter(x=>!x.ok).map(x=>x.i+1); return T('Các dòng chưa khớp: {d}.',{d:bad.join(', ')})+(r.extra?' '+T('Máy có thêm {n} dòng không có trong bảng.',{n:r.extra}):''); }
   return T('Bản giả lập trả số liệu ở định dạng chưa đọc được.'); }
 
-async function check(){ if(!CUR||!window.CALC_EMU) return; const d=await CALC_EMU.ask(frame());
+async function check(){ if(!CUR||!window.CALC_EMU) return; const me=CUR, d=await CALC_EMU.ask(frame());
+  if(CUR!==me) return;   /* trong lúc chờ cổng trả lời, nhiệm vụ đã đóng hoặc bị thay bằng nhiệm vụ khác */
   CUR.res=!d?{ok:false,why:'port'}:!d.ok?{ok:false,why:'format'}:CT.compare(CUR.task,d.data); CUR.coef=null; render(); }
 function keys(){ if(!CUR||!window.CALC_EMU) return; CALC_EMU.hl(CT.allKeys(CUR.task,model()),frame()); toast(T('Các phím được tô sáng lần lượt trên máy: bấm đúng phím đang sáng thì phím kế tiếp sáng lên.')); }
 function coef(){ const box=el(); if(!box) return; const inp={}; box.querySelectorAll('[data-cf]').forEach(i=>{ inp[i.dataset.cf]=i.value; }); CUR.coef={inp:inp,res:CT.checkCoef(CUR.task,inp)}; render(); }
