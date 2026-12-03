@@ -14,7 +14,7 @@ const COLLECT = () => { const VI = /[àáạảãâầấậẩẫăằắặẳ
   return out; };
 (async () => {
   const b = await chromium.launch(); const ALL = {}; const errs = [];
-  const p = await b.newPage({ viewport: { width: 1440, height: 950 } }); p.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
+  const p = await b.newPage({ viewport: { width: 1440, height: 950 } }); p.on('pageerror', (e) => errs.push((String(e)+' @ '+(e.stack||'').split('\n').slice(1,3).join(' ')).slice(0, 400)));
   await p.addInitScript(() => { try { localStorage.setItem('phs.lang', '"en"'); window.__I18N_MISS = new Set(); localStorage.setItem('phs.tour.seen', JSON.stringify({ all: 1 })); } catch (e) {} });
   await p.route('**/*', (r) => (/^(file|data|blob):/.test(r.request().url()) ? r.continue() : r.abort()));
   await p.goto(URL + '#notemath'); await p.waitForTimeout(1500);

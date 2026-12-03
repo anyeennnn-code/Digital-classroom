@@ -15,7 +15,7 @@ const I18N=(function(){
   function addP(list){ (list||[]).forEach(x=>{ if(!x||!(x[0] instanceof RegExp)) return; const src=x[0].source;
       if(src[0]==='^'&&src.length>2&&META.indexOf(src[1])<0&&META.indexOf(src[2])<0&&!x[0].flags.includes('i')){ const k2=src.slice(1,3); (PIX[k2]=PIX[k2]||[]).push(x); } else PAT.push(x); });
     if(lang==='en') apply(document.body); }
-  function look(k,d){ if(EN[k]!=null) return EN[k]; d=d||0; if(d>3) return null;
+  function look(k,d){ if(EN[k]!=null) return EN[k]; d=d||0; if(d>12) return null;
     const tr=s=>{ const v=look(key(s),d+1); return v==null?s:v; }, cand=(PIX[k.slice(0,2)]||[]).concat(PAT);
     for(let i=0;i<cand.length;i++){ const m=k.match(cand[i][0]); if(!m) continue; const r=cand[i][1];
       const v=typeof r==='function'?r(m,tr):r.replace(/\$(\d)/g,(x,n)=>{ const g=m[+n]; return g==null?'':tr(g); });
@@ -49,4 +49,5 @@ window.I18N=I18N;
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>I18N.start()); else setTimeout(()=>I18N.start());
 /* nút chọn ngôn ngữ trên thanh đầu trang */
 (function(){ const box=$('#langSeg'); if(!box) return; seg(box,[['vi','Tiếng Việt'],['en','English']],I18N.lang(),k=>I18N.set(k)); box.setAttribute('data-noi18n','');
-  I18N.on(l=>{ Array.from(box.querySelectorAll('button')).forEach(b=>b.setAttribute('aria-selected',String(b.dataset.k===l))); }); })();
+  const al=()=>box.setAttribute('aria-label',I18N.t('Ngôn ngữ giao diện')); al();
+  I18N.on(l=>{ Array.from(box.querySelectorAll('button')).forEach(b=>b.setAttribute('aria-selected',String(b.dataset.k===l))); al(); }); })();
