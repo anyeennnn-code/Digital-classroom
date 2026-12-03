@@ -53,7 +53,11 @@ function link(a){
   // ngôn ngữ dùng chung với cả trang
   if(window.I18N){ const L=window.I18N; if(a.settings.get('language')!==L.lang()) a.settings.set('language',L.lang());
     a.bus.on('settings:changed',({key})=>{ const v=a.settings.get('language'); if((key==='language'||key==='*')&&v&&v!==L.lang()) L.set(v); },'core');
-    L.on(v=>{ if(a.settings.get('language')!==v) a.settings.set('language',v); }); }
+    L.on(v=>{ if(a.settings.get('language')!==v) a.settings.set('language',v); });
+    // nhãn tĩnh trong view.html nằm trong vùng data-noi18n: đổi theo ngôn ngữ ở đây (phiên bản 115)
+    const lab=()=>{ [['nm-toolbar','Thanh công cụ NoteMath'],['nm-canvas','Trang sổ']].forEach(([id,s])=>{ const e=document.getElementById(id); if(e) e.setAttribute('aria-label',L.t(s)); });
+      document.querySelectorAll('#nm-app .icon-btn').forEach(b=>{ const o=b.dataset.vi||b.title; if(o==='Đóng'||o==='Close'){ b.dataset.vi='Đóng'; b.title=L.t('Đóng'); } }); };
+    lab(); L.on(lab); }
 
   // ----- Giai đoạn 6: liên kết thay cho làm lại -----
   const coreUI=a.ui.forModule('core',a.registry.helpersFor('core'));
