@@ -5,19 +5,24 @@
    chữ người dùng nhập (input, textarea, contenteditable) không bị đổi. Mã có thể dịch trực tiếp bằng I18N.t('câu').
    I18N.lang() đọc ngôn ngữ hiện tại, I18N.set('en'|'vi') đổi, I18N.on(fn) nghe khi đổi. Lựa chọn lưu ở store 'lang'. */
 const I18N=(function(){
-  const EN={}, ATTRS=['placeholder','title','aria-label','alt'], orig=new WeakMap(), ln=[];
+  const EN={}, PAT=[], ATTRS=['placeholder','title','aria-label','alt'], orig=new WeakMap(), ln=[];
   let lang=store.get('lang','vi')==='en'?'en':'vi', obs=null, busy=false;
   const key=s=>String(s).replace(/\s+/g,' ').trim();
   function add(d){ Object.keys(d||{}).forEach(k=>{ EN[key(k)]=d[k]; }); if(lang==='en') apply(document.body); }
-  function t(s,vars){ let r=lang==='en'?(EN[key(s)]||s):s; if(vars) r=String(r).replace(/\{(\w+)\}/g,(m,k)=>vars[k]!=null?vars[k]:m); return r; }
+  /* câu có số liệu thay đổi: I18N.addP([[/^Lần (\d+): (.+)$/, 'Trial $1: $2'], …]) – nhóm $n được dịch tiếp nếu có bản dịch; thay bằng hàm (m, tr) nếu cần */
+  function addP(list){ (list||[]).forEach(x=>{ if(x&&x[0] instanceof RegExp) PAT.push(x); }); if(lang==='en') apply(document.body); }
+  function look(k,d){ if(EN[k]!=null) return EN[k]; if((d||0)>3) return null; for(let i=0;i<PAT.length;i++){ const m=k.match(PAT[i][0]); if(!m) continue; const r=PAT[i][1];
+      if(typeof r==='function') return r(m,s=>{ const v=look(key(s),(d||0)+1); return v==null?s:v; });
+      return r.replace(/\$(\d)/g,(x,n)=>{ const g=m[+n]; if(g==null) return ''; const v=look(key(g),(d||0)+1); return v==null?g:v; }); } return null; }
+  function t(s,vars){ let r=lang==='en'?(look(key(s))??s):s; if(vars) r=String(r).replace(/\{(\w+)\}/g,(m,k)=>vars[k]!=null?vars[k]:m); return r; }
   const skip=el=>{ for(let e=el;e&&e!==document.body;e=e.parentElement){ if(e.nodeType!==1) continue; const tg=e.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA'||tg==='CODE'||e.isContentEditable||e.hasAttribute('data-noi18n')) return true; } return false; };
   function textNode(n){ const o=orig.get(n); const src=o!==undefined?o:n.nodeValue; const k=key(src); if(!k) return;
-    if(lang==='en'){ const v=EN[k]; if(v!=null){ if(o===undefined) orig.set(n,src); const lead=src.match(/^\s*/)[0], tail=src.match(/\s*$/)[0], nv=lead+v+tail; if(n.nodeValue!==nv) n.nodeValue=nv; } }
+    if(lang==='en'){ const v=look(k); if(v!=null){ if(o===undefined) orig.set(n,src); const lead=src.match(/^\s*/)[0], tail=src.match(/\s*$/)[0], nv=lead+v+tail; if(n.nodeValue!==nv) n.nodeValue=nv; } }
     else if(o!==undefined){ if(n.nodeValue!==o) n.nodeValue=o; orig.delete(n); } }
   function attrs(el){ let o=orig.get(el); ATTRS.forEach(a=>{ if(!el.hasAttribute(a)) return; const cur=el.getAttribute(a);
-      if(o&&o[a]!=null&&lang==='en'&&cur!==EN[key(o[a])]) delete o[a]; // mã của trang đã đặt chữ mới (lúc trình theo dõi chưa kịp ghi nhận): lấy chữ mới làm gốc
+      if(o&&o[a]!=null&&lang==='en'&&cur!==look(key(o[a]))) delete o[a]; // mã của trang đã đặt chữ mới (lúc trình theo dõi chưa kịp ghi nhận): lấy chữ mới làm gốc
       const src=o&&o[a]!=null?o[a]:cur;
-      if(lang==='en'){ const v=EN[key(src)]; if(v!=null){ if(!o){ o={}; orig.set(el,o); } if(o[a]==null) o[a]=src; if(cur!==v) el.setAttribute(a,v); } }
+      if(lang==='en'){ const v=look(key(src)); if(v!=null){ if(!o){ o={}; orig.set(el,o); } if(o[a]==null) o[a]=src; if(cur!==v) el.setAttribute(a,v); } }
       else if(o&&o[a]!=null){ if(cur!==o[a]) el.setAttribute(a,o[a]); delete o[a]; } }); }
   function apply(root){ if(!root) return; busy=true;
     try{ if(root.nodeType===3){ if(!skip(root.parentElement)) textNode(root); return; }
@@ -29,7 +34,7 @@ const I18N=(function(){
     obs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS}); }
   function set(l){ l=l==='en'?'en':'vi'; if(l===lang) return; lang=l; store.set('lang',l); document.documentElement.lang=l; apply(document.body); if(l==='en') watch(); ln.forEach(f=>{ try{ f(l); }catch(e){ PHS.err('core',e,'đổi ngôn ngữ'); } }); }
   function start(){ document.documentElement.lang=lang; if(lang==='en'){ apply(document.body); watch(); } }
-  return { add:add, t:t, set:set, lang:()=>lang, on:f=>{ ln.push(f); }, start:start, has:s=>EN[key(s)]!=null, apply:apply };
+  return { add:add, addP:addP, t:t, set:set, lang:()=>lang, on:f=>{ ln.push(f); }, start:start, has:s=>look(key(s))!=null, apply:apply };
 })();
 window.I18N=I18N;
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>I18N.start()); else setTimeout(()=>I18N.start());
