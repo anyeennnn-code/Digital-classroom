@@ -242,6 +242,28 @@ test('kho khoá–giá trị bộ nhớ: lưu bản sao độc lập, liệt kê
   assert.deepEqual(await kv.keys('lib.'), ['lib.x']);
 });
 
+test('kho: IndexedDB mở chậm thì lưu tạm ở localStorage; lần sau gộp lại (chỉ mục hợp theo id, sổ chưa có thì chép), xoá bản tạm', async () => {
+  const { createMemoryKV, mergeFromLocalStorage } = req('core/kv');
+  const { libMerge, mergeIndex } = req('modules/library/logic');
+  const m = new Map(), ls = { get length() { return m.size; }, key: (i) => [...m.keys()][i] ?? null, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+  const idb = createMemoryKV();
+  await idb.set('lib.index', { projects: [{ id: 'p1' }], notebooks: [{ id: 'a', updated: 1 }], folders: [] });
+  await idb.set('lib.doc.a', { id: 'a', name: 'Cũ' });
+  ls.setItem('phs.notemath.kv.lib.index', JSON.stringify({ projects: [], notebooks: [{ id: 'b', updated: 2 }], folders: [] }));
+  ls.setItem('phs.notemath.kv.lib.doc.b', JSON.stringify({ id: 'b', name: 'Lưu tạm' }));
+  ls.setItem('khac', '1');
+  assert.equal(await mergeFromLocalStorage(idb, libMerge, ls), 2);
+  const ix = await idb.get('lib.index');
+  assert.deepEqual(ix.notebooks.map((n) => n.id), ['a', 'b']);
+  assert.deepEqual(ix.projects.map((n) => n.id), ['p1']);
+  assert.equal((await idb.get('lib.doc.b')).name, 'Lưu tạm');
+  assert.equal((await idb.get('lib.doc.a')).name, 'Cũ');
+  assert.equal(ls.getItem('phs.notemath.kv.lib.doc.b'), null);
+  assert.equal(ls.getItem('khac'), '1');
+  assert.equal(await mergeFromLocalStorage(idb, libMerge, ls), 0);
+  assert.deepEqual(mergeIndex({ notebooks: [{ id: 'a', updated: 1 }] }, { notebooks: [{ id: 'a', updated: 5, name: 'mới' }] }).notebooks, [{ id: 'a', updated: 5, name: 'mới' }]);
+});
+
 // ===== logic từng phân hệ =====
 // Kiểm tra logic thuần của từng module (không cần trình duyệt).
 

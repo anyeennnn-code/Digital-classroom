@@ -5,7 +5,7 @@ NM.def('modules/library/index', function (__req, __exp) {
  */
 const { DEFAULT_NAME } = __req('core/store');
 const { openKV, createMemoryKV, storageInfo } = __req('core/kv');
-const { createLibrary, PROJECT_COLORS } = __req('modules/library/logic');
+const { createLibrary, PROJECT_COLORS, libMerge } = __req('modules/library/logic');
 
 const EN = {
   'Thư viện & project': 'Library & projects', 'Cả project': 'Whole project', 'Thư mục': 'Folder', 'Thư mục mới': 'New folder', 'Sửa thư mục': 'Edit folder', 'Xóa thư mục': 'Delete folder', 'Tên thư mục': 'Folder name', 'Ví dụ: Chương 1 – Hàm số': 'e.g. Chapter 1 – Functions', 'Xóa thư mục "{name}"? Các sổ trong đó được giữ lại trong project.': 'Delete folder "{name}"? Its notebooks stay in the project.', 'Project, thư mục': 'Projects, folders', 'Thư viện': 'Library', 'Lưu': 'Save', 'Lưu sổ': 'Save notebook',
@@ -17,7 +17,7 @@ const EN = {
   'Xóa sổ "{name}" khỏi thư viện?': 'Delete "{name}" from the library?', 'Đã lưu "{name}"': 'Saved "{name}"',
   'Không lưu được: {msg}': 'Could not save: {msg}', '✓ Đã tự lưu': '✓ Autosaved', 'Bỏ các thay đổi chưa lưu?': 'Discard unsaved changes?',
   'Xóa project "{name}"? Các sổ trong project được giữ lại.': 'Delete project "{name}"? Notebooks are kept.',
-  'Đã mở "{name}"': 'Opened "{name}"', 'Đã chuyển {n} sổ từ thư viện cũ sang bộ nhớ mới': 'Moved {n} notebooks to the new storage', 'Bộ nhớ: {used} / {quota}': 'Storage: {used} / {quota}', 'Đang tải thư viện...': 'Loading library...', 'Xóa project': 'Delete project', '{n} trang': '{n} pages', 'Lưu vào thư viện': 'Save to library',
+  'Đã mở "{name}"': 'Opened "{name}"', 'Đã chuyển {n} sổ từ thư viện cũ sang bộ nhớ mới': 'Moved {n} notebooks to the new storage', 'Đã gộp {n} mục lưu tạm (lúc kho chính mở chậm) vào thư viện': 'Merged {n} items saved temporarily (while the main storage was slow to open) into the library', 'Bộ nhớ: {used} / {quota}': 'Storage: {used} / {quota}', 'Đang tải thư viện...': 'Loading library...', 'Xóa project': 'Delete project', '{n} trang': '{n} pages', 'Lưu vào thư viện': 'Save to library',
 };
 
 const quotaMsg = (err) => (/quota/i.test(err?.name + err?.message) ? 'bộ nhớ trình duyệt đã đầy (thử xóa bớt sổ hoặc ảnh lớn)' : err?.message ?? String(err));
@@ -44,8 +44,9 @@ __exp.default = {
     const COLOR_NAMES = ['Đỏ đô', 'Xanh dương', 'Xanh lá', 'Cam', 'Tím', 'Xám'];
 
     // Kho IndexedDB mở bất đồng bộ — không chặn khởi động; các thao tác tự chờ kho sẵn sàng.
-    const libReady = openKV('notemath').then(async (kv) => {
+    const libReady = openKV('notemath', { merge: libMerge }).then(async (kv) => {
       const lib = createLibrary(kv);
+      if (kv.merged) ui.toast(t('Đã gộp {n} mục lưu tạm (lúc kho chính mở chậm) vào thư viện', { n: kv.merged }), 'success', 4000);
       try {
         const n = await lib.migrateFromLocalStorage(globalThis.localStorage, 'phs.notemath.lib'); // thư viện của bản 12 (lưu bằng localStorage)
         if (n) ui.toast(t('Đã chuyển {n} sổ từ thư viện cũ sang bộ nhớ mới', { n }), 'success', 4000);

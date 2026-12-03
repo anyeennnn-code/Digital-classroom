@@ -70,3 +70,10 @@ test('numKeys, keySteps: số âm, thập phân, mũ; vào chế độ theo mode
   assert.deepEqual([...C.allKeys(t, 'fx-880BTG PLUS').slice(0, 3)], ['menu', '2', '2']);
   const st = C.keySteps(t, 'fx-880BTG PLUS'); assert.ok(st.every((s) => !/[=]\s*\(/.test(s.text))); assert.ok(st.some((s) => s.vars && s.vars.eq === 'EXE'));
   assert.deepEqual([...C.allKeys({ kind: 'stat', reg: '1var', cols: ['x'], rows: [[3], [5]] }, 'fx580vnx')], ['menu', '6', '1', '3', 'equals', '5', 'equals']); });
+
+test('show: số âm có số mũ âm viết ×10^−n, dấu trừ “−” ở mọi chỗ', () => {
+  assert.equal(C.show(-1.5e-7), '−1,5×10^−7');
+  assert.equal(C.show(1.5e-7), '1,5×10^−7');
+  assert.equal(C.show(-2.5e21), '−2,5×10^21');
+  assert.equal(C.show(-0.25), '−0,25');
+  assert.equal(C.show(12), '12'); });

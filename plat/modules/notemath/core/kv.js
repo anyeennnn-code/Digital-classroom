@@ -58,11 +58,38 @@ async function createIdbKV(dbName = 'notemath', storeName = 'kv') {
   };
 }
 
-/** Mở kho tốt nhất hiện có. */
-async function openKV(name = 'notemath') {
+/**
+ * Gộp dữ liệu đã lưu tạm ở localStorage (buổi trước IndexedDB mở không kịp) vào IndexedDB rồi xoá bản tạm.
+ * Khoá IndexedDB chưa có thì chép sang; khoá có ở cả hai thì gọi merge(key, giáTrịIDB, giáTrịLS) nếu có, không thì giữ bản IndexedDB.
+ * Lỗi ở một khoá thì giữ nguyên bản tạm của khoá đó để lần sau thử lại. Trả về số khoá đã gộp.
+ */
+async function mergeFromLocalStorage(kv, merge, ls = globalThis.localStorage, ns = 'phs.notemath.kv.') {
+  if (!ls) return 0;
+  const lsKV = createLocalStorageKV(ls, ns);
+  let n = 0;
+  for (const k of await lsKV.keys('')) {
+    try {
+      const v = await lsKV.get(k);
+      if (v !== undefined) {
+        const cur = await kv.get(k);
+        if (cur === undefined) await kv.set(k, v);
+        else if (merge) await kv.set(k, merge(k, cur, v));
+      }
+      await lsKV.del(k); n++;
+    } catch { /* giữ bản tạm */ }
+  }
+  return n;
+}
+
+/**
+ * Mở kho tốt nhất hiện có. IndexedDB lần đầu mở có thể chậm (khởi động trình duyệt, kho lớn): chờ tối đa 10 giây
+ * rồi mới lùi về localStorage. Mở được IndexedDB thì gộp lại phần đã lưu tạm ở localStorage (opts.merge cho khoá có ở cả hai).
+ */
+async function openKV(name = 'notemath', opts = {}) {
   try {
     if (globalThis.indexedDB) {
-      const kv = await Promise.race([createIdbKV(name), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3000))]);
+      const kv = await Promise.race([createIdbKV(name), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), opts.timeout ?? 10000))]);
+      try { kv.merged = await mergeFromLocalStorage(kv, opts.merge); } catch { kv.merged = 0; }
       return kv;
     }
   } catch { /* IndexedDB bị chặn → thử localStorage */ }
@@ -84,5 +111,5 @@ async function storageInfo() {
   const { usage = 0, quota = 0 } = await s.estimate();
   return { usage, quota, persisted };
 }
-Object.assign(__exp, { createMemoryKV, createLocalStorageKV, createIdbKV, openKV, storageInfo });
+Object.assign(__exp, { createMemoryKV, createLocalStorageKV, createIdbKV, openKV, mergeFromLocalStorage, storageInfo });
 });

@@ -21,7 +21,7 @@ Cập nhật ngày 01/12/2026, sau phiên bản 110 (tắt Phiếu học tập),
 | K | 8.5 Câu YCCĐ cis/trans của Chuyên đề 12.3 | Thấp | Cao khi có câu | Chờ giáo viên gửi |
 | L | 1.1 Báo BITEX địa chỉ trang đã khai báo | Thấp | Cao | Việc của giáo viên |
 | M | 5.3 Chép công thức từ PDF chữ thật bị tách chữ | Thấp | Thấp | Phải đổi cách sinh lớp chữ ẩn của công thức |
-| Đã làm | 5.4 Tiếng Anh còn thiếu | Thấp | — | Phiên bản 115: quét toàn trang, còn 6 chữ cố ý; còn chữ vẽ trên canvas bàn thí nghiệm |
+| Đã làm | 5.4 Tiếng Anh còn thiếu | Thấp | — | Phiên bản 116: quét toàn trang, còn 6 chữ cố ý; còn chữ vẽ trên canvas bàn thí nghiệm |
 | O | 4.5, 4.6 Dự phòng đề nhiều ảnh, số mục kiểm thử ghi lệch | Thấp | Cao | Việc nhỏ |
 
 Không còn cần làm vì đã tắt Phiếu học tập (phiên bản 110): 3.3 (phát đề cho lớp thật), 4.3 (đáp án trong dữ liệu phiếu), nộp bài qua `submissions` (`QUY-TRINH-AN-TOAN-BAO-CAO.md` mục 9).
@@ -64,7 +64,7 @@ Không còn cần làm vì đã tắt Phiếu học tập (phiên bản 110): 3.
 | # | Việc | Ưu tiên |
 |---|---|---|
 | 5.3 | PDF chữ thật: chép chữ trong công thức còn bị tách (“x 2”, “vớ i”); chữ thường chép đủ | Thấp |
-| 5.4 | Tiếng Anh: **đã làm phiên bản 115** (module `dich_en`, `I18N.addP`, `tests/t_en_quet.js`); còn chữ vẽ trên canvas bàn thí nghiệm (quét DOM không thấy) | Thấp |
+| 5.4 | Tiếng Anh: **đã làm phiên bản 116** (module `dich_en`, `I18N.addP`, `tests/t_en_quet.js`); còn chữ vẽ trên canvas bàn thí nghiệm (quét DOM không thấy) | Thấp |
 
 ## 6. ToánPad – Hình không gian: mặt cong và khối theo thiết diện (giáo viên duyệt 18/11/2026, làm lần lượt, xuất bản sau mỗi bước để giáo viên xem)
 

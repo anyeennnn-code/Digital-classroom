@@ -17,10 +17,11 @@ function tokens(src){ const t=[], re=/\s*(?:(\d+(?:[.,]\d+)?(?:e[+-]?\d+)?)|([A-
     if(m[1]) t.push({n:+m[1].replace(',','.')}); else if(m[2]) t.push({id:m[2]}); else if(m[3]) t.push({id:'pi'}); else t.push({op:({'×':'*','·':'*','÷':'/','−':'-'})[m[4]]||m[4]}); } return t; }
 function compile(src,names){ const t=tokens(src); let p=0; const peek=()=>t[p], eat=op=>{ if(t[p]&&t[p].op===op){ p++; return true; } return false; };
   function expr(){ let a=term(); for(;;){ if(eat('+')){ const b=term(), x=a; a=v=>x(v)+b(v); } else if(eat('-')){ const b=term(), x=a; a=v=>x(v)-b(v); } else return a; } }
-  function term(){ let a=pow(); for(;;){ if(eat('*')){ const b=pow(), x=a; a=v=>x(v)*b(v); } else if(eat('/')){ const b=pow(), x=a; a=v=>x(v)/b(v); }
+  function term(){ let a=unary(); for(;;){ if(eat('*')){ const b=unary(), x=a; a=v=>x(v)*b(v); } else if(eat('/')){ const b=unary(), x=a; a=v=>x(v)/b(v); }
       else if(peek()&&(peek().n!=null||peek().id||peek().op==='(')){ const b=pow(), x=a; a=v=>x(v)*b(v); } else return a; } }
-  function pow(){ const a=unary(); if(eat('^')){ const b=pow(); return v=>Math.pow(a(v),b(v)); } return a; }
-  function unary(){ if(eat('-')){ const a=unary(); return v=>-a(v); } if(eat('+')) return unary(); return prim(); }
+  /* lũy thừa tính trước dấu trừ đứng đầu: -x^2 = −(x²); số mũ được có dấu: 2^-1 = 0,5; ^ kết hợp phải: 2^3^2 = 2^9 */
+  function unary(){ if(eat('-')){ const a=unary(); return v=>-a(v); } if(eat('+')) return unary(); return pow(); }
+  function pow(){ const a=prim(); if(eat('^')){ const b=unary(); return v=>Math.pow(a(v),b(v)); } return a; }
   function prim(){ const k=t[p++]; if(!k) throw new Error('end'); if(k.n!=null) return ()=>k.n;
     if(k.op==='('){ const a=expr(); if(!eat(')')) throw new Error(')'); return a; }
     if(k.id){ const id=k.id; if(FN[id.toLowerCase()]){ if(!eat('(')) throw new Error('('); const a=expr(); if(!eat(')')) throw new Error(')'); const f=FN[id.toLowerCase()]; return v=>f(a(v)); }
