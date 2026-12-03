@@ -1185,7 +1185,6 @@ Môn học/Hoạt động giáo dục: Toán	Subject/Educational activity: Mathe
 Hoạt động STEM	STEM activity
 lớp: 12	grade: 12
 Thời gian thực hiện: 2 tiết	Duration: 2 periods
-Công nghệ	Technology
 Từ một tấm bìa hình chữ nhật, cắt bỏ bốn hình vuông bằng nhau ở bốn góc rồi gấp thành hộp không nắp. Tìm cạnh hình vuông cắt bỏ để hộp chứa được nhiều nhất, rồi kiểm chứng bằng cách đong gạo.	From a rectangular card, cut four equal squares from the corners and fold it into an open-top box. Find the side of the cut squares that makes the box hold the most, then check by measuring rice.
 Nêu được cách tìm giá trị lớn nhất của hàm số trên một khoảng bằng đạo hàm và bảng biến thiên.	State how to find the maximum of a function on an interval using the derivative and the variation table.
 Lập được hàm số biểu diễn thể tích hộp V(x) = x(a − 2x)(b − 2x) và xác định được điều kiện 0 < x < b/2.	Write the function for the box volume V(x) = x(a − 2x)(b − 2x) and determine the condition 0 < x < b/2.
@@ -1582,7 +1581,6 @@ giới hạn 40 MPa	limit 40 MPa
 cho phép 3 mm	allowed 3 mm
 Quan sát quá trình in theo lớp, thời gian in và khối lượng nhựa theo độ dày lớp.	Observe layer-by-layer printing, print time and filament mass for different layer heights.
 Thiết kế kĩ thuật	Engineering design
-Tin học	Informatics
 Thực hiện được quy trình thiết kế kĩ thuật để tạo sản phẩm bằng công nghệ in 3D.	Carry out the engineering design process to create a product with 3D printing.
 m sợi 1,75 mm	m of 1,75 mm filament
 giờ 52 phút	h 52 min
@@ -2018,26 +2016,13 @@ có bảng điều khiển giám sát theo thời gian thực, lưu trữ dữ l
 nguồn cấp điện áp an toàn	safe-voltage power supply
 có cơ chế xác thực người dùng, phân quyền và bảo vệ dữ liệu. Lập trình được bằng ngôn ngữ lập trình trực quan và ngôn ngữ lập trình văn bản thông dụng, đáp ứng lộ trình phát triển năng lực người học.	with user authentication, permissions and data protection. Programmable in visual and common text-based programming languages, following the learners' competence development path.
 Có 28 khuẩn lạc, ít hơn 30 nên sai số lớn: chọn độ pha loãng nhỏ hơn.	28 colonies, fewer than 30, so the error is large: choose a smaller dilution.
-Ngôn ngữ giao diện	Interface language
-Ampe kế	ammeter
 Buret	burette
 Cân điện tử (0,01 g)	electronic balance (0,01 g)
-Cân điện tử	electronic balance
 Cảm biến chuyển động	motion sensor
-Dao động kí	oscilloscope
 Jun kế	joulemeter
 Lực kế 1	spring balance 1
 Lực kế 2	spring balance 2
 Lực kế điện tử	digital force meter
-Lực kế	spring balance
 Micrôampe kế	microammeter
 Máy đo pH	pH meter
-Nhiệt kế điện tử	digital thermometer
-Trọng lực của thanh	weight of the bar
-Vôn kế	voltmeter
-Áp kế	pressure gauge
-Đồng hồ đo thời gian hiện số	digital timer
-Đồng hồ đo điện đa năng	digital multimeter
 Ống đong 100 mL	100 mL measuring cylinder
-Cảm biến dòng điện	current sensor
-Cảm biến điện thế	voltage sensor
