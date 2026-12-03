@@ -9,20 +9,29 @@ const I18N=(function(){
   let lang=store.get('lang','vi')==='en'?'en':'vi', obs=null, busy=false;
   const key=s=>String(s).replace(/\s+/g,' ').trim();
   function add(d){ Object.keys(d||{}).forEach(k=>{ EN[key(k)]=d[k]; }); if(lang==='en') apply(document.body); }
-  /* câu có số liệu thay đổi: I18N.addP([[/^Lần (\d+): (.+)$/, 'Trial $1: $2'], …]) – nhóm $n được dịch tiếp nếu có bản dịch; thay bằng hàm (m, tr) nếu cần */
-  function addP(list){ (list||[]).forEach(x=>{ if(x&&x[0] instanceof RegExp) PAT.push(x); }); if(lang==='en') apply(document.body); }
-  function look(k,d){ if(EN[k]!=null) return EN[k]; if((d||0)>3) return null; for(let i=0;i<PAT.length;i++){ const m=k.match(PAT[i][0]); if(!m) continue; const r=PAT[i][1];
-      if(typeof r==='function') return r(m,s=>{ const v=look(key(s),(d||0)+1); return v==null?s:v; });
-      return r.replace(/\$(\d)/g,(x,n)=>{ const g=m[+n]; if(g==null) return ''; const v=look(key(g),(d||0)+1); return v==null?g:v; }); } return null; }
+  /* câu có số liệu thay đổi: I18N.addP([[/^Lần (\d+): (.+)$/, 'Trial $1: $2'], …]) – nhóm $n được dịch tiếp nếu có bản dịch; thay bằng hàm (m, tr) nếu cần
+     (hàm trả null thì thử mẫu sau). Mẫu bắt đầu bằng hai kí tự cố định được xếp theo hai kí tự đó để tra nhanh. */
+  const PIX={}, META='\\()[]{}.*+?|^$';
+  function addP(list){ (list||[]).forEach(x=>{ if(!x||!(x[0] instanceof RegExp)) return; const src=x[0].source;
+      if(src[0]==='^'&&src.length>2&&META.indexOf(src[1])<0&&META.indexOf(src[2])<0&&!x[0].flags.includes('i')){ const k2=src.slice(1,3); (PIX[k2]=PIX[k2]||[]).push(x); } else PAT.push(x); });
+    if(lang==='en') apply(document.body); }
+  function look(k,d){ if(EN[k]!=null) return EN[k]; d=d||0; if(d>3) return null;
+    const tr=s=>{ const v=look(key(s),d+1); return v==null?s:v; }, cand=(PIX[k.slice(0,2)]||[]).concat(PAT);
+    for(let i=0;i<cand.length;i++){ const m=k.match(cand[i][0]); if(!m) continue; const r=cand[i][1];
+      const v=typeof r==='function'?r(m,tr):r.replace(/\$(\d)/g,(x,n)=>{ const g=m[+n]; return g==null?'':tr(g); });
+      if(v!=null) return v; }
+    if(window.__I18N_MISS) window.__I18N_MISS.add(k); /* kiểm thử tests/t_en_quet.js gom câu chưa có bản dịch */ return null; }
+  const VIC=/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+  function left(k,v){ if(VIC.test(v==null?k:v)) window.__I18N_LEFT.add(k); } // kiểm thử: câu trên trang vẫn còn tiếng Việt sau khi dịch
   function t(s,vars){ let r=lang==='en'?(look(key(s))??s):s; if(vars) r=String(r).replace(/\{(\w+)\}/g,(m,k)=>vars[k]!=null?vars[k]:m); return r; }
   const skip=el=>{ for(let e=el;e&&e!==document.body;e=e.parentElement){ if(e.nodeType!==1) continue; const tg=e.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA'||tg==='CODE'||e.isContentEditable||e.hasAttribute('data-noi18n')) return true; } return false; };
   function textNode(n){ const o=orig.get(n); const src=o!==undefined?o:n.nodeValue; const k=key(src); if(!k) return;
-    if(lang==='en'){ const v=look(k); if(v!=null){ if(o===undefined) orig.set(n,src); const lead=src.match(/^\s*/)[0], tail=src.match(/\s*$/)[0], nv=lead+v+tail; if(n.nodeValue!==nv) n.nodeValue=nv; } }
+    if(lang==='en'){ const v=look(k); if(window.__I18N_LEFT) left(k,v); if(v!=null){ if(o===undefined) orig.set(n,src); const lead=src.match(/^\s*/)[0], tail=src.match(/\s*$/)[0], nv=lead+v+tail; if(n.nodeValue!==nv) n.nodeValue=nv; } }
     else if(o!==undefined){ if(n.nodeValue!==o) n.nodeValue=o; orig.delete(n); } }
   function attrs(el){ let o=orig.get(el); ATTRS.forEach(a=>{ if(!el.hasAttribute(a)) return; const cur=el.getAttribute(a);
       if(o&&o[a]!=null&&lang==='en'&&cur!==look(key(o[a]))) delete o[a]; // mã của trang đã đặt chữ mới (lúc trình theo dõi chưa kịp ghi nhận): lấy chữ mới làm gốc
       const src=o&&o[a]!=null?o[a]:cur;
-      if(lang==='en'){ const v=look(key(src)); if(v!=null){ if(!o){ o={}; orig.set(el,o); } if(o[a]==null) o[a]=src; if(cur!==v) el.setAttribute(a,v); } }
+      if(lang==='en'){ const v=look(key(src)); if(window.__I18N_LEFT) left(key(src),v); if(v!=null){ if(!o){ o={}; orig.set(el,o); } if(o[a]==null) o[a]=src; if(cur!==v) el.setAttribute(a,v); } }
       else if(o&&o[a]!=null){ if(cur!==o[a]) el.setAttribute(a,o[a]); delete o[a]; } }); }
   function apply(root){ if(!root) return; busy=true;
     try{ if(root.nodeType===3){ if(!skip(root.parentElement)) textNode(root); return; }

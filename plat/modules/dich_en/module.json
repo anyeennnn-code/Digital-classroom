@@ -1,0 +1,16 @@
+{
+    "id": "dich_en",
+    "name": "Bản dịch tiếng Anh bổ sung",
+    "order": 98,
+    "desc": "Bản dịch các câu còn tiếng Việt khi chọn English (quét bằng tests/t_en_quet.js, phiên bản 115): mục tiêu – yêu cầu cần đạt, mô tả thiết bị, câu nhận xét có số liệu (mẫu dịch I18N.addP).",
+    "view": null,
+    "files": [
+        "en.js"
+    ],
+    "deps": [
+        "core"
+    ],
+    "tests": [
+        "tests/t_en_quet.js"
+    ]
+}

@@ -15,9 +15,10 @@ const COLLECT = () => { const VI = /[àáạảãâầấậẩẫăằắặẳ
 (async () => {
   const b = await chromium.launch(); const ALL = {}; const errs = [];
   const p = await b.newPage({ viewport: { width: 1440, height: 950 } }); p.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
-  await p.addInitScript(() => { try { localStorage.setItem('phs.lang', '"en"'); localStorage.setItem('phs.tour.seen', JSON.stringify({ all: 1 })); } catch (e) {} });
+  await p.addInitScript(() => { try { localStorage.setItem('phs.lang', '"en"'); window.__I18N_MISS = new Set(); localStorage.setItem('phs.tour.seen', JSON.stringify({ all: 1 })); } catch (e) {} });
   await p.route('**/*', (r) => (/^(file|data|blob):/.test(r.request().url()) ? r.continue() : r.abort()));
   await p.goto(URL + '#notemath'); await p.waitForTimeout(1500);
+  await p.evaluate(() => { window.__I18N_MISS = new Set(); window.__I18N_LEFT = new Set(); I18N.set('vi'); I18N.set('en'); }); // bỏ các câu tra lúc module chưa nạp xong bản dịch
   const grab = async (tag) => { await p.waitForTimeout(80); const o = await p.evaluate(COLLECT); for (const k in o) if (!ALL[k]) ALL[k] = tag + ' | ' + o[k];
     for (const f of p.frames()) { if (f === p.mainFrame() || /emu\//.test(f.url())) continue; try { const q = await f.evaluate(COLLECT); for (const k in q) if (!ALL[k]) ALL[k] = tag + ' | khung ' + path.basename(f.url()) + ' ' + q[k]; } catch (e) {} } };
   const go = async (h, t) => { await p.evaluate((h) => { location.hash = '#' + h; }, h); await p.waitForTimeout(t || 700); };
@@ -60,6 +61,11 @@ const COLLECT = () => { const VI = /[àáạảãâầấậẩẫăằắặẳ
     await p.evaluate(() => { const t = document.querySelector('#stemTab [data-k="shop"]'); if (t) t.click(); }); await p.waitForTimeout(400);
     const T = await p.evaluate(() => BENCH.def('stem').templates.length);
     for (let i = 0; i < T; i++) { const ok = await p.evaluate((i) => { const T = BENCH.def('stem').templates; try { BENCH.loadTpl(i); return true; } catch (e) { return false; } }, i); if (!ok) continue; await p.waitForTimeout(150); await clickAll(); await grab('stem/' + lv + '/tpl' + i); } }
+  const VI = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+  const MISS = (await p.evaluate(() => [...(window.__I18N_MISS || [])].filter((s) => { const a = window.__I18N_MISS; window.__I18N_MISS = null; const ok = !I18N.has(s); window.__I18N_MISS = a; return ok; }))).filter((s) => VI.test(s));
+  fs.writeFileSync(OUT.replace(/\.json$/, '') + '_thieu.json', JSON.stringify(MISS, null, 1)); console.log('Câu gốc chưa có bản dịch (đã tách phần):', MISS.length);
+  const LEFT = await p.evaluate(() => { const a = window.__I18N_MISS; window.__I18N_MISS = null; const VI = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i; const r = [...window.__I18N_LEFT].filter((k) => { const v = I18N.t(k); return VI.test(v); }); window.__I18N_MISS = a; return r; });
+  fs.writeFileSync(OUT.replace(/\.json$/, '') + '_nguyen.json', JSON.stringify(LEFT, null, 1)); console.log('Câu nguyên văn trên trang còn tiếng Việt:', LEFT.length);
   fs.writeFileSync(OUT, JSON.stringify(ALL, null, 1));
   const by = {}; for (const k in ALL) { const v = ALL[k].split(/[ /|]/)[0]; by[v] = (by[v] || 0) + 1; }
   console.log('Chữ còn tiếng Việt khi chọn English:', Object.keys(ALL).length, JSON.stringify(by)); console.log('Lỗi trang:', errs.slice(0, 5));
