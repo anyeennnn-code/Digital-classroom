@@ -74,7 +74,7 @@ function edgeState(a, b, solids, yaw, pitch) {
 
     /* ===== R1: khối tự dựng ===== */
     // vị trí trên hình của điểm tự dựng: chấm tròn .up đứng ngay trước nhãn .upt
-    const ptsOnSvg = () => page.$$eval('#solidSvg text.upt', (L) => { const o = {}; L.forEach((t) => { const c = t.previousElementSibling; if (c && c.tagName === 'circle') o[t.textContent.trim()] = [+c.getAttribute('cx'), +c.getAttribute('cy')]; }); return o; });
+    const ptsOnSvg = () => page.$$eval('#solidSvg text:not(.axx)', (L) => { const o = {}; L.forEach((t) => { const c = t.previousElementSibling; if (c && c.tagName === 'circle') o[t.textContent.trim()] = [+c.getAttribute('cx'), +c.getAttribute('cy')]; }); return o; });
     // các đoạn của lớp cls (cả '… h') trên hình
     const segs = (cls) => page.$$eval('#solidSvg line', (L, cls) => L.filter((l) => cls.some((c) => l.classList.contains(c)) && !l.classList.contains('pk')).map((l) => ({ a: [+l.getAttribute('x1'), +l.getAttribute('y1')], b: [+l.getAttribute('x2'), +l.getAttribute('y2')], h: l.classList.contains('h') })), cls);
     // trạng thái của cạnh PQ trên hình: các đoạn nằm trên PQ (sai lệch ≤ 1,5 px)
@@ -150,17 +150,17 @@ function edgeState(a, b, solids, yaw, pitch) {
     await run('HinhChop(S, ABCD)');
     await verify('Hình chóp đáy lõm: nét khuất khớp bộ kiểm độc lập', [{ pyr: [C4.S, C4.A, C4.B, C4.C, C4.D] }], C4, E1, ANGS);
     await page.selectOption('#solidKind', 'free'); await page.waitForTimeout(60);
-    for (const c of ['A=(0;0;0)', 'B=(2;0;0)', 'C=(4;0;0)', 'S=(1;3;2)', 'HinhChop(S, ABC)', 'M=(1;1;-3)', 'N=(1;1;5)', 'MN']) await run(c);
+    for (const c of ['A=(0;0;0)', 'B=(2;0;0)', 'C=(4;0;0)', 'S=(1;3;2)', 'HinhChop(S, ABC)', 'M=(1;1;-3)', 'N=(1;1;5)', 'DoanThang(M, N)']) await run(c);
     const degH = await page.$$eval('#solidSvg line.h', (L) => L.length);
     check('Đáy thẳng hàng (khối suy biến): không cạnh nào bị coi là khuất (R1.4)', degH === 0, String(degH));
 
     // ẩn khối thì khối thôi che; lưu – mở lại
     await page.selectOption('#solidKind', 'free'); await page.waitForTimeout(60);
     for (const n of 'ABCDS') await run(n + '=(' + C1[n].join(';') + ')');
-    await run('HinhChop(S, ABCD)'); await run('M=(2;2;-2)'); await run('N=(2;2;6)'); await run('MN');
+    await run('HinhChop(S, ABCD)'); await run('M=(2;2;-2)'); await run('N=(2;2;6)'); await run('DoanThang(M, N)');
     await view('std');
-    const lineMN = async () => page.$$eval('#solidSvg line.us, #solidSvg line.usl', (L) => L.filter((l) => l.classList.contains('h')).length);
-    const norm = (h) => h.replace(/ sel"/g, '"'); // điểm đang chọn không lưu khi tải lại
+    const lineMN = async () => { const lab = await ptsOnSvg(); if (!lab.M || !lab.N) return -1; const f = await flipsOnSvg(lab.M, lab.N); return f.pieces.filter((x) => x.h).length; };
+    const norm = (h) => h.replace(/ sel"/g, '"').replace(/<line class="[^"]* pk"[^>]*><\/line>/g, ''); // đối tượng đang chọn (điểm, đường bấm chọn pk) không lưu khi tải lại
     const before = norm(await svgHTML()), hMN = await lineMN();
     check('Đoạn MN xuyên qua hình chóp: phần trong khối là nét đứt (R1.6)', hMN > 0, String(hMN));
     // ẩn khối thì khối thôi che; Hoàn tác; TPDE.getScene / setScene (hình đưa vào Soạn đề)
@@ -180,6 +180,74 @@ function edgeState(a, b, solids, yaw, pitch) {
     const ms = await tSel();
     console.log('   (3 khối tự dựng: ' + ms.toFixed(2) + ' ms mỗi lần vẽ)');
     check('Tốc độ: 3 khối tự dựng vẽ dưới 6 ms mỗi lần (R1 mục 9)', ms < 6, ms.toFixed(2));
+
+
+    /* ===== R2: chỗ chuyển nét liền → nét đứt ===== */
+    // chỗ chuyển mong đợi trên đoạn MN: lấy mẫu dày theo bộ kiểm độc lập rồi chia đôi; trả tham số t
+    const flips = (hid, n = 1500) => { const T = []; let prev = hid(0.5 / n);
+      for (let i = 1; i < n; i++) { const t = (i + 0.5) / n, h = hid(t); if (h !== prev) { let lo = t - 1 / n, hi = t; for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (hid(m) === prev) lo = m; else hi = m; } T.push((lo + hi) / 2); prev = h; } }
+      return T; };
+    // chỗ chuyển trên hình: các đoạn nằm trên MN, sắp theo tham số, chỗ hai đoạn kề nhau khác kiểu nét
+    async function flipsOnSvg(P, Q) {
+      const S = await segs(['us', 'usl']), dx = Q[0] - P[0], dy = Q[1] - P[1], L = Math.hypot(dx, dy), on = (p) => Math.abs((p[0] - P[0]) * dy - (p[1] - P[1]) * dx) / L <= 1.5;
+      const pr = (p) => ((p[0] - P[0]) * dx + (p[1] - P[1]) * dy) / (L * L);
+      const mine = S.filter((s) => on(s.a) && on(s.b)).map((s) => { const a = pr(s.a), b = pr(s.b); return { t0: Math.min(a, b), t1: Math.max(a, b), h: s.h }; }).filter((s) => s.t0 > -0.02 && s.t1 < 1.02).sort((u, v) => u.t0 - v.t0);
+      const T = []; for (let i = 1; i < mine.length; i++) if (mine[i].h !== mine[i - 1].h) T.push((mine[i].t0 + mine[i - 1].t1) / 2);
+      return { T: T, L: L, pieces: mine };
+    }
+    const lerpP = (a, b, t) => a.map((x, k) => x + (b[k] - x) * t);
+    async function r2check(name, kind, setup, solids, M, N, angs, tol) {
+      if (kind) { await page.selectOption('#solidKind', kind); await page.waitForTimeout(60); }
+      for (const c of setup.concat(['M=(' + M.join(';') + ')', 'N=(' + N.join(';') + ')', 'DoanThang(M, N)'])) await run(c);
+      let bad = [], worst = 0, n = 0;
+      for (const [vn, yaw, pitch, act] of angs) {
+        await act();
+        const lab = await ptsOnSvg(), P = lab.M, Q = lab.N; if (!P || !Q) { bad.push(vn + ': không thấy M, N'); continue; }
+        const hidS = (t) => typeof solids === 'function' ? solids(lerpP(M, N, t), yaw, pitch) : hiddenOracle(lerpP(M, N, t), solids, yaw, pitch, false);
+        const hidI = (t) => typeof solids === 'function' ? hidS(t) : hiddenOracle(lerpP(M, N, t), solids, yaw, pitch, true);
+        const e1 = flips(hidS), e2 = flips(hidI); if (e1.length !== e2.length) continue; // đoạn đi qua đúng cạnh của hình chiếu: bỏ qua
+        const got = await flipsOnSvg(P, Q);
+        if (got.T.length !== e1.length) { bad.push(vn + ': ' + got.T.length + ' chỗ chuyển, mong đợi ' + e1.length); continue; }
+        e1.forEach((t, i) => { const d = Math.abs(t - got.T[i]) * got.L; worst = Math.max(worst, d); n++; if (d > tol) bad.push(vn + ': lệch ' + d.toFixed(2) + ' px'); });
+      }
+      check(name + ' (' + n + ' chỗ chuyển, lệch nhiều nhất ' + worst.toFixed(2) + ' px)', !bad.length && n > 0, bad.join('; ') || 'không có chỗ chuyển nào');
+    }
+    const pyrP = { pyr: [[0, 0, 4], [-2, -2, 0], [2, -2, 0], [2, 2, 0], [-2, 2, 0]] };
+    const boxP = { pr: [[0, 0, 0], [4, 0, 0], [4, 3, 0], [0, 3, 0]], top: [[0, 0, 2.5], [4, 0, 2.5], [4, 3, 2.5], [0, 3, 2.5]] };
+    const k3 = 2 * Math.sqrt(3), prP = { pr: [[0, 0, 0], [4, 0, 0], [2, k3, 0]], top: [[0, 0, 4], [4, 0, 4], [2, k3, 4]] };
+    await r2check('R2: chóp tứ giác đều có sẵn – đoạn xuyên khối, chỗ chuyển lệch ≤ 1 px ở 6 góc nhìn', 'pyr', [], [pyrP], [-3, -1, 1], [3, 1.5, 2.2], ANGS, 1);
+    await r2check('R2: hình hộp có sẵn – chỗ chuyển lệch ≤ 1 px ở 6 góc nhìn', 'box', [], [boxP], [-1, 1, 0.5], [5, 2.2, 2], ANGS, 1);
+    await r2check('R2: lăng trụ tam giác đều có sẵn – chỗ chuyển lệch ≤ 1 px ở 6 góc nhìn', 'prism', [], [prP], [-1, 1, 1], [5, 1.5, 3], ANGS, 1);
+    await r2check('R2: hình chóp tự dựng – chỗ chuyển lệch ≤ 1 px ở 6 góc nhìn', 'free', 'ABCDS'.split('').map((n) => n + '=(' + C1[n].join(';') + ')').concat(['HinhChop(S, ABCD)']), [{ pyr: [C1.S, C1.A, C1.B, C1.C, C1.D] }], [-1, 1, 1], [5, 2.5, 2], ANGS, 1);
+    await r2check('R2: lăng trụ tự dựng – chỗ chuyển lệch ≤ 1 px ở 6 góc nhìn', 'free', ['A=(0;0;0)', 'B=(4;0;0)', 'C=(1;3;0)', 'LangTru(ABC, 3)'], [{ pr: [C2.A, C2.B, C2.C], top: [C2b['A′'], C2b['B′'], C2b['C′']] }], [-1, 0.5, 1], [5, 1.5, 2.5], ANGS, 1);
+
+    // đoạn khuất ngắn: đoạn nằm sau đỉnh chóp, bị che khoảng 6 px (cách cũ, 28 khúc trên đoạn dài khoảng 300 px, có thể bỏ sót)
+    {
+      const [yaw, pitch] = ANG.std, W = (v) => rot(v, yaw, pitch), dw = [W([1, 0, 0])[1], W([0, 1, 0])[1], W([0, 0, 1])[1]], uw = [W([1, 0, 0])[2], W([0, 1, 0])[2], W([0, 0, 1])[2]], rw = [W([1, 0, 0])[0], W([0, 1, 0])[0], W([0, 0, 1])[0]];
+      const S0 = pyrP.pyr[0], mk = (dl) => { const c = S0.map((x, k) => x - uw[k] * dl + dw[k] * 2); return [c.map((x, k) => x - rw[k] * 4), c.map((x, k) => x + rw[k] * 4)]; };
+      await page.selectOption('#solidKind', 'pyr'); await page.waitForTimeout(60); await view('std');
+      const L0 = await ptsOnSvg(), kpx = Math.hypot(L0.A[0] - L0.B[0], L0.A[1] - L0.B[1]) / Math.hypot(...[0, 2].map((i) => W([-2, -2, 0])[i] - W([2, -2, 0])[i]));
+      // chọn độ sâu dưới đỉnh để phần bị che dài 6 px trên hình (theo bộ kiểm độc lập)
+      let dl = 0.05, M6, N6; for (let i = 0; i < 200; i++) { [M6, N6] = mk(dl); const T = flips((t) => hiddenOracle(lerpP(M6, N6, t), [pyrP], yaw, pitch, false), 4000); if (T.length === 2 && (T[1] - T[0]) * 8 * kpx >= 6) break; dl += 0.005; }
+      for (const c of ['M=(' + M6.map((v) => v.toFixed(4)).join(';') + ')', 'N=(' + N6.map((v) => v.toFixed(4)).join(';') + ')', 'DoanThang(M, N)']) await run(c);
+      await view('std');
+      const lab = await ptsOnSvg(), got = await flipsOnSvg(lab.M, lab.N), T = flips((t) => hiddenOracle(lerpP(M6, N6, t), [pyrP], yaw, pitch, false), 4000);
+      const want = (T[1] - T[0]) * got.L, hp = got.pieces.filter((p) => p.h).reduce((s, p) => s + (p.t1 - p.t0) * got.L, 0);
+      check('R2: đoạn có phần khuất ngắn (' + want.toFixed(1) + ' px trên đoạn ' + got.L.toFixed(0) + ' px) được vẽ nét đứt đúng độ dài ±1 px', want > 5 && want < 8 && Math.abs(hp - want) <= 1, 'nét đứt ' + hp.toFixed(2) + ' px');
+    }
+
+    // mặt cong: khối tròn xoay (hình trụ quanh Ox) và cắt hình trụ – đoạn nằm sau khối, cắt đường viền ngoài trên hình
+    const cylHid = (k, lo, hi, r) => (p, yaw, pitch) => { // tia về phía người nhìn có cắt hình trụ trục k (tâm trên trục tọa độ), lo ≤ t ≤ hi, bán kính r
+      const W = (v) => rot(v, yaw, pitch), v = [0, 1, 2].map((i) => -W([0, 1, 2].map((j) => (j === i ? 1 : 0)))[1]);
+      let s0 = 1e-6, s1 = 1e9; if (Math.abs(v[k]) < 1e-12) { if (p[k] < lo || p[k] > hi) return false; } else { let a = (lo - p[k]) / v[k], b = (hi - p[k]) / v[k]; if (a > b) [a, b] = [b, a]; s0 = Math.max(s0, a); s1 = Math.min(s1, b); }
+      const o = [0, 1, 2].filter((i) => i !== k), A = v[o[0]] ** 2 + v[o[1]] ** 2, B = 2 * (p[o[0]] * v[o[0]] + p[o[1]] * v[o[1]]), C = p[o[0]] ** 2 + p[o[1]] ** 2 - r * r;
+      if (A < 1e-12) { if (C > 0) return false; } else { const D = B * B - 4 * A * C; if (D <= 0) return false; const q = Math.sqrt(D); s0 = Math.max(s0, (-B - q) / (2 * A)); s1 = Math.min(s1, (-B + q) / (2 * A)); }
+      return s0 < s1 - 1e-6; };
+    const behind = (c, len) => { const [yaw, pitch] = ANG.std, W = (v) => rot(v, yaw, pitch), dw = [W([1, 0, 0])[1], W([0, 1, 0])[1], W([0, 0, 1])[1]], uw = [W([1, 0, 0])[2], W([0, 1, 0])[2], W([0, 0, 1])[2]], rw = [W([1, 0, 0])[0], W([0, 1, 0])[0], W([0, 0, 1])[0]];
+      const m = c.map((x, k) => x + dw[k] * 3); return [m.map((x, k) => +(x - uw[k] * len + rw[k] * 0.4).toFixed(4)), m.map((x, k) => +(x + uw[k] * len - rw[k] * 0.3).toFixed(4))]; };
+    const STD = ANGS.slice(0, 1);
+    { const [M7, N7] = behind([2, 0, 0], 2.2); await r2check('R2: khối tròn xoay (bộ đệm độ sâu) – chỗ chuyển lệch ≤ 3 px', 'free', ['TronXoay(1, 0, 4)'], cylHid(0, 0, 4, 1), M7, N7, STD, 3); }
+    { const [M8, N8] = behind([0, 0, 0.5], 3.5); await r2check('R2: cắt hình trụ (bộ đệm độ sâu) – chỗ chuyển lệch ≤ 3 px', 'free', ['CatKhoi(tru(2, 4), z = 1)'], cylHid(2, 0, 1, 2), M8, N8, STD, 3); }
 
     check('Không có lỗi JavaScript', !errors.length, errors.slice(0, 3).join(' | '));
   } finally { await browser.close(); srv.close(); }

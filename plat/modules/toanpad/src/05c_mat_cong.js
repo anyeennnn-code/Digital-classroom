@@ -67,8 +67,8 @@ function meshDraw3(G,X,f){ const out={h:'',hits:'',pk:''}, L0=Array.isArray(G)?G
   if(hull.length>2) out.hits=X.poly(hull,'fhit',' data-o="'+f.id+'"');
   return out; }
 /* vẽ lại trục tọa độ sau mặt cong: phần trước mặt nét liền, phần sau mặt nét đứt */
-function axesOver3(X,L,loC){ let h=''; for(let k=0;k<3;k++){ const e=[0,0,0]; e[k]=1; const lo=Math.min(0,Math.floor(loC[k])), pts=[];
-    for(let i=0;i<=80;i++) pts.push(mul3(e,lo+(L-lo)*i/80)); h+=curve3(pts,'axl',X); } return h; }
+function axesOver3(X,L,loC){ let h=''; for(let k=0;k<3;k++){ const e=[0,0,0]; e[k]=1; const lo=Math.min(0,Math.floor(loC[k])), a=mul3(e,lo), b=mul3(e,L), A=X.pr(a), B=X.pr(b);
+    segParts(a,b,X.cut,Math.hypot(B[0]-A[0],B[1]-A[1])).forEach(s=>{ if(s.h&&!X.showH) return; const p=X.pr(s.a), q=X.pr(s.b); h+='<polyline class="axl'+(s.h?' h':'')+'" points="'+X.f1(p[0])+','+X.f1(p[1])+' '+X.f1(q[0])+','+X.f1(q[1])+'"/>'; }); } return h; }
 
 /* ================= Bước 2 (phiên bản 69): KHỐI TRÒN XOAY (RV3) =================
    Miền phẳng trong mặt Oxy giới hạn bởi y = f(x), y = g(x), x = a, x = b quay quanh trục ax = {t, c}:

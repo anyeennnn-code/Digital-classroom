@@ -149,8 +149,15 @@ function userOcc3(M){
         if(w1*a[1]+w2*b[1]+w3*c[1]<q[1]-o.tol) return true; } }
     return false; };
 }
-function segParts(a,b,occ,n){ n=n||28; const out=[]; let cur=null;
-  for(let i=0;i<n;i++){ const t0=i/n,t1=(i+1)/n, h=occ(lerp3(a,b,(t0+t1)/2)); if(cur&&cur.h===h) cur.t1=t1; else { cur={t0:t0,t1:t1,h:h}; out.push(cur); } }
+/* chia đoạn ab thành phần thấy / khuất (phiên bản 117, R2 của docs/ve-3d/SPEC.md): số khúc theo độ dài hình chiếu len (px, 4 px một khúc,
+   28 – 200 khúc), giữa hai khúc khác trạng thái thì chia đôi 10 lần để đặt đúng chỗ chuyển */
+function segParts(a,b,occ,len){ const n=len>0?Math.min(200,Math.max(28,Math.ceil(len/4))):28, H=t=>!!occ(lerp3(a,b,t)), st=[], out=[];
+  for(let i=0;i<n;i++) st.push(H((i+.5)/n));
+  let t0=0;
+  for(let i=1;i<n;i++){ if(st[i]===st[i-1]) continue;
+    let lo=(i-.5)/n, hi=(i+.5)/n; for(let k=0;k<10;k++){ const m=(lo+hi)/2; if(H(m)===st[i-1]) lo=m; else hi=m; }
+    const t=(lo+hi)/2; out.push({t0:t0,t1:t,h:st[i-1]}); t0=t; }
+  out.push({t0:t0,t1:1,h:st[n-1]});
   return out.map(c=>({a:lerp3(a,b,c.t0),b:lerp3(a,b,c.t1),h:c.h})); }
 function planePatch(ps){
   const u0=V3.sub(ps[1],ps[0]), n=V3.cross(u0,V3.sub(ps[2],ps[0])); if(V3.len(n)<1e-9) return null;
@@ -235,7 +242,7 @@ function solidDraw(){
   const seg=(a,b,c,ex)=>'<line class="'+c+'" x1="'+f1(a[0])+'" y1="'+f1(a[1])+'" x2="'+f1(b[0])+'" y2="'+f1(b[1])+'"'+(ex||'')+'/>';
   const poly=(P,c,ex)=>'<polygon class="'+c+'" points="'+P.map(q=>f1(q[0])+','+f1(q[1])).join(' ')+'"'+(ex||'')+'/>';
   const MS3=meshList3(M,rad), MSL=Object.keys(MS3).map(k=>MS3[k]), zb=MSL.length?zbuf3(MSL):null, occ0=makeOcc(m), uo=userOcc3(M), occ=zb||uo?(p=>occ0(p)||(zb?zb(p):false)||(uo?uo(p):false)):occ0;
-  const seg3=(a,b,cls)=>segParts(a,b,occ).map(s=>s.h&&!showH?'':seg(pr(s.a),pr(s.b),cls+(s.h?' h':''))).join('');
+  const seg3=(a,b,cls)=>{ const A=pr(a), B=pr(b); return segParts(a,b,occ,Math.hypot(B[0]-A[0],B[1]-A[1])).map(s=>s.h&&!showH?'':seg(pr(s.a),pr(s.b),cls+(s.h?' h':''))).join(''); };
   const lineExt=(a,b)=>{ const u=V3.sub(b,a), w=V3.sub(a,so.c), A=V3.dot(u,u), Bq=2*V3.dot(u,w), R=rad*1.12, C=V3.dot(w,w)-R*R, D=Bq*Bq-4*A*C; if(A<1e-18) return [a,b]; if(D<=0) return [lerp3(a,b,-1),lerp3(a,b,2)]; const s=Math.sqrt(D); return [lerp3(a,b,(-Bq-s)/(2*A)),lerp3(a,b,(-Bq+s)/(2*A))]; };
   const hid=id=>!!so.hide[id];
   let h='', hits='', pk='';
