@@ -225,6 +225,38 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
     await p.close();
   }
 
+  // ===== 10. Phiên bản 117 (R5 của docs/ve-3d/SPEC.md): hình khối của Mô phỏng → đúng mẫu ToánPad, cùng kích thước =====
+  p = await open();
+  const R5 = [['toan.hh.lang-tru-chop', { t: 'hhcn', a: 6, b: 4, h: 5 }, 'box', { a: 6, b: 4, c: 5 }], ['toan.hh.lang-tru-chop', { t: 'lt3', a: 5, h: 7 }, 'prism', { a: 5, h: 7 }],
+    ['toan.hh.lang-tru-chop', { t: 'chop4', a: 6, h: 4.5 }, 'pyr', { a: 6, h: 4.5 }], ['toan.hh.lang-tru-chop', { t: 'chop3', a: 6, h: 8 }, 'pyr3', { a: 6, h: 8 }],
+    ['toan.hh.tru-non-cau', { t: 'tru', r: 3, h: 6 }, 'cyl', { r: 3, h: 6 }], ['toan.hh.tru-non-cau', { t: 'non', r: 2.5, h: 7 }, 'cone', { r: 2.5, h: 7 }], ['toan.hh.tru-non-cau', { t: 'cau', r: 4 }, 'sph', { r: 4 }]];
+  const volOf = (txt) => { const k = txt.indexOf('hể tích'); if (k < 0) return NaN; const v = txt.slice(k).split(';')[0].split('=').pop().split('≈').pop().trim().replace(/\./g, '').replace(',', '.'); return parseFloat(v); };
+  const tpSolid = async () => { for (let i = 0; i < 60; i++) { const h = await p.$('#tpFrame'); const f = h && await h.contentFrame(); if (f && await f.$('#solidRes').catch(() => null)) { await p.waitForTimeout(500); return f; } await p.waitForTimeout(200); } return null; };
+  let prev = null;
+  for (const [id, prm, kind, dims] of R5) {
+    await openItem(p, id);
+    const V = await p.evaluate(([id, prm]) => { Object.assign(MPS2.state.p, prm); return MPS2.run(id, MPS2.state.p).d.V; }, [id, prm]);
+    await p.click('#mp2TP'); const f = await tpSolid(); if (!f) { check('R5: mở ToánPad cho ' + kind, false, 'không thấy khung ToánPad'); continue; }
+    await f.waitForTimeout(300);
+    const g = await f.evaluate(() => { const D = {}; document.querySelectorAll('#solidDims input').forEach((i) => { D[i.previousElementSibling ? i.previousElementSibling.textContent.trim() : i.id] = +String(i.value).replace(',', '.'); }); return { kind: document.querySelector('#solidKind').value, dims: Object.values(D), res: ([...document.querySelectorAll('#solidRes span')].map((x) => x.textContent).find((t) => /hể tích/.test(t)) || ''), tab: !document.querySelector('#pane-solid').hidden }; });
+    const vt = volOf(g.res), want = Object.values(dims);
+    check('R5: ' + prm.t + ' → ToánPad mẫu ' + kind + ', kích thước ' + want.join(' ; ') + ', thể tích khớp Mô phỏng (' + V.toFixed(3) + ')', g.tab && g.kind === kind && JSON.stringify(g.dims) === JSON.stringify(want) && Math.abs(vt - V) < 0.01, JSON.stringify(Object.assign(g, { vt: vt })));
+    if (prev) { // hoàn tác trả lại hình trước đó, rồi làm lại
+      const u = await f.evaluate(() => { document.querySelector('#solidUndo').click(); const k = document.querySelector('#solidKind').value; document.querySelector('#solidRedo').click(); return k; });
+      if (prev === 'pyr' && kind === 'pyr3') check('R5: Hoàn tác trả lại hình trước đó (' + prev + ')', u === prev, u);
+    }
+    prev = kind;
+    // Quay lại về đúng mục, tham số giữ nguyên
+    if (kind === 'pyr3' || kind === 'sph') { await p.click('#v-toan .vhead .phs-back'); await p.waitForTimeout(400);
+      const b = await p.evaluate(() => ({ h: location.hash, id: MPS2.cur, p: Object.assign({}, MPS2.state.p) }));
+      check('R5: Quay lại về đúng mục Mô phỏng, tham số giữ nguyên (' + prm.t + ')', b.h === '#mo-phong' && b.id === id && Object.keys(prm).every((k) => b.p[k] === prm[k]), JSON.stringify(b)); }
+  }
+  await p.close();
+  p = await open({ off: true }); await openItem(p, 'toan.hh.tru-non-cau');
+  r = await p.evaluate(() => ({ tp: !!document.querySelector('#mp2TP') }));
+  check('R5: tắt cờ mophong_toanpad thì mục Trụ, nón, cầu không có nút ToánPad', !r.tp, JSON.stringify(r));
+  await p.close();
+
   check('Không có lỗi JavaScript trên trang', !errs.length, errs.slice(0, 3).join(' | '));
   await b.close(); srv.close();
   const fail = results.filter((x) => !x).length; console.log(`\n${results.length - fail}/${results.length} đạt`); process.exit(fail ? 1 : 0);
