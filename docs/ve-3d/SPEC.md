@@ -295,6 +295,14 @@ Tệp sửa:
 | Mục | Trạng thái | Ghi chú |
 |---|---|---|
 | R1 | Xong (07/12/2026), chưa xuất bản | `userOcc3` trong `toanpad/src/05_hinh_khong_gian.js`; trục vẽ có che khuất khi có khối tự dựng. `tests/t_ve3d.js` 19/19; mốc hình 15 khối × 4 góc nhìn ở `tests/fixtures/ve3d-svg/` giống hệt. Vẽ 3 khối tự dựng 0,9 ms (trước 0,5 ms) |
-| R2, R3, R5, R6, quy ước, R4 | Chưa làm | |
+| R2 | Xong (07/12/2026), chưa xuất bản | `segParts`: số khúc theo độ dài hình chiếu (4 px một khúc, 28 – 200), chia đôi 10 lần ở chỗ đổi trạng thái; `axesOver3` dùng cùng cách. Đo: lệch lớn nhất 0,10 px (đa diện, 6 góc nhìn), 0,40 px (khối tròn xoay), 0,31 px (cắt trụ); đoạn khuất 6,2 px được vẽ nét đứt. Thời gian vẽ khối ban đầu thay đổi trong khoảng nhiễu đo (−12 % … +13 %) |
+| R3 | Xong (07/12/2026), chưa xuất bản | `q3`, `draft3`, `solidFull3` (05); 6 hàm dựng lưới dùng `q3` (05c); `svgClone` (09) gọi `solidFull3` nên mọi đường xuất hình đủ mật độ; số đo thiết diện của cắt khối luôn tính trên lưới đủ. Đo trên máy dựng: 1 khối tròn xoay 13–18 ms → 5,5–8 ms khi kéo; 2 khối + mặt tham số 36–40 ms → 13–15 ms. Mốc hình 9 mặt cong × 2 góc nhìn (`mat-*.svg`, ghi từ bản trước R3) giống hệt |
+| R5 | Xong (07/12/2026), chưa xuất bản | `solidImport` nhận `{kind, d}`; `lien_ket.js` gửi 7 mẫu. Bộ nghe tin trong `build.py`, `build.ps1` **không cần sửa** (đã chuyển nguyên tin nhắn cho `solidImport`), nên hai tệp vẫn cho cùng kết quả. Thể tích ToánPad khớp Mô phỏng ở cả 7 mẫu |
+| R6 | Xong (07/12/2026), chưa xuất bản | Khung `MPS2`: `link.ok()` (phân hệ đích có trên trang) và `link.when(p)` theo tham số, nút cập nhật khi đổi tham số. Thử cô lập (`build.py --iso`, trang `w_phantu.html`): Mô phỏng mở mục NaCl bình thường, không có nút |
+| Quy ước (mục 7), R4 | Chưa làm | Chưa được yêu cầu trong lượt này |
+
+Khác spec ở R3: kéo **điểm** (không chỉ kéo xoay) cũng dùng lưới thưa, vì mỗi lần kéo cũng vẽ lại cả hình. Hình đứng yên không đổi.
+
+Sửa kiểm thử: mục “đoạn MN” của R1 trước đây dùng lệnh `MN` (không dựng đoạn), nên đếm nhầm cạnh của hình chóp; nay dùng `DoanThang(M, N)` và chỉ xét đường nằm trên MN.
 
 Khác spec ở R1: bộ kiểm độc lập bỏ qua cạnh **trùng hình chiếu** với cạnh khác (góc nhìn trên / trước / bên, ví dụ hai cạnh đáy trên và dưới của lăng trụ nhìn từ trên). Những cạnh này vẽ nét liền vì cạnh thấy được nằm đè lên, giống hình trong SGK.
