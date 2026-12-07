@@ -299,7 +299,8 @@ Tệp sửa:
 | R3 | Xong (07/12/2026), chưa xuất bản | `q3`, `draft3`, `solidFull3` (05); 6 hàm dựng lưới dùng `q3` (05c); `svgClone` (09) gọi `solidFull3` nên mọi đường xuất hình đủ mật độ; số đo thiết diện của cắt khối luôn tính trên lưới đủ. Đo trên máy dựng: 1 khối tròn xoay 13–18 ms → 5,5–8 ms khi kéo; 2 khối + mặt tham số 36–40 ms → 13–15 ms. Mốc hình 9 mặt cong × 2 góc nhìn (`mat-*.svg`, ghi từ bản trước R3) giống hệt |
 | R5 | Xong (07/12/2026), chưa xuất bản | `solidImport` nhận `{kind, d}`; `lien_ket.js` gửi 7 mẫu. Bộ nghe tin trong `build.py`, `build.ps1` **không cần sửa** (đã chuyển nguyên tin nhắn cho `solidImport`), nên hai tệp vẫn cho cùng kết quả. Thể tích ToánPad khớp Mô phỏng ở cả 7 mẫu |
 | R6 | Xong (07/12/2026), chưa xuất bản | Khung `MPS2`: `link.ok()` (phân hệ đích có trên trang) và `link.when(p)` theo tham số, nút cập nhật khi đổi tham số. Thử cô lập (`build.py --iso`, trang `w_phantu.html`): Mô phỏng mở mục NaCl bình thường, không có nút |
-| Quy ước (mục 7), R4 | Chưa làm | Chưa được yêu cầu trong lượt này |
+| Quy ước (mục 7) | Xong (07/12/2026) | Mục “Phiên bản 117 – Vẽ 3D” trong `docs/giao-dien/HE-THONG-THIET-KE.md` |
+| R4 (điều tra) | Xong (07/12/2026): **không sửa** | 1 908 hình, không hình nào vượt 0,5 % (xấu nhất 0,47 %, fructose mạch hở, kiểu que). Báo cáo, ảnh: `docs/ve-3d/R4-DIEU-TRA.md`, `docs/ve-3d/r4/`. Kiểm thử chặn lỗi `tests/t_phantu_thutu.mjs` |
 
 Khác spec ở R3: kéo **điểm** (không chỉ kéo xoay) cũng dùng lưới thưa, vì mỗi lần kéo cũng vẽ lại cả hình. Hình đứng yên không đổi.
 
