@@ -134,6 +134,22 @@ Gợi ý trong ô nhận xét đổi theo loại:
 
 Thông báo hiện trong vùng `aria-live="polite"` của hộp; thông báo gửi bù khi hộp đóng dùng `toast()`.
 
+### 5.9 Lời mời góp ý chủ động
+
+Quyết định ngày 07/12/2026: **sau 3 lần mở trang** thì trang chủ động mời góp ý. Hướng dẫn lần đầu (`tour`) **không** có bước Góp ý.
+
+- **Lần mở trang** = một lần tải trang (tải mới hoặc tải lại `index.html`), không tính chuyển phân hệ bằng `#hash` trong cùng lần tải. Đếm ở `store 'fb.opens'`, tăng 1 mỗi lần tải trang.
+- Lời mời hiện ở **lần mở thứ 3** (`fb.opens` đạt 3), sau khi trang mở được 20 giây và người dùng không đang thao tác (không có hộp thoại nào đang mở, hướng dẫn lần đầu không đang hiện).
+- Hình thức: thẻ nhỏ không chặn thao tác, gắn cạnh nút `#fbBtn` (trên điện thoại: dải ở đáy màn hình), `role="dialog"` không modal, `aria-live="polite"`. Không làm mờ nền, không lấy tiêu điểm.
+- Nội dung: “Bạn thấy BITEX EduHub thế nào? Hãy dành 30 giây góp ý để chúng tôi làm tốt hơn.” / “How is BITEX EduHub working for you? Take 30 seconds to share feedback.”
+- Ba nút:
+  - **Góp ý ngay** → mở hộp góp ý (mục 5), mục 1 là phân hệ đang mở; đặt `fb.ask = 'done'`.
+  - **Để sau** → ẩn thẻ; hỏi lại khi `fb.opens` tăng thêm 3 lần nữa (tức lần mở thứ 6, 9…), tối đa 2 lần nhắc lại; đặt `fb.ask = {next: <số lần mở>, left: <số lần còn lại>}`.
+  - **Không hỏi lại** → ẩn thẻ, `fb.ask = 'never'`.
+- Bấm ✕ hoặc Esc khi thẻ có tiêu điểm = **Để sau**.
+- Không hiện lời mời khi: đã gửi ít nhất một phiếu thành công trên máy này (`fb.ask = 'done'` đặt lúc nhận `201`), `fb.ask = 'never'`, chưa cấu hình nơi nhận (mục 7), không dùng được `localStorage`, đang chạy kiểm thử tự động (`navigator.webdriver`) trừ khi `localStorage 'phs.fb.test' = '1'` (giống module `tour`).
+- Mỗi lần tải trang hiện tối đa một lần; lời mời tự ẩn khi người dùng mở hộp góp ý bằng nút `#fbBtn`.
+
 ## 6. Hàng đợi ngoại tuyến và lưu cục bộ
 
 Khóa lưu qua `store` (tiền tố `phs.` sẵn có):
@@ -141,6 +157,8 @@ Khóa lưu qua `store` (tiền tố `phs.` sẵn có):
 | Khóa | Nội dung |
 |---|---|
 | `fb.role`, `fb.grade` | Lựa chọn lần trước |
+| `fb.opens` | Số lần mở trang (mục 5.9) |
+| `fb.ask` | Trạng thái lời mời: không có · `{next, left}` · `'done'` · `'never'` |
 | `fb.device` | UUID ngẫu nhiên của trình duyệt, tạo một lần; chỉ dùng để máy chủ giới hạn tần suất, không gắn với người |
 | `fb.draft` | Phiếu chưa gửi: `{items:[{view, stars, type, text}], open}` |
 | `fb.batches` | ≤ 50 phiếu: `{batch_id, role, grade, lang, app_version, items:[{id, view, stars, type, body}], state:'sent'\|'queued'\|'rejected', tries, lastTry, at}` |
@@ -202,7 +220,7 @@ Chi tiết xử lý ở Spec 2 mục 4.1. Phần trình duyệt cần biết:
 - Khởi động bọc trong `PHS.guard('gopy', …)`: lỗi của module này không làm dừng phân hệ khác.
 - Dùng lại: `$`, `$$`, `esc`, `store`, `toast`, `I18N.add/t/lang/on`, `curView`, `PHS.err/guard`. Dữ liệu người dùng hiển thị bằng `textContent` hoặc `esc()`, không đưa vào `innerHTML` thô.
 - Cấu hình: `window.PHS_CONFIG.feedback = {endpoint, enabled, privacyUrl}` do máy chủ chèn vào trang (Spec 2 mục 9.2). Thiếu thì dùng mặc định ở mục 7.
-- Hướng dẫn lần đầu (`tour`) thêm một bước chỉ vào `#fbBtn` ở lần mở trang đầu tiên. **[Câu hỏi Q3]**
+- Hướng dẫn lần đầu (`tour`) **không** thêm bước Góp ý (quyết định 07/12/2026); không sửa module `tour`, `t_tour.js`. Lời mời góp ý chủ động ở mục 5.9 do `gopy.js` tự lo, chỉ đọc trạng thái hướng dẫn (đang hiện hay không) để tránh hiện chồng.
 
 ### 8.2 Giả lập máy tính
 
@@ -249,8 +267,13 @@ Chạy trên trang dựng (`dist/`) với máy chủ giả trả mã theo ý mu�
 | TC-U19 | Chặn `localStorage` (ném lỗi) | Vẫn gửi được; không lỗi console |
 | TC-U20 | Module `gopy` tắt (`"tat": true`) | Không có nút, hộp, yêu cầu mạng nào; các kiểm thử khác không đổi |
 | TC-U21 | Module `gopy` bị chèn lỗi (`build.py --iso`) | Chỉ mất nút Góp ý; các phân hệ khác chạy |
+| TC-U22 | Tải trang lần 1, 2 (`phs.fb.test='1'`) | Không có lời mời |
+| TC-U23 | Tải trang lần 3, chờ 20 giây | Lời mời hiện cạnh `#fbBtn`, không lấy tiêu điểm, vẫn thao tác được phân hệ; hướng dẫn lần đầu không có bước Góp ý |
+| TC-U24 | Bấm Để sau ở lần 3 | Không mời ở lần 4, 5; mời lại ở lần 6 và 9; không mời từ lần 10 |
+| TC-U25 | Bấm Không hỏi lại; hoặc đã gửi góp ý thành công trước lần 3 | Không mời nữa |
+| TC-U26 | Bấm Góp ý ngay khi đang ở Mô phỏng | Hộp mở, mục 1 là Mô phỏng; không mời nữa |
 
-Kiểm thử hàm thuần `tests/t_gopy.mjs` (node --test): kiểm tra phiếu, bỏ mục cuối trống, không trùng phân hệ, lịch lùi thời gian, cắt 50 phiếu, dựng thân yêu cầu. Sửa `t_tour.js` nếu thêm bước hướng dẫn. Chạy lại `t_iso.py` vì có module mới.
+Kiểm thử hàm thuần `tests/t_gopy.mjs` (node --test): kiểm tra phiếu, bỏ mục cuối trống, không trùng phân hệ, lịch lùi thời gian, cắt 50 phiếu, dựng thân yêu cầu, lịch lời mời (lần mở 3, Để sau → 6, 9, rồi thôi). Chạy lại `t_iso.py` vì có module mới.
 
 ## 11. Thứ tự làm
 
@@ -265,5 +288,6 @@ Kiểm thử hàm thuần `tests/t_gopy.mjs` (node --test): kiểm tra phiếu, 
 |---|---|---|
 | Q1 | Thời gian khóa nút Gửi sau khi gửi (mục 5.6), phải khớp ngưỡng máy chủ | 30 giây |
 | Q2 | Ẩn nút góp ý riêng của bản giả lập BITEX (mục 8.2) | Có, cần BITEX đồng ý |
-| Q3 | Thêm bước Góp ý vào hướng dẫn lần đầu | Có, một bước |
-| Q4 | Có hỏi góp ý chủ động (ví dụ sau 10 lần mở trang) | Không ở V1 |
+| ~~Q3~~ | Thêm bước Góp ý vào hướng dẫn lần đầu | **Đã chốt 07/12/2026: không** |
+| ~~Q4~~ | Có hỏi góp ý chủ động | **Đã chốt 07/12/2026: có, sau 3 lần mở trang** (mục 5.9) |
+| Q5 | Chi tiết lời mời: chờ 20 giây sau khi mở, Để sau hỏi lại sau mỗi 3 lần mở, tối đa 2 lần nhắc, đã gửi góp ý thì không mời nữa | Như mục 5.9; An Yênnn sửa nếu muốn khác |

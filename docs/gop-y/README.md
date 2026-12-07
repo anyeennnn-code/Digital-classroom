@@ -21,5 +21,7 @@ Tài liệu cho tính năng góp ý, đánh giá của Phòng Học Số (tên h
 | D8 | Phiếu học tập | Không có trong danh sách phân hệ để góp ý (phân hệ đang tắt từ phiên bản 110, mã vẫn giữ trong hệ thống) |
 | D9 | Nơi lưu | Máy chủ của công ty (không dùng Supabase, không dùng dịch vụ bên thứ ba) |
 | D10 | Tên | Tài liệu giữ tên Phòng Học Số; chữ trên giao diện dùng BITEX EduHub |
+| D11 | Hướng dẫn lần đầu | Không thêm bước Góp ý |
+| D12 | Hỏi góp ý chủ động | Có: sau 3 lần mở trang thì mời góp ý (chi tiết ở Spec 1 mục 5.9) |
 
 Các câu hỏi còn mở nằm ở cuối mỗi spec (mục **Câu hỏi còn mở**). Chưa chốt thì chưa làm phần liên quan.
