@@ -156,3 +156,23 @@ Khối CSS “Phiên bản 77” cuối `plat/modules/notemath/view.html`, dùng
   - Ba cột thư viện | khung 3D | thông tin; ≤ 1250 px khung thông tin xuống dưới; ≤ 900 px một cột.
   - Nút “Gửi sang NoteMath” dùng `.btn.go`.
   - Cặp electron không liên kết vẽ màu tím nhạt, sáng hơn ở giao diện tối.
+
+## Phiên bản 117 – Vẽ 3D: ba bộ vẽ, mỗi bộ một việc (giáo viên chốt 07/12/2026)
+
+BITEX EduHub giữ **ba bộ vẽ 3D song song**, không gộp, không viết bộ thứ tư. Lí do và các lỗi đã sửa: `docs/ve-3d/SPEC.md`.
+
+| Nội dung 3D | Bộ vẽ | Phép chiếu | Nét khuất |
+|---|---|---|---|
+| Hình học không gian (đa diện, khối tròn xoay, mặt cong, Oxyz) | ToánPad – Hình không gian (SVG, `toanpad/src/05*.js`) | Song song, trục z hướng lên | Đa diện tính theo mặt (`makeOcc`, `userOcc3`), mặt cong theo bộ đệm độ sâu (`zbuf3`); phần khuất là **nét đứt**, chỗ chuyển tìm bằng chia đôi (`segParts`) |
+| Phân tử, tinh thể, phức chất | Cấu trúc phân tử (Canvas2D, `phantu/render.js`) | Phối cảnh nhẹ | Vẽ xa → gần (thuật toán họa sĩ), **không có nét đứt** |
+| Minh họa trong Mô phỏng | Canvas2D của từng mục (`mophonghientuong/sims_*.js`) | Góc nhìn cố định (xiên) | Cạnh khuất ghi sẵn trong dữ liệu của mục |
+
+Quy tắc khi thêm nội dung:
+- Mô phỏng chỉ vẽ hình 3D **tĩnh, góc nhìn cố định** để minh họa hiện tượng.
+- Cần xoay, dựng, đo thì đặt nút mở sang ToánPad (hình học) hoặc Cấu trúc phân tử (phân tử, tinh thể), **kèm đúng tham số đang xem**:
+  - ToánPad: tin nhắn `{toanpad:'solid', kind, d}` (mẫu khối, kích thước) hoặc `{toanpad:'solid', fresh, cmds}` (lệnh);
+  - Cấu trúc phân tử: thuộc tính `link:{l, ok(), when(p), go(p)}` của khung `MPS2` gọi `PHANTU.open({k, mode})` hoặc `PHANTU.open({crystal:{…}})`;
+  - nút màu xanh lá `.btn.go`; nút chỉ hiện khi phân hệ đích có trên trang và tham số đang chọn có mô hình tương ứng.
+- Không viết bộ vẽ 3D thứ tư; không chép mô hình của phân hệ này sang phân hệ kia.
+- Chỉnh ToánPad – Hình không gian thì chạy `tests/t_ve3d.js`: hình đứng yên của 15 khối có sẵn và 9 mặt cong phải giống hệt mốc trong `tests/fixtures/ve3d-svg` (cố ý đổi hình thì ghi lại bằng `--ghi` và ghi lí do).
+- Hình mặt cong khi kéo xoay, tự xoay được phép thưa hơn; mọi đường xuất hình (Tải PNG, Tải SVG, Gửi sang NoteMath, Soạn đề) phải đủ mật độ.
