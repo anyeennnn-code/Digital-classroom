@@ -120,10 +120,10 @@ Mục tiêu: vẽ được các hình tính thể tích của Toán 12 (khối t
 - **Đợt sau:** kết nối STEM (KE-HOACH.md mục B: pin trái cây, bộ thu nhận dữ liệu, hộp giấy, thước cặp), Sao chép bảng cho STEM, NoteMath mở lại hình `app:'stem'`.
 - Nút cũ sang ToánPad trong `mophong/lab.js` (`#pTP`, `#jTP`) và bàn Toán (`#soTP`, `#fpTP`) theo cờ `mophong_toanpad` nhưng không còn hiện trên trang (8 mô phỏng hoàn chỉnh và bàn Toán đã chuyển sang khung Mô phỏng mới).
 
-## 10. Sửa lỗi vẽ 3D (giáo viên chốt 07/12/2026: giữ ba bộ vẽ song song; spec `docs/ve-3d/SPEC.md`, **chờ duyệt**)
+## 10. Sửa lỗi vẽ 3D (giáo viên chốt 07/12/2026: giữ ba bộ vẽ song song; spec `docs/ve-3d/SPEC.md`, giáo viên duyệt 07/12/2026)
 
 - R1 (cao): hình chóp, lăng trụ tự dựng trong ToánPad – Hình không gian không có nét khuất (đã tái hiện). R2: chỗ chuyển nét liền → nét đứt lệch tới 1/28 đoạn. R3: vẽ lại 20–55 ms khi có mặt cong, vòng tự xoay chạy mãi. R4: thứ tự vẽ của Cấu trúc phân tử (điều tra trước). R5: nút ToánPad của “Lăng trụ, chóp”, “Trụ, nón, cầu” chỉ mở thẻ trống. R6: NaCl của Mô phỏng chưa có nút sang Cấu trúc phân tử.
-- 6 câu hỏi chờ giáo viên ở cuối spec (Q1–Q6).
+- Giáo viên đồng ý cả 6 đề xuất (Q1–Q6). **R1 xong 07/12/2026** (chưa xuất bản); còn R2, R3, R5, R6, quy ước, R4 (điều tra).
 
 ## Đã xong hoặc đã quyết định không làm (13/11/2026)
 

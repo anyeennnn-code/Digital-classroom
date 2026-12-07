@@ -1,4 +1,6 @@
-# Spec: Sửa lỗi vẽ 3D – giữ ba bộ vẽ song song (`ve-3d`) — V1, chờ duyệt
+# Spec: Sửa lỗi vẽ 3D – giữ ba bộ vẽ song song (`ve-3d`) — V1, đã duyệt 07/12/2026
+
+*Giáo viên duyệt ngày 07/12/2026: đồng ý cả 6 đề xuất ở mục Câu hỏi (Q1–Q6). Tiến độ ở mục 10.*
 
 *Lập ngày 07/12/2026, sau bản phân tích kỹ thuật vẽ 3D ngày 04/12/2026. Giáo viên đã chốt giữ ba bộ vẽ song song (ToánPad – Hình không gian, Cấu trúc phân tử, Mô phỏng) và không gộp lõi, không chuyển sang WebGL. Spec này là căn cứ để làm và nghiệm thu sau khi giáo viên duyệt. Chỗ nào chưa rõ ghi ở mục **Câu hỏi chờ giáo viên**, chưa tự quyết.*
 
@@ -277,7 +279,7 @@ Tệp sửa:
 - `mophonghientuong/lien_ket.js`, `sims_hoa.js`;
 - `phantu/render.js` (chỉ khi R4 cần sửa).
 
-## Câu hỏi chờ giáo viên
+## Câu hỏi đã trả lời (07/12/2026: đồng ý cả 6 đề xuất)
 
 | # | Câu hỏi | Đề xuất của Claude |
 |---|---|---|
@@ -287,3 +289,12 @@ Tệp sửa:
 | Q4 | Bấm nút ToánPad ở Mô phỏng sẽ **thay** hình đang có trong ToánPad (hoàn tác được). Đồng ý không? | Đồng ý; nhất quán với các liên kết khác của phiên bản 111 |
 | Q5 | KCl, MgO cùng kiểu mạng với NaCl nhưng Cấu trúc phân tử chỉ có NaCl. Khi chọn KCl, MgO thì ẩn nút, hay vẫn hiện và mở NaCl kèm câu “Cùng kiểu mạng với NaCl”? | Ẩn nút, để không cho học sinh thấy NaCl khi đang học KCl |
 | Q6 | R4 chưa tái hiện được. Có làm bước điều tra trong phiên bản này không? | Có, chỉ điều tra; sửa khi vượt ngưỡng |
+
+## 10. Tiến độ
+
+| Mục | Trạng thái | Ghi chú |
+|---|---|---|
+| R1 | Xong (07/12/2026), chưa xuất bản | `userOcc3` trong `toanpad/src/05_hinh_khong_gian.js`; trục vẽ có che khuất khi có khối tự dựng. `tests/t_ve3d.js` 19/19; mốc hình 15 khối × 4 góc nhìn ở `tests/fixtures/ve3d-svg/` giống hệt. Vẽ 3 khối tự dựng 0,9 ms (trước 0,5 ms) |
+| R2, R3, R5, R6, quy ước, R4 | Chưa làm | |
+
+Khác spec ở R1: bộ kiểm độc lập bỏ qua cạnh **trùng hình chiếu** với cạnh khác (góc nhìn trên / trước / bên, ví dụ hai cạnh đáy trên và dưới của lăng trụ nhìn từ trên). Những cạnh này vẽ nét liền vì cạnh thấy được nằm đè lên, giống hình trong SGK.

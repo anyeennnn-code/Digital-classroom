@@ -124,6 +124,31 @@ function makeOcc(m){
   m.F.forEach(f=>{ const n=V3.cross(V3.sub(R[f[1]],R[f[0]]),V3.sub(R[f[2]],R[f[0]])); if(n[1]<-1e-9) fs.push({n:n,o:R[f[0]],poly:f.map(i=>[R[i][0],R[i][2]])}); });
   return p=>{ const r=rot(p); for(const F of fs){ if(!inPoly2(F.poly,r[0],r[2])) continue; const yf=F.o[1]-(F.n[0]*(r[0]-F.o[0])+F.n[2]*(r[2]-F.o[2]))/F.n[1]; if(r[1]>yf+tol*10) return true; } return false; };
 }
+/* R1 (docs/ve-3d/SPEC.md): khối tự dựng (hình chóp 'pyr', lăng trụ 'PR3') cũng che khuất. Xét mọi mặt của khối (tách tam giác theo hình quạt),
+   không lọc mặt quay ra trước nên đáy lõm, đáy không phẳng vẫn đúng; khối suy biến (thể tích ≈ 0) không che. Trả null khi không có khối nào. */
+function userOcc3(M){
+  if(!$('#solidHidden').checked) return null;
+  const list=[];
+  so.uf.forEach(f=>{ if(so.hide[f.id]||(f.type!=='pyr'&&f.type!=='PR3')) return; const ps=f.ids.map(i=>M[i]&&M[i].p); if(ps.length<4||ps.some(p=>!p)) return;
+    const F=[]; // mặt, mỗi mặt một vòng đỉnh theo cùng chiều (để tính thể tích có dấu)
+    if(f.type==='pyr'){ const S=ps[0], B=ps.slice(1), n=B.length; F.push(B); for(let i=0;i<n;i++) F.push([S,B[(i+1)%n],B[i]]); }
+    else { const n=f.nb, B=ps.slice(0,n), T=ps.slice(n); if(T.length!==n) return; F.push(B, T.slice().reverse()); for(let i=0;i<n;i++){ const j=(i+1)%n; F.push([B[j],B[i],T[i],T[j]]); } }
+    const tris=[]; F.forEach(P=>{ for(let i=1;i+1<P.length;i++) tris.push([P[0],P[i],P[i+1]]); });
+    let vol=0, sc=1; ps.forEach(p=>{ sc=Math.max(sc,V3.len(p)); });
+    tris.forEach(t=>{ vol+=V3.dot(t[0],V3.cross(t[1],t[2])); });
+    if(Math.abs(vol/6)<1e-9*sc*sc*sc) return;
+    const R=tris.map(t=>t.map(rot)), xs=[], zs=[]; R.forEach(t=>t.forEach(q=>{ xs.push(q[0]); zs.push(q[2]); }));
+    list.push({R:R, x0:Math.min(...xs), x1:Math.max(...xs), z0:Math.min(...zs), z1:Math.max(...zs), tol:1e-5*sc});
+  });
+  if(!list.length) return null;
+  return p=>{ const q=rot(p);
+    for(const o of list){ if(q[0]<o.x0||q[0]>o.x1||q[2]<o.z0||q[2]>o.z1) continue;
+      for(const t of o.R){ const a=t[0], b=t[1], c=t[2], den=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]); if(Math.abs(den)<1e-12) continue;
+        const w1=((b[2]-c[2])*(q[0]-c[0])+(c[0]-b[0])*(q[2]-c[2]))/den, w2=((c[2]-a[2])*(q[0]-c[0])+(a[0]-c[0])*(q[2]-c[2]))/den, w3=1-w1-w2;
+        if(w1<=1e-9||w2<=1e-9||w3<=1e-9) continue;
+        if(w1*a[1]+w2*b[1]+w3*c[1]<q[1]-o.tol) return true; } }
+    return false; };
+}
 function segParts(a,b,occ,n){ n=n||28; const out=[]; let cur=null;
   for(let i=0;i<n;i++){ const t0=i/n,t1=(i+1)/n, h=occ(lerp3(a,b,(t0+t1)/2)); if(cur&&cur.h===h) cur.t1=t1; else { cur={t0:t0,t1:t1,h:h}; out.push(cur); } }
   return out.map(c=>({a:lerp3(a,b,c.t0),b:lerp3(a,b,c.t1),h:c.h})); }
@@ -209,7 +234,7 @@ function solidDraw(){
   const pr=p=>{ const r=rot(p); return [300+r[0]*so.k,225-r[2]*so.k]; };
   const seg=(a,b,c,ex)=>'<line class="'+c+'" x1="'+f1(a[0])+'" y1="'+f1(a[1])+'" x2="'+f1(b[0])+'" y2="'+f1(b[1])+'"'+(ex||'')+'/>';
   const poly=(P,c,ex)=>'<polygon class="'+c+'" points="'+P.map(q=>f1(q[0])+','+f1(q[1])).join(' ')+'"'+(ex||'')+'/>';
-  const MS3=meshList3(M,rad), MSL=Object.keys(MS3).map(k=>MS3[k]), zb=MSL.length?zbuf3(MSL):null, occ0=makeOcc(m), occ=zb?(p=>occ0(p)||zb(p)):occ0;
+  const MS3=meshList3(M,rad), MSL=Object.keys(MS3).map(k=>MS3[k]), zb=MSL.length?zbuf3(MSL):null, occ0=makeOcc(m), uo=userOcc3(M), occ=zb||uo?(p=>occ0(p)||(zb?zb(p):false)||(uo?uo(p):false)):occ0;
   const seg3=(a,b,cls)=>segParts(a,b,occ).map(s=>s.h&&!showH?'':seg(pr(s.a),pr(s.b),cls+(s.h?' h':''))).join('');
   const lineExt=(a,b)=>{ const u=V3.sub(b,a), w=V3.sub(a,so.c), A=V3.dot(u,u), Bq=2*V3.dot(u,w), R=rad*1.12, C=V3.dot(w,w)-R*R, D=Bq*Bq-4*A*C; if(A<1e-18) return [a,b]; if(D<=0) return [lerp3(a,b,-1),lerp3(a,b,2)]; const s=Math.sqrt(D); return [lerp3(a,b,(-Bq-s)/(2*A)),lerp3(a,b,(-Bq+s)/(2*A))]; };
   const hid=id=>!!so.hide[id];
@@ -220,7 +245,7 @@ function solidDraw(){
     const O=pr([0,0,0]);
     ex.forEach((e,k)=>{
       const tip=pr(mul3(e,L)), lo=Math.floor(loC[k]);
-      if(!zb){ if(lo<0) h+=seg(pr(mul3(e,lo)),O,'axn');
+      if(!zb&&!uo){ if(lo<0) h+=seg(pr(mul3(e,lo)),O,'axn');
       h+=seg(O,tip,'axl'); }
       const dx=tip[0]-O[0], dy=tip[1]-O[1], d=Math.hypot(dx,dy);
       if(d>8){ const ux=dx/d, uy=dy/d; h+='<path class="axt" d="M'+f1(tip[0])+' '+f1(tip[1])+' L'+f1(tip[0]-ux*11-uy*4)+' '+f1(tip[1]-uy*11+ux*4)+' L'+f1(tip[0]-ux*11+uy*4)+' '+f1(tip[1]-uy*11-ux*4)+' Z"/>';
@@ -254,7 +279,7 @@ function solidDraw(){
     else if(f.type==='pyr'){ const base=ps.slice(1), Q=base.map(pr); h+=poly(Q,'uface'); base.forEach((p,i)=>{ h+=seg3(p,base[(i+1)%base.length],'usf'); h+=seg3(ps[0],p,'us'); }); hits+=poly(Q,'fhit',' data-o="'+f.id+'"'); base.forEach(p=>{ hits+=seg(pr(ps[0]),pr(p),'ohit',' data-o="'+f.id+'"'); }); if(so.pick===f.id){ pk+=poly(Q,'uface pk'); base.forEach(p=>{ pk+=seg(pr(ps[0]),pr(p),'us pk'); }); } }
     else { const Q=ps.map(pr); h+=poly(Q,'uface'); ps.forEach((p,i)=>{ h+=seg3(p,ps[(i+1)%ps.length],'usf'); }); hits+=poly(Q,'fhit',' data-o="'+f.id+'"'); if(so.pick===f.id) pk+=poly(Q,'uface pk'); }
   });
-  if(zb&&axes) h+=axesOver3(X3,L,loC);
+  if((zb||uo)&&axes) h+=axesOver3(X3,L,loC);
   m.E.forEach(e=>{ if(e.smooth){ if(vis[e.f[0]]!==vis[e.f[1]]) h+=seg(VP[e.a],VP[e.b],'e'); } else if(e.f.some(i=>vis[i])) h+=seg(VP[e.a],VP[e.b],'e'); });
   // đoạn, đường thẳng vẽ thêm
   so.us.forEach(u=>{ if(hid(u.id)||!M[u.a]||!M[u.b]) return; const a=M[u.a].p, b=M[u.b].p;
