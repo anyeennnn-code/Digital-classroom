@@ -291,3 +291,15 @@ Kiểm thử hàm thuần `tests/t_gopy.mjs` (node --test): kiểm tra phiếu, 
 | ~~Q3~~ | Thêm bước Góp ý vào hướng dẫn lần đầu | **Đã chốt 07/12/2026: không** |
 | ~~Q4~~ | Có hỏi góp ý chủ động | **Đã chốt 07/12/2026: có, sau 3 lần mở trang** (mục 5.9) |
 | Q5 | Chi tiết lời mời: chờ 20 giây sau khi mở, Để sau hỏi lại sau mỗi 3 lần mở, tối đa 2 lần nhắc, đã gửi góp ý thì không mời nữa | Như mục 5.9; An Yênnn sửa nếu muốn khác |
+
+## 13. Ghi chú khi xây dựng (07/12/2026, nhánh `feat/gop-y`)
+
+Những điểm đặc tả chưa nói rõ, đã chọn khi làm phía trình duyệt (module `plat/modules/gopy/`):
+
+- **Chưa cấu hình nơi nhận**: không có `PHS_CONFIG.feedback` mà trang mở bằng `file:` hoặc trên claude.ai (có `window.claude`) thì coi như chưa thiết lập: góp ý vẫn ghi được, nằm trong hàng đợi trên máy, không gọi mạng, không hiện lời mời. `enabled:false` cũng vậy.
+- **Thêm khóa cấu hình** `inviteDelayMs` (mặc định 20 000) để đổi thời gian chờ của lời mời (dùng cho kiểm thử). `app_version` lấy từ `PHS_CONFIG.version` hoặc `window.PHS_VERSION`; chưa đặt thì gửi chuỗi rỗng.
+- **Lời mời**: mỗi lần lời mời hiện được tính như một lần “Để sau” (người dùng đóng trang không bấm gì thì vẫn chỉ hiện tối đa 3 lần: lần mở 3, 6, 9). Lời mời không hiện khi đang có hộp thoại, hướng dẫn lần đầu, menu điện thoại hoặc hộp Cài đặt đang mở; thử lại mỗi 5 giây.
+- **Gửi lại**: lỗi máy chủ (5xx) tăng `tries` (lùi min(2^tries, 60) phút); mất mạng không tăng `tries`, gửi lại ngay khi có sự kiện `online`. Nút “Gửi lại ngay” vẫn tôn trọng `retry_after` của lỗi 429.
+- **Bản dịch tiếng Anh** để trong `gopy/en.js` dạng từ điển riêng `window.GOPY_EN`, tra trước `I18N`, vì một số câu ngắn (“Phân hệ”) đã có bản dịch khác ở nơi khác.
+- **Chân thanh phân hệ**: thêm nút làm thanh 10 phân hệ phải cuộn ở màn cao 768 px; nên khi rộng ≥ 901 px và cao ≤ 820 px, ba nút Hướng dẫn, Góp ý, Cài đặt gọn thành một hàng nút biểu tượng (chữ chỉ ẩn bằng cỡ chữ 0, trình đọc màn hình vẫn đọc tên nút).
+- **Chưa làm**: Q2 (ẩn nút góp ý riêng của bản giả lập BITEX) – chờ quyết định; phần máy chủ và trang quản trị (Spec 2).
