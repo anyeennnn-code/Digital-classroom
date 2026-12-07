@@ -149,6 +149,12 @@ function userOcc3(M){
         if(w1*a[1]+w2*b[1]+w3*c[1]<q[1]-o.tol) return true; } }
     return false; };
 }
+/* hai mức chất lượng (phiên bản 117, R3 của docs/ve-3d/SPEC.md): đang kéo xoay, kéo điểm hoặc tự xoay thì lưới mặt cong, đường cong
+   thưa một nửa mỗi chiều (q3); 120 ms không thao tác thì vẽ lại đủ mật độ; trước khi xuất hình (svgClone) luôn vẽ lại đủ mật độ (solidFull3) */
+let DR3=0, DRT3=0;
+const q3=n=>DR3?Math.max(2,Math.ceil(n/2)):n;
+function draft3(){ DR3=1; clearTimeout(DRT3); DRT3=setTimeout(()=>{ DRT3=0; if(DR3){ DR3=0; solidDraw(); } },120); }
+function solidFull3(){ if(!DR3) return false; clearTimeout(DRT3); DRT3=0; DR3=0; solidDraw(); return true; }
 /* chia đoạn ab thành phần thấy / khuất (phiên bản 117, R2 của docs/ve-3d/SPEC.md): số khúc theo độ dài hình chiếu len (px, 4 px một khúc,
    28 – 200 khúc), giữa hai khúc khác trạng thái thì chia đôi 10 lần để đặt đúng chỗ chuyển */
 function segParts(a,b,occ,len){ const n=len>0?Math.min(200,Math.max(28,Math.ceil(len/4))):28, H=t=>!!occ(lerp3(a,b,t)), st=[], out=[];
@@ -574,8 +580,8 @@ function solidSet(kind){
     const u=t.i&&so.tool==='sel'?so.up.find(q=>q.id===t.i&&q.t==='xyz'):null; if(u){ drag.mv=u; drag.p0=u.p.slice(); drag.snap=ser3(); }
     try{ svg.setPointerCapture(e.pointerId); }catch(_){} });
   svg.addEventListener('pointermove',e=>{ if(!drag) return;
-    if(drag.mv){ if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<=4&&!drag.moving) return; drag.moving=true; const r=svg.getBoundingClientRect(), sc=600/r.width; drag.mv.p=dragPoint3(drag.p0,(e.clientX-drag.x0)*sc,(e.clientY-drag.y0)*sc,e.shiftKey); $('#solidDist').innerHTML='<span>Điểm <b>'+esc(drag.mv.name)+'</b>'+c3(drag.mv.p)+'</span>'; solidDraw(); netDraw3(); return; }
-    so.yaw+=(e.clientX-drag.x)*0.01; so.pitch=Math.max(-PI_/2,Math.min(PI_/2,so.pitch+(e.clientY-drag.y)*0.01)); drag.x=e.clientX; drag.y=e.clientY; $('#solidView').value='std'; solidDraw(); });
+    if(drag.mv){ if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<=4&&!drag.moving) return; drag.moving=true; draft3(); const r=svg.getBoundingClientRect(), sc=600/r.width; drag.mv.p=dragPoint3(drag.p0,(e.clientX-drag.x0)*sc,(e.clientY-drag.y0)*sc,e.shiftKey); $('#solidDist').innerHTML='<span>Điểm <b>'+esc(drag.mv.name)+'</b>'+c3(drag.mv.p)+'</span>'; solidDraw(); netDraw3(); return; }
+    so.yaw+=(e.clientX-drag.x)*0.01; so.pitch=Math.max(-PI_/2,Math.min(PI_/2,so.pitch+(e.clientY-drag.y)*0.01)); drag.x=e.clientX; drag.y=e.clientY; $('#solidView').value='std'; draft3(); solidDraw(); });
   svg.addEventListener('pointerup',e=>{ if(!drag) return; if(drag.moving){ const sn=drag.snap; drag=null; if(so.undo[so.undo.length-1]!==sn){ so.undo.push(sn); so.redo=[]; } refresh3(); return; } const moved=Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>6, hit=drag.hit, obj=drag.obj, pf=drag.pf, ed=drag.ed; drag=null;
     if(moved) return;
     if(so.tool==='paint'&&(pf||obj!==undefined)){ paintToggle3(pf||obj); return; }
@@ -600,7 +606,12 @@ $('#solidIn').addEventListener('click',()=>{ so.zoom=Math.min(5,so.zoom*1.25); s
 $('#solidOut').addEventListener('click',()=>{ so.zoom=Math.max(0.3,so.zoom/1.25); solidDraw(); });
 const VIEWS3={std:[YAW0,PITCH0],top:[0,PI_/2],front:[0,0],side:[-PI_/2,0]};
 $('#solidView').addEventListener('change',e=>{ const v=VIEWS3[e.target.value]; so.yaw=v[0]; so.pitch=v[1]; so.zoom=1; solidDraw(); });
-(function spin(){ const go=()=>{ if($('#solidSpin').checked&&!$('#pane-solid').hidden){ so.yaw+=0.012; solidDraw(); } requestAnimationFrame(go); }; $('#solidSpin').addEventListener('change',function once(){ $('#solidSpin').removeEventListener('change',once); requestAnimationFrame(go); }); })();
+/* tự xoay: vòng requestAnimationFrame chỉ chạy khi ô Tự xoay được chọn và thẻ đang mở (R3.3); bật lại hoặc mở lại thẻ thì chạy tiếp */
+(function spin(){ let on=false; const ok=()=>$('#solidSpin').checked&&!$('#pane-solid').hidden;
+  const go=()=>{ if(!ok()){ on=false; return; } so.yaw+=0.012; draft3(); solidDraw(); requestAnimationFrame(go); };
+  const start=()=>{ if(!on&&ok()){ on=true; requestAnimationFrame(go); } };
+  $('#solidSpin').addEventListener('change',start);
+  new MutationObserver(start).observe($('#pane-solid'),{attributes:true,attributeFilter:['hidden']}); })();
 $('#solidList').addEventListener('click',e=>{ const ey=e.target.closest('[data-eye]'), dl=e.target.closest('[data-del]'), r=e.target.closest('[data-o]');
   if(ey){ solidSnap(); const id=ey.dataset.eye; if(so.hide[id]) delete so.hide[id]; else so.hide[id]=true; refresh3(); return; }
   if(dl){ solidSnap(); solidDel(dl.dataset.del); refresh3(); return; }

@@ -9,6 +9,10 @@ const D = path.resolve('dist'), FX = path.resolve('tests/fixtures/ve3d-svg');
 const GHI = process.argv.includes('--ghi');
 const KINDS = ['box', 'cube', 'pyr', 'pyr3', 'pyrSA4', 'pyrSA3', 'prism', 'prism6', 'tet', 'oct', 'frustum', 'cone', 'cyl', 'sph', 'free'];
 const VIEWS = ['std', 'top', 'front', 'side'];
+// hình có mặt cong (mốc hình mat-*.svg) – mỗi loại lưới một hình
+const MESH = [['rv', ['TronXoay(1 + x/4, 0, 4)']], ['rv270', ['TronXoay(sqrt(x), 0, 4, 270°)']], ['cs', ['KhoiThietDien(vuong, sqrt(x), 0, 4)']],
+  ['kc', ['CatKhoi(tru(2, 4), z = x, phan = ca)']], ['kcs', ['CatKhoi(cau(3), z = 1)']], ['ps', ['c = BeMat(cos(u)*(3+cos(v)), sin(u)*(3+cos(v)), sin(v), u, 0, 2π, v, 0, 2π)']],
+  ['cv', ['DuongCong(2cos(t), 2sin(t), t/3, t, 0, 4π)']], ['sf', ['z = x^2/4 - y^2/4']], ['ght', ['GiaoHaiTru(2)']]];
 const ANG = { std: [-2.0, 0.3], top: [0, Math.PI / 2], front: [0, 0], side: [-Math.PI / 2, 0] };
 
 /* ----- bộ kiểm độc lập: phép quay như ToánPad (độ sâu r[1], lớn hơn là xa hơn) ----- */
@@ -68,7 +72,18 @@ function edgeState(a, b, solids, yaw, pitch) {
         if (GHI) fs.writeFileSync(f, h); else if (fs.existsSync(f) && fs.readFileSync(f, 'utf8') === h) same++; else diff.push(k + '-' + v);
       }
     }
-    if (GHI) { console.log('Đã ghi ' + KINDS.length * VIEWS.length + ' mốc hình vào ' + FX); return; }
+    // mặt cong (R3.4: hình đứng yên giống hệt bản trước khi có hai mức chất lượng)
+    let msame = 0, mdiff = [], mbad = [];
+    for (const [k, cmds] of MESH) {
+      await page.selectOption('#solidKind', 'free'); await page.waitForTimeout(40);
+      for (const c of cmds) { const m = await run(c); if (/Không hiểu|Lỗi|không hợp lệ/i.test(m)) mbad.push(k + ': ' + m); }
+      for (const v of ['std', 'top']) {
+        await view(v); const h = await svgHTML(), f = path.join(FX, 'mat-' + k + '-' + v + '.svg');
+        if (GHI) fs.writeFileSync(f, h); else if (fs.existsSync(f) && fs.readFileSync(f, 'utf8') === h) msame++; else mdiff.push(k + '-' + v);
+      }
+    }
+    if (GHI) { console.log('Đã ghi ' + (KINDS.length * VIEWS.length + MESH.length * 2) + ' mốc hình vào ' + FX + (mbad.length ? ' — lệnh lỗi: ' + mbad.join('; ') : '')); return; }
+    check('Mặt cong (' + MESH.length + ' hình × 2 góc nhìn): hình đứng yên giống hệt bản trước khi sửa (R3.4)', !mdiff.length && !mbad.length, mdiff.concat(mbad).join(', '));
     check('15 khối có sẵn × 4 góc nhìn: hình SVG giống hệt bản trước khi sửa (R1.6)', !diff.length, diff.join(', '));
     await view('std');
 
@@ -248,6 +263,50 @@ function edgeState(a, b, solids, yaw, pitch) {
     const STD = ANGS.slice(0, 1);
     { const [M7, N7] = behind([2, 0, 0], 2.2); await r2check('R2: khối tròn xoay (bộ đệm độ sâu) – chỗ chuyển lệch ≤ 3 px', 'free', ['TronXoay(1, 0, 4)'], cylHid(0, 0, 4, 1), M7, N7, STD, 3); }
     { const [M8, N8] = behind([0, 0, 0.5], 3.5); await r2check('R2: cắt hình trụ (bộ đệm độ sâu) – chỗ chuyển lệch ≤ 3 px', 'free', ['CatKhoi(tru(2, 4), z = 1)'], cylHid(2, 0, 1, 2), M8, N8, STD, 3); }
+
+    /* ===== R3: hai mức chất lượng khi kéo xoay, tự xoay ===== */
+    {
+      await page.selectOption('#solidKind', 'free'); await page.waitForTimeout(40);
+      const cnt = () => page.$eval('#solidSvg', (s) => s.querySelectorAll('*').length);
+      // kéo xoay bằng sự kiện con trỏ (đo trong trang: mỗi lần di chuyển vẽ lại đồng bộ)
+      const dragMs = (n) => page.evaluate((n) => { const s = document.querySelector('#solidSvg'), r = s.getBoundingClientRect(), x = r.left + r.width * 0.93, y = r.top + r.height * 0.08, o = { bubbles: true, pointerId: 7, isPrimary: true };
+        s.dispatchEvent(new PointerEvent('pointerdown', Object.assign({ clientX: x, clientY: y }, o))); const T = []; for (let i = 1; i <= n; i++) { const t = performance.now(); s.dispatchEvent(new PointerEvent('pointermove', Object.assign({ clientX: x + i * 3, clientY: y }, o))); T.push(performance.now() - t); }
+        const nEl = s.querySelectorAll('*').length; s.dispatchEvent(new PointerEvent('pointerup', Object.assign({ clientX: x + n * 3, clientY: y }, o))); T.sort((a, b) => a - b); return { ms: T[Math.floor(T.length / 2)], nEl: nEl }; }, n);
+      const fullMs = () => page.evaluate(() => { const c = document.querySelector('#solidHidden'), T = []; for (let i = 0; i < 8; i++) { const t = performance.now(); c.dispatchEvent(new Event('change')); T.push(performance.now() - t); } T.sort((a, b) => a - b); return T[4]; });
+      await run('TronXoay(1 + x/4, 0, 4)'); await view('std');
+      const f1 = await fullMs(), n1 = await cnt(), d1 = await dragMs(20);
+      await run('TronXoay(sin(x) + 2, 0, 6, y = 0)'); await run('c = BeMat(cos(u)*(3+cos(v)), sin(u)*(3+cos(v)), sin(v), u, 0, 2π, v, 0, 2π)'); await view('std');
+      const f3 = await fullMs(), d3 = await dragMs(20);
+      console.log('   (đủ mật độ / đang kéo: 1 khối tròn xoay ' + f1.toFixed(1) + ' / ' + d1.ms.toFixed(1) + ' ms; 2 khối + mặt tham số ' + f3.toFixed(1) + ' / ' + d3.ms.toFixed(1) + ' ms)');
+      check('R3: đang kéo, 1 khối tròn xoay vẽ không quá 10 ms (lưới thưa: ' + d1.nEl + ' phần tử, đủ mật độ ' + n1 + ')', d1.ms <= 10 && d1.nEl < n1 * 0.6, d1.ms.toFixed(1) + ' ms');
+      check('R3: đang kéo, 2 khối tròn xoay + mặt tham số vẽ không quá 25 ms', d3.ms <= 25, d3.ms.toFixed(1) + ' ms');
+      // thả chuột: sau 200 ms đủ mật độ, giống hệt hình vẽ lại đủ mật độ ở cùng góc nhìn
+      await dragMs(10); await page.waitForTimeout(200);
+      const afterDrag = await svgHTML();
+      await page.evaluate(() => document.querySelector('#solidHidden').dispatchEvent(new Event('change')));
+      check('R3: thả chuột 200 ms thì hình đủ mật độ, giống hệt hình vẽ lại ở cùng góc nhìn', afterDrag === await svgHTML());
+      // Tải SVG ngay khi đang kéo (trong 120 ms sau lần di chuyển cuối)
+      const dl = await page.evaluate(async () => { let blob = null; const cu = URL.createObjectURL; URL.createObjectURL = (b) => { blob = b; return cu.call(URL, b); }; const ck = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () {};
+        const s = document.querySelector('#solidSvg'), r = s.getBoundingClientRect(), x = r.left + r.width * 0.93, y = r.top + r.height * 0.08, o = { bubbles: true, pointerId: 8, isPrimary: true };
+        s.dispatchEvent(new PointerEvent('pointerdown', Object.assign({ clientX: x, clientY: y }, o))); for (let i = 1; i <= 5; i++) s.dispatchEvent(new PointerEvent('pointermove', Object.assign({ clientX: x + i * 3, clientY: y }, o)));
+        const during = s.querySelectorAll('*').length; window.TPDownload('solid', 'svg', true); const after = s.querySelectorAll('*').length; s.dispatchEvent(new PointerEvent('pointerup', Object.assign({ clientX: x + 15, clientY: y }, o)));
+        URL.createObjectURL = cu; HTMLAnchorElement.prototype.click = ck; const txt = blob ? await blob.text() : ''; return { during: during, after: after, inFile: (txt.match(/<(line|polygon|polyline|path|circle|text)\b/g) || []).length }; });
+      await page.waitForTimeout(200); const full = await cnt();
+      check('R3: Tải SVG khi đang kéo vẫn được hình đủ mật độ (' + dl.inFile + ' nét trong tệp, đang kéo ' + dl.during + ', đủ ' + full + ')', dl.during < full * 0.6 && dl.after === full && dl.inFile > full * 0.9, JSON.stringify(dl));
+      // tự xoay: đếm lần gọi requestAnimationFrame
+      await page.evaluate(() => { window.__raf = 0; const r = window.requestAnimationFrame; window.requestAnimationFrame = (f) => { window.__raf++; return r.call(window, f); }; });
+      const rafIn = async (ms) => { await page.evaluate(() => { window.__raf = 0; }); await page.waitForTimeout(ms); return page.evaluate(() => window.__raf); };
+      await page.check('#solidSpin'); const spinning = await rafIn(400), nSpin = await cnt();
+      await page.uncheck('#solidSpin'); await page.waitForTimeout(250); const nStop = await cnt(), hStop = await svgHTML(), idle = await rafIn(1000);
+      await page.evaluate(() => document.querySelector('#solidHidden').dispatchEvent(new Event('change'))); const sameStop = hStop === await svgHTML();
+      check('R3: tự xoay dùng lưới thưa (' + nSpin + ' phần tử), tắt thì vẽ lại đủ mật độ (' + nStop + ')', spinning > 5 && nSpin < nStop * 0.6 && sameStop, spinning + ' khung, giống hình vẽ lại: ' + sameStop);
+      check('R3: tắt Tự xoay: sau 1 giây không còn khung hình nào được yêu cầu', idle === 0, idle + ' lần');
+      await page.check('#solidSpin'); const again = await rafIn(300);
+      await page.click('#t-graph'); await page.waitForTimeout(100); const away = await rafIn(1000);
+      await page.click('#t-solid'); const back = await rafIn(300);
+      await page.uncheck('#solidSpin'); await page.waitForTimeout(200);
+      check('R3: bật lại thì chạy tiếp; rời thẻ Hình không gian thì dừng, quay lại thì chạy tiếp', again > 5 && away === 0 && back > 5, again + ' / ' + away + ' / ' + back);
+    }
 
     check('Không có lỗi JavaScript', !errors.length, errors.slice(0, 3).join(' | '));
   } finally { await browser.close(); srv.close(); }
