@@ -7,24 +7,30 @@ const MJ_URL='https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg-f
 function load(){ if(window.MathJax&&window.MathJax.tex2svgPromise) return Promise.resolve(window.MathJax);
   if(window.__phsMJ) return window.__phsMJ;
   window.__phsMJ=new Promise((res,rej)=>{ const tm=setTimeout(()=>{ window.__phsMJ=null; rej(new Error('quá thời gian tải')); },20000);
-    window.MathJax={ tex:{ packages:{'[+]':['mhchem','ams','cancel','color']} }, svg:{ fontCache:'none' },
+    /* an toàn: gỡ gói html của TeX (\\href, \\class, \\cssId, \\style) – công thức không tự đặt liên kết, lớp, mã, kiểu; cùng cấu hình với NoteMath (nm_formula) */
+    window.MathJax={ tex:{ packages:{'[+]':['mhchem','ams','cancel','color'],'[-]':['html']} }, svg:{ fontCache:'none' },
       startup:{ typeset:false, ready(){ window.MathJax.startup.defaultReady(); window.MathJax.startup.promise.then(()=>{ clearTimeout(tm); res(window.MathJax); }); } } };
     const sc=document.createElement('script'); sc.src=MJ_URL; sc.async=true; sc.onerror=()=>{ clearTimeout(tm); window.__phsMJ=null; rej(new Error('không tải được '+MJ_URL)); }; document.head.appendChild(sc); });
   return window.__phsMJ; }
 const cache=new Map();
 let announced=false;
 function ready(){ return !!(window.MathJax&&window.MathJax.tex2svgPromise); }
+/* lớp bảo vệ thứ hai: hình công thức không được chứa liên kết, thuộc tính sự kiện on…, url(…) trong kiểu (chống chạy mã từ công thức trong tệp đề người khác gửi) */
+function cleanSvg(s){ s.querySelectorAll('a').forEach(a=>{ while(a.firstChild) a.parentNode.insertBefore(a.firstChild,a); a.remove(); });
+  [s].concat(Array.from(s.querySelectorAll('*'))).forEach(el=>{ Array.from(el.attributes).forEach(at=>{ const n=at.name.toLowerCase(), v=at.value||'';
+    if(n.startsWith('on')||n==='href'||n==='xlink:href'||n==='src'||(n==='style'&&/url\s*\(|expression|javascript:/i.test(v))) el.removeAttribute(at.name); }); });
+  s.querySelectorAll('script,foreignObject,iframe,object,embed').forEach(x=>x.remove()); return s; }
 async function render(el){ const tex=el.dataset.tex||'', disp=el.dataset.d==='1', key=(disp?'D|':'I|')+tex;
   el.classList.remove('m-raw','m-err');
   if(!ready()){ el.classList.add('m-raw'); el.textContent=tex; load().then(()=>{ if(!announced){ announced=true; DE.math.ready=true; DE.emit('math:ready',{}); } }).catch(()=>{}); return; }
   let svg=cache.get(key);
   if(!svg){ const node=await window.MathJax.tex2svgPromise(tex,{display:disp}), s=node.querySelector('svg'); const er=s&&s.querySelector('[data-mjx-error]');
     if(!s||er){ el.classList.add('m-err'); el.textContent=tex; el.title=er?er.getAttribute('data-mjx-error'):''; return; }
-    s.setAttribute('xmlns','http://www.w3.org/2000/svg'); s.removeAttribute('focusable'); svg=s.outerHTML; cache.set(key,svg); }
+    cleanSvg(s); s.setAttribute('xmlns','http://www.w3.org/2000/svg'); s.removeAttribute('focusable'); svg=s.outerHTML; cache.set(key,svg); }
   el.innerHTML=svg; el.title=''; }
 /** Vẽ ngay nếu công thức đã có trong bộ nhớ đệm (dùng khi trình soạn vẽ lại đồng bộ). */
 function renderSync(el){ const tex=el.dataset.tex||'', disp=el.dataset.d==='1', svg=cache.get((disp?'D|':'I|')+tex); if(!svg) return false; el.classList.remove('m-raw','m-err'); el.innerHTML=svg; el.title=''; return true; }
-Object.assign(DE.math,{ render:render, renderSync:renderSync, load:load, isReady:ready });
+Object.assign(DE.math,{ render:render, renderSync:renderSync, load:load, isReady:ready, cleanSvg:cleanSvg });
 if(ready()) DE.math.ready=true;
 
 /* ---------- khung sửa công thức ---------- */

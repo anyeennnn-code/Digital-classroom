@@ -1,4 +1,27 @@
 <title>ToánPad</title>
+<script>/* Chống nhúng trái phép (clickjacking, phiên bản 121; docs/QUY-TAC-CAP-NHAT.md mục 10.2). Lớp chặn chính là header frame-ancestors của máy chủ
+   (claude.ai đã đặt; bản web đặt frame-ancestors 'self'); đoạn này là lớp thứ hai, chạy trước khi trang hiện nội dung.
+   Được nhúng khi mọi trang ngoài là chính địa chỉ này, claude.ai (đúng danh sách frame-ancestors của claude.ai) hoặc tên miền trong PHS_CONFIG.frameAncestors.
+   Trình duyệt không cho biết trang ngoài (không có location.ancestorOrigins, khác nguồn, không có referrer) thì để trang chạy, không làm hỏng trang người dùng. */
+(function(){ window.PHS_FRAMED=false; if(window.top===window.self) return;
+  var self=location.origin, file=location.protocol==='file:', cfg=(window.PHS_CONFIG&&window.PHS_CONFIG.frameAncestors)||[];
+  var allow=['https://claude.ai','https://*.claude.ai','https://*.claudeusercontent.com','chrome-extension://fcoeoabgfenejglbffodgkkbkcdhcgfn','chrome-extension://dngcpimnedloihjnnfngkgjoidhnaolf'].concat(cfg);
+  var anc=null; try{ if(location.ancestorOrigins&&location.ancestorOrigins.length) anc=Array.prototype.slice.call(location.ancestorOrigins); }catch(e){}
+  if(!anc){ try{ anc=[window.top.location.origin]; }catch(e){ var r=''; try{ r=document.referrer?new URL(document.referrer).origin:''; }catch(_){} if(!r) return; anc=[r]; } }
+  function ok(o){ if(o===self) return true; if(file&&(o==='null'||o==='file://'||o.indexOf('file:')===0)) return true;
+    for(var i=0;i<allow.length;i++){ var a=allow[i]; if(a===o) return true; var k=a.indexOf('*.'); if(k>0){ var pre=a.slice(0,k), suf=a.slice(k+1);
+      if(o.indexOf(pre)===0&&o.length>pre.length+suf.length&&o.slice(-suf.length)===suf&&/^[a-z0-9.-]+$/i.test(o.slice(pre.length,o.length-suf.length))) return true; } }
+    return false; }
+  for(var i=0;i<anc.length;i++) if(!ok(anc[i])){ window.PHS_FRAMED=true; break; }
+  if(!window.PHS_FRAMED) return;
+  var d=document.documentElement; d.className+=' phs-framed';
+  var st=document.createElement('style'); st.textContent='html.phs-framed body>*:not(#phsFramed){display:none!important}html.phs-framed body{margin:0!important;padding:0!important}#phsFramed{font:15px/1.6 system-ui,sans-serif;max-width:520px;margin:48px auto;padding:20px 22px;border:1px solid #CBD5E1;border-radius:10px;background:#fff;color:#0F1D30}#phsFramed a{color:#1A63D6;font-weight:600}';
+  d.appendChild(st);
+  var add=function(){ if(document.getElementById('phsFramed')) return; var b=document.createElement('div'); b.id='phsFramed'; b.setAttribute('role','alert');
+    var p1=document.createElement('p'), p2=document.createElement('p'), a=document.createElement('a');
+    p1.textContent='Trang này không được phép hiện bên trong trang web khác. This page cannot be shown inside another website.';
+    a.href=location.href; a.target='_blank'; a.rel='noopener'; a.textContent='Mở trong thẻ mới / Open in a new tab'; p2.appendChild(a); b.appendChild(p1); b.appendChild(p2); document.body.appendChild(b); };
+  if(document.body) add(); document.addEventListener('DOMContentLoaded',add); })();</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <style>
 /* Bố cục: thanh tên + 4 thẻ công cụ; mỗi thẻ là bảng điều khiển bên trái, "tờ giấy kẻ ô" bên phải */

@@ -1,6 +1,6 @@
 /* ===== Khung nền tảng: tiện ích chung, điều hướng, biểu đồ, kết nối ToánPad ===== */
 const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));   /* thoát cả nháy đơn: an toàn cả khi thuộc tính viết bằng nháy đơn */
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function vn(v,d){ if(typeof v!=='number'||!isFinite(v)) return '—'; let r=+v.toFixed(d==null?2:d); if(Object.is(r,-0)) r=0; return String(r).replace('.',',').replace('-','−'); }
 const lc=s=>{ s=String(s); const w=s.split(/\s/)[0], r=w.slice(1); return w&&w[0]!==w[0].toLowerCase()&&r===r.toLowerCase()&&!/[0-9₀-₉]/.test(w)?s.charAt(0).toLowerCase()+s.slice(1):s; };

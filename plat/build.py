@@ -95,7 +95,7 @@ def main():
     # ToánPad chạy bên trong nền tảng: nhận lệnh từ các phân hệ khác
     tp=toanpad(mods)
     hook="""
-window.addEventListener('message',e=>{ const d=e.data; if(!d||typeof d!=='object'||!d.toanpad) return;
+window.addEventListener('message',e=>{ if(e.source!==window.parent) return; const d=e.data; if(!d||typeof d!=='object'||!d.toanpad) return;
   try{ if(d.toanpad==='graph'){ show('graph'); addFunc(String(d.expr)); }
     else if(d.toanpad==='cas'){ show('cas'); const i=$('#casIn'); if(i) i.value=String(d.cmd); runCmd(String(d.cmd)); }
     else if(d.toanpad==='tab'){ show(String(d.tab)); }

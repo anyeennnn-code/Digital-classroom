@@ -12,6 +12,7 @@
     ],
     "deps": [],
     "tests": [
-        "tests/t_ui3.py"
+        "tests/t_ui3.py",
+        "tests/t_baomat.js"
     ]
 }
