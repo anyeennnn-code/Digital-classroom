@@ -69,6 +69,8 @@ Bộ dựng kiểm tra: id trùng tên thư mục, đủ tệp, phụ thuộc t�
 
 ## Thêm một module mới
 
+Danh sách kiểm tra đầy đủ (đặc tả, màu, hướng dẫn lần đầu, kiểm thử phải sửa, ghi chép): `docs/QUY-TAC-CAP-NHAT.md` mục 13. Tóm tắt:
+
 1. Tạo thư mục `modules/<id>/` với `module.json`, mã `.js`, và `view.html` nếu có phân hệ riêng (`<section class="view" id="v-<hash>" hidden>…</section>`).
 2. Nếu là phân hệ mới: thêm `<hash>` vào `VIEWS` trong `core/app.js` và một liên kết `data-v="<hash>"` trong thanh phân hệ ở `shell.html`; đăng ký `ONSHOW['<hash>']`, `ONHIDE['<hash>']` trong mã của module.
 3. Dựng lại. Không cần sửa `build.py`.
