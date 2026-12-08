@@ -13,6 +13,7 @@ const PEN_SIZES = [2, 4, 8];
 const HL_COLORS = ['#ffe066', '#8ce99a', '#66d9e8'];
 
 const EN = {
+  'bi': 'ball', 'dạ': 'felt', 'máy': 'ink', 'chì': 'pencil', 'lông': 'brush',
   'Viết & vẽ tay': 'Handwriting', 'Bút': 'Pen', 'Bút dạ quang': 'Highlighter', 'Nét đứt': 'Dashed pen',
   'Bút laser': 'Laser pointer', 'Tẩy': 'Eraser', 'Màu': 'Color', 'Cỡ nét': 'Width', 'Màu khác': 'Custom color',
   'Giữ Shift để kẻ thẳng': 'Hold Shift for a straight line', 'Tẩy nét bút': 'Erase ink', 'Tẩy mọi đối tượng': 'Erase anything',
@@ -206,7 +207,7 @@ __exp.default = {
           class: 'pen-slot' + (k === st.slot ? ' sel' : ''), type: 'button', dataset: { slot: String(k) },
           title: `${t('Bút {n}', { n: k + 1 })}: ${t(PEN_TYPES.find((x) => x.value === sl.type)?.label || '')}`,
           style: `--c:${sl.color}`, onclick: () => { st.slot = k; ctx.tools.refreshOptions(); },
-        }, h('i'), h('small', { text: TYPE_MARK[sl.type] || '' })));
+        }, h('i'), h('small', { text: t(TYPE_MARK[sl.type] || '') })));
         const set = (k, v) => { cur()[k] = v; saveSlots(); };
         el.append(...slotBtns, sep(),
           h('span', { class: 'opt-label', text: t('Loại bút') }),

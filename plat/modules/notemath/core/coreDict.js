@@ -6,6 +6,7 @@ const CORE_DICT = {
     '📴 Đang ngoại tuyến — vẫn dùng bình thường': '📴 Offline — everything still works',
     'Kiểm tra module': 'Module health',
     'Đóng': 'Close',
+    'Sổ chưa đặt tên': 'Untitled notebook',
     'Hủy': 'Cancel',
     'Xác nhận': 'Confirm',
     'Đồng ý': 'OK',

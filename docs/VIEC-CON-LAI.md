@@ -21,7 +21,7 @@ Cập nhật ngày 01/12/2026, sau phiên bản 110 (tắt Phiếu học tập),
 | K | 8.5 Câu YCCĐ cis/trans của Chuyên đề 12.3 | Thấp | Cao khi có câu | Chờ giáo viên gửi |
 | L | 1.1 Báo BITEX địa chỉ trang đã khai báo | Thấp | Cao | Việc của giáo viên |
 | M | 5.3 Chép công thức từ PDF chữ thật bị tách chữ | Thấp | Thấp | Phải đổi cách sinh lớp chữ ẩn của công thức |
-| N | 5.4 Tiếng Anh còn thiếu | Thấp | Thấp (khối lượng lớn) | Nội dung bài, chữ trên canvas, câu ghép số |
+| Đã làm | 5.4 Tiếng Anh còn thiếu | Thấp | — | Phiên bản 116: quét toàn trang, còn 6 chữ cố ý; còn chữ vẽ trên canvas bàn thí nghiệm |
 | O | 4.5, 4.6 Dự phòng đề nhiều ảnh, số mục kiểm thử ghi lệch | Thấp | Cao | Việc nhỏ |
 
 Không còn cần làm vì đã tắt Phiếu học tập (phiên bản 110): 3.3 (phát đề cho lớp thật), 4.3 (đáp án trong dữ liệu phiếu), nộp bài qua `submissions` (`QUY-TRINH-AN-TOAN-BAO-CAO.md` mục 9).
@@ -64,7 +64,7 @@ Không còn cần làm vì đã tắt Phiếu học tập (phiên bản 110): 3.
 | # | Việc | Ưu tiên |
 |---|---|---|
 | 5.3 | PDF chữ thật: chép chữ trong công thức còn bị tách (“x 2”, “vớ i”); chữ thường chép đủ | Thấp |
-| 5.4 | Tiếng Anh: chưa dịch nội dung bài giảng, chữ vẽ trên bàn thí nghiệm, câu nhận xét có số liệu, thẻ mục tiêu – yêu cầu cần đạt | Thấp |
+| 5.4 | Tiếng Anh: **đã làm phiên bản 116** (module `dich_en`, `I18N.addP`, `tests/t_en_quet.js`); còn chữ vẽ trên canvas bàn thí nghiệm (quét DOM không thấy) | Thấp |
 
 ## 6. ToánPad – Hình không gian: mặt cong và khối theo thiết diện (giáo viên duyệt 18/11/2026, làm lần lượt, xuất bản sau mỗi bước để giáo viên xem)
 
@@ -119,6 +119,11 @@ Mục tiêu: vẽ được các hình tính thể tích của Toán 12 (khối t
 - **Quyết định 01/12/2026:** không làm nút phóng to máy (spec O3) – nút Toàn trang ở đầu khung máy tính bên phải đã chuyển sang Giả lập máy tính toàn trang.
 - **Đợt sau:** kết nối STEM (KE-HOACH.md mục B: pin trái cây, bộ thu nhận dữ liệu, hộp giấy, thước cặp), Sao chép bảng cho STEM, NoteMath mở lại hình `app:'stem'`.
 - Nút cũ sang ToánPad trong `mophong/lab.js` (`#pTP`, `#jTP`) và bàn Toán (`#soTP`, `#fpTP`) theo cờ `mophong_toanpad` nhưng không còn hiện trên trang (8 mô phỏng hoàn chỉnh và bàn Toán đã chuyển sang khung Mô phỏng mới).
+
+## 10. Sửa lỗi vẽ 3D (giáo viên chốt 07/12/2026: giữ ba bộ vẽ song song; spec `docs/ve-3d/SPEC.md`, giáo viên duyệt 07/12/2026)
+
+- R1 (cao): hình chóp, lăng trụ tự dựng trong ToánPad – Hình không gian không có nét khuất (đã tái hiện). R2: chỗ chuyển nét liền → nét đứt lệch tới 1/28 đoạn. R3: vẽ lại 20–55 ms khi có mặt cong, vòng tự xoay chạy mãi. R4: thứ tự vẽ của Cấu trúc phân tử (điều tra trước). R5: nút ToánPad của “Lăng trụ, chóp”, “Trụ, nón, cầu” chỉ mở thẻ trống. R6: NaCl của Mô phỏng chưa có nút sang Cấu trúc phân tử.
+- Giáo viên đồng ý cả 6 đề xuất (Q1–Q6). **R1, R2, R3, R5, R6 xong 07/12/2026** (đã xuất bản – phiên bản 117; số đo ở mục 10 của spec); quy ước ba bộ vẽ ghi ở `docs/giao-dien/HE-THONG-THIET-KE.md`; R4 điều tra xong, không vượt ngưỡng nên không sửa (`docs/ve-3d/R4-DIEU-TRA.md`). **Phiên bản 118 (08/12/2026, đã xuất bản)**: Q1 xong (khối tự dựng che cạnh khối có sẵn), sửa lỗi khối tròn có sẵn làm hình nội tiếp nét đứt hết; giáo viên quyết định **bỏ Q2** (spec mục 11).
 
 ## Đã xong hoặc đã quyết định không làm (13/11/2026)
 

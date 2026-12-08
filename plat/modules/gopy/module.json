@@ -1,0 +1,20 @@
+{
+    "id": "gopy",
+    "name": "Góp ý",
+    "order": 96,
+    "desc": "Góp ý và đánh giá của người dùng (docs/gop-y/SPEC-GOP-Y.md): nút Góp ý ở chân thanh phân hệ, hộp một phiếu nhiều phân hệ, thẻ Góp ý của tôi, hàng đợi ngoại tuyến, lời mời góp ý sau 3 lần mở trang. Gửi tới POST /api/feedback của máy chủ (window.PHS_CONFIG.feedback). window.GOPY, window.GOPY_LOGIC.",
+    "view": null,
+    "html": "view.html",
+    "files": [
+        "logic.js",
+        "gopy.js",
+        "en.js"
+    ],
+    "deps": [
+        "core"
+    ],
+    "tests": [
+        "tests/t_gopy.mjs",
+        "tests/t_gopy.js"
+    ]
+}

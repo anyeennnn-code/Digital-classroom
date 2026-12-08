@@ -189,3 +189,12 @@ enAdd({
 "Biết diện tích thiết diện S(x)":"Known cross-section area S(x)","Trụ, nón, cầu: khối nêm, chỏm cầu":"Cylinder, cone, sphere: wedge, spherical cap",
 "Gõ hàm hai biến":"Type a function of two variables","Dùng tên thanh trượt trong lệnh khối":"Use slider names in solid commands","7 hình dựng sẵn":"7 ready-made figures","Hình mẫu…":"Templates…","Cài đặt":"Settings","Cấu hình":"Configure"
 });
+/* Phiên bản 115: các mảnh chữ trong hướng dẫn lệnh và kết quả còn tiếng Việt (quét bằng tests/t_en_quet.js). */
+enAdd({"Thanh trượt:":"Sliders:",", rồi dùng tên trong lệnh:":", then use the name in commands:","; trong ô số của công cụ cũng gõ được":"; it can also be typed in a tool's number box",
+"Thanh trượt số; tên thanh trượt dùng được trong lệnh khác, kéo để hình thay đổi":"Number slider; its name can be used in other commands; drag it to change the figure",
+"mặt phẳng":"plane","; đường thẳng":"; line","; mặt cầu":"; sphere","; vectơ (tên viết thường)":"; vector (lower-case name)","; mặt cong":"; surface",
+"mặt phẳng, mặt cầu viết trong ngoặc":"planes and spheres are written in brackets","; đường thẳng, vectơ viết tên":"; lines and vectors by name","; đặt tên khi dựng:":"; name them when constructing:",
+"Chưa có thanh trượt. Gõ a = 2 hoặc a = ThanhTruot(0, 5, 0.1) vào ô lệnh rồi dùng a trong TronXoay, KhoiThietDien, BeMat; đặt hàm số: f(x) = sqrt(x).":"No sliders yet. Type a = 2 or a = Slider(0, 5, 0.1) in the command box, then use a in Revolve, CrossSectionSolid, Surface; define a function: f(x) = sqrt(x).",
+"độ":"degrees","Chưa có. Gõ f(x):=x^2+1 hoặc a:=5 để định nghĩa.":"None yet. Type f(x):=x^2+1 or a:=5 to define."});
+ENP.push([/^= (.+), giá trị (.+)$/,'= $1, value $2'],[/^Point đặc (.+)$/,'Filled point $1'],[/^Point rỗng (.+)$/,'Open point $1'],[/^Điểm đặc (.+)$/,'Filled point $1'],[/^Điểm rỗng (.+)$/,'Open point $1']);
+ENF.push(['Điểm đặc','Filled point'],['Điểm rỗng','Open point']); ENF.sort((a,b)=>b[0].length-a[0].length);

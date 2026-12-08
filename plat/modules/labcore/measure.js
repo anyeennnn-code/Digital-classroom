@@ -26,7 +26,7 @@ function sysOffset(s,kind,inst){ if(!s||!s.x) return 0; const k='sys_'+benchKey(
   if(c==='') return 0;
   if(c===null){ const r=rng('sys|'+title(s)+'|'+kind); c=s.x[k]={kind:kind,off:r()<0.5?-1:1,name:inst.name||''}; }
   return c.kind===kind?c.off*inst.div:0; }
-function sysInfo(s){ const c=s&&s.x&&s.x['sys_'+benchKey(s)]; if(!c) return I18N.t('Bài này không có nguồn sai số hệ thống ẩn.'); return I18N.t('Nguồn sai số hệ thống ẩn')+': '+(c.name||c.kind)+' '+I18N.t(c.off>0?'chỉ lớn hơn giá trị thật':'chỉ nhỏ hơn giá trị thật')+' '+Math.abs(c.off)+' '+I18N.t('độ chia nhỏ nhất (lệch vạch số 0)')+'.'; }
+function sysInfo(s){ const c=s&&s.x&&s.x['sys_'+benchKey(s)]; if(!c) return I18N.t('Bài này không có nguồn sai số hệ thống ẩn.'); return I18N.t('Nguồn sai số hệ thống ẩn')+': '+I18N.t(c.name||c.kind)+' '+I18N.t(c.off>0?'chỉ lớn hơn giá trị thật':'chỉ nhỏ hơn giá trị thật')+' '+Math.abs(c.off)+' '+I18N.t('độ chia nhỏ nhất (lệch vạch số 0)')+'.'; }
 function round(v,div){ const k=Math.round(v/div); return +(k*div).toFixed(Math.max(0,-Math.floor(Math.log10(div))+1)); }
 /* số chỉ giữ đủ chữ số theo ĐCNN (0,50 A chứ không phải 0,5 A) */
 const fx=(v,d)=>{ let t=(Object.is(+v.toFixed(d),-0)?0:v).toFixed(d); if(/^-0(\.0*)?$/.test(t)) t=t.slice(1); return t.replace('.',',').replace('-','−'); };

@@ -18,6 +18,7 @@ Mỗi thư mục con là một module độc lập: có mã, giao diện, khai b
 | 73–79 | `nm_notebook` `nm_library` `nm_pen` `nm_shapes` `nm_edit` `nm_media` `nm_settings` | Phân hệ con của NoteMath | notemath | core, notemath |
 | 59 | `phantu` | Cấu trúc phân tử (`PT_DATA`, `PT_MODEL`, `PT_GEOM`, `PT_LIB`, `PT_VIEW`, `PHANTU`) | phan-tu | core |
 | 80–83 | `video` `calc` `sheet` | Video, Máy tính, Phiếu học tập | video, may-tinh, phieu | core |
+| 96 | `gopy` | Góp ý – đánh giá (nút ở chân thanh phân hệ, hộp `#fbDlg`, `GOPY_LOGIC`, `GOPY`) | — | core |
 
 Ảnh hưởng khi một module lỗi:
 
@@ -28,6 +29,7 @@ Mỗi thư mục con là một module độc lập: có mã, giao diện, khai b
 - `mophong` lỗi → thư viện Bài thí nghiệm chỉ còn bài lắp trên bàn.
 - Một môn (`ly`, `hoa`, `sinh`, `toan`) lỗi → môn đó biến mất khỏi danh sách môn, các môn khác và STEM vẫn chạy.
 - `toanpad` lỗi → nút “Gửi sang ToánPad” ở module khác chỉ hiện thông báo.
+- `gopy` lỗi hoặc tắt → không có nút Góp ý, hộp, lời mời; mọi phân hệ khác chạy như cũ (nút do mã của module tự chèn).
 - `notemath` lỗi → cả 7 phân hệ con NoteMath tạm dừng, có thông báo; các phân hệ khác vẫn chạy. Một `nm_<id>` lỗi → NoteMath vẫn mở, chỉ phân hệ con đó "Khởi tạo lỗi" (xem nút Kiểm tra module trong NoteMath).
 
 ## Khai báo `module.json`
