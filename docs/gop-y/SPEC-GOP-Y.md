@@ -17,7 +17,7 @@
 
 ## 2. Phạm vi
 
-**Trong phạm vi:** nút Góp ý, hộp góp ý (phương án A), thẻ Góp ý của tôi, hàng đợi ngoại tuyến, gọi API `POST /api/feedback`, song ngữ Việt / Anh, sáng / tối, điện thoại, khả năng tiếp cận, kiểm thử phía trình duyệt.
+**Trong phạm vi:** nút Góp ý, hộp góp ý (phương án A), hàng đợi ngoại tuyến (chỉ phiếu chưa gửi được), gọi API `POST /api/feedback`, song ngữ Việt / Anh, sáng / tối, điện thoại, khả năng tiếp cận, kiểm thử phía trình duyệt.
 
 **Ngoài phạm vi:** máy chủ, cơ sở dữ liệu, trang quản trị (Spec 2); ảnh đính kèm; trả lời người gửi (người gửi ẩn danh nên không có kênh phản hồi); sửa mã bản giả lập máy tính của BITEX.
 
@@ -42,7 +42,7 @@
 - `<dialog id="fbDlg">` mở bằng `showModal()`, giữa màn hình, rộng tối đa 560 px, cao tối đa 88 vh, phần thân cuộn bên trong, đầu và chân hộp đứng yên.
 - ≤ 600 px: tấm trượt từ dưới lên, rộng hết màn hình, bo hai góc trên, lề trong 16 px; nút Gửi dính ở chân.
 - Tiêu đề: “Góp ý cho BITEX EduHub” / “Feedback for BITEX EduHub”. Dòng phụ: “Ý kiến của bạn giúp chúng tôi sửa lỗi và cải thiện nội dung.”
-- Hai thẻ ở đầu: **Gửi góp ý** | **Góp ý của tôi ({n})**.
+- Hộp chỉ có phần gửi góp ý, không có thẻ (bỏ thẻ “Góp ý của tôi” theo quyết định của giáo viên ngày 08/12/2026). Còn phiếu đang chờ gửi thì đầu thân hộp có dòng “Còn {n} góp ý chưa gửi được, sẽ tự gửi khi có mạng.” kèm nút **Gửi lại ngay**.
 - Mở hộp: tiêu điểm vào nhóm **Bạn là** (đã điền sẵn thì vào ô Mức hài lòng của mục đang mở). Đóng hộp: trả tiêu điểm về `#fbBtn`.
 - Đóng bằng Esc, nút Đóng, bấm nền mờ: **giữ nháp cả phiếu** (mọi mục).
 - Màu: hộp dùng màu nhấn chung của trang (`--accent`), không theo màu phân hệ đang mở.
@@ -52,7 +52,7 @@
 | # | Nhãn VI / EN | Điều khiển | Giá trị gửi | Bắt buộc | Mặc định |
 |---|---|---|---|---|---|
 | C1 | Bạn là / You are | 2 nút chọn (radiogroup): Giáo viên, Học sinh | `gv` \| `hs` | Có | Lần trước (`store 'fb.role'`) |
-| C2 | Khối lớp / Grade (GV: Khối đang dạy / Grade you teach) | `<select>`: 6, 7, 8, 9, 10, 11, 12, Khác | `'6'`…`'12'` \| `khac` | Có | Lần trước (`store 'fb.grade'`) |
+| C2 | Khối lớp / Grade (GV: Cấp đang dạy / School level you teach) | `<select>` theo đối tượng – HS: 6, 7, 8, 9, 10, 11, 12, Khác; GV: THCS, THPT (giáo viên quyết định 08/12/2026). Đổi đối tượng thì khối không còn trong danh sách bị bỏ, phải chọn lại | HS `'6'`…`'12'` \| `khac`; GV `thcs` \| `thpt` | Có | Lần trước (`store 'fb.grade'`) |
 | C3 | (ẩn) `website` | `<input>` bẫy máy gửi rác: ngoài màn hình, `tabindex="-1"`, `autocomplete="off"`, `aria-hidden="true"` | phải rỗng | — | rỗng |
 
 ### 5.3 Mỗi mục
@@ -109,13 +109,12 @@ Gợi ý trong ô nhận xét đổi theo loại:
 - Bộ đếm ký tự đổi màu `--bad` khi ≥ 950.
 - Gửi thành công thì nút Gửi khóa 30 giây (có đếm ngược). Đây chỉ là tiện ích; chặn thật ở máy chủ.
 
-### 5.7 Thẻ Góp ý của tôi
+### 5.7 Không lưu góp ý đã gửi (thay cho thẻ Góp ý của tôi, 08/12/2026)
 
-- Các **phiếu** đã gửi hoặc đang chờ trên máy này, mới nhất trước: ngày giờ, trạng thái **Đã gửi** / **Đang chờ gửi** / **Không hợp lệ**, bên dưới là từng mục (phân hệ, sao, loại, 80 ký tự đầu của nhận xét).
-- Nút **Gửi lại ngay** khi có phiếu đang chờ.
-- Nút **Xóa lịch sử trên máy này** (hỏi xác nhận; chỉ xóa cục bộ, phiếu đang chờ cũng bị bỏ, có cảnh báo).
-- Giữ tối đa 50 phiếu; quá thì bỏ phiếu đã gửi cũ nhất.
-- Không hiện trạng thái xử lý của quản trị (người gửi ẩn danh, không đọc được máy chủ).
+- Máy người dùng **không lưu** góp ý đã gửi: gửi thành công (kể cả gửi bù) thì phiếu bị xóa khỏi `fb.batches`; máy chủ trả `400` cho phiếu gửi bù thì phiếu cũng bị xóa (ghi sổ lỗi `PHS.err('gopy', …)`).
+- Chỉ giữ tạm phiếu **chưa gửi được** (mất mạng, máy chủ lỗi, chưa thiết lập nơi nhận) để tự gửi lại.
+- Vẫn nhớ: nháp đang viết dở (`fb.draft`), đối tượng và khối lần trước (`fb.role`, `fb.grade`).
+- Dữ liệu của bản trước (phiếu `sent`, `rejected` trong `fb.batches`) được dọn một lần khi nạp trang (`GOPY_LOGIC.queueOnly`). Giáo viên đã nhớ khối kiểu lớp (vd. `'11'`) thì ô Cấp đang dạy để trống.
 
 ### 5.8 Thông báo (nguyên văn)
 
@@ -161,13 +160,13 @@ Khóa lưu qua `store` (tiền tố `phs.` sẵn có):
 | `fb.ask` | Trạng thái lời mời: không có · `{next, left}` · `'done'` · `'never'` |
 | `fb.device` | UUID ngẫu nhiên của trình duyệt, tạo một lần; chỉ dùng để máy chủ giới hạn tần suất, không gắn với người |
 | `fb.draft` | Phiếu chưa gửi: `{items:[{view, stars, type, text}], open}` |
-| `fb.batches` | ≤ 50 phiếu: `{batch_id, role, grade, lang, app_version, items:[{id, view, stars, type, body}], state:'sent'\|'queued'\|'rejected', tries, lastTry, at}` |
+| `fb.batches` | Chỉ phiếu đang chờ gửi: `{batch_id, role, grade, lang, app_version, items:[{id, view, stars, type, body}], state:'queued', tries, lastTry, until, at}`; gửi được hoặc bị `400` thì xóa |
 
 - Bấm Gửi thì phiếu được **đóng băng một lần**: `batch_id` và `id` từng mục tạo bằng `crypto.randomUUID()` (dự phòng: UUID v4 từ `crypto.getRandomValues`). Gửi lại luôn dùng **cùng các mã**, máy chủ không tạo bản trùng.
 - Gửi bù chạy khi: tải trang (sau 3 giây), sự kiện `online`, mở hộp góp ý, bấm Gửi lại ngay.
-- Gửi lần lượt từng phiếu; dừng ngay khi gặp `429` hoặc lỗi mạng. Phiếu bị `400` → `state:'rejected'`, không thử lại.
+- Gửi lần lượt từng phiếu; dừng ngay khi gặp `429` hoặc lỗi mạng. Phiếu bị `400` → xóa khỏi hàng đợi, không thử lại.
 - Lùi thời gian: không thử lại một phiếu trước `lastTry + min(2^tries, 60)` phút, trừ khi bấm Gửi lại ngay.
-- Không dùng được `localStorage` (chế độ riêng tư chặn): vẫn gửi trực tiếp; không có nháp, hàng đợi, lịch sử; không báo lỗi. Mọi lần đọc / ghi bọc `try/catch`.
+- Không dùng được `localStorage` (chế độ riêng tư chặn): vẫn gửi trực tiếp; không có nháp, hàng đợi; không báo lỗi. Mọi lần đọc / ghi bọc `try/catch`.
 
 ## 7. Hợp đồng gọi API (phía trình duyệt)
 
@@ -197,8 +196,8 @@ Chi tiết xử lý ở Spec 2 mục 4.1. Phần trình duyệt cần biết:
 
 | Mã trả về | Thân | Trình duyệt làm |
 |---|---|---|
-| `201` | `{ok:true, batch_id, count}` | Đánh dấu `sent`, xóa nháp, báo thành công, đóng hộp sau 1,5 giây |
-| `400` | `{error:"invalid", fields:["grade","items[1].stars"]}` | Báo 400; nếu gửi trực tiếp thì mở mục có lỗi theo `fields`, giữ nội dung; nếu gửi bù thì `rejected` |
+| `201` | `{ok:true, batch_id, count}` | Không lưu phiếu (gửi bù: xóa khỏi hàng đợi), xóa nháp, báo thành công, đóng hộp sau 1,5 giây |
+| `400` | `{error:"invalid", fields:["grade","items[1].stars"]}` | Báo 400; nếu gửi trực tiếp thì mở mục có lỗi theo `fields`, giữ nội dung; nếu gửi bù thì xóa phiếu khỏi hàng đợi |
 | `403` | `{error:"forbidden"\|"captcha"}` | Coi như lỗi máy chủ: giữ trong hàng đợi, ghi `PHS.err('gopy', …)` |
 | `413` | `{error:"too_large"}` | Như `400` |
 | `429` | `{error:"rate_limited", scope:"device"\|"ip"\|"day", retry_after}` | Báo theo `scope`; giữ nội dung; hàng đợi chờ tới `retry_after` |
@@ -249,12 +248,12 @@ Chạy trên trang dựng (`dist/`) với máy chủ giả trả mã theo ý mu�
 | TC-U1 | Mở hộp khi đang ở Thí nghiệm ảo | Mục 1 có Phân hệ = Thí nghiệm ảo; tiêu điểm ở Bạn là |
 | TC-U2 | Mở hộp khi đang ở `#phieu` hoặc trang lạ | Mục 1 là NoteMath (hoặc Chung / Khác); danh sách không có Phiếu học tập |
 | TC-U3 | Bấm Gửi khi thiếu Bạn là và sao | Không gọi mạng; 2 lỗi hiện đúng trường; tiêu điểm vào trường thiếu đầu tiên |
-| TC-U4 | Gửi hợp lệ, máy chủ `201` | Thân yêu cầu đúng mục 7; báo thành công; lịch sử có phiếu Đã gửi; nháp bị xóa |
+| TC-U4 | Gửi hợp lệ, máy chủ `201` | Thân yêu cầu đúng mục 7; báo thành công; máy không lưu phiếu (`fb.batches` trống); nháp bị xóa |
 | TC-U5 | Gửi khi mất mạng | Phiếu Đang chờ gửi; chấm trên nút; bật mạng → tự gửi, `batch_id` và `id` giữ nguyên |
 | TC-U6 | Máy chủ `429 retry_after=25 scope=device` | Báo đếm 25 giây; nội dung giữ nguyên |
 | TC-U7 | Máy chủ `400 fields=["items[1].stars"]` | Mục 2 mở, báo thiếu sao; nội dung giữ nguyên |
 | TC-U8 | Lần mở sau | Bạn là / Khối lớp điền sẵn lần trước |
-| TC-U9 | Nhận xét có `<img src=x onerror=…>` | Hiện nguyên văn trong lịch sử, không chạy mã |
+| TC-U9 | Dữ liệu bản trước có phiếu `sent`, `rejected`, `queued` | Chỉ còn phiếu `queued`; hộp báo “Còn 1 góp ý chưa gửi được…”; Gửi lại ngay gửi được thì xóa. Giáo viên: Cấp đang dạy chỉ THCS, THPT |
 | TC-U10 | Chuyển English | Mọi chữ trong hộp đổi; giá trị gửi vẫn là mã |
 | TC-U11 | 360 px, giao diện tối, chỉ dùng bàn phím | Dùng được hết, không cuộn ngang, tương phản đạt |
 | TC-U12 | `PHS_CONFIG.feedback.enabled=false` | Lưu cục bộ, báo chưa thiết lập, không gọi mạng, không lỗi console |

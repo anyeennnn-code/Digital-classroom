@@ -33,7 +33,8 @@ const VIEWS = ['notemath', 'soan-de', 'mo-phong', 'phan-tu', 'thi-nghiem', 'stem
       items: d.querySelectorAll('.fb-item').length, openI: q('.fb-item.open') ? +q('.fb-item.open').dataset.i : -1, cols: d.querySelectorAll('.fb-item.col').length,
       errs: Array.from(d.querySelectorAll('.fb-err')).map((e) => e.textContent), status: q('#fbStatus').textContent, send: q('#fbSend').textContent, sendDis: q('#fbSend').disabled,
       add: !!q('.fb-add'), note: q('.fb-note') ? q('.fb-note').textContent : '', dels: d.querySelectorAll('[data-del]').length,
-      focus: A ? (A.getAttribute('data-fk') || A.id || A.tagName) : '', title: q('#fbTitle').textContent, mineTab: q('#fbTabMine') ? q('#fbTabMine').textContent : '',
+      focus: A ? (A.getAttribute('data-fk') || A.id || A.tagName) : '', title: q('#fbTitle').textContent, tabs: d.querySelectorAll('[role="tab"],#fbTabs,#fbTabMine').length, queue: q('.fb-queue') ? q('.fb-queue span').textContent : '',
+      gradeL: q('label[for="fbGrade"]').textContent.replace('*', '').trim(), grades: Array.from(q('#fbGrade').options).map((o) => o.value + '=' + o.textContent), grade: q('#fbGrade').value,
       ls: (() => { try { return { draft: JSON.parse(localStorage.getItem('phs.fb.draft')), batches: JSON.parse(localStorage.getItem('phs.fb.batches') || '[]'), ask: JSON.parse(localStorage.getItem('phs.fb.ask')) }; } catch (e) { return null; } })() }; });
   const fillItem = async (p, o) => { if (o.view) await p.selectOption('.fb-item.open .fb-view', o.view); if (o.stars) await p.click('.fb-item.open [data-star="' + o.stars + '"]');
     if (o.type) await p.click('.fb-item.open [data-type="' + o.type + '"]'); if (o.text != null) await p.fill('.fb-item.open .fb-text', o.text); };
@@ -74,26 +75,40 @@ const VIEWS = ['notemath', 'soan-de', 'mo-phong', 'phan-tu', 'thi-nghiem', 'stem
   check('TC-U4: gửi phiếu 2 mục, máy chủ 201 → một yêu cầu đúng hợp đồng, báo “Đã gửi 2 góp ý. Cảm ơn bạn!”',
     api.reqs.length === 1 && rq.role === 'hs' && rq.grade === '8' && rq.lang === 'vi' && rq.website === '' && /^[0-9a-f-]{36}$/.test(rq.device) && rq.items.length === 2 && rq.items[0].view === 'thi-nghiem' && rq.items[0].stars === 4 && rq.items[0].type === 'loi' && rq.items[0].body === 'Kéo dây vào ampe kế bị lệch' && rq.items[1].view === 'stem' && s.status === 'Đã gửi 2 góp ý. Cảm ơn bạn!',
     JSON.stringify({ rq, s: s.status }));
-  check('Sau khi gửi: nháp bị xóa, lịch sử có phiếu Đã gửi, lời mời thôi (fb.ask = done), nút Gửi khóa có đếm ngược', s.ls.draft === null && s.ls.batches.length === 1 && s.ls.batches[0].state === 'sent' && s.ls.ask === 'done' && s.sendDis && /^Chờ \d+ giây$/.test(s.send), JSON.stringify(s));
+  check('Sau khi gửi: nháp bị xóa, máy không lưu phiếu đã gửi (fb.batches trống), lời mời thôi (fb.ask = done), nút Gửi khóa có đếm ngược', s.ls.draft === null && s.ls.batches.length === 0 && s.ls.ask === 'done' && s.sendDis && /^Chờ \d+ giây$/.test(s.send), JSON.stringify(s));
   await p.waitForTimeout(1400); check('Hộp tự đóng sau 1,5 giây', !(await st(p)).open);
-  // TC-U9: Góp ý của tôi, chữ có mã
-  await p.evaluate(() => { const L = JSON.parse(localStorage.getItem('phs.fb.batches')); L[0].items[0].body = '<img src=x onerror="window.__xss=1">'; localStorage.setItem('phs.fb.batches', JSON.stringify(L)); });
-  await p.reload(); await p.waitForTimeout(900); await p.click('#fbBtn'); await p.click('#fbTabMine'); await p.waitForTimeout(150);
-  const mine = await p.evaluate(() => ({ txt: document.querySelector('.fb-mine').textContent, img: document.querySelectorAll('.fb-mine img').length, xss: !!window.__xss, tag: document.querySelector('.fb-tag').textContent }));
-  check('TC-U9: Góp ý của tôi hiện phiếu Đã gửi, chữ có mã HTML hiện nguyên văn, không chạy', mine.img === 0 && !mine.xss && /<img src=x/.test(mine.txt) && mine.tag === 'Đã gửi', JSON.stringify(mine));
+  // Không còn thẻ Góp ý của tôi; dữ liệu cũ (phiếu đã gửi / không hợp lệ) được dọn, chỉ giữ phiếu đang chờ
+  await p.evaluate(() => localStorage.setItem('phs.fb.batches', JSON.stringify([
+    { batch_id: 'b-sent', state: 'sent', at: 1, items: [{ id: 'i1', view: 'toan', stars: 4, type: 'loi', body: '<img src=x onerror="window.__xss=1">' }] },
+    { batch_id: 'b-rej', state: 'rejected', at: 2, items: [{ id: 'i2', view: 'toan', stars: 4, type: 'loi', body: '' }] },
+    { batch_id: 'b-q', state: 'queued', at: 3, tries: 0, lastTry: 0, until: 0, role: 'hs', grade: '8', lang: 'vi', app_version: '', items: [{ id: 'i3', view: 'stem', stars: 3, type: 'khen', body: '' }] }])));
+  api.mode = 'net'; await p.reload(); await p.waitForTimeout(900); await p.click('#fbBtn'); await p.waitForTimeout(200); s = await st(p);
+  check('Bỏ thẻ “Góp ý của tôi”: hộp chỉ có phần gửi góp ý, không có thẻ chuyển', s.tabs === 0 && !(await p.$('.fb-mine')) && !/Góp ý của tôi/.test(await p.$eval('#fbDlg', (d) => d.textContent)), JSON.stringify({ tabs: s.tabs }));
+  check('Dữ liệu bản trước: phiếu đã gửi, không hợp lệ bị xóa khỏi máy; phiếu đang chờ giữ lại, hộp báo “Còn 1 góp ý chưa gửi được…”', s.ls.batches.length === 1 && s.ls.batches[0].batch_id === 'b-q' && /^Còn 1 góp ý chưa gửi được/.test(s.queue) && !(await p.evaluate(() => !!window.__xss)), JSON.stringify({ b: s.ls.batches.map((x) => x.batch_id), q: s.queue }));
+  api.mode = 201; api.reqs = []; await p.click('#fbRetry'); await p.waitForTimeout(500); s = await st(p);
+  check('Gửi lại ngay trong hộp → gửi được, phiếu xóa khỏi máy, dòng hàng đợi ẩn', api.reqs.length === 1 && api.reqs[0].batch_id === 'b-q' && s.ls.batches.length === 0 && s.queue === '' && /Đã gửi 1 góp ý đang chờ/.test(s.status), JSON.stringify({ n: api.reqs.length, s: s.status, b: s.ls.batches }));
+  // Giáo viên: Cấp đang dạy chỉ có THCS, THPT; đổi đối tượng bỏ khối không hợp
+  await p.click('[data-role="gv"]'); s = await st(p);
+  check('Giáo viên → ô “Cấp đang dạy” chỉ có THCS, THPT; khối Lớp 8 đã chọn của học sinh bị bỏ', s.gradeL === 'Cấp đang dạy' && JSON.stringify(s.grades) === JSON.stringify(['=Chọn cấp', 'thcs=THCS', 'thpt=THPT']) && s.grade === '' && (await p.evaluate(() => JSON.parse(localStorage.getItem('phs.fb.grade')))) === '', JSON.stringify(s.grades));
+  await fillItem(p, { stars: 4, type: 'khen' }); api.reqs = []; await p.click('#fbSend'); await p.waitForTimeout(200); s = await st(p);
+  check('Giáo viên chưa chọn cấp → báo “Vui lòng chọn cấp đang dạy.”, không gửi', api.reqs.length === 0 && s.errs.includes('Vui lòng chọn cấp đang dạy.'), JSON.stringify(s.errs));
+  await p.selectOption('#fbGrade', 'thpt'); await p.waitForTimeout(1600); await p.click('#fbSend'); await p.waitForTimeout(400);
+  check('Giáo viên chọn THPT → gửi grade = "thpt"', api.reqs.length === 1 && api.reqs[0].role === 'gv' && api.reqs[0].grade === 'thpt', JSON.stringify(api.reqs[0]));
+  await p.evaluate(() => GOPY.open()); await p.click('[data-role="hs"]'); s = await st(p);
+  check('Đổi sang học sinh → ô “Khối lớp” Lớp 6–12, Khác; THPT bị bỏ', s.gradeL === 'Khối lớp' && s.grades.length === 9 && s.grades[1] === '6=Lớp 6' && s.grades[8] === 'khac=Khác' && s.grade === '', JSON.stringify(s.grades));
   await p.close();
 
   // TC-U5: mất mạng → hàng đợi → có mạng tự gửi cùng mã
-  const ctx5 = await b.newContext({ viewport: { width: 1440, height: 900 } }); p = await open({ ctx: ctx5, ls: { 'phs.fb.role': '"gv"', 'phs.fb.grade': '"11"' } });
+  const ctx5 = await b.newContext({ viewport: { width: 1440, height: 900 } }); p = await open({ ctx: ctx5, ls: { 'phs.fb.role': '"gv"', 'phs.fb.grade': '"thpt"' } });
   await p.click('#fbBtn'); await fillItem(p, { stars: 2, type: 'noi-dung' }); api.reqs = []; api.mode = 'net';
   await p.click('#fbSend'); await p.waitForTimeout(500); s = await st(p);
   const dot = await p.evaluate(() => { const d = document.querySelector('#fbBtn .fb-dot'); return { hid: d.hidden, title: document.getElementById('fbBtn').title }; });
   check('TC-U5: mất mạng → phiếu Đang chờ gửi, báo sẽ tự gửi, chấm trên nút “Còn 1 góp ý chưa gửi”', s.ls.batches[0].state === 'queued' && /Chưa gửi được/.test(s.status) && !dot.hid && dot.title === 'Còn 1 góp ý chưa gửi', JSON.stringify({ s, dot }));
   const qid = s.ls.batches[0].batch_id, iid = s.ls.batches[0].items[0].id;
   api.mode = 201; await p.evaluate(() => window.dispatchEvent(new Event('online'))); await p.waitForTimeout(700); s = await st(p);
-  check('Có mạng lại → tự gửi bù, cùng batch_id và id, không còn chấm', api.reqs.length >= 1 && api.reqs[api.reqs.length - 1].batch_id === qid && api.reqs[api.reqs.length - 1].items[0].id === iid && s.ls.batches[0].state === 'sent' && (await p.$eval('#fbBtn .fb-dot', (d) => d.hidden)), JSON.stringify(api.reqs.map((r) => r && r.batch_id)));
+  check('Có mạng lại → tự gửi bù, cùng batch_id và id, không còn chấm', api.reqs.length >= 1 && api.reqs[api.reqs.length - 1].batch_id === qid && api.reqs[api.reqs.length - 1].items[0].id === iid && s.ls.batches.length === 0 && (await p.$eval('#fbBtn .fb-dot', (d) => d.hidden)), JSON.stringify(api.reqs.map((r) => r && r.batch_id)));
   // máy chủ 500 → hàng đợi, lùi thời gian
-  await p.click('#fbTabSend').catch(() => {}); await p.evaluate(() => GOPY.open()); await fillItem(p, { stars: 5, type: 'khen' }); api.mode = 500; api.reqs = [];
+  await p.evaluate(() => GOPY.open()); await fillItem(p, { stars: 5, type: 'khen' }); api.mode = 500; api.reqs = [];
   await p.click('#fbSend'); await p.waitForTimeout(400); s = await st(p); const q5 = s.ls.batches.find((x) => x.state === 'queued');
   await p.evaluate(() => GOPY.flush(false)); await p.waitForTimeout(300);
   check('Máy chủ lỗi 500 → vào hàng đợi (tries = 1); gửi bù chưa tới hạn lùi thì không gửi lại', q5 && q5.tries === 1 && api.reqs.length === 1, JSON.stringify({ q5, n: api.reqs.length }));
@@ -110,6 +125,10 @@ const VIEWS = ['notemath', 'soan-de', 'mo-phong', 'phan-tu', 'thi-nghiem', 'stem
   await p.click('.fb-add'); await fillItem(p, { view: 'video', stars: 3, type: 'de-xuat' }); api.mode = 400; api.fields = ['items[0].stars']; await p.click('#fbSend'); await p.waitForTimeout(300); s = await st(p);
   check('TC-U7: máy chủ 400 fields = items[0].stars → mục 1 mở lại, báo lỗi ở ô sao, nội dung giữ nguyên', s.openI === 0 && s.errs.some((e) => /mức hài lòng/.test(e)) && /chưa hợp lệ/.test(s.status) && s.items === 2, JSON.stringify(s));
   await p.close();
+  // giáo viên của bản trước nhớ khối “11” → khi mở trang thì bỏ, phải chọn lại cấp
+  p = await open({ ls: { 'phs.fb.role': '"gv"', 'phs.fb.grade': '"11"' } }); await p.click('#fbBtn'); s = await st(p);
+  check('Giáo viên bản trước nhớ “Lớp 11” → ô Cấp đang dạy để trống, chờ chọn THCS / THPT', s.gradeL === 'Cấp đang dạy' && s.grade === '' && s.grades.length === 3, JSON.stringify(s.grades));
+  await p.close();
 
   // TC-U2, TC-U17: #phieu, 10 mục
   p = await open({ hash: 'phieu' }); await p.click('#fbBtn'); s = await st(p);
@@ -122,7 +141,7 @@ const VIEWS = ['notemath', 'soan-de', 'mo-phong', 'phan-tu', 'thi-nghiem', 'stem
   await p.close();
 
   // TC-U12: chưa cấu hình (enabled = false) và trang file:// không cấu hình
-  p = await open({ cfg: { feedback: { enabled: false } }, ls: { 'phs.fb.role': '"gv"', 'phs.fb.grade': '"khac"' } }); await p.click('#fbBtn'); await fillItem(p, { stars: 4, type: 'khen' }); api.reqs = [];
+  p = await open({ cfg: { feedback: { enabled: false } }, ls: { 'phs.fb.role': '"gv"', 'phs.fb.grade': '"thcs"' } }); await p.click('#fbBtn'); await fillItem(p, { stars: 4, type: 'khen' }); api.reqs = [];
   await p.click('#fbSend'); await p.waitForTimeout(300); s = await st(p);
   check('TC-U12: enabled = false → không gọi mạng, báo chưa thiết lập, phiếu lưu trên máy (Đang chờ gửi)', api.reqs.length === 0 && /chưa được thiết lập/.test(s.status) && s.ls.batches[0].state === 'queued', JSON.stringify(s));
   await p.close();

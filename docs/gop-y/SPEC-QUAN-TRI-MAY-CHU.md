@@ -47,7 +47,7 @@ Thân yêu cầu: như Spec 1 mục 7. Ràng buộc:
 |---|---|
 | `batch_id`, `items[].id`, `device` | UUID; các `id` khác nhau và khác `batch_id` |
 | `role` | `gv` \| `hs` |
-| `grade` | `6`…`12` \| `khac` |
+| `grade` | `role = hs`: `6`…`12` \| `khac`; `role = gv`: `thcs` \| `thpt` (08/12/2026). Sai cặp đối tượng – khối → `400` |
 | `lang` | `vi` \| `en` |
 | `app_version` | ≤ 40 ký tự `[0-9A-Za-z._-]` |
 | `website` | phải rỗng (bẫy máy gửi rác) |
@@ -97,7 +97,7 @@ Trả về danh sách: `{total, page, size, rows:[{id, batch_id, batch_size, cre
 
 - `kpi`: tổng số góp ý (mục), số phiếu, trung bình phân hệ mỗi phiếu, điểm trung bình (1 chữ số thập phân), số chưa xem, tỉ lệ Báo lỗi, tỉ lệ Khen ngợi.
 - `by_view`: mỗi phân hệ – số góp ý, điểm trung bình, phân bố 1–5 sao, số theo 4 loại.
-- `by_role_grade`: hàng `gv`, `hs` × cột `6`…`12`, `khac` – số góp ý và điểm trung bình.
+- `by_role_grade`: hàng `hs` × cột `6`…`12`, `khac`; hàng `gv` × cột `thcs`, `thpt` – số góp ý và điểm trung bình.
 - `by_month`: 12 tháng gần nhất – số góp ý, điểm trung bình.
 
 Nguyên tắc: **mỗi mục là một góp ý** khi đếm và tính trung bình.
@@ -124,7 +124,7 @@ create table feedback (
   batch_id     uuid not null,                    -- mã PHIẾU
   created_at   timestamptz not null default now(),
   role         text not null check (role in ('gv','hs')),
-  grade        text not null check (grade in ('6','7','8','9','10','11','12','khac')),
+  grade        text not null check (grade in ('6','7','8','9','10','11','12','khac','thcs','thpt')),
   view         text not null check (view in ('notemath','soan-de','mo-phong','phan-tu','thi-nghiem',
                                               'stem','toan','video','may-tinh','khac')),
   stars        smallint not null check (stars between 1 and 5),
@@ -136,7 +136,9 @@ create table feedback (
   status       text not null default 'moi' check (status in ('moi','da-xem','da-xu-ly')),
   admin_note   text not null default '' check (char_length(admin_note) <= 1000),
   updated_at   timestamptz not null default now(),
-  updated_by   text not null default ''
+  updated_by   text not null default '',
+  -- học sinh chọn lớp, giáo viên chọn cấp (08/12/2026)
+  check ((role = 'hs' and grade in ('6','7','8','9','10','11','12','khac')) or (role = 'gv' and grade in ('thcs','thpt')))
 );
 create index feedback_created_idx on feedback (created_at desc);
 create index feedback_view_idx    on feedback (view, created_at desc);
@@ -347,7 +349,7 @@ Quy trình sự cố: phát hiện (cảnh báo) → báo kênh nội bộ → t
 1. **Đầu trang** (`.vhead`): tiêu đề “Góp ý của người dùng”, tên người đăng nhập, bộ lọc thời gian (7 ngày · 30 ngày · Học kì này · Tất cả · Tùy chọn từ – đến), nút **Tải CSV**, **Làm mới**, **Đăng xuất**.
 2. **Hàng chỉ số**: Tổng góp ý · Số phiếu · Điểm trung bình (★) · Chưa xem · Tỉ lệ Báo lỗi · Tỉ lệ Khen ngợi.
 3. **Bảng theo phân hệ**: Phân hệ · Số góp ý · Điểm trung bình · Phân bố 1–5 sao (thanh ngang 5 đoạn) · Báo lỗi · Đề xuất · Nội dung · Khen. Bấm dòng → lọc danh sách theo phân hệ.
-4. **Bảng chéo đối tượng × khối**: hàng GV, HS; cột 6…12, Khác; ô “số góp ý (điểm trung bình)”.
+4. **Bảng chéo đối tượng × khối**: hàng HS × cột 6…12, Khác; hàng GV × cột THCS, THPT; ô “số góp ý (điểm trung bình)”.
 5. **Danh sách góp ý**: bộ lọc Đối tượng · Khối · Phân hệ · Loại · Số sao · Trạng thái · ô tìm trong nhận xét. Cột: Thời gian · Phân hệ · Đối tượng / khối · ★ · Loại · Nhận xét (rút gọn) · Trạng thái (ô chọn, chỉ quyền xử lý) · biểu tượng “phiếu {n} phân hệ” khi phiếu có nhiều mục. 50 dòng / trang.
 6. **Khung chi tiết** khi bấm một dòng: toàn văn nhận xét, ngôn ngữ, phiên bản, nhóm trình duyệt, ô ghi chú (lưu khi rời ô), nút **Xóa mục** / **Xóa cả phiếu** (hỏi xác nhận), khối **Cùng phiếu ({n} phân hệ)** liệt kê các mục cùng `batch_id`.
 
