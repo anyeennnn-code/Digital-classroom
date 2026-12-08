@@ -25,6 +25,7 @@
     "tests": [
         "tests/t_phantu.mjs",
         "tests/t_phantu.js",
+        "tests/t_phantu_thutu.mjs",
         "tests/t_tour.js"
     ]
 }

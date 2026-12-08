@@ -119,8 +119,20 @@ const OLD = { // dữ liệu của người dùng trước khi tách: bài đã 
     got.every((g, i) => g === 'phan-tu,' + ['BeCl2', 'CO2', 'BF3', 'SO2', 'CH4', 'NH3', 'H2O'][i] + ',vsepr,true,true'), got.join(' | '));
   await vsOpen(); r = await p.evaluate(() => { const a = !!document.querySelector('#mp2Link'), cls = document.querySelector('#mp2Link').className; const it = MOPHONG.items.find((x) => x.id === 'hoa.nt.vsepr');
     const keep = window.PHANTU; delete window.PHANTU; MPS2.close(); MOPHONG.openItem(it); const b = !!document.querySelector('#mp2Link'); window.PHANTU = keep;
-    MPS2.close(); MOPHONG.openItem(MOPHONG.items.find((x) => x.id === 'hoa.nt.tinh-the-nacl')); const c = !!document.querySelector('#mp2Link'); return [a, cls, b, c]; });
+    MPS2.close(); MOPHONG.openItem(MOPHONG.items.find((x) => x.id === 'toan.ds.ham-bac-hai')); const c = !!document.querySelector('#mp2Link'); return [a, cls, b, c]; });
   check('Nút là nút liên kết phân hệ (.btn.go); không hiện khi thiếu window.PHANTU; mục khác không có nút', r[0] && /\bgo\b/.test(r[1]) && !r[2] && !r[3], JSON.stringify(r));
+  // Phiên bản 117 (R6 của docs/ve-3d/SPEC.md): tinh thể NaCl → Cấu trúc phân tử, chế độ Tinh thể – phức chất, mạng 2 × 2 × 2; KCl, MgO không có nút
+  const naOpen = async () => { await p.evaluate(() => { location.hash = '#mo-phong'; }); await p.waitForTimeout(400); await p.evaluate(() => MOPHONG.open('hoa.nt.tinh-the-nacl')); await p.waitForTimeout(600); };
+  await naOpen(); await p.evaluate(() => { const E = PHS.errors(); window.__e0 = Object.keys(E).reduce((t, k) => t + E[k].length, 0); });
+  const vis = () => p.evaluate(() => { const b = document.querySelector('#mp2Link'); return !!b && !b.hidden && b.offsetParent !== null; });
+  const v0 = await vis();
+  await p.selectOption('#v-mo-phong select[data-k="k"]', 'KCl'); await p.waitForTimeout(150); const v1 = await vis();
+  await p.selectOption('#v-mo-phong select[data-k="k"]', 'MgO'); await p.waitForTimeout(150); const v2 = await vis();
+  await p.selectOption('#v-mo-phong select[data-k="k"]', 'NaCl'); await p.waitForTimeout(150); const v3 = await vis();
+  check('Tinh thể NaCl: có nút “Mở trong Cấu trúc phân tử”; chọn KCl, MgO thì ẩn, chọn lại NaCl thì hiện', v0 && !v1 && !v2 && v3, [v0, v1, v2, v3].join());
+  await p.click('#mp2Link'); await p.waitForTimeout(900);
+  r = await p.evaluate(() => ({ v: curView, mode: PHANTU.state.mode, c: PHANTU.crystal ? PHANTU.crystal.state : null, n: document.querySelectorAll('#ptMode [aria-pressed="true"], #ptMode [aria-selected="true"]').length, t: (document.querySelector('#ptMode [aria-pressed="true"], #ptMode [aria-selected="true"]') || {}).textContent, err: ((E) => Object.keys(E).reduce((t, k) => t + E[k].length, 0))(PHS.errors()) - window.__e0 }));
+  check('Bấm nút: sang Cấu trúc phân tử, chế độ Tinh thể – phức chất, mạng NaCl 2 × 2 × 2, sổ lỗi PHS không thêm lỗi', r.v === 'phan-tu' && r.mode === 'tinhthe' && r.err === 0 && r.c && r.c.k === 'nacl' && r.c.n === 2 && r.c.ions === 125, JSON.stringify(r));
   await p.close();
 
   // English, tối, 400 px
