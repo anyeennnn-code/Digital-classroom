@@ -142,7 +142,7 @@ Mỗi thay đổi **PHẢI** được xếp vào một loại trước khi làm.
    - **PHẢI** có kiểm thử đối chiếu dữ liệu trước – sau.
 4. Tệp xuất (.nmath, .phsde, tệp phân tử, tệp xuất toàn bộ) **PHẢI** mở được ở mọi phiên bản sau.
 5. Dữ liệu đang gõ **PHẢI** không mất khi tải lại / đóng trang. Có tự lưu trễ thì **PHẢI** có bản dự phòng ghi đồng bộ khi rời trang (như Soạn đề, phiên bản 48).
-6. **KHÔNG ĐƯỢC** gửi dữ liệu của người dùng ra ngoài trang (máy chủ khác, dịch vụ thống kê) nếu chưa có quyết định và chính sách quyền riêng tư tương ứng.
+6. **KHÔNG ĐƯỢC** gửi dữ liệu của người dùng ra ngoài trang (máy chủ khác, dịch vụ thống kê) nếu chưa có quyết định và chính sách quyền riêng tư tương ứng. Trường hợp đã có quyết định: Góp ý (module `gopy`, gửi tới `POST /api/feedback` theo `docs/gop-y/SPEC-GOP-Y.md`); thêm dữ liệu gửi đi cho Góp ý cũng phải theo đặc tả đó.
 
 ## 8. Quy tắc liên kết giữa phân hệ
 
