@@ -41,11 +41,14 @@ const clearErr=(f,i)=>{ errs=errs.filter(e=>!(e.f===f&&(i==null||e.i===i))); };
 function mountButton(){ const foot=$('#rail .rfoot'); if(!foot||$('#fbBtn')) return;
   btn=document.createElement('button'); btn.type='button'; btn.className='rset fb-btn'; btn.id='fbBtn'; btn.setAttribute('data-noi18n','');
   btn.setAttribute('aria-haspopup','dialog'); btn.setAttribute('aria-controls','fbDlg');
-  btn.innerHTML=ICON+'<span class="fb-bt"></span><span class="fb-dot" hidden></span>';
+  btn.innerHTML=ICON+'<span class="fb-bt"></span><span class="fb-new" aria-hidden="true" hidden></span><span class="fb-dot" hidden></span>';
   btn.addEventListener('click',PHS.guard('gopy',()=>{ if(window.SHELL&&SHELL.menu) try{ SHELL.menu(false); }catch(e){} open(); },'mở hộp góp ý'));
   foot.insertBefore(btn,foot.querySelector('#setBtn')||null); paintButton(); }
 function paintButton(){ if(!btn) return; $('.fb-bt',btn).textContent=T('Góp ý'); const n=G.pendingItems(S.batches), dot=$('.fb-dot',btn);
-  dot.hidden=!n; btn.title=n?T('Còn {n} góp ý chưa gửi',{n:n}):T('Góp ý, đánh giá BITEX EduHub'); }
+  dot.hidden=!n; btn.title=n?T('Còn {n} góp ý chưa gửi',{n:n}):T('Góp ý, đánh giá BITEX EduHub');
+  /* nhãn “Mới” + viền sáng 2 lần: đến khi người dùng mở hộp góp ý lần đầu (store fb.seen) */
+  const nw=!seen()&&!n, nb=$('.fb-new',btn); nb.textContent=T('Mới'); nb.hidden=!nw; btn.classList.toggle('is-new',nw); }
+function seen(){ try{ return !!store.get('fb.seen',0); }catch(e){ return true; } }
 
 /* ----- hộp góp ý ----- */
 function radios(name,list,cur,label,fk,extra){ const any=list.some(x=>x[0]===cur);
@@ -123,7 +126,7 @@ function focusFirst(){ const el=dlg.querySelector('[aria-invalid="true"] [tabind
   if(S.role&&S.grade){ const s=dlg.querySelector('.fb-item.open .fb-star[tabindex="0"]'); if(s){ s.focus(); return; } }
   const r=dlg.querySelector('#fbBody [role="radiogroup"] [tabindex="0"]'); if(r) r.focus(); }
 
-function open(view){ if(!dlg) return; hideInvite(); ensureDraft(view); tab='send'; errs=[]; confirmClear=false; status={t:'',k:''};
+function open(view){ if(!dlg) return; hideInvite(); if(!seen()){ try{ store.set('fb.seen',1); }catch(e){} paintButton(); } ensureDraft(view); tab='send'; errs=[]; confirmClear=false; status={t:'',k:''};
   if(!dlg.open){ try{ dlg.showModal(); }catch(e){ dlg.setAttribute('open',''); } }
   render(); focusFirst(); flush(false); }
 function close(){ if(dlg&&dlg.open) dlg.close(); }

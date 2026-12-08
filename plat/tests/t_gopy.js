@@ -42,8 +42,9 @@ const VIEWS = ['notemath', 'soan-de', 'mo-phong', 'phan-tu', 'thi-nghiem', 'stem
   // TC-U1: nút, mở hộp ở Thí nghiệm ảo
   let p = await open();
   const btn = await p.evaluate(() => { const b = document.getElementById('fbBtn'), s = document.getElementById('setBtn'), r = b.getBoundingClientRect();
-    return { next: b.nextElementSibling === s, inFoot: !!b.closest('.rfoot'), vis: r.width > 0 && r.bottom <= innerHeight, txt: b.textContent.trim(), aria: b.getAttribute('aria-haspopup') + '|' + b.getAttribute('aria-controls') }; });
+    return { next: b.nextElementSibling === s, inFoot: !!b.closest('.rfoot'), vis: r.width > 0 && r.bottom <= innerHeight, txt: b.querySelector('.fb-bt').textContent.trim(), nw: !b.querySelector('.fb-new').hidden && b.classList.contains('is-new') && b.querySelector('.fb-new').textContent === 'Mới', name: b.querySelector('.fb-new').getAttribute('aria-hidden'), col: getComputedStyle(b).fontWeight, aria: b.getAttribute('aria-haspopup') + '|' + b.getAttribute('aria-controls') }; });
   check('Nút Góp ý ở chân thanh phân hệ, đứng ngay trước Cài đặt, nhìn thấy được', btn.next && btn.inFoot && btn.vis && btn.txt === 'Góp ý' && btn.aria === 'dialog|fbDlg', JSON.stringify(btn));
+  check('Phương án 4: Góp ý chữ đậm, có nhãn “Mới” (aria-hidden) khi chưa mở lần nào', btn.nw && btn.name === 'true' && +btn.col >= 700, JSON.stringify(btn));
   await p.click('#fbBtn'); await p.waitForTimeout(200); let s = await st(p);
   check('TC-U1: mở hộp ở Thí nghiệm ảo → mục 1 là Thí nghiệm ảo, tiêu điểm ở Bạn là', s.open && s.view === 'thi-nghiem' && s.items === 1 && /^role-/.test(s.focus) && s.title === 'Góp ý cho BITEX EduHub', JSON.stringify(s));
   check('Danh sách phân hệ: 10 mục, không có Phiếu học tập', s.opts.length === 10 && !s.opts.includes('phieu') && s.opts.includes('khac'), s.opts.join(','));
@@ -137,7 +138,7 @@ const VIEWS = ['notemath', 'soan-de', 'mo-phong', 'phan-tu', 'thi-nghiem', 'stem
 
   // TC-U10: English; TC-U11: 360 px, tối, bàn phím
   p = await open({ ls: { 'phs.lang': '"en"', 'phs.theme': '"dark"' }, vp: { width: 360, height: 760 } });
-  const en = await p.evaluate(() => document.getElementById('fbBtn').textContent.trim());
+  const en = await p.evaluate(() => document.querySelector('#fbBtn .fb-bt').textContent.trim());
   await p.evaluate(() => GOPY.open()); await p.waitForTimeout(200); s = await st(p);
   const box = await p.evaluate(() => { const r = document.querySelector('.fb-box').getBoundingClientRect(); return { l: r.left, r: r.right, b: Math.round(r.bottom), iw: innerWidth, ih: innerHeight, sw: document.documentElement.scrollWidth, bg: getComputedStyle(document.querySelector('.fb-box')).backgroundColor,
     opt: document.querySelector('.fb-view option[value="toan"]').textContent, lab: Array.from(document.querySelectorAll('.fb-lab')).map((x) => x.textContent.replace('*', '').trim()).slice(0, 4) }; });
@@ -178,6 +179,28 @@ const VIEWS = ['notemath', 'soan-de', 'mo-phong', 'phan-tu', 'thi-nghiem', 'stem
   const strip = await p.evaluate(() => { const x = document.getElementById('fbInvite'); if (!x) return null; const r = x.getBoundingClientRect(); return { strip: x.classList.contains('strip'), l: r.left, r: r.right, b: r.bottom, iw: innerWidth, ih: innerHeight, sw: document.documentElement.scrollWidth }; });
   check('Điện thoại 400 px: lời mời là dải ở đáy màn hình, không cuộn ngang', strip && strip.strip && strip.l >= 0 && strip.r <= strip.iw && strip.b <= strip.ih && strip.sw <= strip.iw, JSON.stringify(strip));
   await p.close();
+
+  // Phương án 4: nhãn “Mới” mất sau lần mở đầu, không hiện lại sau khi tải lại; English; màn 768 px nhãn không che biểu tượng
+  { const q = await open({ hash: 'notemath' });
+    const nb = () => q.evaluate(() => { const b = document.getElementById('fbBtn'), n = b.querySelector('.fb-new'), i = b.querySelector('svg').getBoundingClientRect(), r = n.getBoundingClientRect();
+      const ov = Math.max(0, Math.min(i.right, r.right) - Math.max(i.left, r.left)) * Math.max(0, Math.min(i.bottom, r.bottom) - Math.max(i.top, r.top));
+      return { shown: !n.hidden, txt: n.textContent, ovr: ov / (i.width * i.height), inRail: r.right <= document.getElementById('rail').getBoundingClientRect().right + 0.5 }; });
+    await q.evaluate(() => document.querySelector('#langSeg [data-v="en"],#langSeg button:last-child').click()); await q.waitForTimeout(200);
+    let a = await nb(); check('Nhãn “Mới” dịch sang “New” khi chọn English', a.shown && a.txt === 'New', JSON.stringify(a));
+    await q.evaluate(() => document.querySelector('#langSeg button').click());
+    await q.setViewportSize({ width: 1366, height: 768 }); await q.waitForTimeout(200); a = await nb();
+    check('Màn 768 px (chân thanh gọn): nhãn “Mới” che biểu tượng ≤ 25 %, không tràn khỏi thanh', a.shown && a.ovr <= 0.25 && a.inRail, JSON.stringify(a));
+    await q.click('#fbBtn'); await q.waitForTimeout(150); await q.keyboard.press('Escape'); await q.reload(); await q.waitForTimeout(800); a = await nb();
+    check('Đã mở hộp một lần → nhãn “Mới” không hiện nữa (cả sau khi tải lại trang)', !a.shown && !(await q.$eval('#fbBtn', (b) => b.classList.contains('is-new'))), JSON.stringify(a));
+    await q.close(); }
+
+  // Menu điện thoại (nền navy): chữ Góp ý đủ tương phản ≥ 4,5 : 1 ở cả sáng và tối
+  for (const th of ['light', 'dark']) { const q = await open({ hash: 'notemath', vp: { width: 400, height: 800 }, ls: { 'phs.theme': JSON.stringify(th) } });
+    await q.click('#menuBtn'); await q.waitForTimeout(300);
+    const c = await q.evaluate(() => { const rgb = (s) => s.match(/[\d.]+/g).slice(0, 3).map(Number), L = (a) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(a[0]) + 0.7152 * f(a[1]) + 0.0722 * f(a[2]); };
+      const f = document.getElementById('fbBtn'); let e = f, bg = 'rgba(0, 0, 0, 0)'; while (e) { bg = getComputedStyle(e).backgroundColor; if (!/rgba\(0, 0, 0, 0\)/.test(bg)) break; e = e.parentElement; }
+      const a = L(rgb(getComputedStyle(f).color)), b2 = L(rgb(bg)); return { col: getComputedStyle(f).color, bg, ratio: +((Math.max(a, b2) + 0.05) / (Math.min(a, b2) + 0.05)).toFixed(2) }; });
+    check('Menu điện thoại (' + th + '): chữ Góp ý tương phản ≥ 4,5 : 1', c.ratio >= 4.5, JSON.stringify(c)); await q.close(); }
 
   // Q2 (mục 8.2): nút góp ý riêng của bản giả lập BITEX bị ẩn ở cả hai model, các tiện ích khác vẫn hiện
   { const q = await open({ hash: 'may-tinh', wait: 600 });

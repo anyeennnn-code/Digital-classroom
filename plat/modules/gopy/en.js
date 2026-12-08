@@ -2,6 +2,7 @@
    ví dụ “Phân hệ” → “Modules”, “Bình thường” → “Normal”). Thêm chữ mới vào giao diện góp ý thì thêm vào đây. */
 window.GOPY_EN={
   'Góp ý':'Feedback',
+  'Mới':'New',
   'Góp ý, đánh giá BITEX EduHub':'Feedback and ratings for BITEX EduHub',
   'Còn {n} góp ý chưa gửi':'{n} feedback item(s) not sent yet',
   'Góp ý cho BITEX EduHub':'Feedback for BITEX EduHub',
