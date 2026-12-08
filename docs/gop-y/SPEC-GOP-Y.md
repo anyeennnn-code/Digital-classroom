@@ -287,7 +287,21 @@ Kiểm thử hàm thuần `tests/t_gopy.mjs` (node --test): kiểm tra phiếu, 
 | # | Câu hỏi | Đề xuất |
 |---|---|---|
 | Q1 | Thời gian khóa nút Gửi sau khi gửi (mục 5.6), phải khớp ngưỡng máy chủ | 30 giây |
-| Q2 | Ẩn nút góp ý riêng của bản giả lập BITEX (mục 8.2) | Có, cần BITEX đồng ý |
+| ~~Q2~~ | Ẩn nút góp ý riêng của bản giả lập BITEX (mục 8.2) | **Đã chốt 08/12/2026: ẩn** (cả fx-580VN X và fx-880BTG PLUS) |
 | ~~Q3~~ | Thêm bước Góp ý vào hướng dẫn lần đầu | **Đã chốt 07/12/2026: không** |
 | ~~Q4~~ | Có hỏi góp ý chủ động | **Đã chốt 07/12/2026: có, sau 3 lần mở trang** (mục 5.9) |
 | Q5 | Chi tiết lời mời: chờ 20 giây sau khi mở, Để sau hỏi lại sau mỗi 3 lần mở, tối đa 2 lần nhắc, đã gửi góp ý thì không mời nữa | Như mục 5.9; An Yênnn sửa nếu muốn khác |
+
+## 13. Ghi chú khi xây dựng (07/12/2026, nhánh `feat/gop-y`)
+
+Những điểm đặc tả chưa nói rõ, đã chọn khi làm phía trình duyệt (module `plat/modules/gopy/`):
+
+- **Chưa cấu hình nơi nhận**: không có `PHS_CONFIG.feedback` mà trang mở bằng `file:` hoặc trên claude.ai (có `window.claude`) thì coi như chưa thiết lập: góp ý vẫn ghi được, nằm trong hàng đợi trên máy, không gọi mạng, không hiện lời mời. `enabled:false` cũng vậy.
+- **Thêm khóa cấu hình** `inviteDelayMs` (mặc định 20 000) để đổi thời gian chờ của lời mời (dùng cho kiểm thử). `app_version` lấy từ `PHS_CONFIG.version` hoặc `window.PHS_VERSION`; chưa đặt thì gửi chuỗi rỗng.
+- **Lời mời**: mỗi lần lời mời hiện được tính như một lần “Để sau” (người dùng đóng trang không bấm gì thì vẫn chỉ hiện tối đa 3 lần: lần mở 3, 6, 9). Lời mời không hiện khi đang có hộp thoại, hướng dẫn lần đầu, menu điện thoại hoặc hộp Cài đặt đang mở; thử lại mỗi 5 giây.
+- **Gửi lại**: lỗi máy chủ (5xx) tăng `tries` (lùi min(2^tries, 60) phút); mất mạng không tăng `tries`, gửi lại ngay khi có sự kiện `online`. Nút “Gửi lại ngay” vẫn tôn trọng `retry_after` của lỗi 429.
+- **Bản dịch tiếng Anh** để trong `gopy/en.js` dạng từ điển riêng `window.GOPY_EN`, tra trước `I18N`, vì một số câu ngắn (“Phân hệ”) đã có bản dịch khác ở nơi khác.
+- **Chân thanh phân hệ**: thêm nút làm thanh 10 phân hệ phải cuộn ở màn cao 768 px; nên khi rộng ≥ 901 px và cao ≤ 820 px, ba nút Hướng dẫn, Góp ý, Cài đặt gọn thành một hàng nút biểu tượng (chữ chỉ ẩn bằng cỡ chữ 0, trình đọc màn hình vẫn đọc tên nút).
+- **Ẩn nút góp ý của bản giả lập BITEX** (Q2, 08/12/2026): `gopy.js` bắt sự kiện `load` của mọi khung có `src` chứa `emu/` (phân hệ Giả lập, khung bên phải `#calcSideFrame`, khung bên cạnh NoteMath) và chèn CSS ẩn `#feedback-open` (fx-580VN X), `[data-panel="feedback-panel"]` (fx-880BTG PLUS) cùng hộp góp ý của bản giả lập. Không sửa tệp của BITEX; tắt module `gopy` thì nút của BITEX hiện lại.
+- **Làm nổi bật nút Góp ý ở chân thanh phân hệ** (phương án 4, An Yênnn chọn 08/12/2026): chữ Góp ý màu nhấn, đậm; đến khi người dùng mở hộp góp ý lần đầu (`phs.fb.seen`) có nhãn đỏ “Mới” (`aria-hidden`, tiếng Anh “New”) và viền sáng nhấp nháy 2 lần sau khi mở trang 1 giây (tắt khi `prefers-reduced-motion`). Chân thanh gọn (màn ≤ 820 px cao) nhãn nằm trên góc nút, không che biểu tượng; menu điện thoại (nền navy) chữ màu #8DBBFF để đủ tương phản. Lối vào góp ý riêng trong phân hệ Giả lập máy tính: không làm.
+- **Chưa làm**: phần máy chủ và trang quản trị (Spec 2).
