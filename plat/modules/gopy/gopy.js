@@ -1,5 +1,5 @@
 /* ===== Góp ý và đánh giá (docs/gop-y/SPEC-GOP-Y.md): nút Góp ý ở chân thanh phân hệ, hộp một phiếu nhiều phân hệ (phương án A),
-   thẻ Góp ý của tôi, hàng đợi ngoại tuyến, lời mời góp ý chủ động sau 3 lần mở trang.
+   hàng đợi ngoại tuyến (chỉ giữ phiếu chưa gửi được, gửi xong thì xóa – máy người dùng không lưu góp ý đã gửi), lời mời góp ý chủ động sau 3 lần mở trang.
    Cấu hình: window.PHS_CONFIG.feedback = {endpoint, enabled, privacyUrl, inviteDelayMs}. Không có cấu hình mà trang mở từ file:// hoặc trên claude.ai
    thì coi là chưa thiết lập nơi nhận: góp ý chỉ lưu trên máy. window.GOPY = {open(view?), flush(force?), pending(), close()} ===== */
 (function(){
@@ -12,7 +12,7 @@ const ROLE_L={gv:'Giáo viên',hs:'Học sinh'};
 const TYPE_L={loi:'Báo lỗi','de-xuat':'Đề xuất tính năng','noi-dung':'Nội dung chưa đúng',khen:'Khen ngợi'};
 const STAR_L=['','Rất chưa hài lòng','Chưa hài lòng','Bình thường','Hài lòng','Rất hài lòng'];
 const HINT={loi:'Bạn đã làm gì, điều gì xảy ra, bạn mong đợi điều gì?','noi-dung':'Chỗ nào chưa đúng (bài, mục, câu) và nên sửa thế nào?','de-xuat':'Bạn muốn có thêm gì, dùng vào việc gì?',khen:'Điều gì bạn thấy hữu ích?','':'Không ghi họ tên, số điện thoại hay thông tin cá nhân.'};
-const MSG={role:'Vui lòng chọn đối tượng.',grade:'Vui lòng chọn khối lớp.',view:'Vui lòng chọn phân hệ.',stars:'Vui lòng chọn mức hài lòng.',type:'Vui lòng chọn loại góp ý.',text:'Nhận xét không được dài quá 1000 ký tự.'};
+const MSG={role:'Vui lòng chọn đối tượng.',grade:'Vui lòng chọn khối lớp.',gradeGv:'Vui lòng chọn cấp đang dạy.',view:'Vui lòng chọn phân hệ.',stars:'Vui lòng chọn mức hài lòng.',type:'Vui lòng chọn loại góp ý.',text:'Nhận xét không được dài quá 1000 ký tự.'};
 const ICON='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 7.6l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/></svg>';
 
 /* ----- cấu hình, lưu trữ ----- */
@@ -24,16 +24,20 @@ const appVersion=()=>String((window.PHS_CONFIG&&window.PHS_CONFIG.version)||wind
 const lsOK=(function(){ try{ localStorage.setItem('phs.fb.__t','1'); localStorage.removeItem('phs.fb.__t'); return true; }catch(e){ return false; } })();
 const S={ role:store.get('fb.role',''), grade:store.get('fb.grade',''), draft:store.get('fb.draft',null), batches:store.get('fb.batches',[]),
   device:store.get('fb.device','') };
-if(!Array.isArray(S.batches)) S.batches=[];
+/* chỉ giữ phiếu đang chờ gửi; dữ liệu của bản trước (có lịch sử đã gửi / không hợp lệ) được dọn một lần */
+{ const q=G.queueOnly(S.batches); if(!Array.isArray(S.batches)||q.length!==S.batches.length){ S.batches=q; store.set('fb.batches',q); } }
+/* khối đã nhớ không hợp với đối tượng (vd. giáo viên của bản trước nhớ “Lớp 8”) thì bỏ để chọn lại */
+if(S.grade&&G.gradesOf(S.role).indexOf(String(S.grade))<0) S.grade='';
 if(!S.device){ S.device=G.uuid(); store.set('fb.device',S.device); }
 if(S.draft&&!(S.draft.items&&S.draft.items.length)) S.draft=null;
 const saveDraft=()=>store.set('fb.draft',S.draft), saveBatches=()=>store.set('fb.batches',S.batches);
 function addBatch(b){ S.batches.push(b); S.batches=G.capBatches(S.batches); saveBatches(); }
+function dropBatch(b){ S.batches=S.batches.filter(x=>x!==b&&x.batch_id!==b.batch_id); saveBatches(); }
 function newItem(view){ return {view:view||'', stars:0, type:'', text:''}; }
 function ensureDraft(view){ if(!S.draft) S.draft={items:[newItem(G.viewOf(view||curView))], open:0}; if(!(S.draft.open>=0&&S.draft.open<S.draft.items.length)) S.draft.open=0; }
 
 /* ----- trạng thái giao diện ----- */
-let closeTk=0, dlg=null, btn=null, tab='send', errs=[], sending=false, lockUntil=0, lockTimer=0, status={t:'',k:''}, confirmClear=false, flushing=false;
+let closeTk=0, dlg=null, btn=null, errs=[], sending=false, lockUntil=0, lockTimer=0, status={t:'',k:''}, flushing=false;
 const errOf=(f,i)=>errs.find(e=>e.f===f&&(i==null||e.i===i));
 const clearErr=(f,i)=>{ errs=errs.filter(e=>!(e.f===f&&(i==null||e.i===i))); };
 
@@ -54,7 +58,8 @@ function seen(){ try{ return !!store.get('fb.seen',0); }catch(e){ return true; }
 function radios(name,list,cur,label,fk,extra){ const any=list.some(x=>x[0]===cur);
   return '<div class="fb-chips" role="radiogroup" aria-labelledby="'+label+'"'+(extra||'')+'>'+list.map((x,j)=>{ const on=x[0]===cur;
     return '<button type="button" role="radio" class="fb-chip" aria-checked="'+on+'" tabindex="'+(on||(!any&&j===0)?0:-1)+'" data-'+name+'="'+esc(x[0])+'" data-fk="'+fk+'-'+esc(x[0])+'">'+esc(x[1])+'</button>'; }).join('')+'</div>'; }
-const errLine=(e,id)=>e?'<p class="fb-err" id="'+id+'">'+esc(T(MSG[e.f]))+'</p>':'';
+const errLine=(e,id)=>e?'<p class="fb-err" id="'+id+'">'+esc(T(MSG[e.f==='grade'&&S.role==='gv'?'gradeGv':e.f]))+'</p>':'';
+const gradeName=g=>g==='khac'?T('Khác'):g==='thcs'?T('THCS'):g==='thpt'?T('THPT'):T('Lớp {n}',{n:g});
 const starStr=n=>n?'★'.repeat(n)+'☆'.repeat(5-n):'';
 
 function itemOpen(it,i){ const used=S.draft.items.filter((x,j)=>j!==i).map(x=>x.view), opts=G.VIEWS.filter(v=>used.indexOf(v)<0);
@@ -85,37 +90,21 @@ function itemCol(it,i){ const bad=!it.view||!it.stars||!it.type, txt=(it.text||'
 function sendTab(){ ensureDraft(); const eR=errOf('role'), eG=errOf('grade'), n=S.draft.items.length;
   let h='<div class="fb-common"><div class="fb-lab" id="fbRoleL">'+esc(T('Bạn là'))+' <span class="fb-req" aria-hidden="true">*</span></div>'
     +radios('role',[['gv',T('Giáo viên')],['hs',T('Học sinh')]],S.role,'fbRoleL','role',eR?' aria-invalid="true" aria-describedby="fbRoleE"':'')+errLine(eR,'fbRoleE')
-    +'<label class="fb-lab" for="fbGrade">'+esc(T(S.role==='gv'?'Khối đang dạy':'Khối lớp'))+' <span class="fb-req" aria-hidden="true">*</span></label>'
-    +'<select id="fbGrade" data-fk="grade"'+(eG?' aria-invalid="true" aria-describedby="fbGradeE"':'')+'><option value="">'+esc(T('Chọn khối'))+'</option>'
-    +G.GRADES.map(g=>'<option value="'+g+'"'+(g===S.grade?' selected':'')+'>'+esc(g==='khac'?T('Khác'):T('Lớp {n}',{n:g}))+'</option>').join('')+'</select>'+errLine(eG,'fbGradeE')+'</div>';
+    +'<label class="fb-lab" for="fbGrade">'+esc(T(S.role==='gv'?'Cấp đang dạy':'Khối lớp'))+' <span class="fb-req" aria-hidden="true">*</span></label>'
+    +'<select id="fbGrade" data-fk="grade"'+(eG?' aria-invalid="true" aria-describedby="fbGradeE"':'')+'><option value="">'+esc(T(S.role==='gv'?'Chọn cấp':'Chọn khối'))+'</option>'
+    +G.gradesOf(S.role||'hs').map(g=>'<option value="'+g+'"'+(g===S.grade?' selected':'')+'>'+esc(gradeName(g))+'</option>').join('')+'</select>'+errLine(eG,'fbGradeE')+'</div>';
+  const q=G.pendingItems(S.batches);
+  if(q) h='<div class="fb-queue" role="status"><span>'+esc(T('Còn {n} góp ý chưa gửi được, sẽ tự gửi khi có mạng.',{n:q}))+'</span><button type="button" class="btn sm" id="fbRetry" data-fk="retry">'+esc(T('Gửi lại ngay'))+'</button></div>'+h;
   h+='<div class="fb-items">'+S.draft.items.map((it,i)=>i===S.draft.open?itemOpen(it,i):itemCol(it,i)).join('')+'</div>';
   h+=n<G.MAX_ITEMS?'<button type="button" class="btn fb-add" data-fk="add">+ '+esc(T('Thêm phân hệ'))+'</button>':'<p class="fb-note">'+esc(T('Phiếu đã có đủ các phân hệ.'))+'</p>';
-  return h; }
-
-const fmt=t=>{ const d=new Date(t), p=x=>String(x).padStart(2,'0'); return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes()); };
-function mineTab(){ const L=S.batches.slice().sort((a,b)=>(b.at||0)-(a.at||0)), q=G.pendingItems(S.batches);
-  if(!lsOK) return '<p class="fb-note">'+esc(T('Trình duyệt này không cho lưu dữ liệu nên không có lịch sử góp ý trên máy.'))+'</p>';
-  if(!L.length) return '<p class="fb-note">'+esc(T('Chưa có góp ý nào được gửi từ máy này.'))+'</p>';
-  const ST={sent:['Đã gửi','good'],queued:['Đang chờ gửi','warn'],rejected:['Không hợp lệ','bad']};
-  let h='<div class="fb-mine-bar">'+(q?'<button type="button" class="btn sm pri" id="fbRetry">'+esc(T('Gửi lại ngay'))+'</button>':'')
-    +'<button type="button" class="btn sm" id="fbClear">'+esc(T('Xóa lịch sử trên máy này'))+'</button></div>';
-  if(confirmClear) h+='<div class="fb-confirm" role="alert"><p>'+esc(q?T('Xóa toàn bộ lịch sử góp ý trên máy này? {n} góp ý đang chờ gửi cũng sẽ bị bỏ.',{n:q}):T('Xóa toàn bộ lịch sử góp ý trên máy này?'))+'</p>'
-    +'<button type="button" class="btn sm bad" id="fbClearYes">'+esc(T('Xóa'))+'</button> <button type="button" class="btn sm" id="fbClearNo">'+esc(T('Hủy'))+'</button></div>';
-  h+='<ul class="fb-mine">'+L.map(b=>{ const s=ST[b.state]||ST.queued;
-    return '<li><div class="fb-mh"><span>'+esc(fmt(b.at||0))+'</span><span class="fb-tag '+s[1]+'">'+esc(T(s[0]))+'</span></div><ul>'
-      +b.items.map(it=>'<li><b>'+esc(T(NAMES[it.view]||it.view))+'</b> <span class="fb-st" aria-label="'+esc(T('{n} sao',{n:it.stars}))+'">'+starStr(it.stars)+'</span> · '+esc(T(TYPE_L[it.type]||it.type))
-        +(it.body?'<div class="fb-tx">'+esc(it.body.slice(0,80))+(it.body.length>80?'…':'')+'</div>':'')+'</li>').join('')+'</ul></li>'; }).join('')+'</ul>';
   return h; }
 
 function render(){ if(!dlg||!dlg.open) return; const fk=document.activeElement&&dlg.contains(document.activeElement)?document.activeElement.getAttribute('data-fk'):null;
   $('#fbTitle').textContent=T('Góp ý cho BITEX EduHub'); $('#fbSub').textContent=T('Ý kiến của bạn giúp chúng tôi sửa lỗi và cải thiện nội dung.');
   $('#fbClose').setAttribute('aria-label',T('Đóng'));
-  const tabs=$('#fbTabs'); tabs.innerHTML='<button type="button" role="tab" id="fbTabSend" aria-selected="'+(tab==='send')+'" aria-controls="fbBody" data-tab="send" tabindex="'+(tab==='send'?0:-1)+'">'+esc(T('Gửi góp ý'))+'</button>'
-    +'<button type="button" role="tab" id="fbTabMine" aria-selected="'+(tab==='mine')+'" aria-controls="fbBody" data-tab="mine" tabindex="'+(tab==='mine'?0:-1)+'">'+esc(T('Góp ý của tôi ({n})',{n:S.batches.length}))+'</button>';
-  const body=$('#fbBody'); body.setAttribute('aria-labelledby',tab==='send'?'fbTabSend':'fbTabMine'); body.innerHTML=tab==='send'?sendTab():mineTab();
+  $('#fbBody').innerHTML=sendTab();
   footer(); if(fk){ const el=dlg.querySelector('[data-fk="'+fk+'"]'); if(el) el.focus({preventScroll:true}); } }
 function footer(){ const f=$('#fbFoot'); if(!f) return; const n=S.draft?G.prepare(S.draft.items).length:1, left=Math.ceil((lockUntil-Date.now())/1000), tg=target();
-  f.hidden=tab!=='send';
   const sb=$('#fbSend'); sb.disabled=sending||left>0; sb.textContent=sending?T('Đang gửi…'):left>0?T('Chờ {s} giây',{s:left}):n>1?T('Gửi {n} góp ý',{n:n}):T('Gửi góp ý');
   $('#fbCancel').textContent=T('Đóng');
   const pv=$('#fbPriv'); pv.innerHTML=esc(T('Góp ý ẩn danh: không thu tên, email hay địa chỉ IP.'))+(tg&&tg.privacy?' <a href="'+esc(tg.privacy)+'" target="_blank" rel="noopener">'+esc(T('Xem chi tiết'))+'</a>':'');
@@ -126,7 +115,7 @@ function focusFirst(){ const el=dlg.querySelector('[aria-invalid="true"] [tabind
   if(S.role&&S.grade){ const s=dlg.querySelector('.fb-item.open .fb-star[tabindex="0"]'); if(s){ s.focus(); return; } }
   const r=dlg.querySelector('#fbBody [role="radiogroup"] [tabindex="0"]'); if(r) r.focus(); }
 
-function open(view){ if(!dlg) return; hideInvite(); if(!seen()){ try{ store.set('fb.seen',1); }catch(e){} paintButton(); } ensureDraft(view); tab='send'; errs=[]; confirmClear=false; status={t:'',k:''};
+function open(view){ if(!dlg) return; hideInvite(); if(!seen()){ try{ store.set('fb.seen',1); }catch(e){} paintButton(); } ensureDraft(view); errs=[]; status={t:'',k:''};
   if(!dlg.open){ try{ dlg.showModal(); }catch(e){ dlg.setAttribute('open',''); } }
   render(); focusFirst(); flush(false); }
 function close(){ if(dlg&&dlg.open) dlg.close(); }
@@ -136,8 +125,9 @@ function setOpen(i){ S.draft.open=i; saveDraft(); render(); const el=dlg.querySe
 function onClick(e){ const t=e.target; closeTk++;
   if(t===dlg){ close(); return; } // bấm nền mờ
   const b=t.closest('button'); if(!b||!dlg.contains(b)) return; const it=S.draft&&S.draft.items[S.draft.open];
-  if(b.dataset.tab){ tab=b.dataset.tab; confirmClear=false; render(); const x=dlg.querySelector('[data-tab="'+tab+'"]'); if(x) x.focus(); return; }
-  if(b.dataset.role){ S.role=b.dataset.role; store.set('fb.role',S.role); clearErr('role'); render(); return; }
+  if(b.dataset.role){ S.role=b.dataset.role; store.set('fb.role',S.role); clearErr('role');
+    /* đổi đối tượng: khối không còn trong danh sách mới (Lớp 8 ↔ THCS) thì bỏ chọn */
+    if(S.grade&&G.gradesOf(S.role).indexOf(S.grade)<0){ S.grade=''; store.set('fb.grade',''); } render(); return; }
   if(b.dataset.star&&it){ it.stars=+b.dataset.star; clearErr('stars',S.draft.open); saveDraft(); render(); return; }
   if(b.dataset.type&&it){ it.type=b.dataset.type; clearErr('type',S.draft.open); saveDraft(); render(); return; }
   if(b.dataset.edit!=null){ setOpen(+b.dataset.edit); return; }
@@ -148,10 +138,7 @@ function onClick(e){ const t=e.target; closeTk++;
   if(b.classList.contains('fb-add')){ if(S.draft.items.length>=G.MAX_ITEMS) return; S.draft.items.push(newItem('')); setOpen(S.draft.items.length-1); return; }
   if(b.id==='fbClose'||b.id==='fbCancel'){ close(); return; }
   if(b.id==='fbSend'){ submit(); return; }
-  if(b.id==='fbRetry'){ flush(true); return; }
-  if(b.id==='fbClear'){ confirmClear=true; render(); const y=$('#fbClearNo'); if(y) y.focus(); return; }
-  if(b.id==='fbClearNo'){ confirmClear=false; render(); return; }
-  if(b.id==='fbClearYes'){ S.batches=[]; saveBatches(); confirmClear=false; paintButton(); render(); return; } }
+  if(b.id==='fbRetry'){ flush(true); return; } }
 function onChange(e){ const t=e.target;
   if(t.id==='fbGrade'){ S.grade=t.value; store.set('fb.grade',S.grade); clearErr('grade'); render(); return; }
   if(t.classList.contains('fb-view')){ S.draft.items[S.draft.open].view=t.value; clearErr('view',S.draft.open); saveDraft(); render(); } }
@@ -160,9 +147,9 @@ function onInput(e){ const t=e.target; closeTk++; if(!t.classList.contains('fb-t
   if(errOf('text',S.draft.open)&&t.value.trim().length<=G.MAX_BODY){ clearErr('text',S.draft.open); t.removeAttribute('aria-invalid'); const x=t.parentNode.querySelector('#fbI'+S.draft.open+'xe'); if(x) x.remove(); }
   footer(); }
 /* bàn phím trong nhóm nút chọn: ← → ↑ ↓ đổi lựa chọn */
-function onKey(e){ const g=e.target.closest&&e.target.closest('[role="radiogroup"],[role="tablist"]'); if(!g) return; const k=e.key;
+function onKey(e){ const g=e.target.closest&&e.target.closest('[role="radiogroup"]'); if(!g) return; const k=e.key;
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].indexOf(k)<0) return; const L=$$('button',g), i=L.indexOf(e.target); if(i<0) return; e.preventDefault();
-  const j=k==='Home'?0:k==='End'?L.length-1:(i+((k==='ArrowRight'||k==='ArrowDown')?1:-1)+L.length)%L.length; L[j].click(); const x=dlg.querySelector('[data-fk="'+L[j].getAttribute('data-fk')+'"]')||dlg.querySelector('[data-tab="'+L[j].dataset.tab+'"]'); if(x) x.focus(); }
+  const j=k==='Home'?0:k==='End'?L.length-1:(i+((k==='ArrowRight'||k==='ArrowDown')?1:-1)+L.length)%L.length; L[j].click(); const x=dlg.querySelector('[data-fk="'+L[j].getAttribute('data-fk')+'"]'); if(x) x.focus(); }
 /* rê chuột lên sao: xem trước */
 function preview(box,k){ const it=S.draft&&S.draft.items[S.draft.open]; if(!it) return; const show=k||it.stars;
   $$('.fb-star',box).forEach(b=>b.classList.toggle('on',+b.dataset.star<=show)); const c=$('.fb-cap',box); if(c) c.textContent=show?T(STAR_L[show]):''; }
@@ -189,7 +176,7 @@ async function submit(){ if(sending||Date.now()<lockUntil) return; ensureDraft()
   b.website=($('#fbHp')||{}).value||''; const tg=target(); errs=[];
   if(!tg){ addBatch(b); S.draft=null; store.set('fb.draft',null); paintButton(); render(); say('Nơi nhận góp ý chưa được thiết lập. Góp ý đã lưu trên máy này.','warn'); return; }
   sending=true; say('',''); const r=await post(b,tg); sending=false;
-  if(r.ok){ b.state='sent'; addBatch(b); S.draft=null; store.set('fb.draft',null); store.set('fb.ask','done'); lock(); paintButton(); render();
+  if(r.ok){ S.draft=null; store.set('fb.draft',null); store.set('fb.ask','done'); lock(); paintButton(); render();
     say('Đã gửi {n} góp ý. Cảm ơn bạn!','good',{n:b.items.length}); const tk=++closeTk; setTimeout(()=>{ if(tk===closeTk) close(); },1500); return; }
   if(r.kind==='invalid'){ errs=mapFields(r.fields); const f=errs.find(e=>e.i!=null); if(f) S.draft.open=f.i; render(); say('Một số thông tin chưa hợp lệ, vui lòng kiểm tra lại.','bad'); focusFirst(); return; }
   if(r.kind==='rate'){ const m=rateMsg(r); render(); say(m[0],'bad',m[1]); return; }
@@ -201,8 +188,9 @@ async function submit(){ if(sending||Date.now()<lockUntil) return; ensureDraft()
 async function flush(force){ const tg=target(); if(!tg||flushing) return 0; flushing=true; let n=0;
   try{ const Q=S.batches.filter(b=>b.state==='queued').sort((a,b)=>(a.at||0)-(b.at||0));
     for(const b of Q){ if(!G.canTry(b,Date.now(),force)) continue; const r=await post(b,tg);
-      if(r.ok){ b.state='sent'; n+=b.items.length; store.set('fb.ask','done'); saveBatches(); continue; }
-      if(r.kind==='invalid'){ b.state='rejected'; saveBatches(); continue; }
+      if(r.ok){ n+=b.items.length; store.set('fb.ask','done'); dropBatch(b); continue; }
+      /* máy chủ từ chối (400): phiếu không gửi lại được nữa, bỏ khỏi hàng đợi */
+      if(r.kind==='invalid'){ PHS.err('gopy','Máy chủ từ chối phiếu đang chờ (400)','gửi bù'); dropBatch(b); continue; }
       if(r.kind==='rate') b.until=Date.now()+r.s*1000; else if(r.kind==='server'){ b.tries=(b.tries||0)+1; b.lastTry=Date.now(); } else b.lastTry=Date.now();
       saveBatches(); if(force&&dlg&&dlg.open){ if(r.kind==='rate'){ const m=rateMsg(r); say(m[0],'bad',m[1]); } else say('Chưa gửi được (mất mạng hoặc máy chủ bận). Góp ý đã lưu trên máy này và sẽ tự gửi khi có mạng.','warn'); }
       break; } }
@@ -210,7 +198,7 @@ async function flush(force){ const tg=target(); if(!tg||flushing) return 0; flus
   finally{ flushing=false; }
   paintButton();
   if(n){ if(dlg&&dlg.open){ render(); say('Đã gửi {n} góp ý đang chờ.','good',{n:n}); } else toast(T('Đã gửi {n} góp ý đang chờ.',{n:n})); }
-  else if(dlg&&dlg.open&&tab==='mine') render();
+  else if(dlg&&dlg.open) render();
   return n; }
 
 /* ----- lời mời góp ý chủ động (Spec 1 mục 5.9) ----- */

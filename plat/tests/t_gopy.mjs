@@ -22,9 +22,18 @@ test('validate: phiếu hợp lệ; thiếu đối tượng, khối, sao, loại
   assert.ok(G.validate('hs', '8', [ok('toan')]).ok);
   assert.deepEqual(fields(G.validate('', '', [{ view: 'toan', stars: 0, type: '', text: 'x' }])), ['grade', 'role', 'stars0', 'type0']);
   assert.deepEqual(fields(G.validate('gv', '13', [ok('toan', { stars: 6 })])), ['grade', 'stars0']);
-  assert.deepEqual(fields(G.validate('gv', 'khac', [ok('phieu')])), ['view0']);
-  assert.deepEqual(fields(G.validate('gv', '6', [ok('toan', { text: 'a'.repeat(1001) })])), ['text0']);
-  assert.ok(G.validate('gv', '6', [ok('toan', { text: '  ' + 'a'.repeat(1000) + '  ' })]).ok); });
+  assert.deepEqual(fields(G.validate('gv', 'thcs', [ok('phieu')])), ['view0']);
+  assert.deepEqual(fields(G.validate('gv', 'thpt', [ok('toan', { text: 'a'.repeat(1001) })])), ['text0']);
+  assert.ok(G.validate('gv', 'thpt', [ok('toan', { text: '  ' + 'a'.repeat(1000) + '  ' })]).ok); });
+test('khối theo đối tượng: giáo viên chỉ THCS / THPT, học sinh lớp 6–12 / Khác; chọn chéo bị báo', () => {
+  assert.deepEqual(J(G.gradesOf('gv')), ['thcs', 'thpt']); assert.deepEqual(J(G.gradesOf('hs')), ['6', '7', '8', '9', '10', '11', '12', 'khac']);
+  assert.ok(G.validate('gv', 'thcs', [ok('toan')]).ok); assert.ok(G.validate('gv', 'thpt', [ok('toan')]).ok);
+  assert.deepEqual(fields(G.validate('gv', '8', [ok('toan')])), ['grade']); assert.deepEqual(fields(G.validate('gv', 'khac', [ok('toan')])), ['grade']);
+  assert.deepEqual(fields(G.validate('hs', 'thpt', [ok('toan')])), ['grade']);
+  assert.deepEqual(fields(G.validate('', 'thcs', [ok('toan')])), ['role']); });
+test('queueOnly: chỉ giữ phiếu đang chờ (dọn lịch sử đã gửi / không hợp lệ của bản trước)', () => {
+  const L = [{ state: 'sent', items: [] }, { state: 'queued', items: [{}] }, { state: 'rejected', items: [] }, null, { state: 'queued' }];
+  assert.equal(G.queueOnly(L).length, 1); assert.deepEqual(J(G.queueOnly('x')), []); });
 test('validate: phân hệ trùng trong một phiếu bị báo ở mục sau', () => {
   assert.deepEqual(fields(G.validate('hs', '9', [ok('toan'), ok('stem'), ok('toan')])), ['view2']); });
 test('prepare: bỏ mục cuối hoàn toàn trống (không xét ô Phân hệ), giữ ít nhất 1 mục', () => {

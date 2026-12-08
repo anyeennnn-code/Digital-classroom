@@ -34,7 +34,7 @@ HSX.add('.tabs,.chips,.seg');
 const DLP=['fill','fill-opacity','stroke','stroke-width','stroke-dasharray','stroke-opacity','stroke-linecap','stroke-linejoin','opacity','font-family','font-size','font-style','font-weight','text-anchor','dominant-baseline','visibility','display'];
 const tok=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const paperC=()=>tok('--paper')||'#ffffff';
-function svgClone(svg,withBg){
+function svgClone(svg,withBg){ if(svg&&svg.id==='solidSvg'&&typeof solidFull3==='function') solidFull3(); /* xuất hình luôn đủ mật độ (R3.2) */
   const r=svg.getBoundingClientRect(), cl=svg.cloneNode(true), a=[svg].concat(Array.from(svg.querySelectorAll('*'))), b=[cl].concat(Array.from(cl.querySelectorAll('*'))), drop=[];
   a.forEach((el,i)=>{ const c=el.getAttribute('class')||''; if(/(^|\s)(hit|ohit|fhit)(\s|$)/.test(c)){ drop.push(b[i]); return; } const cs=getComputedStyle(el); b[i].setAttribute('style',DLP.map(p=>p+':'+cs.getPropertyValue(p)).join(';')); b[i].removeAttribute('class'); });
   drop.forEach(el=>el.remove());

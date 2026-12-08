@@ -1,9 +1,11 @@
 /* ===== Góp ý – hàm thuần (docs/gop-y/SPEC-GOP-Y.md). Không chạm DOM, chạy được trong Node (tests/t_gopy.mjs).
-   window.GOPY_LOGIC = { VIEWS, ROLES, GRADES, TYPES, MAX_ITEMS, MAX_BODY, MAX_BATCHES, uuid, isEmptyItem, prepare, validate, body,
-                         canTry, backoffMs, capBatches, pendingItems, inviteDue, inviteAfterShow, viewOf } ===== */
+   window.GOPY_LOGIC = { VIEWS, ROLES, GRADES, GRADES_GV, GRADES_HS, TYPES, MAX_ITEMS, MAX_BODY, MAX_BATCHES, uuid, isEmptyItem, prepare, validate, body,
+                         canTry, backoffMs, capBatches, pendingItems, queueOnly, gradesOf, inviteDue, inviteAfterShow, viewOf } ===== */
 (function(){
 const VIEWS=['notemath','soan-de','mo-phong','phan-tu','thi-nghiem','stem','toan','video','may-tinh','khac'];
-const ROLES=['gv','hs'], GRADES=['6','7','8','9','10','11','12','khac'], TYPES=['loi','de-xuat','noi-dung','khen'];
+/* khối: học sinh chọn lớp 6–12 hoặc Khác; giáo viên chọn cấp đang dạy THCS / THPT (giáo viên quyết định 08/12/2026) */
+const ROLES=['gv','hs'], GRADES_HS=['6','7','8','9','10','11','12','khac'], GRADES_GV=['thcs','thpt'], GRADES=GRADES_HS.concat(GRADES_GV), TYPES=['loi','de-xuat','noi-dung','khen'];
+const gradesOf=role=>role==='gv'?GRADES_GV:role==='hs'?GRADES_HS:GRADES;
 const MAX_ITEMS=VIEWS.length, MAX_BODY=1000, MAX_BATCHES=50;
 const INVITE_FIRST=3, INVITE_STEP=3, INVITE_REMIND=2;
 
@@ -25,7 +27,7 @@ function prepare(items){ const L=(items||[]).slice(); while(L.length>1&&isEmptyI
 
 /* kiểm tra phiếu trước khi gửi. Trả { ok, items (đã bỏ mục cuối trống), errors:[{f:'role'|'grade'|'view'|'stars'|'type'|'text', i}] } */
 function validate(role,grade,items){ const L=prepare(items), E=[];
-  if(ROLES.indexOf(role)<0) E.push({f:'role'}); if(GRADES.indexOf(String(grade))<0) E.push({f:'grade'});
+  if(ROLES.indexOf(role)<0) E.push({f:'role'}); if(gradesOf(role).indexOf(String(grade))<0) E.push({f:'grade'});
   const seen={};
   L.forEach((it,i)=>{ it=it||{};
     if(VIEWS.indexOf(it.view)<0||seen[it.view]) E.push({f:'view',i:i}); else seen[it.view]=1;
@@ -50,6 +52,8 @@ const backoffMs=tries=>Math.min(Math.pow(2,tries||0),60)*60000;
 function canTry(b,now,force){ if(!b||b.state!=='queued') return false; if(b.until&&now<b.until) return false; if(force) return true;
   if(!b.tries) return true; return now>=(b.lastTry||0)+backoffMs(b.tries); }
 
+/* máy người dùng không lưu góp ý đã gửi (giáo viên quyết định 08/12/2026): chỉ giữ phiếu đang chờ gửi; dùng cả khi đọc dữ liệu cũ */
+const queueOnly=L=>(Array.isArray(L)?L:[]).filter(b=>b&&b.state==='queued'&&Array.isArray(b.items));
 /* giữ tối đa 50 phiếu: bỏ phiếu cũ nhất đã gửi / không hợp lệ trước; phiếu đang chờ không bị bỏ */
 function capBatches(L,max){ max=max||MAX_BATCHES; L=(L||[]).slice().sort((a,b)=>(a.at||0)-(b.at||0));
   while(L.length>max){ const k=L.findIndex(b=>b.state!=='queued'); if(k<0) break; L.splice(k,1); } return L; }
@@ -62,6 +66,6 @@ function inviteDue(ask,opens){ if(ask==='done'||ask==='never') return false;
   return ask.left>0&&opens>=ask.next; }
 function inviteAfterShow(ask,opens){ const left=(!ask||typeof ask!=='object')?INVITE_REMIND:ask.left-1; return {next:opens+INVITE_STEP, left:Math.max(0,left)}; }
 
-const L={VIEWS,ROLES,GRADES,TYPES,MAX_ITEMS,MAX_BODY,MAX_BATCHES,uuid,viewOf,isEmptyItem,prepare,validate,freeze,body,backoffMs,canTry,capBatches,pendingItems,inviteDue,inviteAfterShow};
+const L={VIEWS,ROLES,GRADES,GRADES_GV,GRADES_HS,TYPES,gradesOf,queueOnly,MAX_ITEMS,MAX_BODY,MAX_BATCHES,uuid,viewOf,isEmptyItem,prepare,validate,freeze,body,backoffMs,canTry,capBatches,pendingItems,inviteDue,inviteAfterShow};
 (typeof window!=='undefined'?window:globalThis).GOPY_LOGIC=L;
 })();

@@ -49,7 +49,9 @@ R({ id:'hoa.nt.vsepr', time:'cont', tscale:1, q:'Vì sao phân tử H₂O có d�
 /* 3. Tinh thể ion NaCl */
 const CRY={NaCl:{f:'NaCl',a:564,M:58.44,c:'Na⁺',an:'Cl⁻'},KCl:{f:'KCl',a:629,M:74.55,c:'K⁺',an:'Cl⁻'},MgO:{f:'MgO',a:421,M:40.30,c:'Mg²⁺',an:'O²⁻'}};
 const NA=6.022e23, rho=k=>4*CRY[k].M/(NA*Math.pow(CRY[k].a*1e-10,3));
-R({ id:'hoa.nt.tinh-the-nacl', time:'cont', tscale:1, q:'Trong tinh thể muối ăn, mỗi ion Na⁺ được bao quanh bởi bao nhiêu ion Cl⁻?',
+R({ id:'hoa.nt.tinh-the-nacl', time:'cont', tscale:1,
+  /* R6 của docs/ve-3d/SPEC.md: chỉ NaCl có mô hình trong Cấu trúc phân tử (KCl, MgO không) */
+  link:{l:'Mở trong Cấu trúc phân tử',ok:()=>!!(window.PHANTU&&PHANTU.open),when:p=>!!(window.PHANTU&&PHANTU.open)&&p.k==='NaCl',go:()=>PHANTU.open({crystal:{type:'nacl',n:2,count:false},title:'NaCl'})}, q:'Trong tinh thể muối ăn, mỗi ion Na⁺ được bao quanh bởi bao nhiêu ion Cl⁻?',
   params:[{k:'k',l:'Chất',opts:Object.keys(CRY).map(k=>[k,CRY[k].f]),def:'NaCl'},{k:'cnt',l:'Cách đếm ion trong ô mạng',opts:[['all','Hiện cả ô'],['corner','Tô ion ở đỉnh (×⅛)'],['face','Tô ion ở tâm mặt (×½)']],def:'all'}],
   qty:{a:{l:'Hằng số mạng a',u:'pm',dec:0},n:{l:'Số phân tử trong một ô mạng',dec:0},cn:{l:'Số phối trí',dec:0},rho:{l:'Khối lượng riêng',u:'g/cm³',dec:2}}, show:['a','n','cn','rho'], rec:{cols:['a','rho']},
   keepState(){},

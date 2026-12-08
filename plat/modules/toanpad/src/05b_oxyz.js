@@ -159,7 +159,7 @@ function drawExt3(f,X){
   if(f.type==='SF3'){ const ms=X.mesh&&X.mesh[f.id]; return ms?meshDraw3(ms,X,f):out; }
   if(f.type==='SEC3'){ const P=secPts3(f,M); if(!P) return out; const Q=P.map(pr); out.h=X.poly(Q,'usec'); P.forEach((p,i)=>{ out.h+=X.seg3(p,P[(i+1)%P.length],'usc'); }); out.hits=X.poly(Q,'fhit',' data-o="'+f.id+'"'); out.pk=X.poly(Q,'usec pk'); return out; }
   if(f.type==='PR3'){ const ps=f.ids.map(i=>M[i]&&M[i].p); if(ps.some(p=>!p)) return out; const nb=f.nb, B=ps.slice(0,nb), T=ps.slice(nb);
-    out.h=X.poly(B.map(pr),'uface')+X.poly(T.map(pr),'uface'); B.forEach((p,i)=>{ const j=(i+1)%nb; out.h+=X.seg3(p,B[j],'usf')+X.seg3(T[i],T[j],'usf')+X.seg3(p,T[i],'us'); hitL(p,T[i]); });
+    out.h=X.poly(B.map(pr),'uface')+X.poly(T.map(pr),'uface'); const S3s=X.seg3s||X.seg3; B.forEach((p,i)=>{ const j=(i+1)%nb; out.h+=S3s(p,B[j],'usf')+S3s(T[i],T[j],'usf')+S3s(p,T[i],'us'); hitL(p,T[i]); });
     out.hits+=X.poly(B.map(pr),'fhit',' data-o="'+f.id+'"'); out.pk=X.poly(B.map(pr),'uface pk')+X.poly(T.map(pr),'uface pk'); return out; }
   return out;
 }
@@ -392,9 +392,12 @@ $('#solidNetChk').addEventListener('change',netDraw3);
 /* danh sách lệnh (dựng lại sau khi thêm lệnh Oxyz) */
 $('#solidHelp').innerHTML='<span><b>Điểm:</b> <code>A = (1; 2; 3)</code> hoặc <code>A(1, 2, 3)</code>; tọa độ có thể là <code>sqrt(2)</code>, <code>3/2</code></span><span><b>Gọi đối tượng:</b> điểm <code>S</code>, đường thẳng <code>AB</code>, mặt phẳng <code>(ABC)</code>; đỉnh có dấu phẩy trên gõ <code>A\'</code></span><span><b>Đặt tên:</b> <code>I = TrungDiem(A, C)</code>, <code>H = HinhChieu(S, (ABC))</code></span>'+'<span><b>Phương trình (tọa độ Oxyz):</b> mặt phẳng <code>(P): 2x − y + 2z − 5 = 0</code> ; đường thẳng <code>d: x = 1 + t, y = 2 − t, z = 3t</code> hoặc <code>d: (x−1)/2 = (y+1)/1 = (z−3)/(−1)</code> hoặc <code>d: (x; y; z) = (1; 2; 3) + t(1; 0; −1)</code> ; mặt cầu <code>(S): (x−1)^2 + (y−2)^2 + z^2 = 9</code> ; vectơ (tên viết thường) <code>u = (1; 2; −2)</code> ; mặt cong <code>z = x^2 + y^2</code></span><span><b>Gọi đối tượng theo tên:</b> mặt phẳng, mặt cầu viết trong ngoặc <code>(P)</code>, <code>(S)</code>; đường thẳng, vectơ viết tên <code>d</code>, <code>u</code>; đặt tên khi dựng: <code>(Q) = MatPhangSongSong(A, (P))</code>, <code>Δ = DuongVuongGoc(A, (P))</code></span>'+SC.map(c=>'<span><code>'+esc(c[1])+'</code>'+(c[0][1]?' <span class="hint">('+esc(c[0][1])+')</span>':'')+'<br><span class="hint">'+esc(c[2])+'</span></span>').join('');
 
-/* ----- nhận lệnh từ phân hệ khác ({toanpad:'solid', fresh, cmds}; vd. hệ 3 ẩn của Giả lập máy tính: ba mặt phẳng và giao điểm).
+/* ----- nhận lệnh từ phân hệ khác ({toanpad:'solid', kind, d} hoặc {toanpad:'solid', fresh, cmds}; vd. hệ 3 ẩn của Giả lập máy tính: ba mặt phẳng và giao điểm).
    fresh: bắt đầu hình trống (chỉ có trục tọa độ); hoàn tác được về hình trước. Lệnh lỗi thì bỏ qua lệnh đó và báo. ----- */
 function solidImport(d){
+  /* {toanpad:'solid', kind, d}: mở đúng mẫu khối với kích thước d (chỉ khóa có trong SOL[kind].dims, số dương); một bước hoàn tác (R5 của docs/ve-3d/SPEC.md) */
+  if(d.kind){ const K=SOL[d.kind]; if(!K) return; solidSnap(); solidSet(d.kind); const v=d.d||{};
+    K.dims.forEach(m=>{ const x=Number(v[m[0]]); if(isFinite(x)&&x>0) so.d[m[0]]=x; }); renderDims(); solidModel(); refresh3(); return; }
   const cmds=(d.cmds||[]).map(String).filter(Boolean); if(!cmds.length) return;
   solidSnap(); if(d.fresh) solidSet('free');
   const bad=[]; cmds.forEach(c=>{ try{ runSolid(c); }catch(e){ bad.push(c); } });

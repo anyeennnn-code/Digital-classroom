@@ -14,7 +14,7 @@
      views:{macro(c,W,H,st,p,d,ctx), second(c,W,H,st,p,d,ctx), secondName}, card(p,d,lv) → html, graph(st,p,recs,lv) → tham số drawChart,
      rec:{cols:[khóa…], row?(st,p,d)}, sweep?:{k, vals:[…], l}, explain(st,p,d,lv,ctx) → [{t, warn?}], poe:[{q, opts:[[k,nhãn]], ans, why, mis}],
      apply:{t, table?:{cols:[…], rows:[[…]]}, q, opts:[[k,nhãn]], ans, why}, limits:[…], scale?(p) → chuỗi, casio?, toanpad?,
-     link?:{l, when() → có hiện nút không, go(p)} – nút xanh lá mở sang phân hệ khác (vd. Cấu trúc phân tử) } */
+     link?:{l, ok?() → phân hệ đích có trên trang, when(p) → có hiện nút không (theo tham số; đổi tham số thì cập nhật), go(p)} – nút xanh lá mở sang phân hệ khác (vd. Cấu trúc phân tử) } */
 (function(){
 const REG={}, T=(s,v)=>I18N.t(s,v);
 const FL=()=>window.PHS_FLAGS||{};
@@ -53,7 +53,7 @@ function layout(){ const sim=S.sim, it=S.it;
   +'<div class="mp2-main">'
    +'<div class="mp2-head"><h2 id="mp2Title">'+esc(T(window.MOPHONG?MOPHONG.title(it):it.n))+'</h2><span class="mpbadges">'+(it.fit==='mo_rong'?'<span class="mpb ext">'+esc(T('Mở rộng'))+'</span>':'')+'</span>'
     +'<span class="mp2-sp"></span><button type="button" class="btn" id="mp2Save">'+esc(T('Lưu cấu hình'))+'</button>'
-    +(sim.link&&sim.link.when()?'<button type="button" class="btn go" id="mp2Link">'+esc(T(sim.link.l))+'</button>':'')   // mở sang phân hệ khác (vd. Cấu trúc phân tử), chỉ khi phân hệ đó có trên trang
+    +(sim.link&&(sim.link.ok?sim.link.ok():sim.link.when(S.p))?'<button type="button" class="btn go" id="mp2Link"'+(sim.link.when(S.p)?'':' hidden')+'>'+esc(T(sim.link.l))+'</button>':'')   // mở sang phân hệ khác (vd. Cấu trúc phân tử), chỉ khi phân hệ đó có trên trang
     +(window.NOTEMATH?'<button type="button" class="btn go" id="mp2NM">'+esc(T('Chụp vào NoteMath'))+'</button>':'')
     +'</div>'
    +'<div class="mp2-bar">'
@@ -138,6 +138,7 @@ function z4(){ const sim=S.sim, el=$('#mpZ4'), lk=locked(); let h='<h3>'+esc(T('
     if(x.opts) return '<label class="mp2-par"><span>'+esc(T(x.l))+'</span><select data-k="'+x.k+'"'+(lk?' disabled':'')+'>'+x.opts.map(o=>'<option value="'+o[0]+'"'+(String(o[0])===String(v)?' selected':'')+'>'+esc(T(o[1]))+'</option>').join('')+'</select></label>';
     return '<label class="mp2-par"><span>'+esc(T(x.l))+' <b data-v="'+x.k+'">'+vn(v,x.dec||0)+(x.u?(x.u==='°'?'°':' '+x.u):'')+'</b></span><input type="range" data-k="'+x.k+'" min="'+x.min+'" max="'+x.max+'" step="'+x.step+'" value="'+v+'"'+(lk?' disabled':'')+'><small>'+vn(x.min,x.dec||0)+' · '+esc(T('mặc định'))+' '+vn(x.def,x.dec||0)+' · '+vn(x.max,x.dec||0)+'</small></label>'; }).join('')+'</div>';
   el.innerHTML=h;
+  const lkb=$('#mp2Link'); if(lkb&&sim.link) lkb.hidden=!sim.link.when(S.p); /* nút mở sang phân hệ khác theo tham số đang chọn (vd. chỉ NaCl) */
   $$('input[name=mpPred]',el).forEach(r=>r.onchange=()=>{ S.pred=r.value; renderAll(); });
   $$('.mp2-params [data-k]',el).forEach(inp=>{ const x=sim.params.find(z=>z.k===inp.dataset.k);
     const set=()=>{ S.p[x.k]=x.text?inp.value:x.opts?(isNaN(+inp.value)?inp.value:+inp.value):+inp.value; const b=$('[data-v="'+x.k+'"]',el); if(b) b.textContent=vn(S.p[x.k],x.dec||0)+(x.u?(x.u==='°'?'°':' '+x.u):''); if(sim.keepState&&!x.reset){ sim.keepState(S.st,S.p,x.k); } else reset(); after(); z3(); };
