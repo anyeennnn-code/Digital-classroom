@@ -49,11 +49,21 @@ const VIEWS = ['notemath', 'soan-de', 'mo-phong', 'phan-tu', 'thi-nghiem', 'stem
   await p.click('#fbBtn'); await p.waitForTimeout(200); let s = await st(p);
   check('TC-U1: mở hộp ở Thí nghiệm ảo → mục 1 là Thí nghiệm ảo, tiêu điểm ở Bạn là', s.open && s.view === 'thi-nghiem' && s.items === 1 && /^role-/.test(s.focus) && s.title === 'Góp ý cho BITEX EduHub', JSON.stringify(s));
   check('Danh sách phân hệ: 10 mục, không có Phiếu học tập', s.opts.length === 10 && !s.opts.includes('phieu') && s.opts.includes('khac'), s.opts.join(','));
+  // làm nổi bật hộp (phương án A + C): đầu hộp nền xanh chữ trắng, sao trên nền vàng, chấm màu theo loại; tương phản đủ
+  const hl = (p) => p.evaluate(() => { const rgb = (x) => { const n = x.match(/[\d.]+/g).slice(0, 3).map(Number); return /^color\(srgb/.test(x) ? n.map((v) => v * 255) : n; }, L = (a) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(a[0]) + 0.7152 * f(a[1]) + 0.0722 * f(a[2]); };
+    const cr = (a, b) => { const x = L(rgb(a)), y = L(rgb(b)); return +((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)).toFixed(2); };
+    const h = document.querySelector('.fb-head'), hs = getComputedStyle(h), g = hs.backgroundImage.match(/rgb\([^)]*\)/g) || [], t = getComputedStyle(document.getElementById('fbTitle')).color;
+    const st = document.querySelector('.fb-item.open .fb-stars'), cap = document.querySelector('.fb-item.open .fb-cap'), sb = getComputedStyle(st).backgroundColor;
+    const ch = Array.from(document.querySelectorAll('.fb-item.open .fb-chip[data-type]')), dots = ch.map((c) => getComputedStyle(c, '::before').backgroundColor);
+    return { icon: !!h.querySelector('.fb-hic svg'), grad: g.length >= 2, title: Math.min(...g.map((c) => cr(t, c))), capC: cap.textContent ? cr(getComputedStyle(cap).color, sb) : 99, starBg: sb !== 'rgba(0, 0, 0, 0)',
+      starW: Math.round(document.querySelector('.fb-item.open .fb-star svg').getBoundingClientRect().width), dots: new Set(dots).size, rows: new Set(ch.map((c) => Math.round(c.getBoundingClientRect().top))).size }; });
   // TC-U3: thiếu trường
   api.reqs = []; await p.click('#fbSend'); await p.waitForTimeout(200); s = await st(p);
   check('TC-U3: bấm Gửi khi thiếu → không gọi mạng; báo thiếu đối tượng, khối, sao, loại; tiêu điểm vào trường thiếu đầu tiên', api.reqs.length === 0 && s.errs.length === 4 && /đối tượng/.test(s.errs[0]) && /^role-/.test(s.focus), JSON.stringify(s));
   // TC-U13, U14, U15: nhiều mục
   await common(p, 'hs', '8'); await fillItem(p, { stars: 4, type: 'loi', text: 'Kéo dây vào ampe kế bị lệch' });
+  let H = await hl(p);
+  check('Phương án A + C (sáng): đầu hộp dải xanh có biểu tượng, tiêu đề trắng tương phản ≥ 4,5; sao 36 px trên nền vàng, chữ mức ≥ 4,5; 4 loại 4 màu chấm, một hàng ở 1440 px', H.icon && H.grad && H.title >= 4.5 && H.starBg && H.starW === 36 && H.capC >= 4.5 && H.dots === 4 && H.rows === 1, JSON.stringify(H));
   await p.click('.fb-add'); s = await st(p);
   check('TC-U13: + Thêm phân hệ → mục 1 thu gọn, mục 2 mở, ô Phân hệ không có phân hệ của mục 1', s.items === 2 && s.cols === 1 && s.openI === 1 && !s.opts.includes('thi-nghiem') && s.focus === 'view-1', JSON.stringify(s));
   await fillItem(p, { view: 'toan', type: 'khen' }); await p.click('.fb-add'); await fillItem(p, { view: 'stem', stars: 3, type: 'de-xuat' });
@@ -163,6 +173,8 @@ const VIEWS = ['notemath', 'soan-de', 'mo-phong', 'phan-tu', 'thi-nghiem', 'stem
     opt: document.querySelector('.fb-view option[value="toan"]').textContent, lab: Array.from(document.querySelectorAll('.fb-lab')).map((x) => x.textContent.replace('*', '').trim()).slice(0, 4) }; });
   check('TC-U10: English → nút Feedback, hộp tiếng Anh (Module, Rating, MathPad)', en === 'Feedback' && s.title === 'Feedback for BITEX EduHub' && box.opt === 'MathPad' && box.lab.join('|') === 'You are|Grade|Module|Rating', JSON.stringify({ en, t: s.title, box }));
   check('TC-U11: 360 px, tối → tấm trượt sát đáy, rộng hết màn hình, nền tối, trang không cuộn ngang', box.l >= 0 && box.r <= box.iw && box.b === box.ih && box.sw <= box.iw && /rgb\(([0-4]?\d),/.test(box.bg), JSON.stringify(box));
+  { await p.hover('.fb-item.open [data-star="2"]'); const H = await hl(p); await p.mouse.move(2, 2);
+    check('Phương án A + C (tối, 360 px): tiêu đề trắng trên dải xanh ≥ 4,5; chữ mức hài lòng vàng trên nền tối ≥ 4,5', H.title >= 4.5 && H.capC >= 4.5 && H.grad, JSON.stringify(H)); }
   await p.keyboard.press('ArrowRight'); await p.keyboard.press('Tab'); await p.selectOption('#fbGrade', '7');
   await p.focus('.fb-item.open .fb-star[tabindex="0"]'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight');
   await p.focus('.fb-item.open .fb-chip[tabindex="0"]'); await p.keyboard.press('ArrowRight');

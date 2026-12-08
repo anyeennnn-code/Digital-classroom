@@ -46,6 +46,10 @@
 - Mở hộp: tiêu điểm vào nhóm **Bạn là** (đã điền sẵn thì vào ô Mức hài lòng của mục đang mở). Đóng hộp: trả tiêu điểm về `#fbBtn`.
 - Đóng bằng Esc, nút Đóng, bấm nền mờ: **giữ nháp cả phiếu** (mọi mục).
 - Màu: hộp dùng màu nhấn chung của trang (`--accent`), không theo màu phân hệ đang mở.
+- Làm nổi bật (giáo viên chọn phương án A + C, 08/12/2026), màu cố định của hộp, không theo màu phân hệ:
+  - **A – đầu hộp**: dải chuyển màu xanh #1F5FD1 → #123E86 (tối #1D4FA8 → #132E66), ô biểu tượng góp ý 44 px nền trắng mờ, tiêu đề, dòng phụ và nút đóng chữ trắng (tương phản ≥ 4,5 : 1 với cả hai đầu dải).
+  - **C – mức hài lòng**: sao 36 px trên ô nền vàng nhạt (vàng #F59F00 pha 11 % vào `--surface`), sao đã chọn tô vàng; chữ mức (“Hài lòng”…) 15 px đậm màu #9A4F00 (tối #F7C25C), tương phản ≥ 4,5 : 1 với nền ô.
+  - **C – loại góp ý**: mỗi nút có chấm màu 8 px: Báo lỗi đỏ, Đề xuất tính năng xanh, Nội dung chưa đúng cam, Khen ngợi xanh lá; nút đang chọn thì chấm cùng màu chữ của nút. Chế độ tương phản cao (`forced-colors`) giữ chấm, đầu hộp thêm viền dưới.
 
 ### 5.2 Phần chung của phiếu (một lần, ở đầu hộp)
 
