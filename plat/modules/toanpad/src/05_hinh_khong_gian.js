@@ -248,7 +248,11 @@ function solidDraw(){
   const seg=(a,b,c,ex)=>'<line class="'+c+'" x1="'+f1(a[0])+'" y1="'+f1(a[1])+'" x2="'+f1(b[0])+'" y2="'+f1(b[1])+'"'+(ex||'')+'/>';
   const poly=(P,c,ex)=>'<polygon class="'+c+'" points="'+P.map(q=>f1(q[0])+','+f1(q[1])).join(' ')+'"'+(ex||'')+'/>';
   const MS3=meshList3(M,rad), MSL=Object.keys(MS3).map(k=>MS3[k]), zb=MSL.length?zbuf3(MSL):null, occ0=makeOcc(m), uo=userOcc3(M), occ=zb||uo?(p=>occ0(p)||(zb?zb(p):false)||(uo?uo(p):false)):occ0;
-  const seg3=(a,b,cls)=>{ const A=pr(a), B=pr(b); return segParts(a,b,occ,Math.hypot(B[0]-A[0],B[1]-A[1])).map(s=>s.h&&!showH?'':seg(pr(s.a),pr(s.b),cls+(s.h?' h':''))).join(''); };
+  const segO=(a,b,cls,oc)=>{ const A=pr(a), B=pr(b); return segParts(a,b,oc,Math.hypot(B[0]-A[0],B[1]-A[1])).map(s=>s.h&&!showH?'':seg(pr(s.a),pr(s.b),cls+(s.h?' h':''))).join(''); };
+  const seg3=(a,b,cls)=>segO(a,b,cls,occ);
+  /* phiên bản 118: khối tròn có sẵn (cầu, trụ, nón) coi như trong suốt với cạnh của hình chóp, lăng trụ tự dựng – hình nội tiếp giữ nét khuất
+     của chính nó; đoạn, đường, đa giác nằm trong khối tròn vẫn nét đứt (seg3) */
+  const occS=m.round?(zb||uo?(p=>(zb?zb(p):false)||(uo?uo(p):false)):(()=>false)):occ, seg3s=(a,b,cls)=>segO(a,b,cls,occS);
   const lineExt=(a,b)=>{ const u=V3.sub(b,a), w=V3.sub(a,so.c), A=V3.dot(u,u), Bq=2*V3.dot(u,w), R=rad*1.12, C=V3.dot(w,w)-R*R, D=Bq*Bq-4*A*C; if(A<1e-18) return [a,b]; if(D<=0) return [lerp3(a,b,-1),lerp3(a,b,2)]; const s=Math.sqrt(D); return [lerp3(a,b,(-Bq-s)/(2*A)),lerp3(a,b,(-Bq+s)/(2*A))]; };
   const hid=id=>!!so.hide[id];
   let h='', hits='', pk='';
@@ -282,18 +286,20 @@ function solidDraw(){
   const fHits=so.tool==='paint'&&!m.round?m.F.map((f,i)=>({i:i,f:f,v:vis[i]})).sort((a,b)=>a.v-b.v).map(o=>poly(o.f.map(v=>VP[v]),'fhit',' data-pf="b:'+o.f.join(',')+'"')).join(''):'';
   const eHits=(so.tool==='mid'||so.tool==='div')?m.E.filter(e=>!e.smooth&&m.names[e.a]&&m.names[e.b]).map(e=>seg(VP[e.a],VP[e.b],'ohit',' data-e="v'+e.a+',v'+e.b+'"')).join(''):'';
   // mặt vẽ thêm
-  const X3={pr:pr,seg:seg,seg3:seg3,poly:poly,lineExt:lineExt,f1:f1,showH:showH,M:M,rad:rad,cut:occ,mesh:MS3,fill:fill};
+  const X3={pr:pr,seg:seg,seg3:seg3,seg3s:seg3s,poly:poly,lineExt:lineExt,f1:f1,showH:showH,M:M,rad:rad,cut:occ,mesh:MS3,fill:fill};
   so.uf.forEach(f=>{ if(hid(f.id)) return; const xd=drawExt3(f,X3); if(xd){ h+=xd.h; hits+=xd.hits; if(so.pick===f.id) pk+=xd.pk; return; } const ok=f.ids.every(i=>M[i]); if(!ok) return; const ps=f.ids.map(i=>M[i].p);
     if(f.type==='plane'){ const q=planePatch(ps); if(q){ const Q=q.map(pr); h+=poly(Q,'uplane'); hits+=poly(Q,'fhit',' data-o="'+f.id+'"'); if(so.pick===f.id) pk+=poly(Q,'uplane pk'); } }
     else if(f.type==='sph'){ const s=sphOf(f,M); if(!s) return; const c=pr(s.c), r=s.r*so.k, cd=rot(s.c)[1], eq=Array.from({length:73},(_,i)=>{ const t=2*PI_*i/72; return add3(s.c,[s.r*Math.cos(t),s.r*Math.sin(t),0]); });
       h+='<circle class="ush" cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="'+f1(r)+'"/>'; for(let i=0;i<72;i++){ const fr=rot(lerp3(eq[i],eq[i+1],.5))[1]<=cd; if(fr||showH) h+=seg(pr(eq[i]),pr(eq[i+1]),'ush2'+(fr?'':' h')); }
       hits+='<circle class="ohit" data-o="'+f.id+'" cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="'+f1(r)+'"/>'; if(so.pick===f.id) pk+='<circle class="ush pk" cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="'+f1(r)+'"/>'; }
     else if(f.type==='sec'){ const S=sectionOf(ps); if(!S) return; const Q=S.pts.map(pr); h+=poly(Q,'usec'); S.pts.forEach((p,i)=>{ h+=seg3(p,S.pts[(i+1)%S.pts.length],'usc'); }); hits+=poly(Q,'fhit',' data-o="'+f.id+'"'); if(so.pick===f.id) pk+=poly(Q,'usec pk'); }
-    else if(f.type==='pyr'){ const base=ps.slice(1), Q=base.map(pr); h+=poly(Q,'uface'); base.forEach((p,i)=>{ h+=seg3(p,base[(i+1)%base.length],'usf'); h+=seg3(ps[0],p,'us'); }); hits+=poly(Q,'fhit',' data-o="'+f.id+'"'); base.forEach(p=>{ hits+=seg(pr(ps[0]),pr(p),'ohit',' data-o="'+f.id+'"'); }); if(so.pick===f.id){ pk+=poly(Q,'uface pk'); base.forEach(p=>{ pk+=seg(pr(ps[0]),pr(p),'us pk'); }); } }
+    else if(f.type==='pyr'){ const base=ps.slice(1), Q=base.map(pr); h+=poly(Q,'uface'); base.forEach((p,i)=>{ h+=seg3s(p,base[(i+1)%base.length],'usf'); h+=seg3s(ps[0],p,'us'); }); hits+=poly(Q,'fhit',' data-o="'+f.id+'"'); base.forEach(p=>{ hits+=seg(pr(ps[0]),pr(p),'ohit',' data-o="'+f.id+'"'); }); if(so.pick===f.id){ pk+=poly(Q,'uface pk'); base.forEach(p=>{ pk+=seg(pr(ps[0]),pr(p),'us pk'); }); } }
     else { const Q=ps.map(pr); h+=poly(Q,'uface'); ps.forEach((p,i)=>{ h+=seg3(p,ps[(i+1)%ps.length],'usf'); }); hits+=poly(Q,'fhit',' data-o="'+f.id+'"'); if(so.pick===f.id) pk+=poly(Q,'uface pk'); }
   });
   if((zb||uo)&&axes) h+=axesOver3(X3,L,loC);
-  m.E.forEach(e=>{ if(e.smooth){ if(vis[e.f[0]]!==vis[e.f[1]]) h+=seg(VP[e.a],VP[e.b],'e'); } else if(e.f.some(i=>vis[i])) h+=seg(VP[e.a],VP[e.b],'e'); });
+  /* Q1 (phiên bản 118): cạnh thấy được của khối có sẵn bị khối tự dựng đứng trước che thì phần đó nét đứt; không có khối tự dựng thì vẽ như cũ */
+  const eSeg=e=>uo?segParts(m.V[e.a],m.V[e.b],uo,Math.hypot(VP[e.b][0]-VP[e.a][0],VP[e.b][1]-VP[e.a][1])).map(s=>s.h&&!showH?'':seg(pr(s.a),pr(s.b),s.h?'eh':'e')).join(''):seg(VP[e.a],VP[e.b],'e');
+  m.E.forEach(e=>{ if(e.smooth){ if(vis[e.f[0]]!==vis[e.f[1]]) h+=eSeg(e); } else if(e.f.some(i=>vis[i])) h+=eSeg(e); });
   // đoạn, đường thẳng vẽ thêm
   so.us.forEach(u=>{ if(hid(u.id)||!M[u.a]||!M[u.b]) return; const a=M[u.a].p, b=M[u.b].p;
     if(u.k==='line'){ const e2=lineExt(a,b); h+=seg3(e2[0],e2[1],'usl'); hits+=seg(pr(e2[0]),pr(e2[1]),'ohit',' data-o="'+u.id+'"'); if(so.pick===u.id) pk+=seg(pr(e2[0]),pr(e2[1]),'usl pk'); }

@@ -159,7 +159,7 @@ function drawExt3(f,X){
   if(f.type==='SF3'){ const ms=X.mesh&&X.mesh[f.id]; return ms?meshDraw3(ms,X,f):out; }
   if(f.type==='SEC3'){ const P=secPts3(f,M); if(!P) return out; const Q=P.map(pr); out.h=X.poly(Q,'usec'); P.forEach((p,i)=>{ out.h+=X.seg3(p,P[(i+1)%P.length],'usc'); }); out.hits=X.poly(Q,'fhit',' data-o="'+f.id+'"'); out.pk=X.poly(Q,'usec pk'); return out; }
   if(f.type==='PR3'){ const ps=f.ids.map(i=>M[i]&&M[i].p); if(ps.some(p=>!p)) return out; const nb=f.nb, B=ps.slice(0,nb), T=ps.slice(nb);
-    out.h=X.poly(B.map(pr),'uface')+X.poly(T.map(pr),'uface'); B.forEach((p,i)=>{ const j=(i+1)%nb; out.h+=X.seg3(p,B[j],'usf')+X.seg3(T[i],T[j],'usf')+X.seg3(p,T[i],'us'); hitL(p,T[i]); });
+    out.h=X.poly(B.map(pr),'uface')+X.poly(T.map(pr),'uface'); const S3s=X.seg3s||X.seg3; B.forEach((p,i)=>{ const j=(i+1)%nb; out.h+=S3s(p,B[j],'usf')+S3s(T[i],T[j],'usf')+S3s(p,T[i],'us'); hitL(p,T[i]); });
     out.hits+=X.poly(B.map(pr),'fhit',' data-o="'+f.id+'"'); out.pk=X.poly(B.map(pr),'uface pk')+X.poly(T.map(pr),'uface pk'); return out; }
   return out;
 }

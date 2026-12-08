@@ -72,7 +72,7 @@ Trục Oz đi xuyên qua hình chóp tự dựng nhưng vẫn vẽ liền.
 - đoạn, đường thẳng, giao tuyến, thiết diện, trục vẽ thêm;
 - đường cong, đồ thị trong mặt Oxy của 05c (những gì vẽ qua `seg3` hoặc `X.cut`).
 
-Khối tự dựng **không** đổi cách vẽ cạnh của khối ban đầu (xem Câu hỏi Q1).
+Khối tự dựng **không** đổi cách vẽ cạnh của khối ban đầu (xem Câu hỏi Q1). *Đổi ở phiên bản 118: Q1 đã làm, xem mục 11.*
 
 **R1.7 – Ô “Nét đứt” (`#solidHidden`).** Bỏ chọn thì phần khuất của khối tự dựng không vẽ, giống khối ban đầu.
 
@@ -307,3 +307,18 @@ Khác spec ở R3: kéo **điểm** (không chỉ kéo xoay) cũng dùng lưới
 Sửa kiểm thử: mục “đoạn MN” của R1 trước đây dùng lệnh `MN` (không dựng đoạn), nên đếm nhầm cạnh của hình chóp; nay dùng `DoanThang(M, N)` và chỉ xét đường nằm trên MN.
 
 Khác spec ở R1: bộ kiểm độc lập bỏ qua cạnh **trùng hình chiếu** với cạnh khác (góc nhìn trên / trước / bên, ví dụ hai cạnh đáy trên và dưới của lăng trụ nhìn từ trên). Những cạnh này vẽ nét liền vì cạnh thấy được nằm đè lên, giống hình trong SGK.
+
+## 11. Phiên bản 118 (08/12/2026): Q1 và lỗi khối tròn có sẵn
+
+Giáo viên quyết định ngày 08/12/2026 (sau bản phân tích mức ảnh hưởng của Q1, Q2):
+1. Khối nội tiếp trong khối tròn **giữ nét khuất của chính nó**; mặt bao ngoài coi là trong suốt.
+2. Đoạn thẳng nằm trong khối tròn vẫn **nét đứt**.
+3. Làm Q1 và lỗi mới phát hiện; **bỏ qua Q2** (trụ, nón, cầu tự dựng vẫn không che đối tượng khác).
+
+| Mục | Trạng thái | Ghi chú |
+|---|---|---|
+| Q1 – khối tự dựng che cạnh khối có sẵn | Xong (08/12/2026), chưa xuất bản | Cạnh thấy được của khối có sẵn chia khúc theo `userOcc3` (`eSeg` trong `solidDraw`): phần bị hình chóp, lăng trụ tự dựng che vẽ nét đứt (`eh`). Không có khối tự dựng hoặc bỏ chọn Nét đứt thì vẽ như cũ – mốc hình 15 khối × 4 góc nhìn giống hệt |
+| Lỗi mới – khối tròn có sẵn che hết hình nội tiếp | Xong (08/12/2026), chưa xuất bản | Trước đây hình chóp nội tiếp khối cầu có sẵn vẽ nét đứt cả 6 cạnh (khối cầu “trong khối = khuất”), lăng trụ nội tiếp khối trụ 5/9 cạnh. Nay cạnh hình chóp, lăng trụ tự dựng dùng `seg3s`: khi khối có sẵn là khối tròn (`m.round`) thì bỏ phần che của khối tròn, chỉ giữ bộ đệm mặt cong và khối tự dựng. Đoạn, đường, đa giác vẫn dùng `seg3` nên nằm trong khối tròn là nét đứt (quyết định 2) |
+| Q2 | Không làm (giáo viên quyết định 08/12/2026) | Trụ, nón, cầu tự dựng vẫn chỉ tự xử lí nét khuất của đáy, không che đối tượng khác, cũng không làm ẩn cạnh của hình nội tiếp |
+
+Kiểm thử `tests/t_ve3d.js` (44): mái hình chóp trên hình hộp có sẵn và lăng trụ đứng trước hình hộp – cạnh hộp khớp bộ kiểm độc lập ở góc nhìn chuẩn và 2 góc kéo (ở góc nhìn trên / trước / bên cạnh trước và sau của hộp chiếu trùng nhau nên bỏ); hình chóp nội tiếp khối cầu có sẵn, lăng trụ nội tiếp khối trụ có sẵn khớp bộ kiểm chỉ tính chính khối đó ở 6 góc nhìn; khối cầu có sẵn và mặt cầu tự dựng cho cùng nét cạnh hình chóp; đoạn thẳng trong khối cầu có sẵn vẫn nét đứt; bỏ chọn Nét đứt thì không vẽ phần cạnh hộp bị che.

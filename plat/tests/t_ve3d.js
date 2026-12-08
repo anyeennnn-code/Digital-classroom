@@ -91,7 +91,7 @@ function edgeState(a, b, solids, yaw, pitch) {
     // vị trí trên hình của điểm tự dựng: chấm tròn .up đứng ngay trước nhãn .upt
     const ptsOnSvg = () => page.$$eval('#solidSvg text:not(.axx)', (L) => { const o = {}; L.forEach((t) => { const c = t.previousElementSibling; if (c && c.tagName === 'circle') o[t.textContent.trim()] = [+c.getAttribute('cx'), +c.getAttribute('cy')]; }); return o; });
     // các đoạn của lớp cls (cả '… h') trên hình
-    const segs = (cls) => page.$$eval('#solidSvg line', (L, cls) => L.filter((l) => cls.some((c) => l.classList.contains(c)) && !l.classList.contains('pk')).map((l) => ({ a: [+l.getAttribute('x1'), +l.getAttribute('y1')], b: [+l.getAttribute('x2'), +l.getAttribute('y2')], h: l.classList.contains('h') })), cls);
+    const segs = (cls) => page.$$eval('#solidSvg line', (L, cls) => L.filter((l) => cls.some((c) => l.classList.contains(c)) && !l.classList.contains('pk')).map((l) => ({ a: [+l.getAttribute('x1'), +l.getAttribute('y1')], b: [+l.getAttribute('x2'), +l.getAttribute('y2')], h: l.classList.contains('h') || l.classList.contains('eh') })), cls);
     // trạng thái của cạnh PQ trên hình: các đoạn nằm trên PQ (sai lệch ≤ 1,5 px)
     function stateOnSvg(P, Q, S) {
       const dx = Q[0] - P[0], dy = Q[1] - P[1], L = Math.hypot(dx, dy) || 1, on = (p) => Math.abs((p[0] - P[0]) * dy - (p[1] - P[1]) * dx) / L <= 1.5;
@@ -102,11 +102,11 @@ function edgeState(a, b, solids, yaw, pitch) {
       return hl > 0.03 * L && vl > 0.03 * L ? 'm' : hl > vl ? 'h' : 'v';
     }
     // vị trí điểm lấy theo chấm tròn đứng ngay trước nhãn
-    async function verify(name, solids, coords, edges, angs) {
+    async function verify(name, solids, coords, edges, angs, cls) {
       let bad = [];
       for (const [vn, yaw, pitch, act] of angs) {
         await act();
-        const S = await segs(['us', 'usf']), lab = await ptsOnSvg();
+        const S = await segs(cls || ['us', 'usf']), lab = await ptsOnSvg();
         const at = (n) => lab[n];
         for (const [p, q] of edges) {
           const P0 = at(p), Q0 = at(q); if (!P0 || !Q0 || Math.hypot(Q0[0] - P0[0], Q0[1] - P0[1]) < 3) continue; // cạnh chiếu thành một điểm
@@ -196,6 +196,61 @@ function edgeState(a, b, solids, yaw, pitch) {
     console.log('   (3 khối tự dựng: ' + ms.toFixed(2) + ' ms mỗi lần vẽ)');
     check('Tốc độ: 3 khối tự dựng vẽ dưới 6 ms mỗi lần (R1 mục 9)', ms < 6, ms.toFixed(2));
 
+
+    /* ===== Phiên bản 118: Q1 (khối tự dựng che cạnh khối có sẵn) và khối tròn có sẵn trong suốt với khối nội tiếp ===== */
+    {
+      const BX = { A: [0, 0, 0], B: [4, 0, 0], C: [4, 3, 0], D: [0, 3, 0], 'A′': [0, 0, 2.5], 'B′': [4, 0, 2.5], 'C′': [4, 3, 2.5], 'D′': [0, 3, 2.5] };
+      const boxS = { pr: [BX.A, BX.B, BX.C, BX.D], top: [BX['A′'], BX['B′'], BX['C′'], BX['D′']] };
+      const ANG3 = ANGS.slice(0, 1).concat(ANGS.slice(4));
+      const EB = [['A', 'B'], ['B', 'C'], ['C', 'D'], ['D', 'A'], ['A′', 'B′'], ['B′', 'C′'], ['C′', 'D′'], ['D′', 'A′'], ['A', 'A′'], ['B', 'B′'], ['C', 'C′'], ['D', 'D′']];
+      // mái nhà: hình chóp tự dựng trên mặt trên của hình hộp có sẵn
+      await page.selectOption('#solidKind', 'box'); await page.waitForTimeout(60);
+      const RF = { E: [0, 0, 2.5], F: [4, 0, 2.5], G: [4, 3, 2.5], H: [0, 3, 2.5], S: [2, 1.5, 5] };
+      for (const n of 'EFGHS') await run(n + '=(' + RF[n].join(';') + ')');
+      const mr = await run('HinhChop(S, EFGH)');
+      check('Q1: dựng mái hình chóp trên hình hộp có sẵn', /Hình chóp/.test(mr), mr);
+      const solR = [boxS, { pyr: [RF.S, RF.E, RF.F, RF.G, RF.H] }];
+      await verify('Q1: cạnh hình hộp có sẵn bị mái che là nét đứt, khớp bộ kiểm độc lập (góc nhìn chuẩn và 2 góc kéo – ở góc nhìn trên / trước / bên cạnh trước và sau của hộp chiếu trùng nhau)', solR, BX, EB, ANG3, ['e', 'eh']);
+      await verify('Q1: cạnh mái (hình chóp tự dựng) khớp bộ kiểm độc lập ở 6 góc nhìn', solR, RF, [['S', 'E'], ['S', 'F'], ['S', 'G'], ['S', 'H']], ANGS);
+      // lăng trụ tự dựng đứng trước hình hộp có sẵn
+      await page.selectOption('#solidKind', 'box'); await page.waitForTimeout(60);
+      const LT = { E: [1, -3, 0], F: [3, -3, 0], G: [2, -1.5, 0] };
+      for (const n of 'EFG') await run(n + '=(' + LT[n].join(';') + ')');
+      await run('LangTru(EFG, 4)');
+      const LTb = Object.assign({}, LT); 'EFG'.split('').forEach((n) => { LTb[n + '′'] = [LT[n][0], LT[n][1], 4]; });
+      const solL = [boxS, { pr: [LT.E, LT.F, LT.G], top: [LTb['E′'], LTb['F′'], LTb['G′']] }];
+      await verify('Q1: lăng trụ tự dựng đứng trước hình hộp có sẵn: cạnh hộp bị che là nét đứt (3 góc nhìn)', solL, BX, EB, ANG3, ['e', 'eh']);
+      await page.uncheck('#solidHidden'); await page.waitForTimeout(40);
+      const offQ = await page.$$eval('#solidSvg .h, #solidSvg .eh', (L) => L.length);
+      check('Q1: bỏ chọn Nét đứt thì không vẽ phần cạnh hộp bị che', offQ === 0, String(offQ));
+      await page.check('#solidHidden'); await page.waitForTimeout(40);
+      // khối tròn có sẵn coi như trong suốt với hình chóp, lăng trụ tự dựng nội tiếp
+      await page.selectOption('#solidKind', 'sph'); await page.waitForTimeout(60);
+      const IN = { S: [0, 0, 2.5], E: [-1.5, -1.5, -1], F: [1.5, -1.5, -1], G: [1.5, 1.5, -1], H: [-1.5, 1.5, -1] };
+      for (const n of 'EFGHS') await run(n + '=(' + IN[n].join(';') + ')');
+      await run('HinhChop(S, EFGH)');
+      const EIN = [['S', 'E'], ['S', 'F'], ['S', 'G'], ['S', 'H'], ['E', 'F'], ['F', 'G'], ['G', 'H'], ['H', 'E']];
+      await verify('Khối cầu có sẵn: hình chóp nội tiếp giữ nét khuất của chính nó (6 góc nhìn)', [{ pyr: [IN.S, IN.E, IN.F, IN.G, IN.H] }], IN, EIN, ANGS);
+      await view('std');
+      const sphSame = await page.$$eval('#solidSvg line', (L) => L.filter((l) => (l.classList.contains('us') || l.classList.contains('usf')) && !l.classList.contains('pk')).map((l) => l.getAttribute('class')).sort().join());
+      await page.selectOption('#solidKind', 'free'); await page.waitForTimeout(60);
+      for (const n of 'EFGHS') await run(n + '=(' + IN[n].join(';') + ')');
+      await run('HinhChop(S, EFGH)'); await run('O=(0;0;0)'); await run('MatCau(O, 3)'); await view('std');
+      const freeSame = await page.$$eval('#solidSvg line', (L) => L.filter((l) => (l.classList.contains('us') || l.classList.contains('usf')) && !l.classList.contains('pk')).map((l) => l.getAttribute('class')).sort().join());
+      check('Khối cầu có sẵn và mặt cầu tự dựng: cạnh hình chóp nội tiếp vẽ như nhau', sphSame === freeSame, sphSame + ' ⇄ ' + freeSame);
+      await page.selectOption('#solidKind', 'cyl'); await page.waitForTimeout(60);
+      const CY = { E: [-1, -1, 0.5], F: [1.5, -0.5, 0.5], G: [0, 1.5, 0.5] };
+      for (const n of 'EFG') await run(n + '=(' + CY[n].join(';') + ')');
+      await run('LangTru(EFG, 3)');
+      const CYb = Object.assign({}, CY); 'EFG'.split('').forEach((n) => { CYb[n + '′'] = [CY[n][0], CY[n][1], 3.5]; });
+      await verify('Khối trụ có sẵn: lăng trụ nội tiếp giữ nét khuất của chính nó (6 góc nhìn)', [{ pr: [CY.E, CY.F, CY.G], top: [CYb['E′'], CYb['F′'], CYb['G′']] }], CYb, E2.map(([p, q]) => [p.replace('A', 'E').replace('B', 'F').replace('C', 'G'), q.replace('A', 'E').replace('B', 'F').replace('C', 'G')]), ANGS);
+      // đoạn thẳng nằm trong khối tròn có sẵn vẫn là nét đứt
+      await page.selectOption('#solidKind', 'sph'); await page.waitForTimeout(60);
+      for (const c of ['M=(-1;0;0)', 'N=(1;1;1)', 'DoanThang(M, N)']) await run(c);
+      await view('std');
+      const segIn = await page.$$eval('#solidSvg line', (L) => L.filter((l) => l.classList.contains('us') && !l.classList.contains('pk')).map((l) => l.classList.contains('h')));
+      check('Đoạn thẳng nằm trong khối cầu có sẵn vẫn là nét đứt', segIn.length > 0 && segIn.every((x) => x), JSON.stringify(segIn));
+    }
 
     /* ===== R2: chỗ chuyển nét liền → nét đứt ===== */
     // chỗ chuyển mong đợi trên đoạn MN: lấy mẫu dày theo bộ kiểm độc lập rồi chia đôi; trả tham số t

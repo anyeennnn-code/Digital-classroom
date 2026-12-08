@@ -175,4 +175,9 @@ Quy tắc khi thêm nội dung:
   - nút màu xanh lá `.btn.go`; nút chỉ hiện khi phân hệ đích có trên trang và tham số đang chọn có mô hình tương ứng.
 - Không viết bộ vẽ 3D thứ tư; không chép mô hình của phân hệ này sang phân hệ kia.
 - Chỉnh ToánPad – Hình không gian thì chạy `tests/t_ve3d.js`: hình đứng yên của 15 khối có sẵn và 9 mặt cong phải giống hệt mốc trong `tests/fixtures/ve3d-svg` (cố ý đổi hình thì ghi lại bằng `--ghi` và ghi lí do).
+- Nét khuất trong ToánPad (phiên bản 118, giáo viên quyết định 08/12/2026):
+  - khối tự dựng (hình chóp, lăng trụ) che được cạnh của khối có sẵn: phần bị che là nét đứt;
+  - khối nội tiếp trong khối tròn (cầu, trụ, nón) giữ nét khuất của chính nó, mặt bao ngoài coi là trong suốt;
+  - đoạn, đường, đa giác nằm trong khối tròn là nét đứt;
+  - trụ, nón, cầu **tự dựng** không che đối tượng khác (Q2 không làm).
 - Hình mặt cong khi kéo xoay, tự xoay được phép thưa hơn; mọi đường xuất hình (Tải PNG, Tải SVG, Gửi sang NoteMath, Soạn đề) phải đủ mật độ.
