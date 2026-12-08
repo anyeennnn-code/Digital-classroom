@@ -15,6 +15,7 @@
         "de_editor"
     ],
     "tests": [
-        "tests/t_soande.js"
+        "tests/t_soande.js",
+        "tests/t_baomat.js"
     ]
 }

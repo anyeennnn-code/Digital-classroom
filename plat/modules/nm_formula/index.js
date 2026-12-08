@@ -32,7 +32,8 @@ function loadMathJax() {
   mjPromise = new Promise((resolve, reject) => {
     const timer = setTimeout(() => { mjPromise = null; reject(new Error('quá thời gian tải')); }, 20000);
     window.MathJax = {
-      tex: { packages: { '[+]': ['mhchem', 'ams', 'cancel', 'color'] } },
+      // an toàn: gỡ gói html của TeX (\href, \class, \cssId, \style); cùng cấu hình với Soạn đề (de_math)
+      tex: { packages: { '[+]': ['mhchem', 'ams', 'cancel', 'color'], '[-]': ['html'] } },
       svg: { fontCache: 'none' },
       startup: { typeset: false, ready() { window.MathJax.startup.defaultReady(); window.MathJax.startup.promise.then(() => { clearTimeout(timer); resolve(window.MathJax); }); } },
     };
@@ -44,6 +45,14 @@ function loadMathJax() {
   window.__phsMJ = mjPromise;
   return mjPromise;
 }
+/** Lớp bảo vệ thứ hai: gỡ liên kết, thuộc tính sự kiện on…, url(…) khỏi hình công thức (công thức từ sổ người khác gửi không chạy được mã). */
+function cleanSvg(s) {
+  s.querySelectorAll('a').forEach((a) => { while (a.firstChild) a.parentNode.insertBefore(a.firstChild, a); a.remove(); });
+  [s, ...s.querySelectorAll('*')].forEach((el) => { [...el.attributes].forEach((at) => { const n = at.name.toLowerCase(), v = at.value || '';
+    if (n.startsWith('on') || n === 'href' || n === 'xlink:href' || n === 'src' || (n === 'style' && /url\s*\(|expression|javascript:/i.test(v))) el.removeAttribute(at.name); }); });
+  s.querySelectorAll('script,foreignObject,iframe,object,embed').forEach((x) => x.remove());
+  return s;
+}
 /** LaTeX → { svg (chuỗi, đã tô màu), w, h } theo cỡ chữ fontPx. */
 async function renderTex(tex, color, fontPx) {
   const MJ = await loadMathJax();
@@ -52,6 +61,7 @@ async function renderTex(tex, color, fontPx) {
   if (!svgEl) throw new Error('MathJax không trả về hình');
   const err = svgEl.querySelector('[data-mjx-error]');
   if (err) throw new Error(err.getAttribute('data-mjx-error'));
+  cleanSvg(svgEl);
   svgEl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   let svg = svgEl.outerHTML.replace(/currentColor/g, color);
   const { w, h } = svgSize(svg, fontPx);

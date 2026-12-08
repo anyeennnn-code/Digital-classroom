@@ -3,7 +3,9 @@
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const COL=['#2F6FE4','#D9482B','#1E9E6A','#9A4BD6'], AX='#7C8AA0';
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* tin nhắn chỉ nhận từ trang đã nhúng ToánPad (window.parent); mở riêng thì parent là chính nó – trang lạ không gửi lệnh được */
+const fromHost=e=>!!e&&e.source===window.parent;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));   /* thoát cả nháy đơn: an toàn cả khi thuộc tính viết bằng nháy đơn */
 function fmt(v,d){ if(typeof v!=='number'||!isFinite(v)) return '—'; let r=+v.toFixed(d==null?4:d); if(Object.is(r,-0)) r=0; return String(r).replace('.',',').replace('-','−'); }
 const hasLib=n=>typeof window[n]!=='undefined';
 

@@ -45,7 +45,7 @@ const TPDE=(function(){
     const end=e=>{ if(!st||e.pointerId!==st.id) return; st.x=e.clientX; st.y=e.clientY; st.done=true; if(st.started){ post({ de:'drag-end', x:e.clientX, y:e.clientY }); st=null; } };
     drag.addEventListener('pointerup',end);
     drag.addEventListener('pointercancel',e=>{ if(!st||e.pointerId!==st.id) return; if(st.started) post({ de:'drag-cancel' }); st=null; }); }
-  window.addEventListener('message',e=>{ const d=e.data; if(!d||typeof d!=='object'||!d.toanpad) return;
+  window.addEventListener('message',e=>{ if(!fromHost(e)) return; const d=e.data; if(!d||typeof d!=='object'||!d.toanpad) return;
     try{
       if(d.toanpad==='getScene') post({ de:'scene', reqId:d.reqId, state:getScene() });
       else if(d.toanpad==='setScene'){ setScene(d.state); linked=d.figureId||null; post({ de:'scene-set', reqId:d.reqId, ok:true }); }

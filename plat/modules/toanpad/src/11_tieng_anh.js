@@ -31,7 +31,7 @@ function enApply(){ document.documentElement.lang=tpLang==='en'?'en':'vi'; enNod
 function setTpLang(l){ l=l==='en'?'en':'vi'; if(l===tpLang) return; tpLang=l; enApply(); }
 window.TPLang=setTpLang;
 const T=s=>tpLang==='en'&&EN[s]!=null?EN[s]:s;
-window.addEventListener('message',e=>{ const d=e.data; if(d&&d.toanpad==='lang') setTpLang(d.lang); if(d&&d.toanpad==='theme') setTpTheme(d.theme); });
+window.addEventListener('message',e=>{ if(!fromHost(e)) return; const d=e.data; if(d&&d.toanpad==='lang') setTpLang(d.lang); if(d&&d.toanpad==='theme') setTpTheme(d.theme); });
 /* giao diện sáng/tối theo BITEX EduHub (store 'theme' = localStorage phs.theme; trang chính gửi { toanpad:'theme' }) */
 function setTpTheme(v){ const r=document.documentElement; if(v==='light'||v==='dark') r.dataset.theme=v; else r.removeAttribute('data-theme'); }
 try{ const v=JSON.parse(localStorage.getItem('phs.theme')||'null'); if(v) setTpTheme(v); }catch(e){}

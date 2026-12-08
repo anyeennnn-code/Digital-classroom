@@ -190,7 +190,7 @@ window.TPUI=TPUI;
 
 /* Hướng dẫn lần đầu (module tour của trang chính) hỏi vị trí các vùng bên trong ToánPad: {toanpad:'rects', id, sels:[…], scroll?}
    → trả {tprects:id, rects:[[x, y, w, h] | null]} theo tọa độ trong khung. Chỉ trả vị trí, không đọc nội dung. */
-addEventListener('message',e=>{ const d=e.data; if(!d||d.toanpad!=='rects'||!Array.isArray(d.sels)||!e.source) return;
+addEventListener('message',e=>{ if(!fromHost(e)) return; const d=e.data; if(!d||d.toanpad!=='rects'||!Array.isArray(d.sels)||!e.source) return;
   const vis=el=>{ const r=el.getBoundingClientRect(); return r.width>4&&r.height>4&&!el.closest('[hidden]'); };
   const pick=sel=>{ try{ return [...document.querySelectorAll(sel)].find(vis)||null; }catch(err){ return null; } };
   if(d.scroll){ const el=pick(d.scroll); if(el) try{ el.scrollIntoView({block:'nearest',inline:'nearest'}); }catch(err){} }

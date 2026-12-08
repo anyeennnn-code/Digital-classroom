@@ -24,7 +24,8 @@
         "tests/t_toanpad_oxyz.js",
         "tests/t_toanpad_geo.js",
         "tests/t_toanpad_ui.js",
-        "tests/t_ve3d.js"
+        "tests/t_ve3d.js",
+        "tests/t_baomat.js"
     ],
     "toanpad": {
         "trang": "src/trang.html",
