@@ -179,6 +179,19 @@ const VIEWS = ['notemath', 'soan-de', 'mo-phong', 'phan-tu', 'thi-nghiem', 'stem
   check('Điện thoại 400 px: lời mời là dải ở đáy màn hình, không cuộn ngang', strip && strip.strip && strip.l >= 0 && strip.r <= strip.iw && strip.b <= strip.ih && strip.sw <= strip.iw, JSON.stringify(strip));
   await p.close();
 
+  // Q2 (mục 8.2): nút góp ý riêng của bản giả lập BITEX bị ẩn ở cả hai model, các tiện ích khác vẫn hiện
+  { const q = await open({ hash: 'may-tinh', wait: 600 });
+    const emuFb = async (model, sel, other) => { if (model) await q.evaluate((m) => window.CALC_EMU.select(m), model);
+      await q.waitForFunction((s) => { const f = document.getElementById('emuFrame'); const d = f && f.contentDocument; return d && d.readyState === 'complete' && d.querySelector(s); }, sel, { timeout: 15000 });
+      await q.waitForTimeout(300);
+      return q.evaluate(([s, o]) => { const d = document.getElementById('emuFrame').contentDocument, el = d.querySelector(s), ot = d.querySelector(o);
+        return { has: !!el, hidden: !!el && d.defaultView.getComputedStyle(el).display === 'none', other: !!ot && d.defaultView.getComputedStyle(ot).display !== 'none', style: !!d.getElementById('phsNoFb') }; }, [sel, other]); };
+    const a = await emuFb(null, '#feedback-open', '#keylog-button');
+    check('Q2: fx-580VN X – nút “Gửi góp ý và ảnh” của BITEX bị ẩn, Nhật ký phím vẫn hiện', a.has && a.hidden && a.other && a.style, JSON.stringify(a));
+    const c = await emuFb('fx880plus', '[data-panel="feedback-panel"]', '#keylog-button');
+    check('Q2: fx-880BTG PLUS – mục “Gửi góp ý và ảnh” trong Tiện ích bị ẩn, Nhật ký phím vẫn hiện', c.has && c.hidden && c.other && c.style, JSON.stringify(c));
+    await q.evaluate(() => window.CALC_EMU.select('fx580vnx')); await q.close(); }
+
   // TC-U20: trang không có module gopy (dựng --only video) → không có nút, hộp
   if (fs.existsSync(path.join(D, 'm_video.html'))) { p = await open({ url: BASE + 'm_video.html', hash: 'video' }); api.reqs = [];
     check('TC-U20: trang không có module gopy → không có nút, hộp, yêu cầu mạng nào', !(await p.$('#fbBtn')) && !(await p.$('#fbDlg')) && api.reqs.length === 0); await p.close(); }

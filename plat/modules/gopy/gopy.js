@@ -235,8 +235,19 @@ function startInvite(){ if(!lsOK) return; opens=(+store.get('fb.opens',0)||0)+1;
   if(!G.inviteDue(store.get('fb.ask',null),opens)) return;
   const c=conf(), d=c&&c.inviteDelayMs>=0?+c.inviteDelayMs:20000; setTimeout(PHS.guard('gopy',showInvite,'lời mời'),d); }
 
+/* ----- ẩn nút góp ý riêng của bản giả lập BITEX (spec mục 8.2, Q2) -----
+   Biểu mẫu Netlify của bản giả lập không gửi được khi chạy trong trang; góp ý dồn về nút chung.
+   Chỉ chèn CSS vào tài liệu của khung emu/<model>/ (cùng nguồn), không sửa tệp của BITEX.
+   fx-580VN X: #feedback-open; fx-880BTG PLUS: nút data-panel="feedback-panel" trong menu Tiện ích. */
+const EMU_FB_CSS='#feedback-open,[data-panel="feedback-panel"],#feedback-dialog,#feedback-panel{display:none!important}';
+function hideEmuFb(f){ if(!f||f.tagName!=='IFRAME') return; const src=f.getAttribute('src')||''; if(!/(^|\/)emu\//.test(src)) return;
+  let d=null; try{ d=f.contentDocument; }catch(e){ return; } if(!d||!d.head||d.getElementById('phsNoFb')) return;
+  const st=d.createElement('style'); st.id='phsNoFb'; st.textContent=EMU_FB_CSS; d.head.appendChild(st); }
+function watchEmu(){ document.addEventListener('load',e=>{ try{ hideEmuFb(e.target); }catch(err){ PHS.err('gopy',err,'ẩn góp ý bản giả lập'); } },true);
+  $$('iframe').forEach(f=>{ try{ hideEmuFb(f); }catch(e){} }); }
+
 /* ----- khởi động ----- */
-function start(){ dlg=$('#fbDlg'); mountButton(); if(!dlg) return;
+function start(){ dlg=$('#fbDlg'); mountButton(); watchEmu(); if(!dlg) return;
   dlg.addEventListener('click',PHS.guard('gopy',onClick,'hộp góp ý')); dlg.addEventListener('change',PHS.guard('gopy',onChange,'hộp góp ý'));
   dlg.addEventListener('input',PHS.guard('gopy',onInput,'hộp góp ý')); dlg.addEventListener('keydown',PHS.guard('gopy',onKey,'hộp góp ý'));
   dlg.addEventListener('mouseover',PHS.guard('gopy',onHover,'hộp góp ý')); dlg.addEventListener('mouseout',PHS.guard('gopy',onOut,'hộp góp ý'));

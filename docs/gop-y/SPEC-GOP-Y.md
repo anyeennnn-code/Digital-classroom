@@ -287,7 +287,7 @@ Kiểm thử hàm thuần `tests/t_gopy.mjs` (node --test): kiểm tra phiếu, 
 | # | Câu hỏi | Đề xuất |
 |---|---|---|
 | Q1 | Thời gian khóa nút Gửi sau khi gửi (mục 5.6), phải khớp ngưỡng máy chủ | 30 giây |
-| Q2 | Ẩn nút góp ý riêng của bản giả lập BITEX (mục 8.2) | Có, cần BITEX đồng ý |
+| ~~Q2~~ | Ẩn nút góp ý riêng của bản giả lập BITEX (mục 8.2) | **Đã chốt 08/12/2026: ẩn** (cả fx-580VN X và fx-880BTG PLUS) |
 | ~~Q3~~ | Thêm bước Góp ý vào hướng dẫn lần đầu | **Đã chốt 07/12/2026: không** |
 | ~~Q4~~ | Có hỏi góp ý chủ động | **Đã chốt 07/12/2026: có, sau 3 lần mở trang** (mục 5.9) |
 | Q5 | Chi tiết lời mời: chờ 20 giây sau khi mở, Để sau hỏi lại sau mỗi 3 lần mở, tối đa 2 lần nhắc, đã gửi góp ý thì không mời nữa | Như mục 5.9; An Yênnn sửa nếu muốn khác |
@@ -302,4 +302,5 @@ Những điểm đặc tả chưa nói rõ, đã chọn khi làm phía trình du
 - **Gửi lại**: lỗi máy chủ (5xx) tăng `tries` (lùi min(2^tries, 60) phút); mất mạng không tăng `tries`, gửi lại ngay khi có sự kiện `online`. Nút “Gửi lại ngay” vẫn tôn trọng `retry_after` của lỗi 429.
 - **Bản dịch tiếng Anh** để trong `gopy/en.js` dạng từ điển riêng `window.GOPY_EN`, tra trước `I18N`, vì một số câu ngắn (“Phân hệ”) đã có bản dịch khác ở nơi khác.
 - **Chân thanh phân hệ**: thêm nút làm thanh 10 phân hệ phải cuộn ở màn cao 768 px; nên khi rộng ≥ 901 px và cao ≤ 820 px, ba nút Hướng dẫn, Góp ý, Cài đặt gọn thành một hàng nút biểu tượng (chữ chỉ ẩn bằng cỡ chữ 0, trình đọc màn hình vẫn đọc tên nút).
-- **Chưa làm**: Q2 (ẩn nút góp ý riêng của bản giả lập BITEX) – chờ quyết định; phần máy chủ và trang quản trị (Spec 2).
+- **Ẩn nút góp ý của bản giả lập BITEX** (Q2, 08/12/2026): `gopy.js` bắt sự kiện `load` của mọi khung có `src` chứa `emu/` (phân hệ Giả lập, khung bên phải `#calcSideFrame`, khung bên cạnh NoteMath) và chèn CSS ẩn `#feedback-open` (fx-580VN X), `[data-panel="feedback-panel"]` (fx-880BTG PLUS) cùng hộp góp ý của bản giả lập. Không sửa tệp của BITEX; tắt module `gopy` thì nút của BITEX hiện lại. Lối vào góp ý thay thế trong phân hệ Giả lập máy tính: chờ An Yênnn chọn phương án.
+- **Chưa làm**: phần máy chủ và trang quản trị (Spec 2).
