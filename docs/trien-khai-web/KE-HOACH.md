@@ -1,6 +1,6 @@
-# Kế hoạch đưa BITEX EduHub lên web (Vercel + Supabase) — bản 1, chờ duyệt
+# Kế hoạch đưa BITEX EduHub lên web (Vercel + Supabase) — bản 2, chờ duyệt
 
-*Ngày 09/12/2026. Người duyệt: An Yênnn. Chưa sửa mã nào; mọi mục dưới đây là đề xuất.*
+*Ngày 09/12/2026. Người duyệt: An Yênnn. Chưa sửa mã nào; mọi mục dưới đây là đề xuất. Bản 2: thêm quyết định D8–D13, thư viện Video chỉ xem trên trang, bỏ đăng nhập.*
 
 ## 0. Quyết định đã chốt (09/12/2026)
 
@@ -13,6 +13,12 @@
 | D5 | Tên miền | Tạm dùng `….vercel.app` |
 | D6 | Bản giả lập BITEX | Được phép đưa lên web công khai |
 | D7 | Định hướng | Sau này chuyển lên máy chủ công ty → **trang không gọi thẳng Supabase**, mọi chỗ phụ thuộc nhà cung cấp nằm sau một lớp trung gian hoặc cấu hình |
+| D8 | Đăng nhập | **Không ai đăng nhập trên trang**, kể cả giáo viên |
+| D9 | Người quản lý, vận hành | **Chỉ An Yênnn** |
+| D10 | Cách quản lý video | Thêm, sửa, xóa trong **Table editor của Supabase**; trang bản Vercel chỉ để xem |
+| D11 | Gói Vercel | **Hobby** (An Yênnn chấp nhận điều khoản) |
+| D12 | Video có sẵn trên artifact | **Không chép** sang Supabase |
+| D13 | Dải thông báo bản thử nghiệm | **Có hiện** một lần (mục 8); trang quyền riêng tư ghi người vận hành là “An Yênnn”, liên hệ qua nút Góp ý |
 
 ## 1. Kiến trúc
 
@@ -20,13 +26,13 @@
 Trình duyệt ── https://<ten>.vercel.app
    ├── /                 tệp tĩnh: index.html, toanpad.html, emu/fx580vnx/…, emu/fx880plus/…
    ├── /api/feedback  ──(Vercel rewrite)──> Supabase Edge Function "feedback" ──> bảng feedback, feedback_rate
-   └── Thư viện Video ──(REST, khóa công khai anon + RLS)──> bảng videos
-                       └─ đăng nhập giáo viên: Supabase Auth (mã qua email)
+   └── Thư viện Video ──(REST chỉ đọc, khóa công khai anon + RLS)──> bảng videos
+                                   An Yênnn thêm / sửa / xóa trong bảng điều khiển Supabase
 ```
 
 - Góp ý đi **cùng tên miền** (`/api/feedback`) đúng như `SPEC-QUAN-TRI-MAY-CHU.md` mục 2 → khi chuyển lên máy chủ công ty chỉ đổi đích của đường dẫn, trang không đổi.
 - Video gọi Supabase qua **lớp lưu trữ** `VIDEO_STORE` (mục 5) → khi chuyển chỉ thêm một cách nối mới.
-- Không dùng thư viện `supabase-js` (tránh thêm mã ngoài 1 tệp CDN); gọi REST bằng `fetch` (PostgREST và Auth của Supabase đều là HTTP thuần).
+- Không dùng thư viện `supabase-js` (tránh thêm mã ngoài 1 tệp CDN); gọi REST (PostgREST) bằng `fetch`.
 
 ## 2. Dựng theo đích (`build.py`, `build.ps1`)
 
@@ -75,7 +81,7 @@ Trình duyệt ── https://<ten>.vercel.app
 - Cần kiểm tra khi chạy thật: qua rewrite ngoài, Supabase nhận được tiêu đề `Origin` và IP người dùng (`x-forwarded-for`) như mong muốn không (mục 4.3).
 
 ### 3.3 Điều khoản
-Gói Hobby của Vercel ghi chỉ dùng **phi thương mại, cá nhân**. Trang mang tên BITEX, người dùng là giáo viên, học sinh. An Yênnn cần tự đọc điều khoản hiện hành và quyết định; Claude không kết luận thay.
+Dùng gói Hobby (D11). Gói này ghi chỉ dùng phi thương mại, cá nhân; An Yênnn đã biết và chấp nhận. Nếu sau này trang thu phí hoặc công ty dùng chính thức thì chuyển gói hoặc chuyển lên máy chủ công ty.
 
 ## 4. Góp ý trên Supabase
 
@@ -106,22 +112,21 @@ Giai đoạn này **không làm trang quản trị**: xem, lọc, xuất CSV nga
 ### 4.5 Phía trang
 Không sửa `gopy.js`: chỉ cần `PHS_CONFIG.feedback` do bước dựng chèn (mục 2). Bản claude.ai giữ như cũ (chỉ hàng đợi trên máy).
 
-## 5. Thư viện Video trên Supabase (chỉ liên kết)
+## 5. Thư viện Video trên Supabase (chỉ liên kết, chỉ xem trên trang)
 
 ### 5.1 Lớp lưu trữ `VIDEO_STORE` (tệp mới `video/store.js`, ghép trước `video.js`)
 Giao diện chung, `video.js` chỉ gọi lớp này:
 ```
-VIDEO_STORE.init() → {canEdit, canUpload, mode, signedIn, email}
-VIDEO_STORE.list() → [{id,title,subject,grade,desc,url,assetId,at}]
-VIDEO_STORE.add(doc) / update(id, doc) / remove(id)
-VIDEO_STORE.watch(cb)                 // claude: onSnapshot; supabase: gọi lại sau mỗi lần ghi
-VIDEO_STORE.signIn(email) / verify(email, mã) / signOut()   // chỉ supabase
+VIDEO_STORE.init()   → {canEdit, canUpload, mode}
+VIDEO_STORE.list()   → [{id,title,subject,grade,desc,url,assetId,at}]
+VIDEO_STORE.add(doc) / update(id, doc) / remove(id)   // cách nối không cho ghi thì báo lỗi
+VIDEO_STORE.watch(cb)
 ```
 Ba cách nối, chọn theo `PHS_CONFIG.video.backend`:
 | Cách nối | Khi nào | Ghi chú |
 |---|---|---|
-| `claude` | Có `window.claude` (artifact) | Mã hiện tại (`db`, `user`, `assets`), **hành vi không đổi**, vẫn cho tải tệp |
-| `supabase` | Bản Vercel | Chỉ liên kết; ẩn ô chọn tệp (`canUpload:false`) |
+| `claude` | Có `window.claude` (artifact) | Mã hiện tại (`db`, `user`, `assets`), **hành vi không đổi**, vẫn có ô Thêm video, tải tệp |
+| `supabase` | Bản Vercel | `canEdit:false`, `canUpload:false`: chỉ đọc danh sách; không có ô Thêm video, nút Sửa / Xóa |
 | `local` | Không có cả hai (mở `file://`, dựng thử) | Như chế độ ngoại tuyến hiện nay |
 
 Sau này thêm cách nối `api` (máy chủ công ty) mà không sửa `video.js`.
@@ -135,33 +140,23 @@ create table videos (
   grade       text not null default '' check (char_length(grade) <= 20),
   descr       text not null default '' check (char_length(descr) <= 1000),
   url         text not null check (url ~ '^https://' and char_length(url) <= 500),
-  created_at  timestamptz not null default now(),
-  updated_at  timestamptz not null default now(),
-  updated_by  uuid references auth.users(id)
+  hien        boolean not null default true,      -- bỏ chọn để ẩn tạm mà không xóa
+  created_at  timestamptz not null default now()
 );
-create table video_editors (user_id uuid primary key references auth.users(id), note text default '');
 alter table videos enable row level security;
-alter table video_editors enable row level security;
-create policy "ai cũng xem" on videos for select using (true);
-create policy "giáo viên được giao thì sửa" on videos for all to authenticated
-  using (exists (select 1 from video_editors e where e.user_id = auth.uid()))
-  with check (exists (select 1 from video_editors e where e.user_id = auth.uid()));
--- video_editors: không có policy → chỉ thêm / bớt người sửa trong bảng điều khiển
+create policy "ai cũng xem video đang hiện" on videos for select to anon using (hien);
+-- không có policy ghi: chỉ An Yênnn sửa trong bảng điều khiển Supabase (quyền chủ dự án)
+revoke insert, update, delete on videos from anon, authenticated;
 ```
-- Cột trang dùng `desc`; bảng dùng `descr` (tránh từ khóa SQL), lớp lưu trữ đổi tên khi đọc / ghi.
-- Chỉ nhận liên kết `https://` (cả ở trang và ở CSDL).
+- Cột trang dùng `desc`, `at`; bảng dùng `descr`, `created_at` (tránh từ khóa SQL), lớp lưu trữ đổi tên khi đọc.
+- Ràng buộc trong bảng chặn sai sót khi gõ tay: môn phải đúng 1 trong 5 môn, liên kết phải `https://`.
+- Có tệp hướng dẫn ngắn `docs/trien-khai-web/QUAN-LY-VIDEO.md`: mở Table editor → bảng `videos` → Insert row, điền cột nào, ẩn / xóa video.
 
-### 5.3 Đăng nhập giáo viên
-- Supabase Auth, **mã 6 số gửi qua email** (OTP), không dùng mật khẩu. Tắt đăng kí tự do (*Disable signups*) → chỉ tài khoản An Yênnn tạo trong bảng điều khiển mới đăng nhập được; người được sửa video phải có trong `video_editors`.
-- Trên trang: dòng nhỏ “Đăng nhập để quản lý video” ở thư viện Video (chỉ bản Vercel); đăng nhập xong mới thấy ô Thêm video, nút Sửa / Xóa.
-- Phiên đăng nhập lưu ở `localStorage` khóa `phs.video.session` (theo tiền tố chung `phs.`); làm mới mã phiên khi hết hạn.
-- Học sinh không cần đăng nhập, chỉ xem.
-- Dùng email của Supabase có giới hạn số thư mỗi giờ ở gói miễn phí — đủ cho vài giáo viên; cần nhiều hơn thì cấu hình SMTP riêng.
-
-### 5.4 Thay đổi trong `video.js`
+### 5.3 Thay đổi trong `video.js`
 - `libStart`, `libAdd`, nút Xóa gọi `VIDEO_STORE` thay cho `db`, `assets` trực tiếp.
-- Bản Vercel: ẩn `#vaFileRow`, câu trong thư viện “Dán liên kết YouTube…” (bỏ “hoặc tải tệp video lên”), câu tiếng Anh tương ứng vào `video/en.js` và `dich_en`.
-- Thông báo khi Supabase không trả lời (dự án đang tạm dừng): “Chưa tải được thư viện video. Thử lại sau.”
+- Bản Vercel: ẩn ô Thêm video (`#vaBox`); thư viện trống thì ghi “Thư viện chưa có video nào.”; không còn dòng “Chế độ ngoại tuyến…”.
+- Supabase không trả lời (dự án đang tạm dừng, mất mạng): “Chưa tải được thư viện video. Thử lại sau.”; câu tiếng Anh vào `video/en.js`.
+- Phần bài giảng hình động (3 bài) không đổi.
 
 ## 6. Bảo mật
 
@@ -169,21 +164,22 @@ create policy "giáo viên được giao thì sửa" on videos for all to authen
 |---|---|
 | Khóa `anon` | Công khai trong trang được; quyền thật do RLS quyết định |
 | Khóa `service_role`, `RATE_SECRET` | Chỉ ở bí mật của Edge Function, **không bao giờ** vào repo hay trang |
-| RLS | Bật cho mọi bảng; kiểm bằng `get_advisors` của Supabase trước khi phát hành |
+| RLS | Bật cho mọi bảng; `anon` chỉ được đọc `videos` đang hiện, không ghi được bảng nào; kiểm bằng `get_advisors` của Supabase trước khi phát hành |
+| Đăng nhập | Không có trên trang (D8) → không có tài khoản, mật khẩu, phiên nào để bị lộ |
 | Chống nhúng | Header `frame-ancestors 'self'` + đoạn mã của `shell.html` (`PHS_CONFIG.frameAncestors` để trống) |
 | Liên kết video | Chỉ `https://`; hiện bằng `esc()` như hiện nay; mở thẻ mới `rel="noopener"` |
 | Mã ngoài | 4 nguồn CDN (mục 3.2) – rủi ro chuỗi cung ứng như bản claude.ai; đợt sau thêm `integrity` (SRI) hoặc tự chứa tệp |
 
 ## 7. Quyền riêng tư (Nghị định 13/2023/NĐ-CP)
 
-- Trang `rieng-tu.html` (hai thứ tiếng): **bên vận hành là cá nhân An Yênnn** (không ghi là công ty, vì tài khoản là cá nhân), dữ liệu thu (góp ý không định danh; email của giáo viên quản lý video), mục đích, nơi lưu (Supabase – Singapore), thời hạn lưu (theo `SPEC-QUAN-TRI-MAY-CHU.md` mục 11), cách yêu cầu xóa.
-- Góp ý đã không có thông tin định danh; học sinh không cần tài khoản.
+- Trang `rieng-tu.html` (hai thứ tiếng): **bên vận hành là An Yênnn** (cá nhân, không ghi là công ty), liên hệ qua nút Góp ý của trang (không công khai email); dữ liệu thu: chỉ góp ý không định danh (đối tượng, khối, số sao, loại, nhận xét, phiên bản, nhóm trình duyệt); không thu IP, không có tài khoản; mục đích; nơi lưu (Supabase – Singapore); thời hạn lưu (theo `SPEC-QUAN-TRI-MAY-CHU.md` mục 11); dữ liệu NoteMath, Soạn đề… chỉ nằm trên máy người dùng.
+- Lưu ý cho người viết nhận xét: không ghi họ tên, số điện thoại (câu nhắc đã có trong hộp góp ý theo SPEC-GOP-Y).
 - Khi chuyển lên máy chủ công ty: chuyển dữ liệu rồi **xóa hẳn** dự án Supabase cá nhân, cập nhật trang quyền riêng tư.
 
 ## 8. Dữ liệu người dùng giữa hai bản
 
 - NoteMath, Soạn đề, bài đã lưu nằm trong trình duyệt và **gắn với địa chỉ trang**: bản claude.ai và bản Vercel **không thấy dữ liệu của nhau**. Chuyển bằng tệp (.nmath, .phsde, tệp bài thí nghiệm, tệp phân tử).
-- Đổi từ `….vercel.app` sang tên miền công ty sau này cũng mất dữ liệu trong trình duyệt lần nữa → đề xuất (chờ duyệt, câu hỏi Q2): bản Vercel hiện một dải thông báo lần đầu “Bản web thử nghiệm: dữ liệu lưu trên máy này; hãy tải tệp về để giữ.”
+- Đổi từ `….vercel.app` sang tên miền công ty sau này cũng mất dữ liệu trong trình duyệt lần nữa → bản Vercel hiện **một lần** dải thông báo “Bản web thử nghiệm: dữ liệu lưu trên máy này; hãy tải tệp về để giữ.” có nút Đã hiểu (store `web.notice`), chỉ khi `PHS_CONFIG.target === 'vercel'`; mã đặt trong `core/app.js` (đọc cấu hình, không cần module mới); câu tiếng Anh vào `core/en.js`.
 
 ## 9. Kiểm thử
 
@@ -192,7 +188,9 @@ create policy "giáo viên được giao thì sửa" on videos for all to authen
 | Mọi kiểm thử hiện có | Chạy trên `--dich claude` → `dist/` không đổi (so byte với bản trước) |
 | `tests/t_dich_vercel.js` (mới) | `dist_vercel/`: có `PHS_CONFIG`, thẻ meta BITEX đúng origin, `vercel.json`, `rieng-tu.html`, đủ tệp trong `kem.json`; trang chạy không lỗi JS; nút Góp ý gửi tới `/api/feedback` |
 | `tests/t_video_store.mjs` (mới) | Hàm thuần của `VIDEO_STORE`: đổi tên cột, kiểm liên kết, ba cách nối chọn đúng |
-| `tests/t_video.js` (sửa) | Giữ các ca claude; thêm ca supabase với máy chủ REST giả: xem không đăng nhập, đăng nhập bằng mã, thêm / sửa / xóa, không có ô chọn tệp, Supabase không trả lời, English, 400 px |
+| `tests/t_video.js` (sửa) | Giữ các ca claude; thêm ca supabase với máy chủ REST giả: danh sách hiện đúng, lọc theo môn, video `hien = false` không hiện, không có ô Thêm video / nút Sửa / Xóa, Supabase không trả lời, English, 400 px |
+| Kiểm RLS (SQL) | Bằng khóa `anon`: đọc được video đang hiện; `insert`, `update`, `delete` mọi bảng đều bị từ chối; đọc `feedback` bị từ chối |
+| Dải thông báo | Hiện lần đầu ở bản Vercel, không hiện lại sau Đã hiểu, không bao giờ hiện ở bản claude.ai |
 | `supabase/functions/feedback/test.ts` (mới) | Ca của `SPEC-QUAN-TRI-MAY-CHU.md` mục 12.1 chạy với `supabase start` (CSDL cục bộ): 201, 400 từng trường, bẫy `website`, gửi lại cùng `batch_id`, 429, Origin lạ 403, thân quá 24 KB |
 | Kiểm thử trên web thật | Sau mỗi lần phát hành: mở trang, mở 9 phân hệ, gửi một góp ý thử (rồi xóa trong bảng), xem thư viện video, Gửi sang ToánPad từ Giả lập máy tính (kiểm cổng BITEX), kiểm header bằng `curl -I` |
 
@@ -218,20 +216,16 @@ Không có bước nào phải sửa mã các phân hệ ngoài `video/store.js`
 
 | Bước | Ai | Việc |
 |---|---|---|
-| 1 | An Yênnn | Tạo dự án Supabase (vùng Singapore), dự án Vercel; gửi Claude **địa chỉ dự án Supabase và khóa anon** (khóa công khai). **Không gửi khóa `service_role` qua chat** |
-| 2 | Claude | `build.py` / `build.ps1` `--dich`, `vercel.json`, `rieng-tu.html`, `t_dich_vercel.js` |
+| 1 | An Yênnn | Tạo dự án Supabase (vùng Singapore), dự án Vercel (gói Hobby); gửi Claude **địa chỉ dự án Supabase và khóa anon** (khóa công khai). **Không gửi khóa `service_role` qua chat** |
+| 2 | Claude | `build.py` / `build.ps1` `--dich`, `vercel.json`, `rieng-tu.html`, dải thông báo, `t_dich_vercel.js` |
 | 3 | Claude | Bản chuyển đổi SQL, Edge Function góp ý, kiểm thử hàm (chạy CSDL cục bộ) |
-| 4 | Claude | `VIDEO_STORE`, sửa `video.js`, đăng nhập bằng mã, kiểm thử |
-| 5 | An Yênnn + Claude | Áp bản chuyển đổi, đặt bí mật (`supabase secrets set`, An Yênnn tự gõ), tạo tài khoản giáo viên, thêm vào `video_editors` |
-| 6 | Claude | Dựng `dist_vercel`, chạy toàn bộ kiểm thử, An Yênnn đẩy lên Vercel (hoặc cấp mã truy cập Vercel cho phiên) |
+| 4 | Claude | `VIDEO_STORE`, sửa `video.js`, kiểm thử, `QUAN-LY-VIDEO.md` |
+| 5 | An Yênnn (Claude hỗ trợ) | Áp bản chuyển đổi, đặt bí mật của hàm (`supabase secrets set`, An Yênnn tự gõ), triển khai hàm, thêm vài video thử trong Table editor |
+| 6 | Claude | Dựng `dist_vercel`, chạy toàn bộ kiểm thử; An Yênnn đẩy lên Vercel (hoặc cấp mã truy cập Vercel cho phiên) |
 | 7 | Cả hai | Kiểm thử trên web thật (mục 9), cập nhật `CLAUDE.md`, `QUY-TAC-CAP-NHAT.md` |
 
-Claude có công cụ Supabase trong phiên này (nếu tài khoản đã kết nối) nên bước 3, 5 có thể làm trực tiếp sau khi An Yênnn đồng ý từng thao tác ghi lên dự án.
+Claude có công cụ Supabase trong phiên này (nếu tài khoản đã kết nối) nên bước 3, 5 có thể làm trực tiếp, mỗi thao tác ghi lên dự án đều hỏi An Yênnn trước.
 
-## 13. Câu hỏi chờ trả lời
+## 13. Câu hỏi
 
-- **Q1.** Điều khoản phi thương mại của gói Hobby (mục 3.3): An Yênnn chấp nhận dùng gói Hobby, hay dùng gói Pro?
-- **Q2.** Có hiện dải thông báo “Bản web thử nghiệm, dữ liệu lưu trên máy này” (mục 8) không?
-- **Q3.** Ngoài An Yênnn, những ai được quản lý thư viện video (số người, để biết có cần SMTP riêng)?
-- **Q4.** Thư viện video trên bản Vercel và trên artifact là **hai thư viện riêng** (artifact dùng `db` của claude.ai). Có cần chép danh sách video hiện có trên artifact sang Supabase một lần không?
-- **Q5.** Trang quyền riêng tư: ghi tên “An Yênnn” hay tên đầy đủ / email liên hệ khác?
+Đã trả lời hết (D8–D13, ngày 09/12/2026). Câu mới phát sinh khi làm sẽ ghi tiếp ở đây.
