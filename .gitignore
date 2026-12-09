@@ -21,3 +21,6 @@ Thumbs.db
 desktop.ini
 .DS_Store
 .vscode/
+
+# Bản web (python3 dich_web.py)
+plat/dist_vercel/
