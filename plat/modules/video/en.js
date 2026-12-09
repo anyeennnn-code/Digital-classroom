@@ -6,7 +6,7 @@ I18N.add({
   'Ví dụ: Phương trình mũ cơ bản':'For example: Basic exponential equations', 'Liên kết video':'Video link', 'Hoặc tải tệp video lên':'Or upload a video file',
   'Mô tả ngắn':'Short description', 'Nội dung chính, thời lượng…':'Main content, length…', 'Thêm vào thư viện':'Add to library',
   'Video YouTube mở trong thẻ mới vì trang không nhúng được trang web khác. Tệp tải lên phát ngay trong thư viện.':'YouTube videos open in a new tab because this page cannot embed other websites. Uploaded files play right in the library.',
-  'Chế độ ngoại tuyến: video thêm ở đây chỉ lưu trên máy này.':'Offline mode: videos added here are saved on this device only.', 'Mở trên youtube.com':'Open on youtube.com'
+  'Đang tải thư viện…':'Loading library…', 'Chưa tải được thư viện video. Thử lại sau.':'Could not load the video library. Please try again later.', 'Chế độ ngoại tuyến: video thêm ở đây chỉ lưu trên máy này.':'Offline mode: videos added here are saved on this device only.', 'Mở trên youtube.com':'Open on youtube.com'
 });
 /* Sửa video, tải tệp (phiên bản 39) */
 I18N.add({'Sửa':'Edit','Lưu thay đổi':'Save changes','Hủy sửa':'Cancel editing','Hoặc tải tệp video lên (MP4, WebM, tối đa 20 MB)':'Or upload a video file (MP4, WebM, up to 20 MB)',
