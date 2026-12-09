@@ -123,6 +123,11 @@ $('#vdList').addEventListener('click',async e=>{ const ed=e.target.closest('[dat
 $('#vdF').innerHTML='<option value="">Tất cả các môn</option>'+SUB.map(s=>'<option>'+s+'</option>').join(''); $('#vaS').innerHTML=SUB.map(s=>'<option>'+s+'</option>').join('');
 let libInit=false;
 async function libStart(){ if(libInit) return; libInit=true; libRender();
+  // Bản web: thư viện chung trên Supabase, chỉ xem (An Yênnn quản lý trong bảng điều khiển)
+  const ext=window.VIDEO_STORE&&VIDEO_STORE.get();
+  if(ext){ V.canEdit=false; $('#vaBox').hidden=true; $('#vaFileRow').hidden=true; $('#vdMode').textContent='Đang tải thư viện…';
+    try{ V.items=await ext.list(); $('#vdMode').textContent=''; }catch(e){ $('#vdMode').textContent='Chưa tải được thư viện video. Thử lại sau.'; }
+    libRender(); return; }
   const [db,user,assets]=await Promise.all([cap('db'),cap('user'),cap('assets')]); V.assets=assets;
   if(db){ V.db=db; V.canEdit=user?await user.canEdit().catch(()=>false):false; $('#vaBox').hidden=!V.canEdit; $('#vdMode').textContent='';
     let tm=setTimeout(()=>{ $('#vdMode').textContent='Chưa tải được thư viện. Kiểm tra kết nối rồi mở lại trang.'; },10000);

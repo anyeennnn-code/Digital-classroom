@@ -4,6 +4,14 @@
  "version": "121-web",
  "origins": [],
  "frameAncestors": [],
- "feedback": { "endpoint": "/api/feedback", "enabled": false, "privacyUrl": "rieng-tu.html" },
- "video": { "backend": "supabase", "url": "https://gqqshneyvxltjayhtzzd.supabase.co", "key": "sb_publishable_3psgCe9nGvuwLy9N8kFN1Q_cl_XywRd" }
+ "feedback": {
+  "endpoint": "/api/feedback",
+  "enabled": true,
+  "privacyUrl": "rieng-tu.html"
+ },
+ "video": {
+  "backend": "supabase",
+  "url": "https://gqqshneyvxltjayhtzzd.supabase.co",
+  "key": "sb_publishable_3psgCe9nGvuwLy9N8kFN1Q_cl_XywRd"
+ }
 }

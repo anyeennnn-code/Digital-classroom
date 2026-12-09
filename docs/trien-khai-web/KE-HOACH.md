@@ -85,6 +85,8 @@ Dùng gói Hobby (D11). Gói này ghi chỉ dùng phi thương mại, cá nhân;
 
 ## 4. Góp ý trên Supabase
 
+> **Đã làm (09/12/2026):** `supabase/migrations/20261209000001_gop_y.sql` (bảng, hàm `feedback_submit` ghi một giao dịch có giới hạn tần suất, `feedback_cleanup` + pg_cron 02:17 giờ VN), `supabase/functions/feedback/` (`logic.js` thuần – kiểm thử `tests/t_gopy_may_chu.mjs`; `index.ts`). Khóa bí mật đọc từ `SUPABASE_SECRET_KEYS` (biến mặc định của Supabase) nên **không cần đặt bí mật nào**; `RATE_SECRET`, `ALLOWED_ORIGINS`, ngưỡng tần suất là tùy chọn. Origin mặc định: `https://bitexeduhub.vercel.app`, `https://bitexeduhub-*.vercel.app`.
+
 ### 4.1 Cơ sở dữ liệu (bản chuyển đổi `supabase/migrations/0001_feedback.sql`)
 - Bảng `feedback`, `feedback_rate` **chép nguyên** từ `SPEC-QUAN-TRI-MAY-CHU.md` mục 5 (cùng tên cột, cùng ràng buộc, cùng chỉ mục) → khi chuyển chỉ cần `pg_dump` bảng `feedback` rồi nạp vào CSDL công ty.
 - **Không** tạo `admin_users`, `admin_audit` (giai đoạn này không có trang quản trị).
@@ -113,6 +115,8 @@ Giai đoạn này **không làm trang quản trị**: xem, lọc, xuất CSV nga
 Không sửa `gopy.js`: chỉ cần `PHS_CONFIG.feedback` do bước dựng chèn (mục 2). Bản claude.ai giữ như cũ (chỉ hàng đợi trên máy).
 
 ## 5. Thư viện Video trên Supabase (chỉ liên kết, chỉ xem trên trang)
+
+> **Đã làm (09/12/2026), khác bản kế hoạch:** `video/store.js` (`window.VIDEO_STORE`) chỉ có cách nối `supabase` (đọc). Trên claude.ai (`window.claude`) và khi không có cấu hình, `video.js` chạy đúng mã cũ – không bọc lại phần claude / local để không đổi hành vi của artifact. Thêm cách nối `api` sau này: thêm vào `VIDEO_STORE.get()`. Hướng dẫn quản lý: `QUAN-LY-VIDEO.md`.
 
 ### 5.1 Lớp lưu trữ `VIDEO_STORE` (tệp mới `video/store.js`, ghép trước `video.js`)
 Giao diện chung, `video.js` chỉ gọi lớp này:
