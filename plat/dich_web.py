@@ -1,0 +1,72 @@
+"""Tạo bản web (Vercel) từ dist/ đã dựng: python3 build.py && python3 dich_web.py
+
+  Kết quả ở dist_vercel/ (không đụng tới dist/ – bản claude.ai giữ nguyên từng byte).
+  - index.html: thêm khung tài liệu HTML, window.PHS_CONFIG (giá trị công khai trong dich/vercel.json),
+    dải thông báo "Bản web thử nghiệm" (hiện một lần).
+  - toanpad.html, emu/… (theo dist/kem.json): chép; thẻ meta bitex-export-origins của bản giả lập
+    đổi thành origin của bản web (cổng xuất dữ liệu BITEX chỉ trả lời các origin này).
+  - rieng-tu.html: chính sách quyền riêng tư.
+  Origin lấy từ dich/vercel.json (mục "origins") cộng biến môi trường Vercel đặt lúc dựng:
+  VERCEL_PROJECT_PRODUCTION_URL, VERCEL_BRANCH_URL, VERCEL_URL. Kế hoạch: docs/trien-khai-web/KE-HOACH.md.
+"""
+import os, sys, json, re, shutil, html
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+SRC, OUT = 'dist', 'dist_vercel'
+
+cfg = json.load(open('dich/vercel.json', encoding='utf-8'))
+if not os.path.isfile(os.path.join(SRC, 'index.html')): sys.exit('Chưa có dist/index.html: chạy python3 build.py trước.')
+
+origins = list(cfg.get('origins', []))
+for k in ('VERCEL_PROJECT_PRODUCTION_URL', 'VERCEL_BRANCH_URL', 'VERCEL_URL'):
+    v = os.environ.get(k, '').strip()
+    if v: origins.append(v if v.startswith('https://') else 'https://' + v)
+origins = sorted(set(o.rstrip('/') for o in origins))
+for o in origins:
+    if not re.fullmatch(r'https://[a-z0-9.-]+', o): sys.exit('Origin không hợp lệ: ' + o)
+
+shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
+
+# ---- index.html ----
+conf = {k: cfg[k] for k in ('target', 'version', 'feedback', 'video', 'frameAncestors') if k in cfg}
+conf_js = json.dumps(conf, ensure_ascii=False).replace('</', '<\\/')
+NOTICE = r"""<script>/* Dải thông báo bản web (chỉ bản Vercel, hiện một lần; store phs.web.notice) */
+(function(){ var K='phs.web.notice'; try{ if(localStorage.getItem(K)) return; }catch(e){ return; }
+  function show(){ if(window.PHS_FRAMED) return; var en=false; try{ en=JSON.parse(localStorage.getItem('phs.lang')||'""')==='en'; }catch(e){}
+    var d=document.createElement('div'); d.id='webNotice'; d.setAttribute('role','status');
+    d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;max-width:min(640px,calc(100vw - 24px));box-sizing:border-box;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:10px;background:#0F2A4C;color:#fff;font:14px/1.45 "Be Vietnam Pro",Inter,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)';
+    var t=document.createElement('span'); t.style.flex='1';
+    t.textContent=en?'Trial web version: your notes, exams and saved work are stored on this device only and are separate from the claude.ai version. Download files to keep them.':'Bản web thử nghiệm: sổ, đề, bài đã lưu chỉ nằm trên máy này và tách riêng với bản trên claude.ai. Hãy tải tệp về để giữ.';
+    var b=document.createElement('button'); b.type='button'; b.textContent=en?'Got it':'Đã hiểu';
+    b.style.cssText='flex:none;border:0;border-radius:8px;padding:8px 14px;background:#fff;color:#0F2A4C;font:600 14px inherit;cursor:pointer';
+    b.onclick=function(){ try{ localStorage.setItem(K,'1'); }catch(e){} d.remove(); };
+    d.appendChild(t); d.appendChild(b); document.body.appendChild(d); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',show); else show(); })();
+</script>"""
+body = open(os.path.join(SRC, 'index.html'), encoding='utf-8').read()
+page = ('<!doctype html><html lang="vi"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<script>window.PHS_CONFIG=' + conf_js + ';</script></head><body>'
+        + body + NOTICE + '</body></html>')
+open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(page)
+
+# ---- toanpad.html, tệp kèm ----
+shutil.copy2(os.path.join(SRC, 'toanpad.html'), os.path.join(OUT, 'toanpad.html'))
+kem = json.load(open(os.path.join(SRC, 'kem.json'), encoding='utf-8'))
+META = re.compile(r'(<meta\s+name="bitex-export-origins"\s+content=")[^"]*(")')
+changed = 0
+for rel in kem:
+    s, d = os.path.join(SRC, rel), os.path.join(OUT, rel)
+    os.makedirs(os.path.dirname(d), exist_ok=True)
+    if rel.endswith('/index.html') and rel.startswith('emu/'):
+        t = open(s, encoding='utf-8').read()
+        t2, n = META.subn(lambda m: m.group(1) + html.escape(' '.join(origins), quote=True) + m.group(2), t)
+        if n != 1: sys.exit('Không thấy thẻ meta bitex-export-origins trong ' + rel)
+        open(d, 'w', encoding='utf-8').write(t2); changed += 1
+    else:
+        shutil.copy2(s, d)
+json.dump(kem, open(os.path.join(OUT, 'kem.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
+# ---- rieng-tu.html ----
+shutil.copy2('dich/rieng-tu.html', os.path.join(OUT, 'rieng-tu.html'))
+
+print('dist_vercel/: %d tệp kèm, %d bản giả lập, origin: %s' % (len(kem), changed, ', '.join(origins) or '(chưa có)'))
