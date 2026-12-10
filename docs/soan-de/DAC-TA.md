@@ -596,6 +596,49 @@ câu có công thức và hình hiển thị đúng trên phiếu; phiếu cũ (
 
 ---
 
+## BỔ SUNG — Bảng số liệu (F-T1 … F-T4, phiên bản 124)
+
+Giáo viên báo ngày 10/12/2026: Soạn đề không chèn được bảng số liệu (kiểm tra mã: mô hình, trình soạn, dàn trang, xuất Word đều chưa có bảng). Giáo viên trả lời 4 câu hỏi cùng ngày:
+
+1. **Vị trí**: trong câu (dưới đề bài của câu đang có con trỏ, đi cùng câu, không bị tách khỏi câu khi sang trang) và giữa đề (khối riêng giữa hai câu, như hình). Không làm bảng trong lời giải.
+2. **Nội dung ô**: chữ có đậm / nghiêng / gạch chân và công thức `$…$`. Thêm / xóa hàng, cột; hàng tiêu đề chữ đậm; căn trái / giữa / phải theo cột. Không gộp ô.
+3. **Dán**: dán vùng ô chép từ Excel, Word (chữ ngăn bằng Tab, mỗi dòng một hàng) thì tự thành bảng đúng số hàng, cột.
+4. **Viền**: mặc định kẻ đủ viền mảnh màu đen; có tùy chọn bỏ viền cho từng bảng.
+
+### Mô hình
+
+```jsonc
+// Table
+{ "id": "tb_…", "rows": [[{ "content": Inline[] }, …], …],   // mọi hàng cùng số ô
+  "header": true,                       // hàng đầu là tiêu đề (chữ đậm)
+  "align": ["left" | "center" | "right", …],   // theo cột
+  "border": true }
+// khối giữa đề:   { "id", "kind": "table", "table": Table }
+// trong câu:      question.tables: Table[]   (vẽ ngay dưới đề bài, trước hình và phương án)
+```
+
+Đề cũ không có `tables` vẫn mở bình thường (`upgrade` thêm mảng rỗng). Bản học sinh giữ nguyên bảng.
+
+### F-T1. Nút Chèn bảng trên thanh công cụ
+- Nút **Chèn bảng** mở khung chọn số hàng × số cột (bấm ô trên lưới hoặc gõ số; mặc định 3 × 4; tối đa 30 hàng, 12 cột).
+- Con trỏ đang ở câu hỏi → bảng vào câu đó. Đang ở đoạn văn / tiêu đề phần / hình / bảng → khối bảng ngay sau khối đó (đoạn trống thì bảng thay chỗ đoạn, sau bảng luôn có một đoạn để gõ tiếp). Chưa có con trỏ → cuối đề.
+- Chèn xong con trỏ ở ô đầu tiên. Một lần chèn là một bước hoàn tác.
+
+### F-T2. Sửa bảng
+- Mỗi ô là một ô sửa riêng; Tab / Shift+Tab sang ô sau / trước, Tab ở ô cuối thêm hàng mới; Enter xuống dòng trong ô.
+- B / I / U, gõ `$…$`, bảng ký hiệu công thức dùng được trong ô.
+- Đặt con trỏ trong bảng thì hiện thanh của bảng: thêm hàng trên / dưới, thêm cột trái / phải, xóa hàng, xóa cột, hàng tiêu đề, căn cột đang chọn, bật / tắt viền, xóa bảng. Bảng còn một hàng (một cột) thì không xóa hàng (cột) được, dùng Xóa bảng.
+
+### F-T3. Dán từ Excel, Word
+- Chữ dán có từ 2 dòng trở lên và mỗi dòng có ít nhất một Tab → bảng (dòng thiếu ô được bù ô trống; ô có `$…$` thành công thức). Dán trong ô của bảng → điền từ ô đó sang phải, xuống dưới, thiếu hàng / cột thì thêm.
+- Dán chữ thường vẫn như F-A1.
+
+### F-T4. In, xuất
+- Bảng nằm giữa vùng chữ, viền 1 px đen (không viền nếu tắt), trang không cắt giữa bảng (bảng trong câu đi cùng câu).
+- PDF (chữ thật và ảnh), Word: Word có bảng thật (`w:tbl`) với công thức OMML trong ô, hàng tiêu đề chữ đậm, căn theo cột, viền theo tùy chọn.
+
+---
+
 ## 5. Yêu cầu chung cho mọi giai đoạn
 
 | Hạng mục | Yêu cầu |
@@ -652,3 +695,4 @@ Giai đoạn D có thể làm song song với B nếu có người làm riêng T
 - Giai đoạn C: F-C1, F-C2, F-C3 xong (phiên bản 45, 11/11/2026), module `de_docx`, kiểm thử `plat/tests/t_soande_c.mjs`, `t_soande_c.js` (40/40 công thức thành OMML; đã mở lại bằng LibreOffice Writer, chưa thử trên Microsoft Word thật). F-C4 (PDF chữ thật) làm ở phiên bản 47 (xem dưới).
 - Giai đoạn E (F-E1…F-E3): xong (phiên bản 46, 11/11/2026), module `de_publish` và phần `rich` trong Phiếu học tập, kiểm thử `plat/tests/t_soande_e.mjs`, `t_soande_e.js` (giả lập db, assets, user của claude.ai; chưa thử với lớp học thật). Lưu ý: như các phiếu sẵn có, dữ liệu phiếu (cả đáp án) nằm trong `sheets` mà học sinh đọc được; giao diện chỉ hiện đáp án sau khi nộp.
 - F-C4 (PDF chữ thật): xong (phiên bản 47, 11/11/2026), `plat/modules/de_pdf/textpdf.js`, phông nhúng PHS Serif (bản cắt gọn, đổi tên của Liberation Serif, SIL OFL); kiểm thử `plat/tests/t_soande_f.mjs`, `t_soande_f.js` (đọc lại bằng poppler). Bản ảnh F-A7 giữ làm lựa chọn và làm đường lùi khi lỗi.
+- Bảng số liệu (F-T1…F-T4): xong (phiên bản 124, 10/12/2026), `de_core/logic.js`, `layout.js`, `de_editor/editor.js`, `de_docx/build.js`; kiểm thử `plat/tests/t_soande_bang.js`, `t_soande.mjs`, `t_soande_c.mjs`. Thanh của bảng đặt ở lề trái ngoài trang (lề phải đã có thanh của câu); màn hẹp thì nằm ngay dưới bảng.

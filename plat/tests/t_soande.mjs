@@ -145,3 +145,32 @@ test('F-B2 insertFigure: dưới đề bài, khối riêng ở khe (số câu kh
   L.removeFigure(d, f2); L.gcAssets(d); assert.equal(Object.keys(d.assets).length, 2); assert.deepEqual(L.validate(d), []);
   const hs = L.studentCopy(d); assert.equal(hs.blocks[0].figures.length, 1, 'bản học sinh giữ hình đề bài'); assert.equal(hs.blocks[1].solution.length, 0, 'bỏ hình trong lời giải');
 });
+
+test('F-T1 … F-T3 bảng số liệu: tạo, chèn theo con trỏ, thêm / xóa hàng cột, dán vùng ô, bản cũ, bản học sinh', () => {
+  const t = L.newTable(3, 4); assert.equal(t.rows.length, 3); assert.equal(t.rows[0].length, 4); assert.equal(t.header, true); assert.equal(t.border, true); assert.deepEqual(t.align, ['center', 'center', 'center', 'center']);
+  assert.equal(L.newTable(99, 99).rows.length, L.TMAXR); assert.equal(L.newTable(1, 99).rows[0].length, L.TMAXC);
+  // chèn: đoạn có chữ → khối sau đoạn và một đoạn trống sau bảng; đoạn trống → bảng thay chỗ (đoạn vẫn còn sau bảng); câu hỏi → vào câu
+  const p1 = L.para(L.txt('Mở đầu')), q = L.question('mc', L.txt('Câu')), d = doc([p1, q]);
+  L.insertTable(d, { blockId: p1.id }, L.newTable(2, 2)); assert.deepEqual(d.blocks.map(b => b.kind), ['paragraph', 'table', 'paragraph', 'question']);
+  const r = L.insertTable(d, { blockId: q.id }, L.newTable(2, 3)); assert.equal(r.blockId, q.id); assert.equal(q.tables.length, 1);
+  const e = L.para([]); d.blocks.push(e); L.insertTable(d, { blockId: e.id }, L.newTable(1, 1)); assert.deepEqual(d.blocks.slice(-2).map(b => b.kind), ['table', 'paragraph']);
+  assert.deepEqual(L.validate(d), []); assert.equal(L.allTables(d).length, 3);
+  // thêm / xóa
+  const tb = q.tables[0]; L.addCol(tb, 1); assert.equal(tb.rows[1].length, 4); assert.equal(tb.align.length, 4); L.addRow(tb, 0); assert.equal(tb.rows.length, 3);
+  assert.equal(L.delRow(tb, 0), true); assert.equal(L.delCol(tb, 1), true); assert.equal(tb.rows[0].length, 3);
+  const one = L.newTable(1, 1); assert.equal(L.delRow(one, 0), false); assert.equal(L.delCol(one, 0), false);
+  // dán vùng ô (Excel: \r\n, ô có ngoặc kép, dòng cuối trống)
+  assert.equal(L.isTSV('a\tb\nc\td'), true); assert.equal(L.isTSV('a\tb'), false, 'một dòng không thành bảng'); assert.equal(L.isTSV('Câu 1. x\nA. 1'), false);
+  assert.deepEqual(L.parseTSV('x\t"a ""b""\nc"\r\n1\t2\r\n'), [['x', 'a "b"\nc'], ['1', '2']]);
+  const tt = L.tableFromTSV('Năm\t2021\t2022\nSản lượng\t$2^3$\n'); assert.equal(tt.rows[1].length, 3); assert.ok(tt.rows[1][1].content.some(x => x.t === 'math' && x.tex === '2^3')); assert.deepEqual(tt.rows[1][2].content, []);
+  const last = L.fillTable(tt, 1, 2, [['p', 'q'], ['r', 's']]); assert.deepEqual(last, { r: 2, c: 3 }); assert.equal(tt.rows.length, 3); assert.equal(tt.rows[0].length, 4); assert.equal(L.plain(tt.rows[2][3].content), 's');
+  // tìm, gỡ
+  assert.equal(L.findTable(d, tb.id).kind, 'q'); const bt = d.blocks.find(b => b.kind === 'table').table; assert.equal(L.findTable(d, bt.id).kind, 'block');
+  L.removeTable(d, bt.id); assert.equal(d.blocks.filter(b => b.kind === 'table').length, 1); assert.deepEqual(L.validate(d), []);
+  // bất biến: hàng lệch ô bị báo lỗi; upgrade sửa bảng hỏng, thêm tables cho đề cũ
+  const bad = L.clone(d); bad.blocks.find(b => b.kind === 'question').tables[0].rows[0].pop(); assert.ok(L.validate(bad).some(s => /cùng số ô/.test(s)));
+  const old = L.clone(d); const oq = old.blocks.find(b => b.kind === 'question'); delete oq.tables; old.blocks.push({ id: 'bk1', kind: 'table', table: { rows: [[{ content: [] }], [{ content: [] }, { content: [] }]] } });
+  const up = L.upgrade(old); assert.deepEqual(up.blocks.find(b => b.kind === 'question').tables, []); assert.deepEqual(L.validate(up), []); assert.equal(up.blocks[up.blocks.length - 1].table.rows[0].length, 2);
+  // bản học sinh giữ bảng
+  assert.equal(L.allTables(L.studentCopy(d)).length, L.allTables(d).length);
+});

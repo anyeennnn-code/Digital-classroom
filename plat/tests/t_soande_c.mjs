@@ -113,3 +113,18 @@ test('F-C1 build: số cột phương án theo opts.cols (đo trên trang in), k
   const grids = doc.split('<w:tblGrid>').slice(1).map((s) => (s.split('</w:tblGrid>')[0].match(/<w:gridCol /g) || []).length);
   assert.deepEqual(grids.slice(1, 1 + mc.length), mc.map((q) => cols[q.id]));
 });
+
+test('F-T4 bảng số liệu trong Word: w:tbl căn giữa, hàng tiêu đề đậm lặp lại, căn theo cột, viền theo tùy chọn, công thức trong ô', () => {
+  const d = L.newDoc(); const q = L.question('mc', L.txt('Cho bảng')); d.blocks = [q];
+  const t = L.tableFromTSV('x\t1\t2\ny\t$x^2$\t4\n'); t.align[2] = 'right'; q.tables = [t];
+  const nb = L.newTable(2, 2); nb.border = false; nb.rows[1][0].content = L.txt('Không viền'); L.insertTable(d, null, nb);
+  const math = []; const r = D.build(d, { variant: 'gv', math: (tex) => { math.push(tex); return { omml: '<m:oMath><m:r><m:t>' + tex + '</m:t></m:r></m:oMath>' }; } });
+  const x = r.files.find((f) => f.name === 'word/document.xml').data;
+  assert.equal((x.match(/<w:tblHeader\/>/g) || []).length, 2, 'hai bảng có hàng tiêu đề');
+  assert.ok(/<w:tblHeader\/><\/w:trPr><w:tc>.*?<w:b\/>.*?<w:t xml:space="preserve">x<\/w:t>/.test(x), 'ô tiêu đề chữ đậm');
+  assert.ok(x.includes('<m:t>x^2</m:t>'), 'công thức trong ô thành OMML'); assert.ok(math.includes('x^2'));
+  assert.ok(/<w:jc w:val="right"\/><\/w:pPr><w:r><w:t xml:space="preserve">4<\/w:t>/.test(x), 'cột 3 căn phải');
+  assert.ok(x.indexOf('Không viền') > 0 && /<w:insideV w:val="nil"\/>(?:(?!<w:tbl>).)*Không viền/.test(x), 'bảng tắt viền dùng viền nil');
+  assert.ok(x.indexOf('Cho bảng') < x.indexOf('x^2') && x.indexOf('x^2') < x.indexOf('A. '), 'bảng nằm giữa đề bài và phương án');
+  assert.deepEqual(D.collectMath(d).map((m) => m.tex), ['x^2']);
+});

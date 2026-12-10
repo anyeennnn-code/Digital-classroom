@@ -44,6 +44,11 @@ const PAGE_CSS=`
 .de-fig{margin:4px 0}
 .de-fig{line-height:0}
 .de-fig img{display:block;max-width:100%}
+.de-tw{margin:4px 0;position:relative}
+.de-tbl{border-collapse:collapse;margin:0 auto;max-width:100%;line-height:1.3}
+.de-tbl td,.de-tbl th{border:1px solid #111;color:#111;background:transparent;padding:2px 6px;min-width:2.4em;vertical-align:middle;font-weight:400}
+.de-tbl th{font-weight:700}
+.de-tbl.nob td,.de-tbl.nob th{border-color:transparent}
 .de-figlost{position:absolute;left:4px;bottom:4px;line-height:1.3;font:11px system-ui,sans-serif;background:#FFF4D6;color:#7a5200;border:1px solid #e0c070;border-radius:4px;padding:1px 5px}
 `;
 function css(){ if(!document.getElementById('de-page-css')){ const s=document.createElement('style'); s.id='de-page-css'; s.textContent=PAGE_CSS; document.head.appendChild(s); } }
@@ -67,11 +72,13 @@ function render(doc,opts,pending){ const edit=opts.mode==='edit', num=L.numberQu
     if(b.kind==='paragraph'||b.kind==='part'){ const e=h('div','de-blk '+(b.kind==='part'?'de-part':'de-p'),{'data-b':b.id}); e.style.textAlign=b.align||'left';
       e.appendChild(field(edit,'div','de-pc','para',b.id,b.content,pending,edit&&b.kind==='paragraph'?I18N.t('Gõ “Câu 1.” để bắt đầu một câu hỏi, “PHẦN I.” để mở phần mới, $…$ để gõ công thức'):null)); out.push(e); return; }
     if(b.kind==='figure'){ const e=h('div','de-blk de-fig',{'data-b':b.id}); fig(e,b.figure,doc,edit); out.push(e); return; }
+    if(b.kind==='table'){ const e=table(b.table,b.id,edit,pending); e.className+=' de-blk'; e.setAttribute('data-b',b.id); out.push(e); return; }
     if(b.kind!=='question') return;
     const q=h('div','de-blk de-q',{'data-b':b.id,'data-qt':b.qtype}); const k=num.get(b.id);
     const qs=h('div','de-qs'); const lb=h('span','de-lbl',edit?{contenteditable:'false'}:null); lb.textContent=(doc.numbering.label||'Câu')+' '+k+'. '; qs.appendChild(lb);
     qs.appendChild(field(edit,'span','de-stem','stem',b.id,b.stem,pending,edit?I18N.t('Đề bài'):null)); q.appendChild(qs);
     if(edit) q.appendChild(qbar(b));
+    (b.tables||[]).forEach(t=>q.appendChild(table(t,b.id,edit,pending)));
     (b.figures||[]).forEach(f=>{ const e=h('div','de-fig'); fig(e,f,doc,edit); q.appendChild(e); });
     if(b.qtype==='mc'||b.qtype==='tf'){ const tf=b.qtype==='tf', lay=tf?1:(b.optionLayout==='auto'?4:+b.optionLayout||4);
       const g=h('div','de-opts c'+lay,{'data-layout':tf?'1':String(b.optionLayout)});
@@ -95,6 +102,19 @@ function qbar(b){ const bar=h('div','de-qbar',{contenteditable:'false'});
   if(b.qtype==='mc'){ const sg=h('span','de-lay',{role:'group','aria-label':I18N.t('Xếp phương án')}); [['auto','Tự động'],['4','1 dòng'],['2','2 dòng'],['1','4 dòng']].forEach(x=>{ const bt=h('button',null,{type:'button','data-lay':x[0],'aria-pressed':String(String(b.optionLayout)===x[0])}); bt.textContent=I18N.t(x[1]); sg.appendChild(bt); }); bar.appendChild(sg); }
   const s=h('button','de-solbtn',{type:'button','data-sol':b.id}); s.textContent=I18N.t('Lời giải'); bar.appendChild(s);
   return bar; }
+/** Bảng số liệu (F-T1 … F-T4): mỗi ô là một ô sửa data-f = "tc:<id bảng>:<hàng>:<cột>"; data-b là khối chứa bảng (câu hoặc khối bảng). */
+const TBAR=[['rowAbove','+ Hàng trên','Thêm hàng phía trên'],['rowBelow','+ Hàng dưới','Thêm hàng phía dưới'],['colLeft','+ Cột trái','Thêm cột bên trái'],['colRight','+ Cột phải','Thêm cột bên phải'],
+  ['delRow','− Hàng','Xóa hàng đang chọn'],['delCol','− Cột','Xóa cột đang chọn'],
+  ['al:left','Trái','Căn trái cột đang chọn'],['al:center','Giữa','Căn giữa cột đang chọn'],['al:right','Phải','Căn phải cột đang chọn'],['header','Hàng tiêu đề','Hàng đầu là tiêu đề (chữ đậm)'],['border','Viền','Kẻ viền bảng'],['delTable','Xóa bảng này','Xóa cả bảng']];
+function table(t,bid,edit,pending){ const w=h('div','de-tw',{'data-tbl':t.id}), tb=h('table','de-tbl'+(t.border===false?' nob':'')), body=h('tbody');
+  (t.rows||[]).forEach((row,i)=>{ const tr=h('tr'); row.forEach((c,j)=>{ const th=h(t.header!==false&&i===0?'th':'td',null,{scope:t.header!==false&&i===0?'col':null}); th.style.textAlign=(t.align||[])[j]||'center';
+      th.appendChild(field(edit,'div','de-tc','tc:'+t.id+':'+i+':'+j,bid,c.content,pending,null)); tr.appendChild(th); }); body.appendChild(tr); });
+  tb.appendChild(body); w.appendChild(tb);
+  if(edit){ const bar=h('div','de-tbar',{contenteditable:'false',role:'toolbar','aria-label':I18N.t('Bảng số liệu')});
+    TBAR.forEach(x=>{ const bt=h('button',null,{type:'button','data-tb':x[0],title:I18N.t(x[2])}); bt.textContent=I18N.t(x[1]);
+      if(x[0]==='header') bt.setAttribute('aria-pressed',String(t.header!==false)); if(x[0]==='border') bt.setAttribute('aria-pressed',String(t.border!==false)); if(x[0]==='delTable') bt.className='del'; bar.appendChild(bt); });
+    w.appendChild(bar); }
+  return w; }
 /** Hình: ảnh rộng width × vùng chữ, căn theo align. Màn hình soạn: có data-fig để chọn (de_figure), nhãn khi mất liên kết. */
 function fig(el,f,doc,edit){ if(!f) return; const src=(doc.assets||{})[f.assetId]; el.style.textAlign=f.align||'center'; el.dataset.fig=f.id; if(!src) return;
   const box=h('span','de-figbox'); box.style.cssText='display:inline-block;position:relative;max-width:100%;width:'+Math.round((f.width||0.5)*100)+'%';
@@ -128,5 +148,5 @@ async function build(doc,opts,host){ css(); host.innerHTML=''; const pending=[],
   tmp.appendChild(tb); host.appendChild(tmp); els.forEach(e=>tb.appendChild(e));
   await Promise.all(pending.map(s=>DE.math.render(s).catch(()=>{})));
   layoutOptions(tb); tmp.remove(); return paginate(host,els,doc); }
-window.DE.layout={ PAGE_CSS:PAGE_CSS, PW:PW, PH:PH, MM:MM, render:render, paginate:paginate, build:build, buildSync:buildSync, layoutOptions:layoutOptions, css:css, inl:inl };
+window.DE.layout={ PAGE_CSS:PAGE_CSS, PW:PW, PH:PH, MM:MM, render:render, paginate:paginate, build:build, buildSync:buildSync, layoutOptions:layoutOptions, css:css, inl:inl, table:table };
 })();

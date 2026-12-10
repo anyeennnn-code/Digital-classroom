@@ -31,7 +31,7 @@ function newDoc(title){ const now=Date.now();
 function para(content,align){ return { id:uid('b'), kind:'paragraph', align:align||'left', content:norm(content||[]) }; }
 function part(content){ return { id:uid('b'), kind:'part', content:norm(content||[]) }; }
 function blankOptions(n){ const r=[]; for(let i=0;i<(n||4);i++) r.push({ id:uid('o'), content:[], correct:null }); return r; }
-function question(qtype,stem,opts){ const q={ id:uid('q'), kind:'question', qtype:qtype||'essay', stem:norm(stem||[]), figures:[], options:[], optionLayout:'auto', answer:'', solution:[], points:null };
+function question(qtype,stem,opts){ const q={ id:uid('q'), kind:'question', qtype:qtype||'essay', stem:norm(stem||[]), figures:[], tables:[], options:[], optionLayout:'auto', answer:'', solution:[], points:null };
   if(q.qtype==='mc'||q.qtype==='tf'){ q.options=blankOptions(4); (opts||[]).slice(0,4).forEach((c,i)=>{ q.options[i].content=norm(c); }); }
   if(q.qtype==='essay') delete q.answer; return q; }
 /** Đổi loại câu, giữ nội dung phương án nếu chuyển giữa mc và tf. */
@@ -53,16 +53,20 @@ function validate(doc){ const err=[], ids=new Set(), seen=id=>{ if(!id) err.push
   if(!doc||doc.format!==FORMAT) err.push('Không phải tệp đề phs-exam');
   const used=new Set();
   const walkFig=f=>{ if(!f) return; seen(f.id); if(f.assetId){ used.add(f.assetId); if(!doc.assets||!doc.assets[f.assetId]) err.push('Thiếu ảnh '+f.assetId); } };
+  const walkTbl=t=>{ if(!t){ err.push('Thiếu bảng'); return; } seen(t.id); const rows=t.rows||[]; if(!rows.length) err.push(t.id+': bảng không có hàng');
+    const n=(rows[0]||[]).length; if(!n) err.push(t.id+': bảng không có cột'); rows.forEach(r=>{ if(!Array.isArray(r)||r.length!==n) err.push(t.id+': các hàng không cùng số ô'); });
+    if(!Array.isArray(t.align)||t.align.length!==n) err.push(t.id+': căn lề không khớp số cột'); };
   const walk=(blocks,inSol)=>(blocks||[]).forEach(b=>{ seen(b.id);
     if(b.kind==='question'){ if(inSol) err.push('Câu hỏi nằm trong lời giải');
       if(QTYPES.indexOf(b.qtype)<0) err.push('Loại câu không hợp lệ '+b.id);
-      (b.options||[]).forEach(o=>seen(o.id)); (b.figures||[]).forEach(walkFig);
+      (b.options||[]).forEach(o=>seen(o.id)); (b.figures||[]).forEach(walkFig); (b.tables||[]).forEach(walkTbl);
       if(b.qtype==='mc'){ if((b.options||[]).length!==4) err.push(b.id+': trắc nghiệm phải có 4 phương án'); if((b.options||[]).filter(o=>o.correct===true).length>1) err.push(b.id+': nhiều hơn 1 phương án đúng'); }
       if(b.qtype==='tf'){ if((b.options||[]).length!==4) err.push(b.id+': đúng/sai phải có 4 ý'); (b.options||[]).forEach(o=>{ if([true,false,null].indexOf(o.correct)<0) err.push(b.id+': ý đúng/sai không hợp lệ'); }); }
       if(b.qtype==='sa'){ if((b.options||[]).length) err.push(b.id+': trả lời ngắn không có phương án'); if(typeof b.answer!=='string') err.push(b.id+': đáp số phải là chuỗi'); }
       if(b.qtype==='essay'){ if((b.options||[]).length) err.push(b.id+': tự luận không có phương án'); if(b.answer!==undefined) err.push(b.id+': tự luận không có đáp số'); }
       walk(b.solution,true); }
-    else if(b.kind==='figure') walkFig(b.figure); });
+    else if(b.kind==='figure') walkFig(b.figure);
+    else if(b.kind==='table') walkTbl(b.table); });
   if(doc&&doc.header) {} walk(doc&&doc.blocks,false);
   return err; }
 /** Bỏ ảnh không còn ai dùng (quy tắc 6, chạy khi lưu). */
@@ -72,8 +76,13 @@ function gcAssets(doc){ const used=new Set(); const walk=bs=>(bs||[]).forEach(b=
 function upgrade(doc){ doc=clone(doc||{}); if(doc.format!==FORMAT) throw new Error('Tệp không phải đề BITEX EduHub');
   const d=newDoc(); ['header','page','numbering','meta'].forEach(k=>{ doc[k]=Object.assign({},d[k],doc[k]||{}); });
   doc.assets=doc.assets||{}; doc.blocks=Array.isArray(doc.blocks)&&doc.blocks.length?doc.blocks:d.blocks; doc.title=doc.title||d.title; doc.id=doc.id||d.id;
-  const fix=bs=>(bs||[]).forEach(b=>{ if(b.kind==='question'){ b.figures=b.figures||[]; b.solution=b.solution||[]; b.optionLayout=b.optionLayout==null?'auto':b.optionLayout; if(!b.options) b.options=[]; if(b.qtype==='sa'&&typeof b.answer!=='string') b.answer=''; fix(b.solution); } if(b.content) b.content=norm(b.content); if(b.stem) b.stem=norm(b.stem); });
+  const fix=bs=>(bs||[]).forEach(b=>{ if(b.kind==='table') b.table=fixTable(b.table); if(b.kind==='question'){ b.figures=b.figures||[]; b.tables=(b.tables||[]).map(fixTable); b.solution=b.solution||[]; b.optionLayout=b.optionLayout==null?'auto':b.optionLayout; if(!b.options) b.options=[]; if(b.qtype==='sa'&&typeof b.answer!=='string') b.answer=''; fix(b.solution); } if(b.content) b.content=norm(b.content); if(b.stem) b.stem=norm(b.stem); });
   fix(doc.blocks); doc.version=VERSION; return doc; }
+/** Bảng đọc từ tệp: đủ ô mỗi hàng, căn lề đủ cột, nội dung chuẩn hóa. */
+function fixTable(t){ t=t||{}; let rows=Array.isArray(t.rows)&&t.rows.length?t.rows:[[{content:[]}]]; const n=Math.max(1,...rows.map(r=>Array.isArray(r)?r.length:0));
+  rows=rows.map(r=>{ r=Array.isArray(r)?r:[]; const o=[]; for(let i=0;i<n;i++) o.push({content:norm((r[i]&&r[i].content)||[])}); return o; });
+  const al=[]; for(let i=0;i<n;i++) al.push(ALIGNS.indexOf((t.align||[])[i])>=0?t.align[i]:'center');
+  return { id:t.id||uid('tb'), rows:rows, header:t.header!==false, align:al, border:t.border!==false }; }
 /** F-A8: bản học sinh – bản sao không còn đáp án, đáp số, lời giải, ghi chú giáo viên. Không đụng đề gốc. */
 function studentCopy(doc){ const d=clone(doc); const walk=bs=>(bs||[]).forEach(b=>{ if(b.kind==='question'){ (b.options||[]).forEach(o=>{ o.correct=null; }); if(b.answer!==undefined) b.answer=''; b.solution=[]; delete b.note; } delete b.teacherNote; });
   walk(d.blocks); delete d.teacherNote; return gcAssets(d); }
@@ -126,6 +135,57 @@ function findFigure(doc,id){ let r=null; (doc.blocks||[]).forEach((b,i)=>{ if(r)
 function removeFigure(doc,id){ const r=findFigure(doc,id); if(!r) return null; r.list.splice(r.index,1); return r.fig; }
 /** Mọi hình của đề (để cập nhật hình liên kết). */
 function allFigures(doc){ const out=[]; (doc.blocks||[]).forEach(b=>{ if(b.kind==='figure'&&b.figure) out.push(b.figure); if(b.kind==='question'){ (b.figures||[]).forEach(f=>out.push(f)); (b.solution||[]).forEach(s=>{ if(s.kind==='figure'&&s.figure) out.push(s.figure); }); } }); return out; }
+
+/* ---------- Bảng số liệu (F-T1 … F-T4) ---------- */
+const ALIGNS=['left','center','right'], TMAXR=30, TMAXC=12;
+const cell=c=>({content:norm(c||[])});
+/** Bảng mới r hàng × c cột (giới hạn 1…30 × 1…12), hàng đầu là tiêu đề, cột căn giữa, kẻ viền. */
+function newTable(r,c){ r=Math.max(1,Math.min(TMAXR,r|0||3)); c=Math.max(1,Math.min(TMAXC,c|0||4)); const rows=[];
+  for(let i=0;i<r;i++){ const row=[]; for(let j=0;j<c;j++) row.push(cell()); rows.push(row); }
+  const al=[]; for(let j=0;j<c;j++) al.push('center'); return { id:uid('tb'), rows:rows, header:true, align:al, border:true }; }
+/** Chữ chép từ Excel / Word (Tab ngăn ô, xuống dòng ngăn hàng; ô Excel có ngoặc kép "…" giữ được Tab, xuống dòng). Trả về mảng hàng các chuỗi. */
+function parseTSV(text){ const s=String(text||'').replace(/\r\n?/g,'\n'), rows=[]; let row=[], cur='', i=0, start=true;
+  while(i<s.length){ const ch=s[i];
+    if(start&&ch==='"'){ let j=i+1, v=''; for(;;){ const k=s.indexOf('"',j); if(k<0){ v=null; break; } v+=s.slice(j,k); if(s[k+1]==='"'){ v+='"'; j=k+2; continue; } j=k+1; break; }
+      if(v!==null&&(j>=s.length||s[j]==='\t'||s[j]==='\n')){ cur=v; i=j; start=false; continue; } }
+    if(ch==='\t'){ row.push(cur); cur=''; start=true; i++; continue; }
+    if(ch==='\n'){ row.push(cur); rows.push(row); row=[]; cur=''; start=true; i++; continue; }
+    cur+=ch; start=false; i++; }
+  if(cur!==''||row.length) { row.push(cur); rows.push(row); }
+  while(rows.length&&rows[rows.length-1].every(x=>!x.trim())) rows.pop(); return rows; }
+/** Có phải vùng ô (≥ 2 hàng, hàng nào cũng có Tab) không. */
+function isTSV(text){ const raw=String(text||'').replace(/\r\n?/g,'\n').replace(/\n+$/,''); if(raw.indexOf('\t')<0||raw.indexOf('\n')<0) return false;
+  const rows=parseTSV(raw); return rows.length>=2&&rows.every(r=>r.length>=2); }
+const cellInl=s=>norm(L.parseInline?L.parseInline(String(s).replace(/[\n\t]+/g,' ').trim()):[{t:'text',s:String(s).trim()}]);
+/** Vùng ô → Table (null nếu không phải vùng ô). Dòng thiếu ô được bù ô trống. */
+function tableFromTSV(text){ if(!isTSV(text)) return null; const rows=parseTSV(text).slice(0,TMAXR), n=Math.min(TMAXC,Math.max(...rows.map(r=>r.length)));
+  const t=newTable(rows.length,n); rows.forEach((r,i)=>{ for(let j=0;j<n;j++) t.rows[i][j]=cell(cellInl(r[j]||'')); }); return t; }
+/** Điền vùng ô vào bảng từ ô (r, c), thiếu hàng / cột thì thêm. Trả về {r, c} ô cuối được điền. */
+function fillTable(t,r,c,grid){ const R=r+grid.length, C=c+Math.max(...grid.map(g=>g.length));
+  while(t.rows.length<Math.min(R,TMAXR)) addRow(t,t.rows.length); while(t.rows[0].length<Math.min(C,TMAXC)) addCol(t,t.rows[0].length);
+  let last={r:r,c:c}; grid.forEach((g,i)=>g.forEach((v,j)=>{ const rr=r+i, cc=c+j; if(rr<t.rows.length&&cc<t.rows[0].length){ t.rows[rr][cc]=cell(cellInl(v)); last={r:rr,c:cc}; } })); return last; }
+function addRow(t,at){ const row=[]; for(let j=0;j<t.rows[0].length;j++) row.push(cell()); t.rows.splice(Math.max(0,Math.min(t.rows.length,at)),0,row); return t; }
+function addCol(t,at){ at=Math.max(0,Math.min(t.rows[0].length,at)); t.rows.forEach(r=>r.splice(at,0,cell())); t.align.splice(at,0,'center'); return t; }
+function delRow(t,i){ if(t.rows.length<2) return false; t.rows.splice(i,1); return true; }
+function delCol(t,j){ if(t.rows[0].length<2) return false; t.rows.forEach(r=>r.splice(j,1)); t.align.splice(j,1); return true; }
+/** Tìm bảng theo id: { table, holder, list, index, kind:'block'|'q' } hoặc null. */
+function findTable(doc,id){ let r=null; (doc.blocks||[]).forEach((b,i)=>{ if(r) return;
+  if(b.kind==='table'&&b.table&&b.table.id===id) r={table:b.table,holder:b,list:doc.blocks,index:i,kind:'block'};
+  if(b.kind==='question') (b.tables||[]).forEach((t,j)=>{ if(!r&&t.id===id) r={table:t,holder:b,list:b.tables,index:j,kind:'q'}; }); }); return r; }
+/** Gỡ bảng khỏi đề; khối bảng giữa đề thì bỏ cả khối. */
+function removeTable(doc,id){ const r=findTable(doc,id); if(!r) return null; r.list.splice(r.index,1); return r.table; }
+/** Mọi bảng của đề. */
+function allTables(doc){ const out=[]; (doc.blocks||[]).forEach(b=>{ if(b.kind==='table'&&b.table) out.push(b.table); if(b.kind==='question') (b.tables||[]).forEach(t=>out.push(t)); }); return out; }
+/** Chèn bảng theo chỗ con trỏ (F-T1). sel = {blockId} | null. Trả về {table, blockId (khối chứa bảng)}. */
+function insertTable(doc,sel,t){ const B=sel&&sel.blockId?doc.blocks.find(b=>b.id===sel.blockId):null;
+  if(B&&B.kind==='question'){ B.tables=B.tables||[]; B.tables.push(t); return {table:t,blockId:B.id}; }
+  const blk={id:uid('b'),kind:'table',table:t}; let at;
+  if(B){ at=doc.blocks.indexOf(B); if(B.kind==='paragraph'&&!plain(B.content).trim()) doc.blocks.splice(at,0,blk); else doc.blocks.splice(++at,0,blk); }
+  else { at=doc.blocks.length; doc.blocks.push(blk); }
+  const k=doc.blocks.indexOf(blk), nx=doc.blocks[k+1]; if(!nx||nx.kind!=='paragraph') doc.blocks.splice(k+1,0,para([]));
+  return {table:t,blockId:blk.id}; }
+Object.assign(L,{ ALIGNS:ALIGNS, TMAXR:TMAXR, TMAXC:TMAXC, newTable:newTable, parseTSV:parseTSV, isTSV:isTSV, tableFromTSV:tableFromTSV, fillTable:fillTable, addRow:addRow, addCol:addCol, delRow:delRow, delCol:delCol,
+  findTable:findTable, removeTable:removeTable, allTables:allTables, insertTable:insertTable, fixTable:fixTable });
 
 Object.assign(L,{ defaultWidth:defaultWidth, clampWidth:clampWidth, figureFrom:figureFrom, resolveDrop:resolveDrop, insertFigure:insertFigure, findFigure:findFigure, removeFigure:removeFigure, allFigures:allFigures });
 Object.assign(L,{ FORMAT:FORMAT, VERSION:VERSION, QTYPES:QTYPES, uid:uid, clone:clone, txt:txt, plain:plain, ilen:ilen, splitInl:splitInl, norm:norm, ltrim:ltrim, rtrim:rtrim, trim:trim,
