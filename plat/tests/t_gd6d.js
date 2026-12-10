@@ -42,8 +42,8 @@ const F = 96485;
     near(q[0], 3.1678, 1e-3) && near(q[1], 3.7799, 1e-3) && near(q[2].op, 80, 1e-9) && near(q[2].E, 0.324 * 0.6108 * Math.exp(17.27 * 28 / 265.3) * 0.4 / 101.3 * 1000, 0.01) && near(q[2].W, q[2].E * 64.8, 1e-9) && q[3].op === 0 && q[3].gut === true && near(q[4], 12, 1e-9) && near(q[5], 0.2, 1e-9) && near(q[6], 1.6, 1e-12), q); }
 
   // ---- Danh mục, mở 7 mục ----
-  let r = await p.evaluate((ids) => ({ n: MOPHONG.items.length, has: ids.every((id) => MPS2.has(id)), yc: ids.map((id) => (MOPHONG.ycOf(MOPHONG.items.find((x) => x.id === id)) || { y: [] }).y.length), pg: ids.every((id) => /tr\. \d/.test((MOPHONG.ycOf(MOPHONG.items.find((x) => x.id === id)) || {}).c || '')) }), NEW);
-  check('Danh mục 91 mục; 7 mục đợt 3 trên khung mới, mỗi mục có yêu cầu cần đạt kèm số trang theo báo cáo', r.n === 91 && r.has && r.yc.every((x) => x >= 1) && r.pg, JSON.stringify(r));
+  let r = await p.evaluate((ids) => ({ n: MOPHONG.items.length, has: ids.every((id) => MPS2.has(id)), yc: ids.map((id) => (MOPHONG.ycOf(MOPHONG.items.find((x) => x.id === id)) || { y: [] }).y.length), pg: ids.every((id) => !/tr\. \d/.test((MOPHONG.ycOf(MOPHONG.items.find((x) => x.id === id)) || {}).c || '')) }), NEW);
+  check('Danh mục 91 mục; 7 mục đợt 3 trên khung mới, mỗi mục có yêu cầu cần đạt, nguồn chỉ ghi môn – lớp, không ghi số trang (phiên bản 123)', r.n === 91 && r.has && r.yc.every((x) => x >= 1) && r.pg, JSON.stringify(r));
   const all = await p.evaluate(async (ids) => { const w = (t) => new Promise((o) => setTimeout(o, t)); const out = [];
     for (const id of ids) { MOPHONG.openItem(MOPHONG.items.find((x) => x.id === id)); await w(60);
       const z = [1, 2, 3, 4, 5, 6, 7, 9].every((i) => !!document.querySelector('#mpZ' + i)); document.querySelector('#mp2Scr [data-k=exp]').click(); await w(30);

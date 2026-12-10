@@ -38,8 +38,8 @@ const NEW = ['ly.nhiet.dan-nhiet', 'ly.nhiet.doi-luu', 'ly.nhiet.buc-xa', 'hoa.n
     q[0] === 'AUGGCUAAAGGCUUUCCGUGGUAA' && q[1].aa.join('-') === 'Met-Ala-Lys-Gly-Phe-Pro-Trp' && q[1].stop && q[2].aa.join('-') === q[1].aa.join('-') && q[3].aa.join('-') === 'Met-Ala-Arg-Gly-Phe-Pro-Trp' && q[4].aa.join('-') === 'Met-Ala' && q[5].aa.join('-') === 'Met-Val-Lys-Ala-Phe-Arg-Gly' && !q[5].stop && q[6].aa.join('-') === 'Met-Gly' && q[6].stop && q[7] === 'TAC' && q[8] === 'M' && q[9] === '*' && q[10] === 7 && q[11] === 0, q); }
 
   // ---- Danh mục, mở 6 mục ----
-  let r = await p.evaluate((ids) => ({ n: MOPHONG.items.length, has: ids.every((id) => MPS2.has(id)), yc: ids.map((id) => (MOPHONG.ycOf(MOPHONG.items.find((x) => x.id === id)) || { y: [] }).y.length), pg: ids.every((id) => /tr\. \d/.test((MOPHONG.ycOf(MOPHONG.items.find((x) => x.id === id)) || {}).c || '')) }), NEW);
-  check('Danh mục 91 mục; 6 mục đợt 4 trên khung mới, mỗi mục có yêu cầu cần đạt kèm số trang theo báo cáo', r.n === 91 && r.has && r.yc.every((x) => x >= 1) && r.pg, JSON.stringify(r));
+  let r = await p.evaluate((ids) => ({ n: MOPHONG.items.length, has: ids.every((id) => MPS2.has(id)), yc: ids.map((id) => (MOPHONG.ycOf(MOPHONG.items.find((x) => x.id === id)) || { y: [] }).y.length), pg: ids.every((id) => !/tr\. \d/.test((MOPHONG.ycOf(MOPHONG.items.find((x) => x.id === id)) || {}).c || '')) }), NEW);
+  check('Danh mục 91 mục; 6 mục đợt 4 trên khung mới, mỗi mục có yêu cầu cần đạt, nguồn chỉ ghi môn – lớp, không ghi số trang (phiên bản 123)', r.n === 91 && r.has && r.yc.every((x) => x >= 1) && r.pg, JSON.stringify(r));
   const all = await p.evaluate(async (ids) => { const w = (t) => new Promise((o) => setTimeout(o, t)); const out = [];
     for (const id of ids) { MOPHONG.openItem(MOPHONG.items.find((x) => x.id === id)); await w(60);
       const z = [1, 2, 3, 4, 5, 6, 7, 9].every((i) => !!document.querySelector('#mpZ' + i)); document.querySelector('#mp2Scr [data-k=exp]').click(); await w(30);
