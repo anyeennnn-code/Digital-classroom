@@ -39,7 +39,7 @@ const NEW = ['ly.nhiet.dan-nhiet', 'ly.nhiet.doi-luu', 'ly.nhiet.buc-xa', 'hoa.n
 
   // ---- Danh mục, mở 6 mục ----
   let r = await p.evaluate((ids) => ({ n: MOPHONG.items.length, has: ids.every((id) => MPS2.has(id)), yc: ids.map((id) => (MOPHONG.ycOf(MOPHONG.items.find((x) => x.id === id)) || { y: [] }).y.length), pg: ids.every((id) => !/tr\. \d/.test((MOPHONG.ycOf(MOPHONG.items.find((x) => x.id === id)) || {}).c || '')) }), NEW);
-  check('Danh mục 91 mục; 6 mục đợt 4 trên khung mới, mỗi mục có yêu cầu cần đạt, nguồn chỉ ghi môn – lớp, không ghi số trang (phiên bản 123)', r.n === 91 && r.has && r.yc.every((x) => x >= 1) && r.pg, JSON.stringify(r));
+  check('Danh mục 91 mục; 6 mục đợt 4 trên khung mới, mỗi mục có yêu cầu cần đạt, nguồn chỉ ghi môn – lớp, không ghi số trang (phiên bản 124)', r.n === 91 && r.has && r.yc.every((x) => x >= 1) && r.pg, JSON.stringify(r));
   const all = await p.evaluate(async (ids) => { const w = (t) => new Promise((o) => setTimeout(o, t)); const out = [];
     for (const id of ids) { MOPHONG.openItem(MOPHONG.items.find((x) => x.id === id)); await w(60);
       const z = [1, 2, 3, 4, 5, 6, 7, 9].every((i) => !!document.querySelector('#mpZ' + i)); document.querySelector('#mp2Scr [data-k=exp]').click(); await w(30);

@@ -27,8 +27,10 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools, setting
     const r = stageEl.getBoundingClientRect();
     cssW = r.width; cssH = r.height;
     dpr = window.devicePixelRatio || 1;
-    canvasEl.width = Math.max(1, Math.round(cssW * dpr));
-    canvasEl.height = Math.max(1, Math.round(cssH * dpr));
+    // đặt lại width / height xóa sạch bảng vẽ: chỉ đặt khi cỡ thật sự đổi
+    const nw = Math.max(1, Math.round(cssW * dpr)), nh = Math.max(1, Math.round(cssH * dpr));
+    if (canvasEl.width !== nw) canvasEl.width = nw;
+    if (canvasEl.height !== nh) canvasEl.height = nh;
     canvasEl.style.width = cssW + 'px';
     canvasEl.style.height = cssH + 'px';
     if (!fitted && cssW > 0) { fitted = true; fitWidth(); } else clampView();

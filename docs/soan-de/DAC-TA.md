@@ -429,6 +429,8 @@ có công thức, rồi xuất PDF bản giáo viên và bản học sinh.
 
 ### F-B3. Kéo hình từ ToánPad (đồ thị, hình không gian) vào đề
 
+> Bổ sung phiên bản 123 (10/12/2026, giáo viên duyệt): thẻ **Hình học** (hình phẳng) cũng có tay nắm “⤴ Kéo vào đề” và nút “Gửi vào đề”; `state.geo = { data: {o, s}, view, opts }` (`window.TPGEO.get/set` trong `toanpad/src/04_hinh_hoc.js`). “Mở lại để sửa” hình Hình học lưu một bước hoàn tác của ToánPad trước khi thay hình đang có trên bảng, nên bấm Hoàn tác là lấy lại hình cũ.
+
 - ToánPad chạy trong iframe nên không kéo pointer xuyên khung được. Quy trình:
   1. Trong ToánPad thêm tay nắm "⤴ Kéo vào đề" ở góc khung vẽ.
   2. Khi bắt đầu kéo, ToánPad gửi `postMessage({ de: 'drag-start', payload: FigurePayload })` lên trang cha.
