@@ -596,7 +596,7 @@ câu có công thức và hình hiển thị đúng trên phiếu; phiếu cũ (
 
 ---
 
-## BỔ SUNG — Bảng số liệu (F-T1 … F-T4, phiên bản 124)
+## BỔ SUNG — Bảng số liệu (F-T1 … F-T4, phiên bản 125)
 
 Giáo viên báo ngày 10/12/2026: Soạn đề không chèn được bảng số liệu (kiểm tra mã: mô hình, trình soạn, dàn trang, xuất Word đều chưa có bảng). Giáo viên trả lời 4 câu hỏi cùng ngày:
 
@@ -695,4 +695,4 @@ Giai đoạn D có thể làm song song với B nếu có người làm riêng T
 - Giai đoạn C: F-C1, F-C2, F-C3 xong (phiên bản 45, 11/11/2026), module `de_docx`, kiểm thử `plat/tests/t_soande_c.mjs`, `t_soande_c.js` (40/40 công thức thành OMML; đã mở lại bằng LibreOffice Writer, chưa thử trên Microsoft Word thật). F-C4 (PDF chữ thật) làm ở phiên bản 47 (xem dưới).
 - Giai đoạn E (F-E1…F-E3): xong (phiên bản 46, 11/11/2026), module `de_publish` và phần `rich` trong Phiếu học tập, kiểm thử `plat/tests/t_soande_e.mjs`, `t_soande_e.js` (giả lập db, assets, user của claude.ai; chưa thử với lớp học thật). Lưu ý: như các phiếu sẵn có, dữ liệu phiếu (cả đáp án) nằm trong `sheets` mà học sinh đọc được; giao diện chỉ hiện đáp án sau khi nộp.
 - F-C4 (PDF chữ thật): xong (phiên bản 47, 11/11/2026), `plat/modules/de_pdf/textpdf.js`, phông nhúng PHS Serif (bản cắt gọn, đổi tên của Liberation Serif, SIL OFL); kiểm thử `plat/tests/t_soande_f.mjs`, `t_soande_f.js` (đọc lại bằng poppler). Bản ảnh F-A7 giữ làm lựa chọn và làm đường lùi khi lỗi.
-- Bảng số liệu (F-T1…F-T4): xong (phiên bản 124, 10/12/2026), `de_core/logic.js`, `layout.js`, `de_editor/editor.js`, `de_docx/build.js`; kiểm thử `plat/tests/t_soande_bang.js`, `t_soande.mjs`, `t_soande_c.mjs`. Thanh của bảng đặt ở lề trái ngoài trang (lề phải đã có thanh của câu); màn hẹp thì nằm ngay dưới bảng.
+- Bảng số liệu (F-T1…F-T4): xong (phiên bản 125, 10/12/2026), `de_core/logic.js`, `layout.js`, `de_editor/editor.js`, `de_docx/build.js`; kiểm thử `plat/tests/t_soande_bang.js`, `t_soande.mjs`, `t_soande_c.mjs`. Thanh của bảng đặt ở lề trái ngoài trang (lề phải đã có thanh của câu); màn hẹp thì nằm ngay dưới bảng.

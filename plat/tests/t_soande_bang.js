@@ -1,4 +1,4 @@
-// Soạn đề – bảng số liệu (F-T1 … F-T4, phiên bản 124). Chạy trong thư mục plat, sau khi dựng: node tests/t_soande_bang.js
+// Soạn đề – bảng số liệu (F-T1 … F-T4, phiên bản 125). Chạy trong thư mục plat, sau khi dựng: node tests/t_soande_bang.js
 // MathJax: đặt MATHJAX_FILE=<tex-svg-full.js> khi không có mạng (thiếu tệp thì bỏ qua phần công thức trong ô).
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), cp = require('child_process'), os = require('os');
