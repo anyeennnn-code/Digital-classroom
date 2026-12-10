@@ -62,7 +62,8 @@ if(tools){ splitBtn=document.createElement('button'); splitBtn.type='button'; sp
   boardSeg.innerHTML='<button type="button" class="btn" data-board="notemath">NoteMath</button><button type="button" class="btn" data-board="toan">ToánPad</button>';
   boardSeg.addEventListener('click',e=>{ const b=e.target.closest('[data-board]'); if(b) enable(b.dataset.board); }); tools.appendChild(boardSeg); }
 function paintSplitUI(){ if(splitBtn) splitBtn.setAttribute('aria-pressed',String(!!split)); if(boardSeg){ boardSeg.hidden=!split; boardSeg.querySelectorAll('[data-board]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.board===split))); } }
-window.addEventListener('resize',()=>{ if(split) applyLayout(); });
+/* chỉ khi cửa sổ thật sự đổi cỡ: applyLayout tự phát sự kiện resize giả cho trình soạn đề, nghe cả sự kiện giả thì thành vòng lặp mỗi khung hình (NoteMath bị xóa bảng vẽ liên tục – phiên bản 123) */
+window.addEventListener('resize',e=>{ if(split&&e.isTrusted) applyLayout(); });
 
 /* ================= bố cục đề cho hàm thả (resolveDrop) ================= */
 function examLayout(){ const d=DE.doc(), idx=new Map(d.blocks.map((b,i)=>[b.id,i]));

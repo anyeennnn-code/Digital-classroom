@@ -29,6 +29,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await p.click('#deSplit'); await p.waitForTimeout(1200);
   const s1 = await p.evaluate(() => { const m = document.getElementById('main'), nm = document.getElementById('v-notemath'), de = document.getElementById('v-soan-de'); return { split: m.classList.contains('de-split'), nm: !nm.hidden, w1: nm.getBoundingClientRect().width, w2: de.getBoundingClientRect().width, div: !!document.getElementById('deDivider'), hash: location.hash }; });
   check('F-B1 Bảng ⇄ Đề: NoteMath bên trái, đề bên phải, có thanh kéo, vẫn ở #soan-de', s1.split && s1.nm && s1.div && s1.hash === '#soan-de' && Math.abs(s1.w1 - s1.w2) < 120, JSON.stringify(s1));
+  // phiên bản 123: trang NoteMath thật sự hiện trên màn hình (trước đây vòng lặp resize giả xóa bảng vẽ mỗi khung hình)
+  await sleep(600);
+  const vis = await p.evaluate(() => new Promise((res) => { const c = document.getElementById('nm-canvas'); let n = 0; const on = () => n++; window.addEventListener('resize', on);
+    let w = 0; const d = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'width'); Object.defineProperty(c, 'width', { configurable: true, get() { return d.get.call(this); }, set(v) { w++; d.set.call(this, v); } });
+    requestAnimationFrame(() => requestAnimationFrame(() => { const px = [...c.getContext('2d').getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1).data];
+      setTimeout(() => { window.removeEventListener('resize', on); delete c.width; res({ px, n, w }); }, 600); })); }));
+  check('F-B1 Trang NoteMath hiện trên màn hình (giữa bảng vẽ là giấy trắng), không có vòng lặp đổi cỡ', vis.px[3] === 255 && vis.px[0] > 200 && vis.n <= 2 && vis.w === 0, JSON.stringify(vis));
   // ===== F-B2: vẽ tam giác trong NoteMath, chọn, kéo vào đề bài Câu 3 =====
   await p.evaluate(() => { const a = NOTEMATH.app, o = { id: 'o_tri', type: 'stroke', x: 120, y: 120, w: 160, h: 130, w0: 160, h0: 130, style: { color: '#1d2b53', width: 3 }, data: { points: [0, 130, 80, 0, 160, 130, 0, 130] } };
     a.store.addObjects([o]); a.tools.activate('edit.select'); a.registry.commands.execute('edit.select', ['o_tri']); });
@@ -143,6 +150,36 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await p.evaluate((id) => DE.figure.select(id), chop.id); await sleep(100); await p.click('.de-figbar [data-fx="open"]'); await sleep(900);
   const re = await tp.evaluate(() => { const s = TPDE.getScene(); return { kind: s.solid.data.kind, sec: s.solid.data.uf.length, tab: s.tab }; });
   check('F-B5 “Mở lại để sửa”: ToánPad dựng lại đúng hình đã lưu trong đề', re.kind === 'pyr' && re.sec === 1 && re.tab === 'solid', JSON.stringify(re));
+  // ===== phiên bản 123: thẻ Hình học của ToánPad =====
+  await tp.evaluate(() => { document.querySelector('.tab[data-tab=geo]').click(); }); await sleep(500);
+  for (const c of ['A = (0, 0)', 'B = (4, 0)', 'C = (1, 3)', 'ABC']) { await tp.evaluate((c) => { const i = document.getElementById('geoCmd'); i.value = c; document.getElementById('geoGo').click(); }, c); await sleep(80); }
+  check('Hình học: có nút “Gửi vào đề” trên bảng vẽ', await tp.evaluate(() => { const b = document.querySelector('#pane-geo .tp-debar'); return !!b && !b.hidden && b.getBoundingClientRect().width > 0; }));
+  await p.evaluate((q) => { DE.editor.focusField(q, 'stem', 0); DE.setSel({ blockId: q, field: 'stem' }); }, q3); await sleep(100);
+  await tp.click('#pane-geo .tp-deins'); await sleep(1000);
+  let geo = await p.evaluate((q) => { const f = DE.doc().blocks.find((x) => x.id === q).figures.slice(-1)[0]; const st = f && f.source.ref.state; return f ? { id: f.id, app: f.source.app, tab: st.tab, n: st.geo && st.geo.data.o.length, names: st.geo && st.geo.data.o.map((o) => o.n).join(','), w: f.width, asset: DE.doc().assets[f.assetId] } : null; }, q3);
+  check('Hình học: tam giác ABC vào đề (Câu 3), giữ trạng thái để dựng lại', !!geo && geo.app === 'toanpad' && geo.tab === 'geo' && /A,B,C/.test(geo.names), JSON.stringify(geo && { ...geo, asset: 0 }));
+  // kéo tay nắm của thẻ Hình học vào Câu 1
+  const nq1g = await p.evaluate((q) => DE.doc().blocks.find((x) => x.id === q).figures.length, q1);
+  const hg = await tp.evaluate(() => { const r = document.querySelector('#pane-geo .tp-dedrag').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  const to1g = await center('.de-q[data-b="' + q1 + '"] .de-stem');
+  const frg = await p.evaluate(() => { const r = document.getElementById('tpFrame').getBoundingClientRect(); return { l: r.left, t: r.top }; });
+  const hg2 = { x: frg.l + hg.x, y: frg.t + hg.y };
+  await p.mouse.move(hg2.x, hg2.y); await p.mouse.down(); await sleep(500); for (let i = 1; i <= 10; i++) { await p.mouse.move(hg2.x + (to1g.x - hg2.x) * i / 10, hg2.y + (to1g.y - hg2.y) * i / 10); await sleep(40); } await sleep(200); await p.mouse.up(); await sleep(700);
+  const g1g = await p.evaluate((q) => DE.doc().blocks.find((x) => x.id === q).figures.slice(-1).map((f) => f.source.ref.state.tab), q1);
+  check('Hình học: kéo tay nắm “⤴ Kéo vào đề” thả vào Câu 1', (await p.evaluate((q) => DE.doc().blocks.find((x) => x.id === q).figures.length, q1)) === nq1g + 1 && g1g[0] === 'geo', JSON.stringify(g1g));
+  // sửa hình trên bảng (thêm điểm D) → hình trong đề cập nhật
+  await tp.evaluate(() => { const i = document.getElementById('geoCmd'); i.value = 'D = (2, -2)'; document.getElementById('geoGo').click(); });
+  let gu = null; for (let i = 0; i < 20; i++) { await sleep(100); gu = await p.evaluate((id) => { const r = DE_LOGIC.findFigure(DE.doc(), id); return { w: r.fig.width, asset: DE.doc().assets[r.fig.assetId], names: r.fig.source.ref.state.geo.data.o.map((o) => o.n).join(',') }; }, geo.id); if (gu.asset !== geo.asset) break; }
+  // hình kéo vào Câu 1 sau cùng là hình liên kết đang theo dõi; hình ở Câu 3 giữ ảnh cũ – lấy hình mới nhất
+  const gl = await p.evaluate((q) => { const f = DE.doc().blocks.find((x) => x.id === q).figures.slice(-1)[0]; return { id: f.id, names: f.source.ref.state.geo.data.o.map((o) => o.n).join(',') }; }, q1);
+  check('Hình học: thêm điểm D trên bảng → hình liên kết trong đề cập nhật', /D/.test(gl.names), JSON.stringify({ gl, gu: { names: gu.names } }));
+  // Mở lại để sửa hình ở Câu 3 (chỉ A, B, C): bảng dựng lại hình đó, Hoàn tác lấy lại hình có D
+  await p.evaluate((id) => DE.figure.select(id), geo.id); await sleep(100); await p.click('.de-figbar [data-fx="open"]'); await sleep(900);
+  const rg = await tp.evaluate(() => { const s = TPDE.getScene(); return { tab: s.tab, names: s.geo.data.o.map((o) => o.n).join(',') }; });
+  check('Hình học: “Mở lại để sửa” dựng lại đúng hình đã lưu trong đề', rg.tab === 'geo' && /A,B,C/.test(rg.names) && !/D/.test(rg.names), JSON.stringify(rg));
+  await tp.click('#geoUndo'); await sleep(300);
+  const ug = await tp.evaluate(() => TPDE.getScene().geo.data.o.map((o) => o.n).join(','));
+  check('Hình học: Hoàn tác sau “Mở lại để sửa” lấy lại hình đang có trên bảng (có D)', /D/.test(ug), ug);
   // ===== F-B5.2: xóa đối tượng gốc NoteMath → hình còn, nhãn “Hình không còn liên kết” =====
   await p.click('#deBoard [data-board="notemath"]'); await p.waitForTimeout(800);
   await p.evaluate(() => { NOTEMATH.app.registry.commands.execute('edit.select', ['o_tri']); NOTEMATH.app.registry.commands.execute('edit.delete'); }); await sleep(1100);

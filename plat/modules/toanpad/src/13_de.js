@@ -1,5 +1,5 @@
 /* ================= ToánPad ↔ Soạn đề (docs/soan-de/DAC-TA.md, F-B3, F-B5, F-D4) =================
-   Trạng thái hình (scene) để dựng lại đúng hình: thẻ, biểu thức đồ thị + khung nhìn, hình khối + kích thước + điểm, đoạn,
+   Trạng thái hình (scene) để dựng lại đúng hình: thẻ, biểu thức đồ thị + khung nhìn, hình học phẳng (đối tượng, khung nhìn – phiên bản 123), hình khối + kích thước + điểm, đoạn,
    mặt, thiết diện, số đo, mặt tô, cỡ tên điểm, góc xoay, tùy chọn hiển thị. Có trường version.
    Trang cha (BITEX EduHub) gửi: {toanpad:'getScene', reqId} → trả {de:'scene', reqId, state}; {toanpad:'setScene', state, figureId};
    {toanpad:'deMode', on} (bật / tắt tay nắm "⤴ Kéo vào đề" và nút "Gửi vào đề"); {toanpad:'deLink', figureId} (hình vừa vào đề, liên kết).
@@ -12,12 +12,14 @@ const TPDE=(function(){
   const OPT3=['solidAxes','solidGrid','solidHidden','solidFill','solidLabels'];
   function getScene(){ const tab=curTab(), st={ version:SV, tab:tab };
     if(inited.graph) st.graph={ funcs:funcs.map(f=>({ expr:f.expr, ci:f.ci, vis:f.vis!==false, want:f.want||null })), view:pl&&pl.v?{ x0:pl.v.x0, x1:pl.v.x1, y0:pl.v.y0, y1:pl.v.y1 }:null };
+    if(inited.geo&&window.TPGEO) st.geo=TPGEO.get();
     if(inited.solid) st.solid={ data:JSON.parse(ser3()), yaw:so.yaw, pitch:so.pitch, zoom:so.zoom, opts:OPT3.reduce((o,k)=>{ const el=$('#'+k); o[k]=!!(el&&el.checked); return o; },{}) };
     return st; }
   function setScene(st){ if(!st||typeof st!=='object') throw new Error('Trạng thái hình không hợp lệ.'); if(st.version>SV) throw new Error('Trạng thái hình của phiên bản ToánPad mới hơn.');
-    const tab=st.tab||(st.solid?'solid':'graph');
+    const tab=st.tab||(st.solid?'solid':st.geo?'geo':'graph');
     if(st.graph){ show('graph'); funcs.length=0; (st.graph.funcs||[]).forEach(f=>funcs.push({ expr:String(f.expr||''), ci:f.ci, vis:f.vis!==false, want:f.want||undefined })); an.fi=0; renderF(); redraw();
       const v=st.graph.view; if(v&&pl&&pl.setView) pl.setView(v.x0,v.x1,v.y0,v.y1); }
+    if(st.geo&&tab==='geo'){ show('geo'); if(!window.TPGEO) throw new Error('Chưa có thẻ Hình học.'); TPGEO.set(st.geo); }
     if(st.solid){ show('solid'); if(!solidLoad(JSON.stringify(st.solid.data||{}))) throw new Error('Không dựng lại được hình khối.');
       if(isFinite(st.solid.yaw)) so.yaw=st.solid.yaw; if(isFinite(st.solid.pitch)) so.pitch=st.solid.pitch; if(isFinite(st.solid.zoom)) so.zoom=st.solid.zoom;
       Object.keys(st.solid.opts||{}).forEach(k=>{ const el=$('#'+k); if(el&&OPT3.indexOf(k)>=0) el.checked=!!st.solid.opts[k]; }); so.sel=[]; so.pick=null; refresh3(); }
@@ -28,8 +30,8 @@ const TPDE=(function(){
       source:{ app:'toanpad', link:'live', ref:{ tab:curTab(), state:getScene() } } }); im.onerror=()=>res({ png:r.dataURL, svg:null, natural:{ w:Math.round(r.w*2), h:Math.round(r.h*2) }, source:{ app:'toanpad', link:'live', ref:{ tab:curTab(), state:getScene() } } }); im.src=r.dataURL; })); }
   /** hình đang liên kết với đề: sau mỗi lần đổi hình (gộp trong 300 ms) gửi ảnh mới */
   function changed(){ if(!linked||!inFrame) return; clearTimeout(chT); const id=linked; chT=setTimeout(()=>{ if(linked!==id) return; payload().then(p=>post({ de:'scene-changed', figureId:id, payload:p })).catch(()=>{}); },300); }
-  /* ---- tay nắm "⤴ Kéo vào đề", nút "Gửi vào đề" ở góc khung vẽ của thẻ Đồ thị và Hình không gian ---- */
-  const BARS=[['#gCv','graph'],['#solidSvg','solid']];
+  /* ---- tay nắm "⤴ Kéo vào đề", nút "Gửi vào đề" ở góc khung vẽ của thẻ Đồ thị, Hình học và Hình không gian ---- */
+  const BARS=[['#gCv','graph'],['#geoCv','geo'],['#solidSvg','solid']];
   function bars(){ BARS.forEach(([sel])=>{ const el=$(sel); if(!el) return; const host=el.closest('.sheet')||el.parentNode; let b=host.querySelector('.tp-debar');
     if(!b){ host.style.position=host.style.position||'relative'; b=document.createElement('div'); b.className='tp-debar';
       b.innerHTML='<button type="button" class="btn tp-dedrag" title="Giữ và kéo hình này thả vào đề">⤴ Kéo vào đề</button><button type="button" class="btn tp-deins" title="Chèn hình này dưới đề bài của câu đang có con trỏ">Gửi vào đề</button>';
