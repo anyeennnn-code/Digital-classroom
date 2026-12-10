@@ -209,7 +209,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   r = await p.evaluate(() => { const s = BENCH.S(); s.x.grows_hn = [{ t: 0, d: 5, sh: 'không', n: 800 }]; s.x.gax_hn = 't'; BENCH.change(); return { tp: !!document.querySelector('#bdOut [data-nb-tp]') }; });
   check('Bảng đếm phóng xạ một lần đo: chưa có nút', !r.tp, JSON.stringify(r));
   await tna('Dùng lực kế giữ thanh cân bằng');
-  await p.evaluate(async () => { const s = BENCH.S(), sb = s.items.find((o) => o.t === 'sbal'); for (const h of [45, 50, 55, 60]) { sb.p.hole = h; BENCH.change(); await new Promise((r) => setTimeout(r, 60)); document.querySelector('#moRec').click(); await new Promise((r) => setTimeout(r, 60)); } });
+  await p.evaluate(async () => { const s = BENCH.S(), sb = s.items.find((o) => o.t === 'sbal'); s.x.quiet_tinh = 1; /* tắt nhiễu theo mã máy để kiểm thử ổn định */ for (const h of [45, 50, 55, 60]) { sb.p.hole = h; BENCH.change(); await new Promise((r) => setTimeout(r, 60)); document.querySelector('#moRec').click(); await new Promise((r) => setTimeout(r, 60)); } });
   r = await grab();
   check('Lực kế giữ thanh: sổ ghi d, F; ToánPad, máy tính dùng hồi quy nghịch đảo F = a + b/d (b > 0, r > 0,99)', r.tp && r.cs && r.reg === 'inv' && r.creg === 'inverse' && r.b > 0 && r.r > 0.99, JSON.stringify(r));
   await p.close();

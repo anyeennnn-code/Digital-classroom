@@ -65,7 +65,7 @@ function checklist(s){ const d=def(s), st=FS(s), rows=[]; if(d&&d.steps) d.steps
   V(s).filter(v=>v.kind==='safety').forEach(v=>rows.push({l:t('An toàn')+': '+t(v.l||v.m),state:'vio'}));
   /* giai đoạn 5, mục 5.3: ở KHTN 6–7 (mức k6, k79), cách đặt mắt khi đọc ở ô Cận cảnh được tính vào bảng kiểm */
   { const rd=J(s).filter(e=>e.k==='read'), lv=window.MEAS?MEAS.level(s.subj,key(s)):''; if(rd.length&&(lv==='k6'||lv==='k79')) rows.push({l:'Đặt mắt ngang vạch, nhìn vuông góc khi đọc dụng cụ',state:rd.every(e=>e.ok)?'ok':'tech'}); } if(d&&d.check) d.check.forEach(l=>rows.push({l:l,state:'self'})); return rows; }
-/* ---------- giao diện: thanh Quy trình, chuông sự cố, trình diễn ---------- */
+/* ---------- giao diện: thanh Quy trình, chuông sự cố ---------- */
 let host=null, alarmEl=null, aT=0;
 function alarm(v){ const m=$('#bdMain'); if(!m) return; if(!alarmEl){ alarmEl=document.createElement('div'); alarmEl.className='lf-alarm'; alarmEl.setAttribute('role','alert'); alarmEl.addEventListener('click',()=>{ alarmEl.hidden=true; }); m.appendChild(alarmEl); }
   alarmEl.innerHTML='<b>'+esc(t('Sự cố an toàn'))+'</b><span>'+esc(t(v.m))+'</span>'+(v.why?'<small>'+esc(t(v.why))+'</small>':''); alarmEl.hidden=false; clearTimeout(aT); aT=setTimeout(()=>{ alarmEl.hidden=true; },7000); }
@@ -82,7 +82,7 @@ function onClick(e){ const s=BENCH.S(); if(!s) return; const b=e.target.closest(
   if(b.dataset.lfg!=null){ const g=gate(s); if(!g) return; if(+b.dataset.lfg===+g.a){ const ok=s.x[K(s,'gt')]||(s.x[K(s,'gt')]={}); ok[g.i]=1; BENCH.note(t('Trả lời đúng câu hỏi')+': '+g.q,'good'); BENCH.change(); } else { toast(t('Chưa đúng. Đọc lại bước vừa làm rồi chọn lại.')); } return; } }
 let iT=0; function onInput(e){ const s=BENCH.S(); if(!s) return; const el=e.target; if(el.id==='lfAns') s.x[K(s,'ans')]=el.value; else if(el.id==='lfPlan') s.x[K(s,'pa')]=el.value; else return; clearTimeout(iT); iT=setTimeout(()=>{ BENCH.save(); evalSteps(s); },500); }
 function render(){ const s=BENCH.S(), h=ensure(); if(!h) return; const show=active(s)&&!!key(s)||(active(s)&&s.items.some(o=>o.bench===s.bench));
-  h.hidden=!show; syncTop(s); if(!show){ h.innerHTML=''; return; } evalSteps(s); /* bước có thể xong do thao tác không ghi nhật kí (ví dụ nhỏ buret) */
+  h.hidden=!show; if(!show){ h.innerHTML=''; return; } evalSteps(s); /* bước có thể xong do thao tác không ghi nhật kí (ví dụ nhỏ buret) */
   const d=def(s), done=BENCH.done(s), st=FS(s), mode=s.x[K(s,'fm')]||'guide', vis=V(s), g=gate(s), dis=done?' disabled':'';
   let o='<div class="lf-head"><b>'+esc(t('Quy trình'))+'</b>'+(d&&d.scen?'<span class="tag">'+esc(t('Kịch bản của giáo viên'))+': '+esc(scen(s).n||'')+'</span>':'')+
     '<div class="seg lf-mode" role="group" aria-label="'+esc(t('Chế độ'))+'"><button class="btn sm" data-lfm="guide" aria-pressed="'+(mode==='guide')+'">'+esc(t('Làm theo hướng dẫn'))+'</button><button class="btn sm" data-lfm="design" aria-pressed="'+(mode==='design')+'">'+esc(t('Tự thiết kế phương án'))+'</button></div>'+
@@ -98,14 +98,7 @@ function render(){ const s=BENCH.S(), h=ensure(); if(!h) return; const show=acti
   if(done&&window.MEAS) o+='<p class="hint lf-note">'+esc(MEAS.sysInfo(s))+'</p>';
   const ae=document.activeElement, fid=ae&&h.contains(ae)?ae.id:'', pos=fid&&ae.selectionStart;
   h.innerHTML=o; if(fid){ const f=h.querySelector('#'+fid); if(f){ f.focus(); try{ f.setSelectionRange(pos,pos); }catch(e){} } } }
-/* nút Trình diễn trên thanh tiêu đề bàn */
-let topBtn=null;
-function syncTop(s){ if(!topBtn){ const ref=$('#bdName'); if(!ref) return; topBtn=document.createElement('button'); topBtn.className='btn sm'; topBtn.id='bdPresent'; topBtn.type='button'; topBtn.textContent='Trình diễn'; topBtn.title='Hiện bàn và kết quả to cho cả lớp xem trên máy chiếu'; topBtn.addEventListener('click',()=>present(!document.body.classList.contains('bdpresent'))); ref.insertAdjacentElement('beforebegin',topBtn); }
-  topBtn.hidden=!active(s); }
-function present(v){ document.body.classList.toggle('bdpresent',v); if(topBtn){ topBtn.setAttribute('aria-pressed',String(v)); topBtn.textContent=v?'Thoát trình diễn':'Trình diễn'; } setTimeout(()=>{ try{ BENCH.refresh(); }catch(e){} },60); }
-addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.body.classList.contains('bdpresent')) present(false); });
-addEventListener('hashchange',()=>{ if(location.hash!=='#thi-nghiem'&&document.body.classList.contains('bdpresent')) present(false); });
 window.LABFLOW={ flow:(k,m)=>{ R.flow[k]=Object.assign(R.flow[k]||{},m); }, rules:(k,a)=>{ R.rules[k]=(R.rules[k]||[]).concat(a); }, def:def, pre:pre, ev:log, say:say, blocked:blocked, allowed:allowed, render:render,
-  journal:J, violations:V, steps:FS, checklist:checklist, grade:grade, gradeText:gradeText, ppe:ppe, key:K, active:active, present:present, scen:scen, evalSteps:evalSteps,
+  journal:J, violations:V, steps:FS, checklist:checklist, grade:grade, gradeText:gradeText, ppe:ppe, key:K, active:active, scen:scen, evalSteps:evalSteps,
   setPpe:(s,v)=>{ if(v) s.x[K(s,'ppe')]=1; else delete s.x[K(s,'ppe')]; log(s,{k:'ppe',v:!!v}); } };
 })();

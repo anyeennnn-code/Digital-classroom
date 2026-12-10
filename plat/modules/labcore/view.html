@@ -129,8 +129,8 @@
 .bside .kv b{font-family:var(--f-body);font-size:22px;font-weight:650;letter-spacing:-.02em}
 .bside .card h3::before{display:none}
 
-/* ===== Giai đoạn 4: thanh Quy trình, sự cố an toàn, báo cáo, kịch bản, trình diễn ===== */
-#v-stem #bdFlow,#v-mo-phong #bdFlow,#v-stem #bdReport,#v-mo-phong #bdReport,#v-stem #bdPresent,#v-mo-phong #bdPresent,#v-stem #bdScen,#v-mo-phong #bdScen{display:none!important}
+/* ===== Giai đoạn 4: thanh Quy trình, sự cố an toàn, báo cáo, kịch bản ===== */
+#v-stem #bdFlow,#v-mo-phong #bdFlow,#v-stem #bdReport,#v-mo-phong #bdReport,#v-stem #bdScen,#v-mo-phong #bdScen{display:none!important}
 #bdMain{position:relative}
 .lflow{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .lflow[hidden]{display:none}
@@ -170,12 +170,6 @@
 .lks-gate{display:grid;grid-template-columns:90px 1fr 1fr 110px;gap:6px;margin-bottom:6px} .lks-ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px}
 .lks-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px} .lks-list li{border:1px solid var(--line);border-radius:8px;padding:6px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px} .lks-list li span{color:var(--muted);font-size:12.5px} .lks-list .row{margin-left:auto}
 @media (max-width:640px){ .lks-gate{grid-template-columns:1fr 1fr} .lf-mode{margin-left:0} }
-/* chế độ trình diễn (mục 4.7): một máy chiếu cho cả lớp, chữ lớn, ẩn bảng phụ */
-body.bdpresent #rail,body.bdpresent .topbar,body.bdpresent #v-thi-nghiem .vhead,body.bdpresent #bdBench,body.bdpresent #bdSteps,body.bdpresent .bcatbox,body.bdpresent #bdProps,body.bdpresent #bdYC,body.bdpresent .bhelp,body.bdpresent #bdName,body.bdpresent #bdSave,body.bdpresent #bdClear,body.bdpresent #bdScen{display:none!important}
-body.bdpresent #v-thi-nghiem .bwrap{display:grid!important;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr)!important;gap:14px}
-body.bdpresent #v-thi-nghiem #bdMain,body.bdpresent #v-thi-nghiem .bside{grid-column:auto!important;grid-row:auto!important}
-body.bdpresent #bdOut{font-size:19px} body.bdpresent #bdOut h3{font-size:22px} body.bdpresent .bside .kv b{font-size:30px} body.bdpresent #bdTitle{font-size:24px} body.bdpresent .lflow{font-size:16px} body.bdpresent .lf-steps li{font-size:16px}
-@media (max-width:900px){ body.bdpresent #v-thi-nghiem .bwrap{grid-template-columns:1fr!important} }
 .ptn-q{display:flex;flex-direction:column;gap:6px;font-size:13px}.ptn-q label{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.ptn-r span{flex:1 1 220px}.ptn-q b.good{color:var(--good)}.ptn-q b.bad{color:var(--bad)}.ptn-est label{font-size:13px}.ptn-est input{width:110px}
 /* giai đoạn 5: dòng thông số trong kho dụng cụ, ô Cận cảnh */
 .bitem .bspec{display:block;font-size:10.5px;line-height:1.25;color:var(--muted);font-weight:400;margin-top:1px}

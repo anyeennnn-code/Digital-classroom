@@ -1,7 +1,7 @@
 // Giai đoạn 4 kế hoạch tách hai phân hệ – quy trình, an toàn, báo cáo (không cần máy chủ):
 // thanh Quy trình hai chế độ, bước tự động / tự đánh dấu, sai thứ tự; luật an toàn có hậu quả (axit – nước, natri, kính bảo hộ, đun kín, hướng miệng ống, chạm dây có điện);
 // ẩn số theo mã máy và tự chấm sau khi kết thúc; báo cáo (bảng kiểm, Chụp vào NoteMath, tải .html); kịch bản Hóa 10.3 (xuất / nhập .json, câu hỏi chặn mốc, lọc danh mục);
-// chế độ trình diễn; bàn Phòng thực hành, dụng cụ đo (kí hiệu cảnh báo, nội quy, 5 dụng cụ đo KHTN 6); không có lời gọi db; English; 400 px.
+// không còn nút Trình diễn (bỏ 10/12/2026); bàn Phòng thực hành, dụng cụ đo (kí hiệu cảnh báo, nội quy, 5 dụng cụ đo KHTN 6); không có lời gọi db; English; 400 px.
 // Nghiệm thu (kế hoạch mục GĐ 4): bài chuẩn độ đi trọn vòng từ kịch bản mở bằng tệp, cố ý sai một bước, kết thúc, báo cáo đánh dấu đúng lỗi, chụp vào NoteMath và tải tệp.
 // Chạy trong plat: node tests/t_gd4.js
 const { chromium } = require('playwright'); const path = require('path'); const http = require('http'); const fs = require('fs');
@@ -151,15 +151,11 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
   r = await p.evaluate(() => { const s = BENCH.S(); return { kb: !!s.x.kb_td, rp: (s.x.rp_td || {}).concl, vi: (s.x.vi_td || []).length, done: BENCH.done(s) }; });
   check('Tải lại trang: kịch bản, báo cáo đang viết, bảng kiểm, trạng thái kết thúc vẫn còn (lưu trên trình duyệt)', r.kb && /chưa tráng/.test(r.rp) && r.vi >= 2 && r.done, JSON.stringify(r));
 
-  // ---- chế độ tự thiết kế, trình diễn ----
+  // ---- chế độ tự thiết kế ----
   await p.click('#bdDone'); await p.waitForTimeout(100);
   await p.click('#bdFlow [data-lfm=design]'); await p.waitForTimeout(80); await p.fill('#lfPlan', 'Bước 1: đeo kính\nBước 2: chuẩn độ'); await p.waitForTimeout(700);
   check('Tự thiết kế phương án: ô viết phương án, lưu vào bài, có trong báo cáo', (await sx('pa_td')) === 'Bước 1: đeo kính\nBước 2: chuẩn độ' && await p.evaluate(() => LABREPORT.collect(BENCH.S()).plan.length > 10) && !(await p.$('#bdFlow .lf-steps')));
-  await p.click('#bdPresent'); await p.waitForTimeout(150);
-  r = await p.evaluate(() => ({ on: document.body.classList.contains('bdpresent'), cat: getComputedStyle(document.querySelector('.bcatbox')).display, rail: getComputedStyle(document.querySelector('#rail')).display, fs: parseFloat(getComputedStyle(document.getElementById('bdOut')).fontSize) }));
-  check('Chế độ trình diễn: ẩn thư viện, thanh phân hệ; chữ khung kết quả to (≥ 18 px)', r.on && r.cat === 'none' && r.rail === 'none' && r.fs >= 18, JSON.stringify(r));
-  await p.keyboard.press('Escape'); await p.waitForTimeout(80);
-  check('Esc thoát trình diễn', !(await p.evaluate(() => document.body.classList.contains('bdpresent'))));
+  check('Không còn nút Trình diễn (bỏ theo yêu cầu giáo viên, 10/12/2026)', !(await p.$('#bdPresent')) && !(await p.evaluate(() => 'present' in LABFLOW)));
 
   // ---- không dùng máy chủ ----
   const src = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');

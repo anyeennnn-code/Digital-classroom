@@ -102,7 +102,9 @@ Nút **Kịch bản** chỉ hiện ở môn Hóa học. Căn cứ: CT Hóa học
 - **Học sinh** bấm **Mở kịch bản từ tệp**. Bàn được lắp theo kịch bản, danh mục chỉ còn dụng cụ được phép, các bước hiện ở thanh Quy trình. Học sinh tự đánh dấu từng bước; đánh dấu bỏ qua bước thì bị ghi “Làm sai thứ tự”.
 - Khi tới mốc, câu hỏi chặn mốc khóa bàn. Học sinh phải trả lời đúng mới làm tiếp được.
 
-## 7. Chế độ trình diễn (mục 4.7)
+## 7. Chế độ trình diễn (mục 4.7) – đã bỏ
+
+**Đã bỏ ở phiên bản 122 (10/12/2026, giáo viên yêu cầu).** Đoạn dưới mô tả cách làm cũ.
 
 Nút **Trình diễn** ẩn thanh phân hệ, thư viện, khung Thuộc tính, mục tiêu. Bàn và khung kết quả hiện to, chữ khung kết quả 19 px. Bấm Esc hoặc Thoát trình diễn để trở lại.
 

@@ -30,7 +30,7 @@ I18N.add({'Hỏng':'Broken','Sổ thí nghiệm':'Lab notebook','Lần đo':'Tri
  'Công thức dùng tên chưa có trong bảng':'The formula uses a name not in the table','Công thức chưa đúng. Dùng tên cột, số, + − * / ^, ngoặc và sqrt, ln, log, sin, cos, tan.':'The formula is not valid. Use column names, numbers, + − * / ^, brackets and sqrt, ln, log, sin, cos, tan.',
  'Đã sao chép bảng (dán vào Excel, Word hoặc NoteMath).':'Table copied (paste into Excel, Word or NoteMath).','Không sao chép được. Hãy chọn bảng rồi bấm Ctrl+C.':'Could not copy. Select the table and press Ctrl+C.',
  'Bài này không có nguồn sai số hệ thống ẩn.':'This experiment has no hidden systematic error.','Nguồn sai số hệ thống ẩn':'Hidden systematic error','chỉ lớn hơn giá trị thật':'reads higher than the true value','chỉ nhỏ hơn giá trị thật':'reads lower than the true value','độ chia nhỏ nhất (lệch vạch số 0)':'smallest division (zero offset)'});
-/* giai đoạn 4: thanh Quy trình, an toàn, tự chấm, báo cáo, kịch bản, trình diễn */
+/* giai đoạn 4: thanh Quy trình, an toàn, tự chấm, báo cáo, kịch bản */
 I18N.add({
 "Quy trình": "Procedure",
 "Chế độ": "Mode",
@@ -75,8 +75,6 @@ I18N.add({
 "Bấm": "Press",
 "Tự đánh dấu đã làm": "Self-marked as done",
 "Kết thúc bài và xem đáp án": "Finish and show answers",
-"Trình diễn": "Present",
-"Thoát trình diễn": "Exit presentation",
 "Hiện bàn và kết quả to cho cả lớp xem trên máy chiếu": "Show the bench and results large for the whole class on a projector",
 "bật": "on",
 "tắt": "off",
