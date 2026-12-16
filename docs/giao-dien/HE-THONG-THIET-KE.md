@@ -107,7 +107,7 @@ ToánPad đồng bộ giao diện C: khi chạy trong Phòng Học Số (`html.e
 
 Giáo viên chọn qua 4 vòng bản mẫu: phương án A (màu riêng từng phân hệ), đầu phân hệ kiểu A2, thanh phân hệ cách 3, hàng thẻ viên thuốc (hàng thẻ 1) trên nền 1. Mã ở khối CSS “Phiên bản 76” cuối `plat/shell.html` và cuối `toanpad/src/trang.html`.
 
-**Phông chữ**: Be Vietnam Pro (giao diện, tiêu đề – `--f-body`, `--f-display`, ToánPad `--ui`); công thức vẫn STIX Two.
+**Phông chữ**: Be Vietnam Pro (giao diện, tiêu đề – `--f-body`, `--f-display`, ToánPad `--ui`); công thức vẫn STIX Two. **Từ phiên bản 126: Plus Jakarta Sans** thay Be Vietnam Pro ở mọi chỗ trên (giáo viên chọn 16/12/2026); số liệu JetBrains Mono, công thức STIX Two (cả ToánPad `--math`), đề thi Times New Roman.
 
 **Màu phân hệ** (`#v-<id>{--mod, --mod-ink}`; `--mod` để trang trí, `--mod-ink` cho chữ và nút có chữ trắng, đủ tương phản):
 

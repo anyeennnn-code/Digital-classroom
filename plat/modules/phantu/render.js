@@ -48,7 +48,7 @@ function create(cv,cb){
     const W=out?out.W:V.W, H=out?out.H:V.H, dpr=out?out.dpr:V.dpr, m=V.mol;
     c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,W,H);
     if(!out||!out.transparent){ c.fillStyle=out&&out.bg?out.bg:(tok('--surface')||'#fff'); c.fillRect(0,0,W,H); }
-    if(!m||!m.atoms.length){ V.proj=[]; if(!out){ c.fillStyle=tok('--muted')||'#888'; c.font=(14*dpr)+'px system-ui,sans-serif'; c.textAlign='center'; c.fillText(cb.empty?cb.empty():'',W/2,H/2); } return; }
+    if(!m||!m.atoms.length){ V.proj=[]; if(!out){ c.fillStyle=tok('--muted')||'#888'; c.font=(14*dpr)+'px "Plus Jakarta Sans",system-ui,sans-serif'; c.textAlign='center'; c.fillText(cb.empty?cb.empty():'',W/2,H/2); } return; }
     const s=scaleOf(W,H), st=V.style, accent=tok('--accent')||'#0B7285', ink=tok('--ink')||'#1B2A3D', sf=tok('--surface')||'#fff', dark=/^#/.test(sf)&&sf.length>=7&&lum(sf)<0.2;
     const PJ=m.atoms.map(a=>project([a.x,a.y,a.z],W,H,s,dpr));
     const RA=m.atoms.map((a,i)=>radius(a,st)*s*PJ[i][3]);
@@ -93,12 +93,12 @@ function create(cv,cb){
         const halo=!out&&V.halo[it.i]; if(halo){ c.lineWidth=3*dpr; c.strokeStyle=halo; c.beginPath(); c.arc(p[0],p[1],r+3*dpr,0,Math.PI*2); c.stroke(); }
         if(!out&&V.sel.indexOf(it.i)>=0){ c.lineWidth=2.5*dpr; c.strokeStyle=accent; c.beginPath(); c.arc(p[0],p[1],r+4*dpr,0,Math.PI*2); c.stroke(); }
         if(V.labels!=='none'&&r>5*dpr){ const tx=V.labels==='idx'?(a.el+(it.i+1)):a.el+(a.q?(Math.abs(a.q)>1?Math.abs(a.q):'')+(a.q>0?'+':'−'):'');
-          c.font='600 '+Math.max(9*dpr,Math.min(16*dpr,r*0.75))+'px system-ui,sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+          c.font='600 '+Math.max(9*dpr,Math.min(16*dpr,r*0.75))+'px "Plus Jakarta Sans",system-ui,sans-serif'; c.textAlign='center'; c.textBaseline='middle';
           c.fillStyle=lum(ec)>0.35?'#10162E':'#FFFFFF'; c.fillText(tx,p[0],p[1]+0.5*dpr); }
         // điện tích hình thức: vòng nhỏ ở góc trên phải (nhãn nguyên tố đã ghi điện tích thì thôi)
         if(a.q&&V.labels!=='el'&&!V.noQ){ const t=(Math.abs(a.q)>1?Math.abs(a.q):'')+(a.q>0?'+':'−'), rb=Math.max(7*dpr,Math.min(11*dpr,r*0.42)), bx=p[0]+r*0.72, by=p[1]-r*0.72;
           c.fillStyle=a.q>0?'#C92A2A':'#1864AB'; c.beginPath(); c.arc(bx,by,rb,0,Math.PI*2); c.fill(); c.lineWidth=1.2*dpr; c.strokeStyle='#FFFFFF'; c.stroke();
-          c.font='700 '+Math.round(rb*(t.length>1?1.05:1.35))+'px system-ui,sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillStyle='#FFFFFF'; c.fillText(t,bx,by+0.5*dpr); }
+          c.font='700 '+Math.round(rb*(t.length>1?1.05:1.35))+'px "Plus Jakarta Sans",system-ui,sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillStyle='#FFFFFF'; c.fillText(t,bx,by+0.5*dpr); }
         c.globalAlpha=1; }
       else if(it.t==='lp'){ const dx=it.p[0]-it.pc[0], dy=it.p[1]-it.pc[1], l=Math.hypot(dx,dy), ang=Math.atan2(dy,dx), rr=0.34*s*it.p[3];
         c.fillStyle=dark?'rgba(170,130,255,.34)':'rgba(140,90,230,.30)'; c.strokeStyle=dark?'rgba(190,160,255,.85)':'rgba(120,70,210,.55)'; c.lineWidth=1*dpr; c.beginPath();
@@ -112,13 +112,13 @@ function create(cv,cb){
       if(tg.a!=null){ const p=PJ[tg.a]; if(!p) return; x=p[0]; y=p[1]-Math.max(2*dpr,RA[tg.a])-14*dpr; }
       else { const b=m.bonds[tg.k]; if(!b) return; const p=PJ[b.a], q=PJ[b.b]; if(!p||!q) return;
       const mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2, dx=q[0]-p[0], dy=q[1]-p[1], l=Math.hypot(dx,dy)||1, nx=-dy/l, ny=dx/l, sg=ny>0?-1:1, off=18*dpr;
-      x=mx+nx*off*sg; y=my+ny*off*sg; } c.font='700 '+(12*dpr)+'px system-ui,sans-serif'; const w=c.measureText(tg.t).width+12*dpr, h=19*dpr;
+      x=mx+nx*off*sg; y=my+ny*off*sg; } c.font='700 '+(12*dpr)+'px "Plus Jakarta Sans",system-ui,sans-serif'; const w=c.measureText(tg.t).width+12*dpr, h=19*dpr;
       c.fillStyle=tg.c||accent; c.beginPath(); if(c.roundRect) c.roundRect(x-w/2,y-h/2,w,h,9*dpr); else c.rect(x-w/2,y-h/2,w,h); c.fill();
       c.fillStyle='#FFFFFF'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(tg.t,x,y+0.5*dpr); });
     // số đo của các nguyên tử đang chọn
     if(!out&&V.sel.length>=2&&V.sel.length<=4){ const pts=V.sel.map(i=>PJ[i]); c.strokeStyle=accent; c.lineWidth=1.6*dpr; c.setLineDash([6*dpr,4*dpr]); c.beginPath(); pts.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.stroke(); c.setLineDash([]);
       const t=cb.measureText?cb.measureText():''; if(t){ const mx=pts.reduce((s,p)=>s+p[0],0)/pts.length, my=pts.reduce((s,p)=>s+p[1],0)/pts.length;
-        c.font='600 '+(13*dpr)+'px system-ui,sans-serif'; const w=c.measureText(t).width+12*dpr; c.fillStyle=accent; c.beginPath(); if(c.roundRect) c.roundRect(mx-w/2,my-28*dpr,w,22*dpr,6*dpr); else c.rect(mx-w/2,my-28*dpr,w,22*dpr); c.fill();
+        c.font='600 '+(13*dpr)+'px "Plus Jakarta Sans",system-ui,sans-serif'; const w=c.measureText(t).width+12*dpr; c.fillStyle=accent; c.beginPath(); if(c.roundRect) c.roundRect(mx-w/2,my-28*dpr,w,22*dpr,6*dpr); else c.rect(mx-w/2,my-28*dpr,w,22*dpr); c.fill();
         c.fillStyle=tok('--accent-ink')||'#fff'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,mx,my-17*dpr); } }
     if(!out&&V.drag&&V.drag.on){ const p=PJ[V.drag.from]; c.strokeStyle=accent; c.lineWidth=2*dpr; c.setLineDash([4*dpr,3*dpr]); c.beginPath(); c.moveTo(p[0],p[1]); c.lineTo(V.drag.x*dpr,V.drag.y*dpr); c.stroke(); c.setLineDash([]); }
     void ink;
