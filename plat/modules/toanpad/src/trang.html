@@ -22,7 +22,7 @@
     p1.textContent='Trang này không được phép hiện bên trong trang web khác. This page cannot be shown inside another website.';
     a.href=location.href; a.target='_blank'; a.rel='noopener'; a.textContent='Mở trong thẻ mới / Open in a new tab'; p2.appendChild(a); b.appendChild(p1); b.appendChild(p2); document.body.appendChild(b); };
   if(document.body) add(); document.addEventListener('DOMContentLoaded',add); })();</script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <style>
 /* Bố cục: thanh tên + 4 thẻ công cụ; mỗi thẻ là bảng điều khiển bên trái, "tờ giấy kẻ ô" bên phải */
 :root{
@@ -30,7 +30,7 @@
   --line:#DCE3EC; --accent:#1A63D6; --accent-ink:#FFFFFF; --accent-soft:#E7EFFC;
   --panel:#EEF2F7; --raise:#FFFFFF; --line2:#CBD5E1;
   --warn:#B4541A; --s1:#1A63D6; --s2:#D2492F; --s3:#14946A; --s4:#7448CC; --s5:#BF7608; --s6:#0B879B;
-  --ui:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ui:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
@@ -254,7 +254,7 @@ code{font-family:var(--mono)}
 footer{font-size:13px;color:var(--muted)}
 
 /* ===== Lớp hoàn thiện giao diện ===== */
-:root{--math:"Noto Serif","Cambria","Times New Roman",serif;--shadow:0 1px 2px rgba(16,24,40,.05),0 10px 28px -14px rgba(16,24,40,.18);--ring:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+:root{--math:"STIX Two Text","STIX Two Math","Cambria Math",Cambria,"Times New Roman",serif;--shadow:0 1px 2px rgba(16,24,40,.05),0 10px 28px -14px rgba(16,24,40,.18);--ring:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
 body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .wrap{gap:14px;padding-block:18px 48px}
 header.top{align-items:center}
@@ -593,8 +593,8 @@ html.tpui[data-theme=dark] .tphint{background:#1A4385}
 .tpui .tphint>.row{flex:1 1 0;min-width:0}
 .tpui .tphint .tppaint .fsec{margin:6px 0 2px}
 
-/* ===== Phiên bản 76: màu phân hệ ToánPad (xanh lam #3B5BDB), phông Be Vietnam Pro, hàng thẻ viên thuốc trên dải màu đậm khoảng 20 % ===== */
-:root{--ui:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif;--mod:#3B5BDB;--accent:#3B5BDB;--accent-ink:#FFFFFF;--btn-ink:#3B5BDB;--accent-soft:color-mix(in srgb,#3B5BDB 12%,#fff);--tint:color-mix(in srgb,#3B5BDB 20%,#fff)}
+/* ===== Phiên bản 76: màu phân hệ ToánPad (xanh lam #3B5BDB), phông Be Vietnam Pro (từ phiên bản 126: Plus Jakarta Sans), hàng thẻ viên thuốc trên dải màu đậm khoảng 20 % ===== */
+:root{--ui:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--mod:#3B5BDB;--accent:#3B5BDB;--accent-ink:#FFFFFF;--btn-ink:#3B5BDB;--accent-soft:color-mix(in srgb,#3B5BDB 12%,#fff);--tint:color-mix(in srgb,#3B5BDB 20%,#fff)}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--accent:#8EA6FF;--accent-ink:#10162E;--btn-ink:#8EA6FF;--accent-soft:color-mix(in srgb,#3B5BDB 30%,#111A2B);--tint:color-mix(in srgb,#3B5BDB 32%,#111A2B)} }
 :root[data-theme="dark"]{--accent:#8EA6FF;--accent-ink:#10162E;--btn-ink:#8EA6FF;--accent-soft:color-mix(in srgb,#3B5BDB 30%,#111A2B);--tint:color-mix(in srgb,#3B5BDB 32%,#111A2B)}
 html body{font-family:var(--ui)}
