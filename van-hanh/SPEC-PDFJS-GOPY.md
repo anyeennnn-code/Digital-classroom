@@ -4,6 +4,7 @@
 - Trạng thái: **chờ duyệt**. Chưa sửa mã. Các mục còn chờ quyết định ở mục 6.
 - Thứ tự làm (theo đề nghị của IT): BM-1 làm trước, BM-2 làm sau. Mỗi hạng mục là một lần sửa, kiểm thử, xuất bản riêng.
 - Mã nguồn được khảo sát: `main` tại commit `3572e0e` (phiên bản 126 – artifact version 127).
+- Cập nhật 22/12/2026: đối chiếu hai bộ kiểm thử IT tải lên `van-hanh/` (commit `b6f9477`, `2fcc403`), xem mục 7. Kiểm thử 2.6, 3.5 đã sửa để dùng tệp mẫu và mã ca kiểm thử của IT.
 
 ---
 
@@ -77,7 +78,7 @@ Bản thường (`build/`) nhỏ hơn khoảng 5 % nhưng cần trình duyệt m
 | P3 | Nạp bằng `import()` theo đường dẫn tương đối với trang (`new URL('pdfjs/pdf.min.mjs', location.href)`), chỉ nạp khi người dùng bấm Nhập file PDF lần đầu. Nạp hỏng thì trả lại trạng thái để lần sau thử lại (như `pdfReady = null` hiện nay). |
 | P4 | **Worker riêng**: đặt `GlobalWorkerOptions.workerSrc` tới `pdfjs/pdf.worker.min.mjs` cùng nguồn. Nếu không tạo được worker (CSP của claude.ai) thì tự lùi về worker giả trên luồng chính bằng `globalThis.pdfjsWorker = await import(workerSrc)`, ghi một dòng `PHS.err('nm_media', …)` mức thông tin để biết đang chạy cách nào. |
 | P5 | Tùy chọn của `getDocument`: `data`, `cMapUrl: 'pdfjs/cmaps/'`, `cMapPacked: true`, `standardFontDataUrl: 'pdfjs/standard_fonts/'`, `wasmUrl: 'pdfjs/wasm/'`, `enableXfa: false`, `isEvalSupported: false` (bản 6 bỏ qua tùy chọn này; vẫn ghi để phòng khi có người hạ phiên bản), `disableAutoFetch: true`, `stopAtErrors: false`. |
-| P6 | **Giới hạn 20 MiB** (20 × 1024 × 1024 byte), kiểm bằng `file.size` **trước** `file.arrayBuffer()`. Vượt thì báo: “Tệp PDF lớn hơn 20 MB (… MB). Hãy tách tệp hoặc giảm dung lượng rồi nhập lại.” Ngưỡng đặt ở một hằng số `PDF_MAX_BYTES`. |
+| P6 | **Giới hạn 20 MiB** (20 × 1024 × 1024 = 20 971 520 byte; tệp đúng 20 971 520 byte được nhận, từ 20 971 521 byte bị từ chối – khớp tệp `05_pdf_vuot_20MiB.pdf` của IT), kiểm bằng `file.size` **trước** `file.arrayBuffer()`. Vượt thì báo: “Tệp PDF lớn hơn 20 MB (… MB). Hãy tách tệp hoặc giảm dung lượng rồi nhập lại.” Ngưỡng đặt ở một hằng số `PDF_MAX_BYTES`. |
 | P7 | **Kiểm chữ ký tệp**: 1 024 byte đầu phải chứa `%PDF-`. Không có thì báo “Tệp này không phải PDF.” Tên tệp `.doc` / `.docx` giữ thông báo hiện có. |
 | P8 | **Bắt lỗi** toàn bộ phần đọc và vẽ (`getDocument`, `getPage`, `render`): mọi nhánh lỗi đều xóa dòng trạng thái `ui.setStatus('pdf', { text: '' })`, gọi `pdf.destroy()` / `loadingTask.destroy()`, không ghi gì vào sổ. Thông báo theo loại lỗi:<br>– `PasswordException`: “PDF có mật khẩu. Hãy mở bằng trình đọc PDF, lưu bản không mật khẩu rồi nhập lại.”<br>– `InvalidPDFException`, `FormatError`: “Tệp PDF bị hỏng hoặc không đọc được.”<br>– lỗi khác: “Không nhập được PDF: …” và ghi `PHS.err`. |
 | P9 | Một trang hỏng không làm hỏng cả tệp: trang vẽ lỗi được bỏ qua, cuối cùng báo “Đã nhập n trang PDF (bỏ qua k trang lỗi: …)”. Không trang nào vẽ được thì coi như lỗi P8. |
@@ -96,28 +97,30 @@ Bản thường (`build/`) nhỏ hơn khoảng 5 % nhưng cần trình duyệt m
 
 ### 2.6. Kiểm thử nghiệm thu BM-1
 
-Kiểm thử mới `plat/tests/t_pdfjs.js` (chạy với `dist/` qua máy chủ http cục bộ, không cần mạng vì PDF.js đã nằm trong `dist/pdfjs/`). Tệp mẫu ở `plat/tests/fixtures/pdf/`, sinh bằng mã (không chép tài liệu có bản quyền):
+Kiểm thử mới `plat/tests/t_pdfjs.js` (chạy với `dist/` qua máy chủ http cục bộ, không cần mạng vì PDF.js đã nằm trong `dist/pdfjs/`). Tệp mẫu: dùng thẳng 5 tệp của IT ở `van-hanh/CVE-2024-4367-test/CVE-2024-4367-test/` (đọc tại chỗ, không chép); các tệp IT không có (phông nhúng tiếng Việt, JPEG 2000, 90 trang, trang 1 × 50, có mật khẩu, PoC) sinh bằng mã vào `plat/tests/fixtures/pdf/` (không chép tài liệu có bản quyền). Cột “IT” ghi mã ca của `ket_qua_nghiem_thu.csv`.
 
-| Mã | Tình huống | Kết quả phải đạt |
-|---|---|---|
-| T1.1 | PDF hợp lệ 3 trang có chữ tiếng Việt, phông nhúng | Nhập 3 trang, ảnh nền không trắng trơn, khổ giấy theo PDF, hoàn tác được. |
-| T1.2 | PDF dùng phông chuẩn không nhúng (Helvetica) | Vẽ được chữ (cần `standard_fonts`). |
-| T1.3 | PDF có ảnh JPEG 2000 | Vẽ được ảnh (cần `wasm`). |
-| T1.4 | PDF 90 trang | Nhập 80 trang, có câu “(tối đa 80 trang một lần)”. |
-| T1.5 | PDF có trang tỉ lệ 1 × 50 | Ảnh trang không quá 4 000 px chiều cao, không lỗi. |
-| T1.6 | Tệp hỏng (cắt đôi một PDF hợp lệ; tệp 0 byte; rác ngẫu nhiên đổi đuôi `.pdf`) | Câu báo lỗi đúng P7 / P8, dòng trạng thái trống, sổ không đổi, không có lỗi JS chưa bắt. |
-| T1.7 | PDF có mật khẩu | Câu báo mật khẩu (P8), sổ không đổi. |
-| T1.8 | Tệp 21 MiB | Báo vượt 20 MB, **không** gọi `arrayBuffer` (kiểm bằng cách bọc hàm), sổ không đổi. |
-| T1.9 | PoC CVE-2024-4367 (phông Type1 có `FontMatrix` chèn mã đặt `window.__pwned = 1`) | Trên bản cũ 3.11.174 (thư mục `PDFJS_OLD_DIR`, nếu có): `__pwned` = 1, chứng minh kiểm thử bắt được lỗi. Trên bản mới: `__pwned` không có, trang vẫn chạy. |
-| T1.10 | Theo dõi mọi yêu cầu mạng khi nhập PDF | Không có yêu cầu tới `cdnjs.cloudflare.com` hay chuỗi `3.11.174`. Mọi tệp PDF.js lấy từ `pdfjs/` cùng nguồn. |
-| T1.11 | Worker | Mặc định chạy worker riêng (kiểm `pdf._transport` hoặc sự kiện tạo `Worker`). Khi chặn `Worker` (gán `window.Worker = undefined` trước khi nạp) thì lùi về luồng chính, vẫn nhập được. |
-| T1.12 | Bị ngắt khi đang nạp `pdfjs/…` (chặn đường dẫn trong kiểm thử) | Báo “Chưa tải được bộ đọc PDF”, bấm lại lần sau thì nạp được. |
-| T1.13 | Giao diện English | Các câu báo lỗi mới ra tiếng Anh. |
-| T1.14 | 400 px, giao diện tối | Không cuộn ngang, câu báo đọc được. |
+| Mã | IT | Tình huống | Kết quả phải đạt |
+|---|---|---|---|
+| T1.1 | T03 | `01_hop_le.pdf` của IT (1 trang, Helvetica) và PDF 3 trang có chữ tiếng Việt, phông nhúng | Nhập đủ trang, ảnh nền không trắng trơn, khổ giấy theo PDF (A4 với tệp của IT), phóng to trang vẫn đúng, hoàn tác được, không lỗi JS. |
+| T1.2 | T03 | PDF dùng phông chuẩn không nhúng (Helvetica) | Vẽ được chữ (cần `standard_fonts`). |
+| T1.3 | — | PDF có ảnh JPEG 2000 | Vẽ được ảnh (cần `wasm`). |
+| T1.4 | T04 | `02_nhieu_trang.pdf` của IT (10 trang) và PDF 90 trang | 10 trang thành 10 trang sổ, chuyển tới trang cuối không lỗi JS; canvas tạm của từng trang được giải phóng (đo `performance.memory` hoặc số canvas còn tham chiếu trước / sau, chênh không quá 50 MB). 90 trang: nhập 80 trang, có câu “(tối đa 80 trang một lần)”. |
+| T1.5 | — | PDF có trang tỉ lệ 1 × 50 | Ảnh trang không quá 4 000 px chiều cao, không lỗi. |
+| T1.6 | T05, T06 | `03_pdf_bi_cat.pdf` (có `%PDF-` nhưng bị cắt → P8), `04_khong_phai_pdf.pdf` (chữ thường đổi đuôi → P7), thêm tệp 0 byte | Câu báo lỗi đúng P7 / P8, dòng trạng thái trống, sổ không đổi, không có lỗi JS chưa bắt. |
+| T1.7 | — | PDF có mật khẩu | Câu báo mật khẩu (P8), sổ không đổi. |
+| T1.8 | T07 | `05_pdf_vuot_20MiB.pdf` của IT (20 971 521 byte) và tệp đúng 20 971 520 byte | Báo vượt 20 MB, **không** gọi `arrayBuffer` (kiểm bằng cách bọc hàm), sổ không đổi. |
+| T1.9 | T08 | PoC CVE-2024-4367 (phông Type1 có `FontMatrix` chèn mã đặt `window.__pwned = 1`) | Trên bản cũ 3.11.174 (thư mục `PDFJS_OLD_DIR`, nếu có): `__pwned` = 1, chứng minh kiểm thử bắt được lỗi. Trên bản mới: `__pwned` không có, trang vẫn chạy. |
+| T1.10 | T01, T02 | Theo dõi mọi yêu cầu mạng khi nhập PDF; đọc mã đã dựng | Không có yêu cầu tới `cdnjs.cloudflare.com` hay chuỗi `3.11.174`. Mọi tệp PDF.js lấy từ `pdfjs/` cùng nguồn. Ghi vào kết quả: `pdfjsLib.version`, URL worker, `NGUON.json` – thư viện và worker cùng 6.5.438. Kiểm thử đọc `dist/index.html` thấy `isEvalSupported:false` trong lời gọi `getDocument` (T02 của IT; xem 7.1 ý 2 về ý nghĩa của cờ này ở bản 6). |
+| T1.11 | T01 | Worker | Mặc định chạy worker riêng (kiểm `pdf._transport` hoặc sự kiện tạo `Worker`). Khi chặn `Worker` (gán `window.Worker = undefined` trước khi nạp) thì lùi về luồng chính, vẫn nhập được. |
+| T1.12 | — | Bị ngắt khi đang nạp `pdfjs/…` (chặn đường dẫn trong kiểm thử) | Báo “Chưa tải được bộ đọc PDF”, bấm lại lần sau thì nạp được. |
+| T1.13 | — | Giao diện English | Các câu báo lỗi mới ra tiếng Anh. |
+| T1.14 | — | 400 px, giao diện tối | Không cuộn ngang, câu báo đọc được. |
 
 Kiểm thử cũ phải đạt lại: `node --test tests/t_notemath.mjs`, `node tests/t_notemath.js`, `node tests/t_notemath_gd7.js` (bỏ `PDFJS_DIR`, dùng tệp tự lưu trữ), `node tests/t_baomat.js`, `node tests/t_dich_vercel.js` (kiểm thêm `dist_vercel/pdfjs/pdf.min.mjs` có mặt).
 
-Kiểm trên trang thật sau khi xuất bản: artifact claude.ai và `bitexeduhub.vercel.app`, nhập một PDF thật trên Chrome máy tính và Safari iPad. Ghi lại worker riêng hay luồng chính trên từng nơi.
+Kết quả ghi vào cột Trạng thái, Minh chứng của `van-hanh/CVE-2024-4367-test/CVE-2024-4367-test/ket_qua_nghiem_thu.csv` (ĐẠT / KHÔNG ĐẠT, ngày giờ, commit, tên kiểm thử và dòng kết quả).
+
+Kiểm trên trang thật sau khi xuất bản: artifact claude.ai và `bitexeduhub.vercel.app`, nhập một PDF thật trên Chrome máy tính và Safari iPad (bước 8 của IT: Firefox, Edge kiểm tay một lần nếu IT yêu cầu). Ghi lại worker riêng hay luồng chính trên từng nơi. Trước khi gộp `main`, Vercel dựng sẵn bản xem trước của nhánh (Preview) – đây là “staging” cho bước 3–8 của IT, không đụng bản chính.
 
 ---
 
@@ -174,7 +177,7 @@ Lưu lượng thật đến 22/12/2026: 2 phiếu, 4 mục.
 | G1.11 | `feedback_cleanup()` giữ nguyên: xóa dòng `feedback_rate` cũ hơn 2 ngày, áp dụng cả cho `g:*`. |
 | G1.12 | Edge Function đọc thêm biến môi trường `RATE_GLOBAL_DAY` (1000), `RATE_GLOBAL_ITEMS` (3000), `RATE_GLOBAL_MIN` (60), truyền vào RPC. Thiếu biến thì dùng mặc định. |
 | G1.13 | Phản hồi vượt hạn mức chung: HTTP 429, `{error:'rate_limited', scope:'global', retry_after}`, tiêu đề `Retry-After`. Trang (`gopy.js`) đã xử lý 429 theo `Retry-After`, giữ phiếu trong hàng đợi để gửi lại; không phải sửa trang. Kiểm lại trong kiểm thử T2.9. |
-| G1.14 | Nhật kí: lượt bị chặn ghi `{rid, ev:'rate', scope}` như hiện nay. Thêm cảnh báo `{ev:'global_80'}` (một lần mỗi ngày) khi bộ đếm chung đạt 80 % ngưỡng, để An Yênnn thấy trong nhật kí Edge Function. |
+| G1.14 | Nhật kí: lượt bị chặn ghi `{rid, ev:'rate', scope}` như hiện nay. Thêm cảnh báo `{ev:'global_80'}` (một lần mỗi ngày) khi bộ đếm chung đạt 80 % ngưỡng, để An Yênnn thấy trong nhật kí Edge Function. Thêm dòng `{ev:'global_full'}` (một lần mỗi ngày) khi lượt đầu tiên bị chặn vì hạn mức chung (F13 của IT). |
 
 #### G2 – Chỉ tin IP do proxy ghi
 
@@ -257,23 +260,30 @@ Ghi chú: dòng `g:min` dùng `day = d` nên sang ngày mới tự có dòng m�
 
 **Môi trường kiểm thử:** PostgreSQL 17 cài trong máy dựng (`apt-get install postgresql-17`), tạo vai trò `service_role`, `anon`, `authenticated` giả, chạy hai bản chuyển đổi theo thứ tự (bỏ phần `pg_cron`, kiểm riêng `feedback_cleanup()`). Kiểm thử `plat/tests/t_gopy_han_muc.mjs` dùng `pg` của Node với nhiều kết nối song song. Không chạy kiểm thử tải trên dự án Supabase thật.
 
-| Mã | Tình huống | Kết quả phải đạt |
-|---|---|---|
-| T2.1 | 200 lượt gửi đồng thời (200 kết nối, 200 thiết bị, 200 IP khác nhau), `day_all = 50`, `burst_n` lớn | Đúng 50 lượt `ok`, 150 lượt `rate/global`. Bảng `feedback` có đúng số mục của 50 phiếu. `g:all.count = 50`, `g:all.items` = số dòng thật. Bộ đếm thiết bị, IP của 150 lượt bị chặn đều là 0. Không có lỗi khóa chéo. |
-| T2.2 | Ngưỡng mục: `day_items = 25`, phiếu 10 mục | Phiếu thứ 3 bị chặn (20 + 10 > 25), bộ đếm giữ 20. |
-| T2.3 | Đợt theo phút: `burst_n = 5`, 8 lượt trong cùng phút (`p_now` cố định) | 5 `ok`, 3 `rate/global`, `retry_after` = số giây tới phút kế. |
-| T2.4 | Phục hồi theo phút | Gọi lại với `p_now` sang phút kế: được nhận. |
-| T2.5 | Phục hồi theo ngày | Sau khi chạm `day_all`, gọi với `p_now` = 00:00:05 ngày VN kế tiếp: được nhận, `g:all` của ngày mới = 1. `retry_after` lúc bị chặn khớp số giây tới 0 giờ VN (±1). |
-| T2.6 | Giới hạn thiết bị, IP cũ vẫn đúng | 2 lượt cùng thiết bị cách 10 giây: lượt 2 `rate/device`, bộ đếm chung không tăng. Thiết bị thứ 21 trong ngày: `rate/day`. |
-| T2.7 | Phiếu trùng `batch_id` gửi đồng thời 20 lần | 1 lượt `ok`; các lượt còn lại `dup` hoặc `rate/device`; bảng chỉ có một bộ mục; `g:all.count = 1`. |
-| T2.8 | Phiếu có `id` mục trùng phiếu cũ (ghi được 0 mục) | Trả `dup`, không bộ đếm nào tăng. |
-| T2.9 | Edge Function (chạy bằng Deno cục bộ với RPC giả trả `rate/global`) | HTTP 429, `Retry-After` đúng, thân có `scope:'global'`. Trang thật (`t_gopy.js` với máy chủ giả trả 429 `global`) giữ phiếu trong hàng đợi, không báo lỗi đỏ. |
-| T2.10 | `clientIp` (hàm thuần) | IPv6 `2001:db8:1:2:aaaa:bbbb:cccc:dddd` và `2001:db8:1:2::1` cho cùng khóa; `::ffff:203.0.113.7` = `203.0.113.7`; chuỗi rác → `null`; quy tắc chọn phần tử theo G2.2. |
-| T2.11 | `originOk` (hàm thuần) | `https://bitexeduhub-git-main-an-yen.vercel.app` được; `https://bitexeduhub-xyz.vercel.app` bị từ chối; mẫu `https://*.vercel.app` bị loại khi khởi động. |
-| T2.12 | Quyền | `anon`, `authenticated` không gọi được hàm mới; hàm cũ 8 tham số không còn. |
-| T2.13 | Dọn dữ liệu | `feedback_cleanup()` xóa `g:all`, `g:min` cũ hơn 2 ngày. |
+| Mã | IT | Tình huống | Kết quả phải đạt |
+|---|---|---|---|
+| T2.1 | F03, F04, F14 | 200 lượt gửi đồng thời (200 kết nối, 200 thiết bị, 200 IP khác nhau), `day_all = 50`, `burst_n` lớn | Đúng 50 lượt `ok`, 150 lượt `rate/global`. Bảng `feedback` có đúng số mục của 50 phiếu. `g:all.count = 50`, `g:all.items` = số dòng thật. Bộ đếm thiết bị, IP của 150 lượt bị chặn đều là 0. Không có lỗi khóa chéo. |
+| T2.2 | F03 | Ngưỡng mục: `day_items = 25`, phiếu 10 mục | Phiếu thứ 3 bị chặn (20 + 10 > 25), bộ đếm giữ 20. |
+| T2.3 | F08 | Đợt theo phút: `burst_n = 5`, 8 lượt trong cùng phút (`p_now` cố định) | 5 `ok`, 3 `rate/global`, `retry_after` = số giây tới phút kế. |
+| T2.4 | F07 | Phục hồi theo phút | Gọi lại với `p_now` sang phút kế: được nhận. |
+| T2.5 | F07, F08 | Phục hồi theo ngày | Sau khi chạm `day_all`, gọi với `p_now` = 00:00:05 ngày VN kế tiếp: được nhận, `g:all` của ngày mới = 1. `retry_after` lúc bị chặn khớp số giây tới 0 giờ VN (±1). |
+| T2.6 | F01, F02, F06 | Giới hạn thiết bị, IP cũ vẫn đúng | 2 lượt cùng thiết bị cách 10 giây: lượt 2 `rate/device`, bộ đếm chung không tăng. Thiết bị thứ 21 trong ngày: `rate/day`. |
+| T2.7 | F09 | Phiếu trùng `batch_id` gửi đồng thời 20 lần | 1 lượt `ok`; các lượt còn lại `dup` hoặc `rate/device`; bảng chỉ có một bộ mục; `g:all.count = 1`. |
+| T2.8 | F09 | Phiếu có `id` mục trùng phiếu cũ (ghi được 0 mục) | Trả `dup`, không bộ đếm nào tăng. |
+| T2.9 | F08 | Edge Function (chạy bằng Deno cục bộ với RPC giả trả `rate/global`) | HTTP 429, `Retry-After` đúng, thân có `scope:'global'`. Trang thật (`t_gopy.js` với máy chủ giả trả 429 `global`) giữ phiếu trong hàng đợi, không báo lỗi đỏ. |
+| T2.10 | F10 | `clientIp` (hàm thuần) | IPv6 `2001:db8:1:2:aaaa:bbbb:cccc:dddd` và `2001:db8:1:2::1` cho cùng khóa; `::ffff:203.0.113.7` = `203.0.113.7`; chuỗi rác → `null`; quy tắc chọn phần tử theo G2.2. |
+| T2.11 | F11 | `originOk` (hàm thuần) | `https://bitexeduhub-git-main-an-yen.vercel.app` được; `https://bitexeduhub-xyz.vercel.app` bị từ chối; mẫu `https://*.vercel.app` bị loại khi khởi động. |
+| T2.12 | — | Quyền | `anon`, `authenticated` không gọi được hàm mới; hàm cũ 8 tham số không còn. |
+| T2.13 | — | Dọn dữ liệu | `feedback_cleanup()` xóa `g:all`, `g:min` cũ hơn 2 ngày. |
+| T2.14 | F04 | Ranh giới đúng như IT: đặt sẵn `g:all.count = G − 1` (seed bằng SQL, chỉ trên PostgreSQL thử), gửi đồng thời 20 lượt khác thiết bị, IP | Đúng 1 lượt `ok`, 19 lượt `rate/global`; `g:all.count = G`; số phiếu thật trong bảng tăng đúng 1. |
+| T2.15 | F05 | Lỗi sau bước kiểm hạn mức: chèn lỗi có kiểm soát khi ghi `feedback` (ví dụ trigger thử chỉ có trên PostgreSQL thử, `raise exception` khi `body = '__loi__'`) | Hàm báo lỗi, giao dịch hủy: mọi bộ đếm (`g:all`, `g:min`, thiết bị, IP) và bảng `feedback` giữ nguyên như trước lượt gửi. |
+| T2.16 | F12 | Tải hợp lệ sát ngưỡng: 2 000 lượt trong 60 giây qua 20 kết nối, ngưỡng thử | Không lỗi khóa chéo, không lượt nào chờ khóa quá 1 giây (`lock_timeout` thử), thời gian xử lí trung vị mỗi lượt ghi vào kết quả. Chỉ chạy trên PostgreSQL thử. |
+| T2.17 | F13 | Chạm 80 % rồi 100 % ngưỡng chung | Nhật kí Edge Function ghi đúng một dòng `global_80` và một dòng `global_full` mỗi ngày (G1.14), không có IP, mã thiết bị, nội dung góp ý. |
+| T2.18 | F15 | Giới hạn ở cổng | Chỉ làm nếu G4.2 bật được quy tắc Vercel Firewall: một đợt nhỏ (khoảng 15 lượt/phút từ một máy) qua `bitexeduhub.vercel.app/api/feedback` bị Vercel chặn trước Edge Function. Không bật được thì ghi KHÔNG ÁP DỤNG kèm lí do (G4.1, G4.3). |
 
 Kiểm thử cũ phải đạt lại: `node --test tests/t_gopy_may_chu.mjs`, `node --test tests/t_gopy.mjs`, `node tests/t_gopy.js`.
+
+Kết quả ghi vào cột Kết quả thực tế, PASS/FAIL, Minh chứng của `van-hanh/Bộ kiểm thử hạn mức góp ý (ZIP)/feedback_test_cases.csv`. Theo README của IT, F01–F15 chạy “chỉ trên staging”: ở đây staging là PostgreSQL 17 trong máy dựng (Supabase Branching cần gói trả phí). Trên dự án thật chỉ làm bước kiểm có `rollback` và một góp ý thật, không gửi dồn dập.
 
 Sau khi An Yênnn đồng ý từng bước ghi: (1) áp bản chuyển đổi lên Supabase; (2) đặt biến môi trường nếu muốn khác mặc định; (3) triển khai lại Edge Function; (4) kiểm trên dự án thật bằng SQL: gọi `feedback_submit` trong một giao dịch rồi `rollback` (như lần kiểm 09/12/2026), kiểm `get_advisors`; (5) An Yênnn gửi một góp ý thật từ trang để xác nhận đường đi bình thường.
 
@@ -285,7 +295,7 @@ Sau khi An Yênnn đồng ý từng bước ghi: (1) áp bản chuyển đổi l
 2. **BM-1**: P1–P16, kiểm thử 2.6 → xuất bản artifact (phiên bản mới, `files` gồm `pdfjs/…`) → gộp `main` qua PR (Vercel tự dựng) → kiểm trên trang thật.
 3. **BM-2**: bước khảo sát G2.1 (triển khai Edge Function có nhật kí tạm, cần An Yênnn đồng ý) → G1, G2.2–G2.5, G3 → kiểm thử 3.5 → áp bản chuyển đổi, triển khai Edge Function → G4.
 4. Ghi chép: `CLAUDE.md` (lịch sử phiên bản, bảng module, kiểm thử), `docs/trien-khai-web/KE-HOACH.md`, `docs/gop-y/SPEC-QUAN-TRI-MAY-CHU.md`, `docs/VIEC-CON-LAI.md` (MathJax tự lưu trữ).
-5. Trả lời IT: bảng đối chiếu từng đề nghị của IT ↔ mã yêu cầu trong spec này ↔ kết quả kiểm thử.
+5. Trả lời IT: bảng đối chiếu từng đề nghị của IT ↔ mã yêu cầu trong spec này ↔ kết quả kiểm thử, kèm hai tệp CSV của IT đã điền (mục 7).
 
 ## 5. Quay lại bản cũ khi có sự cố
 
@@ -302,3 +312,44 @@ Sau khi An Yênnn đồng ý từng bước ghi: (1) áp bản chuyển đổi l
 | 6.4 | Tên nhóm Vercel để thu hẹp mẫu Origin | `an-yen` (lấy từ địa chỉ `vercel.com/an-yen/bitexeduhub`), cần An Yênnn xác nhận. |
 | 6.5 | Chấp nhận rủi ro còn lại G4.3 ở giai đoạn thử nghiệm | Chấp nhận; làm hàm trung gian khi lên máy chủ công ty hoặc khi thấy dấu hiệu gửi rác. |
 | 6.6 | Cách gọi thẳng URL Supabase cho bước khảo sát G2.1 | An Yênnn chạy một lệnh `curl` do Claude soạn sẵn trên máy của mình (máy dựng không ra được mạng tới supabase.co). |
+| 6.7 | Ngưỡng chung: IT đề xuất 10 000/ngày, spec đề xuất 1 000 | Giữ 1 000 phiếu và 3 000 mục mỗi ngày (lí do ở 3.2: 10 000 phiếu rác có thể làm đầy 500 MB chưa tới 2 ngày). Ghi rõ trong trả lời IT; README của IT cũng nói 10 000 “chưa phải cấu hình đã xác nhận”. |
+| 6.8 | Tên thư mục và tệp 20 MiB của IT trong repo | Giữ nguyên tên thư mục IT đặt để IT đối chiếu được. Thư mục lồng hai lần `CVE-2024-4367-test/CVE-2024-4367-test/` và tên có dấu cách, dấu ngoặc chạy được với kiểm thử (đường dẫn đặt trong dấu nháy). Tệp `05_pdf_vuot_20MiB.pdf` (20 MB, phần lớn là byte 0) đã nằm trong lịch sử git nên xóa cũng không giảm dung lượng repo; không thêm tệp lớn nào nữa – tệp lớn khác (nếu cần) sinh lúc chạy kiểm thử. |
+
+---
+
+## 7. Đối chiếu với bộ kiểm thử của IT (tải lên 22/12/2026)
+
+IT tải lên hai thư mục trong `van-hanh/`:
+
+- `CVE-2024-4367-test/CVE-2024-4367-test/`: README quy trình 9 bước, `ket_qua_nghiem_thu.csv` (T01–T08), 5 tệp mẫu. Đã kiểm 5 tệp: `01_hop_le.pdf` 1 trang A4 (ReportLab, Helvetica), `02_nhieu_trang.pdf` 10 trang, `03_pdf_bi_cat.pdf` 51 byte (có `%PDF-1.7`, cắt sau đối tượng 1), `04_khong_phai_pdf.pdf` 31 byte chữ thường, `05_pdf_vuot_20MiB.pdf` 20 971 521 byte (một trang hợp lệ rồi đệm byte 0). Không tệp nào chứa `FontMatrix`, JavaScript, `OpenAction` – đúng như IT ghi là bộ này **không có PDF khai thác**.
+- `Bộ kiểm thử hạn mức góp ý (ZIP)/`: README cách chạy an toàn, `feedback_test_cases.csv` (F01–F15).
+
+### 7.1. Điểm khớp và điều chỉnh của BM-1
+
+1. **Thư viện và worker cùng phiên bản, không còn 3.11.174** (T01): khớp P1, P4; T1.10 ghi thêm `pdfjsLib.version`, URL worker như bước 1 của IT.
+2. **`isEvalSupported: false`** (T02, bước 2 của IT): spec vẫn đặt cờ này (P5) để đúng yêu cầu của IT và để an toàn nếu sau này lỡ dùng bản cũ. Cần nói rõ với IT: ở PDF.js 6.5.438 cờ này **không còn tác dụng** vì đường sinh mã bằng `new Function` đã bị xóa khỏi thư viện (đã kiểm ở 2.3). Bằng chứng chính cho CVE là phiên bản vá (T01) + PoC T1.9 không chạy được mã; cờ chỉ là lớp phụ.
+3. **Hồi quy bảo mật với bộ mẫu được phê duyệt nội bộ** (T08, bước 9): bộ của IT không có PDF khai thác, nên dùng PoC T1.9 do kiểm thử tự sinh (chỉ đặt `window.__pwned = 1`, không đọc dữ liệu, không gọi mạng), chạy trong trình duyệt kiểm thử cô lập. PoC này được chạy trên cả bản cũ (phải bắt được lỗi) và bản mới (phải không chạy). Nếu IT có bộ mẫu nội bộ thì xin IT gửi để chạy thêm; tệp mẫu khai thác **không** đưa vào repo.
+4. **Tệp vượt 20 MiB bị từ chối trước khi đọc** (T07): khớp P6; ranh giới đúng 20 971 520 byte ghi rõ ở P6, T1.8.
+5. **PDF bị cắt, tệp giả PDF** (T05, T06): `03` có chữ ký `%PDF-` nên qua P7 và phải được P8 bắt (“Tệp PDF bị hỏng…”); `04` bị P7 chặn (“Tệp này không phải PDF.”). Cả hai: không treo, dòng trạng thái trống, sổ không đổi.
+6. **Chuyển trang, phóng to, bộ nhớ** (T03, T04): NoteMath không có trình xem PDF; mỗi trang PDF thành một trang sổ có ảnh nền. “Chuyển trang” là cuộn tới trang sổ cuối, “phóng to” là phóng trang sổ. T1.1, T1.4 đã sửa theo; thêm đo bộ nhớ.
+7. **Nhiều trình duyệt** (bước 8): kiểm thử tự động chạy Chromium; Chrome máy tính, Safari iPad kiểm trên trang thật (2.6); trình duyệt khác kiểm tay nếu IT yêu cầu.
+8. **Staging** (điều kiện tiên quyết): bản xem trước Vercel của nhánh làm việc, dùng PDF không nhạy cảm (chính 5 tệp của IT).
+
+### 7.2. Điểm khớp và điều chỉnh của BM-2
+
+| IT | Nội dung | Trong spec |
+|---|---|---|
+| F01, F02, F06 | Thiết bị, IP, thứ tự kiểm | G1 (thứ tự trùng → thiết bị → IP → chung), T2.6. Bộ đếm chỉ tăng khi mọi bước qua (đã đúng ở hàm hiện tại). |
+| F03, F04 | Ngưỡng chung, ranh giới đồng thời | G1, T2.1 (200 lượt), **thêm T2.14** đúng kịch bản G − 1 với 20 lượt của IT. |
+| F05 | Giao dịch hủy thì bộ đếm không tăng | **Thêm T2.15** (chèn lỗi có kiểm soát). Hàm PL/pgSQL chạy trong một giao dịch nên lỗi bất kì hủy cả bộ đếm. |
+| F07, F08 | Cửa sổ, `Retry-After` | Theo ngày giờ Việt Nam (`Asia/Ho_Chi_Minh`, như hàm hiện tại) và theo phút; T2.3–T2.5, T2.9. |
+| F09 | Gửi lại cùng yêu cầu | Có sẵn khóa chống trùng `batch_id` và `id` từng mục; T2.7, T2.8. |
+| F10 | `X-Forwarded-For` giả | G2 (khảo sát trước, rồi chọn quy tắc tin), T2.10. Lưu ý: gọi thẳng URL Supabase vẫn qua cổng của Supabase; quy tắc G2.2 quyết định có vượt được hay không – chỉ kết luận sau khảo sát G2.1. |
+| F11 | Origin | G3, T2.11. Đồng ý với IT: kiểm Origin không thay xác thực / hạn mức. |
+| F12 | Tải, độ trễ | **Thêm T2.16**, chỉ trên PostgreSQL thử. Không chạy thử tải trên dự án thật (README của IT cũng cấm làm trên production). |
+| F13 | Theo dõi 80 %, 100 % | G1.14 thêm dòng `global_full`; **thêm T2.17**. Gói miễn phí của Supabase không có cảnh báo tự gửi: An Yênnn xem nhật kí trong Supabase → Edge Functions → Logs (tìm `global_80`, `global_full`). Cảnh báo tự động để khi lên máy chủ công ty. |
+| F14 | Nhiều phiên bản Edge Function | Bộ đếm nằm trong cơ sở dữ liệu nên mọi phiên bản dùng chung. Không ép được Supabase chạy hai phiên bản; T2.1 dùng 200 kết nối song song là phép thử tương đương. |
+| F15 | Giới hạn ở cổng | G4; **thêm T2.18** (có thể là KHÔNG ÁP DỤNG ở gói Hobby). |
+| README | “auth token thử nghiệm” | Không áp dụng: Góp ý không đăng nhập; hàm chỉ gọi được bằng khóa `service_role` nằm trong Edge Function (T2.12). |
+| README | `G` = 10 000 | Xem 6.7. |
+
