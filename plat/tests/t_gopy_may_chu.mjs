@@ -41,7 +41,8 @@ test('Origin', () => {
   assert.equal(originOk(null, A), true);
 });
 test('IP và ngày Việt Nam', () => {
-  assert.equal(clientIp('203.0.113.5, 76.76.21.1'), '203.0.113.5'); assert.equal(clientIp('2001:db8::1'), '2001:db8::1');
+  assert.equal(clientIp('203.0.113.5, 76.76.21.1'), '203.0.113.5');          // IPv4 giữ nguyên, phần tử đầu
+  assert.equal(clientIp('2001:db8::1'), '2001:0db8:0000:0000');              // IPv6 gom theo /64 (G2.4)
   assert.equal(clientIp('<script>'), null); assert.equal(clientIp(''), null);
   assert.equal(vnDay(Date.UTC(2026, 11, 9, 16, 59)), '2026-12-09'); assert.equal(vnDay(Date.UTC(2026, 11, 9, 17, 0)), '2026-12-10');
 });

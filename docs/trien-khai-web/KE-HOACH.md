@@ -114,6 +114,21 @@ Giai đoạn này **không làm trang quản trị**: xem, lọc, xuất CSV nga
 ### 4.5 Phía trang
 Không sửa `gopy.js`: chỉ cần `PHS_CONFIG.feedback` do bước dựng chèn (mục 2). Bản claude.ai giữ như cũ (chỉ hàng đợi trên máy).
 
+### 4.6 BM-2 — hạn mức chung, IP, Origin (SEC-01, báo cáo IT 22/12/2026)
+
+Chi tiết và kiểm thử: `van-hanh/SPEC-PDFJS-GOPY.md` mục 3. Tóm tắt phần đã làm trên Supabase:
+
+- **Bộ đếm chung** (`supabase/migrations/20261222000001_gop_y_han_muc_chung.sql`, G1): thêm cột `items` vào `feedback_rate`, khóa `g:all` (ngày) và `g:min` (phút) trong giờ Việt Nam; hàm `feedback_submit` mới 12 tham số (thêm `day_all` 1000, `day_items` 3000, `burst_n` 60, `p_now` cho kiểm thử); thứ tự khóa thiết bị → IP → `g:min` → `g:all`; bộ đếm chỉ tăng sau khi ghi mục, theo số dòng thật; hàm cũ 8 tham số bị xóa. Ngưỡng chỉnh bằng biến môi trường `RATE_GLOBAL_DAY`, `RATE_GLOBAL_ITEMS`, `RATE_GLOBAL_MIN`. **Supabase dùng 1000/3000/60; máy chủ công ty dùng 10000/30000/300** (lí do: CSDL gói miễn phí 500 MB; xem `SPEC-PDFJS-GOPY.md` 3.2, 6.7).
+- **IP đáng tin** (`logic.js`, G2): `normIp` gom IPv6 theo /64, đổi `::ffff:1.2.3.4` về IPv4, bỏ cổng / ngoặc; `clientIp(xff, trust)` chọn phần tử X-Forwarded-For theo số proxy đáng tin. `trust` qua biến `XFF_TRUST` (mặc định 0 = coi như Supabase ghi đè tiêu đề). **Giá trị cuối chốt sau bước khảo sát G2.1** (chạy `curl` hai đường, đọc nhật kí Edge Function).
+- **Origin** (G3): mặc định thu còn `https://bitexeduhub.vercel.app` và `https://bitexeduhub-*-an-yen.vercel.app` (nhóm Vercel `an-yen`); mẫu không có phần đầu / đuôi cố định (như `https://*.vercel.app`) bị loại lúc khởi động hàm.
+- **Cảnh báo** (G1.14): hàm trả `warn` = `global_80` / `global_full`; Edge Function ghi vào Logs (không kèm IP, mã máy, nội dung). Gói miễn phí không tự gửi cảnh báo → An Yênnn xem trong Supabase → Edge Functions → Logs. Cảnh báo tự động để dành cho máy chủ công ty.
+
+**G4 — giới hạn ở cổng (trước Edge Function):**
+- G4.1: Supabase **không** có chỗ đặt giới hạn tần suất cho Edge Function; hạn mức chung trong CSDL là lớp chặn cuối.
+- G4.2: nếu gói Hobby của Vercel có Firewall với quy tắc giới hạn tần suất, thêm một quy tắc cho `/api/feedback` (ví dụ 10 lượt/phút mỗi IP) trong giao diện Vercel (Project → Firewall). **Chỉ chặn lượt đi qua Vercel**, không chặn lượt gọi thẳng URL Supabase.
+- G4.3 (**rủi ro còn lại, chấp nhận ở giai đoạn thử nghiệm**): lượt gọi thẳng `https://<ref>.supabase.co/functions/v1/feedback` vẫn tốn lượt gọi Edge Function (500 000/tháng). Hạn mức chung giữ CSDL không đầy nhưng không ngăn tiêu hết lượt gọi. Đóng hẳn (làm khi cần): hàm trung gian trên Vercel gắn tiêu đề bí mật, Edge Function từ chối lượt thiếu tiêu đề.
+- G4.4: máy chủ công ty đặt giới hạn ở proxy nginx theo IP thật (`SPEC-QUAN-TRI-MAY-CHU.md` mục 7).
+
 ## 5. Thư viện Video trên Supabase (chỉ liên kết, chỉ xem trên trang)
 
 > **Đã làm (09/12/2026), khác bản kế hoạch:** `video/store.js` (`window.VIDEO_STORE`) chỉ có cách nối `supabase` (đọc). Trên claude.ai (`window.claude`) và khi không có cấu hình, `video.js` chạy đúng mã cũ – không bọc lại phần claude / local để không đổi hành vi của artifact. Thêm cách nối `api` sau này: thêm vào `VIDEO_STORE.get()`. Hướng dẫn quản lý: `QUAN-LY-VIDEO.md`.
