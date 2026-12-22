@@ -15,7 +15,7 @@ const APP_NAMES = { toanpad: 'ToánPad', lab: 'Thí nghiệm ảo', mophong: 'M�
 const EN = {
   'Nền của ảnh': 'Image background', 'Ảnh có nền (giữ nguyên)': 'With background (keep as is)', 'Ảnh không nền (bỏ nền liền mép ảnh)': 'No background (remove the background touching the edges)',
   'Ảnh có nền (giấy, dòng kẻ)': 'With background (paper, ruled lines)', 'Ảnh không nền (trong suốt)': 'No background (transparent)',
-  'Ảnh & xuất file': 'Images & export', 'Nhập file PDF': 'Import PDF', 'Nhập file PDF (đề thi, sách…) để viết lên, mỗi trang PDF thành một trang sổ': 'Import a PDF (exam, book…) to write on; each PDF page becomes a notebook page', 'Đang nhập PDF: trang {i}/{n}...': 'Importing PDF: page {i}/{n}...', 'Đã nhập {n} trang PDF': 'Imported {n} PDF pages', '(tối đa {n} trang một lần)': '(up to {n} pages at a time)',
+  'Ảnh & xuất file': 'Images & export', 'Nhập file PDF': 'Import PDF', 'Nhập file PDF (đề thi, sách…) để viết lên, mỗi trang PDF thành một trang sổ': 'Import a PDF (exam, book…) to write on; each PDF page becomes a notebook page', 'Đang nhập PDF: trang {i}/{n}...': 'Importing PDF: page {i}/{n}...', 'Đã nhập {n} trang PDF': 'Imported {n} PDF pages', '(tối đa {n} trang một lần)': '(up to {n} pages at a time)', 'Tệp PDF lớn hơn 20 MB ({mb} MB). Hãy tách tệp hoặc giảm dung lượng rồi nhập lại.': 'The PDF is larger than 20 MB ({mb} MB). Split it or reduce its size, then import again.', 'Tệp này không phải PDF.': 'This file is not a PDF.', 'Chưa tải được bộ đọc PDF. Hãy thử lại.': 'Could not load the PDF reader. Please try again.', 'Tệp PDF có mật khẩu. Hãy mở tệp bằng trình đọc PDF, lưu bản không có mật khẩu rồi nhập lại.': 'The PDF is password-protected. Open it in a PDF reader, save a copy without a password, then import again.', 'Tệp PDF bị hỏng hoặc không đọc được. Hãy thử tải lại tệp hoặc lưu lại thành PDF.': 'The PDF is damaged or cannot be read. Try downloading it again or re-saving it as PDF.', 'Không nhập được tệp PDF này.': 'Could not import this PDF.', '(bỏ qua {k} trang lỗi: {ds})': '(skipped {k} damaged pages: {ds})',
   'Chưa nhập trực tiếp được file Word. Hãy lưu file Word thành PDF (Tệp → Lưu thành → PDF) rồi nhập PDF.': 'Word files cannot be imported directly yet. Save the Word file as PDF (File → Save As → PDF), then import the PDF.', 'Chưa tải được bộ đọc PDF (cần mạng). Hãy thử lại khi có mạng.': 'Could not load the PDF reader (needs internet). Try again when online.',
   'Cắt ảnh': 'Crop image', 'Cắt': 'Crop', 'Cắt bên trái (%)': 'Crop left (%)', 'Cắt bên phải (%)': 'Crop right (%)', 'Cắt phía trên (%)': 'Crop top (%)', 'Cắt phía dưới (%)': 'Crop bottom (%)', 'Xoay ảnh': 'Rotate image',
   'Quay bài giảng': 'Record lesson', 'Quay bài giảng: ghi trang sổ thành video (chỉ hình)': 'Record lesson: capture the page as a video (picture only)', '● Đang quay {t} — bấm nút Quay lần nữa để dừng': '● Recording {t} — click Record again to stop', 'Trình duyệt này chưa quay được bài giảng.': 'This browser cannot record lessons.', 'Đã chèn hình từ {app}': 'Inserted a picture from {app}', 'Thí nghiệm ảo': 'Virtual lab', 'phân hệ khác': 'another module', 'Các trang ghi ở ô Trang': 'Pages listed in the Pages box', 'Các trang của sheet đang mở': 'Pages of the current sheet', 'Trang': 'Pages', 'Đã xuất {n} ảnh PNG': 'Exported {n} PNG images', 'Chưa chọn trang nào trong phạm vi của sổ': 'No pages of this notebook were selected', 'Chèn ảnh': 'Insert image', 'Sticker': 'Sticker',
@@ -250,37 +250,87 @@ __exp.default = {
     ui.addButton({ id: 'background', icon: '📑', label: 'Nhập tài liệu làm nền', title: 'Chọn ảnh các trang tài liệu (mỗi ảnh thành 1 trang)', feature: 'background', onClick: importBackground });
     ui.addButton({ id: 'remove-bg', icon: '🚫', label: 'Xóa nền trang', feature: 'background', onClick: removeBackground });
 
-    // ===== Nhập file PDF làm trang (mục 34): pdf.js 3.11.174 từ cdnjs, chạy ngay trong trang (claude.ai không cho tạo worker từ trang khác) =====
-    const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-    const PDFW = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    const loadScript = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('không tải được ' + src)); document.head.appendChild(s); });
+    // ===== Nhập file PDF làm trang (mục 34) =====
+    // Bộ đọc PDF là pdfjs-dist bản legacy tự lưu trữ ở pdfjs/ (mục "kem" của module, chép bằng tools/pdfjs_sync.py, không sửa tay).
+    // Trước phiên bản 127 là pdf.js bản 3 tải từ cdnjs, có lỗ hổng CVE-2024-4367 – xem van-hanh/SPEC-PDFJS-GOPY.md (BM-1).
+    const PDF_DIR = 'pdfjs/';
+    const PDF_MAX_BYTES = 20 * 1024 * 1024; // 20 MiB: tệp đúng 20 971 520 byte được nhận
+    const PDF_W = 1400, PDF_MAX_H = 4000, PDF_MAX_PAGES = 80;
+    const pdfUrl = (f) => new URL(PDF_DIR + f, document.baseURI).href;
+    const pdfInfo = window.NM_PDF = { version: null, worker: null, lastError: null };
     let pdfReady = null;
     function loadPdfJs() {
-      if (window.pdfjsLib && window.pdfjsWorker) return Promise.resolve(window.pdfjsLib);
-      pdfReady ||= loadScript(PDFJS).then(() => loadScript(PDFW)).then(() => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFW; return window.pdfjsLib; })
-        .catch((e) => { pdfReady = null; throw e; });
+      pdfReady ||= import(pdfUrl('pdf.min.mjs')).then((lib) => {
+        lib.GlobalWorkerOptions.workerSrc = pdfUrl('pdf.worker.min.mjs');
+        pdfInfo.version = lib.version;
+        return lib;
+      }).catch((e) => { pdfReady = null; throw e; });
       return pdfReady;
+    }
+    function pdfErrText(err) {
+      const n = (err && err.name) || '', m = String((err && err.message) || '');
+      if (n === 'PasswordException' || /password/i.test(m)) return t('Tệp PDF có mật khẩu. Hãy mở tệp bằng trình đọc PDF, lưu bản không có mật khẩu rồi nhập lại.');
+      if (n === 'InvalidPDFException' || n === 'FormatError' || /Invalid PDF|FormatError|corrupt|Unexpected/i.test(m)) return t('Tệp PDF bị hỏng hoặc không đọc được. Hãy thử tải lại tệp hoặc lưu lại thành PDF.');
+      return t('Không nhập được tệp PDF này.');
     }
     async function importPdf(file) {
       if (!file) { [file] = await pickFiles({ accept: '.pdf,application/pdf,.doc,.docx' }); if (!file) return; }
-      if (/\.docx?$/i.test(file.name)) { ui.toast('Chưa nhập trực tiếp được file Word. Hãy lưu file Word thành PDF (Tệp → Lưu thành → PDF) rồi nhập PDF.', 'warn', 6000); return; }
+      if (/\.docx?$/i.test(file.name)) { ui.toast(t('Chưa nhập trực tiếp được file Word. Hãy lưu file Word thành PDF (Tệp → Lưu thành → PDF) rồi nhập PDF.'), 'warn', 6000); return; }
+      // P6: kiểm cỡ tệp trước khi đọc
+      if (file.size > PDF_MAX_BYTES) { ui.toast(t('Tệp PDF lớn hơn 20 MB ({mb} MB). Hãy tách tệp hoặc giảm dung lượng rồi nhập lại.', { mb: (file.size / 1048576).toFixed(1).replace('.', ',') }), 'warn', 6000); return; }
+      // P7: chữ ký %PDF- trong 1 024 byte đầu
+      const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
+      let sig = false;
+      for (let i = 0; i + 4 < head.length && !sig; i++) sig = head[i] === 0x25 && head[i + 1] === 0x50 && head[i + 2] === 0x44 && head[i + 3] === 0x46 && head[i + 4] === 0x2D;
+      if (!sig) { ui.toast(t('Tệp này không phải PDF.'), 'warn', 5000); return; }
       let lib;
-      try { lib = await loadPdfJs(); } catch (err) { ui.toast('Chưa tải được bộ đọc PDF (cần mạng). Hãy thử lại khi có mạng.', 'error', 5000); return; }
-      const pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
-      const n = Math.min(pdf.numPages, 80), bgs = [];
-      let first = null;
-      for (let i = 1; i <= n; i++) {
-        ui.setStatus('pdf', { text: t('Đang nhập PDF: trang {i}/{n}...', { i, n }), feature: 'background' });
-        const pg = await pdf.getPage(i), vp1 = pg.getViewport({ scale: 1 });
-        if (!first) first = vp1;
-        const vp = pg.getViewport({ scale: 1400 / vp1.width });
-        const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
-        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
-        await pg.render({ canvasContext: g, viewport: vp }).promise;
-        bgs.push(c.toDataURL('image/jpeg', 0.86));
-        await new Promise((r) => setTimeout(r, 0));
+      try { lib = await loadPdfJs(); } catch (err) { ui.toast(t('Chưa tải được bộ đọc PDF. Hãy thử lại.'), 'error', 5000); return; }
+      let task = null, pdf = null;
+      const bgs = [], bad = [];
+      let first = null, n = 0;
+      try {
+        task = lib.getDocument({
+          data: new Uint8Array(await file.arrayBuffer()),
+          cMapUrl: pdfUrl('cmaps/'), cMapPacked: true,
+          standardFontDataUrl: pdfUrl('standard_fonts/'),
+          wasmUrl: pdfUrl('wasm/'), iccUrl: pdfUrl('iccs/'),
+          isEvalSupported: false, // yêu cầu của IT; bản 6 không còn đường sinh mã bằng new Function nên cờ này chỉ là lớp phụ
+          enableXfa: false, disableAutoFetch: true, stopAtErrors: false,
+        });
+        pdf = await task.promise;
+        pdfInfo.worker = (typeof Worker !== 'undefined' && task._worker && task._worker.port instanceof Worker) ? 'worker' : 'main';
+        if (pdfInfo.worker === 'main') ctx.log.info('PDF.js chạy trên luồng chính (không tạo được worker riêng)');
+        n = Math.min(pdf.numPages, PDF_MAX_PAGES);
+        for (let i = 1; i <= n; i++) {
+          ui.setStatus('pdf', { text: t('Đang nhập PDF: trang {i}/{n}...', { i, n }), feature: 'background' });
+          let c = null;
+          try {
+            const pg = await pdf.getPage(i), vp1 = pg.getViewport({ scale: 1 });
+            if (!first) first = vp1;
+            // P10: rộng 1 400 px, cao tối đa 4 000 px
+            const sc = Math.min(PDF_W / vp1.width, PDF_MAX_H / vp1.height);
+            const vp = pg.getViewport({ scale: sc });
+            c = document.createElement('canvas'); c.width = Math.max(1, Math.round(vp.width)); c.height = Math.max(1, Math.round(vp.height));
+            const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+            await pg.render({ canvasContext: g, canvas: c, viewport: vp }).promise;
+            bgs.push(c.toDataURL('image/jpeg', 0.86));
+            pg.cleanup();
+          } catch (err) { bad.push(i); ctx.log.warn(`Nhập PDF: trang ${i} lỗi – ${err && err.message}`); }
+          if (c) { c.width = c.height = 0; }
+          await new Promise((r) => setTimeout(r, 0));
+        }
+      } catch (err) {
+        ui.setStatus('pdf', { text: '' });
+        pdfInfo.lastError = (err && err.name) || 'Error';
+        if (!(err && /Password|InvalidPDF|FormatError/.test(err.name || ''))) ctx.log.error(`Nhập PDF: ${err && err.message}`);
+        ui.toast(pdfErrText(err), 'error', 6000);
+        try { if (task) await task.destroy(); } catch (e) {}
+        return;
       }
       ui.setStatus('pdf', { text: '' });
+      try { await task.destroy(); } catch (e) {}
+      if (!bgs.length) { pdfInfo.lastError = 'NoPage'; ui.toast(t('Tệp PDF bị hỏng hoặc không đọc được. Hãy thử tải lại tệp hoặc lưu lại thành PDF.'), 'error', 6000); return; }
+      pdfInfo.lastError = null;
       const d0 = store.getDoc(), blank = d0.pages.every((p) => !p.objects.length && !p.background);
       const start = store.currentPageIndex();
       store.commitDoc((d) => {
@@ -297,7 +347,9 @@ __exp.default = {
         });
       }, { label: 'Nhập PDF', pages: 'all' });
       if (blank) ctx.canvas.fitWidth();
-      ui.toast(t('Đã nhập {n} trang PDF', { n: bgs.length }) + (pdf.numPages > n ? ' ' + t('(tối đa {n} trang một lần)', { n }) : ''), 'success', 4000);
+      ui.toast(t('Đã nhập {n} trang PDF', { n: bgs.length })
+        + (bad.length ? ' ' + t('(bỏ qua {k} trang lỗi: {ds})', { k: bad.length, ds: bad.join(', ') }) : '')
+        + (pdf.numPages > n ? ' ' + t('(tối đa {n} trang một lần)', { n }) : ''), bad.length ? 'warn' : 'success', 5000);
     }
     ui.addButton({ id: 'pdf-in', icon: '📥', label: 'Nhập file PDF', title: 'Nhập file PDF (đề thi, sách…) để viết lên, mỗi trang PDF thành một trang sổ', feature: 'background', onClick: ctx.guard(() => importPdf(), 'nhập PDF', 'background') });
     ctx.commands.register('importPdf', (file) => importPdf(file), { feature: 'background' });

@@ -9,6 +9,7 @@ const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css
   // tệp
   const kem = JSON.parse(fs.readFileSync(path.join(D, 'kem.json'), 'utf8'));
   check('Đủ tệp: index.html, toanpad.html, rieng-tu.html và mọi tệp trong kem.json', ['index.html', 'toanpad.html', 'rieng-tu.html', ...kem].every((f) => fs.existsSync(path.join(D, f))));
+  check('Bộ đọc PDF tự lưu trữ có trong bản web (pdfjs/pdf.min.mjs, worker)', fs.existsSync(path.join(D, 'pdfjs', 'pdf.min.mjs')) && fs.existsSync(path.join(D, 'pdfjs', 'pdf.worker.min.mjs')) && kem.includes('pdfjs/pdf.min.mjs'));
   const metas = ['fx580vnx', 'fx880plus'].map((m) => (fs.readFileSync(path.join(D, 'emu', m, 'index.html'), 'utf8').match(/bitex-export-origins"\s+content="([^"]*)"/) || [])[1]);
   check('Bản giả lập BITEX mở cổng cho origin bản web (cả hai model)', metas.every((m) => m === 'https://thu.vercel.app'), JSON.stringify(metas));
   check('Bản claude.ai (dist/) giữ origin claude.ai', /claudeusercontent\.com/.test(fs.readFileSync('dist/emu/fx580vnx/index.html', 'utf8')));

@@ -1,0 +1,12 @@
+{
+ "goi": "pdfjs-dist",
+ "phienBan": "6.5.438",
+ "nguon": "https://registry.npmjs.org/pdfjs-dist/6.5.438",
+ "integrity": "sha512-vg8Pw1x+AFKy4AMDvhuWl5cOYV8d698UoEANoFFhc79hqXDnZQqnOXoxw3HG907WHOg1JYOvLhP756boddFxpA==",
+ "ngayLay": "2026-12-22",
+ "banLegacy": true,
+ "boQua": "wasm/quickjs-* (chạy JavaScript trong PDF – trang không bật)",
+ "soTep": 201,
+ "giayPhep": "Apache-2.0 (LICENSE); giấy phép riêng của tệp kèm: cmaps/LICENSE, standard_fonts/LICENSE_*, wasm/LICENSE_*, iccs/LICENSE",
+ "ghiChu": "Sinh bằng tools/pdfjs_sync.py, không sửa tay."
+}
