@@ -186,20 +186,23 @@ create table admin_audit (
 
 ## 7. Chống gửi rác và giới hạn tần suất
 
-Cả một trường học thường dùng **chung một địa chỉ IP**, nên không thể chỉ giới hạn theo IP. Dùng hai khóa:
+Cả một trường học thường dùng **chung một địa chỉ IP**, nên không thể chỉ giới hạn theo IP. Dùng hai khóa theo người gửi và một hạn mức chung toàn hệ thống (bổ sung 22/12/2026 theo báo cáo SEC-01 của IT, chi tiết ở `van-hanh/SPEC-PDFJS-GOPY.md` mục 3):
 
 | Khóa | Cách tính | Ngưỡng mặc định (biến môi trường) |
 |---|---|---|
 | Thiết bị | `băm(SALT_NGAY + IP + device)` | Hai phiếu cách nhau ≥ 30 giây (`RATE_DEVICE_GAP_S`); ≤ 20 phiếu / ngày (`RATE_DEVICE_DAY`) |
 | IP | `băm(SALT_NGAY + IP)` | ≤ 600 phiếu / ngày (`RATE_IP_DAY`); cách nhau ≥ 1 giây |
+| Toàn hệ thống | Một bộ đếm chung theo ngày giờ Việt Nam và một bộ đếm theo phút | ≤ 10 000 phiếu / ngày (`RATE_GLOBAL_DAY`, theo đề xuất của IT); ≤ 30 000 mục / ngày (`RATE_GLOBAL_ITEMS`); ≤ 300 phiếu / phút (`RATE_GLOBAL_MIN`). IT chỉnh theo dung lượng thật của máy (mục 9.6) |
 
 - `SALT_NGAY` = HMAC-SHA-256(`RATE_SECRET`, ngày hiện tại theo giờ Việt Nam). Sang ngày mới thì khóa đổi, không theo dõi được một máy qua nhiều ngày.
 - Kiểm và tăng đếm trong **một giao dịch** (khóa dòng), không để hai yêu cầu đồng thời cùng lọt.
-- Vượt → `429 {error:"rate_limited", scope:"device"|"ip"|"day", retry_after}` + tiêu đề `Retry-After`. `scope:"day"` khi hết hạn mức ngày của thiết bị.
+- Thứ tự kiểm: phiếu trùng → thiết bị → IP → toàn hệ thống. Bộ đếm (cả bộ đếm chung) **chỉ tăng khi phiếu được nhận** và tăng theo số mục thật sự ghi được; lượt bị từ chối, lỗi hoặc phiếu trùng không làm đổi bộ đếm. Bộ đếm chung nằm trong CSDL nên mọi phiên bản dịch vụ dùng chung (không đếm trong bộ nhớ của từng tiến trình).
+- Vượt → `429 {error:"rate_limited", scope:"device"|"ip"|"day"|"global", retry_after}` + tiêu đề `Retry-After`. `scope:"day"` khi hết hạn mức ngày của thiết bị; `scope:"global"` khi hết hạn mức chung, `retry_after` là số giây tới 0 giờ Việt Nam (hạn mức ngày) hoặc tới phút kế (hạn mức phút). Trình duyệt đã xử lí `429` theo `Retry-After`, giữ phiếu trong hàng đợi.
 - Dọn `feedback_rate` dòng cũ hơn 2 ngày, mỗi ngày một lần.
 - IP lấy từ tiêu đề do **proxy của công ty** đặt (ví dụ `X-Real-IP`); dịch vụ chỉ tin tiêu đề này khi yêu cầu đến từ địa chỉ proxy đã khai báo (`TRUSTED_PROXIES`).
 - Proxy giới hạn thêm ở tầng mạng: `/api/feedback` ≤ 10 yêu cầu / giây mỗi IP, thân ≤ 24 KB.
 - Ngưỡng là đề xuất. **[Q1]**
+- Bộ kiểm thử F01–F15 của IT (`van-hanh/Bộ kiểm thử hạn mức góp ý (ZIP)/`) dùng làm phần nghiệm thu bổ sung cho mục này.
 
 ## 8. Bảo mật và quyền riêng tư
 
@@ -245,6 +248,7 @@ Các yêu cầu dưới đây là điều kiện để mở tính năng cho ngư
 | `SSO_ISSUER`, `SSO_CLIENT_ID`, `SSO_CLIENT_SECRET`, `SSO_REDIRECT_URI` | Có nếu dùng SSO | |
 | `SESSION_SECRET` | Có | Ký cookie phiên |
 | `RATE_DEVICE_GAP_S`, `RATE_DEVICE_DAY`, `RATE_IP_DAY` | Không | Mặc định 30, 20, 600 |
+| `RATE_GLOBAL_DAY`, `RATE_GLOBAL_ITEMS`, `RATE_GLOBAL_MIN` | Không | Mặc định 10 000, 30 000, 300 (mục 7) |
 | `CAPTCHA_SECRET` | Không | Bật captcha khi có |
 | `RETENTION_MONTHS` | Không | Mặc định 24 |
 | `FEEDBACK_ENABLED` | Không | `false` → `POST /api/feedback` trả `503`, trình duyệt giữ trong hàng đợi (tắt khẩn cấp) |
@@ -279,7 +283,7 @@ Các yêu cầu dưới đây là điều kiện để mở tính năng cho ngư
 | G1 | Nhật ký dịch vụ dạng có cấu trúc (JSON): thời gian, mã yêu cầu, đường dẫn, mã trả về, thời gian xử lý, `scope` khi `429`. **Không** ghi thân yêu cầu, nhận xét, IP | Bắt buộc |
 | G2 | Giám sát `/api/health` mỗi phút từ ngoài mạng; không đạt 3 lần liên tiếp → cảnh báo người trực | Bắt buộc |
 | G3 | Chỉ số: số phiếu nhận / giờ, tỉ lệ `4xx`, `5xx`, `429`, số lần bẫy rác bắt được, độ trễ p95 của `POST /api/feedback`, dung lượng CSDL | Bắt buộc |
-| G4 | Cảnh báo: `5xx` > 2 % trong 15 phút; độ trễ p95 > 1 giây trong 15 phút; số phiếu / giờ gấp 10 lần trung bình 7 ngày (nghi rác); ổ đĩa CSDL > 80 %; sao lưu ngày thất bại; chứng chỉ TLS còn < 14 ngày | Bắt buộc |
+| G4 | Cảnh báo: bộ đếm chung đạt 80 % và 100 % hạn mức ngày (mỗi mức một lần mỗi ngày); `5xx` > 2 % trong 15 phút; độ trễ p95 > 1 giây trong 15 phút; số phiếu / giờ gấp 10 lần trung bình 7 ngày (nghi rác); ổ đĩa CSDL > 80 %; sao lưu ngày thất bại; chứng chỉ TLS còn < 14 ngày | Bắt buộc |
 | G5 | Kênh nhận cảnh báo (email / chat nội bộ) và người nhận ghi rõ ở mục 9.8 | Bắt buộc |
 | G6 | Nhật ký giữ 30 ngày (nhật ký proxy có IP: 14 ngày, mục 8) | Bắt buộc |
 
@@ -293,6 +297,7 @@ Các yêu cầu dưới đây là điều kiện để mở tính năng cho ngư
 | Tỉ lệ gửi góp ý / ngày | 1 % | 200 phiếu ≈ 300 mục / ngày |
 | Cao điểm (đầu giờ học, cả lớp gửi cùng lúc) | 40 phiếu trong 1 phút từ một IP | Ngưỡng IP 600 / ngày, cách 1 giây vẫn nhận đủ |
 | Kích thước một dòng | ≈ 1 KB kể cả chỉ mục | ≈ 110 MB / năm |
+| Trường hợp xấu nhất: bị gửi rác chạm hạn mức chung mỗi ngày | 10 000 phiếu × tối đa ≈ 35 KB | ≈ 350 MB / ngày; IT đặt `RATE_GLOBAL_DAY` sao cho ổ CSDL chịu được ít nhất thời gian từ lúc cảnh báo 80 % tới lúc người trực xử lí |
 
 Yêu cầu: `POST /api/feedback` p95 ≤ 300 ms ở 20 yêu cầu / giây; trang quản trị tải thống kê ≤ 2 giây với 500 000 dòng. Mức khả dụng mục tiêu: 99,5 % theo tháng trong giờ học (6:00–22:00); ngoài giờ cho phép bảo trì có báo trước. Khi dịch vụ góp ý ngừng, phần còn lại của trang vẫn chạy (trình duyệt giữ góp ý trong hàng đợi).
 
@@ -388,6 +393,10 @@ Biểu đồ, bảng theo `drawChart` và hệ thống thiết kế hiện có (
 | TC-S13 | 20 yêu cầu đồng thời cùng thiết bị | Đúng 1 phiếu được ghi |
 | TC-S14 | CSDL ngừng | `500 {error:"server"}`; `/api/health` trả `503`; cảnh báo bắn |
 | TC-S15 | `FEEDBACK_ENABLED=false` | `503`; trình duyệt giữ trong hàng đợi (Spec 1 TC-U5) |
+| TC-S17 | Đặt bộ đếm chung = hạn mức − 1 (trên staging), 20 yêu cầu đồng thời khác thiết bị, IP | Đúng 1 phiếu `201`, 19 lượt `429 scope=global`; bộ đếm = hạn mức |
+| TC-S18 | Lỗi CSDL khi ghi phiếu sau bước kiểm hạn mức | Mọi bộ đếm giữ nguyên |
+| TC-S19 | Sang 0 giờ Việt Nam / sang phút kế sau khi chạm hạn mức chung | Nhận lại bình thường; `Retry-After` lúc bị chặn khớp thời điểm này |
+| TC-S20 | `X-Forwarded-For` / `X-Real-IP` giả từ máy không thuộc `TRUSTED_PROXIES` | Không dùng được để lách giới hạn IP, thiết bị |
 | TC-S16 | Kiểm tra CSDL sau các ca trên | Không có cột / bảng nào chứa IP hay `User-Agent` gốc |
 
 ### 12.2 Quản trị và bảo mật
@@ -420,7 +429,7 @@ Biểu đồ, bảng theo `drawChart` và hệ thống thiết kế hiện có (
 
 | # | Câu hỏi | Đề xuất |
 |---|---|---|
-| Q1 | Ngưỡng giới hạn tần suất (mục 7) | Thiết bị 30 giây, 20 phiếu / ngày; IP 600 phiếu / ngày |
+| Q1 | Ngưỡng giới hạn tần suất (mục 7) | Thiết bị 30 giây, 20 phiếu / ngày; IP 600 phiếu / ngày; toàn hệ thống 10 000 phiếu, 30 000 mục / ngày, 300 phiếu / phút (IT xác nhận theo dung lượng máy) |
 | Q2 | Đăng nhập quản trị bằng SSO công ty hay tài khoản riêng | SSO nếu có |
 | Q3 | Thời hạn lưu nội dung nhận xét | 24 tháng, sau đó xóa nội dung, giữ số liệu |
 | Q4 | Thời hạn giữ nhật ký proxy có IP | 14 ngày |

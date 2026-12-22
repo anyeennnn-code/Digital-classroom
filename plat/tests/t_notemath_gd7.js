@@ -1,15 +1,19 @@
 // Kiểm thử NoteMath giai đoạn 7 (tài liệu và bài giảng): nhập PDF, file Word, xoay / cắt ảnh, quay bài giảng, sắp xếp thanh công cụ,
 // sổ mẫu + xử lý sự cố. Chạy trong plat sau python3 build.py:  node tests/t_notemath_gd7.js
-// Máy không có mạng: PDFJS_DIR=<thư mục build của pdfjs-dist@3.11.174>, MATHJAX_FILE=<tex-svg-full.js của mathjax@3.2.2> (không có thì bỏ qua phần cần thư viện).
+// Bộ đọc PDF nằm sẵn trong dist/pdfjs/ (tự lưu trữ từ phiên bản 127) nên trang chạy qua máy chủ http cục bộ (module ES không nạp được từ file://).
+// Máy không có mạng: MATHJAX_FILE=<tex-svg-full.js của mathjax@3.2.2> (không có thì bỏ qua phần cần thư viện).
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os');
 const D = path.resolve('dist');
-const PDFJS = process.env.PDFJS_DIR && fs.existsSync(path.join(process.env.PDFJS_DIR, 'pdf.min.js')) ? process.env.PDFJS_DIR : null;
+const http = require('http');
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.wasm': 'application/wasm', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const serve = () => new Promise((res) => { const sv = http.createServer((q, r) => { const f = path.join(D, decodeURIComponent(q.url.split(/[?#]/)[0])); if (!f.startsWith(D) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }); sv.listen(0, '127.0.0.1', () => res(sv)); });
 const MJ = process.env.MATHJAX_FILE && fs.existsSync(process.env.MATHJAX_FILE) ? process.env.MATHJAX_FILE : null;
 (async () => {
   const results = [];
   const check = (name, pass, detail = '') => { results.push(pass); console.log(`${pass ? '✔' : '✘'} ${name}${detail && !pass ? ' — ' + detail : ''}`); };
   const browser = await chromium.launch();
+  const sv = await serve(), BASE = `http://127.0.0.1:${sv.address().port}`;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nm7-'));
   try {
     const page = await browser.newPage({ viewport: { width: 1400, height: 1000 }, acceptDownloads: true });
@@ -18,12 +22,11 @@ const MJ = process.env.MATHJAX_FILE && fs.existsSync(process.env.MATHJAX_FILE) ?
     page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('net::')) errors.push(m.text()); });
     await page.route('**/*', (r) => {
       const u = r.request().url();
-      if (u.startsWith('file')) return r.continue();
-      if (PDFJS && u.includes('cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/')) return r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(path.join(PDFJS, path.basename(u))) });
+      if (u.startsWith(BASE) || u.startsWith('blob:') || u.startsWith('data:')) return r.continue();
       if (MJ && u.includes('mathjax/3.2.2/es5/tex-svg-full.js')) return r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MJ) });
       return r.abort();
     });
-    await page.goto('file://' + D + '/index.html#notemath');
+    await page.goto(BASE + '/index.html#notemath');
     await page.waitForFunction(() => window.NoteMath?.registry);
     const ev = (fn, arg) => page.evaluate(fn, arg);
     const cmd = (mod, name, ...a) => ev(([m, n, a]) => window.NoteMath.registry._context(m).commands.execute(n, ...a), [mod, name, a]);
@@ -40,14 +43,11 @@ const MJ = process.env.MATHJAX_FILE && fs.existsSync(process.env.MATHJAX_FILE) ?
     });
     const pdfPath = path.join(tmp, 'de-thi.pdf'); fs.writeFileSync(pdfPath, Buffer.from(pdfB64, 'base64'));
     await pickFile('[data-id="media.pdf-in"]', pdfPath);
-    if (PDFJS) {
+    {
       await page.waitForFunction(() => window.NoteMath.store.getDoc().pages.length === 2 && window.NoteMath.store.getDoc().pages.every((p) => p.background), null, { timeout: 15000 }).catch(() => {});
       const d = await ev(() => { const d = window.NoteMath.store.getDoc(); return { n: d.pages.length, bg: d.pages.every((p) => p.background), sheet: d.pages.every((p) => p.sheet === d.sheets[0].id), paper: d.paper, size: window.NoteMath.canvas.size() }; });
       check('Nhập PDF 2 trang: mỗi trang PDF thành một trang sổ có nền', d.n === 2 && d.bg && d.sheet, JSON.stringify(d).slice(0, 200));
       check('Sổ trống: khổ giấy lấy đúng khổ trang PDF (Letter 215,9 × 279,4 mm)', d.paper.size === 'custom' && Math.abs(d.paper.wmm - 215.9) < 0.2 && Math.abs(d.paper.hmm - 279.4) < 0.2, JSON.stringify(d.paper));
-    } else {
-      await page.waitForTimeout(800);
-      check('Không có mạng: nhập PDF báo cần mạng', /cần mạng/.test(await toasts()), await toasts());
     }
     const docx = path.join(tmp, 'de.docx'); fs.writeFileSync(docx, 'PK');
     await pickFile('[data-id="media.pdf-in"]', docx);
@@ -123,7 +123,7 @@ const MJ = process.env.MATHJAX_FILE && fs.existsSync(process.env.MATHJAX_FILE) ?
     const sw = await page.evaluate(() => document.documentElement.scrollWidth);
     check('Rộng 400 px: không cuộn ngang', sw <= 400, String(sw));
     check('Không có lỗi JavaScript', errors.length === 0, errors.join(' | '));
-  } finally { await browser.close(); fs.rmSync(tmp, { recursive: true, force: true }); }
+  } finally { await browser.close(); sv.close(); fs.rmSync(tmp, { recursive: true, force: true }); }
   const bad = results.filter((x) => !x).length;
   console.log(`\n${results.length - bad}/${results.length} kiểm tra đạt`);
   process.exit(bad ? 1 : 0);

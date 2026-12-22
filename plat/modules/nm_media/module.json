@@ -18,6 +18,10 @@
         "tests/t_notemath.mjs",
         "tests/t_notemath.js",
         "tests/t_notemath_gd6.js",
-        "tests/t_notemath_gd7.js"
+        "tests/t_notemath_gd7.js",
+        "tests/t_pdfjs.js"
+    ],
+    "kem": [
+        "pdfjs"
     ]
 }
