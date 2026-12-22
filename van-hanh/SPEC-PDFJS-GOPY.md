@@ -2,6 +2,7 @@
 
 - Ngày lập: 22/12/2026. Người yêu cầu: An Yênnn, theo báo cáo kiểm tra mã của IT.
 - Trạng thái: **chờ duyệt**. Chưa sửa mã. Các mục còn chờ quyết định ở mục 6.
+- Quyết định 22/12/2026 (An Yênnn): bản chính thức sẽ lên **máy chủ công ty** (khoảng 3 tuần nữa); bản Vercel + Supabase chạy song song tới lúc đó và **vẫn sửa BM-2 trên Supabase** (phương án a) với ngưỡng 1 000 phiếu/ngày. Máy chủ công ty dùng ngưỡng 10 000 phiếu/ngày của IT, yêu cầu ghi ở `docs/gop-y/SPEC-QUAN-TRI-MAY-CHU.md` mục 7 (xem 3.6). BM-1 áp dụng cho mọi nơi chạy trang.
 - Thứ tự làm (theo đề nghị của IT): BM-1 làm trước, BM-2 làm sau. Mỗi hạng mục là một lần sửa, kiểm thử, xuất bản riêng.
 - Mã nguồn được khảo sát: `main` tại commit `3572e0e` (phiên bản 126 – artifact version 127).
 - Cập nhật 22/12/2026: đối chiếu hai bộ kiểm thử IT tải lên `van-hanh/` (commit `b6f9477`, `2fcc403`), xem mục 7. Kiểm thử 2.6, 3.5 đã sửa để dùng tệp mẫu và mã ca kiểm thử của IT.
@@ -289,6 +290,16 @@ Sau khi An Yênnn đồng ý từng bước ghi: (1) áp bản chuyển đổi l
 
 ---
 
+### 3.6. Máy chủ công ty
+
+Phần máy chủ góp ý trên máy chủ công ty do IT tự viết theo `docs/gop-y/SPEC-QUAN-TRI-MAY-CHU.md` (công nghệ do IT chọn); Edge Function, hàm SQL của Supabase trong repo là bản tham khảo. Ngày 22/12/2026 spec đó đã thêm:
+
+- Mục 7: khóa “Toàn hệ thống” – 10 000 phiếu, 30 000 mục mỗi ngày, 300 phiếu mỗi phút (`RATE_GLOBAL_DAY`, `RATE_GLOBAL_ITEMS`, `RATE_GLOBAL_MIN`); thứ tự kiểm; chỉ tăng bộ đếm khi phiếu được nhận; bộ đếm trong CSDL dùng chung mọi phiên bản; `scope:"global"`; bộ kiểm thử F01–F15 của IT là phần nghiệm thu bổ sung.
+- Mục 9.2: ba biến môi trường mới. Mục 9.5: cảnh báo 80 %, 100 % hạn mức. Mục 9.6: dung lượng trường hợp xấu nhất (≈ 350 MB/ngày) để IT chọn ngưỡng theo ổ đĩa.
+- Mục 12.1: TC-S17 (ranh giới đồng thời), TC-S18 (giao dịch hủy), TC-S19 (phục hồi), TC-S20 (IP giả). Q1 cập nhật ngưỡng.
+
+Các yêu cầu G2 (chỉ tin IP do proxy ghi, `TRUSTED_PROXIES`), G3 (Origin theo môi trường, `PUBLIC_ORIGIN`), G4.4 (giới hạn ở proxy nginx) vốn đã có trong spec máy chủ công ty.
+
 ## 4. Thứ tự thực hiện, xuất bản
 
 1. Dựng lại nhánh làm việc từ `main` hiện tại.
@@ -308,11 +319,11 @@ Sau khi An Yênnn đồng ý từng bước ghi: (1) áp bản chuyển đổi l
 |---|---|---|
 | 6.1 | Bản PDF.js | 6.5.438 legacy, tự lưu trữ, kèm `cmaps`, `standard_fonts`, `wasm` (≈ 5,2 MB). |
 | 6.2 | Ngưỡng 20 MiB cho PDF | Đồng ý theo IT. |
-| 6.3 | Ngưỡng góp ý chung | 1 000 phiếu/ngày, 3 000 mục/ngày, 60 phiếu/phút. |
+| 6.3 | Ngưỡng góp ý chung trên Supabase | 1 000 phiếu/ngày, 3 000 mục/ngày, 60 phiếu/phút. |
 | 6.4 | Tên nhóm Vercel để thu hẹp mẫu Origin | `an-yen` (lấy từ địa chỉ `vercel.com/an-yen/bitexeduhub`), cần An Yênnn xác nhận. |
 | 6.5 | Chấp nhận rủi ro còn lại G4.3 ở giai đoạn thử nghiệm | Chấp nhận; làm hàm trung gian khi lên máy chủ công ty hoặc khi thấy dấu hiệu gửi rác. |
 | 6.6 | Cách gọi thẳng URL Supabase cho bước khảo sát G2.1 | An Yênnn chạy một lệnh `curl` do Claude soạn sẵn trên máy của mình (máy dựng không ra được mạng tới supabase.co). |
-| 6.7 | Ngưỡng chung: IT đề xuất 10 000/ngày, spec đề xuất 1 000 | Giữ 1 000 phiếu và 3 000 mục mỗi ngày (lí do ở 3.2: 10 000 phiếu rác có thể làm đầy 500 MB chưa tới 2 ngày). Ghi rõ trong trả lời IT; README của IT cũng nói 10 000 “chưa phải cấu hình đã xác nhận”. |
+| 6.7 | Ngưỡng chung: IT đề xuất 10 000/ngày | **Đã chốt 22/12/2026:** 10 000 là ngưỡng cho máy chủ công ty (không còn giới hạn 500 MB của Supabase; IT chỉnh theo dung lượng máy). Bản Supabase chạy thêm khoảng 3 tuần dùng 1 000 phiếu, 3 000 mục mỗi ngày (lí do ở 3.2). Cùng mã, chỉ khác biến môi trường. |
 | 6.8 | Tên thư mục và tệp 20 MiB của IT trong repo | Giữ nguyên tên thư mục IT đặt để IT đối chiếu được. Thư mục lồng hai lần `CVE-2024-4367-test/CVE-2024-4367-test/` và tên có dấu cách, dấu ngoặc chạy được với kiểm thử (đường dẫn đặt trong dấu nháy). Tệp `05_pdf_vuot_20MiB.pdf` (20 MB, phần lớn là byte 0) đã nằm trong lịch sử git nên xóa cũng không giảm dung lượng repo; không thêm tệp lớn nào nữa – tệp lớn khác (nếu cần) sinh lúc chạy kiểm thử. |
 
 ---
