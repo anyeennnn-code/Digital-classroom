@@ -131,16 +131,18 @@ export function normIp(ip) {
   return null;
 }
 
-// IP người dùng từ X-Forwarded-For. trust = số proxy đáng tin ghi NỐI địa chỉ vào cuối (G2.2):
-//   trust = 0 → coi như proxy GHI ĐÈ tiêu đề, lấy phần tử ĐẦU;
-//   trust ≥ 1 → lấy phần tử thứ trust tính từ cuối (địa chỉ do proxy gần nhất ghi).
-// MẶC ĐỊNH trust = 0 là giả định tạm thời (Supabase ghi đè X-Forwarded-For); CHỜ KHẢO SÁT G2.1
-// xác nhận rồi mới chốt (xem index.ts, biến môi trường XFF_TRUST và chú thích dẫn chứng).
-export function clientIp(xff, trust = 0) {
-  const parts = String(xff || '').split(',').map(s => s.trim()).filter(Boolean);
-  if (!parts.length) return null;
-  const pick = trust > 0 ? parts[Math.max(0, parts.length - trust)] : parts[0];
-  return normIp(pick);
+// Chọn IP theo tiêu đề (G2.2). Khảo sát G2.1 ngày 23/12/2026, gửi kèm X-Forwarded-For giả:
+//   – gọi thẳng Supabase: tiêu đề giả bị thay hẳn; phần tử đầu X-Forwarded-For = cf-connecting-ip = IP thật người gọi;
+//   – qua trang web: cf-connecting-ip là IP máy chủ Vercel (Amazon), IP người dùng ở x-vercel-forwarded-for.
+// conn: IP nối tới Supabase, người gọi không giả được → dùng cho hạn mức theo IP.
+// user: IP người dùng, chỉ dùng để băm khóa thiết bị (người gọi thẳng tự đặt được x-vercel-forwarded-for, nhưng
+//   họ cũng tự đổi được mã thiết bị nên không lợi thêm; hạn mức theo conn và hạn mức chung vẫn chặn).
+// proxy: lượt có tiêu đề của Vercel → conn là máy chủ dùng chung cho nhiều người, không áp khoảng cách giữa hai lượt.
+export function clientIp(xff) { return normIp(String(xff || '').split(',')[0]); }
+export function pickIps(get) {
+  const conn = normIp(get('cf-connecting-ip')) || clientIp(get('x-forwarded-for'));
+  const via = clientIp(get('x-vercel-forwarded-for'));
+  return { conn, user: via || conn, proxy: !!via };
 }
 
 // Ngày theo giờ Việt Nam (UTC+7, không có giờ mùa hè).
@@ -154,10 +156,11 @@ async function hmac(key, msg) {
 
 // Khóa giới hạn tần suất: SALT_NGAY = HMAC(secret, ngày VN); thiết bị = băm(SALT + IP + device), IP = băm(SALT + IP).
 // Sang ngày mới khóa đổi → không theo dõi được một máy qua nhiều ngày.
-export async function rateKeys(secret, ip, device, now) {
+// ip: IP nối tới Supabase (conn); userIp: IP người dùng (pickIps), không truyền thì dùng ip.
+export async function rateKeys(secret, ip, device, now, userIp = ip) {
   const salt = await hmac(secret, 'gop-y:' + vnDay(now));
   return {
-    dev: 'd:' + (await hmac(salt, (ip || '') + '|' + String(device).toLowerCase())).slice(0, 40),
+    dev: 'd:' + (await hmac(salt, (userIp || '') + '|' + String(device).toLowerCase())).slice(0, 40),
     ip: ip ? 'i:' + (await hmac(salt, ip)).slice(0, 40) : null,
   };
 }

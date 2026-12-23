@@ -52,4 +52,7 @@ test('khóa tần suất đổi theo ngày, không chứa IP / mã máy', async 
   assert.notEqual(a.dev, b.dev); assert.notEqual(a.ip, b.ip);
   assert.deepEqual(a, await rateKeys('s', '203.0.113.5', U(2), t));
   assert.equal((await rateKeys('s', null, U(2), t)).ip, null);
+  // qua Vercel: khóa thiết bị theo IP người dùng, không đổi khi máy chủ Vercel đổi
+  const v1 = await rateKeys('s', '18.0.0.1', U(2), t, '203.0.113.5'), v2 = await rateKeys('s', '18.0.0.2', U(2), t, '203.0.113.5');
+  assert.equal(v1.dev, v2.dev); assert.notEqual(v1.ip, v2.ip);
 });

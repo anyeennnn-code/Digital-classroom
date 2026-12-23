@@ -1,6 +1,6 @@
 // BM-2 / SEC-01: hạn mức góp ý toàn hệ thống (van-hanh/SPEC-PDFJS-GOPY.md mục 3.5, G1–G3).
 // Kiểm thử hàm SQL feedback_submit mới (hạn mức chung, giao dịch, khóa dòng) và các hàm thuần
-// normIp / clientIp / originOk / filterOrigins của logic.js.
+// normIp / pickIps / originOk / filterOrigins của logic.js.
 //
 // Cần PostgreSQL (máy dựng dùng bản 16; spec ghi 17 – mọi tính năng dùng ở đây có từ bản 14) và gói `pg`:
 //   sudo -u postgres /usr/lib/postgresql/16/bin/initdb -D <data> -A trust -U postgres
@@ -14,7 +14,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { normIp, clientIp, originOk, filterOrigins, validOriginPattern } from '../../supabase/functions/feedback/logic.js';
+import { normIp, pickIps, originOk, filterOrigins, validOriginPattern } from '../../supabase/functions/feedback/logic.js';
 
 // ---- nạp pg (ngoài repo) ----
 let Pool;
@@ -285,7 +285,7 @@ test('T2.13 — dọn dữ liệu: feedback_cleanup xóa g:all, g:min cũ hơn 2
 
 // ================== G2, G3: hàm thuần ==================
 
-test('T2.10 — normIp / clientIp (G2.4, G2.5, G2.2)', () => {
+test('T2.10 — normIp / pickIps (G2.4, G2.5, G2.2)', () => {
   // IPv6 cùng /64 cho cùng khóa
   assert.equal(normIp('2001:db8:1:2:aaaa:bbbb:cccc:dddd'), normIp('2001:db8:1:2::1'));
   assert.equal(normIp('2001:db8:1:2::1'), '2001:0db8:0001:0002');
@@ -299,11 +299,14 @@ test('T2.10 — normIp / clientIp (G2.4, G2.5, G2.2)', () => {
   assert.equal(normIp('<script>'), null);
   assert.equal(normIp('999.1.1.1'), null);
   assert.equal(normIp(''), null);
-  // clientIp: trust=0 lấy phần tử đầu; trust=1 lấy phần tử cuối; trust=2 lấy thứ 2 từ cuối
-  assert.equal(clientIp('203.0.113.5, 76.76.21.1'), '203.0.113.5');               // trust mặc định 0
-  assert.equal(clientIp('1.1.1.1, 2.2.2.2, 3.3.3.3', 1), '3.3.3.3');
-  assert.equal(clientIp('1.1.1.1, 2.2.2.2, 3.3.3.3', 2), '2.2.2.2');
-  assert.equal(clientIp('', 1), null);
+  // pickIps theo kết quả khảo sát G2.1
+  const P = h => pickIps(k => h[k] ?? null);
+  assert.deepEqual(P({ 'x-forwarded-for': '198.51.100.9, 10.0.0.1, 10.0.0.2', 'cf-connecting-ip': '198.51.100.9' }),
+    { conn: '198.51.100.9', user: '198.51.100.9', proxy: false }, 'gọi thẳng');
+  assert.deepEqual(P({ 'x-forwarded-for': '18.0.0.1, 10.0.0.1', 'cf-connecting-ip': '18.0.0.1', 'x-vercel-forwarded-for': '198.51.100.9' }),
+    { conn: '18.0.0.1', user: '198.51.100.9', proxy: true }, 'qua Vercel');
+  assert.equal(P({ 'x-forwarded-for': '198.51.100.9', 'x-vercel-forwarded-for': '1.2.3.4' }).conn, '198.51.100.9', 'giả tiêu đề Vercel không đổi được conn');
+  assert.deepEqual(P({}), { conn: null, user: null, proxy: false });
 });
 
 test('T2.11 — originOk / filterOrigins (G3)', () => {
@@ -321,6 +324,13 @@ test('T2.11 — originOk / filterOrigins (G3)', () => {
   assert.equal(validOriginPattern('https://bitexeduhub-*-an-yen.vercel.app'), true);
   assert.equal(validOriginPattern('https://bitexeduhub-*'), false, 'thiếu phần đuôi cố định');
   assert.equal(validOriginPattern('https://bitexeduhub.vercel.app'), true);
+});
+
+test('nhiều người qua cùng máy chủ Vercel, cùng giây: gap_ip=0 nhận đủ, gap_ip=1 (gọi thẳng) chặn lượt sau', async () => {
+  await reset(); const now = '2026-12-22T03:00:00Z';
+  for (let i = 0; i < 40; i++) assert.equal((await submitOwn(phieu(), { ip: 'i:vercel', gap_ip: 0, now })).status, 'ok');
+  assert.equal((await submitOwn(phieu(), { ip: 'i:thang', now })).status, 'ok');
+  assert.equal((await submitOwn(phieu(), { ip: 'i:thang', now })).scope, 'ip');
 });
 
 test.after(async () => { await pool.end(); });
