@@ -1,7 +1,7 @@
 # Spec sửa hai vấn đề bảo mật: PDF.js của NoteMath (BM-1) và hạn mức góp ý toàn hệ thống (BM-2 / SEC-01)
 
 - Ngày lập: 22/12/2026. Người yêu cầu: An Yênnn, theo báo cáo kiểm tra mã của IT.
-- Trạng thái: **chờ duyệt**. Chưa sửa mã. Các mục còn chờ quyết định ở mục 6.
+- Trạng thái (23/12/2026): BM-1 đã xuất bản (artifact version 128) và gộp `main` (PR #17). BM-2 đã áp lên Supabase EduHub (bản chuyển đổi `gop_y_han_muc_chung`, Edge Function `feedback` version 3; chạy thử trên PostgreSQL 17 rồi hoàn tác trước khi áp). Còn: gửi một góp ý thật để xác nhận, G4.2 (Firewall của Vercel), kiểm BM-1 trên trang thật, điền hai tệp CSV của IT.
 - Quyết định 22/12/2026 (An Yênnn): bản chính thức sẽ lên **máy chủ công ty** (khoảng 3 tuần nữa); bản Vercel + Supabase chạy song song tới lúc đó và **vẫn sửa BM-2 trên Supabase** (phương án a) với ngưỡng 1 000 phiếu/ngày. Máy chủ công ty dùng ngưỡng 10 000 phiếu/ngày của IT, yêu cầu ghi ở `docs/gop-y/SPEC-QUAN-TRI-MAY-CHU.md` mục 7 (xem 3.6). BM-1 áp dụng cho mọi nơi chạy trang.
 - Thứ tự làm (theo đề nghị của IT): BM-1 làm trước, BM-2 làm sau. Mỗi hạng mục là một lần sửa, kiểm thử, xuất bản riêng.
 - Mã nguồn được khảo sát: `main` tại commit `3572e0e` (phiên bản 126 – artifact version 127).
