@@ -8,16 +8,23 @@
   - rieng-tu.html: chính sách quyền riêng tư.
   Origin lấy từ dich/vercel.json (mục "origins") cộng biến môi trường Vercel đặt lúc dựng:
   VERCEL_PROJECT_PRODUCTION_URL, VERCEL_BRANCH_URL, VERCEL_URL. Kế hoạch: docs/trien-khai-web/KE-HOACH.md.
+
+python3 dich_web.py --dich congty → dist_congty/ cho máy chủ công ty (cấu hình dich/congty.json, không đọc biến Vercel):
+  không có dải thông báo thử nghiệm và nhãn "Bản minh họa", trang quyền riêng tư theo đơn vị vận hành.
+  Thường không gọi trực tiếp mà qua tools/dong_goi_congty.py.
 """
 import os, sys, json, re, shutil, html
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-SRC, OUT = 'dist', 'dist_vercel'
+DICH = sys.argv[sys.argv.index('--dich') + 1] if '--dich' in sys.argv else 'vercel'
+if DICH not in ('vercel', 'congty'): sys.exit('--dich nhận vercel hoặc congty')
+CONGTY = DICH == 'congty'
+SRC, OUT = 'dist', 'dist_' + DICH
 
-cfg = json.load(open('dich/vercel.json', encoding='utf-8'))
+cfg = json.load(open('dich/%s.json' % DICH, encoding='utf-8'))
 if not os.path.isfile(os.path.join(SRC, 'index.html')): sys.exit('Chưa có dist/index.html: chạy python3 build.py trước.')
 
 origins = list(cfg.get('origins', []))
-for k in ('VERCEL_PROJECT_PRODUCTION_URL', 'VERCEL_BRANCH_URL', 'VERCEL_URL'):
+for k in () if CONGTY else ('VERCEL_PROJECT_PRODUCTION_URL', 'VERCEL_BRANCH_URL', 'VERCEL_URL'):
     v = os.environ.get(k, '').strip()
     if v: origins.append(v if v.startswith('https://') else 'https://' + v)
 origins = sorted(set(o.rstrip('/') for o in origins))
@@ -43,6 +50,12 @@ NOTICE = r"""<script>/* Dải thông báo bản web (chỉ bản Vercel, hiện 
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',show); else show(); })();
 </script>"""
 body = open(os.path.join(SRC, 'index.html'), encoding='utf-8').read()
+def thay(t, a, b):
+    if t.count(a) != 1: sys.exit('Cần đúng một chỗ, thấy %d: %s' % (t.count(a), a[:80]))
+    return t.replace(a, b)
+if CONGTY:
+    NOTICE = ''
+    body = thay(body, '<span class="pill">Bản minh họa</span>', '')
 page = ('<!doctype html><html lang="vi"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         '<script>window.PHS_CONFIG=' + conf_js + ';</script></head><body>'
@@ -67,6 +80,27 @@ for rel in kem:
 json.dump(kem, open(os.path.join(OUT, 'kem.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 # ---- rieng-tu.html ----
-shutil.copy2('dich/rieng-tu.html', os.path.join(OUT, 'rieng-tu.html'))
+if not CONGTY: shutil.copy2('dich/rieng-tu.html', os.path.join(OUT, 'rieng-tu.html'))
+else:
+    e = lambda k, trong: html.escape(cfg.get(k) or trong)
+    dv, lh, ng = e('don_vi', '[ĐƠN VỊ VẬN HÀNH]'), e('lien_he', '[ĐẦU MỐI LIÊN HỆ]'), e('ngay_rieng_tu', '[NGÀY]')
+    if cfg['gop_y'] == 'supabase': noi, noi_en = 'Supabase (máy chủ ở Singapore)', 'Supabase (Singapore)'
+    elif cfg['gop_y'] == 'congty': noi, noi_en = 'máy chủ của ' + dv, 'the servers of ' + dv
+    else: sys.exit('gop_y nhận supabase hoặc congty')
+    t = open('dich/rieng-tu.html', encoding='utf-8').read()
+    for a, b in (
+        ('BITEX EduHub (bản web)</title>', 'BITEX EduHub</title>'),
+        ('BITEX EduHub – bản web thử nghiệm. Cập nhật ngày 09/12/2026.', 'BITEX EduHub. Cập nhật ngày ' + ng + '.'),
+        ('Bản web này do An Yênnn vận hành với tư cách cá nhân. Mọi câu hỏi, yêu cầu về dữ liệu xin gửi qua nút <b>Góp ý</b> trên trang.', 'Trang do ' + dv + ' vận hành. Mọi câu hỏi, yêu cầu về dữ liệu xin gửi tới: ' + lh + '.'),
+        ('<li>Không lưu địa chỉ IP, không lưu chuỗi nhận dạng trình duyệt đầy đủ.</li>', '<li>Không lưu địa chỉ IP hay chuỗi nhận dạng trình duyệt đầy đủ cùng góp ý. Nhật ký truy cập của máy chủ web có địa chỉ IP, dùng để vận hành, bảo mật và được giữ tối đa 14 ngày.</li>'),
+        ('Dữ liệu ở bản web tách riêng với bản trên claude.ai; xóa', 'Xóa'),
+        ('Nơi lưu: Supabase (máy chủ ở Singapore).', 'Nơi lưu: ' + noi + '.'),
+        ('BITEX EduHub – trial web version. Updated 9 December 2026.', 'BITEX EduHub. Updated ' + ng + '.'),
+        ('This web version is run by An Yênnn as an individual. Please send questions or data requests through the <b>Feedback</b> button.', 'This site is run by ' + dv + '. Please send questions or data requests to: ' + lh + '.'),
+        ('No IP addresses or full user-agent strings are stored.', 'No IP addresses or full user-agent strings are stored with feedback. Web server access logs contain IP addresses, are used for operations and security, and are kept for at most 14 days.'),
+        ('They are separate from the claude.ai version; clearing', 'Clearing'),
+        ('Stored with Supabase (Singapore);', 'Stored on ' + noi_en + ';'),
+    ): t = thay(t, a, b)
+    open(os.path.join(OUT, 'rieng-tu.html'), 'w', encoding='utf-8').write(t)
 
-print('dist_vercel/: %d tệp kèm, %d bản giả lập, origin: %s' % (len(kem), changed, ', '.join(origins) or '(chưa có)'))
+print('%s/: %d tệp kèm, %d bản giả lập, origin: %s' % (OUT, len(kem), changed, ', '.join(origins) or '(chưa có)'))

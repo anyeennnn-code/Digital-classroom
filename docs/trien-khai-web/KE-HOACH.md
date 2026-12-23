@@ -226,7 +226,7 @@ revoke insert, update, delete on videos from anon, authenticated;
 
 1. Công ty dựng dịch vụ góp ý theo `SPEC-QUAN-TRI-MAY-CHU.md` (cùng hợp đồng `/api/feedback`).
 2. `pg_dump` bảng `feedback` từ Supabase → nạp vào CSDL công ty (cùng cấu trúc). Bảng `videos` → bảng tương ứng của công ty (cần bổ sung phần video vào spec công ty).
-3. Thêm cách nối `api` cho `VIDEO_STORE`, thêm đích `--dich congty` (origin công ty cho BITEX, `PHS_CONFIG`).
+3. Thêm cách nối `api` cho `VIDEO_STORE` (chưa làm, tạm đọc Supabase). Đích `--dich congty` **đã có** (23/12/2026): `tools/dong_goi_congty.py`, cấu hình `dich/congty.json`. IT chưa có dịch vụ góp ý thì Nginx tạm chuyển tiếp sang Supabase (cách A trong `dich/congty/HUONG-DAN.md`), không phải sửa Edge Function.
 4. Báo trước người dùng tải tệp về (mục 8), sau đó trỏ người dùng sang tên miền công ty.
 5. Xóa dự án Supabase và Vercel cá nhân; cập nhật trang quyền riêng tư.
 
