@@ -54,7 +54,30 @@ export function uaGroup(ua) {
   return br ? br + '-' + mob : 'khac';
 }
 
-// Origin được phép: danh sách chính xác hoặc mẫu "https://ten-*.vercel.app" (bản xem trước của cùng dự án).
+// G3.2: mẫu Origin hợp lệ. Origin chính xác luôn hợp lệ; mẫu có "*" phải có phần đầu (trước mỗi "*"
+// không kết thúc bằng "/" hay ".", tức "*" nằm trong một nhãn, không mở đầu host và không là cả một nhãn)
+// và có phần đuôi cố định sau "*" cuối. Vì vậy "https://*.vercel.app" bị loại (khớp mọi dự án Vercel).
+export function validOriginPattern(a) {
+  if (typeof a !== 'string' || !a) return false;
+  if (!a.includes('*')) return true;
+  const parts = a.split('*');
+  if (parts[parts.length - 1] === '') return false;          // không có phần đuôi cố định sau "*" cuối
+  for (let i = 1; i < parts.length; i++) {
+    const c = parts[i - 1].slice(-1);
+    if (c === '' || c === '/' || c === '.') return false;     // "*" mở đầu host hoặc là cả một nhãn
+  }
+  return true;
+}
+
+// Lọc danh sách Origin lúc khởi động hàm (G3.2): bỏ mẫu không hợp lệ, trả cả phần bị bỏ để ghi nhật kí.
+export function filterOrigins(list) {
+  const good = [], bad = [];
+  for (const a of (list || [])) (validOriginPattern(a) ? good : bad).push(a);
+  return { good, bad };
+}
+
+// Origin được phép: danh sách chính xác hoặc mẫu "https://ten-*-nhom.vercel.app" (bản xem trước của cùng dự án).
+// Danh sách truyền vào phải đã qua filterOrigins (mẫu không hợp lệ đã bị loại).
 export function originOk(origin, allow) {
   if (!origin) return true;                       // không có Origin (không phải trình duyệt): để giới hạn tần suất lo
   return allow.some(a => {
@@ -64,10 +87,62 @@ export function originOk(origin, allow) {
   });
 }
 
-// IP người dùng: phần tử đầu của X-Forwarded-For (Vercel ghi đè tiêu đề này, không để người dùng tự đặt).
-export function clientIp(xff) {
-  const ip = String(xff || '').split(',')[0].trim();
-  return /^[0-9a-fA-F:.]{3,45}$/.test(ip) ? ip : null;
+// Mở rộng địa chỉ IPv6 thành 8 nhóm 4 chữ số hex (xử lý "::"); null nếu không hợp lệ.
+function expandV6(ip) {
+  // phần IPv4 ở đuôi (a:b::c:1.2.3.4) → hai nhóm hex
+  let s = ip;
+  const mv4 = s.match(/(\d{1,3}(?:\.\d{1,3}){3})$/);
+  if (mv4) {
+    const o = mv4[1].split('.').map(Number);
+    if (o.some(x => x > 255)) return null;
+    const hex = ((o[0] << 8 | o[1]) >>> 0).toString(16).padStart(4, '0') + ':'
+              + ((o[2] << 8 | o[3]) >>> 0).toString(16).padStart(4, '0');
+    s = s.slice(0, mv4.index) + hex;
+  }
+  const dbl = s.split('::');
+  if (dbl.length > 2) return null;
+  const head = dbl[0] ? dbl[0].split(':') : [];
+  const tail = dbl.length === 2 ? (dbl[1] ? dbl[1].split(':') : []) : null;
+  let groups;
+  if (tail === null) { groups = head; if (groups.length !== 8) return null; }
+  else { const miss = 8 - head.length - tail.length; if (miss < 0) return null; groups = head.concat(Array(miss).fill('0'), tail); }
+  const out = [];
+  for (const g of groups) { if (!/^[0-9a-f]{1,4}$/.test(g)) return null; out.push(g.padStart(4, '0')); }
+  return out.length === 8 ? out : null;
+}
+
+// Chuẩn hóa địa chỉ để băm (G2.4, G2.5): bỏ ngoặc / cổng; IPv4 ánh xạ trong IPv6 → IPv4;
+// IPv6 gom theo /64 (giữ 4 nhóm đầu, viết đủ 4 chữ số). null nếu không nhận ra địa chỉ.
+export function normIp(ip) {
+  ip = String(ip || '').trim().toLowerCase();
+  if (!ip) return null;
+  const br = ip.match(/^\[([0-9a-f:.]+)\](?::\d+)?$/);                       // [::1]:443
+  if (br) ip = br[1];
+  const m46 = ip.match(/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/);                // ::ffff:1.2.3.4 → IPv4 (G2.5)
+  if (m46) ip = m46[1];
+  const m4p = ip.match(/^(\d{1,3}(?:\.\d{1,3}){3}):\d+$/);                   // 1.2.3.4:567
+  if (m4p) ip = m4p[1];
+  if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(ip))                                  // IPv4 giữ nguyên
+    return ip.split('.').every(o => +o >= 0 && +o <= 255) ? ip : null;
+  if (ip.includes(':') && /^[0-9a-f:.]+$/.test(ip)) {                        // IPv6 → /64
+    const g = expandV6(ip);
+    return g ? g.slice(0, 4).join(':') : null;
+  }
+  return null;
+}
+
+// Chọn IP theo tiêu đề (G2.2). Khảo sát G2.1 ngày 23/12/2026, gửi kèm X-Forwarded-For giả:
+//   – gọi thẳng Supabase: tiêu đề giả bị thay hẳn; phần tử đầu X-Forwarded-For = cf-connecting-ip = IP thật người gọi;
+//   – qua trang web: cf-connecting-ip là IP máy chủ Vercel (Amazon), IP người dùng ở x-vercel-forwarded-for.
+// conn: IP nối tới Supabase, người gọi không giả được → dùng cho hạn mức theo IP.
+// user: IP người dùng, chỉ dùng để băm khóa thiết bị (người gọi thẳng tự đặt được x-vercel-forwarded-for, nhưng
+//   họ cũng tự đổi được mã thiết bị nên không lợi thêm; hạn mức theo conn và hạn mức chung vẫn chặn).
+// proxy: lượt có tiêu đề của Vercel → conn là máy chủ dùng chung cho nhiều người, không áp khoảng cách giữa hai lượt.
+export function clientIp(xff) { return normIp(String(xff || '').split(',')[0]); }
+export function pickIps(get) {
+  const conn = normIp(get('cf-connecting-ip')) || clientIp(get('x-forwarded-for'));
+  const via = clientIp(get('x-vercel-forwarded-for'));
+  return { conn, user: via || conn, proxy: !!via };
 }
 
 // Ngày theo giờ Việt Nam (UTC+7, không có giờ mùa hè).
@@ -81,10 +156,11 @@ async function hmac(key, msg) {
 
 // Khóa giới hạn tần suất: SALT_NGAY = HMAC(secret, ngày VN); thiết bị = băm(SALT + IP + device), IP = băm(SALT + IP).
 // Sang ngày mới khóa đổi → không theo dõi được một máy qua nhiều ngày.
-export async function rateKeys(secret, ip, device, now) {
+// ip: IP nối tới Supabase (conn); userIp: IP người dùng (pickIps), không truyền thì dùng ip.
+export async function rateKeys(secret, ip, device, now, userIp = ip) {
   const salt = await hmac(secret, 'gop-y:' + vnDay(now));
   return {
-    dev: 'd:' + (await hmac(salt, (ip || '') + '|' + String(device).toLowerCase())).slice(0, 40),
+    dev: 'd:' + (await hmac(salt, (userIp || '') + '|' + String(device).toLowerCase())).slice(0, 40),
     ip: ip ? 'i:' + (await hmac(salt, ip)).slice(0, 40) : null,
   };
 }

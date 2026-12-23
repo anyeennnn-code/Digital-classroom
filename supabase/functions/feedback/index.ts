@@ -1,7 +1,7 @@
 // Hàm nhận góp ý của bản web BITEX EduHub: POST /api/feedback (Vercel chuyển tiếp tới đây).
 // Hợp đồng: docs/gop-y/SPEC-QUAN-TRI-MAY-CHU.md mục 4.1; kế hoạch: docs/trien-khai-web/KE-HOACH.md mục 4.
 // verify_jwt = false (người gửi không đăng nhập). Khóa bí mật lấy từ biến mặc định của Supabase, không ghi vào mã.
-import { MAX_BYTES, validate, uaGroup, originOk, clientIp, rateKeys } from './logic.js';
+import { MAX_BYTES, validate, uaGroup, originOk, filterOrigins, pickIps, rateKeys } from './logic.js';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
 const SECRET = (() => {
@@ -10,8 +10,11 @@ const SECRET = (() => {
 })();
 // Bí mật để băm khóa giới hạn tần suất: RATE_SECRET nếu có, không thì suy từ khóa bí mật của dự án.
 const RATE_SECRET = Deno.env.get('RATE_SECRET') || ('rate:' + SECRET.key);
-const ALLOW = (Deno.env.get('ALLOWED_ORIGINS') || 'https://bitexeduhub.vercel.app,https://bitexeduhub-*.vercel.app')
-  .split(',').map(s => s.trim()).filter(Boolean);
+// G3.1: mặc định chỉ bản chính thức và bản xem trước của nhóm Vercel "an-yen" (thu hẹp mẫu "*").
+const { good: ALLOW, bad: ALLOW_BAD } = filterOrigins(
+  (Deno.env.get('ALLOWED_ORIGINS') || 'https://bitexeduhub.vercel.app,https://bitexeduhub-*-an-yen.vercel.app')
+    .split(',').map(s => s.trim()).filter(Boolean));
+if (ALLOW_BAD.length) console.error(JSON.stringify({ ev: 'origin_pattern_bad', bad: ALLOW_BAD }));  // G3.2
 const num = (k: string, d: number) => { const v = parseInt(Deno.env.get(k) || '', 10); return Number.isFinite(v) && v >= 0 ? v : d; };
 
 const json = (status: number, body: unknown, extra: Record<string, string> = {}) =>
@@ -38,22 +41,24 @@ Deno.serve(async (req: Request) => {
     const v = validate(body);
     if (!v.ok) return json(400, { error: 'invalid', fields: v.fields });
 
-    const ip = clientIp(req.headers.get('x-forwarded-for'));
-    const keys = await rateKeys(RATE_SECRET, ip, body.device, Date.now());
+    const ip = pickIps((k: string) => req.headers.get(k));
+    const keys = await rateKeys(RATE_SECRET, ip.conn, body.device, Date.now(), ip.user);
     const headers: Record<string, string> = { 'Content-Type': 'application/json', apikey: SECRET.key };
     if (SECRET.jwt) headers.Authorization = 'Bearer ' + SECRET.key;
     const r = await fetch(URL_ + '/rest/v1/rpc/feedback_submit', {
       method: 'POST', headers,
       body: JSON.stringify({ p: v.value, p_dev: keys.dev, p_ip: keys.ip, p_ua: uaGroup(req.headers.get('user-agent')),
-        gap_dev: num('RATE_DEVICE_GAP_S', 30), day_dev: num('RATE_DEVICE_DAY', 20), gap_ip: num('RATE_IP_GAP_S', 1), day_ip: num('RATE_IP_DAY', 600) }),
+        gap_dev: num('RATE_DEVICE_GAP_S', 30), day_dev: num('RATE_DEVICE_DAY', 20), gap_ip: ip.proxy ? 0 : num('RATE_IP_GAP_S', 1), day_ip: num('RATE_IP_DAY', 600),
+        day_all: num('RATE_GLOBAL_DAY', 1000), day_items: num('RATE_GLOBAL_ITEMS', 3000), burst_n: num('RATE_GLOBAL_MIN', 60) }),
     });
     if (!r.ok) { console.error(JSON.stringify({ rid, ev: 'db', status: r.status, msg: (await r.text()).slice(0, 300) })); return json(500, { error: 'server', rid }); }
     const out = await r.json();
+    if (out.warn) console.log(JSON.stringify({ rid, ev: out.warn }));   // G1.14: global_80 / global_full, không kèm IP, mã máy, nội dung
     if (out.status === 'rate') {
       console.log(JSON.stringify({ rid, ev: 'rate', scope: out.scope }));
       return json(429, { error: 'rate_limited', scope: out.scope, retry_after: out.retry_after }, { 'Retry-After': String(out.retry_after) });
     }
-    console.log(JSON.stringify({ rid, ev: out.status, count: out.count, ip: !!ip }));
+    console.log(JSON.stringify({ rid, ev: out.status, count: out.count, ip: !!ip.conn, proxy: ip.proxy }));
     return json(201, { ok: true, batch_id: v.value.batch_id, count: out.count });
   } catch (e) {
     console.error(JSON.stringify({ rid, ev: 'error', msg: String(e).slice(0, 300) }));

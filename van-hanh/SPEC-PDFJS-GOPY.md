@@ -1,7 +1,7 @@
 # Spec sửa hai vấn đề bảo mật: PDF.js của NoteMath (BM-1) và hạn mức góp ý toàn hệ thống (BM-2 / SEC-01)
 
 - Ngày lập: 22/12/2026. Người yêu cầu: An Yênnn, theo báo cáo kiểm tra mã của IT.
-- Trạng thái: **chờ duyệt**. Chưa sửa mã. Các mục còn chờ quyết định ở mục 6.
+- Trạng thái (23/12/2026): BM-1 đã xuất bản (artifact version 128) và gộp `main` (PR #17). BM-2 đã áp lên Supabase EduHub (bản chuyển đổi `gop_y_han_muc_chung`, Edge Function `feedback` version 3; chạy thử trên PostgreSQL 17 rồi hoàn tác trước khi áp). Còn: gửi một góp ý thật để xác nhận, G4.2 (Firewall của Vercel), kiểm BM-1 trên trang thật, điền hai tệp CSV của IT.
 - Quyết định 22/12/2026 (An Yênnn): bản chính thức sẽ lên **máy chủ công ty** (khoảng 3 tuần nữa); bản Vercel + Supabase chạy song song tới lúc đó và **vẫn sửa BM-2 trên Supabase** (phương án a) với ngưỡng 1 000 phiếu/ngày. Máy chủ công ty dùng ngưỡng 10 000 phiếu/ngày của IT, yêu cầu ghi ở `docs/gop-y/SPEC-QUAN-TRI-MAY-CHU.md` mục 7 (xem 3.6). BM-1 áp dụng cho mọi nơi chạy trang.
 - Thứ tự làm (theo đề nghị của IT): BM-1 làm trước, BM-2 làm sau. Mỗi hạng mục là một lần sửa, kiểm thử, xuất bản riêng.
 - Mã nguồn được khảo sát: `main` tại commit `3572e0e` (phiên bản 126 – artifact version 127).
@@ -186,6 +186,7 @@ Lưu lượng thật đến 22/12/2026: 2 phiếu, 4 mục.
 |---|---|
 | G2.1 | **Bước khảo sát** (triển khai trước, gỡ sau khi có kết quả): Edge Function ghi nhật kí tạm `{ev:'hdr', xff_n: <số phần tử X-Forwarded-For>, has: [tên các tiêu đề có trong danh sách: x-forwarded-for, x-real-ip, cf-connecting-ip, x-vercel-forwarded-for, x-vercel-ip-country, forwarded]}`. **Không ghi giá trị địa chỉ.** Thử hai đường: gửi qua `bitexeduhub.vercel.app` và gọi thẳng URL Supabase có `X-Forwarded-For: 203.0.113.7` tự đặt (gọi từ máy An Yênnn hoặc máy dựng có mạng). |
 | G2.2 | Từ kết quả G2.1, chọn một trong hai quy tắc, ghi vào `logic.js` kèm chú thích dẫn chứng:<br>– Supabase **ghi đè** `X-Forwarded-For` (luôn 1 phần tử): giữ phần tử đầu.<br>– Supabase **ghi nối**: lấy phần tử thứ *k* tính từ cuối, với *k* là số proxy đáng tin (Supabase, và Vercel khi đi qua đường rewrite). Nếu có tiêu đề do hạ tầng đặt và người gọi không ghi đè được (ví dụ `cf-connecting-ip`), ưu tiên tiêu đề đó. |
+| G2.2 – kết quả | **Khảo sát 23/12/2026** (hai lượt gửi `X-Forwarded-For: 203.0.113.7` giả): địa chỉ giả không còn trong tiêu đề nào ở cả hai đường. Gọi thẳng: 3 phần tử, phần tử đầu = `cf-connecting-ip` = IP thật. Qua Vercel: phần tử đầu = `cf-connecting-ip` = IP máy chủ Vercel (Amazon), IP người dùng ở `x-vercel-forwarded-for`. Kết luận: BM-2b (giả IP bằng `X-Forwarded-For`) **không khai thác được**; nhưng giới hạn theo IP từ 09/12/2026 thật ra tính theo máy chủ Vercel, mọi người dùng web dùng chung (kể cả khoảng cách 1 giây). Cách sửa: `pickIps` trong `logic.js`. `x-vercel-forwarded-for` không được tin cho hạn mức IP vì người gọi thẳng có thể tự đặt. |
 | G2.3 | Địa chỉ không hợp lệ hoặc không xác định được thì `p_ip = null` như hiện nay (chỉ còn giới hạn thiết bị và hạn mức chung). |
 | G2.4 | **IPv6 gom theo /64**: trước khi băm, địa chỉ IPv6 được chuẩn hóa (mở rộng `::`, chữ thường) và chỉ giữ 4 nhóm đầu. IPv4 giữ nguyên. Áp dụng cho cả khóa IP và khóa thiết bị. |
 | G2.5 | IPv4 ánh xạ trong IPv6 (`::ffff:1.2.3.4`) được đổi về IPv4. |

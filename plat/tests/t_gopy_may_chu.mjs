@@ -41,7 +41,8 @@ test('Origin', () => {
   assert.equal(originOk(null, A), true);
 });
 test('IP và ngày Việt Nam', () => {
-  assert.equal(clientIp('203.0.113.5, 76.76.21.1'), '203.0.113.5'); assert.equal(clientIp('2001:db8::1'), '2001:db8::1');
+  assert.equal(clientIp('203.0.113.5, 76.76.21.1'), '203.0.113.5');          // IPv4 giữ nguyên, phần tử đầu
+  assert.equal(clientIp('2001:db8::1'), '2001:0db8:0000:0000');              // IPv6 gom theo /64 (G2.4)
   assert.equal(clientIp('<script>'), null); assert.equal(clientIp(''), null);
   assert.equal(vnDay(Date.UTC(2026, 11, 9, 16, 59)), '2026-12-09'); assert.equal(vnDay(Date.UTC(2026, 11, 9, 17, 0)), '2026-12-10');
 });
@@ -51,4 +52,7 @@ test('khóa tần suất đổi theo ngày, không chứa IP / mã máy', async 
   assert.notEqual(a.dev, b.dev); assert.notEqual(a.ip, b.ip);
   assert.deepEqual(a, await rateKeys('s', '203.0.113.5', U(2), t));
   assert.equal((await rateKeys('s', null, U(2), t)).ip, null);
+  // qua Vercel: khóa thiết bị theo IP người dùng, không đổi khi máy chủ Vercel đổi
+  const v1 = await rateKeys('s', '18.0.0.1', U(2), t, '203.0.113.5'), v2 = await rateKeys('s', '18.0.0.2', U(2), t, '203.0.113.5');
+  assert.equal(v1.dev, v2.dev); assert.notEqual(v1.ip, v2.ip);
 });
