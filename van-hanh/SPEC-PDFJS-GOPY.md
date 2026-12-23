@@ -1,7 +1,7 @@
 # Spec sửa hai vấn đề bảo mật: PDF.js của NoteMath (BM-1) và hạn mức góp ý toàn hệ thống (BM-2 / SEC-01)
 
 - Ngày lập: 22/12/2026. Người yêu cầu: An Yênnn, theo báo cáo kiểm tra mã của IT.
-- Trạng thái (23/12/2026): BM-1 đã xuất bản (artifact version 128) và gộp `main` (PR #17). BM-2 đã áp lên Supabase EduHub (bản chuyển đổi `gop_y_han_muc_chung`, Edge Function `feedback` version 3; chạy thử trên PostgreSQL 17 rồi hoàn tác trước khi áp). Còn: gửi một góp ý thật để xác nhận, G4.2 (Firewall của Vercel), kiểm BM-1 trên trang thật, điền hai tệp CSV của IT.
+- Trạng thái (23/12/2026): BM-1 đã xuất bản (artifact version 128) và gộp `main` (PR #17). BM-2 đã áp lên Supabase EduHub (bản chuyển đổi `gop_y_han_muc_chung`, Edge Function `feedback` version 3; chạy thử trên PostgreSQL 17 rồi hoàn tác trước khi áp). Đã xác nhận bằng một góp ý thật; An Yênnn báo nhập PDF được trên trang thật; mã BM-2 gộp `main` (PR #18); đã điền hai tệp CSV của IT. Còn: G4.2 – F15 (Firewall của Vercel), T08 (cần mẫu của IT).
 - Quyết định 22/12/2026 (An Yênnn): bản chính thức sẽ lên **máy chủ công ty** (khoảng 3 tuần nữa); bản Vercel + Supabase chạy song song tới lúc đó và **vẫn sửa BM-2 trên Supabase** (phương án a) với ngưỡng 1 000 phiếu/ngày. Máy chủ công ty dùng ngưỡng 10 000 phiếu/ngày của IT, yêu cầu ghi ở `docs/gop-y/SPEC-QUAN-TRI-MAY-CHU.md` mục 7 (xem 3.6). BM-1 áp dụng cho mọi nơi chạy trang.
 - Thứ tự làm (theo đề nghị của IT): BM-1 làm trước, BM-2 làm sau. Mỗi hạng mục là một lần sửa, kiểm thử, xuất bản riêng.
 - Mã nguồn được khảo sát: `main` tại commit `3572e0e` (phiên bản 126 – artifact version 127).
@@ -205,6 +205,7 @@ Lưu lượng thật đến 22/12/2026: 2 phiếu, 4 mục.
 |---|---|
 | G4.1 | Supabase không có chỗ đặt giới hạn tần suất cho Edge Function. Ghi nhận trong `docs/trien-khai-web/KE-HOACH.md` mục bảo mật. |
 | G4.2 | Kiểm tra gói Hobby của Vercel có quy tắc giới hạn tần suất của Firewall không. Có thì thêm một quy tắc cho `/api/feedback` (ví dụ 10 lượt/phút mỗi IP) qua giao diện Vercel; ghi cách làm vào `KE-HOACH.md`. Lưu ý: chỉ chặn lượt đi qua Vercel, không chặn lượt gọi thẳng Supabase. |
+| G4.2 – kết quả | Gói Hobby có 1 quy tắc giới hạn tần suất mỗi dự án (đếm theo IP, cửa sổ 10 giây – 10 phút, 1 000 000 lượt được cho qua kèm sẵn; tra ngày 23/12/2026 qua kết quả tìm kiếm tài liệu Vercel). Đề xuất: đường dẫn `/api/feedback`, **50 lượt / 60 giây mỗi IP** thay cho 10, vì cả lớp ở trường thường chung một IP. **Chưa bật.** |
 | G4.3 | **Rủi ro còn lại, chấp nhận ở giai đoạn thử nghiệm:** lượt gọi thẳng URL Supabase vẫn tốn lượt gọi Edge Function (500 000/tháng). Hạn mức chung giữ cơ sở dữ liệu không đầy, nhưng không ngăn được việc tiêu hết lượt gọi. Cách đóng hẳn (để làm khi cần): thêm hàm trung gian trên Vercel gắn tiêu đề bí mật, Edge Function từ chối lượt không có tiêu đề này. |
 | G4.4 | Máy chủ công ty: đặt giới hạn ở cổng (ví dụ `limit_req` của nginx theo IP thật) và giữ hạn mức chung trong cơ sở dữ liệu. Bổ sung vào `docs/gop-y/SPEC-QUAN-TRI-MAY-CHU.md` mục giới hạn tần suất. |
 

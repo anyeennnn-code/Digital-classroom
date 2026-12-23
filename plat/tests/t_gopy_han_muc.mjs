@@ -333,4 +333,12 @@ test('nhiều người qua cùng máy chủ Vercel, cùng giây: gap_ip=0 nhận
   assert.equal((await submitOwn(phieu(), { ip: 'i:thang', now })).scope, 'ip');
 });
 
+test('F02 — nhiều thiết bị cùng IP tới ngưỡng ngày: lượt thứ day_ip+1 bị chặn, bộ đếm chung không tăng', async () => {
+  await reset(); const now = '2026-12-22T03:00:00Z', o = { ip: 'i:chung', gap_ip: 0, day_ip: 10, now };
+  for (let i = 0; i < 10; i++) assert.equal((await submitOwn(phieu(), o)).status, 'ok');
+  const r = await submitOwn(phieu(), o);
+  assert.equal(r.scope, 'ip'); assert.equal(r.retry_after, 14 * 3600); // 10:00 → 0 giờ VN
+  assert.equal((await rateCount('g:all')).count, 10);
+});
+
 test.after(async () => { await pool.end(); });
