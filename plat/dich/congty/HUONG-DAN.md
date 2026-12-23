@@ -1,86 +1,78 @@
-# BITEX EduHub – hướng dẫn cài đặt trên máy chủ công ty
+# BITEX EduHub – cài lên hosting (public_html, MySQL)
 
-Bản phát hành, commit và cấu hình của gói này: `PHIEN-BAN.txt`. Gói có chữ **NHAP** chỉ dùng để thử, không đưa lên trang chính thức.
+Phiên bản, commit và cấu hình của gói: `PHIEN-BAN.txt`. Gói có chữ **CHUA-DU** còn thiếu thông tin (ghi trong `PHIEN-BAN.txt`), không mở cho người dùng.
 
 ## 1. Trong gói có gì
 
-| Đường dẫn | Nội dung |
-|---|---|
-| `trang/` | Trang tĩnh đã dựng sẵn. Không cần Node.js, Python hay cơ sở dữ liệu |
-| `nginx/eduhub.conf` | Cấu hình Nginx mẫu: HTTPS, kiểu tệp, tiêu đề bảo mật, giới hạn góp ý |
-| `kiem_tra.sh` | Kiểm tra nhanh sau khi cài |
-| `SHA256SUMS.txt` | Mã băm của mọi tệp |
-| `may-chu-gop-y/` | Spec và mã tham khảo, chỉ cần khi công ty tự dựng dịch vụ góp ý |
+| Đường dẫn | Đặt ở đâu | Nội dung |
+|---|---|---|
+| `public_html/` | Thư mục `public_html` của hosting | Toàn bộ trang, tệp ẩn `.htaccess`, `api/feedback.php` nhận góp ý |
+| `eduhub-cau-hinh.mau.php` | Cùng cấp với `public_html`, **không đặt bên trong** | Mẫu khai báo CSDL |
+| `csdl/eduhub_mysql.sql` | Nhập bằng phpMyAdmin | Tạo 2 bảng góp ý |
+| `kiem_tra.sh`, `SHA256SUMS.txt` | Giữ trên máy người cài | Kiểm tra sau khi cài |
 
 ## 2. Yêu cầu
 
-- Nginx 1.18 trở lên (máy chủ web khác vẫn dùng được nếu làm đúng các dòng trong `eduhub.conf`).
-- Tên miền và chứng chỉ HTTPS. Trang đặt ở **gốc tên miền**.
-- Khoảng 20 MB ổ đĩa cho mỗi bản.
-- Máy chủ gọi ra được `gqqshneyvxltjayhtzzd.supabase.co:443` nếu dùng cách A ở mục 4.
-- Trình duyệt của người dùng truy cập được: `cdnjs.cloudflare.com`, `cdn.jsdelivr.net` (thư viện công thức, hình học), `fonts.googleapis.com`, `fonts.gstatic.com` (phông chữ), `gqqshneyvxltjayhtzzd.supabase.co` (danh sách video).
+- Apache hoặc LiteSpeed có đọc `.htaccess`; tên miền trỏ thẳng vào `public_html`; đã có chứng chỉ SSL (`.htaccess` tự chuyển sang https và bỏ `www`).
+- PHP 7.4 trở lên có `pdo_mysql`; nên có thêm `intl`. MySQL 5.7 hoặc MariaDB 10.3 trở lên. Không cần Node.js, không cần cron.
+- Khoảng 20 MB ổ đĩa.
 
 ## 3. Cài đặt
 
-Kiểm tra gói rồi chép vào thư mục riêng của bản này:
+1. **Tạo CSDL** MySQL và một tài khoản riêng, cấp quyền SELECT, INSERT, UPDATE, DELETE trên CSDL đó.
+2. **Tạo bảng**: mở CSDL trong phpMyAdmin, thẻ **Nhập (Import)**, chọn `csdl/eduhub_mysql.sql`. Tài khoản dùng ở bước này cần quyền tạo bảng.
+3. **Tải trang lên**: chép mọi thứ trong `public_html/` của gói vào `public_html` của hosting, cả tệp ẩn `.htaccess` (bật *Show Hidden Files*). Xóa trang mặc định của hosting nếu có (`index.php`, `default.html`).
+4. **Khai báo CSDL**: chép `eduhub-cau-hinh.mau.php` ra cùng cấp với `public_html`, đổi tên thành `eduhub-cau-hinh.php`, điền tên CSDL, tài khoản, mật khẩu.
+5. Nếu trước hosting có Cloudflare hoặc proxy khác thì điền `tieu_de_ip`; không điền thì mọi người dùng bị tính chung một IP và góp ý dễ bị chặn.
 
-```bash
-sha256sum -c SHA256SUMS.txt --quiet && echo "Gói nguyên vẹn"
+Kết quả:
+
+```
+(thư mục chủ của hosting)/
+├── eduhub-cau-hinh.php
+└── public_html/
+    ├── .htaccess
+    ├── index.html
+    ├── api/feedback.php
+    ├── emu/ …  pdfjs/ …
 ```
 
-```bash
-sudo mkdir -p /srv/eduhub/@TEN@ && sudo cp -r . /srv/eduhub/@TEN@/
-```
+## 4. Kiểm tra
+
+Mở `https://@MIEN@/api/feedback.php` phải thấy `{"ok":true}`. Nếu không:
+
+| Hiện ra | Nguyên nhân |
+|---|---|
+| `"loi":"cau_hinh"` | Chưa có `eduhub-cau-hinh.php`, đặt sai chỗ hoặc chưa điền tên CSDL |
+| `"loi":"ket_noi"` | Sai tài khoản, mật khẩu, tên CSDL, hoặc PHP thiếu `pdo_mysql` |
+| `"loi":"bang"` | Chưa nhập `eduhub_mysql.sql` |
+| Hiện mã PHP hoặc tải tệp về | Hosting chưa bật PHP |
+
+Trên máy có bash (Linux, macOS, Git Bash), trong thư mục gói đã giải nén:
 
 ```bash
-sudo ln -sfn /srv/eduhub/@TEN@ /srv/eduhub/hien-tai
+bash kiem_tra.sh https://@MIEN@
 ```
 
-Chép `nginx/eduhub.conf` vào `/etc/nginx/conf.d/`, sửa các dòng có chữ **SỬA** (tên miền, chứng chỉ), rồi:
+Sau đó thử trên trình duyệt:
 
-```bash
-sudo nginx -t && sudo systemctl reload nginx
-```
-
-## 4. Nơi nhận góp ý – chọn một cách
-
-| | Cách A: tạm chuyển tiếp sang Supabase | Cách B: dịch vụ của công ty |
-|---|---|---|
-| Việc phải làm | Không, đã đặt sẵn trong `eduhub.conf` | Viết dịch vụ và CSDL theo `may-chu-gop-y/SPEC-QUAN-TRI-MAY-CHU.md` |
-| Hạn mức chung | 1 000 phiếu, 3 000 mục mỗi ngày, 60 phiếu mỗi phút (đang chạy) | Đề xuất 10 000 phiếu, 30 000 mục mỗi ngày, 300 phiếu mỗi phút |
-| Lưu ý | Cả máy chủ công ty là một IP đối với Supabase nên tổng số thực tế tối đa **600 phiếu mỗi ngày** | Trang quyền riêng tư phải dựng lại (nơi lưu dữ liệu thay đổi) |
-
-Dịch vụ của công ty phải tự kiểm hạn mức trong CSDL. Giới hạn trong Nginx chỉ chặn gửi dồn dập, không thay được hạn mức chung.
-
-## 5. Kiểm tra sau khi cài
-
-```bash
-./kiem_tra.sh https://TEN-MIEN
-```
-
-Lệnh in ĐẠT / SAI cho từng mục, không ghi góp ý vào CSDL. Sau đó thử trên trình duyệt:
-
-- [ ] Mở trang, chuyển qua đủ 9 phân hệ; Console không có lỗi đỏ.
+- [ ] Mở đủ 9 phân hệ; Console không có lỗi đỏ.
 - [ ] NoteMath: nhập một tệp PDF nhiều trang; viết, tải lại trang, sổ vẫn còn.
 - [ ] Soạn đề: gõ một công thức, tải Word và PDF.
 - [ ] Giả lập máy tính: tính một phép tính, bấm **Gửi sang ToánPad**.
 - [ ] Video: danh sách hiện ra.
-- [ ] Góp ý: gửi một phiếu thử, phiếu có trong CSDL.
+- [ ] Góp ý: gửi một phiếu thử, thấy phiếu trong bảng `gop_y`.
 - [ ] Trang quyền riêng tư mở được từ hộp Góp ý và ghi đúng đơn vị.
 - [ ] Mở trên điện thoại hoặc iPad.
 
-## 6. Quay lại bản cũ
+## 5. Cài lại, cập nhật
 
-Các bản nằm ở thư mục riêng nên chỉ cần đổi liên kết, không phải nạp lại Nginx:
+Xóa nội dung `public_html` rồi chép bản mới. **Giữ nguyên CSDL và `eduhub-cau-hinh.php`**: góp ý không mất. Sổ, đề của người dùng nằm trong trình duyệt của họ nên cũng không mất, miễn là không đổi tên miền.
 
-```bash
-sudo ln -sfn /srv/eduhub/TEN-BAN-CU /srv/eduhub/hien-tai
-```
+## 6. Vận hành
 
-Giữ ít nhất hai bản gần nhất.
-
-## 7. Vận hành
-
-- Nhật ký truy cập có địa chỉ IP: giữ tối đa **14 ngày**, đúng như trang quyền riêng tư đã ghi.
-- Sổ, đề, bài đã lưu nằm trong trình duyệt của người dùng theo từng tên miền. Đổi tên miền thì người dùng không thấy dữ liệu cũ; cần báo trước để họ tải tệp về.
-- Không sửa tay tệp trong `trang/`. Cần đổi thì yêu cầu bản dựng mới để mã băm luôn khớp.
+- Xem góp ý: bảng `gop_y` trong phpMyAdmin. Hạn mức: 1 000 phiếu và 3 000 mục mỗi ngày, 60 phiếu mỗi phút, 20 phiếu mỗi máy, 600 phiếu mỗi IP (đổi ở đầu `api/feedback.php`).
+- Bảng `gop_y_han_muc` là bộ đếm, tự dọn. Nhận xét quá 24 tháng tự xóa, như trang quyền riêng tư đã ghi.
+- Nhật kí truy cập của hosting có địa chỉ IP: giữ tối đa **14 ngày**, đúng như trang quyền riêng tư. Hosting giữ lâu hơn thì báo lại để sửa trang này.
+- Sao lưu CSDL định kì. Không sửa tay tệp trong `public_html`; cần đổi thì yêu cầu bản dựng mới.
+- Danh sách video vẫn đọc từ Supabase; thư viện công thức, hình học và phông chữ tải từ cdnjs, jsDelivr, Google Fonts. Trình duyệt của người dùng tự tải, hosting không cần cấu hình.

@@ -24,7 +24,7 @@ Cập nhật ngày 01/12/2026, sau phiên bản 110 (tắt Phiếu học tập),
 | Đã làm | 5.4 Tiếng Anh còn thiếu | Thấp | — | Phiên bản 116: quét toàn trang, còn 6 chữ cố ý; còn chữ vẽ trên canvas bàn thí nghiệm |
 | O | 4.5, 4.6 Dự phòng đề nhiều ảnh, số mục kiểm thử ghi lệch | Thấp | Cao | Việc nhỏ |
 | P | T08 – kiểm thử hồi quy lỗ hổng PDF bằng mẫu được IT phê duyệt (`van-hanh/SPEC-PDFJS-GOPY.md`) | Trung bình | Cao khi có mẫu | Chờ IT gửi mẫu, môi trường cô lập |
-| Q | Góp ý: chưa tự gửi cảnh báo khi chạm 80 %, 100 % hạn mức (F13); lượt gọi thẳng Supabase không qua Firewall của Vercel (G4.3) | Thấp (sắp chuyển máy chủ công ty) | Trung bình | Đưa vào phần việc của máy chủ công ty |
+| Q | Góp ý: chưa tự gửi cảnh báo khi chạm 80 %, 100 % hạn mức (F13); lượt gọi thẳng Supabase không qua Firewall của Vercel (G4.3) | Thấp (sắp chuyển hosting công ty) | Trung bình | Bản trên hosting công ty ghi thẳng MySQL, không qua Supabase nên G4.3 hết; F13 chưa có |
 
 Không còn cần làm vì đã tắt Phiếu học tập (phiên bản 110): 3.3 (phát đề cho lớp thật), 4.3 (đáp án trong dữ liệu phiếu), nộp bài qua `submissions` (`QUY-TRINH-AN-TOAN-BAO-CAO.md` mục 9).
 

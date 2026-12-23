@@ -9,7 +9,7 @@
   Origin lấy từ dich/vercel.json (mục "origins") cộng biến môi trường Vercel đặt lúc dựng:
   VERCEL_PROJECT_PRODUCTION_URL, VERCEL_BRANCH_URL, VERCEL_URL. Kế hoạch: docs/trien-khai-web/KE-HOACH.md.
 
-python3 dich_web.py --dich congty → dist_congty/ cho máy chủ công ty (cấu hình dich/congty.json, không đọc biến Vercel):
+python3 dich_web.py --dich congty → dist_congty/ cho hosting công ty (cấu hình dich/congty.json, không đọc biến Vercel):
   không có dải thông báo thử nghiệm và nhãn "Bản minh họa", trang quyền riêng tư theo đơn vị vận hành.
   Thường không gọi trực tiếp mà qua tools/dong_goi_congty.py.
 """
@@ -84,9 +84,8 @@ if not CONGTY: shutil.copy2('dich/rieng-tu.html', os.path.join(OUT, 'rieng-tu.ht
 else:
     e = lambda k, trong: html.escape(cfg.get(k) or trong)
     dv, lh, ng = e('don_vi', '[ĐƠN VỊ VẬN HÀNH]'), e('lien_he', '[ĐẦU MỐI LIÊN HỆ]'), e('ngay_rieng_tu', '[NGÀY]')
-    if cfg['gop_y'] == 'supabase': noi, noi_en = 'Supabase (máy chủ ở Singapore)', 'Supabase (Singapore)'
-    elif cfg['gop_y'] == 'congty': noi, noi_en = 'máy chủ của ' + dv, 'the servers of ' + dv
-    else: sys.exit('gop_y nhận supabase hoặc congty')
+    if cfg['gop_y'] != 'mysql': sys.exit('gop_y nhận mysql')
+    noi, noi_en = 'cơ sở dữ liệu trên hosting của ' + dv, 'the hosting database of ' + dv
     t = open('dich/rieng-tu.html', encoding='utf-8').read()
     for a, b in (
         ('BITEX EduHub (bản web)</title>', 'BITEX EduHub</title>'),
@@ -99,7 +98,7 @@ else:
         ('This web version is run by An Yênnn as an individual. Please send questions or data requests through the <b>Feedback</b> button.', 'This site is run by ' + dv + '. Please send questions or data requests to: ' + lh + '.'),
         ('No IP addresses or full user-agent strings are stored.', 'No IP addresses or full user-agent strings are stored with feedback. Web server access logs contain IP addresses, are used for operations and security, and are kept for at most 14 days.'),
         ('They are separate from the claude.ai version; clearing', 'Clearing'),
-        ('Stored with Supabase (Singapore);', 'Stored on ' + noi_en + ';'),
+        ('Stored with Supabase (Singapore);', 'Stored in ' + noi_en + ';'),
     ): t = thay(t, a, b)
     open(os.path.join(OUT, 'rieng-tu.html'), 'w', encoding='utf-8').write(t)
 

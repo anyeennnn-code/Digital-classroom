@@ -17,13 +17,15 @@ H="$(dau pdfjs/pdf.min.mjs)"; ket "Bộ đọc PDF .mjs đúng kiểu JavaScript
 H="$(dau khong-co-tep-nay.html)"; ket "Tệp không có trả 404" "$(co "$H" '^HTTP/[0-9.]* 404')" "$(head -1 <<<"$H")"
 
 N=0; L=0
-while read -r h f; do N=$((N+1)); g="$("${C[@]}" "$U/${f#trang/}" | sha256sum | cut -d' ' -f1)"; [ "$g" = "$h" ] || { L=$((L+1)); echo "      khác: $f"; }
-done < <(grep -E ' +trang/([^/]+|emu/[^/]+/[^/]+|pdfjs/[^/]+)$' "$HERE/SHA256SUMS.txt")
+while read -r h f; do N=$((N+1)); g="$("${C[@]}" "$U/${f#public_html/}" | sha256sum | cut -d' ' -f1)"; [ "$g" = "$h" ] || { L=$((L+1)); echo "      khác: $f"; }
+done < <(grep -E ' +public_html/([^/.][^/]*|emu/[^/]+/[^/]+|pdfjs/[^/]+)$' "$HERE/SHA256SUMS.txt")
 ket "$N tệp chính trên máy chủ trùng mã băm với gói" "$([ "$L" = 0 ] && [ "$N" -gt 0 ] && echo 1 || echo 0)" "($L tệp khác)"
 
+M="$("${C[@]}" "$U/api/feedback.php")"; ket "Kết nối CSDL góp ý" "$([ "$M" = '{"ok":true}' ] && echo 1 || echo 0)" "$(head -c 120 <<<"$M")"
+H="$(dau .htaccess)"; ket "Tệp ẩn không đọc được" "$(co "$H" '^HTTP/[0-9.]* 403')"
 T='{"website":"kiem-tra","items":[]}'
-M="$("${C[@]}" -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -H "Origin: $U" -d "$T" "$U/api/feedback")"
+M="$("${C[@]}" -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -H "Origin: $U" -d "$T" "$U/api/feedback.php")"
 ket "Góp ý từ chính trang được nhận (201)" "$([ "$M" = 201 ] && echo 1 || echo 0)" "mã $M"
-M="$("${C[@]}" -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -H 'Origin: https://trang-la.example' -d "$T" "$U/api/feedback")"
+M="$("${C[@]}" -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -H 'Origin: https://trang-la.example' -d "$T" "$U/api/feedback.php")"
 ket "Góp ý từ trang lạ bị chặn (403)" "$([ "$M" = 403 ] && echo 1 || echo 0)" "mã $M"
 echo; [ "$SAI" = 0 ] && echo "Tất cả đạt." || echo "$SAI mục chưa đạt."; exit "$SAI"

@@ -10,7 +10,7 @@
 | D2 | Supabase dùng cho | **Góp ý** và **thư viện Video** |
 | D3 | Thư viện Video | **Chỉ dán liên kết**, không tải tệp video lên (bản Vercel) |
 | D4 | Tài khoản | Vercel, Supabase **cá nhân** của An Yênnn, không phải của công ty |
-| D5 | Tên miền | Tạm dùng `….vercel.app`; tên miền chính thức giáo viên chọn 23/12/2026: `bitexeduhub.com` (chưa đăng kí khi tra ngày 23/12/2026, chờ IT đăng kí đứng tên công ty). Ngày mở trang trên máy chủ công ty giáo viên chọn: **12/01/2027**, chờ IT xác nhận; gói chính thức dự kiến gửi 05/01/2027 |
+| D5 | Tên miền | Tạm dùng `….vercel.app`; tên miền chính thức giáo viên chọn 23/12/2026: `bitexeduhub.com` (chưa đăng kí khi tra ngày 23/12/2026, chờ IT đăng kí đứng tên công ty). Ngày mở trang trên máy chủ công ty giáo viên chọn: **12/01/2027**, chờ IT xác nhận; gói chính thức dự kiến gửi 05/01/2027. Hosting `public_html`, PHP, MySQL; góp ý ghi vào MySQL bằng `api/feedback.php` |
 | D6 | Bản giả lập BITEX | Được phép đưa lên web công khai |
 | D7 | Định hướng | Sau này chuyển lên máy chủ công ty → **trang không gọi thẳng Supabase**, mọi chỗ phụ thuộc nhà cung cấp nằm sau một lớp trung gian hoặc cấu hình |
 | D8 | Đăng nhập | **Không ai đăng nhập trên trang**, kể cả giáo viên |

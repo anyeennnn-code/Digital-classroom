@@ -1,0 +1,48 @@
+# BITEX EduHub – cấu hình cho hosting Apache / LiteSpeed. Đặt ở gốc public_html.
+DirectoryIndex index.html
+Options -Indexes
+AddDefaultCharset utf-8
+
+# Thiếu kiểu của .mjs thì trình duyệt từ chối bộ đọc PDF.
+<IfModule mod_mime.c>
+  AddType text/javascript .js .mjs
+  AddType application/json .json
+  AddType application/manifest+json .webmanifest
+  AddType application/wasm .wasm
+  AddType image/svg+xml .svg
+  AddType image/webp .webp
+  AddType font/ttf .ttf
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Chứng chỉ SSL tự gia hạn cần đọc thư mục này bằng http.
+  RewriteRule ^\.well-known/ - [L]
+  # Không cho đọc tệp ẩn và tệp cấu hình CSDL.
+  RewriteRule (^|/)\. - [F]
+  RewriteRule ^api/eduhub-cau-hinh - [F]
+  # Luôn dùng https và tên miền không có www (dữ liệu trên máy người dùng tách riêng theo địa chỉ).
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+<IfModule mod_setenvif.c>
+  SetEnvIf Request_URI "^/(emu|pdfjs)/" eduhub_dem=1
+  SetEnvIf Request_URI "^/api/" eduhub_api=1
+</IfModule>
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "frame-ancestors 'self'"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  # Trang chính luôn hỏi lại máy chủ để có bản mới; tệp kèm lưu một ngày; api tự đặt.
+  Header set Cache-Control "no-cache" env=!eduhub_api
+  Header set Cache-Control "public, max-age=86400" env=eduhub_dem
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json application/manifest+json application/wasm image/svg+xml
+</IfModule>
