@@ -24,3 +24,7 @@ desktop.ini
 
 # Bản web (python3 dich_web.py)
 plat/dist_vercel/
+
+# Bản cho máy chủ công ty (python3 tools/dong_goi_congty.py)
+plat/dist_congty/
+plat/goi/
