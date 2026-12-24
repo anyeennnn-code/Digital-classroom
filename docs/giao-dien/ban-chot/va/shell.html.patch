@@ -5,7 +5,7 @@
      a.href=location.href; a.target='_blank'; a.rel='noopener'; a.textContent='Mở trong thẻ mới / Open in a new tab'; p2.appendChild(a); b.appendChild(p1); b.appendChild(p2); document.body.appendChild(b); };
    if(document.body) add(); document.addEventListener('DOMContentLoaded',add); })();</script>
 -<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
-+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
++<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
  <style>
  /* Bố cục: thanh phân hệ cố định bên trái + vùng làm việc; trang chủ là bảng ô như bản phác "Nền tảng số". */
  :root{

@@ -2,7 +2,7 @@
 
 Ngày 24/12/2026. An Yênnn đã chốt bản xem trước Thí nghiệm ảo làm chuẩn và yêu cầu Thí nghiệm STEM theo Thí nghiệm ảo.
 Loại thay đổi: **C + T** (tính năng lớn, chạm mọi phân hệ) theo `docs/QUY-TAC-CAP-NHAT.md`.
-Trạng thái: **đã trả lời 8 câu ở mục 12 (24/12/2026)**; còn chọn phông cho tên màn hình và duyệt câu “Mục đích”. Chưa sửa mã đang chạy.
+Trạng thái: **đã trả lời 8 câu ở mục 12 (24/12/2026)**; còn duyệt câu “Mục đích” qua bảng Excel. Chưa sửa mã đang chạy.
 
 | Tài liệu gốc | Ở đâu |
 |---|---|
@@ -37,7 +37,7 @@ Mục lục: 1 Phạm vi · 2 Quyết định đã chốt · 3 Nền tảng (mà
 |---|---|---|
 | Q1 | Một màu xanh cho toàn hệ thống, bỏ “mỗi phân hệ một màu” (thay quyết định phiên bản 76, 79, 80, 102) | Mọi phân hệ |
 | Q2 | Hiệu ứng Liquid Glass; nút trượt mềm khi di chuyển giữa các mục trên thanh | Thanh phân hệ, thanh tiêu đề, thanh lọc, thanh bước |
-| Q3 | Phông IBM Plex Sans thay Plus Jakarta Sans | Mọi giao diện |
+| Q3 | Phông IBM Plex Sans thay Plus Jakarta Sans; tên màn hình viết hoa dùng Archivo | Mọi giao diện |
 | Q4 | Tag môn dùng màu riêng, không dùng xanh dương | Mọi nơi có tên môn |
 | Q5 | Yêu cầu cần đạt nổi bật: nền vàng, động từ đậm, đánh số | Thẻ bài, bài đang mở |
 | Q6 | Bộ lọc là danh sách chọn; danh mục chỉ một dạng lưới | Danh mục |
@@ -102,7 +102,7 @@ Màu nội dung **giữ nguyên**: 6 màu dãy số liệu `--c1…--c6`, màu n
 
 | Vai trò | Cỡ / đậm | Ghi chú |
 |---|---|---|
-| Tên màn hình trên thanh tiêu đề | Viết hoa, phông riêng (đang chọn) | Ví dụ CHỌN BÀI THÍ NGHIỆM, SOẠN ĐỀ. Chiều cao dòng tối thiểu 1,35 để dấu của Ấ, Ổ, Ử không bị cắt |
+| Tên màn hình trên thanh tiêu đề | Archivo 700, độ rộng 112 %, 19 px (điện thoại 17 px), giãn chữ 0,03 em, viết hoa | Ví dụ CHỌN BÀI THÍ NGHIỆM, SOẠN ĐỀ. Chiều cao dòng tối thiểu 1,35 để dấu của Ấ, Ổ, Ử không bị cắt |
 | Tên bài trên thanh tiêu đề | 19 px / 600, chữ thường, tối đa 2 dòng | Không viết hoa vì có công thức, đơn vị (pH, NaOH, mL) |
 | Tiêu đề khung | 18 px / 600 | |
 | Chữ thường, nút | 15 px / 400 – 500 (nút chính 600) | |
@@ -110,7 +110,7 @@ Màu nội dung **giữ nguyên**: 6 màu dãy số liệu `--c1…--c6`, màu n
 | Nhỏ nhất | 12 px, chỉ cho nhãn đếm; nội dung không dưới 13 px | Hiện NoteMath, Mô phỏng có chỗ 11 – 11,5 px, phải nâng |
 | Số đo nổi bật | 21 px / 600, chữ số thẳng cột | |
 
-- Giao diện: IBM Plex Sans 400, 500, 600, 700 và nghiêng 400. Số liệu bảng, lệnh: JetBrains Mono. Công thức: MathJax, STIX Two.
+- Giao diện: IBM Plex Sans 400, 500, 600, 700 và nghiêng 400. Tên màn hình: Archivo 700. Số liệu bảng, lệnh: JetBrains Mono. Công thức: MathJax, STIX Two.
 - Ngoài tên màn hình, không viết hoa toàn bộ nhãn. Không dùng emoji. NoteMath hiện còn kí hiệu ➖ ⤢ ✎ 𝐓 ⊞ ⬚ dùng làm nhãn dự phòng trong mã; kiểm tra để không hiện ra màn hình.
 
 ### 3.3. Hình khối, kính, chuyển động
@@ -385,7 +385,7 @@ Mỗi đợt có bản xem trước để An Yênnn duyệt rồi mới sang đ�
 
 | Đợt | Nội dung | Phụ thuộc | Duyệt gì |
 |---|---|---|---|
-| 0 | Chọn phông tên màn hình; duyệt câu “Mục đích” của 163 thiết bị qua Excel | — | Nội dung |
+| 0 | Duyệt câu “Mục đích” của 163 thiết bị qua Excel | — | Nội dung |
 | 1 | Module `giao_dien`, token chung, cờ, khung trang, Cài đặt, Góp ý, Hướng dẫn; build.py và build.ps1 | 0 | Thanh phân hệ, hộp thoại |
 | 2 | Thí nghiệm ảo: chuyển bản chốt thành mã chính thức, phần còn thiếu 6.4 | 1 | So với bản chốt |
 | 3 | Thí nghiệm STEM | 2 | Ba mục màn hình đầu, bài khóa / tự lắp |
@@ -439,7 +439,7 @@ iPad Safari (kính, bút cảm ứng, kéo thiết bị), máy chiếu ở lớp
 | 5 | Mục Hóa chất ở STEM | **Ẩn hẳn** ở STEM. Thí nghiệm ảo vẫn hiện và báo “Không có hóa chất” |
 | 6 | Cách bật giao diện mới | Một lần, khi đã duyệt đủ mọi phân hệ |
 | 7 | Duyệt câu “Mục đích” của thiết bị | An Yênnn duyệt qua bảng Excel |
-| 8 | Chữ viết hoa | Chỉ tên màn hình viết hoa; tên bài giữ chữ thường. Tên màn hình dùng phông riêng (3.2) |
+| 8 | Chữ viết hoa | Chỉ tên màn hình viết hoa; tên bài giữ chữ thường. Tên màn hình dùng phông **Archivo**, chọn sau khi so 6 mẫu |
 
 ## 13. Rủi ro
 
