@@ -2,7 +2,7 @@
 
 Ngày 24/12/2026. An Yênnn đã chốt bản xem trước Thí nghiệm ảo làm chuẩn và yêu cầu Thí nghiệm STEM theo Thí nghiệm ảo.
 Loại thay đổi: **C + T** (tính năng lớn, chạm mọi phân hệ) theo `docs/QUY-TAC-CAP-NHAT.md`.
-Trạng thái: **chờ duyệt spec và trả lời mục 12**. Chưa sửa mã đang chạy.
+Trạng thái: **đã trả lời 8 câu ở mục 12 (24/12/2026)**; còn chọn phông cho tên màn hình và duyệt câu “Mục đích”. Chưa sửa mã đang chạy.
 
 | Tài liệu gốc | Ở đâu |
 |---|---|
@@ -14,7 +14,7 @@ Trạng thái: **chờ duyệt spec và trả lời mục 12**. Chưa sửa mã 
 ![Danh mục bài](ban-chot/anh/01-danh-muc.webp)
 ![Bài dựng sẵn](ban-chot/anh/02-bai-dung-san.webp)
 
-Mục lục: 1 Phạm vi · 2 Quyết định đã chốt · 3 Nền tảng (màu, chữ, kính) · 4 Thành phần dùng chung · 5 Khung trang · 6 Thí nghiệm ảo · 7 Thí nghiệm STEM · 8 Bảy phân hệ còn lại · 9 Kiến trúc mã · 10 Các đợt làm · 11 Kiểm thử và nghiệm thu · 12 Câu hỏi cần trả lời · 13 Rủi ro
+Mục lục: 1 Phạm vi · 2 Quyết định đã chốt · 3 Nền tảng (màu, chữ, kính) · 4 Thành phần dùng chung · 5 Khung trang · 6 Thí nghiệm ảo · 7 Thí nghiệm STEM · 8 Bảy phân hệ còn lại · 9 Kiến trúc mã · 10 Các đợt làm · 11 Kiểm thử và nghiệm thu · 12 Câu trả lời · 13 Rủi ro
 
 ---
 
@@ -41,12 +41,13 @@ Mục lục: 1 Phạm vi · 2 Quyết định đã chốt · 3 Nền tảng (mà
 | Q4 | Tag môn dùng màu riêng, không dùng xanh dương | Mọi nơi có tên môn |
 | Q5 | Yêu cầu cần đạt nổi bật: nền vàng, động từ đậm, đánh số | Thẻ bài, bài đang mở |
 | Q6 | Bộ lọc là danh sách chọn; danh mục chỉ một dạng lưới | Danh mục |
-| Q7 | Danh sách bài chỉ ở màn hình đầu của phân hệ, không hiện trong bài | Thí nghiệm ảo, STEM (Mô phỏng: câu 2 mục 12) |
+| Q7 | Danh sách bài chỉ ở màn hình đầu của phân hệ, không hiện trong bài | Thí nghiệm ảo, STEM và Mô phỏng |
 | Q8 | Bài dựng sẵn chỉ đo và chỉnh thông số; nút “Lắp thêm thiết bị” để mở lắp ráp | Thí nghiệm ảo, STEM |
 | Q9 | Tự lắp vào thẳng bàn trống, chọn môn và chủ đề bên trong; ô Môn theo màu môn | Thí nghiệm ảo, STEM |
 | Q10 | Nút Thoát màu đỏ, luôn ở góc phải thanh tiêu đề | Mọi màn hình mở từ một danh mục |
 | Q11 | Thiết bị dạng thẻ 3D, mặt sau có tên, mục đích, thông số kỹ thuật | Thí nghiệm ảo, STEM |
-| Q12 | Kho tách hai mục Thiết bị và Hóa chất; không có thì báo “Không có hóa chất” | Thí nghiệm ảo, STEM |
+| Q12 | Kho tách hai mục Thiết bị và Hóa chất; chủ đề không có thì báo “Không có hóa chất” | Thí nghiệm ảo (STEM ẩn mục Hóa chất) |
+| Q13 | Tên màn hình viết hoa bằng phông riêng; tên bài giữ chữ thường | Mọi phân hệ |
 
 ## 3. Nền tảng
 
@@ -90,10 +91,10 @@ Mọi phân hệ dùng chung một bộ token. Tỉ lệ tương phản đã tí
 | Vật lí | `#C2410C` | 5,2 | Đã chốt |
 | Hóa học | `#7E22CE` | 7,0 | Đã chốt |
 | Sinh học | `#15803D` | 5,0 | Đã chốt |
-| Toán | `#BE185D` | 6,0 | Đề xuất |
-| KHTN | `#0F766E` | 5,5 | Đề xuất |
-| Công nghệ | `#854D0E` | 6,9 | Đề xuất |
-| Tin học | `#475569` | 7,6 | Đề xuất |
+| Toán | `#BE185D` | 6,0 | Đã chốt |
+| KHTN | `#0F766E` | 5,5 | Đã chốt |
+| Công nghệ | `#854D0E` | 6,9 | Đã chốt |
+| Tin học | `#475569` | 7,6 | Đã chốt |
 
 Màu nội dung **giữ nguyên**: 6 màu dãy số liệu `--c1…--c6`, màu nguyên tố, màu hóa chất, màu bút, màu hình ToánPad. Đây là dữ liệu, không phải giao diện.
 
@@ -101,7 +102,8 @@ Màu nội dung **giữ nguyên**: 6 màu dãy số liệu `--c1…--c6`, màu n
 
 | Vai trò | Cỡ / đậm | Ghi chú |
 |---|---|---|
-| Tên bài trên thanh tiêu đề | 19 px / 600, tối đa 2 dòng | |
+| Tên màn hình trên thanh tiêu đề | Viết hoa, phông riêng (đang chọn) | Ví dụ CHỌN BÀI THÍ NGHIỆM, SOẠN ĐỀ. Chiều cao dòng tối thiểu 1,35 để dấu của Ấ, Ổ, Ử không bị cắt |
+| Tên bài trên thanh tiêu đề | 19 px / 600, chữ thường, tối đa 2 dòng | Không viết hoa vì có công thức, đơn vị (pH, NaOH, mL) |
 | Tiêu đề khung | 18 px / 600 | |
 | Chữ thường, nút | 15 px / 400 – 500 (nút chính 600) | |
 | Chữ phụ, gợi ý | 14 px / 400 | |
@@ -109,7 +111,7 @@ Màu nội dung **giữ nguyên**: 6 màu dãy số liệu `--c1…--c6`, màu n
 | Số đo nổi bật | 21 px / 600, chữ số thẳng cột | |
 
 - Giao diện: IBM Plex Sans 400, 500, 600, 700 và nghiêng 400. Số liệu bảng, lệnh: JetBrains Mono. Công thức: MathJax, STIX Two.
-- Không viết hoa toàn bộ nhãn. Không dùng emoji. NoteMath hiện còn kí hiệu ➖ ⤢ ✎ 𝐓 ⊞ ⬚ dùng làm nhãn dự phòng trong mã; kiểm tra để không hiện ra màn hình.
+- Ngoài tên màn hình, không viết hoa toàn bộ nhãn. Không dùng emoji. NoteMath hiện còn kí hiệu ➖ ⤢ ✎ 𝐓 ⊞ ⬚ dùng làm nhãn dự phòng trong mã; kiểm tra để không hiện ra màn hình.
 
 ### 3.3. Hình khối, kính, chuyển động
 
@@ -215,7 +217,7 @@ Cấp học hiện chọn bằng nút trên thanh tiêu đề, chuyển vào tha
 ### 7.2. Trong bài
 
 - Thanh 4 bước: Chọn đề tài → Thiết kế → Chế tạo và chạy thử → Đánh giá, cải tiến.
-- Cột trái: **Thiết bị · Hóa chất**. STEM không có hóa chất nào nên mục Hóa chất báo “Không có hóa chất” (câu 5 mục 12).
+- Cột trái chỉ có **Thiết bị**, không hiện mục Hóa chất vì STEM không có hóa chất nào.
 - Quy trình, Kịch bản, Báo cáo, Kết thúc và xem đáp án hiện chỉ có ở Thí nghiệm ảo (mã đang loại STEM ra). Đợt này **không thêm** cho STEM vì đó là tính năng mới, cần nội dung riêng cho 52 bài.
 - Thanh tiêu đề chỉ có “Lắp thêm thiết bị” và Thoát. Lưu, Chụp vào NoteMath, Làm lại từ đầu ở thanh trên bàn.
 - Cột phải: thông số thiết bị, Thu nhận dữ liệu (Bắt đầu ghi, Dừng, Tốc độ), số liệu, **Đạt / Chưa đạt**, **Yêu cầu nâng cao (THPT)**.
@@ -296,7 +298,7 @@ Bố cục theo khung nhìn hẹp và khi mở máy tính bên phải giữ th�
 |---|---|
 | Thanh tiêu đề | Bốn chế độ Xem · Dựng · VSEPR · Tinh thể – phức chất dạng TP5 có hiệu ứng trượt |
 | Chủ đề | Danh sách chọn trong cột trái thay hàng thẻ dài |
-| Thư viện bên trái | **Giữ cột** (câu 3 mục 12); mỗi phân tử một dòng có hình nhỏ, tên, công thức |
+| Thư viện bên trái | **Giữ cột**; mỗi phân tử một dòng có hình nhỏ, tên, công thức |
 | Khung 3D | Nền `--raise`, bo 20 px; màu nguyên tố không đổi |
 | Kiểu mô hình, nhãn, cặp electron, tự xoay, đặt lại, bỏ chọn, cis / trans | TP5 và nút bật TP8 trên một thanh nổi phía trên khung 3D |
 | Dựng: nguyên tố nhanh, Bảng tuần hoàn, điện tích, Tự thêm H, Kiểm tra cấu trúc, Làm đẹp, Gắn nhóm, hoàn tác | Hai hàng gọn thay bốn hàng hiện nay để khung 3D không bị đẩy xuống dưới màn hình 768 px |
@@ -383,7 +385,7 @@ Mỗi đợt có bản xem trước để An Yênnn duyệt rồi mới sang đ�
 
 | Đợt | Nội dung | Phụ thuộc | Duyệt gì |
 |---|---|---|---|
-| 0 | Trả lời mục 12; duyệt câu “Mục đích” của 163 thiết bị | — | Nội dung |
+| 0 | Chọn phông tên màn hình; duyệt câu “Mục đích” của 163 thiết bị qua Excel | — | Nội dung |
 | 1 | Module `giao_dien`, token chung, cờ, khung trang, Cài đặt, Góp ý, Hướng dẫn; build.py và build.ps1 | 0 | Thanh phân hệ, hộp thoại |
 | 2 | Thí nghiệm ảo: chuyển bản chốt thành mã chính thức, phần còn thiếu 6.4 | 1 | So với bản chốt |
 | 3 | Thí nghiệm STEM | 2 | Ba mục màn hình đầu, bài khóa / tự lắp |
@@ -426,19 +428,18 @@ Khoảng 27 bộ bấm vào `#bdSubj` để đổi môn, 11 bộ dùng `#bdLib`,
 
 iPad Safari (kính, bút cảm ứng, kéo thiết bị), máy chiếu ở lớp, máy tính cấu hình thấp. Môi trường làm việc hiện chỉ có Chromium.
 
-## 12. Câu hỏi cần An Yênnn trả lời
+## 12. Câu trả lời của An Yênnn (24/12/2026)
 
-Chưa có câu trả lời thì làm theo cột đề xuất **chỉ ở bản xem trước**.
-
-| # | Câu hỏi | Đề xuất và lí do | Trả lời |
-|---|---|---|---|
-| 1 | Màu tag cho Toán, KHTN, Công nghệ, Tin học? | Theo bảng 3.1: hồng đậm, xanh ngọc, nâu, xám đá. Bốn màu này khác ba màu đã chốt và chữ trắng đều đọc rõ | |
-| 2 | Mô phỏng có bỏ danh sách trong mục như Thí nghiệm ảo không? | Có. Cùng một cách dùng, sân khấu rộng hơn | |
-| 3 | Cấu trúc phân tử có bỏ cột thư viện không? | Không. Người học thường bấm liên tiếp nhiều phân tử để so sánh; phải Thoát rồi chọn lại thì chậm | |
-| 4 | STEM khóa lắp ráp ở bài mẫu, kể cả bài Thiết kế, chế tạo? | Có, theo quy tắc Thí nghiệm ảo; nút “Lắp thêm thiết bị” luôn có sẵn | |
-| 5 | Mục Hóa chất ở STEM: hiện và báo “Không có hóa chất”, hay ẩn hẳn? | Hiện và báo, đúng yêu cầu ngày 24/12 | |
-| 6 | Bật giao diện mới một lần hay từng phân hệ? | Một lần, sau khi duyệt đủ | |
-| 7 | Ai duyệt câu “Mục đích” của 163 thiết bị và 66 thiết bị STEM? | An Yênnn; gửi dạng bảng Excel để sửa trực tiếp | |
+| # | Câu hỏi | Trả lời |
+|---|---|---|
+| 1 | Màu tag Toán, KHTN, Công nghệ, Tin học | Theo bảng 3.1: hồng đậm, xanh ngọc, nâu, xám đá |
+| 2 | Mô phỏng bỏ danh sách khi đã mở một mục | Bỏ, danh sách chỉ ở màn hình đầu |
+| 3 | Cấu trúc phân tử giữ cột thư viện | Giữ |
+| 4 | STEM khóa lắp ráp ở bài mẫu | Khóa cả 52 bài, có nút “Lắp thêm thiết bị” |
+| 5 | Mục Hóa chất ở STEM | **Ẩn hẳn** ở STEM. Thí nghiệm ảo vẫn hiện và báo “Không có hóa chất” |
+| 6 | Cách bật giao diện mới | Một lần, khi đã duyệt đủ mọi phân hệ |
+| 7 | Duyệt câu “Mục đích” của thiết bị | An Yênnn duyệt qua bảng Excel |
+| 8 | Chữ viết hoa | Chỉ tên màn hình viết hoa; tên bài giữ chữ thường. Tên màn hình dùng phông riêng (3.2) |
 
 ## 13. Rủi ro
 
