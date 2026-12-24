@@ -1,5 +1,7 @@
 # Hệ thống thiết kế Phòng Học Số (phiên bản 58, 17/11/2026)
 
+> **24/12/2026:** An Yênnn đã chốt giao diện mới (một màu xanh, Liquid Glass, IBM Plex Sans). Khi triển khai theo [`SPEC-GIAO-DIEN-MOI.md`](SPEC-GIAO-DIEN-MOI.md) thì các quy định màu, phông, bố cục bên dưới được thay thế; tới lúc đó tài liệu này vẫn là chuẩn của bản đang chạy.
+
 Bốn nguyên tắc (giáo viên đặt ra): **Khoa học** (chính xác, rõ ràng), **Chuyên nghiệp** (có cấu trúc, hợp môi trường giáo dục), **Dễ dùng** (không phải làm quen lâu), **Trực quan** (ưu tiên đồ thị, biểu đồ, bảng tính, mô hình).
 
 ## Màu (token trong `plat/shell.html`, đồng bộ ở `toanpad/src/trang.html`)

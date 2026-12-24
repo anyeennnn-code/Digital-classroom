@@ -1,0 +1,16 @@
+--- a/plat/modules/tour/tour.js
++++ b/plat/modules/tour/tour.js
+@@ -27,10 +27,9 @@
+     ['#ptCv','Mô hình 3D','Kéo để xoay, lăn chuột để phóng to; bấm nguyên tử để xem kiểu VSEPR, bấm thêm để đo góc.'],
+     ['#v-phan-tu .pt-bar','Kiểu mô hình, nhãn','Đổi que – bi / đặc / que, hiện nhãn, cặp electron không liên kết.']],
+   'thi-nghiem':[
+-    ['#bdSubj','Chọn môn','Vật lý, Hóa học hoặc Sinh học.'],
+-    ['#bdBench','Chọn chủ đề','Mỗi chủ đề là một bàn thí nghiệm có thiết bị riêng.'],
+-    ['#bdLib','Thư viện bài','Bấm một bài để mở ngay; thẻ Thiết bị để tự lắp thí nghiệm.'],
+-    ['#bdNM','Ghi bài','Chụp bàn thí nghiệm và số liệu sang NoteMath.']],
++    ['#gcFil','Tìm bài','Lọc theo môn, lớp, chủ đề hoặc gõ tên bài.'],
++    ['#gcSelf','Tự lắp thí nghiệm','Chọn một bàn rồi kéo thiết bị từ kho vào.'],
++    ['#gcGrid','Danh mục bài','Bấm một thẻ để mở bài. Mỗi thẻ có hình, yêu cầu cần đạt, môn và lớp.']],
+   'stem':[
+     ['#stemLv','Cấp học','Chọn THCS hoặc THPT: mỗi cấp có bộ bài riêng.'],
+     ['#stemTab','Nội dung','Xưởng thiết kế, Danh mục thiết bị theo Thông tư 86, Dự án mẫu.'],

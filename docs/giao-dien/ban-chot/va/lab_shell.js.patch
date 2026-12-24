@@ -1,0 +1,23 @@
+--- a/plat/modules/labcore/lab_shell.js
++++ b/plat/modules/labcore/lab_shell.js
+@@ -9,7 +9,7 @@
+   const b=$('#bdDone'); if(b){ b.hidden=!C.canFinish(); const want=d?'Mở khóa để làm tiếp':'Kết thúc và xem đáp án'; if(b.dataset.vi!==want){ b.dataset.vi=want; b.textContent=want; } b.classList.toggle('pri',!d); b.setAttribute('aria-pressed',String(d)); }
+   const n=$('#bdDoneNote'); if(n) n.hidden=!d; }
+ /* ---- kho dụng cụ ---- */
+-function catalog(){ const s=C.S(), d=C.def(C.cur), box=$('#bdCat'), q=($('#bdQ').value||'').trim().toLowerCase(); box.innerHTML='';
++function catalog(){ const s=C.S(), d=C.def(C.cur), box=$('#bdCat'), q=($('#bdQ').value||'').trim().toLowerCase(); if(HOOK.catalog&&HOOK.catalog(box)) return; box.innerHTML='';
+   d.cats.filter(ct=>!ct.bench||ct.bench===s.bench).forEach(ct=>{ const items=ct.items.filter(t=>(!window.LABFLOW||LABFLOW.allowed(s,t))&&(!q||C.T(t).n.toLowerCase().indexOf(q)>=0||(C.T(t).d||'').toLowerCase().indexOf(q)>=0)); if(!items.length) return;
+     const g=document.createElement('details'); g.className='bcat'; g.open=!store.get('bench.closed.'+C.cur+'.'+ct.n,false); g.addEventListener('toggle',()=>store.set('bench.closed.'+C.cur+'.'+ct.n,!g.open));
+     g.innerHTML='<summary>'+esc(ct.n)+'<span>'+items.length+'</span></summary>'; const list=document.createElement('div'); list.className='bitems';
+@@ -66,9 +66,10 @@
+ function enterSim(k){ const sim=window.LAB&&window.LAB.SIMS.find(x=>x.k===k); if(!sim) return; simK=k; store.set('bench.simk.'+C.cur,k); if(lp) lp.stop(); $('#bdMain').hidden=true; $('#bdSide').hidden=true; $('#bdSim').hidden=false; $('#bdSimTitle').textContent=sim.n; $('#bdSimDesc').textContent=sim.d; ycShow($('#bdSimYC'),(window.LAB_YC||{})[k]); LAB.show(k,$('#simHost')); library(); toMain('#bdSim'); }
+ function exitSim(){ if(!simK) return; simK=null; store.set('bench.simk.'+C.cur,null); if(window.LAB) window.LAB.hide(); $('#bdMain').hidden=false; $('#bdSide').hidden=false; $('#bdSim').hidden=true; if(lp) lp.start(); requestAnimationFrame(()=>V.draw()); library(); }
+ /* ---- Mục tiêu và yêu cầu cần đạt (Chương trình GDPT 2018) của bài đang mở: môn khai báo bằng BENCH.yc(môn, {tên bài: {m, c, y}}) ---- */
++const verb=x=>{ const m=I18N.lang()==='en'?null:/^(.{2,60}?\sđược(?: rằng)?:?)(?=\s)/.exec(x)||/^(Thực (?:hiện|hành)(?: thí nghiệm)?|Vận dụng)(?=\s)/.exec(x); return m?'<b>'+esc(m[1])+'</b>'+esc(x.slice(m[1].length)):esc(x); };
+ function ycShow(el,e){ if(!el) return; if(!e){ el.hidden=true; el.innerHTML=''; return; } const op=store.get('bench.ycopen',true);
+   el.hidden=false; el.innerHTML='<div class="byc-m"><span class="byc-k">'+esc(I18N.t('Mục tiêu'))+'</span><span>'+esc(e.m)+'</span></div>'
+-   +'<details class="byc-d"'+(op?' open':'')+'><summary><span class="byc-k">'+esc(I18N.t('Yêu cầu cần đạt'))+'</span><span class="byc-c">'+esc(e.c)+' · '+esc(I18N.t('Chương trình GDPT 2018'))+'</span></summary><ul>'+(e.y||[]).filter(Boolean).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details>';
++   +'<details class="byc-d"'+(op?' open':'')+'><summary><span class="byc-k">'+esc(I18N.t('Yêu cầu cần đạt'))+'</span><span class="byc-c">'+esc(e.c)+' · '+esc(I18N.t('Chương trình GDPT 2018'))+'</span></summary><ul>'+(e.y||[]).filter(Boolean).map(x=>'<li>'+verb(x)+'</li>').join('')+'</ul></details>';
+   el.querySelector('details').addEventListener('toggle',ev=>store.set('bench.ycopen',ev.target.open)); }
+ /* ---- Dừng / Tiếp tục: hiện khi bàn đang có quá trình chạy theo thời gian; bàn nào đã có nút Dừng riêng thì không hiện thêm ---- */
+ const START_RE=/^(Bắt đầu|Thả|Chạy|Mở khóa nhỏ liên tục|Bật|Quét|Đếm trong|Trộn và bắt đầu|Theo dõi|Cấy|Kéo ra|Nhúng vào dung môi|Mô phỏng|Huấn luyện|Ủ ở|Start|Release|Run|Turn on|Sweep|Count for|Mix and start|Follow|Incubate)/;
