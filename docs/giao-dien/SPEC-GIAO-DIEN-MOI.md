@@ -441,6 +441,17 @@ iPad Safari (kính, bút cảm ứng, kéo thiết bị), máy chiếu ở lớp
 | 7 | Duyệt câu “Mục đích” của thiết bị | An Yênnn duyệt qua bảng Excel |
 | 8 | Chữ viết hoa | Chỉ tên màn hình viết hoa; tên bài giữ chữ thường. Tên màn hình dùng phông **Archivo**, chọn sau khi so 6 mẫu |
 
+## 12b. Đề xuất Trang chủ (25/12/2026, chờ An Yênnn duyệt)
+
+Bản mẫu: `ban-chot/trangchu/`, kiểm thử `ban-chot/kiem_thu_trang_chu.js` (30 mục). Địa chỉ `#trang-chu`, đứng đầu `VIEWS`; đường dẫn các phân hệ giữ nguyên.
+
+- Phần mở đầu: tên, một câu giới thiệu, ô tìm bài ở mọi phân hệ (gõ không dấu được), ba nút mở nhanh, hình dụng cụ bấm được.
+- Bốn nhóm: Giảng dạy (NoteMath, **Soạn đề**, Video) · Tính toán (ToánPad, Giả lập máy tính) · Thí nghiệm (Thí nghiệm ảo, STEM) · Mô phỏng (Mô phỏng, Cấu trúc phân tử). Soạn đề chưa có trong yêu cầu của An Yênnn, tạm xếp vào Giảng dạy.
+- Điểm nổi bật: đường đi của số liệu Đo → Tính → Vẽ → Ghi, và bốn ý ngắn.
+- Thanh phân hệ có mục Trang chủ, các phân hệ xếp theo bốn nhóm trên.
+- Khi làm thật: ảnh để thành tệp trong mục `kem`, số bài đếm từ dữ liệu, tiếng Anh, hướng dẫn lần đầu; phân hệ tắt thì tự ẩn thẻ.
+- Cần chốt: chỗ của Soạn đề; mở trang vào Trang chủ mỗi lần hay chỉ lần đầu.
+
 ## 13. Rủi ro
 
 | Rủi ro | Mức | Cách xử lí |
