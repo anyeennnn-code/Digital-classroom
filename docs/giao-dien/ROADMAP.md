@@ -4,23 +4,23 @@ Theo kế hoạch 7 đợt đã chốt ở [SPEC-GIAO-DIEN-MOI.md](SPEC-GIAO-DIE
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 23:18 ngày 25/12/2026. Đã xong **16 / 71 việc**.
+Cập nhật 23:24 ngày 25/12/2026. Đã xong **17 / 72 việc**.
 
-- 🟨 **AI đang làm:** **1.11** Chạy toàn bộ kiểm thử, gửi bản xem trước
-- **Chờ An Yênnn:** không có
+- 🟨 **AI đang làm:** chưa có việc nào
+- **Chờ An Yênnn:** **1.12** Duyệt đợt 1
 - **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
 - 🟥 **Kẹt:** **5.7** Nút “Cài ngay”, “⋯” che chữ trên thân máy fx-580VN X
 
 | Đợt | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
 |---|---|--:|--:|--:|--:|--:|---|
 | 0 | Chốt thiết kế | 0 | 0 | 6 | 0 | 0 | 🟩🟩🟩🟩🟩🟩 |
-| 1 | Nền tảng, khung trang, Trang chủ | 1 | 1 | 10 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟨⬜ |
+| 1 | Nền tảng, khung trang, Trang chủ | 1 | 0 | 11 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ |
 | 2 | Thí nghiệm ảo | 13 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
 | 3 | Thí nghiệm STEM | 6 | 0 | 0 | 2 | 0 | 🟦🟦⬜⬜⬜⬜⬜⬜ |
 | 4 | Mô phỏng, Cấu trúc phân tử | 7 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜⬜ |
 | 5 | ToánPad, Giả lập máy tính | 8 | 0 | 0 | 0 | 1 | 🟥⬜⬜⬜⬜⬜⬜⬜⬜ |
 | 6 | NoteMath, Soạn đề, Video | 6 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜ |
-| 7 | Rà soát, phát hành | 7 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜ |
+| 7 | Rà soát, phát hành | 7 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜⬜ |
 
 <!-- HET-TONG-HOP -->
 
@@ -59,7 +59,7 @@ Cập nhật 23:18 ngày 25/12/2026. Đã xong **16 / 71 việc**.
 | 🟩 | 1.8 | Trang chủ: bố cục, thẻ lật, hai bộ hình sáng và tối (5b) | `t_trangchu.js` đạt đủ mục 5b.7 | AI | 1.5 | 25/12/2026. `t_trangchu.js` 70/70, thử 320 – 2560 px |
 | 🟩 | 1.9 | Bản tiếng Anh cho Trang chủ và chữ mô tả hình | Không còn chữ tiếng Việt ngoài chữ trong hình | AI | 1.8 | 25/12/2026. Đã dịch, `t_trangchu.js` kiểm tra ở 1366 và 390 px |
 | 🟩 | 1.10 | Sửa `build.ps1` cho khớp `build.py` (9.2) | Hai công cụ dựng ra cùng kết quả | AI | 1.3 | 25/12/2026. Đã chạy PowerShell 7.4: `toanpad.html` giống từng byte, `index.html` chỉ khác khoảng trắng trong một danh sách |
-| 🟨 | 1.11 | Chạy toàn bộ kiểm thử, gửi bản xem trước | Không có lỗi mới so với trước | AI | 1.6, 1.7, 1.8, 1.9, 1.10 | |
+| 🟩 | 1.11 | Chạy toàn bộ kiểm thử, gửi bản xem trước | Không có lỗi mới so với trước | AI | 1.6, 1.7, 1.8, 1.9, 1.10 | 25/12/2026. 80 lượt kiểm thử cũ, không có lỗi mới; `t_tour.js`, `t_notemath_gd6.js`, `t_soande_c.js` có mục hỏng từ trước, `t_toanpad_3d.js` lúc đạt lúc không trên cả bản cũ. [Bản xem trước](https://claude.ai/artifact/2ufkydp529HmLRoMmELSYH) |
 | ⬜ | 1.12 | Duyệt đợt 1 | An Yênnn đồng ý | An Yênnn | 1.11 | |
 
 ## Đợt 2. Thí nghiệm ảo
@@ -144,6 +144,7 @@ Cập nhật 23:18 ngày 25/12/2026. Đã xong **16 / 71 việc**.
 | ⬜ | 7.5 | Cho phép bật giao diện mới | An Yênnn đồng ý | An Yênnn | 7.2, 7.3, 7.4 | |
 | ⬜ | 7.6 | Bật giao diện mới, phát hành một lần | Trang chính thức chạy, dữ liệu cũ mở được | AI | 7.5 | |
 | ⬜ | 7.7 | Gỡ công tắc và mã giao diện cũ (9.3) | Sau 2 lần phát hành ổn định | AI | 7.6 | |
+| 🟦 | 7.8 | Đổi các mục kiểm thử cũ chỉ đúng với giao diện cũ; đổi phông, màu dải “Bản web thử nghiệm” và trang quyền riêng tư | Mọi kiểm thử đạt khi công tắc bật | AI | 1.12 | Thấy khi làm đợt 1: Góp ý (trang mặc định), Hướng dẫn (thêm bước giới thiệu), khung cạnh NoteMath (địa chỉ ToánPad), Mô phỏng (đọc màu nền) |
 
 ## Quy tắc cập nhật (cho AI)
 
