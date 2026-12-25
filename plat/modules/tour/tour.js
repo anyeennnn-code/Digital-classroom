@@ -105,7 +105,9 @@ function go(i,dir){ if(!cur) return; const L=cur.list;
   box.querySelector('.tour-next').textContent=t(i>=L.length-1?'Xong':'Tiếp');
   box.hidden=false; ring.hidden=false; requestAnimationFrame(place); setTimeout(place,250);
   box.querySelector('.tour-next').focus({preventScroll:true}); }
-function start(v,force,tries){ v=v||curView; const list=STEPS[v]; if(!list) return false;
+/* giao diện mới: thanh tiêu đề chỉ còn một dòng phụ ngắn nên lời giới thiệu phân hệ là bước đầu của hướng dẫn */
+function stepsOf(v){ const L=STEPS[v], g=window.GD&&GD.on&&GD.loi&&GD.loi[v]; if(!L||!g) return L; const a=document.querySelector('#side a[data-v="'+v+'"]'); return [['#v-'+v+'>.vhead',a?a.textContent.trim():'Giới thiệu',g]].concat(L); }
+function start(v,force,tries){ v=v||curView; const list=stepsOf(v); if(!list) return false;
   if(!force&&seen()[v]) return false;
   const by=framed(list); if(Object.keys(by).length&&!(tries<0)){ // hỏi vị trí các vùng trong khung trước (khung chưa nạp xong thì thử lại, tối đa ~8 giây)
     refresh(list).then(ok=>{ if(curView!==v) return; const any=ok.some(Boolean)&&Object.keys(RECT).some(k=>RECT[k]);
@@ -130,6 +132,6 @@ const st=document.createElement('style'); st.textContent=
 +'.tour-again{align-self:flex-start}'
 +'@media (prefers-reduced-motion:reduce){.tour-ring{transition:none}}';
 document.head.appendChild(st);
-window.TOUR={ count:v=>{ const L=STEPS[v]||[]; return refresh(L).then(()=>L.filter(st=>find(st[0])).length); }, start:start, stop:()=>stop(false), reset:()=>store.set('tour.seen',{}), steps:STEPS, get active(){ return cur?{view:cur.v,i:cur.i,n:cur.list.length}:null; } };
+window.TOUR={ count:v=>{ const L=stepsOf(v)||[]; return refresh(L).then(()=>L.filter(st=>find(st[0])).length); }, start:start, stop:()=>stop(false), reset:()=>store.set('tour.seen',{}), steps:STEPS, get active(){ return cur?{view:cur.v,i:cur.i,n:cur.list.length}:null; } };
 if(document.readyState==='complete') auto(); else addEventListener('load',auto);
 })();

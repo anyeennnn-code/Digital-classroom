@@ -31,12 +31,13 @@ S.addEventListener('scroll',()=>S.classList.toggle('cuon',S.scrollTop>1),{passiv
 /* ---- đầu phân hệ: tên viết hoa, một dòng phụ ngắn. Lời giới thiệu dài đã có ở Hướng dẫn ---- */
 const PHU={'notemath':'Sổ ghi chép, bảng giảng','soan-de':'Đề kiểm tra','mo-phong':'Toán, Vật lí, Hóa học, Sinh học','phan-tu':'Mô hình phân tử 3D','thi-nghiem':'Vật lí, Hóa học, Sinh học','stem':'Đề tài THCS, THPT','toan':'Tính toán, đồ thị, hình học','video':'Bài giảng hình động, thư viện video','may-tinh':'Bản giả lập của BITEX'};
 function head(v,ten,phu,hoa){ const h=$('#v-'+v+'>.vhead'), t=h&&h.querySelector('.gc-tt'); if(!t) return; const h1=t.querySelector('h1'), p=t.querySelector('p'); if(ten!=null) h1.textContent=ten; if(p&&phu!=null) p.textContent=phu; h1.classList.toggle('hoa',hoa!==false); }
-Object.keys(PHU).forEach(v=>{ const h=$('#v-'+v+'>.vhead'), t=h&&[...h.children].find(x=>x.querySelector('h1')); if(!t) return; t.classList.add('gc-tt'); h.classList.remove('labhead'); if(!t.querySelector('p')) t.append(document.createElement('p')); head(v,null,PHU[v]); });
+const LOI={}; /* lời giới thiệu dài của phân hệ, chuyển vào bước đầu của Hướng dẫn (TP1) */
+Object.keys(PHU).forEach(v=>{ const h=$('#v-'+v+'>.vhead'), t=h&&[...h.children].find(x=>x.querySelector('h1')); if(!t) return; t.classList.add('gc-tt'); h.classList.remove('labhead'); if(!t.querySelector('p')) t.append(document.createElement('p')); LOI[v]=t.querySelector('p').textContent.trim(); head(v,null,PHU[v]); });
 /* ---- hộp Cài đặt: chọn xong thì tự đóng sau 0,25 giây; trên điện thoại đóng cả menu ---- */
 const ver=$('#rpop .ver'); if(ver) ver.innerHTML='<span>BITEX EduHub – Kết nối tri thức, kiến tạo trải nghiệm học tập số.</span>';
 ['#langSeg','#themeSeg'].forEach(q=>{ const b=$(q); if(b) b.addEventListener('click',e=>{ if(!e.target.closest('button')) return; setTimeout(()=>{ const m=$('#rail').classList.contains('open'); SHELL.settings(false); SHELL.menu(false); (m?$('#menuBtn'):$('#setBtn')).focus({preventScroll:true}); },250); }); });
 /* ---- nút Trang chủ đứng yên trên đầu thanh phân hệ; module trangchu gọi khi đã sẵn sàng (thiếu module đó thì không có nút) ---- */
 function trangChu(){ if($('#tcHome')) return; const a=document.createElement('a'); a.id='tcHome'; a.href='#trang-chu'; a.dataset.v='trang-chu'; a.innerHTML='<span class="ic">'+$('.brand svg').outerHTML+'</span><span>Trang chủ</span>'; S.before(a);
   const b=$('.brand'); b.href='#trang-chu'; b.setAttribute('aria-label','BITEX EDU, về đầu Trang chủ'); b.innerHTML='<img class="tc-logo" alt="" width="540" height="113" src="trang-chu/logo.webp">'; b.addEventListener('click',()=>{ if(curView==='trang-chu') scrollTo({top:0,behavior:calm()?'auto':'smooth'}); }); }
-Object.assign(GD,{ toi:toi, onToi:f=>{ ln.push(f); }, GL:GL, NHOM:NHOM, coPhanHe:dangMo, head:head, homeSide:home, trangChu:trangChu });
+Object.assign(GD,{ loi:LOI, toi:toi, onToi:f=>{ ln.push(f); }, GL:GL, NHOM:NHOM, coPhanHe:dangMo, head:head, homeSide:home, trangChu:trangChu });
 })();
