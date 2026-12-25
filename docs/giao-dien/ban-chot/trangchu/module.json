@@ -13,5 +13,8 @@
   "gdc"
  ],
  "tests": [],
- "html": "view.html"
+ "html": "view.html",
+ "kem": [
+  "trang-chu"
+ ]
 }
