@@ -1,8 +1,8 @@
 # Spec: giao diện mới cho toàn hệ thống BITEX EduHub
 
-Ngày 24/12/2026, cập nhật 25/12/2026. An Yênnn đã **chốt giao diện Trang chủ và cả 9 phân hệ** trên bản xem trước (25/12/2026). Tài liệu này mô tả đúng bản đó; chỗ nào hai bên khác nhau thì ghi rõ ở mục 12.2.
+Ngày 24/12/2026, cập nhật 25/12/2026. An Yênnn đã **chốt giao diện Trang chủ và cả 9 phân hệ** trên bản xem trước (25/12/2026). Tài liệu này mô tả đúng bản đó; các quyết định bổ sung cùng ngày ghi ở mục 12.2.
 Loại thay đổi: **C + T** (tính năng lớn, chạm mọi phân hệ) theo `docs/QUY-TAC-CAP-NHAT.md`.
-Trạng thái: giao diện, hình vẽ đã chốt. Còn chờ: các câu ở mục 12.2, quyết định M1 – M14 (trừ M5) trước đợt 2, và lệnh bắt đầu đợt 1. **Chưa sửa mã đang chạy.**
+Trạng thái: giao diện, hình vẽ đã chốt. An Yênnn đã trả lời hết các câu hỏi (mục 6.5, 12.2). Chỉ còn chờ lệnh bắt đầu đợt 1. **Chưa sửa mã đang chạy.**
 
 | Tài liệu gốc | Ở đâu |
 |---|---|
@@ -47,7 +47,7 @@ Mục lục: 1 Phạm vi · 2 Quyết định đã chốt · 3 Nền tảng (mà
 | Q5 | Yêu cầu cần đạt nổi bật: nền vàng, động từ đậm, đánh số | Thẻ bài, bài đang mở |
 | Q6 | Bộ lọc là danh sách chọn; danh mục chỉ một dạng lưới | Danh mục |
 | Q7 | Danh sách bài chỉ ở màn hình đầu của phân hệ, không hiện trong bài | Thí nghiệm ảo, STEM và Mô phỏng |
-| Q8 | Bài dựng sẵn chỉ đo và chỉnh thông số; nút “Lắp thêm thiết bị” để mở lắp ráp | Thí nghiệm ảo, STEM |
+| Q8 | Bài dựng sẵn chỉ đo và chỉnh thông số; nút “Lắp thêm thiết bị” để mở lắp ráp. STEM **không khóa**, thêm thiết bị được ngay (quyết định 25/12) | Thí nghiệm ảo |
 | Q9 | Tự lắp vào thẳng bàn trống, chọn môn và chủ đề bên trong; ô Môn theo màu môn | Thí nghiệm ảo, STEM |
 | Q10 | Nút Thoát màu đỏ, luôn ở góc phải thanh tiêu đề | Mọi màn hình mở từ một danh mục |
 | Q11 | Thiết bị dạng thẻ 3D, mặt sau có tên, mục đích, thông số kỹ thuật | Thí nghiệm ảo, STEM |
@@ -63,6 +63,7 @@ Mục lục: 1 Phạm vi · 2 Quyết định đã chốt · 3 Nền tảng (mà
 | Q21 | ToánPad nhận `2,5`, dùng `;` để ngăn các số; có Khối tô bóng; hình đưa vào đề luôn là kiểu SGK | ToánPad |
 | Q22 | Hình khai triển chỉ bật, tắt trong nút **Hiển thị**, không có nút riêng trên hình | ToánPad |
 | Q23 | Trên Trang chủ, nhóm hai thẻ trải rộng, tên nhóm nằm giữa phần còn lại | Trang chủ |
+| Q24 | Bỏ nút “Xóa bàn” | Thí nghiệm ảo, STEM |
 
 ## 3. Nền tảng
 
@@ -320,7 +321,7 @@ An Yênnn yêu cầu lấy **hình thật của phân hệ**, thay bộ HM-01 đ
 
 1. **Danh mục:** thanh lọc (Tìm bài, Môn, Lớp, Chủ đề), Bài đã lưu trên máy này, các nhóm Lớp 6 đến 12. Nút “Về bàn thí nghiệm”, “Tự lắp thí nghiệm”.
 2. **Bài dựng sẵn:** thanh tiêu đề, thanh 3 bước, YCCĐ, ba cột (Thiết bị · Hóa chất · Quy trình | bàn | thông số và số liệu).
-3. **Tự lắp:** bàn trống, chọn Môn rồi Chủ đề; kho mở ở cột trái. Đổi chủ đề thì bàn cũ giữ nguyên trong lần tự lắp đó.
+3. **Tự lắp:** bàn trống, chọn Môn rồi Chủ đề; kho mở ở cột trái. Đổi chủ đề thì bàn cũ giữ nguyên trong lần tự lắp đó. Không có nút “Xóa bàn” (Q24): muốn bắt đầu lại thì Thoát, bấm “Tự lắp thí nghiệm” rồi chọn chủ đề là được bàn trống; muốn bỏ một thiết bị thì chọn nó rồi xóa.
 
 ### 6.2. Quyền thao tác
 
@@ -360,24 +361,24 @@ An Yênnn đã duyệt cả 163 thiết bị: 54 Đạt, 109 Sửa (Vật lí 34
 | Ghi chú “là phần mở rộng của mô phỏng” | Hiện ở phần Khoảng chỉnh trong mô phỏng | Đợt 2 |
 | “Căn cứ”, “cần xác nhận nguồn” | Giữ trong tài liệu, không hiện cho học sinh | Đã lưu |
 
-**Ý kiến chạm tới mô hình, cần An Yênnn quyết định trước đợt 2.** Đề xuất ở cột phải; chưa trả lời thì giữ mô hình như cũ.
+**Ý kiến chạm tới mô hình: An Yênnn đã quyết định 25/12/2026, làm ở đợt 2.**
 
-| # | Thiết bị | Vấn đề | Đề xuất |
+| # | Thiết bị | Vấn đề | Quyết định |
 |---|---|---|---|
 | M1 | Lực kế, vật nặng, cốc chất lỏng | Vật sắt, đồng 100 cm³ nặng 7,7 N và 8,8 N, vượt lực kế 5 N | Sắt, đồng chỉ chọn tới 50 cm³ |
 | M2 | Dây đun điện | 10 – 200 W, oát kế chỉ đo tới 75 W | Giới hạn 10 – 75 W; bài đã lưu trên 75 W đưa về 75 W |
 | M3 | Giá treo lò xo; con lắc lò xo | Thông tư: 3 – 4 N/m; mô phỏng từ 20 và 5 N/m | Mở khoảng dưới tới 3 N/m |
-| M4 | Máy phát âm tần; dao động kí và nguồn âm | Mô phỏng tới 2000 Hz, Thông tư tới 1000 Hz | Giữ, ghi là phần mở rộng |
+| M4 | Máy phát âm tần; dao động kí và nguồn âm (Vật lí) | Mô phỏng tới 2000 Hz, Thông tư tới 1000 Hz | Giới hạn 1000 Hz; bài đã lưu trên 1000 Hz đưa về 1000 Hz. Chỉ áp dụng cho hai thiết bị này |
 | M5 | Quả nặng treo | “Lực kéo bằng trọng lượng quả nặng” sai khi hệ có gia tốc | Chỉ sửa câu ở mô tả và gợi ý của sổ đo: trọng lượng quả nặng là lực làm cả hệ chuyển động. Đã xem mã: mô hình tính gia tốc theo khối lượng cả hệ nên đúng, không phải sửa |
 | M6 | Lăng kính | Góc 45° là tam giác cân, chưa phải vuông cân | Thêm lựa chọn lăng kính vuông cân |
 | M7 | Đèn laser | Chùm 5 tia, Thông tư 4 tia | Đổi thành 4 tia |
-| M8 | Pin điện hóa | Thiếu điện cực than chì | Bổ sung |
-| M9 | Thử thành phần tế bào | Sudan III không có trong danh mục | Đổi sang phép thử nhũ tương với ethanol |
-| M10 | Enzyme tiêu hóa; tim ếch | NaOH thay cho NaHCO₃; Ringer thay cho NaCl 0,65 % | Đổi theo danh mục |
+| M8 | Pin điện hóa | Thiếu điện cực than chì | Bổ sung điện cực trơ than chì, có cách tính và giải thích riêng |
+| M9 | Thử thành phần tế bào | Sudan III không có trong danh mục | Đổi sang phép thử nhũ tương với ethanol, bỏ Sudan III |
+| M10 | Enzyme tiêu hóa; tim ếch | NaOH thay cho NaHCO₃; Ringer thay cho NaCl 0,65 % | Đổi cả hai theo danh mục; tính lại pH của bài enzyme |
 | M11 | Kính hiển vi | Thiếu thị kính 16×; quan sát vi khuẩn bằng vật kính 40× khó rõ | Thêm thị kính 16×; tiêu bản vi khuẩn dùng 100× với dầu soi |
-| M12 | Bộ pha dung dịch | Nhiệm vụ 250 mL, danh mục chỉ có bình định mức 100 mL | Đổi nhiệm vụ thành 100 mL |
-| M13 | Tiêu bản phân bào | Thiếu tiêu bản châu chấu đực | Bổ sung ở đợt sau |
-| M14 | Bể thủy sinh; máy đo huyết áp | Chưa có pH, CO₂; chưa đo nhịp thở | Bổ sung ở đợt sau |
+| M12 | Bộ pha dung dịch | Nhiệm vụ 250 mL, danh mục chỉ có bình định mức 100 mL | Đổi nhiệm vụ thành 100 mL, tính lại khối lượng cần cân và đáp án |
+| M13 | Tiêu bản phân bào | Thiếu tiêu bản châu chấu đực | **Làm ở đợt 2**: thêm tiêu bản, hình các kì giảm phân |
+| M14 | Bể thủy sinh; máy đo huyết áp | Chưa có pH, CO₂; chưa đo nhịp thở | **Làm ở đợt 2**: thêm mô hình pH, CO₂ và nhịp thở |
 
 Những chỗ này đổi số liệu nên phải sửa kèm kiểm thử của môn, và không làm hỏng bài đã lưu.
 
@@ -386,7 +387,7 @@ Những chỗ này đổi số liệu nên phải sửa kèm kiểm thử của 
 ![Danh mục STEM](ban-chot/anh/11-stem-danh-muc.webp)
 ![Bài STEM](ban-chot/anh/12-stem.webp)
 
-Dùng chung bàn, kho, thẻ 3D, khóa lắp ráp với Thí nghiệm ảo. 52 bài (THCS 24, THPT 28), 66 thiết bị, 4 nhóm bàn, 3 dự án mẫu.
+Dùng chung bàn, kho, thẻ 3D với Thí nghiệm ảo; không khóa lắp ráp. 52 bài (THCS 24, THPT 28), 66 thiết bị, 4 nhóm bàn, 3 dự án mẫu.
 
 ### 7.1. Màn hình đầu
 
@@ -405,15 +406,16 @@ Thanh tiêu đề có hàng thẻ ba mục: **Xưởng thiết kế** · **Danh 
 - Thanh 4 bước: Chọn đề tài → Thiết kế → Chế tạo và chạy thử → Đánh giá, cải tiến.
 - Cột trái chỉ có **Thiết bị**, không hiện mục Hóa chất vì STEM không có hóa chất nào.
 - Quy trình, Kịch bản, Báo cáo, Kết thúc và xem đáp án hiện chỉ có ở Thí nghiệm ảo (mã đang loại STEM ra). Đợt này **không thêm** cho STEM vì đó là tính năng mới, cần nội dung riêng cho 52 bài.
-- Thanh tiêu đề có “Tự thiết kế” và Thoát; nút “Lắp thêm thiết bị” chỉ có khi khóa lắp ráp (câu C1, mục 12.2). Lưu, Chụp vào NoteMath, Làm lại từ đầu ở thanh trên bàn.
+- Thanh tiêu đề có “Tự thiết kế” và Thoát. Mở bài là thêm, xóa, nối thiết bị được ngay, không có nút “Lắp thêm thiết bị”. Lưu, Chụp vào NoteMath ở thanh trên bàn; không có nút “Xóa bàn” (Q24).
+- Muốn về bài gốc: Thoát rồi mở lại bài từ danh mục. Bấm “Tự thiết kế” thì được bàn trống.
 - Cột phải: thông số thiết bị, Thu nhận dữ liệu (Bắt đầu ghi, Dừng, Tốc độ), số liệu, **Đạt / Chưa đạt**, **Yêu cầu nâng cao (THPT)**.
 - Dải liên kết “Nguyên lí → Mô phỏng”, “Đo thử → Thí nghiệm ảo”, “Khảo sát trong ToánPad”: nút TP8 loại `.go`, đặt đầu cột phải.
 - Nút Bản vẽ kĩ thuật ở khung thông số, hộp bản vẽ theo TP14 (7 sản phẩm).
-- Bài mẫu cố ý “Chưa đạt” để học sinh cải tiến: **giữ nguyên**, vì cải tiến bằng cách chỉnh thông số vẫn làm được khi khóa lắp ráp.
+- Bài mẫu cố ý “Chưa đạt” để học sinh cải tiến: **giữ nguyên**, học sinh cải tiến bằng cách chỉnh thông số hoặc thêm thiết bị.
 
-### 7.3. Khóa lắp ráp có an toàn không
+### 7.3. Không khóa lắp ráp
 
-Đã mở cả 52 bài: không bài nào thiếu dây cần thiết. Các cực còn trống chỉ là cổng dự phòng của bộ thu nhận dữ liệu, bo vi điều khiển và camera AI. Vì vậy khóa thêm thiết bị và nối dây không làm bài nào không chạy được. Kiểm thử sẽ chạy lại toàn bộ 52 bài ở trạng thái khóa.
+An Yênnn quyết định 25/12/2026, thay câu trả lời số 4 ngày 24/12. Kiểm thử phải chắc rằng sau khi thêm, xóa thiết bị, mở lại bài từ danh mục vẫn ra đúng bài gốc.
 
 ### 7.4. Tự lắp
 
@@ -514,7 +516,7 @@ Mỗi lỗi thêm một mục kiểm thử. Còn sót khi giao diện là tiến
 | Tinh thể, phức chất | Khung ô mạng kim loại, ion ở xa nhạt dần, liên kết cho – nhận ngắt đoạn |
 | Màu nguyên tố | Cùng tông với Mô phỏng: C xám đen, O đỏ, N xanh dương, Cl xanh lá |
 
-Chỉ số dưới trong câu YCCĐ (CO2, BF3, sp2) là câu C2 ở mục 12.2.
+Câu YCCĐ viết đúng chỉ số: CO2 → CO₂, BF3 → BF₃, sp2 → sp² và các chỗ tương tự; chỉ đổi cách viết, giữ nguyên văn chương trình (quyết định 25/12).
 
 ### 8.5. ToánPad
 
@@ -572,7 +574,7 @@ Bản mẫu viết theo cách chồng lên giao diện cũ (`gdc`, `gdm`) để 
 |---|---|
 | `modules/giao_dien/` (mới, `order` 12, cần `core`) | `token.css` (một nguồn cho màu, chữ), `view.html` (CSS TP1 – TP18), `dieu_khien.js` (`GX`), `the.js` (`THE`: thanh lọc, lưới thẻ, danh sách nổi), `truot.js` (hiệu ứng trượt), `en.js` |
 | `modules/trangchu/` (mới, `order` 98, chỉ cần `core`) | `trangchu.js`, `view.html`, `en.js`, hình ở mục `kem`. Bản mẫu đang cần `gdc` và ba phân hệ để đếm số bài; bản thật phải kiểm tra trước khi đọc |
-| `modules/labcore/kho.js` | `KHO`: khóa lắp ráp, thẻ 3D, mặt sau, đầu khung thông số – dùng cho cả hai phân hệ thí nghiệm |
+| `modules/labcore/kho.js` | `KHO`: khóa lắp ráp (chỉ Thí nghiệm ảo bật), thẻ 3D, mặt sau, đầu khung thông số – dùng cho cả hai phân hệ thí nghiệm |
 | `modules/labcore/danh_muc.js` | Ba màn hình Danh mục / Bài / Tự lắp, nhận cấu hình bộ lọc và dữ liệu của từng phân hệ |
 | `modules/thinghiem/`, `modules/stem/` | Cấu hình bộ lọc riêng |
 | `modules/ly|hoa|sinh|stem/muc_dich.js` | Mục đích thiết bị đặt trong module của môn |
@@ -611,8 +613,8 @@ Mỗi đợt có bản xem trước để An Yênnn duyệt rồi mới sang đ�
 |---|---|---|---|
 | 0 | Duyệt nội dung Trang chủ, 163 thiết bị; chốt giao diện, hình vẽ trên bản xem trước | — | **Xong 25/12/2026** |
 | 1 | Module `giao_dien`, token chung, cờ, khung trang, Cài đặt, Góp ý, Hướng dẫn; build.py và build.ps1; **Trang chủ** (mục 5b) | 0 | Thanh phân hệ, hộp thoại, Trang chủ so với bản chốt |
-| 2 | Thí nghiệm ảo: chuyển bản chốt thành mã chính thức, bộ vẽ `V3` và hình ba môn (3.4), phần còn thiếu 6.4, nội dung thiết bị 6.5 | 1, quyết định M1 – M14 | So với bản chốt |
-| 3 | Thí nghiệm STEM, hình STEM | 2, câu C1 | Ba mục màn hình đầu, bài khóa / tự lắp |
+| 2 | Thí nghiệm ảo: chuyển bản chốt thành mã chính thức, bộ vẽ `V3` và hình ba môn (3.4), phần còn thiếu 6.4, nội dung thiết bị và M1 – M14 (6.5) | 1 | So với bản chốt; số liệu của M8, M10, M13, M14 |
+| 3 | Thí nghiệm STEM, hình STEM | 2 | Ba mục màn hình đầu, bài mẫu, Tự thiết kế |
 | 4 | Mô phỏng, Cấu trúc phân tử, hình vẽ của cả hai, hai lỗi ở 8.3 | 2 (cần bộ vẽ `V3`) | Danh mục 91 thẻ, cột công cụ Dựng |
 | 5 | ToánPad, Giả lập máy tính, khung bên cạnh | 1 | 8 thẻ, khung hẹp |
 | 6 | NoteMath, Soạn đề, Video | 1, 5 | Thanh công cụ, giấy và tệp xuất không đổi |
@@ -643,7 +645,7 @@ Mỗi đợt có bản xem trước để An Yênnn duyệt rồi mới sang đ�
 | `t_thietbi.js` | Mặt sau thẻ khớp `duyet-thiet-bi.json`; không còn thuật ngữ cũ |
 | `t_danhmuc.js` | Lọc, tìm, số lượng, thẻ đủ ảnh và YCCĐ cho Thí nghiệm ảo, STEM, Mô phỏng |
 | `t_tulap.js` | 40 mục thao tác chuột của bản chốt, chạy cho cả STEM |
-| `t_khoa.js` | 131 + 52 bài ở trạng thái khóa: chạy được, không thêm / xóa / nối được |
+| `t_khoa.js` | 131 bài Thí nghiệm ảo ở trạng thái khóa: chạy được, không thêm / xóa / nối được. 52 bài STEM: thêm được, mở lại ra bài gốc. Hai phân hệ không có nút “Xóa bàn” |
 | `t_xuat_khongdoi.js` | PDF, Word, PNG, SVG, KHBD, báo cáo trước và sau đổi giao diện giống nhau |
 
 ### 11.3. Kết quả trên bản xem trước (25/12/2026)
@@ -676,7 +678,7 @@ iPad Safari (kính, bút cảm ứng, hình công cụ đi theo mũi bút, kéo 
 | 1 | Màu tag Toán, KHTN, Công nghệ, Tin học | Theo bảng 3.1: hồng đậm, xanh ngọc, nâu, xám đá |
 | 2 | Mô phỏng bỏ danh sách khi đã mở một mục | Bỏ, danh sách chỉ ở màn hình đầu |
 | 3 | Cấu trúc phân tử giữ cột thư viện | Giữ |
-| 4 | STEM khóa lắp ráp ở bài mẫu | Khóa cả 52 bài, có nút “Lắp thêm thiết bị” |
+| 4 | STEM khóa lắp ráp ở bài mẫu | ~~Khóa cả 52 bài, có nút “Lắp thêm thiết bị”~~ Đổi ngày 25/12: không khóa, xem 12.2 |
 | 5 | Mục Hóa chất ở STEM | **Ẩn hẳn** ở STEM. Thí nghiệm ảo vẫn hiện và báo “Không có hóa chất” |
 | 6 | Cách bật giao diện mới | Một lần, khi đã duyệt đủ mọi phân hệ |
 | 7 | Duyệt câu “Mục đích” của thiết bị | Đã duyệt qua bảng Excel 25/12/2026, mục 6.5 |
@@ -686,14 +688,15 @@ Trang chủ (25/12/2026): An Yênnn chốt giao diện sau khi duyệt bảng n�
 
 25/12/2026: An Yênnn duyệt lần lượt hình vẽ ba môn, hình STEM, 91 mô phỏng, hình phân tử, NoteMath và ToánPad, rồi chốt giao diện Trang chủ và các phân hệ.
 
-### 12.2. Còn chờ An Yênnn
+### 12.2. Quyết định bổ sung (25/12/2026)
 
-| # | Câu hỏi | Vì sao phải hỏi | Chưa trả lời thì |
-|---|---|---|---|
-| C1 | Bài STEM dựng sẵn có khóa lắp ráp không? | Câu 4 ở trên chọn khóa cả 52 bài, có nút “Lắp thêm thiết bị”. Bản xem trước vừa chốt lại cho thêm thiết bị ngay, để học sinh cải tiến sản phẩm | Theo câu 4: khóa, có nút “Lắp thêm thiết bị” |
-| C2 | Đổi CO2, BF3, sp2 trong YCCĐ của Cấu trúc phân tử thành CO₂, BF₃, sp²? | Đây là câu trích chương trình; chỉ đổi cách viết chỉ số | Giữ nguyên |
-| C3 | Nút “Cài ngay”, “⋯” che chữ trên thân máy fx-580VN X | Nút của bản BITEX, không sửa ở đây được | Giữ nguyên, báo BITEX |
-| M1 – M14 | Mô hình thiết bị (mục 6.5), trừ M5 | Đổi số liệu | Giữ mô hình cũ |
+| Câu hỏi | Trả lời |
+|---|---|
+| Bài STEM dựng sẵn có khóa lắp ráp không? | Không khóa, giữ như bản xem trước; **bỏ nút “Xóa bàn”** ở cả Thí nghiệm ảo và STEM |
+| Đổi CO2, BF3, sp2 trong YCCĐ thành CO₂, BF₃, sp²? | Đổi |
+| M1 – M4, M6 – M14 | Ghi ở mục 6.5. Khác đề xuất ban đầu: M4 giới hạn 1000 Hz; M13, M14 làm ngay ở đợt 2 |
+
+Nút “Cài ngay”, “⋯” che chữ trên thân máy fx-580VN X là nút của bản BITEX, cần BITEX sửa.
 
 ## 13. Rủi ro
 
@@ -716,4 +719,4 @@ Trang chủ (25/12/2026): An Yênnn chốt giao diện sau khi duyệt bảng n�
 
 ## 14. Không làm trong spec này
 
-Mô hình 3D thật xoay 360° cho từng thiết bị; thêm bài, thiết bị, phân tử mới; đổi nội dung chương trình; đổi giao diện bên trong máy tính BITEX.
+Mô hình 3D thật xoay 360° cho từng thiết bị; thêm bài, thiết bị, phân tử mới ngoài các mục đã duyệt ở 6.5; đổi nội dung chương trình; đổi giao diện bên trong máy tính BITEX.
