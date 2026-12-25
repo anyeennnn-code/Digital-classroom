@@ -4,17 +4,17 @@ Theo kế hoạch 7 đợt đã chốt ở [SPEC-GIAO-DIEN-MOI.md](SPEC-GIAO-DIE
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 23:27 ngày 25/12/2026. Đã xong **17 / 72 việc**.
+Cập nhật 23:32 ngày 25/12/2026. Đã xong **18 / 72 việc**.
 
 - 🟨 **AI đang làm:** chưa có việc nào
-- **Chờ An Yênnn:** **1.12** Duyệt đợt 1
-- **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
+- **Chờ An Yênnn:** không có
+- **AI làm được tiếp ngay:** **2.1** Danh mục 131 bài: bộ lọc, thẻ có hình (6.1, 9.4); **2.4** Hình vẽ mới Hóa học, Vật lí, Sinh học (3.4); **5.1** ToánPad: đầu trang 8 thẻ, thanh công cụ một hàng (8.5)
 - 🟥 **Kẹt:** **5.7** Nút “Cài ngay”, “⋯” che chữ trên thân máy fx-580VN X
 
 | Đợt | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
 |---|---|--:|--:|--:|--:|--:|---|
 | 0 | Chốt thiết kế | 0 | 0 | 6 | 0 | 0 | 🟩🟩🟩🟩🟩🟩 |
-| 1 | Nền tảng, khung trang, Trang chủ | 1 | 0 | 11 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ |
+| 1 | Nền tảng, khung trang, Trang chủ | 0 | 0 | 12 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | 2 | Thí nghiệm ảo | 13 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
 | 3 | Thí nghiệm STEM | 6 | 0 | 0 | 2 | 0 | 🟦🟦⬜⬜⬜⬜⬜⬜ |
 | 4 | Mô phỏng, Cấu trúc phân tử | 7 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜⬜ |
@@ -60,7 +60,7 @@ Cập nhật 23:27 ngày 25/12/2026. Đã xong **17 / 72 việc**.
 | 🟩 | 1.9 | Bản tiếng Anh cho Trang chủ và chữ mô tả hình | Không còn chữ tiếng Việt ngoài chữ trong hình | AI | 1.8 | 25/12/2026. Đã dịch, `t_trangchu.js` kiểm tra ở 1366 và 390 px |
 | 🟩 | 1.10 | Sửa `build.ps1` cho khớp `build.py` (9.2) | Hai công cụ dựng ra cùng kết quả | AI | 1.3 | 25/12/2026. Đã chạy PowerShell 7.4: `toanpad.html` giống từng byte, `index.html` chỉ khác khoảng trắng trong một danh sách |
 | 🟩 | 1.11 | Chạy toàn bộ kiểm thử, gửi bản xem trước | Không có lỗi mới so với trước | AI | 1.6, 1.7, 1.8, 1.9, 1.10 | 25/12/2026. 80 lượt kiểm thử cũ, không có lỗi mới; `t_tour.js`, `t_notemath_gd6.js`, `t_soande_c.js` có mục hỏng từ trước, `t_toanpad_3d.js`, `t_toanpad_oxyz.js` lúc đạt lúc không trên cả bản cũ. [Bản xem trước](https://claude.ai/artifact/2ufkydp529HmLRoMmELSYH) |
-| ⬜ | 1.12 | Duyệt đợt 1 | An Yênnn đồng ý | An Yênnn | 1.11 | |
+| 🟩 | 1.12 | Duyệt đợt 1 | An Yênnn đồng ý | An Yênnn | 1.11 | 25/12/2026. Mặt sau thẻ giữ màu xanh, không đổi sang cam |
 
 ## Đợt 2. Thí nghiệm ảo
 
