@@ -443,12 +443,16 @@ iPad Safari (kính, bút cảm ứng, kéo thiết bị), máy chiếu ở lớp
 
 ## 12b. Đề xuất Trang chủ (25/12/2026, chờ An Yênnn duyệt)
 
-Bản mẫu: `ban-chot/trangchu/`, kiểm thử `ban-chot/kiem_thu_trang_chu.js` (52 mục). Địa chỉ `#trang-chu`, đứng đầu `VIEWS`; đường dẫn các phân hệ giữ nguyên.
+Bản mẫu: `ban-chot/trangchu/`, kiểm thử `ban-chot/kiem_thu_trang_chu.js` (58 mục). Địa chỉ `#trang-chu`, đứng đầu `VIEWS`; đường dẫn các phân hệ giữ nguyên.
 
 - Phần mở đầu: tên trang (BITEX trắng, EduHub vàng, đường sóng cam tự vẽ), câu giới thiệu do An Yênnn soạn, hình dụng cụ bấm được. Không có ô tìm (An Yênnn bỏ ngày 25/12/2026).
 - Thanh ngang chỉ ở Trang chủ, hiện bốn nhóm thay cho danh sách phân hệ, giữ viên màu trượt. Bấm nhóm thì cuộn tới vùng của nhóm và nháy viền; cuộn tay thì viên màu chạy theo. Trong từng phân hệ vẫn là thanh dọc (chờ xác nhận).
 - Bốn nhóm, mỗi nhóm một vùng: Giảng dạy (NoteMath, **Soạn đề**, Video) · Tính toán (ToánPad, Giả lập máy tính) · Thí nghiệm (Thí nghiệm ảo, STEM) · Mô phỏng (Mô phỏng, Cấu trúc phân tử). Soạn đề chưa có trong yêu cầu của An Yênnn, tạm xếp vào Giảng dạy. Tên nhóm, thẻ có hiệu ứng khi cuộn tới.
 - Ảnh thẻ là ảnh động quay từ phân hệ thật (`quay_anh_dong.js`, WebP 560 × 350, tổng khoảng 0,7 MB), chỉ tải khi thẻ vào màn hình; máy bật giảm chuyển động thì hiện ảnh tĩnh.
+- Thẻ phân hệ là thẻ 3D: rê chuột thì nghiêng, nút Thông tin lật sang mặt sau (mục đích, tính năng nổi bật, nút Mở phân hệ và Quay lại); mỗi lúc một thẻ lật, Esc lật về.
+- Tên nhóm hiện lần lượt từng chữ cái khi cuộn tới; không có đường sóng cam dưới tên nhóm.
+- Hộp Góp ý theo giao diện mới, dùng chung mọi phân hệ (CSS cuối `ban-chot/trangchu/view.html`); câu hỏi, cách gửi giữ nguyên.
+- Cài đặt: chọn xong ngôn ngữ hoặc giao diện thì tự đóng, ở mọi phân hệ.
 - Điểm nổi bật: đường đi của số liệu Đo → Tính → Vẽ → Ghi, và bốn ý ngắn.
 - Khi làm thật: ảnh động để ở mục `kem`, số bài đếm từ dữ liệu, tiếng Anh, hướng dẫn lần đầu; phân hệ tắt thì tự ẩn thẻ.
 - Cần chốt: chỗ của Soạn đề; mở trang vào Trang chủ mỗi lần hay chỉ lần đầu.
