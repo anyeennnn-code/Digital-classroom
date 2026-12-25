@@ -627,6 +627,11 @@ html.tpui .sheet{border-color:color-mix(in srgb,var(--mod) 25%,var(--line))}
 html.tpui #solidList .ttl{color:var(--accent);font-weight:700}
 html.tpui .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 </style>
+<style><!--TOKEN--></style>
+<script>/* giao diện mới: trang chính nạp toanpad.html#gdm khi cờ giao_dien_moi bật; gdm-d theo sáng / tối đang hiện */
+(function(){ if(location.hash!=='#gdm') return; var d=document.documentElement, m=matchMedia('(prefers-color-scheme: dark)'); d.classList.add('gdm');
+  function s(){ var t=d.dataset.theme; d.classList.toggle('gdm-d',t?t==='dark':m.matches); } s(); m.addEventListener('change',s); new MutationObserver(s).observe(d,{attributes:true,attributeFilter:['data-theme']});
+  var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap'; document.head.appendChild(l); })();</script>
 
 <div class="wrap">
 

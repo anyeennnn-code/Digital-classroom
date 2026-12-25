@@ -23,6 +23,10 @@
     p1.textContent='Trang này không được phép hiện bên trong trang web khác. This page cannot be shown inside another website.';
     a.href=location.href; a.target='_blank'; a.rel='noopener'; a.textContent='Mở trong thẻ mới / Open in a new tab'; p2.appendChild(a); b.appendChild(p1); b.appendChild(p2); document.body.appendChild(b); };
   if(document.body) add(); document.addEventListener('DOMContentLoaded',add); })();</script>
+<script>/* giao diện mới (cờ PHS_FLAGS.giao_dien_moi, mặc định tắt): gắn lớp trước khi trang hiện để không nháy màu; phông chỉ tải khi bật */
+(function(){ var f=window.PHS_FLAGS; if(!f||!f.giao_dien_moi) return; var d=document.documentElement, t=''; d.classList.add('gdm'); try{ t=JSON.parse(localStorage.getItem('phs.theme')||'""'); }catch(e){}
+  if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)) d.classList.add('gdm-d');
+  var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap'; document.head.appendChild(l); })();</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
 /* Bố cục: thanh phân hệ cố định bên trái + vùng làm việc; trang chủ là bảng ô như bản phác "Nền tảng số". */
@@ -419,6 +423,7 @@ body #bdBench button[aria-selected="true"],body #stemTab button[aria-selected="t
 /* Phiên bản 111: nút Quay lại ở đầu ToánPad, Giả lập máy tính sau khi một phân hệ gửi số liệu sang (core/app.js PHS.back) */
 #main>.view>.vhead>.phs-back{margin-left:auto;flex:none;font-weight:600}
 </style>
+<style><!--TOKEN--></style>
 
 <div class="wrap">
   <div class="shell">

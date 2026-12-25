@@ -239,6 +239,7 @@ function watchEmu(){ document.addEventListener('load',e=>{ try{ hideEmuFb(e.targ
 
 /* ----- khởi động ----- */
 function start(){ dlg=$('#fbDlg'); mountButton(); watchEmu(); if(!dlg) return;
+  if(window.GX) GX.auto('#fbDlg'); /* giao diện mới: ô chọn kiểu mới */
   dlg.addEventListener('click',PHS.guard('gopy',onClick,'hộp góp ý')); dlg.addEventListener('change',PHS.guard('gopy',onChange,'hộp góp ý'));
   dlg.addEventListener('input',PHS.guard('gopy',onInput,'hộp góp ý')); dlg.addEventListener('keydown',PHS.guard('gopy',onKey,'hộp góp ý'));
   dlg.addEventListener('mouseover',PHS.guard('gopy',onHover,'hộp góp ý')); dlg.addEventListener('mouseout',PHS.guard('gopy',onOut,'hộp góp ý'));

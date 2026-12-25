@@ -4,6 +4,7 @@
   python3 build.py --only ly       thêm dist/m_ly.html: chỉ gồm module ly và các module nó phụ thuộc (để sửa lỗi riêng)
   python3 build.py --only all      dựng m_<id>.html cho mọi module
   python3 build.py --iso           thêm dist/w_<id>.html: bản có module <id> bị chèn lỗi cú pháp (cho tests/t_iso.py)
+  python3 build.py --moi           thêm dist/moi.html, dist/w_moi.html: giao diện mới (cờ PHS_FLAGS.giao_dien_moi bật)
   BREAK=<id> python3 build.py      chèn lỗi vào module <id> ngay trong index.html (chỉ để thử, đừng xuất bản)
 """
 import os,sys,json, shutil
@@ -22,7 +23,7 @@ def load_modules():
     mods.sort(key=lambda m:(m['order'],m['id']))
     ids=[m['id'] for m in mods]; pos={k:i for i,k in enumerate(ids)}; errs=[]
     for m in mods:
-        for f in m['files']+([m['html']] if m.get('html') else [])+([m['toanpad']['trang']]+m['toanpad']['nguon'] if m.get('toanpad') else []):
+        for f in m['files']+([m['html']] if m.get('html') else [])+([m['token']] if m.get('token') else [])+([m['toanpad']['trang']]+m['toanpad']['nguon'] if m.get('toanpad') else []):
             if not os.path.isfile(os.path.join(m['dir'],f)): errs.append(f'{m["id"]}: thiếu tệp {f}')
         for dep in m['deps']:
             if dep not in pos: errs.append(f'{m["id"]}: phụ thuộc module không tồn tại "{dep}"')
@@ -48,7 +49,7 @@ def toanpad(mods):
     # ToánPad: ghép src/trang.html với các tệp .js trong src/ (thứ tự theo module.json) thành một trang
     m=next(x for x in mods if x['id']=='toanpad'); t=m['toanpad']
     js=''.join(open(os.path.join(m['dir'],f),encoding='utf-8').read() for f in t['nguon'])
-    return open(os.path.join(m['dir'],t['trang']),encoding='utf-8').read().replace('<!--MA_TOANPAD-->','<script>'+js+'</script>')
+    return open(os.path.join(m['dir'],t['trang']),encoding='utf-8').read().replace('<!--TOKEN-->',token(mods)).replace('<!--MA_TOANPAD-->','<script>'+js+'</script>')
 
 def script(m,broken):
     js=''.join('\n/* ---- '+m['id']+'/'+f+' ---- */\n'+code(m,f) for f in m['files'])
@@ -75,8 +76,12 @@ POST='''<script>
 </script>
 '''
 
+def token(mods):
+    # bộ màu, chữ của giao diện mới (mục "token" trong module.json của giao_dien): chèn cùng một tệp vào index.html và toanpad.html
+    return ''.join(open(os.path.join(m['dir'],m['token']),encoding='utf-8').read() for m in mods if m.get('token'))
+
 def page(mods,broken=''):
-    shell=open('shell.html',encoding='utf-8').read()
+    shell=open('shell.html',encoding='utf-8').read().replace('<!--TOKEN-->',token(mods))
     views=''.join(open(os.path.join(m['dir'],m['html']),encoding='utf-8').read() for m in mods if m.get('html'))
     meta=json.dumps([[m['id'],m['name'],m.get('view')] for m in mods],ensure_ascii=False)
     pre='<script>\nwindow.__MOD={}; window.__DEPFAIL={};\n</script>\n'
@@ -89,6 +94,9 @@ def main():
     out=page(mods,os.environ.get('BREAK',''))
     open('dist/index.html','w',encoding='utf-8').write(out)
     open('dist/w.html','w',encoding='utf-8').write(wrap(out))
+    if '--moi' in args: # bản xem trước giao diện mới: cùng trang, cờ bật sẵn
+        bat='<script>window.PHS_FLAGS={giao_dien_moi:true};</script>\n'
+        open('dist/moi.html','w',encoding='utf-8').write(bat+out); open('dist/w_moi.html','w',encoding='utf-8').write(wrap(bat+out))
     open('dist/_all.js','w',encoding='utf-8').write('"use strict";\n'+''.join(code(m,f) for m in mods for f in m['files']))
     open('dist/tpcore.js','w',encoding='utf-8').write(''.join(code(m,f) for m in mods if m['id']=='tinhtoan' for f in m['files']))
     open('dist/modules.json','w',encoding='utf-8').write(json.dumps([{k:m[k] for k in ('id','name','order','view','deps','files','tests')} for m in mods],ensure_ascii=False,indent=1))

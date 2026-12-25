@@ -12,7 +12,7 @@ const DOCK=(function(){
   const themeNow=()=>window.THEME?THEME.get():(document.documentElement.getAttribute('data-theme')||'system');
   function tpLoad(){ const f=T(); if(!f||f.getAttribute('src')) return;
     f.addEventListener('load',()=>{ post({ toanpad:'lang', lang:window.I18N?I18N.lang():'vi' }); post({ toanpad:'theme', theme:themeNow() }); });
-    f.setAttribute('src','toanpad.html'); }
+    f.setAttribute('src',TPSRC); }
   function calcIn(){ const s=document.getElementById('v-may-tinh'); if(!s) return false;
     if(s.parentNode!==C()){ if(!home){ home=document.createComment('v-may-tinh'); s.parentNode.insertBefore(home,s); } C().appendChild(s); }
     s.hidden=false; if(ONSHOW['may-tinh']) try{ ONSHOW['may-tinh'](); }catch(e){ PHS.err('calc',e,'mở bên cạnh NoteMath'); } return true; }

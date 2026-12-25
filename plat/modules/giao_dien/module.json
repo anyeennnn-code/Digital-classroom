@@ -1,0 +1,12 @@
+{
+ "id": "giao_dien",
+ "name": "Giao diện mới",
+ "order": 12,
+ "desc": "Giao diện mới (docs/giao-dien/SPEC-GIAO-DIEN-MOI.md), bật bằng cờ PHS_FLAGS.giao_dien_moi (mặc định tắt; tắt thì module không làm gì). token.css: một nguồn màu, chữ cho trang chính và ToánPad; view.html: CSS thành phần TP1 – TP18 và khung trang; khung.js: thanh phân hệ, đầu phân hệ, sáng / tối (window.GD); dieu_khien.js: danh sách chọn, nhóm nút, thanh trượt (window.GX); the.js: thanh lọc và lưới thẻ (window.THE).",
+ "view": null,
+ "html": "view.html",
+ "token": "token.css",
+ "files": ["khung.js", "dieu_khien.js", "the.js", "en.js"],
+ "deps": ["core"],
+ "tests": ["tests/t_giaodien.js"]
+}

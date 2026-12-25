@@ -1,0 +1,21 @@
+<!-- Mẫu đủ 18 thành phần dùng chung (SPEC-GIAO-DIEN-MOI.md mục 4) cho tests/t_giaodien.js; chèn vào một phân hệ rồi chụp, đo -->
+<div id="tp" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:6px">
+<div class="card gx-hep" style="padding:16px"><h3>Điều khiển</h3>
+ <div class="row"><label class="lab" for="tp4">Vật liệu dây</label><select id="tp4"><option>Đồng</option><option>Nhôm hợp kim chịu lực</option><option>Constantan</option><option>Nikelin</option><option>Sắt mạ kẽm</option></select></div>
+ <div class="row"><label class="lab" for="tp5">Loại mạch</label><select id="tp5"><option value="a">Nối tiếp</option><option value="b">Song song</option></select></div>
+ <div class="ctl"><label for="tp6">Hiệu điện thế</label><input type="range" id="tp6" min="0" max="12" step="1" value="6"><output>6 V</output></div>
+ <label class="row"><input type="checkbox" class="gx-t" id="tp7" checked> Hiện đường sức</label>
+ <select id="tp4t" disabled aria-label="Tắt"><option>Đang tắt</option><option>Khác</option><option>Khác nữa để dài hơn</option></select>
+ <div class="row" id="tp8"><button class="btn">Thường</button><button class="btn pri">Ghi số đo</button><button class="btn go">Mở trong ToánPad</button><button class="btn del">Xóa bảng</button><button class="btn" aria-pressed="true">Đang bật</button><button class="btn" disabled>Đang tắt</button></div></div>
+<div class="card" style="padding:16px"><h3>Hiển thị</h3>
+ <div class="gd-tab" role="tablist" id="tp12"><button role="tab" aria-selected="true">Thiết bị</button><button role="tab" aria-selected="false">Hóa chất</button><button role="tab" aria-selected="false">Quy trình</button></div>
+ <div class="kv" id="tp15" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0"><div><span>Hiệu điện thế</span><b>6,02 V</b></div><div><span>Cường độ dòng điện</span><b>0,301 A</b></div></div>
+ <table class="t" id="tp16"><thead><tr><th>Lần đo</th><th>U (V)</th><th>I (A)</th></tr></thead><tbody><tr><td>1</td><td>2,01</td><td>0,100</td></tr><tr><td>2</td><td>4,02</td><td>0,201</td></tr></tbody></table>
+ <div class="gd-trong" id="tp18"><b>Bàn thí nghiệm đang trống</b><span>Chọn môn và chủ đề ở phía trên để lấy thiết bị.</span></div></div>
+<div class="bsteps" id="tp10" style="grid-column:1/-1"><span class="bs done"><i>✓</i>Chọn bài</span><span class="bs-line"></span><span class="bs now"><i>2</i>Đo và ghi số liệu</span><span class="bs-line"></span><span class="bs"><i>3</i>Kết luận</span></div>
+<details class="gd-yc" id="tp11" open style="grid-column:1/-1"><summary>Yêu cầu cần đạt</summary><ol><li><b>Đo được</b> cường độ dòng điện và hiệu điện thế bằng dụng cụ thực hành.</li><li><b>Tính được</b> điện trở tương đương của đoạn mạch một chiều nối tiếp.</li></ol></details>
+<div class="gd-lat"><strong>Ampe kế</strong><p>Mắc nối tiếp với dụng cụ cần đo.</p><button class="gd-i" type="button">Thông tin</button></div>
+<div class="gd-sau"><b>Ampe kế</b><dl><dt>Mục đích</dt><dd>Đo cường độ dòng điện.</dd><dt>Thông số kĩ thuật</dt><dd>Giới hạn đo 1 A, độ phân giải 1 mA.</dd></dl></div>
+<div id="tpLuoi" style="grid-column:1/-1"><i id="tpNeo"></i></div>
+<dialog class="gd-hop" id="tp14"><header><h2>Báo cáo thí nghiệm</h2><button class="btn del" onclick="this.closest('dialog').close()">Đóng</button></header><p>Nội dung hộp thoại.</p></dialog>
+</div>

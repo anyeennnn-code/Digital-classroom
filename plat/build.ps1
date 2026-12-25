@@ -3,8 +3,9 @@
 #   powershell -File build.ps1 -Only ly        thêm dist/m_ly.html (chỉ module ly và các module nó cần)
 #   powershell -File build.ps1 -Only all       m_<id>.html cho mọi module
 #   powershell -File build.ps1 -Iso            thêm dist/w_<id>.html (module <id> bị chèn lỗi) cho tests/t_iso.py
+#   powershell -File build.ps1 -Moi            thêm dist/moi.html, dist/w_moi.html (giao diện mới, cờ bật sẵn)
 #   powershell -File build.ps1 -Break ly       chèn lỗi vào module ly ngay trong index.html (chỉ để thử)
-param([string]$Only='', [switch]$Iso, [string]$Break=$env:BREAK)
+param([string]$Only='', [switch]$Iso, [switch]$Moi, [string]$Break=$env:BREAK)
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 $U8=New-Object Text.UTF8Encoding $false
@@ -25,7 +26,7 @@ foreach($d in Get-ChildItem modules -Directory | Sort-Object Name){
 $mods=@($mods | Sort-Object @{e={[int]$_.order}},@{e={$_.id}})
 $ids=@($mods | % { $_.id }); $errs=@()
 foreach($m in $mods){
-  $fs=@($m.files); if($m.html){ $fs+=$m.html }; if($m.toanpad){ $fs+=$m.toanpad.trang; $fs+=@($m.toanpad.nguon) }
+  $fs=@($m.files); if($m.html){ $fs+=$m.html }; if($m.token){ $fs+=$m.token }; if($m.toanpad){ $fs+=$m.toanpad.trang; $fs+=@($m.toanpad.nguon) }
   foreach($f in $fs){ if(-not (Test-Path (Join-Path $m.dir $f))){ $errs+="$($m.id): thiếu tệp $f" } }
   foreach($dep in @($m.deps)){ $i=[array]::IndexOf($ids,$dep); if($i -lt 0){ $errs+="$($m.id): phụ thuộc module không tồn tại `"$dep`"" } elseif($i -gt [array]::IndexOf($ids,$m.id)){ $errs+="$($m.id): phụ thuộc `"$dep`" nhưng `"$dep`" nạp sau (tăng order của $($m.id))" } } }
 if($errs.Count){ throw ("Lỗi khai báo module:`n  "+($errs -join "`n  ")) }
@@ -48,8 +49,10 @@ function Script($m,$broken){
 
 $POST=(ReadU 'build.py'); $a=$POST.IndexOf("POST='''")+8; $POST=$POST.Substring($a,$POST.IndexOf("'''",$a)-$a)
 
+# bộ màu, chữ của giao diện mới (mục "token" trong module.json): chèn cùng một tệp vào index.html và toanpad.html
+function Token($ms){ $t=''; foreach($m in $ms){ if($m.token){ $t+=ReadU (Join-Path $m.dir $m.token) } }; $t }
 function Page($ms,$broken){
-  $shell=ReadU 'shell.html'; $views=''; foreach($m in $ms){ if($m.html){ $views+=ReadU (Join-Path $m.dir $m.html) } }
+  $shell=(ReadU 'shell.html').Replace('<!--TOKEN-->',(Token $ms)); $views=''; foreach($m in $ms){ if($m.html){ $views+=ReadU (Join-Path $m.dir $m.html) } }
   $meta='['+(($ms | % { '['+(JStr $_.id)+','+(JStr $_.name)+','+$(if($_.view){ JStr $_.view }else{ 'null' })+']' }) -join ', ')+']'
   $pre="<script>`nwindow.__MOD={}; window.__DEPFAIL={};`n</script>`n"
   $sc=''; foreach($m in $ms){ $sc+=Script $m ($m.id -eq $broken) }
@@ -59,13 +62,14 @@ function Wrap($h){ '<!doctype html><html lang="vi"><head><meta charset="utf-8"><
 New-Item -ItemType Directory -Force dist | Out-Null
 $out=Page $mods $Break
 WriteU 'dist\index.html' $out; WriteU 'dist\w.html' (Wrap $out)
+if($Moi){ $bat="<script>window.PHS_FLAGS={giao_dien_moi:true};</script>`n"; WriteU 'dist\moi.html' ($bat+$out); WriteU 'dist\w_moi.html' (Wrap ($bat+$out)) }
 $all="`"use strict`";`n"; foreach($m in $mods){ foreach($f in $m.files){ $all+=Code $m $f } }; WriteU 'dist\_all.js' $all
 $tc=''; foreach($m in $mods){ if($m.id -eq 'tinhtoan'){ foreach($f in $m.files){ $tc+=Code $m $f } } }; WriteU 'dist\tpcore.js' $tc
 WriteU 'dist\modules.json' ((@($mods | % { [ordered]@{id=$_.id;name=$_.name;order=$_.order;view=$_.view;deps=@($_.deps);files=@($_.files);tests=@($_.tests)} })) | ConvertTo-Json -Depth 4)
 # ToánPad chạy bên trong nền tảng: nhận lệnh từ các phân hệ khác (giống build.py)
 # ToánPad: ghép src/trang.html với các tệp .js trong src/ (thứ tự theo module.json)
 $tpm=$mods | ? { $_.id -eq 'toanpad' }; $tjs=''; foreach($f in @($tpm.toanpad.nguon)){ $tjs+=ReadU (Join-Path $tpm.dir $f) }
-$tp=(ReadU (Join-Path $tpm.dir $tpm.toanpad.trang)).Replace('<!--MA_TOANPAD-->','<script>'+$tjs+'</script>')
+$tp=(ReadU (Join-Path $tpm.dir $tpm.toanpad.trang)).Replace('<!--TOKEN-->',(Token $mods)).Replace('<!--MA_TOANPAD-->','<script>'+$tjs+'</script>')
 $hook=@'
 
 window.addEventListener('message',e=>{ if(e.source!==window.parent) return; const d=e.data; if(!d||typeof d!=='object'||!d.toanpad) return;

@@ -20,8 +20,10 @@ const PHS=(function(){ const E={}, seen={};
 
 /* ----- điều hướng theo #hash ----- */
 /* cờ liên kết sang ToánPad, Giả lập máy tính (phiên bản 111, docs/lien-ket/SPEC.md F1): tắt cờ thì không có nút, chữ, khung, tin nhắn nào của liên kết đó.
+   giao_dien_moi (docs/giao-dien/SPEC-GIAO-DIEN-MOI.md mục 9.3): giao diện mới, mặc định tắt; bật thì <html> có lớp gdm và khung ToánPad nạp TPSRC có #gdm.
    Đặt window.PHS_FLAGS trước khi trang nạp để ghi đè từng cờ. */
-const PHS_FLAGS=window.PHS_FLAGS=Object.assign({mophong_casio:true,mophong_toanpad:true,thinghiem_casio:true,thinghiem_toanpad:true,stem_toanpad:true},window.PHS_FLAGS||{});
+const PHS_FLAGS=window.PHS_FLAGS=Object.assign({mophong_casio:true,mophong_toanpad:true,thinghiem_casio:true,thinghiem_toanpad:true,stem_toanpad:true,giao_dien_moi:false},window.PHS_FLAGS||{});
+const TPSRC='toanpad.html'+(PHS_FLAGS.giao_dien_moi?'#gdm':'');
 const VIEWS=['notemath','soan-de','mo-phong','phan-tu','thi-nghiem','stem','toan','video','may-tinh','phieu'], ONSHOW={}, ONHIDE={};
 let curView='';
 function route(){ let h=(location.hash||'').slice(1); if(VIEWS.indexOf(h)<0||!$('#v-'+h)) h=VIEWS[0];

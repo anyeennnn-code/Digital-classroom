@@ -1,0 +1,25 @@
+/* Giao diện mới: MỘT nguồn màu, chữ cho trang chính và ToánPad (docs/giao-dien/SPEC-GIAO-DIEN-MOI.md mục 3, 9.2).
+   build.py, build.ps1 chèn tệp này vào chỗ <!--TOKEN--> của shell.html và toanpad/src/trang.html.
+   Chỉ có tác dụng khi <html> mang lớp gdm (cờ PHS_FLAGS.giao_dien_moi); gdm-d là lúc đang hiện giao diện tối. */
+:root.gdm{
+  --bg:#9CC3E6;--surface:#F3F8FD;--panel:#DFECF8;--raise:#FFFFFF;--ink:#13232D;--muted:#3A5163;--line:#B9CEE0;--line2:#8FB0CC;--title:#06335F;--work:#DCEAF6;--bar:#F3F8FD;--tb:#DFECF8;
+  --accent:#0B5CA8;--accent-ink:#FFFFFF;--accent-soft:#C5DCF1;--btn-ink:#0B5CA8;--go:#0B5CA8;--go-ink:#FFFFFF;--navy:#063A6E;--navy2:#0B5CA8;--tint:#DFECF8;--paper:#FCFDFE;
+  --good:#15803D;--good-soft:#DDF3E4;--bad:#B42318;--bad-soft:#FBE6E2;--warn:#8A4B00;--warm:#FFF1D6;--warm-ink:#8A3D06;
+  --gl:rgba(226,239,250,.55);--gh:rgba(6,62,117,.86);--rim:rgba(255,255,255,.85);--rim2:rgba(255,255,255,.35);--sh:rgba(6,45,86,.28);
+  --nen:linear-gradient(155deg,#7FB2DF 0%,#A9CDEC 45%,#6FA6D8 100%);--shadow:0 6px 16px var(--sh);--shadow-lg:0 14px 34px rgba(6,30,60,.35);
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--f-display:var(--f-body);--f-ten:Archivo,"IBM Plex Sans",system-ui,sans-serif;--ui:var(--f-body);
+  --nut:linear-gradient(#1C74C8,#0B5CA8);--do:linear-gradient(#D92D2D,#BE1B1B);--focus:#F5B301;--ring:0 0 0 3px var(--focus);
+  --yc:linear-gradient(100deg,#FFF6D8,#FFE59B);--yc-ink:#33240A;--yc-b:#8A3D06;--yc-l:#E3A72B;
+  --m-ly:#C2410C;--m-hoa:#7E22CE;--m-sinh:#15803D;--m-toan:#BE185D;--m-khtn:#0F766E;--m-cn:#854D0E;--m-tin:#475569;
+  --rings:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1366 768' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='%23fff' stroke-width='9' stroke-opacity='.09'%3E%3Ccircle cx='300' cy='820' r='70'/%3E%3Ccircle cx='300' cy='820' r='140'/%3E%3Ccircle cx='300' cy='820' r='210'/%3E%3Ccircle cx='300' cy='820' r='280'/%3E%3Ccircle cx='300' cy='820' r='350'/%3E%3Ccircle cx='300' cy='820' r='420'/%3E%3Ccircle cx='300' cy='820' r='490'/%3E%3Ccircle cx='300' cy='820' r='560'/%3E%3Ccircle cx='300' cy='820' r='630'/%3E%3Ccircle cx='300' cy='820' r='700'/%3E%3Ccircle cx='300' cy='820' r='770'/%3E%3Ccircle cx='300' cy='820' r='840'/%3E%3Ccircle cx='300' cy='820' r='910'/%3E%3Ccircle cx='300' cy='820' r='980'/%3E%3Ccircle cx='300' cy='820' r='1050'/%3E%3Ccircle cx='300' cy='820' r='1120'/%3E%3Ccircle cx='300' cy='820' r='1190'/%3E%3Ccircle cx='300' cy='820' r='1260'/%3E%3Ccircle cx='1180' cy='-60' r='70'/%3E%3Ccircle cx='1180' cy='-60' r='140'/%3E%3Ccircle cx='1180' cy='-60' r='210'/%3E%3Ccircle cx='1180' cy='-60' r='280'/%3E%3Ccircle cx='1180' cy='-60' r='350'/%3E%3Ccircle cx='1180' cy='-60' r='420'/%3E%3Ccircle cx='1180' cy='-60' r='490'/%3E%3Ccircle cx='1180' cy='-60' r='560'/%3E%3Ccircle cx='1180' cy='-60' r='630'/%3E%3Ccircle cx='1180' cy='-60' r='700'/%3E%3Ccircle cx='1180' cy='-60' r='770'/%3E%3Ccircle cx='1180' cy='-60' r='840'/%3E%3Ccircle cx='1180' cy='-60' r='910'/%3E%3Ccircle cx='1180' cy='-60' r='980'/%3E%3Ccircle cx='1180' cy='-60' r='1050'/%3E%3Ccircle cx='1180' cy='-60' r='1120'/%3E%3Ccircle cx='1180' cy='-60' r='1190'/%3E%3Ccircle cx='1180' cy='-60' r='1260'/%3E%3C/g%3E%3C/svg%3E")
+}
+:root.gdm.gdm-d{
+  --bg:#0B1C2B;--surface:#142636;--panel:#1B3246;--raise:#234058;--ink:#E9F0F3;--muted:#AFC3D4;--line:#2C475E;--line2:#456680;--title:#F1F7FC;--work:#1B3246;--bar:#142636;--tb:#1B3246;
+  --accent:#7CC0EC;--accent-ink:#08202F;--accent-soft:#1D4468;--btn-ink:#A8D6F5;--go:#7CC0EC;--go-ink:#08202F;--navy:#073058;--navy2:#0B5CA8;--tint:#1B3246;--paper:#0F1F2D;
+  --good:#5BC98A;--good-soft:#143524;--bad:#F4897B;--bad-soft:#43191B;--warn:#F0B45C;--warm:#40300C;--warm-ink:#FFCF66;
+  --gl:rgba(20,44,66,.6);--gh:rgba(7,48,88,.86);--rim:rgba(255,255,255,.28);--rim2:rgba(255,255,255,.12);--sh:rgba(0,0,0,.5);
+  --nen:linear-gradient(155deg,#0A2C4D 0%,#0B1C2B 50%,#0C3A66 100%);color-scheme:dark;
+  --yc:linear-gradient(100deg,#40300C,#55400F);--yc-ink:#FFF1CB;--yc-b:#FFCF66;--yc-l:#B98324
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:root.gdm{--gl:#D9E8F5;--gh:#063E75}:root.gdm.gdm-d{--gl:#1B3246;--gh:#073058}}
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){:root.gdm{--gl:#D9E8F5;--gh:#063E75}:root.gdm.gdm-d{--gl:#1B3246;--gh:#073058}}
