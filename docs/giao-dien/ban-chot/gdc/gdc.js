@@ -84,10 +84,10 @@ function lend(){ ['bdScen','bdReport','bdDone'].forEach(id=>{ const e=$('#'+id);
 function back(){ ['bdScen','bdReport','bdDone'].forEach(id=>{ const e=$('#'+id); if(e&&hold[id]) hold[id].insertBefore(e,id==='bdDone'?$('#bdName'):null); }); if(hold.bdYC) hold.bdYC.after($('#bdYC')); const f=$('#bdFlow'); if(f) $('#bdMain').appendChild(f); CB.classList.remove('flow'); tabs(false); GX.undo(W); PK.hidden=true; redo.hidden=true; $('#bdClear').hidden=false; HP.innerHTML=HP0; HP.dataset.k=''; if(old){ const k=old; old=null; setTimeout(()=>{ if(curView!=='thi-nghiem') LabShell.setLeft(k==='lib'?'lib':'cat'); },0); } }
 $('#bdProps').addEventListener('click',e=>{ const h=e.target.closest('.hint'); if(h) h.classList.toggle('mo'); });
 const dark=()=>{ const t=THEME.get(); return t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches); };
-function skin(){ document.body.classList.toggle('gdc',curView==='thi-nghiem'||curView==='trang-chu'); document.body.classList.toggle('gdc-d',dark()); }
+function skin(){ document.body.classList.add('gdc'); document.body.classList.toggle('gdc-d',dark()); }
 const s0=ONSHOW['thi-nghiem'], h0=ONHIDE['thi-nghiem'];
 ONSHOW['thi-nghiem']=()=>{ s0&&s0(); skin(); lend(); setTimeout(lend,400); pick(picking); setTimeout(()=>homeSide(true),60); };
-ONHIDE['thi-nghiem']=()=>{ h0&&h0(); back(); document.body.classList.remove('gdc'); };
+ONHIDE['thi-nghiem']=()=>{ h0&&h0(); back(); };
 THEME.on(()=>setTimeout(()=>{ skin(); if(curView==='thi-nghiem') BENCH.change(true); },0)); matchMedia('(prefers-color-scheme: dark)').addEventListener('change',skin);
 /* bố cục 3 cột cố định khi vùng làm việc đủ rộng (kể cả khi khung máy tính CASIO mở) */
 new ResizeObserver(()=>{ const w=V.clientWidth; V.classList.toggle('gc3',w>=1090&&innerHeight>=640); V.classList.toggle('gc2',w>=740&&w<1090); }).observe(V);

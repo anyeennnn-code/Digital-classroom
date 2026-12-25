@@ -1,34 +1,37 @@
 # Spec: giao diện mới cho toàn hệ thống BITEX EduHub
 
-Ngày 24/12/2026, cập nhật 25/12/2026. An Yênnn đã chốt hai màn hình làm chuẩn: **Thí nghiệm ảo** (24/12) và **Trang chủ** (25/12). Thí nghiệm STEM theo Thí nghiệm ảo.
+Ngày 24/12/2026, cập nhật 25/12/2026. An Yênnn đã **chốt giao diện Trang chủ và cả 9 phân hệ** trên bản xem trước (25/12/2026). Tài liệu này mô tả đúng bản đó; chỗ nào hai bên khác nhau thì ghi rõ ở mục 12.2.
 Loại thay đổi: **C + T** (tính năng lớn, chạm mọi phân hệ) theo `docs/QUY-TAC-CAP-NHAT.md`.
-Trạng thái: đã trả lời 8 câu ở mục 12; đã duyệt nội dung Trang chủ (mục 5b) và 163 thiết bị (mục 6.5). Còn chờ: hình gốc của Trang chủ (5b.5) và quyết định về mô hình thiết bị (6.5). **Chưa sửa mã đang chạy.**
+Trạng thái: giao diện, hình vẽ đã chốt. Còn chờ: các câu ở mục 12.2, quyết định M1 – M14 (trừ M5) trước đợt 2, và lệnh bắt đầu đợt 1. **Chưa sửa mã đang chạy.**
 
 | Tài liệu gốc | Ở đâu |
 |---|---|
 | Bản xem trước đã chốt | https://claude.ai/artifact/L4RL7gbi3zKHnhQ9ndtrAR |
-| Mã của bản chốt | Thí nghiệm ảo: `docs/giao-dien/ban-chot/gdc/` và 5 bản vá ở `ban-chot/va/`; Trang chủ: `ban-chot/trangchu/` |
+| Mã của bản chốt | `docs/giao-dien/ban-chot/`: ba module `gdc/` (Thí nghiệm ảo, thành phần dùng chung), `gdm/` (8 phân hệ còn lại), `trangchu/`; và `va/he-thong.patch` sửa 74 tệp của `plat/` (hình vẽ, NoteMath, ToánPad, khung trang) |
+| Cách dựng lại bản chốt | Chép `plat/` (đúng mã ở commit `945e973`) ra chỗ khác, vào thư mục đó chạy `patch -p1 < he-thong.patch`, chép ba module vào `modules/`, chạy `python3 build.py`. Đã dựng thử 25/12: ToánPad giống từng byte bản xem trước, trang chính chỉ khác danh sách duyệt tạm và số mẫu máy tính (mục 8.7) |
 | Nội dung thiết bị đã duyệt | `docs/thi-nghiem/DUYET-THIET-BI.md`, `duyet-thiet-bi.json` |
 | Ảnh chuẩn | `docs/giao-dien/ban-chot/anh/` |
-| Kiểm thử thao tác bằng chuột | `docs/giao-dien/ban-chot/kiem_thu_thao_tac.js` (40 mục), Trang chủ `kiem_thu_trang_chu.js` (57 mục) |
+| Kiểm thử của bản chốt | `ban-chot/kiem_thu_trang_chu.js` (57 mục), `kiem_thu_phan_he.js` (35 mục: NoteMath, Soạn đề, Mô phỏng, Cấu trúc phân tử), `kiem_thu_thao_tac.js` (40 mục thao tác chuột của Thí nghiệm ảo); bộ cũ đã sửa theo giao diện mới ở `kiem_thu_cu_da_sua/` |
 
 ![Trang chủ](ban-chot/anh/07-trang-chu.webp)
 ![Danh mục bài](ban-chot/anh/01-danh-muc.webp)
 ![Bài dựng sẵn](ban-chot/anh/02-bai-dung-san.webp)
 
-Mục lục: 1 Phạm vi · 2 Quyết định đã chốt · 3 Nền tảng (màu, chữ, kính) · 4 Thành phần dùng chung · 5 Khung trang · 5b Trang chủ · 6 Thí nghiệm ảo · 7 Thí nghiệm STEM · 8 Bảy phân hệ còn lại · 9 Kiến trúc mã · 10 Các đợt làm · 11 Kiểm thử và nghiệm thu · 12 Câu trả lời · 13 Rủi ro
+Ảnh chuẩn 09 – 19 là các phân hệ còn lại và giao diện tối, xem ở mục 7 và 8. Ảnh 03 – 06 chụp ngày 24/12, dùng để xem bố cục; hình thiết bị trong đó chưa phải bản vẽ mới.
+
+Mục lục: 1 Phạm vi · 2 Quyết định đã chốt · 3 Nền tảng (màu, chữ, kính, kiểu vẽ) · 4 Thành phần dùng chung · 5 Khung trang · 5b Trang chủ · 6 Thí nghiệm ảo · 7 Thí nghiệm STEM · 8 Bảy phân hệ còn lại (đã chốt) · 9 Kiến trúc mã · 10 Các đợt làm · 11 Kiểm thử và nghiệm thu · 12 Câu trả lời · 13 Rủi ro
 
 ---
 
 ## 1. Phạm vi
 
-**Làm:** thêm Trang chủ `#trang-chu` (mục 5b); đổi màu, phông, bố cục khung, ô điều khiển, danh mục và thẻ của 9 phân hệ đang bật; thanh phân hệ; hộp Cài đặt, Góp ý, Hướng dẫn lần đầu; khung ToánPad và máy tính mở bên cạnh.
+**Làm:** thêm Trang chủ `#trang-chu` (mục 5b); đổi màu, phông, bố cục khung, ô điều khiển, danh mục và thẻ của 9 phân hệ đang bật; vẽ lại dụng cụ, hiện tượng, phân tử (mục 3.4); một số chỉnh sửa dễ dùng của NoteMath, ToánPad (8.1, 8.5); thanh phân hệ; hộp Cài đặt, Góp ý, Hướng dẫn lần đầu; khung ToánPad và máy tính mở bên cạnh.
 
 **Không đổi:**
 
-1. Mô hình tính toán, số liệu, câu chữ yêu cầu cần đạt (YCCĐ). Chữ mô tả thiết bị đổi theo bản duyệt ở mục 6.5; khoảng chỉnh của mô phỏng chỉ đổi khi An Yênnn quyết định.
+1. Mô hình tính toán, số liệu, câu chữ yêu cầu cần đạt (YCCĐ). Chữ mô tả thiết bị đổi theo bản duyệt ở mục 6.5; khoảng chỉnh của mô phỏng chỉ đổi khi An Yênnn quyết định. Ngoại lệ: hai lỗi có sẵn phải sửa ở mục 8.3, và cách đọc dấu phẩy thập phân của ToánPad ở mục 8.5.
 2. Khóa dữ liệu, định dạng tệp (`phs.*`, IndexedDB, `.nmath`, `.phsde`, tệp phân tử, kịch bản `.json`).
-3. Nội dung xuất ra: trang đề PDF / Word (Times New Roman), PDF của NoteMath, hình ToánPad tải về, KHBD Word, báo cáo thí nghiệm.
+3. Nội dung xuất ra: trang đề PDF / Word (Times New Roman), PDF của NoteMath, KHBD Word, báo cáo thí nghiệm. Hình ToánPad tải về và đưa vào đề vẫn là kiểu SGK, chỉ khác cỡ khối và chỗ đặt tên điểm.
 4. Bên trong bản giả lập của BITEX (`calc/emu/…`) – không sửa tay.
 5. Tên các phân hệ và địa chỉ `#…`. Thứ tự trên thanh phân hệ xếp lại theo bốn nhóm của Trang chủ.
 6. Phiếu học tập và nút Phát cho học sinh vẫn tắt.
@@ -51,9 +54,15 @@ Mục lục: 1 Phạm vi · 2 Quyết định đã chốt · 3 Nền tảng (mà
 | Q12 | Kho tách hai mục Thiết bị và Hóa chất; chủ đề không có thì báo “Không có hóa chất” | Thí nghiệm ảo (STEM ẩn mục Hóa chất) |
 | Q13 | Tên màn hình viết hoa bằng phông riêng; tên bài giữ chữ thường | Mọi phân hệ |
 | Q14 | Trang chủ là màn hình mở đầu, chia bốn nhóm phân hệ; nội dung, hình theo bảng duyệt 25/12/2026 | Trang chủ |
-| Q15 | Thẻ phân hệ lật 3D để xem mục đích, tính năng; hình thẻ là hình vẽ tĩnh tỉ lệ 4 : 3, thay ảnh động | Trang chủ |
+| Q15 | Thẻ phân hệ lật 3D để xem mục đích, tính năng; hình thẻ là ảnh tĩnh 4 : 3 chụp từ chính phân hệ, có bộ nền sáng và nền tối; riêng hình máy tính giữ bản cũ | Trang chủ |
 | Q16 | Bỏ chữ “Bản minh họa” ở chân trang và trong hộp Cài đặt | Mọi phân hệ |
 | Q17 | Thuật ngữ, thông số thiết bị theo bản duyệt có căn cứ Thông tư | Thí nghiệm ảo |
+| Q18 | Dụng cụ, hiện tượng vẽ sát thực tế, có khối, đặt trên bàn hoặc gắn giá, không lơ lửng trên nền trắng (mục 3.4) | Thí nghiệm ảo, STEM, Mô phỏng |
+| Q19 | Phân tử, tinh thể, phức chất vẽ dạng cầu bóng và thanh kim loại, có bóng đổ | Cấu trúc phân tử |
+| Q20 | Công cụ NoteMath chia bốn thẻ, nút có tên; con trỏ là hình công cụ đang dùng; chữ gõ mặc định là chữ viết tay | NoteMath |
+| Q21 | ToánPad nhận `2,5`, dùng `;` để ngăn các số; có Khối tô bóng; hình đưa vào đề luôn là kiểu SGK | ToánPad |
+| Q22 | Hình khai triển chỉ bật, tắt trong nút **Hiển thị**, không có nút riêng trên hình | ToánPad |
+| Q23 | Trên Trang chủ, nhóm hai thẻ trải rộng, tên nhóm nằm giữa phần còn lại | Trang chủ |
 
 ## 3. Nền tảng
 
@@ -129,13 +138,32 @@ Màu nội dung **giữ nguyên**: 6 màu dãy số liệu `--c1…--c6`, màu n
 - Khoảng cách: giữa các khung 10 px, trong khung 14 – 16 px, lề trang 10 px.
 - Vùng bấm: cao tối thiểu 40 px (thanh tiêu đề 44 px); trên điện thoại 44 px.
 
+### 3.4. Kiểu vẽ hình (đã duyệt 25/12/2026)
+
+- **Bộ vẽ chung** `labcore/ve3.js` (`window.V3`): thủy tinh tròn khối, kim loại, gỗ, nhựa, lửa, máy đo có màn số, giá sắt, dây mềm; phông tường – mặt bàn nhìn ngang và mặt bàn nhìn từ trên. Môn nào cần vật mới thì vẽ bằng bộ này, không tự pha màu riêng.
+- **Góc nhìn:** dụng cụ đứng trên bàn nhìn ngang hơi chếch; mạch điện, tia sáng, đĩa thạch nhìn từ trên. Vật ở cao phải có giá đỡ, kệ hoặc bục.
+- **Chỉ đổi cách vẽ.** Cực nối, tia sáng, vạch chia, công thức, số đo giữ nguyên. Chữ và vạch đo phải đọc được ở cỡ hiển thị thật.
+- **Thiếu bộ vẽ mới thì vẽ như cũ**, không để trống sân khấu.
+- Tốc độ như cũ: bàn 25 thiết bị dưới 16 ms một khung.
+
+| Phần | Tệp | Phạm vi |
+|---|---|---|
+| Hóa học | `hoa/thiet_bi_3.js` | 41 bài |
+| Vật lí | `ly/ve_ly.js` và hàm vẽ trong `b_phys*.js` | 55 bài |
+| Sinh học | `sinh/ve_sinh.js` và hàm vẽ trong `b_bio*.js` | 35 bài |
+| STEM | `stem/ve_stem.js` | 52 bài; bộ thu nhận dữ liệu, cảm biến, bộ nguồn, dao động kí, bo mạch, mô-đun IoT, xe robot, sa bàn chỉ thêm khối và bóng |
+| Mô phỏng | `mophonghientuong/ve_mp.js` | 91 mục, sân khấu chính; khung vi mô bên cạnh giữ cách vẽ cũ |
+| Cấu trúc phân tử | `phantu/render.js`, `data.js`, `tinhthe.js` | 53 phân tử, 9 mẫu tinh thể – phức chất |
+
+Chưa vẽ lại: dụng cụ trong kho không thuộc bài soạn sẵn nào (la bàn, điện tích, ống dây, cầu chì…). Làm nốt ở đợt 2 để khi tự lắp không lẫn hai kiểu vẽ.
+
 ## 4. Thành phần dùng chung
 
 Mỗi thành phần chỉ viết một lần, mọi phân hệ gọi lại.
 
 | Mã | Thành phần | Mô tả | Nguồn trong bản chốt |
 |---|---|---|---|
-| TP1 | Thanh tiêu đề `.vhead` | Kính đậm, cao 64 px, ô biểu tượng trắng 44 px, tên, một dòng phụ (phân hệ · môn · chủ đề · trạng thái), nhóm nút, nút Thoát. Lời giới thiệu dài chuyển vào Hướng dẫn | `gdc.js` `head()` |
+| TP1 | Thanh tiêu đề `.vhead` | Kính đậm, cao 64 px, ô biểu tượng trắng 44 px, tên, một dòng phụ (phân hệ · môn · chủ đề · trạng thái), chỗ giữa cho thẻ hoặc chế độ (`.gm-mid`), nhóm nút, nút Thoát. Lời giới thiệu dài chuyển vào Hướng dẫn | `gdc.js` `head()` |
 | TP2 | Nút Thoát | Đỏ, ngoài nhóm nút, luôn cách mép phải 13 px ở mọi bề rộng | `#gcExit` |
 | TP3 | Thanh lọc | Ô tìm + các danh sách chọn + Xóa bộ lọc; mỗi lựa chọn kèm số kết quả, lựa chọn 0 kết quả thì mờ | `.gc-fil` |
 | TP4 | Danh sách chọn | Thay `<select>`: ô viên thuốc, danh sách nổi, phím ↑ ↓ Enter Esc. Ô gốc vẫn còn trong trang nên mã cũ và trình đọc màn hình không hỏng | `GX`, `.gx-s` |
@@ -143,7 +171,7 @@ Mỗi thành phần chỉ viết một lần, mọi phân hệ gọi lại.
 | TP6 | Thanh trượt | Rãnh 12 px tô phần đã chọn, núm 26 px, nút − / + một bước, số hiện ở viên thuốc | `.gx-r`, `.gx-b` |
 | TP7 | Công tắc | Thay ô đánh dấu bật – tắt. Ô chọn nhiều mục (danh sách dụng cụ của kịch bản) vẫn là ô vuông | `view.html` |
 | TP8 | Nút | Thường (nền trắng, viền xanh), chính (`.pri`), đưa sang phân hệ khác (`.go`, cùng màu nút chính), đỏ, tắt (viền nét đứt) | `view.html` |
-| TP9 | Thẻ nội dung | Ảnh 16 : 9 trên nền tròn xanh, tên 18 px, khung YCCĐ vàng 3 dòng, tag môn + lớp ở chân | `.gc-cd` |
+| TP9 | Thẻ nội dung | Ảnh 16 : 9 chụp từ bài, tên 18 px, khung vàng 3 dòng (YCCĐ; STEM ghi Mục tiêu), tag môn + lớp ở chân | `.gc-cd`, `gdm.js` `catalogue()` |
 | TP10 | Thanh bước | Bước xong màu xanh lá, bước đang làm tô đặc | `.bsteps` |
 | TP11 | Khung YCCĐ | Mục tiêu, YCCĐ đánh số, thu gọn được, nhớ trạng thái | `#bdYC` |
 | TP12 | Hàng thẻ (tab) | Viên thuốc trong dải `--panel`, cuộn ngang bằng `HSX` | `#bdLeft` |
@@ -182,9 +210,9 @@ Mỗi thành phần phải có đủ trạng thái: thường, di chuột, nhấ
 | Vùng | Nội dung | Cách hoạt động |
 |---|---|---|
 | Thanh trên | Logo, Trang chủ, Giảng dạy, Tính toán, Thí nghiệm, Mô phỏng, Góp ý, Cài đặt | Đứng yên khi cuộn. Bấm nhóm thì cuộn tới vùng của nhóm và nháy viền; cuộn tay thì viên màu chạy theo. Điện thoại: nút Trang chủ chỉ còn biểu tượng để đủ một hàng |
-| Phần mở đầu | Trái: tên trang, câu chính, đoạn giới thiệu. Phải: hình HM-10 có bốn vùng bấm | Hai cột từ 901 px, cột hình rộng tối đa 820 px; hẹp hơn thì xếp dọc |
-| Bốn vùng nhóm | Biểu tượng, tên nhóm, mô tả, 2 – 3 thẻ phân hệ | Vị trí tên nhóm đổi bên trái, phải xen kẽ; thẻ rộng tối đa 480 px |
-| Từ số liệu đến kết luận | Bốn bước có hình (HM-11 cắt thành bốn phần), hai ý ngắn | Từ 901 px: bốn cột, mũi tên cam sang phải. Hẹp hơn: xếp dọc, mũi tên xuống |
+| Phần mở đầu | Trái: tên trang, câu chính, đoạn giới thiệu. Phải: hình mở đầu có bốn vùng bấm | Hai cột từ 901 px, cột hình rộng tối đa 820 px; hẹp hơn thì xếp dọc |
+| Bốn vùng nhóm | Biểu tượng, tên nhóm, mô tả, 2 – 3 thẻ phân hệ | Vị trí tên nhóm đổi bên trái, phải xen kẽ. Từ 1181 px: nhóm hai thẻ trải rộng, mỗi thẻ tối đa 620 px; tên nhóm nằm giữa phần còn lại; nội dung rộng tối đa 1880 px và nằm giữa màn hình. Nhóm ba thẻ: mỗi thẻ tối đa 480 px. Hẹp hơn 1181 px: tên nhóm nằm trên các thẻ |
+| Từ số liệu đến kết luận | Bốn bước có hình chụp thật, hai ý ngắn | Từ 901 px: bốn cột, mũi tên cam sang phải. Hẹp hơn: xếp dọc, mũi tên xuống |
 | Chân trang | Tên công ty, điện thoại, email, địa chỉ; Facebook, YouTube, TikTok | Chỉ có ở Trang chủ; liên kết mạng xã hội mở thẻ mới |
 
 Trong từng phân hệ vẫn là thanh dọc như mục 5; thanh ngang chỉ có ở Trang chủ.
@@ -215,13 +243,13 @@ Trong từng phân hệ vẫn là thanh dọc như mục 5; thanh ngang chỉ c�
 
 ### 5b.3. Thẻ phân hệ
 
-| Hình | Nhóm | Phân hệ | Mặt trước | Mặt sau: mục đích | Mặt sau: tính năng nổi bật |
+| Mã | Nhóm | Phân hệ | Mặt trước | Mặt sau: mục đích | Mặt sau: tính năng nổi bật |
 |---|---|---|---|---|---|
 | HM-01 | Giảng dạy | **NoteMath** | Viết bảng, soạn công thức và sơ đồ tư duy.<br>*Lưu thành sổ, xuất PDF* | Trình bày bài giảng và ghi chép có hệ thống trên cùng một trang viết. | • Bút cảm ứng, tự chỉnh nét thẳng và hình vẽ tay<br>• Công thức, bảng biểu và sơ đồ tư duy<br>• Nhận hình từ ToánPad và Thí nghiệm ảo<br>• Nhập PDF; xuất PNG và PDF |
 | HM-02 | Giảng dạy | **Soạn đề** | Soạn đề có công thức, hình vẽ và bảng biểu.<br>*Xuất PDF và Word* | Soạn đề kiểm tra rõ ràng, trình bày thống nhất và in được ngay. | • Tự nhận câu hỏi và phương án khi gõ hoặc dán<br>• Chèn hình từ NoteMath và ToánPad<br>• Phát hiện câu chưa chọn đáp án<br>• Tách bản giáo viên và bản học sinh |
 | HM-03 | Giảng dạy | **Video, bài mẫu** | Bài giảng hình động, trình bày từng bước.<br>*Dừng và xem lại từng bước* | Làm rõ trình tự lập luận của một bài toán qua từng bước hình động. | • Mỗi bước có hình vẽ và lời giải tương ứng<br>• Điều chỉnh tốc độ phát, chuyển bước trước và sau<br>• Thư viện video phân theo môn học |
 | HM-04 | Tính toán | **ToánPad** | Đồ thị, hình học, Oxyz, thống kê và tài chính.<br>*8 nhóm công cụ Toán* | Tính toán, vẽ đồ thị và dựng hình để khám phá, kiểm tra lại kết quả. | • Đồ thị hàm số, hình học phẳng, trục số, dãy số<br>• Hình không gian, tọa độ Oxyz, khối tròn xoay<br>• Thống kê, hồi quy và toán tài chính<br>• Chuyển hình sang NoteMath và Soạn đề |
-| HM-05 | Tính toán | **Giả lập máy tính** | Thao tác phím như trên máy CASIO cầm tay.<br>*fx-580VN X, fx-880BTG PLUS* | Hướng dẫn và luyện kĩ năng sử dụng máy tính cầm tay ngay trên màn hình. | • Hai mẫu máy fx-580VN X và fx-880BTG PLUS<br>• Giải thích nguyên nhân lỗi, chỉ phím cần bấm<br>• Chuyển bảng số liệu, phương trình sang ToánPad |
+| HM-05 | Tính toán | **Giả lập máy tính** | Thao tác phím quen thuộc và đầy đủ các tính năng.<br>*fx-580VN X, fx-880BTG PLUS* | Hướng dẫn và luyện kĩ năng sử dụng máy tính cầm tay ngay trên màn hình. | • Hai mẫu máy fx-580VN X và fx-880BTG PLUS<br>• Giải thích nguyên nhân lỗi, chỉ phím cần bấm<br>• Chuyển bảng số liệu, phương trình sang ToánPad |
 | HM-06 | Thí nghiệm | **Thí nghiệm ảo** | Thực hành Vật lí, Hóa học, Sinh học với dụng cụ đo.<br>*131 bài thí nghiệm* | Chuẩn bị trước buổi thực hành, hoặc thực hiện thí nghiệm khi chưa đủ điều kiện thiết bị. | • Dụng cụ có giới hạn đo, độ chia nhỏ nhất và sai số<br>• Sổ thí nghiệm, đồ thị và báo cáo<br>• Cảnh báo khi thao tác không an toàn<br>• Tự thiết kế thí nghiệm trên bàn trống |
 | HM-07 | Thí nghiệm | **Thí nghiệm STEM** | Thiết kế, chạy thử và cải tiến sản phẩm.<br>*52 đề tài THCS, THPT* | Trải nghiệm quy trình thiết kế kĩ thuật và đánh giá sản phẩm theo tiêu chí Đạt, Chưa đạt. | • Đề tài riêng cho THCS và THPT<br>• Thiết bị theo Thông tư 86/2026/TT-BGDĐT<br>• Bản vẽ kĩ thuật của sản phẩm<br>• Kế hoạch bài dạy tải về dạng Word |
 | HM-08 | Mô phỏng | **Mô phỏng** | Khảo sát hiện tượng Toán, Lí, Hóa, Sinh.<br>*91 mô phỏng* | Quan sát hiện tượng khó thấy trong lớp học và rút ra mối liên hệ giữa các đại lượng. | • Thay đổi tham số, hình và đồ thị cập nhật ngay<br>• Dự đoán trước, quan sát và đối chiếu sau<br>• Ghi, quét tham số và sao chép bảng số liệu<br>• Giải thích riêng theo từng mức lớp |
@@ -244,11 +272,28 @@ Phân tử benzene vẽ trực tiếp, quay quanh trục vuông góc với vòng
 
 ### 5b.5. Hình
 
-- Bộ HM-01 đến HM-12 do An Yênnn cung cấp, bản lấy ra từ Excel ở `ban-chot/trangchu/hinh/`: hình thẻ 714 × 536 điểm ảnh, HM-10 714 × 472, HM-11 1054 × 343.
-- Các bản này đủ cho màn hình thường, nhưng **sẽ mờ trên màn hình nét cao, trên màn hình lớn và ở hình mở đầu**. Trước khi phát hành cần thư mục gốc “hinh-minh-hoa-trang-chu” (hình thẻ 2400 × 1800).
-- Khi có hình gốc: xuất WebP 1200 × 900 cho thẻ, 1640 px cho hình mở đầu, đặt ở mục `kem`; tổng không quá 1,5 MB; hình dưới màn hình đầu chỉ tải khi cuộn tới. Không lấy được tệp thì thẻ vẫn còn tên và mô tả.
-- Chữ thay thế của từng hình lấy nguyên văn cột “Nội dung hình” trong bảng duyệt.
-- Chữ trong hình là tiếng Việt. Giao diện English dùng chung hình, chữ thay thế dịch sang tiếng Anh; muốn chữ trong hình cũng đổi thì cần thêm bộ hình thứ hai.
+An Yênnn yêu cầu lấy **hình thật của phân hệ**, thay bộ HM-01 đến HM-12; chỉ hình hai máy tính (HM-05) giữ nguyên, đổi nền phía sau. Bộ HM vẫn lưu ở `ban-chot/trangchu/hinh/` để đối chiếu; không còn phải chờ thư mục hình gốc.
+
+| Vị trí | Hình | Cỡ |
+|---|---|---|
+| NoteMath | Trang bảng: đồ thị y = x³ − 3x + 1 màu cam nét đậm, hai cực trị chấm đỏ, sơ đồ tư duy; cây bút của NoteMath ghép vào đúng đầu nét | 960 × 720 |
+| Soạn đề | Trang đề có công thức, hình hộp, đáp án đã chọn | 960 × 720 |
+| Video | Bước ghép hình của bài định lí Pythagore | 960 × 720 |
+| ToánPad | Hình hộp chữ nhật trong hệ Oxyz, tam giác A′BD tô màu | 960 × 720 |
+| Giả lập máy tính | HM-05, giữ nguyên | 714 × 536 |
+| Thí nghiệm ảo | Mạch hai bóng đèn mắc song song | 960 × 720 |
+| Thí nghiệm STEM | Tua-bin gió và dụng cụ đo | 960 × 720 |
+| Mô phỏng | Giao thoa sóng nước | 960 × 720 |
+| Cấu trúc phân tử | Phân tử glucose dạng que – bi | 960 × 720 |
+| Phần mở đầu | Kính hiển vi, buret chuẩn độ, máy tính; benzene vẽ trực tiếp | 1428 × 944 |
+| Bốn bước | Sổ thí nghiệm; màn hình thật của bản giả lập fx-580VN X sau khi nhập số liệu; hồi quy trong ToánPad; trang NoteMath tổng hợp | 680 × 880 |
+
+- **Hai bộ hình:** nền xanh nhạt cho giao diện sáng, nền xanh đậm cho giao diện tối. Hình đổi ngay khi đổi giao diện, kể cả khi theo cài đặt của máy. Hình máy tính ở bước 2 dùng chung một bản.
+- Ở giao diện sáng, tờ đề của Soạn đề vẫn là giấy trắng, đặt trên nền xanh. Ở giao diện tối, trang giấy **trong hình minh họa** là màu tối; trong phân hệ, giấy vẫn trắng.
+- Hai bộ nặng khoảng 0,75 MB. Khi đưa vào hệ thống: đặt ở mục `kem`, chỉ tải bộ đang dùng, hình dưới màn hình đầu tải khi cuộn tới. Không lấy được tệp thì thẻ vẫn còn tên và mô tả.
+- Cách tạo hình: `ban-chot/trangchu/tao-hinh/`. Phân hệ đổi hình vẽ thì chụp lại hình thẻ tương ứng.
+- Chữ thay thế (`ALT` trong `trangchu.js`) mô tả đúng hình mới; bản mẫu mới có tiếng Việt, đợt 1 phải dịch.
+- Chữ trong hình là tiếng Việt, giao diện English dùng chung hình.
 
 ### 5b.6. Hiệu ứng
 
@@ -262,12 +307,14 @@ Phân tử benzene vẽ trực tiếp, quay quanh trục vuông góc với vòng
 2. 9 mặt sau không tràn chữ ở mọi bề rộng, cả tiếng Anh.
 3. 9 thẻ, 4 vùng bấm, 4 nhóm đều đi đúng chỗ; dùng được bằng bàn phím.
 4. Sáng, tối, tiếng Anh, giảm chuyển động; mọi câu có bản dịch.
-5. Tắt lần lượt từng phân hệ: Trang chủ vẫn mở, chỉ mất thẻ tương ứng.
-6. Chữ trên trang so tự động với mục 5b.2 và 5b.3.
+5. Đổi sáng – tối: mọi hình đổi theo, không còn hình nền trắng.
+6. 1366, 1536, 1920, 2560 px: tên nhóm không nằm sát mép, khoảng trống hai bên tên nhóm chênh nhau không quá 5 px ở nhóm hai thẻ.
+7. Tắt lần lượt từng phân hệ: Trang chủ vẫn mở, chỉ mất thẻ tương ứng.
+8. Chữ trên trang so tự động với mục 5b.2 và 5b.3.
 
 ## 6. Thí nghiệm ảo (đã chốt)
 
-Đưa nguyên bản chốt vào hệ thống. 131 bài dựng sẵn, 163 loại thiết bị, 87 hóa chất.
+Đưa nguyên bản chốt vào hệ thống, kèm hình vẽ mới (mục 3.4). 131 bài dựng sẵn, 163 loại thiết bị, 87 hóa chất.
 
 ### 6.1. Ba màn hình
 
@@ -334,30 +381,33 @@ An Yênnn đã duyệt cả 163 thiết bị: 54 Đạt, 109 Sửa (Vật lí 34
 
 Những chỗ này đổi số liệu nên phải sửa kèm kiểm thử của môn, và không làm hỏng bài đã lưu.
 
-## 7. Thí nghiệm STEM (theo Thí nghiệm ảo)
+## 7. Thí nghiệm STEM (đã chốt, theo Thí nghiệm ảo)
+
+![Danh mục STEM](ban-chot/anh/11-stem-danh-muc.webp)
+![Bài STEM](ban-chot/anh/12-stem.webp)
 
 Dùng chung bàn, kho, thẻ 3D, khóa lắp ráp với Thí nghiệm ảo. 52 bài (THCS 24, THPT 28), 66 thiết bị, 4 nhóm bàn, 3 dự án mẫu.
 
 ### 7.1. Màn hình đầu
 
-Thanh tiêu đề có hàng thẻ ba mục: **Bài thực hành** · **Danh mục thiết bị TT86** · **Dự án mẫu**.
+Thanh tiêu đề có hàng thẻ ba mục: **Xưởng thiết kế** · **Danh mục thiết bị TT86** · **Dự án mẫu**, bên phải là nút **Tự thiết kế**.
 
 | Mục | Thiết kế |
 |---|---|
-| Bài thực hành | Thanh lọc: Tìm bài, **Cấp** (THCS, THPT), **Nhóm** (Khám phá, đo lường · Thiết kế, chế tạo · Lập trình, robot · Công nghệ số, AI, IoT), **Loại** (Sản phẩm, Đo đạc, Nguyên lí). Lưới thẻ TP9. Nút “Tự lắp thí nghiệm” |
+| Xưởng thiết kế | Thanh lọc: Tìm đề tài, **Cấp học** (THCS, THPT), **Nhóm hoạt động** (4 nhóm bàn), **Loại bài** (Sản phẩm, Đo đạc, Nguyên lí). Lưới 52 thẻ TP9, khung vàng ghi Mục tiêu, tag loại bài và cấp học |
 | Danh mục TT86 | Thanh lọc: Tìm thiết bị, Cấp, Nhóm. Mỗi thiết bị một thẻ: STT, tên, chức năng giáo dục, tính năng kĩ thuật thu gọn, thiết bị mô phỏng tương ứng, nút mở bàn. Giữ nút Sao chép bảng và nguyên văn Thông tư |
 | Dự án mẫu | Ba thẻ dự án. Mở ra là trang KHBD theo CV 5512, có nút Thoát; giữ phần đầu tự nhập, bước làm, mô phỏng, bảng số liệu, đồ thị, nút Tải KHBD (Word) |
 
-Cấp học hiện chọn bằng nút trên thanh tiêu đề, chuyển vào thanh lọc. Khóa nhớ `stem.lv` giữ nguyên.
+Ở Xưởng thiết kế, cấp học chọn trong thanh lọc; hai mục còn lại giữ nút THCS / THPT trên thanh tiêu đề. Khóa nhớ `stem.lv` giữ nguyên. Danh mục TT86 và Dự án mẫu trên bản chốt mới đổi màu, khung; thiết kế chi tiết theo bảng trên làm ở đợt 3.
 
 ### 7.2. Trong bài
 
 - Thanh 4 bước: Chọn đề tài → Thiết kế → Chế tạo và chạy thử → Đánh giá, cải tiến.
 - Cột trái chỉ có **Thiết bị**, không hiện mục Hóa chất vì STEM không có hóa chất nào.
 - Quy trình, Kịch bản, Báo cáo, Kết thúc và xem đáp án hiện chỉ có ở Thí nghiệm ảo (mã đang loại STEM ra). Đợt này **không thêm** cho STEM vì đó là tính năng mới, cần nội dung riêng cho 52 bài.
-- Thanh tiêu đề chỉ có “Lắp thêm thiết bị” và Thoát. Lưu, Chụp vào NoteMath, Làm lại từ đầu ở thanh trên bàn.
+- Thanh tiêu đề có “Tự thiết kế” và Thoát; nút “Lắp thêm thiết bị” chỉ có khi khóa lắp ráp (câu C1, mục 12.2). Lưu, Chụp vào NoteMath, Làm lại từ đầu ở thanh trên bàn.
 - Cột phải: thông số thiết bị, Thu nhận dữ liệu (Bắt đầu ghi, Dừng, Tốc độ), số liệu, **Đạt / Chưa đạt**, **Yêu cầu nâng cao (THPT)**.
-- Dải liên kết “Nguyên lí → Mô phỏng”, “Đo thử → Thí nghiệm ảo”, “Khảo sát trong ToánPad”: nút TP8 loại `.go`, đặt ngay dưới khung YCCĐ.
+- Dải liên kết “Nguyên lí → Mô phỏng”, “Đo thử → Thí nghiệm ảo”, “Khảo sát trong ToánPad”: nút TP8 loại `.go`, đặt đầu cột phải.
 - Nút Bản vẽ kĩ thuật ở khung thông số, hộp bản vẽ theo TP14 (7 sản phẩm).
 - Bài mẫu cố ý “Chưa đạt” để học sinh cải tiến: **giữ nguyên**, vì cải tiến bằng cách chỉnh thông số vẫn làm được khi khóa lắp ráp.
 
@@ -377,109 +427,146 @@ Chọn **Cấp** rồi **Nhóm** trên thanh, thay cho Môn và Chủ đề. Kho
 
 Tag màu theo môn lấy từ dòng chương trình của bài (KHTN, Vật lí, Công nghệ, Tin học…). Loại bài dùng tag nền xám `--panel` để không lẫn với màu môn.
 
-## 8. Bảy phân hệ còn lại
+## 8. Bảy phân hệ còn lại (đã chốt 25/12/2026)
+
+Mã khung ở `ban-chot/gdm/`: chuyển chỗ các nút, ô có sẵn và **giữ nguyên id**, nên thao tác bên trong không đổi. Quy tắc chung: đầu phân hệ một hàng, bỏ lời giới thiệu dài; việc chính nằm gọn trong màn hình 1366 × 768; danh mục chỉ hiện trước khi vào bài.
 
 ### 8.1. NoteMath
 
-| Vùng / tính năng | Hiện nay | Sau khi đổi |
-|---|---|---|
-| Thanh tiêu đề | Cao, có đoạn giới thiệu | TP1 thấp 56 px, hiện tên sổ và Trang i / n; nhường chỗ cho trang giấy |
-| Thanh công cụ (43 nút, nhóm Sổ và trang · Thư viện · Viết và vẽ tay · Chữ, đường kẻ · Sơ đồ tư duy · Công thức · Dụng cụ · Chọn, sửa · Ảnh, tài liệu · Xuất · Hệ thống) | Nút tím | Một thanh `--surface`, nút 40 px, biểu tượng một màu, công cụ đang dùng là viên xanh có hiệu ứng trượt; nhãn nhóm 13 px. Vẫn cuộn ngang và sắp xếp được trong Cài đặt |
-| Thanh tùy chọn (loại bút, màu, cỡ nét, chế độ viết; tẩy; chữ; đường kẻ; bảng; tô màu; dụng cụ) | Viên trên dải tím | TP5 cho loại và chế độ; ô màu, cỡ nét **giữ màu thật** của bút |
-| Vùng giấy | Nền tím nhạt | Nền `--panel`; giấy và nét vẽ không đổi |
-| Trang, Sheet, tab nhiều sổ | Viên tím | TP12 |
-| Bảng bên: Trang, Thư viện (project, thư mục, tìm), Công thức (10 nhóm kí hiệu), Cài đặt | Khung riêng | Nền `--surface`, bo 20 px; ô tìm và thẻ nhóm theo TP3, TP12 |
-| Hộp thoại (Lưu sổ, Chọn giấy, Chèn ảnh, Cắt ảnh, Xuất PNG, Xuất PDF, Chọn dụng cụ, Đổi tên, Chuyển đến, các hộp xác nhận xóa…) | `ui.dialog`, `ui.confirm` | Sửa một chỗ ở `core/ui.js` theo TP14; nút xóa màu đỏ |
-| Sơ đồ tư duy | Thanh nổi cạnh nhánh | Giữ vị trí, đổi vỏ; màu nhánh là nội dung nên giữ |
-| Khung bên cạnh ToánPad / Máy tính | Đầu khung theo màu công cụ | Kính đậm, nút Toàn trang và Đóng |
-| Toàn màn hình, laser, quay bài giảng, thước, compa | — | Chỉ đổi vỏ nút, không đổi cách dùng |
+![NoteMath](ban-chot/anh/14-notemath.webp)
 
-Sửa kèm: nhãn loại bút đang chọn không nhìn thấy chữ.
+| Vùng / tính năng | Thiết kế đã chốt |
+|---|---|
+| Thanh tiêu đề | TP1; dòng phụ là tên sổ và Trang i / n; giữa là bốn thẻ; bên phải Thư viện sổ, Lưu, ToánPad, Máy tính |
+| Thẻ **Viết** | Bút, Dạ quang, Nét đứt, Nháp, Laser, Tẩy, Chữ, Đường kẻ, Tô màu, Thước |
+| Thẻ **Chèn** | Chữ, Bảng, Đường kẻ, Sơ đồ tư duy, Công thức, Ảnh, Sticker, Thước |
+| Thẻ **Trang và sổ** | Sổ mới, Trang, Thêm trang, Chọn giấy, Sổ mẫu, Nền trang, Cài đặt; công cụ chưa xếp thẻ nào thì tự vào đây để không mất nút |
+| Thẻ **Tệp** | Mở, Lưu tệp, Nhập PDF, Xuất PNG, PDF, Quay bài giảng |
+| Nút luôn có | Chọn, Chèn chỗ, Hoàn tác, Làm lại ở thẻ Viết và Chèn; thu phóng, Vừa khổ ở thẻ Viết, Trang và sổ; Kéo trang ở thẻ Viết |
+| Nút công cụ | Biểu tượng cùng một kiểu nét, tên ngắn bên dưới; công cụ đang dùng là viên xanh |
+| Bút đã lưu | Hình cây bút thật (bi, dạ, máy, chì, lông), mũi đúng màu, có nét viết mẫu. Màu và cỡ nét giữ màu thật |
+| Con trỏ trên giấy | Hình công cụ đang dùng, mũi đúng điểm viết, theo màu đang chọn; bút cảm ứng, ngón tay thì hình đi theo điểm chạm (`core/pointer.js`) |
+| Kiểu chữ | Viết tay (Playpen Sans, mặc định), Vở tập viết (Playwrite VN), Chữ in (IBM Plex Sans). Vật cũ chưa ghi kiểu chữ giữ phông cũ (`core/fonts.js`) |
+| Tạo sổ mới | Chọn mẫu: Giấy trắng, Ô vuông, Ô li, Kẻ ngang, Hệ trục tọa độ, Chia hai cột; lần sau chọn sẵn mẫu vừa dùng |
+| Sơ đồ tư duy | Thanh định dạng cạnh nhánh vẽ lại theo TP8, TP14; điện thoại vuốt ngang; màu nhánh là nội dung nên giữ |
+| Khung ToánPad / Máy tính bên cạnh | Một màu xanh chung, cao bằng trang giấy, nút Đóng đỏ |
+| Trang, Sheet, tab, bảng bên, hộp thoại | TP12, TP14; nút xóa màu đỏ |
+| Điện thoại | Đầu trang một hàng; Thư viện sổ, Lưu, ToánPad, Máy tính nằm trong nút “⋯” |
+| Vùng giấy, laser, quay bài giảng, thước, compa | Giấy và nét vẽ không đổi, chỉ đổi vỏ nút |
+
+Phông viết tay tải từ Google Fonts; không có mạng thì dùng phông viết tay có sẵn trên máy. Để chữ trong sổ không đổi dáng giữa các máy, đợt 6 nên lưu hai phông này cùng trang.
 
 ### 8.2. Soạn đề
 
-| Vùng / tính năng | Sau khi đổi |
+![Soạn đề](ban-chot/anh/15-soan-de.webp)
+
+| Vùng / tính năng | Thiết kế đã chốt |
 |---|---|
-| Thanh tiêu đề | TP1: tên đề sửa tại chỗ, dòng phụ “Đã lưu 15:53”; bên phải Kiểm tra đề, Tải Word, Tải PDF (nút chính) |
-| Thanh công cụ | Một thanh `--surface` dính trên: Đề mới, Đề của tôi, Mở tệp, Lưu tệp · Hoàn tác, Làm lại · B I U · bốn kiểu căn · Chèn bảng · Công thức · Bảng ⇄ Đề. Ô cỡ chữ, cách đánh số là TP4 |
-| Trang đề | **Không đổi**: giấy trắng, Times New Roman, viền bảng đen; giao diện tối vẫn là giấy trắng |
-| Chọn đáp án, thanh của câu, thanh bảng `.de-tbar`, thanh hình `.de-figbar`, sửa công thức, bảng kí hiệu | Đổi vỏ theo TP5, TP8, TP14; giữ vị trí cạnh nội dung |
-| Khung chọn lưới bảng | Ô đang chọn màu nhấn |
-| Đề của tôi, Kiểm tra đề (cột phải), hộp Tải PDF, Tải Word | TP14; lỗi theo màu cảnh báo |
-| Bảng ⇄ Đề | Hai khung `--surface`, thanh kéo giữa rộng 12 px, vùng thả hình có viền màu nhấn; ≤ 900 px là hai thẻ TP12 |
+| Thanh tiêu đề | TP1: tên đề sửa tại chỗ, dòng phụ là trạng thái lưu; bên phải Kiểm tra đề, Tải PDF, Tải Word |
+| Thanh công cụ | Một hàng: danh sách **Tệp đề** (Đề mới, Đề của tôi, Mở tệp, Lưu tệp) · Hoàn tác, Làm lại · B I U · căn lề · Chèn bảng · cỡ chữ · cách đánh số · Công thức · Bảng ⇄ Đề |
+| **Cấu trúc đề** (cột trái, mới) | Các phần và câu; chấm màu báo câu đã có hay chưa có đáp án; “n / m câu có đáp án”; bấm một câu thì cuộn tới và nháy câu đó. Câu tự luận không có chấm |
+| Trang đề | **Không đổi**: giấy trắng, Times New Roman, viền bảng đen, cả ở giao diện tối |
+| Chọn đáp án, thanh của câu, `.de-tbar`, `.de-figbar`, sửa công thức, bảng kí hiệu, lưới chọn bảng | Đổi vỏ theo TP5, TP8, TP14; giữ vị trí cạnh nội dung |
+| Đề của tôi, Kiểm tra đề, hộp Tải PDF, Tải Word | TP14; lỗi theo màu cảnh báo |
+| Bảng ⇄ Đề | Hai khung `--surface`, thanh kéo giữa; ≤ 900 px là hai thẻ TP12 |
 
 Ràng buộc: tệp PDF và Word xuất ra phải giống bản trước khi đổi giao diện.
 
 ### 8.3. Mô phỏng (91 mục)
 
-| Vùng / tính năng | Sau khi đổi |
-|---|---|
-| Màn hình đầu | Danh mục như Thí nghiệm ảo: lọc Tìm, Môn (KHTN, Vật lí, Hóa học, Sinh học, Toán), Lớp, Chủ đề; thẻ TP9 có hình thu nhỏ, tag môn, nhãn “Mở rộng”; nhóm “Cấu hình đã lưu” ở đầu |
-| Trong mục | Bỏ cột danh mục bên trái, sân khấu rộng thêm khoảng 200 px; nút Thoát đỏ |
-| 3 màn Quan sát – Giải thích – Vận dụng | Dạng thanh bước TP10, bấm chuyển được |
-| Khám phá tự do / Dự đoán trước, mức lớp, cấp biểu diễn | TP5 |
-| Câu hỏi hiện tượng và YCCĐ | Câu hỏi 19 px; YCCĐ theo TP11 |
-| Sân khấu, biểu diễn thứ hai | Khung bo 16 px, nền theo mô phỏng, **không đổi hình vẽ** |
-| Thời gian: Chạy, Bước, Đặt lại, tốc độ, giai đoạn, tem thời gian | Một thanh liền dưới sân khấu |
-| Bảng điều khiển | TP4, TP5, TP6; dòng min · mặc định · max giữ, cỡ 13 px |
-| Số đo, đồ thị, ghi trạng thái, quét, bảng, sao chép | TP15, TP16; đồ thị giữ `drawChart` |
-| Mở trong ToánPad, Xử lí trên máy tính CASIO, Mở trong Cấu trúc phân tử, Chụp vào NoteMath, Lưu cấu hình | TP8; giữ cờ `PHS_FLAGS` |
-| Thẻ mô hình, giải thích, quan niệm sai, giả thiết | Khung `--surface`, chữ 15 px |
+![Danh mục Mô phỏng](ban-chot/anh/09-mo-phong-danh-muc.webp)
+![Trong một mục](ban-chot/anh/10-mo-phong.webp)
 
-Bố cục theo khung nhìn hẹp và khi mở máy tính bên phải giữ thứ tự vùng 1-2-3-4-7-5-6-9.
+| Vùng / tính năng | Thiết kế đã chốt |
+|---|---|
+| Màn hình đầu | Thanh lọc Tìm mô phỏng, Môn (Vật lí, Hóa học, Sinh học, Toán), Lớp, Chủ đề; 91 thẻ TP9 có hình, xếp theo chủ đề, nhãn “Mở rộng”; nhóm “Mô phỏng đã lưu trên máy này” ở đầu. KHTN chọn bằng Lớp 6 – 9 |
+| Trong mục | Không còn cột danh mục; nút Thoát đỏ về danh mục |
+| Quan sát – Giải thích – Vận dụng | Ở giữa thanh tiêu đề, có số bước, bấm chuyển được |
+| Lưu cấu hình, Chụp vào NoteMath, Mở trong Cấu trúc phân tử | Bên phải thanh tiêu đề |
+| Khám phá tự do / Dự đoán trước, mức lớp, Hiển thị (hiện tượng, vi mô, kí hiệu, đồ thị) | Một hàng TP5 |
+| Câu hỏi hiện tượng và YCCĐ | Chung một khung vàng |
+| Sân khấu | Hình vẽ mới (mục 3.4); tự chỉnh chiều cao để nút Chạy luôn thấy được |
+| Chạy, Bước, Đặt lại, tốc độ, giai đoạn, tem thời gian | Một thanh liền dưới sân khấu |
+| Bảng điều khiển | Cột phải, TP4, TP5, TP6; giữ dòng min · mặc định · max |
+| Số đo, đồ thị, ghi, quét, bảng, sao chép; thẻ mô hình, giải thích, giả thiết | TP15, TP16, nằm dưới sân khấu; đồ thị giữ `drawChart` |
+| Mở trong ToánPad, Xử lí trên máy tính CASIO | TP8, cạnh nút Sao chép bảng; giữ cờ `PHS_FLAGS` |
+
+**Hai lỗi có sẵn trên hệ thống đang chạy, đã sửa ở bản chốt, phải đưa vào bản chính thức:**
+
+1. `ly.nhiet.chuyen-the` (Sự chuyển thể): hình dùng sai tỉ lệ phần chất đã chuyển thể, nên đá đang tan mà nước đã đầy cốc, khi sôi cốc trống ngay.
+2. `ly.truong.electron-tu-truong` (êlectron trong từ trường): êlectron quay ngược chiều so với hướng của từ trường B.
+
+Mỗi lỗi thêm một mục kiểm thử. Còn sót khi giao diện là tiếng Anh: “Wđ”, “mg/phút”.
 
 ### 8.4. Cấu trúc phân tử (53 phân tử, 9 mẫu tinh thể – phức chất)
 
-| Vùng / tính năng | Sau khi đổi |
-|---|---|
-| Thanh tiêu đề | Bốn chế độ Xem · Dựng · VSEPR · Tinh thể – phức chất dạng TP5 có hiệu ứng trượt |
-| Chủ đề | Danh sách chọn trong cột trái thay hàng thẻ dài |
-| Thư viện bên trái | **Giữ cột**; mỗi phân tử một dòng có hình nhỏ, tên, công thức |
-| Khung 3D | Nền `--raise`, bo 20 px; màu nguyên tố không đổi |
-| Kiểu mô hình, nhãn, cặp electron, tự xoay, đặt lại, bỏ chọn, cis / trans | TP5 và nút bật TP8 trên một thanh nổi phía trên khung 3D |
-| Dựng: nguyên tố nhanh, Bảng tuần hoàn, điện tích, Tự thêm H, Kiểm tra cấu trúc, Làm đẹp, Gắn nhóm, hoàn tác | Hai hàng gọn thay bốn hàng hiện nay để khung 3D không bị đẩy xuống dưới màn hình 768 px |
-| VSEPR: σ / π, chú giải, đổi cis ↔ trans; Tinh thể: nhân ô, Đếm ion, thay phối tử | TP5, TP8, TP16 |
-| Thông tin, số đo, YCCĐ | TP15, TP11 |
-| Tải PNG, Lưu tệp, Mở tệp, Gửi sang NoteMath | Một hàng dưới khung 3D |
+![Cấu trúc phân tử](ban-chot/anh/13-phan-tu.webp)
 
-Sửa kèm: công thức trong câu YCCĐ thiếu chỉ số dưới (CO2 → CO₂); chỉ sửa cách hiện, không sửa câu chữ.
+| Vùng / tính năng | Thiết kế đã chốt |
+|---|---|
+| Thanh tiêu đề | Bốn chế độ Xem · Dựng · VSEPR · Tinh thể – phức chất ở giữa; dòng phụ là tên phân tử; bên phải Tải PNG, Lưu tệp, Mở tệp, Gửi sang NoteMath |
+| Cột trái | Danh sách chọn Chủ đề, ô tìm, danh sách có hình nhỏ, tên, công thức |
+| Giữa | Kiểu mô hình và nhãn ở trên khung 3D; cặp electron, cis / trans, Tự xoay, Đặt lại góc nhìn, Bỏ chọn ở dưới |
+| Cột phải | Công cụ của chế độ đang mở (Dựng, VSEPR, Tinh thể), rồi thông tin, số đo, YCCĐ. Khung 3D không còn bị đẩy xuống |
+| Hình phân tử | Cầu nhựa bóng, thanh kim loại, bóng đổ; liên kết đôi, ba tách từng thanh; kiểu Đặc cắt nhau đúng đường giao |
+| Cặp electron không liên kết | Thùy tím trong suốt có hai electron, đúng thứ tự trước – sau |
+| VSEPR | σ là thanh xanh liền, π là thanh cam ngắt đoạn |
+| Tinh thể, phức chất | Khung ô mạng kim loại, ion ở xa nhạt dần, liên kết cho – nhận ngắt đoạn |
+| Màu nguyên tố | Cùng tông với Mô phỏng: C xám đen, O đỏ, N xanh dương, Cl xanh lá |
+
+Chỉ số dưới trong câu YCCĐ (CO2, BF3, sp2) là câu C2 ở mục 12.2.
 
 ### 8.5. ToánPad
 
+![ToánPad](ban-chot/anh/16-toanpad.webp)
+
 ToánPad chạy trong khung riêng nên cần bộ token riêng, lấy chung một nguồn (mục 9.2).
 
-| Vùng / tính năng | Sau khi đổi |
+| Vùng / tính năng | Thiết kế đã chốt |
 |---|---|
-| Thanh tiêu đề | TP1; 8 thẻ Tính toán, Đồ thị, Hình học, Hình không gian, Trục số, Dãy số, Thống kê, Tài chính dạng TP12; “Gửi sang NoteMath” bên phải |
-| Cột trái (lệnh, tham số, danh sách đối tượng) | Khung `--surface` bo 20 px; ô lệnh giữ JetBrains Mono |
-| Bàn phím lệnh | Phím 44 px, phím phép tính nền `--accent-soft`, phím Thực hiện màu nhấn |
-| Thanh trên hình: Công cụ, Điểm, Đường, Mặt, khối, Biến hình, Đo đạc, Khối, mặt cong, Hình mẫu, Phân tích đồ thị, Các bước dựng, phóng to, góc nhìn, Hiển thị / Cài đặt | TP8; khung xổ xuống `.tpdd` theo TP4; dải hướng dẫn công cụ giữ nền xanh đặc |
-| Hộp thoại, trang thay cột trái (Danh mục lệnh, Hình mẫu, Khối tròn xoay, Khối theo thiết diện), ô thuộc tính, bảng màu | TP14, TP6, TP7 |
-| 17 danh sách chọn, 32 ô đánh dấu | TP4 / TP5, TP7 |
-| Bảng số liệu, biểu mẫu thống kê, tài chính | TP16; nút Tính là nút chính |
-| Vùng hình, màu đối tượng, nét khuất | **Không đổi**; 78 mốc hình ở `tests/fixtures/ve3d-svg` phải giữ nguyên |
-| Trong khung bên cạnh NoteMath, Soạn đề (hẹp) | Nút chỉ còn biểu tượng dưới 700 px như hiện nay |
+| Thanh tiêu đề | 8 thẻ ở giữa, “Gửi sang NoteMath” bên phải; bỏ nút Thực hiện trùng |
+| Mở trang | Hiện ngay giao diện mới, không nháy giao diện cũ |
+| Cột trái | Khung `--surface`; ô lệnh giữ JetBrains Mono |
+| Thanh công cụ của Hình học, Hình không gian | Một hàng; điện thoại vuốt ngang. Hoàn tác, thu phóng, góc nhìn nằm ở góc hình |
+| Nút “Chọn” | Đổi tên **“Chọn, xoay”**, có lời giải thích khi rê chuột |
+| Tên điểm, tọa độ | Tự tìm chỗ trống để ít đè nhau. Đồ thị nhiều điểm sát nhau trên điện thoại vẫn có thể chạm |
+| Khối | Vẽ to vừa khung |
+| **Hiển thị** | Thêm Khối tô bóng (mặc định tắt) và Hình khai triển (Q22) |
+| Hình khai triển | Bật thì nằm cạnh hình khối; mỗi mặt một màu, có tên mặt, độ dài cạnh; nét liền là đường cắt, nét đứt là nếp gấp |
+| Tài chính | Kết quả, biểu đồ, bảng ở cột phải |
+| Lời nhắc cuối trang | Câu ngắn nhắc kiểm tra lại kết quả quan trọng, thay dòng “Bản thử nghiệm…” |
+| Danh sách chọn, ô đánh dấu, hộp thoại, bảng số liệu | TP4 – TP7, TP14, TP16; nút Tính là nút chính |
+
+**Dấu phẩy thập phân (thẻ Tính toán):** `2,5` là số thập phân khi đứng ngoài ngoặc, khi trong ngoặc có dùng `;`, hoặc trong hàm chỉ có một đối số. Ví dụ `max(1,5; 2)`. Cách gõ cũ `[1,2,3]`, `max(1,5)` vẫn hiểu dấu phẩy là dấu ngăn cách và trang nhắc dùng `;`. 187 lệnh ví dụ cho kết quả như trước.
+
+**Hình đưa vào Soạn đề** luôn là kiểu SGK, kể cả khi đang bật Khối tô bóng. 78 mốc hình ở `tests/fixtures/ve3d-svg` phải ghi lại một lần vì cỡ khối và chỗ đặt tên điểm đổi; phải xem từng hình trước khi ghi, nét liền – nét đứt không được đổi.
 
 Sửa kèm: ToánPad chưa tải phông STIX Two Math.
 
 ### 8.6. Video, bài mẫu
 
-- Màn hình đầu: hai nhóm thẻ TP9 – Bài giảng hình động (3 bài) và Thư viện video; lọc theo Môn bằng TP3.
-- Mở bài giảng: khung hình lớn, thanh bước, nút Bước trước – Phát – Bước sau, Tốc độ (TP5), nút Thoát.
-- Khung hình đang trống tới khi bấm Phát: hiện sẵn cảnh đầu tiên.
+![Video](ban-chot/anh/17-video.webp)
+
+- Màn hình đầu: 3 thẻ Bài giảng hình động có hình và nút phát, dưới là Thư viện video có danh sách chọn môn.
+- Mở bài giảng: khung hình lớn bên trái; bước, lời giảng, thanh tiến trình, nút điều khiển bên phải; nút Thoát đỏ.
+- Hiện sẵn cảnh đầu tiên, không để khung trống tới khi bấm Phát.
 - Thêm, sửa, xóa video: biểu mẫu trong hộp TP14; giữ kiểm tra loại tệp, 20 MB, câu báo lỗi; nút xóa màu đỏ.
 - Lưu ý: bản web chỉ cho xem, giáo viên quản lí video ở nơi khác; phần thêm, sửa vẫn ẩn như hiện nay.
 
 ### 8.7. Giả lập máy tính
 
-- Thanh tiêu đề: ô Model (TP4), Cách sửa lỗi thao tác, Gửi sang ToánPad.
-- Vùng máy tính nền kính sáng, không che hình máy; bên trong máy không đổi.
+![Giả lập máy tính](ban-chot/anh/18-may-tinh.webp)
+
+- Máy tính thấy trọn trong màn hình; cột phải có ô Model, Cách sửa lỗi thao tác, Gửi sang ToánPad và **Cách dùng nhanh** ba bước.
+- Bên trong máy không đổi. Bản xem trước chỉ kèm fx-580VN X cho nhẹ; hệ thống thật **giữ đủ hai mẫu máy**, fx-880BTG PLUS không bị bỏ.
 - Khung hướng dẫn sửa lỗi, nhiệm vụ máy tính: TP14, thanh bước TP10; phím tô sáng do bản giả lập BITEX vẽ, giữ nguyên.
 - Dải nhiệm vụ trên màn hẹp và nút “← Quay lại”: giữ, vì đây là quay về phân hệ khác, không phải Thoát.
 
 ## 9. Kiến trúc mã
 
 ### 9.1. Tệp và module
+
+Bản mẫu viết theo cách chồng lên giao diện cũ (`gdc`, `gdm`) để An Yênnn duyệt nhanh. Bảng dưới là cách chia khi viết chính thức; hình vẽ (`ve3.js`, `ve_*.js`, `thiet_bi_3.js`), NoteMath, ToánPad thì đưa thẳng từ bản vá.
 
 | Tệp | Nội dung |
 |---|---|
@@ -507,14 +594,14 @@ Sửa kèm: ToánPad chưa tải phông STIX Two Math.
 
 ### 9.4. Ảnh thẻ bài
 
-- Thẻ có ảnh: Thí nghiệm ảo 131, STEM 52, Mô phỏng 91. Ảnh Thí nghiệm ảo của bản chốt chiếm khoảng 0,6 MB trong `du_lieu.js`.
+- Thẻ có ảnh: Thí nghiệm ảo 131, STEM 52, Mô phỏng 91. Bản chốt đã có đủ ảnh cả ba phân hệ: `gdc/du_lieu.js` khoảng 1,1 MB, `gdm/anh_dm.js` khoảng 1,6 MB.
 - Viết `tools/gen_the_bai.js`: mở từng bài, chụp, xuất **mỗi phân hệ một tệp dữ liệu**, nạp khi mở danh mục lần đầu (mục `kem`). Không để mỗi ảnh một tệp vì trang đang có 314 tệp kèm, một lần cập nhật gửi được tối đa 256.
 - Chữ trên thẻ (tên, YCCĐ, lớp) đọc thẳng từ `yc.js`, danh mục; không chép tay để khỏi lệch khi sửa YCCĐ.
 - Thêm bài mới mà chưa có ảnh: hiện hình mặc định; kiểm thử báo thiếu.
 
 ### 9.5. Dữ liệu người dùng
 
-Không đổi khóa nào đang có. Khóa mới: `gd.loc.<phân hệ>` (bộ lọc gần nhất). `bench.left` trả về đúng giá trị cũ. Màu `--mod` không nằm trong dữ liệu lưu nên không cần chuyển đổi.
+Không đổi khóa nào đang có. Khóa mới: `gd.loc.<phân hệ>` (bộ lọc gần nhất), thẻ công cụ và mẫu giấy gần nhất của NoteMath. Đối tượng chữ của NoteMath có thêm trường `font`; sổ mới mở bằng bản cũ vẫn đọc được chữ, chỉ mất kiểu chữ – phải kiểm thử cả hai chiều. `bench.left` trả về đúng giá trị cũ. Màu `--mod` không nằm trong dữ liệu lưu nên không cần chuyển đổi.
 
 ## 10. Các đợt làm
 
@@ -522,16 +609,16 @@ Mỗi đợt có bản xem trước để An Yênnn duyệt rồi mới sang đ�
 
 | Đợt | Nội dung | Phụ thuộc | Duyệt gì |
 |---|---|---|---|
-| 0 | Duyệt nội dung Trang chủ và 163 thiết bị qua Excel | — | **Xong 25/12/2026** |
-| 1 | Module `giao_dien`, token chung, cờ, khung trang, Cài đặt, Góp ý, Hướng dẫn; build.py và build.ps1; **Trang chủ** (mục 5b) | 0, hình gốc 5b.5 | Thanh phân hệ, hộp thoại, Trang chủ so với bản chốt |
-| 2 | Thí nghiệm ảo: chuyển bản chốt thành mã chính thức, phần còn thiếu 6.4, nội dung thiết bị 6.5 | 1, quyết định M1 – M14 | So với bản chốt |
-| 3 | Thí nghiệm STEM | 2 | Ba mục màn hình đầu, bài khóa / tự lắp |
-| 4 | Mô phỏng, Cấu trúc phân tử | 1 | Danh mục 91 thẻ, thanh Dựng gọn |
+| 0 | Duyệt nội dung Trang chủ, 163 thiết bị; chốt giao diện, hình vẽ trên bản xem trước | — | **Xong 25/12/2026** |
+| 1 | Module `giao_dien`, token chung, cờ, khung trang, Cài đặt, Góp ý, Hướng dẫn; build.py và build.ps1; **Trang chủ** (mục 5b) | 0 | Thanh phân hệ, hộp thoại, Trang chủ so với bản chốt |
+| 2 | Thí nghiệm ảo: chuyển bản chốt thành mã chính thức, bộ vẽ `V3` và hình ba môn (3.4), phần còn thiếu 6.4, nội dung thiết bị 6.5 | 1, quyết định M1 – M14 | So với bản chốt |
+| 3 | Thí nghiệm STEM, hình STEM | 2, câu C1 | Ba mục màn hình đầu, bài khóa / tự lắp |
+| 4 | Mô phỏng, Cấu trúc phân tử, hình vẽ của cả hai, hai lỗi ở 8.3 | 2 (cần bộ vẽ `V3`) | Danh mục 91 thẻ, cột công cụ Dựng |
 | 5 | ToánPad, Giả lập máy tính, khung bên cạnh | 1 | 8 thẻ, khung hẹp |
 | 6 | NoteMath, Soạn đề, Video | 1, 5 | Thanh công cụ, giấy và tệp xuất không đổi |
 | 7 | Rà tiếng Anh, tối, điện thoại, tốc độ; cập nhật `HE-THONG-THIET-KE.md`, ảnh Hướng dẫn sử dụng; bật cờ, phát hành | 2 – 6 | Toàn hệ thống |
 
-Đợt 3, 4, 5 có thể đổi thứ tự.
+Đợt 3, 4, 5 có thể đổi thứ tự, sau đợt 2. Hai lỗi ở 8.3 có thể sửa sớm trên hệ thống đang chạy nếu An Yênnn muốn, không cần chờ giao diện mới.
 
 ## 11. Kiểm thử và nghiệm thu
 
@@ -559,15 +646,30 @@ Mỗi đợt có bản xem trước để An Yênnn duyệt rồi mới sang đ�
 | `t_khoa.js` | 131 + 52 bài ở trạng thái khóa: chạy được, không thêm / xóa / nối được |
 | `t_xuat_khongdoi.js` | PDF, Word, PNG, SVG, KHBD, báo cáo trước và sau đổi giao diện giống nhau |
 
-### 11.3. Kiểm thử cũ phải sửa
+### 11.3. Kết quả trên bản xem trước (25/12/2026)
+
+| Đã kiểm | Kết quả |
+|---|---|
+| Dựng lại từ mã đã lưu | Trang chủ 57/57, bốn phân hệ 35/35, không lỗi trang |
+| Mở đủ bài | 131 bài Thí nghiệm ảo, 52 bài STEM, 91 mô phỏng đều mở được |
+| Số liệu Mô phỏng | 153/155; hai mục không đạt vì dò màu nền tối kiểu cũ |
+| Cấu trúc phân tử | 108/113; bốn mục dò màu, nền cũ; một mục tốc độ 18 ms khi máy đang chạy nhiều việc, chạy riêng 2 – 4 ms |
+| ToánPad | Oxyz 59/59, 3D 44/44, mặt cong 74/74, bố cục 47/47; nét khuất 42/44, hai mục so mốc hình cũ |
+| NoteMath | 56/56 hàm thuần; các bộ chạy trên trình duyệt chỉ còn lỗi có từ trước |
+
+**Chưa kiểm:** iPad, bảng tương tác, Safari; toàn bộ giao diện tiếng Anh của phần mới; giao diện tối của mọi bài Thí nghiệm ảo; `build.ps1`.
+
+### 11.4. Kiểm thử cũ phải sửa
 
 Khoảng 27 bộ bấm vào `#bdSubj` để đổi môn, 11 bộ dùng `#bdLib`, 8 bộ dùng `#bdBench`; các bộ của STEM, Mô phỏng, Cấu trúc phân tử, ToánPad, Soạn đề đọc hàng thẻ và ô chọn. Cách làm: giữ các phần tử này trong trang (ẩn) và thêm hàm mở bài dùng chung cho kiểm thử, chỉ sửa kiểm thử nào **thật sự** kiểm cách bố trí cũ. Không nới điều kiện, không xóa mục. Sửa `core`, `labcore`, `shell.html` nên phải chạy toàn bộ kiểm thử (loại T).
 
-### 11.4. Cần An Yênnn thử trên máy thật
+### 11.5. Cần An Yênnn thử trên máy thật
 
-iPad Safari (kính, bút cảm ứng, kéo thiết bị), máy chiếu ở lớp, máy tính cấu hình thấp. Môi trường làm việc hiện chỉ có Chromium.
+iPad Safari (kính, bút cảm ứng, hình công cụ đi theo mũi bút, kéo thiết bị), bảng tương tác, máy chiếu ở lớp, máy tính cấu hình thấp. Môi trường làm việc hiện chỉ có Chromium.
 
-## 12. Câu trả lời của An Yênnn (24/12/2026)
+## 12. Câu trả lời và việc chờ quyết định
+
+### 12.1. An Yênnn đã trả lời
 
 | # | Câu hỏi | Trả lời |
 |---|---|---|
@@ -582,6 +684,17 @@ iPad Safari (kính, bút cảm ứng, kéo thiết bị), máy chiếu ở lớp
 
 Trang chủ (25/12/2026): An Yênnn chốt giao diện sau khi duyệt bảng nội dung, xem mục 5b. Soạn đề nằm trong nhóm Giảng dạy vì câu mô tả nhóm đã duyệt có “xây dựng đề kiểm tra”.
 
+25/12/2026: An Yênnn duyệt lần lượt hình vẽ ba môn, hình STEM, 91 mô phỏng, hình phân tử, NoteMath và ToánPad, rồi chốt giao diện Trang chủ và các phân hệ.
+
+### 12.2. Còn chờ An Yênnn
+
+| # | Câu hỏi | Vì sao phải hỏi | Chưa trả lời thì |
+|---|---|---|---|
+| C1 | Bài STEM dựng sẵn có khóa lắp ráp không? | Câu 4 ở trên chọn khóa cả 52 bài, có nút “Lắp thêm thiết bị”. Bản xem trước vừa chốt lại cho thêm thiết bị ngay, để học sinh cải tiến sản phẩm | Theo câu 4: khóa, có nút “Lắp thêm thiết bị” |
+| C2 | Đổi CO2, BF3, sp2 trong YCCĐ của Cấu trúc phân tử thành CO₂, BF₃, sp²? | Đây là câu trích chương trình; chỉ đổi cách viết chỉ số | Giữ nguyên |
+| C3 | Nút “Cài ngay”, “⋯” che chữ trên thân máy fx-580VN X | Nút của bản BITEX, không sửa ở đây được | Giữ nguyên, báo BITEX |
+| M1 – M14 | Mô hình thiết bị (mục 6.5), trừ M5 | Đổi số liệu | Giữ mô hình cũ |
+
 ## 13. Rủi ro
 
 | Rủi ro | Mức | Cách xử lí |
@@ -590,7 +703,10 @@ Trang chủ (25/12/2026): An Yênnn chốt giao diện sau khi duyệt bảng n�
 | CSS cũ nhiều lớp đè nhau (phiên bản 58 đến 102) | Cao | Làm sau cờ, gỡ CSS cũ một lần ở cuối, so ảnh từng màn hình |
 | Bàn dùng chung làm STEM và Thí nghiệm ảo ảnh hưởng nhau | Cao | Làm đợt 2 xong mới đợt 3; kiểm thử chuyển qua lại hai phân hệ |
 | ToánPad lệch màu với trang chính | Trung bình | Một nguồn token do bộ dựng chèn |
-| Hình Trang chủ mờ nếu không có hình gốc | Trung bình | Lấy thư mục gốc trước khi phát hành (5b.5) |
+| Hình thẻ Trang chủ lỗi thời khi phân hệ đổi hình vẽ | Thấp | Chụp lại bằng `trangchu/tao-hinh/` ở đợt 7 |
+| Dấu phẩy thập phân làm hiểu sai lệnh cũ | Trung bình | Chạy lại 187 lệnh ví dụ, có lời nhắc khi mơ hồ |
+| Phông viết tay không tải được làm chữ trong sổ đổi dáng | Trung bình | Lưu phông cùng trang ở đợt 6 |
+| `plat/` thay đổi trước khi làm nên bản vá không khớp | Trung bình | Bản vá tính trên commit `945e973`; làm từng đợt thì tách phần tương ứng và kiểm thử ngay |
 | Đổi thuật ngữ làm lệch tên bài, tên hóa chất đã lưu | Cao | Chỉ đổi chữ hiển thị, giữ mã và bí danh tên cũ; kiểm thử mở bài đã lưu |
 | Trang mặc định đổi từ NoteMath sang Trang chủ | Thấp | Đường dẫn `#notemath` giữ nguyên; sửa kiểm thử đang dựa vào trang mặc định |
 | Kiểm thử cũ hỏng hàng loạt | Cao | Giữ phần tử cũ, hàm mở bài dùng chung (11.3) |

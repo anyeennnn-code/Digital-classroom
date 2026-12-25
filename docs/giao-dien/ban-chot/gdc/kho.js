@@ -2,7 +2,7 @@
    và chế độ bài dựng sẵn: chỉ đo, chỉnh thông số, thả hóa chất; không thêm, bớt thiết bị, không đổi dây.
    Hình 3D là hình vẽ có sẵn của thiết bị xếp nhiều lớp để có bề dày, không phải mô hình 3D dựng riêng. */
 window.KHO=(function(){
-const C=LabCore, IN=()=>curView==='thi-nghiem', INFO='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 11v6M12 7h0"/></svg>';
+const C=LabCore, IN=()=>curView==='thi-nghiem'||curView==='stem', INFO='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 11v6M12 7h0"/></svg>';
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const t_=s=>I18N.t(s);
 /* ---- chế độ của bàn đang mở ---- */
