@@ -77,7 +77,7 @@ body.gdc-d #fbDlg,body.gdc-d .fb-inv{--surface:#142636;--panel:#1B3246;--ink:#E9
 #fbDlg .fb-box{border:1px solid rgba(255,255,255,.6);border-radius:28px;background:var(--gl1);font-size:15.5px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 26px 64px rgba(0,25,55,.5)}
 #fbDlg .fb-head{margin:10px 10px 0;padding:12px 14px;border:1px solid rgba(255,255,255,.25);border-radius:20px;background:linear-gradient(120deg,#0B5CA8,#063A6E)}#fbDlg .fb-hic{border-radius:14px;background:#fff;color:#0B5CA8}
 #fbDlg .fb-head h2{font:700 20px/1.35 Archivo,var(--f-body);font-stretch:112%}#fbDlg .fb-head p{font-size:14.5px;color:#D8E8F7}
-#fbDlg .fb-x{display:flex;align-items:center;gap:7px;width:auto;height:44px;padding:0 16px 0 13px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:linear-gradient(#E5484D,#C42B31);color:#fff;font:600 15px var(--f-body);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4)}#fbDlg .fb-x::after{content:"Đóng"}html[lang=en] #fbDlg .fb-x::after{content:"Close"}#fbDlg .fb-x:hover{background:#A91F25}
+#fbDlg .fb-x{display:none}
 #fbDlg .fb-body{padding:12px 14px;gap:12px}#fbDlg .fb-common,#fbDlg .fb-item{border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:0 5px 16px rgba(6,45,86,.13)}#fbDlg .fb-common{padding:10px 16px 16px}#fbDlg .fb-item.open{padding:14px 16px}#fbDlg .fb-ih{font-size:16px;color:var(--accent)}
 #fbDlg .fb-lab{font-size:15px;margin:9px 0 6px}#fbDlg .fb-chips{gap:8px}#fbDlg .fb-chip{min-height:44px;padding:0 18px;border:1.5px solid var(--line2);background:var(--o);font-size:15px;font-weight:500;box-shadow:inset 0 1px 0 rgba(255,255,255,.5);transition:background .18s,transform .16s}#fbDlg .fb-chip[data-type]{padding:0 12px 0 27px}#fbDlg .fb-chip[data-type]::before{left:11px;width:9px;height:9px}#fbDlg .fb-chip:active{transform:scale(.96)}
 #fbDlg .fb-chip[aria-checked=true]{background:linear-gradient(#1C74C8,#0B5CA8);border-color:#0B5CA8;color:#fff;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 4px 12px rgba(6,45,86,.3)}
@@ -85,8 +85,9 @@ body.gdc-d #fbDlg,body.gdc-d .fb-inv{--surface:#142636;--panel:#1B3246;--ink:#E9
 #fbDlg .fb-stars{border-radius:18px;padding:7px 12px}#fbDlg .fb-star.on{animation:tcSao .32s ease-out}@keyframes tcSao{50%{transform:scale(1.2)}}#fbDlg .fb-star svg path{stroke:#B7791F}
 #fbDlg .fb-text{min-height:92px;padding:12px 16px;border:1.5px solid var(--line2);border-radius:16px;background:var(--o);font-size:15.5px}#fbDlg .fb-text::placeholder{color:var(--muted);opacity:1}#fbDlg :is(.fb-count,.fb-priv,.fb-err){font-size:14px}#fbDlg :is(.fb-text,select,button):focus-visible{outline:3px solid #F2A900;outline-offset:2px}
 #fbDlg .btn{min-height:46px;padding:0 22px;border:1.5px solid var(--accent);border-radius:999px;background:var(--o);color:var(--ink);font-size:15.5px;font-weight:600}#fbDlg .btn.pri{background:linear-gradient(#1C74C8,#0B5CA8);border-color:#0B5CA8;color:#fff;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 5px 14px rgba(6,45,86,.3)}
+#fbDlg #fbCancel{background:linear-gradient(#D93A40,#B8242A);border-color:#B8242A;color:#fff;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),0 5px 14px rgba(120,20,24,.28)}#fbDlg #fbCancel:hover{background:#9E1C22}
 #fbDlg .fb-foot{border-top:1px solid var(--line2);padding:12px 18px 14px}.fb-inv{border-radius:20px;border-left:1px solid var(--line2)}.fb-inv .btn{border-radius:999px}
-@media(max-width:600px){#fbDlg{width:100vw;max-width:100vw}#fbDlg .fb-box{border-radius:26px 26px 0 0}#fbDlg .fb-x{width:44px;padding:0;justify-content:center;font-size:17px}#fbDlg .fb-x::after{display:none}#fbDlg select{width:100%}#fbDlg .fb-head h2{font-size:18px}}
+@media(max-width:600px){#fbDlg{width:100vw;max-width:100vw}#fbDlg .fb-box{border-radius:26px 26px 0 0}#fbDlg select{width:100%}#fbDlg .fb-head h2{font-size:18px}}
 @media(prefers-reduced-motion:reduce){#fbDlg *{animation:none!important;transition:none!important}}
 </style>
 <section class="view" id="v-trang-chu" hidden>
