@@ -453,6 +453,7 @@ Bản mẫu: `ban-chot/trangchu/`, kiểm thử `ban-chot/kiem_thu_trang_chu.js`
 - Tên nhóm hiện lần lượt từng chữ cái khi cuộn tới; không có đường sóng cam dưới tên nhóm.
 - Hộp Góp ý theo giao diện mới, dùng chung mọi phân hệ (CSS cuối `ban-chot/trangchu/view.html`); câu hỏi, cách gửi giữ nguyên. Chỉ một nút Đóng, màu đỏ, ở cuối hộp.
 - Cài đặt: chọn xong ngôn ngữ hoặc giao diện thì tự đóng, ở mọi phân hệ.
+- Trang chủ không có nút Hướng dẫn (thanh trên và cuối trang); các phân hệ khác vẫn có.
 - Điểm nổi bật: đường đi của số liệu Đo → Tính → Vẽ → Ghi, và bốn ý ngắn.
 - Khi làm thật: ảnh động để ở mục `kem`, số bài đếm từ dữ liệu, tiếng Anh, hướng dẫn lần đầu; phân hệ tắt thì tự ẩn thẻ.
 - Cần chốt: chỗ của Soạn đề; mở trang vào Trang chủ mỗi lần hay chỉ lần đầu.
