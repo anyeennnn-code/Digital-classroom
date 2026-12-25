@@ -455,7 +455,7 @@ Bản mẫu: `ban-chot/trangchu/`, kiểm thử `ban-chot/kiem_thu_trang_chu.js`
 - Cài đặt: chọn xong ngôn ngữ hoặc giao diện thì tự đóng, ở mọi phân hệ.
 - Nút Trang chủ (`#tcHome`) đứng yên trên đầu thanh phân hệ, nằm ngoài vùng cuộn `#side` nên không cần nền che; bo góc 18 px, nền xanh đậm #0A4A87 – #063A6E, chữ trắng. Menu điện thoại cũng vậy.
 - Logo BITEX EDU (`trangchu/logo-bitex-edu.webp`, giáo viên gửi 25/12/2026) trên nền trắng, thay nút ngôi nhà ở thanh trên: Trang chủ và mọi phân hệ trên điện thoại; bên trong phân hệ trên máy tính không đặt logo.
-- Nút Thông tin của thẻ phân hệ ở góc phải bên dưới thẻ; cuối trang chủ không có nút Gửi góp ý.
+- Nút Thông tin của thẻ phân hệ ở góc phải bên dưới thẻ, màu cam #FFA040 – #FB8500, chữ #2A1500; cuối trang chủ không có nút Gửi góp ý.
 - Menu điện thoại ở phân hệ chưa đổi giao diện: chữ tối trên nền navy khó đọc (`.rbody` trong `shell.html`), bản xem trước đã sửa bằng nền `--surface`; trang đang dùng chưa kiểm tra.
 - Trang chủ không có nút Hướng dẫn (thanh trên và cuối trang); các phân hệ khác vẫn có.
 - Điểm nổi bật: đường đi của số liệu Đo → Tính → Vẽ → Ghi, và bốn ý ngắn.
