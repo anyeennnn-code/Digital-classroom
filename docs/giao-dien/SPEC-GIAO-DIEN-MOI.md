@@ -453,7 +453,7 @@ Bản mẫu: `ban-chot/trangchu/`, kiểm thử `ban-chot/kiem_thu_trang_chu.js`
 - Tên nhóm hiện lần lượt từng chữ cái khi cuộn tới; không có đường sóng cam dưới tên nhóm.
 - Hộp Góp ý theo giao diện mới, dùng chung mọi phân hệ (CSS cuối `ban-chot/trangchu/view.html`); câu hỏi, cách gửi giữ nguyên. Chỉ một nút Đóng, màu đỏ, ở cuối hộp.
 - Cài đặt: chọn xong ngôn ngữ hoặc giao diện thì tự đóng, ở mọi phân hệ.
-- Nút Trang chủ đứng yên trên đầu thanh phân hệ (cả menu điện thoại), danh sách phân hệ cuộn bên dưới.
+- Nút Trang chủ đứng yên trên đầu thanh phân hệ (cả menu điện thoại), danh sách phân hệ cuộn bên dưới. Nút bo góc 18 px, nền xanh đậm #0A4A87 – #063A6E, chữ trắng.
 - Nút Thông tin của thẻ phân hệ ở góc phải bên dưới thẻ; cuối trang chủ không có nút Gửi góp ý.
 - Menu điện thoại ở phân hệ chưa đổi giao diện: chữ tối trên nền navy khó đọc (`.rbody` trong `shell.html`), bản xem trước đã sửa bằng nền `--surface`; trang đang dùng chưa kiểm tra.
 - Trang chủ không có nút Hướng dẫn (thanh trên và cuối trang); các phân hệ khác vẫn có.
