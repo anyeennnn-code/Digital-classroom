@@ -143,6 +143,7 @@ Kiểm thử cần chạy cho mỗi module ghi ở trường `tests` trong `modu
 ## Hiện trạng và việc còn dở
 
 - **Danh sách việc còn lại, mức ưu tiên và các quyết định của giáo viên: `docs/VIEC-CON-LAI.md`** — đọc trước khi chọn việc tiếp theo, cập nhật khi xong hoặc bỏ một việc.
+- **Giao diện mới (7 đợt): bảng việc `docs/giao-dien/ROADMAP.md`** theo `docs/giao-dien/SPEC-GIAO-DIEN-MOI.md` — đổi ô sang 🟨 trước khi làm, 🟩 khi đạt cột “Xong khi”, 🟦 việc thiếu, 🟥 việc kẹt; sửa xong chạy `python3 plat/tools/roadmap.py` (quy tắc ở cuối bảng việc).
 
 - Đã có: Thí nghiệm ảo 4 môn đủ mạch kiến thức GDPT 2018 (Lý 58, Hóa 45, Sinh 46 (12 bàn), Toán 32 mẫu; bản rà soát `docs/thi-nghiem/RA-SOAT-GDPT2018.md`); STEM: danh mục TT86 (THCS 20, THPT 25 thiết bị, đều có linh kiện mô phỏng), Xưởng thiết kế (THCS 24, THPT 28 mẫu, hai bộ bài riêng từ phiên bản 43).
 - Bàn Toán không làm Oxyz và ô gõ hàm số riêng (quyết định 06/11/2026): có nút “Mở Hình không gian trong ToánPad” và “Vẽ hàm này trong ToánPad” (`fExpr` trong toan/b_math2.js, gửi `{toanpad:'tab'}`, `{toanpad:'graph'}`).

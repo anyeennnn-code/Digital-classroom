@@ -1,0 +1,155 @@
+# Bảng việc: giao diện mới BITEX EduHub
+
+Theo kế hoạch 7 đợt đã chốt ở [SPEC-GIAO-DIEN-MOI.md](SPEC-GIAO-DIEN-MOI.md). Số trong ngoặc là mục của SPEC.
+
+<!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
+
+Cập nhật 22:52 ngày 25/12/2026. Đã xong **6 / 71 việc**.
+
+- 🟨 **AI đang làm:** chưa có việc nào
+- **Chờ An Yênnn:** **1.1** Cho phép bắt đầu đợt 1
+- **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
+- 🟥 **Kẹt:** **5.7** Nút “Cài ngay”, “⋯” che chữ trên thân máy fx-580VN X
+
+| Đợt | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
+|---|---|--:|--:|--:|--:|--:|---|
+| 0 | Chốt thiết kế | 0 | 0 | 6 | 0 | 0 | 🟩🟩🟩🟩🟩🟩 |
+| 1 | Nền tảng, khung trang, Trang chủ | 11 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
+| 2 | Thí nghiệm ảo | 13 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
+| 3 | Thí nghiệm STEM | 6 | 0 | 0 | 2 | 0 | 🟦🟦⬜⬜⬜⬜⬜⬜ |
+| 4 | Mô phỏng, Cấu trúc phân tử | 7 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜⬜ |
+| 5 | ToánPad, Giả lập máy tính | 8 | 0 | 0 | 0 | 1 | 🟥⬜⬜⬜⬜⬜⬜⬜⬜ |
+| 6 | NoteMath, Soạn đề, Video | 6 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜ |
+| 7 | Rà soát, phát hành | 7 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜ |
+
+<!-- HET-TONG-HOP -->
+
+## Kí hiệu
+
+| Ô | Nghĩa |
+|---|---|
+| ⬜ | **Chưa làm** |
+| 🟨 | **Đang làm**: AI đang làm việc này. Mỗi lúc chỉ một việc, nhiều nhất hai |
+| 🟩 | **Xong**: đã đạt cột “Xong khi” và đã lưu lên repo |
+| 🟦 | **Thiếu**: việc phát hiện thêm hoặc bản chốt chưa có, phải bổ sung |
+| 🟥 | **Kẹt**: không làm tiếp được, cột Ghi chú nói vì sao và cần ai |
+
+## Đợt 0. Chốt thiết kế
+
+| Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
+|---|---|---|---|---|---|---|
+| 🟩 | 0.1 | Chốt giao diện Thí nghiệm ảo | An Yênnn duyệt | An Yênnn | | 24/12/2026 |
+| 🟩 | 0.2 | Duyệt nội dung 163 thiết bị | Nhận bảng Excel đã duyệt | An Yênnn | | 25/12/2026 |
+| 🟩 | 0.3 | Vẽ lại hình 131 bài Thí nghiệm ảo, 52 bài STEM, 91 mô phỏng, 62 phân tử và tinh thể | An Yênnn duyệt trên bản xem trước | AI | 0.1 | 25/12/2026 |
+| 🟩 | 0.4 | Chốt giao diện Trang chủ và 9 phân hệ | An Yênnn duyệt trên bản xem trước | An Yênnn | 0.1 | 25/12/2026 |
+| 🟩 | 0.5 | Trả lời câu hỏi về STEM, chỉ số, M1 – M14 | Ghi đủ vào SPEC | An Yênnn | | 25/12/2026 |
+| 🟩 | 0.6 | Viết SPEC, lưu mã và ảnh bản chốt | Dựng lại được bản đã duyệt | AI | 0.4, 0.5 | Đã có trên nhánh main |
+
+## Đợt 1. Nền tảng, khung trang, Trang chủ
+
+| Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
+|---|---|---|---|---|---|---|
+| ⬜ | 1.1 | Cho phép bắt đầu đợt 1 | An Yênnn đồng ý | An Yênnn | 0.6 | |
+| ⬜ | 1.2 | Công tắc giao diện mới, mặc định tắt (9.3) | Tắt công tắc thì ảnh chụp giống hệt giao diện cũ | AI | 1.1 | |
+| ⬜ | 1.3 | Bộ màu, chữ, nền dùng chung cho trang chính và ToánPad (3.1 – 3.3, 9.2) | Một nguồn màu; tương phản chữ từ 4,5 : 1 ở sáng và tối | AI | 1.2 | |
+| ⬜ | 1.4 | 18 thành phần dùng chung TP1 – TP18 (4) | `t_giaodien.js` đạt: đủ trạng thái, dùng được bằng bàn phím | AI | 1.3 | |
+| ⬜ | 1.5 | Thanh phân hệ, nút Trang chủ, logo, menu điện thoại (5) | Không cuộn ngang ở 390 – 1920 px | AI | 1.4 | |
+| ⬜ | 1.6 | Hộp Cài đặt, hộp Góp ý (5) | Kiểm thử Góp ý cũ vẫn đạt | AI | 1.4 | |
+| ⬜ | 1.7 | Hướng dẫn lần đầu trỏ đúng phần tử mới (5) | Mỗi bước chỉ đúng chỗ ở phân hệ đã đổi | AI | 1.5 | Bổ sung tiếp khi xong từng phân hệ |
+| ⬜ | 1.8 | Trang chủ: bố cục, thẻ lật, hai bộ hình sáng và tối (5b) | `t_trangchu.js` đạt đủ mục 5b.7 | AI | 1.5 | Tắt phân hệ nào thì chỉ mất thẻ đó |
+| 🟦 | 1.9 | Bản tiếng Anh cho Trang chủ và chữ mô tả hình | Không còn chữ tiếng Việt ngoài chữ trong hình | AI | 1.8 | Bản chốt mới có tiếng Việt |
+| ⬜ | 1.10 | Sửa `build.ps1` cho khớp `build.py` (9.2) | Hai công cụ dựng ra cùng kết quả | AI | 1.3 | Cần cài PowerShell để chạy thử |
+| ⬜ | 1.11 | Chạy toàn bộ kiểm thử, gửi bản xem trước | Không có lỗi mới so với trước | AI | 1.6, 1.7, 1.8, 1.9, 1.10 | |
+| ⬜ | 1.12 | Duyệt đợt 1 | An Yênnn đồng ý | An Yênnn | 1.11 | |
+
+## Đợt 2. Thí nghiệm ảo
+
+| Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
+|---|---|---|---|---|---|---|
+| ⬜ | 2.1 | Danh mục 131 bài: bộ lọc, thẻ có hình (6.1, 9.4) | Đủ 131 thẻ có ảnh và yêu cầu cần đạt; mở dưới 1 giây | AI | 1.12 | |
+| ⬜ | 2.2 | Bài dựng sẵn, Tự lắp, khóa lắp ráp, bỏ nút Xóa bàn (6.1, 6.2) | `t_khoa.js`, `t_tulap.js` đạt | AI | 2.1 | |
+| ⬜ | 2.3 | Kho Thiết bị, Hóa chất; thẻ 3D lật mặt sau (TP13) | 163 thẻ không tràn chữ | AI | 2.2 | |
+| ⬜ | 2.4 | Hình vẽ mới Hóa học, Vật lí, Sinh học (3.4) | 131 bài mở, chạy không lỗi; 25 thiết bị dưới 16 ms một khung | AI | 1.12 | |
+| 🟦 | 2.5 | Vẽ nốt dụng cụ trong kho chưa thuộc bài nào: la bàn, điện tích, ống dây, cầu chì… (3.4) | Kho không còn lẫn hai kiểu vẽ | AI | 2.4 | Bản chốt chưa có |
+| ⬜ | 2.6 | Nội dung thiết bị đã duyệt: tên, mô tả, thông số, thuật ngữ (6.5) | `t_thietbi.js` khớp bảng đã duyệt | AI | 2.3 | Tên bài và mã thiết bị giữ nguyên |
+| ⬜ | 2.7 | Vật lí: M1 lực kế, M2 dây đun, M3 lò xo, M4 tần số, M5 câu mô tả, M6 lăng kính, M7 laser | Kiểm thử số liệu môn Vật lí đạt; bài đã lưu mở được | AI | 2.4 | |
+| ⬜ | 2.8 | Hóa học: M8 điện cực than chì, M12 pha dung dịch 100 mL | Kiểm thử số liệu môn Hóa học đạt | AI | 2.4 | |
+| ⬜ | 2.9 | Sinh học: M9 thử lipid, M10 NaHCO₃ và NaCl 0,65 %, M11 kính hiển vi | Kiểm thử số liệu môn Sinh học đạt | AI | 2.4 | |
+| ⬜ | 2.10 | Sinh học: M13 tiêu bản châu chấu đực, M14 pH, CO₂, nhịp thở | Có hình, mô hình tính và kiểm thử | AI | 2.9 | |
+| ⬜ | 2.11 | Duyệt số liệu M8, M10, M13, M14 | An Yênnn đồng ý | An Yênnn | 2.8, 2.10 | |
+| ⬜ | 2.12 | Hộp Kịch bản; sửa lỗi hiển thị cũ ở mục 6.4 | Hết các lỗi đã liệt kê | AI | 2.3 | |
+| ⬜ | 2.13 | Chạy toàn bộ kiểm thử, gửi bản xem trước | Đủ tính năng ở mục 6.3, không có lỗi mới | AI | 2.5, 2.6, 2.7, 2.11, 2.12 | |
+| ⬜ | 2.14 | Duyệt đợt 2 | An Yênnn đồng ý | An Yênnn | 2.13 | |
+
+## Đợt 3. Thí nghiệm STEM
+
+| Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
+|---|---|---|---|---|---|---|
+| ⬜ | 3.1 | Xưởng thiết kế: danh mục 52 đề tài, bộ lọc (7.1) | Đủ 52 thẻ có ảnh | AI | 2.14 | |
+| ⬜ | 3.2 | Trong bài: thêm thiết bị ngay, bỏ nút Xóa bàn, thanh 4 bước (7.2, 7.3) | Mở lại từ danh mục thì về đúng bài gốc | AI | 3.1 | |
+| ⬜ | 3.3 | Hình vẽ mới 52 bài (3.4) | 52 bài mở, chạy không lỗi; Đạt / Chưa đạt không đổi | AI | 2.14 | |
+| 🟦 | 3.4 | Thiết kế chi tiết Danh mục thiết bị TT86 và Dự án mẫu (7.1) | Hai mục dùng thẻ, bộ lọc mới | AI | 3.1 | Bản chốt mới đổi màu, khung |
+| 🟦 | 3.5 | Soạn 66 câu Mục đích của thiết bị STEM (7.5) | Đủ 66 câu, có căn cứ Thông tư 86 | AI | 2.14 | |
+| ⬜ | 3.6 | Duyệt 66 câu Mục đích | An Yênnn đồng ý | An Yênnn | 3.5 | |
+| ⬜ | 3.7 | Chạy kiểm thử, gửi bản xem trước | Chuyển qua lại Thí nghiệm ảo và STEM không lỗi | AI | 3.2, 3.3, 3.4, 3.6 | |
+| ⬜ | 3.8 | Duyệt đợt 3 | An Yênnn đồng ý | An Yênnn | 3.7 | |
+
+## Đợt 4. Mô phỏng, Cấu trúc phân tử
+
+| Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
+|---|---|---|---|---|---|---|
+| ⬜ | 4.1 | Danh mục 91 mô phỏng (8.3) | Đủ 91 thẻ có ảnh | AI | 2.14 | |
+| ⬜ | 4.2 | Bố cục trong mục, hình vẽ mới (8.3, 3.4) | 91 mục chạy không lỗi; nút Chạy luôn thấy | AI | 4.1 | |
+| ⬜ | 4.3 | Sửa lỗi Sự chuyển thể và êlectron trong từ trường (8.3) | Mỗi lỗi có một mục kiểm thử | AI | 2.14 | Lỗi đang có trên trang chính thức. Có thể sửa sớm nếu An Yênnn muốn |
+| 🟦 | 4.4 | Dịch “Wđ”, “mg/phút” khi dùng tiếng Anh | Hết chữ sót | AI | 4.2 | |
+| ⬜ | 4.5 | Cấu trúc phân tử: bố cục, hình phân tử, tinh thể (8.4) | Kiểm thử phân tử đạt; dưới 16 ms một khung | AI | 2.14 | |
+| ⬜ | 4.6 | Viết đúng CO₂, BF₃, sp² trong yêu cầu cần đạt (8.4) | Không còn chỉ số viết ngang | AI | 4.5 | |
+| ⬜ | 4.7 | Chạy kiểm thử, gửi bản xem trước | Không có lỗi mới | AI | 4.2, 4.3, 4.4, 4.6 | |
+| ⬜ | 4.8 | Duyệt đợt 4 | An Yênnn đồng ý | An Yênnn | 4.7 | |
+
+## Đợt 5. ToánPad, Giả lập máy tính
+
+| Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
+|---|---|---|---|---|---|---|
+| ⬜ | 5.1 | ToánPad: đầu trang 8 thẻ, thanh công cụ một hàng (8.5) | Đủ nút như cũ; dùng được ở khung hẹp | AI | 1.12 | |
+| ⬜ | 5.2 | Số thập phân gõ `2,5`, ngăn bằng `;` (8.5) | 187 lệnh ví dụ cho kết quả như trước | AI | 5.1 | |
+| ⬜ | 5.3 | Tên điểm tránh đè, Khối tô bóng, Hình khai triển trong Hiển thị (8.5) | Nét liền, nét đứt không đổi; ghi lại 78 hình mẫu sau khi xem từng hình | AI | 5.1 | |
+| ⬜ | 5.4 | Tài chính: kết quả sang cột phải; tải phông STIX Two Math (8.5) | Kiểm thử ToánPad đạt | AI | 5.1 | |
+| ⬜ | 5.5 | Giả lập máy tính: cột phải, Cách dùng nhanh, giữ đủ hai mẫu máy (8.7) | Kiểm thử máy tính đạt với cả hai mẫu | AI | 1.12 | |
+| ⬜ | 5.6 | Khung máy tính bên phải và khung ToánPad, Máy tính cạnh NoteMath (5, 8.1) | Các bước chuyển số liệu giữa phân hệ vẫn chạy | AI | 5.1, 5.5 | |
+| 🟥 | 5.7 | Nút “Cài ngay”, “⋯” che chữ trên thân máy fx-580VN X | BITEX sửa, đồng bộ lại bản giả lập | BITEX | | Nút thuộc mã của BITEX, không sửa ở đây được. Không chặn các việc khác |
+| ⬜ | 5.8 | Chạy kiểm thử, gửi bản xem trước | Không có lỗi mới | AI | 5.2, 5.3, 5.4, 5.6 | |
+| ⬜ | 5.9 | Duyệt đợt 5 | An Yênnn đồng ý | An Yênnn | 5.8 | |
+
+## Đợt 6. NoteMath, Soạn đề, Video
+
+| Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
+|---|---|---|---|---|---|---|
+| ⬜ | 6.1 | NoteMath: bốn thẻ công cụ, nút có tên, đầu trang điện thoại (8.1) | Mọi công cụ cũ đều có ở một thẻ | AI | 5.9 | |
+| ⬜ | 6.2 | NoteMath: hình công cụ khi viết, bút đã lưu, chữ viết tay, mẫu sổ (8.1) | Sổ cũ mở lại không đổi chữ, nét | AI | 6.1 | |
+| 🟦 | 6.3 | Lưu phông viết tay cùng trang (8.1) | Không có mạng, chữ trong sổ vẫn đúng dáng | AI | 6.2 | Bản chốt tải từ Google Fonts |
+| ⬜ | 6.4 | Soạn đề: một hàng công cụ, cột Cấu trúc đề (8.2) | Tệp PDF, Word xuất ra không đổi | AI | 5.9 | |
+| ⬜ | 6.5 | Video: thẻ bài giảng, khung lớn (8.6) | Cảnh đầu hiện sẵn; kiểm thử Video đạt | AI | 1.12 | |
+| ⬜ | 6.6 | Chạy kiểm thử, gửi bản xem trước | `t_xuat_khongdoi.js` đạt | AI | 6.2, 6.3, 6.4, 6.5 | |
+| ⬜ | 6.7 | Duyệt đợt 6 | An Yênnn đồng ý | An Yênnn | 6.6 | |
+
+## Đợt 7. Rà soát, phát hành
+
+| Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
+|---|---|---|---|---|---|---|
+| ⬜ | 7.1 | Rà tiếng Anh, giao diện tối, điện thoại, bàn phím, tốc độ (11.1) | Đạt đủ 9 điều kiện nghiệm thu | AI | 3.8, 4.8, 5.9, 6.7 | |
+| ⬜ | 7.2 | Thử trên iPad, bảng tương tác, máy chiếu, máy yếu (11.5) | An Yênnn báo dùng được | An Yênnn | 6.7 | AI chỉ thử được trên Chromium |
+| ⬜ | 7.3 | Chụp lại hình Trang chủ nếu phân hệ có đổi (5b.5) | Hình thẻ giống phân hệ thật | AI | 7.1 | |
+| ⬜ | 7.4 | Cập nhật tài liệu thiết kế và ảnh Hướng dẫn sử dụng | Ảnh đúng giao diện mới | AI | 7.1 | |
+| ⬜ | 7.5 | Cho phép bật giao diện mới | An Yênnn đồng ý | An Yênnn | 7.2, 7.3, 7.4 | |
+| ⬜ | 7.6 | Bật giao diện mới, phát hành một lần | Trang chính thức chạy, dữ liệu cũ mở được | AI | 7.5 | |
+| ⬜ | 7.7 | Gỡ công tắc và mã giao diện cũ (9.3) | Sau 2 lần phát hành ổn định | AI | 7.6 | |
+
+## Quy tắc cập nhật (cho AI)
+
+1. Trước khi làm: đổi ô thành 🟨 rồi lưu lên repo, để An Yênnn thấy AI đang làm gì.
+2. Làm xong: chỉ đổi thành 🟩 khi đã đạt đúng cột “Xong khi”; ghi ngày và kết quả kiểm thử vào Ghi chú.
+3. Phát hiện việc chưa có trong bảng: thêm dòng 🟦 vào đúng đợt, ghi vì sao cần. Bắt đầu làm thì đổi thành 🟨, xong thì 🟩.
+4. Không làm tiếp được: đổi thành 🟥, ghi vì sao và cần ai. Báo An Yênnn ngay.
+5. Việc của An Yênnn chỉ đổi thành 🟩 khi An Yênnn đã trả lời.
+6. Sửa bảng xong thì chạy `python3 plat/tools/roadmap.py`: công cụ tính lại phần tổng hợp, báo lỗi ghi sai và tạo `roadmap.html`. Sau đó cập nhật trang xem của An Yênnn bằng tệp này: https://claude.ai/artifact/6fZihojqyRWFRAJwfk7sup
