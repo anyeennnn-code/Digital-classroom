@@ -4,17 +4,17 @@ Theo kế hoạch 7 đợt đã chốt ở [SPEC-GIAO-DIEN-MOI.md](SPEC-GIAO-DIE
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 22:52 ngày 25/12/2026. Đã xong **6 / 71 việc**.
+Cập nhật 22:54 ngày 25/12/2026. Đã xong **7 / 71 việc**.
 
-- 🟨 **AI đang làm:** chưa có việc nào
-- **Chờ An Yênnn:** **1.1** Cho phép bắt đầu đợt 1
+- 🟨 **AI đang làm:** **1.2** Công tắc giao diện mới, mặc định tắt (9.3)
+- **Chờ An Yênnn:** không có
 - **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
 - 🟥 **Kẹt:** **5.7** Nút “Cài ngay”, “⋯” che chữ trên thân máy fx-580VN X
 
 | Đợt | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
 |---|---|--:|--:|--:|--:|--:|---|
 | 0 | Chốt thiết kế | 0 | 0 | 6 | 0 | 0 | 🟩🟩🟩🟩🟩🟩 |
-| 1 | Nền tảng, khung trang, Trang chủ | 11 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
+| 1 | Nền tảng, khung trang, Trang chủ | 9 | 1 | 1 | 1 | 0 | 🟩🟨🟦⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
 | 2 | Thí nghiệm ảo | 13 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
 | 3 | Thí nghiệm STEM | 6 | 0 | 0 | 2 | 0 | 🟦🟦⬜⬜⬜⬜⬜⬜ |
 | 4 | Mô phỏng, Cấu trúc phân tử | 7 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜⬜ |
@@ -49,8 +49,8 @@ Cập nhật 22:52 ngày 25/12/2026. Đã xong **6 / 71 việc**.
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| ⬜ | 1.1 | Cho phép bắt đầu đợt 1 | An Yênnn đồng ý | An Yênnn | 0.6 | |
-| ⬜ | 1.2 | Công tắc giao diện mới, mặc định tắt (9.3) | Tắt công tắc thì ảnh chụp giống hệt giao diện cũ | AI | 1.1 | |
+| 🟩 | 1.1 | Cho phép bắt đầu đợt 1 | An Yênnn đồng ý | An Yênnn | 0.6 | 25/12/2026 |
+| 🟨 | 1.2 | Công tắc giao diện mới, mặc định tắt (9.3) | Tắt công tắc thì ảnh chụp giống hệt giao diện cũ | AI | 1.1 | |
 | ⬜ | 1.3 | Bộ màu, chữ, nền dùng chung cho trang chính và ToánPad (3.1 – 3.3, 9.2) | Một nguồn màu; tương phản chữ từ 4,5 : 1 ở sáng và tối | AI | 1.2 | |
 | ⬜ | 1.4 | 18 thành phần dùng chung TP1 – TP18 (4) | `t_giaodien.js` đạt: đủ trạng thái, dùng được bằng bàn phím | AI | 1.3 | |
 | ⬜ | 1.5 | Thanh phân hệ, nút Trang chủ, logo, menu điện thoại (5) | Không cuộn ngang ở 390 – 1920 px | AI | 1.4 | |
