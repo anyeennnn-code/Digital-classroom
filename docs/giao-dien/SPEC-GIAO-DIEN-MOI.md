@@ -450,10 +450,11 @@ Bản mẫu: `ban-chot/trangchu/`, kiểm thử `ban-chot/kiem_thu_trang_chu.js`
 - Bốn nhóm, mỗi nhóm một vùng: Giảng dạy (NoteMath, **Soạn đề**, Video) · Tính toán (ToánPad, Giả lập máy tính) · Thí nghiệm (Thí nghiệm ảo, STEM) · Mô phỏng (Mô phỏng, Cấu trúc phân tử). Soạn đề chưa có trong yêu cầu của An Yênnn, tạm xếp vào Giảng dạy. Tên nhóm, thẻ có hiệu ứng khi cuộn tới.
 - Ảnh thẻ là ảnh động quay từ phân hệ thật (`quay_anh_dong.js`, WebP 560 × 350, tổng khoảng 0,7 MB), chỉ tải khi thẻ vào màn hình; máy bật giảm chuyển động thì hiện ảnh tĩnh.
 - Thẻ phân hệ là thẻ 3D: rê chuột thì nghiêng, nút Thông tin lật sang mặt sau (mục đích, tính năng nổi bật, nút Mở phân hệ và Quay lại); mỗi lúc một thẻ lật, Esc lật về.
-- Tên nhóm hiện lần lượt từng chữ cái khi cuộn tới; không có đường sóng cam dưới tên nhóm.
+- Tên nhóm hiện lần lượt từng chữ cái khi tiêu đề đã vào trọn màn hình, cuộn đi rồi quay lại thì chạy lại; không có đường sóng cam dưới tên nhóm.
 - Hộp Góp ý theo giao diện mới, dùng chung mọi phân hệ (CSS cuối `ban-chot/trangchu/view.html`); câu hỏi, cách gửi giữ nguyên. Chỉ một nút Đóng, màu đỏ, ở cuối hộp.
 - Cài đặt: chọn xong ngôn ngữ hoặc giao diện thì tự đóng, ở mọi phân hệ.
-- Nút Trang chủ đứng yên trên đầu thanh phân hệ (cả menu điện thoại), danh sách phân hệ cuộn bên dưới. Nút bo góc 18 px, nền xanh đậm #0A4A87 – #063A6E, chữ trắng.
+- Nút Trang chủ (`#tcHome`) đứng yên trên đầu thanh phân hệ, nằm ngoài vùng cuộn `#side` nên không cần nền che; bo góc 18 px, nền xanh đậm #0A4A87 – #063A6E, chữ trắng. Menu điện thoại cũng vậy.
+- Logo BITEX EDU (`trangchu/logo-bitex-edu.webp`, giáo viên gửi 25/12/2026) trên nền trắng, thay nút ngôi nhà ở thanh trên: Trang chủ và mọi phân hệ trên điện thoại; bên trong phân hệ trên máy tính không đặt logo.
 - Nút Thông tin của thẻ phân hệ ở góc phải bên dưới thẻ; cuối trang chủ không có nút Gửi góp ý.
 - Menu điện thoại ở phân hệ chưa đổi giao diện: chữ tối trên nền navy khó đọc (`.rbody` trong `shell.html`), bản xem trước đã sửa bằng nền `--surface`; trang đang dùng chưa kiểm tra.
 - Trang chủ không có nút Hướng dẫn (thanh trên và cuối trang); các phân hệ khác vẫn có.

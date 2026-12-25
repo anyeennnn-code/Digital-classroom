@@ -1,0 +1,6 @@
+require('./sv.js')(async page=>{await Promise.all([[1366,768],[390,844],[1366,600]].map(async([w,h])=>{const p=await page(w,h,{'tour.seen':{'trang-chu':true}},'#trang-chu');await p.waitForTimeout(500);
+await p.evaluate(()=>{window.LOG=[];document.addEventListener('animationstart',e=>{if(e.animationName==='tcChu'&&e.target.style.getPropertyValue('--n')==='0'){const r=e.target.getBoundingClientRect();LOG.push([e.target.closest('section').id,Math.round(r.top),Math.round(r.bottom)])}})});
+await p.mouse.move(w/2,h/2);const cuon=async d=>{for(let i=0;i<60;i++){await p.mouse.wheel(0,d);await p.waitForTimeout(110)}};
+await cuon(60);let L=await p.evaluate(()=>LOG);console.log(w,h,'xuong',L.map(x=>x.join('/')).join(' '),'trong man',L.every(x=>x[1]>=80&&x[2]<=h));
+if(w===1366&&h===768)await p.screenshot({path:__dirname+'/q_1.png'});await p.evaluate(()=>LOG.length=0);await cuon(-60);console.log(w,h,'len',await p.evaluate(()=>LOG.map(x=>x[0]).join(' ')));
+await p.evaluate(()=>LOG.length=0);const b=p.locator('#tcN button').nth(2);await b.click();await p.waitForTimeout(2200);await b.click();await p.waitForTimeout(1500);console.log(w,h,'bam nhom Tinh toan 2 lan',await p.evaluate(()=>LOG.map(x=>x[0]).join(' ')+' an '+[...document.querySelectorAll('#tcG1 h2 .c,#tcG1 header p')].filter(e=>getComputedStyle(e).opacity<1).length))}))});
