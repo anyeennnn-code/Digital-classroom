@@ -1136,7 +1136,7 @@ Máy cắt, khắc laser để bàn	Benchtop laser cutter and engraver
 Gia công chính xác vật liệu tấm phục vụ chế tạo chi tiết và vỏ sản phẩm.	Precisely cut sheet materials for parts and product enclosures.
 Buồng làm việc kín, có khóa liên động tự ngắt khi mở cửa và nút dừng khẩn cấp	Enclosed working chamber with an interlock that cuts power when the door opens and an emergency stop button
 hệ thống hút, lọc khói và xử lí khí thải khép kín đi kèm	closed fume extraction, filtering and exhaust treatment system included
-không gia công vật liệu chứa chlorine (PVC) và vật liệu phát sinh khí độc khi cắt. Vùng làm việc đủ gia công chi tiết của sản phẩm học tập	does not cut materials containing chlorine (PVC) or materials that release toxic gases. Working area large enough for parts of learning products
+không gia công vật liệu chứa clo (PVC) và vật liệu phát sinh khí độc khi cắt. Vùng làm việc đủ gia công chi tiết của sản phẩm học tập	does not cut materials containing chlorine (PVC) or materials that release toxic gases. Working area large enough for parts of learning products
 Bộ chi tiết cơ cấu và truyền động cơ khí	Mechanism and mechanical drive parts kit
 Chế tạo cơ cấu chuyển động cho mô hình, sản phẩm	Build motion mechanisms for models and products
 Chi tiết truyền động: bánh răng, trục, bạc, dây đai, xích, ròng rọc, đòn bẩy, thanh nối. Chi tiết kết cấu: thanh định hình, ke góc, ốc vít kĩ thuật tạo khung theo mô-đun. Động cơ điện một chiều, bánh xe	Drive parts: gears, shafts, bushings, belts, chains, pulleys, levers, links. Structural parts: profile bars, angle brackets, engineering screws for modular frames. DC motors, wheels
@@ -1719,7 +1719,7 @@ khổ in đủ chế tạo nguyên mẫu, chi tiết chức năng của dự án
 in được một số loại vật liệu nhựa kĩ thuật an toàn, không độc hại. Có kết cấu che chắn bộ phận sinh nhiệt	can print several safe, non-toxic engineering plastics. With a guard around heated parts
 Gia công chính xác vật liệu tấm	Precisely cut sheet materials
 chế tạo chi tiết, vỏ sản phẩm và mô hình kĩ thuật.	make parts, product enclosures and engineering models.
-không gia công vật liệu chứa chlorine (PVC) và vật liệu phát sinh khí độc khi cắt. Cắt, khắc được gỗ mỏng, mica, da và vật liệu tấm tương đương. Phần mềm thiết kế, điều khiển kèm theo	does not cut materials containing chlorine (PVC) or materials that release toxic gases. Can cut and engrave thin wood, acrylic, leather and similar sheet materials. Comes with design and control software
+không gia công vật liệu chứa clo (PVC) và vật liệu phát sinh khí độc khi cắt. Cắt, khắc được gỗ mỏng, mica, da và vật liệu tấm tương đương. Phần mềm thiết kế, điều khiển kèm theo	does not cut materials containing chlorine (PVC) or materials that release toxic gases. Can cut and engrave thin wood, acrylic, leather and similar sheet materials. Comes with design and control software
 kết nối máy tính.	connects to a computer.
 Máy gia công điều khiển số (CNC) để bàn	Benchtop CNC machine
 Thực hành quy trình thiết kế - chế tạo có hỗ trợ máy tính	Practise the computer-aided design – manufacturing process
@@ -2026,3 +2026,5 @@ Lực kế điện tử	digital force meter
 Micrôampe kế	microammeter
 Máy đo pH	pH meter
 Ống đong 100 mL	100 mL measuring cylinder
+Công nghệ	Technology
+Tin học	Informatics
