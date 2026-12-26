@@ -22,7 +22,7 @@ CSS của giao diện mới viết dưới `html.gdm`; giao diện tối là `ht
 ## A2. Màu
 
 - Giao diện dùng **một màu xanh** `--accent` (sáng `#0B5CA8`, tối `#7CC0EC`). Không đặt màu riêng cho từng phân hệ.
-- Màu khác chỉ dùng khi có nghĩa: đỏ là Thoát hoặc xóa, xanh lá là đạt hoặc đã xong, cam là cảnh báo an toàn, vàng là yêu cầu cần đạt và con trỏ bàn phím.
+- Màu khác chỉ dùng khi có nghĩa: đỏ là Thoát hoặc xóa, xanh lá là đạt hoặc đã xong, cam là cảnh báo an toàn, vàng là yêu cầu cần đạt, con trỏ bàn phím và biểu tượng ba nút Hướng dẫn, Góp ý, Cài đặt.
 - Môn học có màu tag riêng: Vật lí `#C2410C`, Hóa học `#7E22CE`, Sinh học `#15803D`, Toán `#BE185D`, KHTN `#0F766E`, Công nghệ `#854D0E`, Tin học `#475569`.
 - Màu của nội dung (dãy số liệu `--c1` … `--c6`, nguyên tố, hóa chất, màu bút) không đổi theo giao diện.
 - Chữ nằm thẳng trên nền trang dùng `--ink`. `--muted` chỉ dùng trên `--surface`, `--panel`, `--raise`.
