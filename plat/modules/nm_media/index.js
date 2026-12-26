@@ -17,6 +17,7 @@ const EN = {
   'Ảnh có nền (giấy, dòng kẻ)': 'With background (paper, ruled lines)', 'Ảnh không nền (trong suốt)': 'No background (transparent)',
   'Ảnh & xuất file': 'Images & export', 'Nhập file PDF': 'Import PDF', 'Nhập file PDF (đề thi, sách…) để viết lên, mỗi trang PDF thành một trang sổ': 'Import a PDF (exam, book…) to write on; each PDF page becomes a notebook page', 'Đang nhập PDF: trang {i}/{n}...': 'Importing PDF: page {i}/{n}...', 'Đã nhập {n} trang PDF': 'Imported {n} PDF pages', '(tối đa {n} trang một lần)': '(up to {n} pages at a time)', 'Tệp PDF lớn hơn 20 MB ({mb} MB). Hãy tách tệp hoặc giảm dung lượng rồi nhập lại.': 'The PDF is larger than 20 MB ({mb} MB). Split it or reduce its size, then import again.', 'Tệp này không phải PDF.': 'This file is not a PDF.', 'Chưa tải được bộ đọc PDF. Hãy thử lại.': 'Could not load the PDF reader. Please try again.', 'Tệp PDF có mật khẩu. Hãy mở tệp bằng trình đọc PDF, lưu bản không có mật khẩu rồi nhập lại.': 'The PDF is password-protected. Open it in a PDF reader, save a copy without a password, then import again.', 'Tệp PDF bị hỏng hoặc không đọc được. Hãy thử tải lại tệp hoặc lưu lại thành PDF.': 'The PDF is damaged or cannot be read. Try downloading it again or re-saving it as PDF.', 'Không nhập được tệp PDF này.': 'Could not import this PDF.', '(bỏ qua {k} trang lỗi: {ds})': '(skipped {k} damaged pages: {ds})',
   'Chưa nhập trực tiếp được file Word. Hãy lưu file Word thành PDF (Tệp → Lưu thành → PDF) rồi nhập PDF.': 'Word files cannot be imported directly yet. Save the Word file as PDF (File → Save As → PDF), then import the PDF.', 'Chưa tải được bộ đọc PDF (cần mạng). Hãy thử lại khi có mạng.': 'Could not load the PDF reader (needs internet). Try again when online.',
+  'Chỉ thả được ảnh, tệp PDF hoặc tệp sổ .nmath vào đây.': 'You can drop images, a PDF or a .nmath notebook here.', 'Thường': 'Normal', 'Cao': 'High', 'Rất cao': 'Very high', 'trang': 'page',
   'Cắt ảnh': 'Crop image', 'Cắt': 'Crop', 'Cắt bên trái (%)': 'Crop left (%)', 'Cắt bên phải (%)': 'Crop right (%)', 'Cắt phía trên (%)': 'Crop top (%)', 'Cắt phía dưới (%)': 'Crop bottom (%)', 'Xoay ảnh': 'Rotate image',
   'Quay bài giảng': 'Record lesson', 'Quay bài giảng: ghi trang sổ thành video (chỉ hình)': 'Record lesson: capture the page as a video (picture only)', '● Đang quay {t} — bấm nút Quay lần nữa để dừng': '● Recording {t} — click Record again to stop', 'Trình duyệt này chưa quay được bài giảng.': 'This browser cannot record lessons.', 'Đã chèn hình từ {app}': 'Inserted a picture from {app}', 'Thí nghiệm ảo': 'Virtual lab', 'phân hệ khác': 'another module', 'Các trang ghi ở ô Trang': 'Pages listed in the Pages box', 'Các trang của sheet đang mở': 'Pages of the current sheet', 'Trang': 'Pages', 'Đã xuất {n} ảnh PNG': 'Exported {n} PNG images', 'Chưa chọn trang nào trong phạm vi của sổ': 'No pages of this notebook were selected', 'Chèn ảnh': 'Insert image', 'Sticker': 'Sticker',
   'Nhập tài liệu làm nền': 'Import document as background', 'Xóa nền trang': 'Remove page background',
@@ -107,6 +108,7 @@ __exp.default = {
 
     // ===== F1. Chèn ảnh =====
     ctx.renderers.registerType('image', {
+      styles: ['opacity'], ownOpacity: true,
       draw(g, o, env) {
         const src = env.doc.assets?.[o.data.assetId];
         if (!src) { g.fillStyle = '#eee'; g.fillRect(0, 0, o.w0, o.h0); return; }
@@ -129,7 +131,9 @@ __exp.default = {
         const im = await prepare(f);
         if (ask.bg === 'none') Object.assign(im, await knockOutBg(im.src));
         const fit = fitInside(im.w, im.h, 600, 600);
-        objs.push(makeObject('image', { x: c.x - fit.w / 2 + i * 24, y: c.y - fit.h / 2 + i * 24, w: fit.w, h: fit.h, data: { assetId: store.addAsset(im.src), name: f.name }, style: { color: '#000', width: 0 } }));
+        // thả vào chỗ nào đặt ở đó; bấm nút hoặc dán thì tìm chỗ trống gần giữa khung nhìn để không đè lên ảnh trước
+        const S = ctx.canvas.size(), q = at ? { x: c.x - fit.w / 2 + i * 24, y: c.y - fit.h / 2 + i * 24 } : findFreeSpot([...store.currentPage().objects, ...objs], fit.w, fit.h, { x: c.x - fit.w / 2, y: c.y - fit.h / 2 }, S.W, S.H);
+        objs.push(makeObject('image', { x: q.x, y: q.y, w: fit.w, h: fit.h, data: { assetId: store.addAsset(im.src), name: f.name }, style: { color: '#000', width: 0 } }));
       }
       store.addObjects(objs, { label: 'Chèn ảnh' });
       ui.toast(t('Đã chèn {n} ảnh', { n: objs.length }), 'success');
@@ -166,21 +170,28 @@ __exp.default = {
     }, 'chèn hình từ phân hệ khác', 'image'), { feature: 'image' });
     window.addEventListener('paste', ctx.guard((e) => {
       const tag = e.target?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.defaultPrevented || tag === 'INPUT' || tag === 'TEXTAREA' || e.target?.closest?.('.nm-dock') || !ctx.canvas.element.getClientRects().length || document.querySelector('dialog[open]')) return;
       const files = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith('image/'));
       if (files.length) { e.preventDefault(); insertFiles(files); }
     }, 'dán ảnh', 'image'));
-    const stage = ctx.canvas.element.parentElement;
-    stage.addEventListener('dragover', (e) => { if ([...(e.dataTransfer?.items || [])].some((i) => i.type.startsWith('image/'))) e.preventDefault(); });
-    stage.addEventListener('drop', ctx.guard((e) => {
+    // Kéo thả tệp: ảnh vào trang, PDF thành trang, .nmath mở sổ; thả trượt ra ngoài trang giấy cũng không để trình duyệt rời trang
+    const app = ctx.canvas.element.closest('#nm-app') || ctx.canvas.element.parentElement;
+    const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
+    app.addEventListener('dragover', (e) => { if (hasFiles(e)) e.preventDefault(); });
+    app.addEventListener('drop', ctx.guard((e) => {
       const files = [...(e.dataTransfer?.files || [])];
-      if (!files.some((f) => f.type.startsWith('image/'))) return;
+      if (!files.length) return;
       e.preventDefault();
-      insertFiles(files, ctx.canvas.screenToPage(e.clientX, e.clientY));
-    }, 'kéo thả ảnh', 'image'));
+      if (files.some((f) => f.type.startsWith('image/'))) { insertFiles(files, e.target === ctx.canvas.element ? ctx.canvas.screenToPage(e.clientX, e.clientY) : null); return; }
+      const f = files[0];
+      if ((/\.(pdf|docx?)$/i.test(f.name) || f.type === 'application/pdf') && ctx.commands.has('media.importPdf')) return ctx.commands.execute('media.importPdf', f);
+      if (/\.(nmath|nrn|json)$/i.test(f.name) && ctx.commands.has('notebook.openFile')) return ctx.commands.execute('notebook.openFile', f);
+      ui.toast('Chỉ thả được ảnh, tệp PDF hoặc tệp sổ .nmath vào đây.', 'warn', 4000);
+    }, 'kéo thả tệp', 'image'));
 
     // ===== F2. Sticker =====
     ctx.renderers.registerType('sticker', {
+      styles: ['opacity'],
       draw(g, o) {
         g.font = `${o.h0 * 0.82}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
         g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -424,13 +435,16 @@ __exp.default = {
       if (v.range === 'list') { const idx = parsePageRange(v.pages, inSheet.length).map((k) => inSheet[k]); if (!idx.length) throw new Error('Chưa chọn trang nào trong phạm vi của sổ'); return idx; }
       return store.getDoc().pages.map((_, i) => i);
     }
+    const checkPages = (v) => { try { pickPages(v); return ''; } catch (err) { return err.message; } };
     async function exportPng() {
-      const v = await ui.dialog({ title: 'Xuất PNG', okText: 'Xuất PNG', fields: [...rangeFields('current'), BG_FIELD('keep')] });
+      const v = await ui.dialog({ title: 'Xuất PNG', okText: 'Xuất PNG', validate: checkPages, fields: [...rangeFields('current'), BG_FIELD('keep')] });
       if (!v) return;
-      let idx; try { idx = pickPages(v); } catch (err) { ui.toast(err.message, 'error'); return; }
+      const idx = pickPages(v), D = store.getDoc(), many = D.sheets.length > 1;
+      // số trang như trên màn hình (tính trong sheet); sổ nhiều sheet thì thêm tên sheet
+      const label = (i) => { const sid = D.pages[i].sheet, k = D.pages.slice(0, i + 1).filter((p) => p.sheet === sid).length; return `${many ? D.sheets.find((s) => s.id === sid).name.replace(/[\\/:*?"<>|]+/g, '_') + ' - ' : ''}${t('trang')} ${k}`; };
       for (const i of idx) {
         const blob = await new Promise((r) => ctx.canvas.renderPage(i, 2, { transparent: v.bg === 'none' }).toBlob(r, 'image/png'));
-        if (blob) await downloadBlob(blob, `${baseName()} - trang ${i + 1}.png`);
+        if (blob) await downloadBlob(blob, `${baseName()} - ${label(i)}.png`);
       }
       ui.toast(t('Đã xuất {n} ảnh PNG', { n: idx.length }), 'success');
     }
@@ -440,7 +454,7 @@ __exp.default = {
     // ===== F5. Xuất PDF =====
     async function exportPdf() {
       const v = await ui.dialog({
-        title: 'Xuất PDF', okText: 'Xuất PDF',
+        title: 'Xuất PDF', okText: 'Xuất PDF', validate: checkPages,
         fields: [
           ...rangeFields('all'),
           { name: 'scale', label: 'Độ nét', type: 'select', value: '1.6', options: [{ value: '1', label: 'Thường' }, { value: '1.6', label: 'Cao' }, { value: '2.4', label: 'Rất cao' }] },
@@ -449,7 +463,7 @@ __exp.default = {
       if (!v) return;
       ui.toast('Đang xuất PDF...');
       const doc = store.getDoc();
-      let idx; try { idx = pickPages(v); } catch (err) { ui.toast(err.message, 'error'); return; }
+      const idx = pickPages(v);
       const pages = [];
       for (const i of idx) {
         const c = ctx.canvas.renderPage(i, Number(v.scale) || 1.6);

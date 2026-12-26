@@ -3,18 +3,25 @@ NM.def('modules/notebook/index', function (__req, __exp) {
  * MODULE: Sổ & trang (Phần B của tài liệu — mục 4, 6, 7, 9)
  * Chỉ phụ thuộc lõi (ctx). Không import module khác.
  */
-const { PAGE_W, PAGE_H, PAPER_SIZES, pageSize, uid } = __req('core/objects');
+const { PAGE_W, PAGE_H, PAPER_SIZES, pageSize, uid, cloneObjects } = __req('core/objects');
 const { createPage, createSheet, createEmptyDoc, normalizeDoc } = __req('core/store');
 const { buildSample } = __req('modules/notebook/mau');
+const { createDrafts } = __req('modules/notebook/phuc_hoi');
 const { downloadBlob, pickFiles, readAsText } = __req('core/files');
 const { MOI } = __req('core/fonts');
 const { serializeDoc, parseDoc, PAPER_TYPES, PAPER_COLORS, drawPaper, safeFileName, movePage } = __req('modules/notebook/logic');
+
+const safe = (f) => { try { return f() || null; } catch { return null; } };
 
 const EN = {
   'Sổ & trang': 'Notebook & pages',
   'Sổ mẫu, hướng dẫn': 'Sample notebook, guide', 'Mở sổ mẫu: 6 bài thực hành và cách xử lý sự cố': 'Open the sample notebook: 6 practice lessons and troubleshooting', 'Đã mở sổ mẫu: 6 bài thực hành, sheet "Xử lý sự cố" ở thanh dưới trang': 'Sample notebook opened: 6 lessons; the "Troubleshooting" sheet is in the bar below the page',
   'Sheet {n}': 'Sheet {n}', 'Sheet': 'Sheet', 'Tên sheet': 'Sheet name', 'Xóa sheet này (xóa cả nội dung)': 'Delete this sheet (and its content)', 'Xóa sheet "{name}" và mọi trang trong đó?': 'Delete sheet "{name}" and all its pages?',
   'Bấm để đổi tên hoặc xóa sheet': 'Click to rename or delete the sheet', 'Thêm sheet': 'Add sheet', 'Sheet phải có ít nhất 1 trang': 'A sheet needs at least one page',
+  'Khôi phục khi mở lại': 'Restore on reopen', 'Tải lại hoặc đóng nhầm trang thì lần sau mở ra đúng các sổ đang viết, kể cả phần chưa lưu.': 'After a reload or an accidental close, your open notebooks come back, including unsaved work.',
+  'Đã mở lại phần đang viết dở': 'Your unsaved work is back', '{name} (bản khôi phục)': '{name} (recovered)', '{name} (bản sao)': '{name} (copy)',
+  'Sổ này đang mở': 'This notebook is already open', 'Sổ "{name}" trong tệp đang mở ở NoteMath. Chọn cách mở:': 'The notebook "{name}" in this file is already open in NoteMath. Choose how to open it:', 'Cách mở': 'Open as',
+  'Mở thành bản sao ở tab mới (giữ sổ đang mở)': 'A copy in a new tab (keep the open notebook)', 'Thay sổ đang mở bằng nội dung trong tệp': 'Replace the open notebook with the file', 'Mở': 'Open', 'Đã giữ nguyên sổ đang mở': 'The open notebook was kept',
   'Đóng sổ': 'Close notebook', 'Sổ "{name}" có thay đổi chưa lưu. Vẫn đóng?': 'Notebook "{name}" has unsaved changes. Close anyway?', 'Tạo sổ, tab nhiều sổ': 'Notebooks and tabs',
   'Khổ giấy': 'Paper size', 'Hướng trang': 'Orientation', 'Dọc': 'Portrait', 'Ngang': 'Landscape', 'Thu phóng': 'Zoom', 'Mức phóng': 'Zoom level',
   'Vừa chiều rộng': 'Fit width', 'Số khác (ô bên dưới)': 'Other (box below)', 'Thu phóng (%)': 'Zoom (%)', 'Áp dụng': 'Apply', 'Mức phóng — bấm để chọn': 'Zoom level — click to choose',
@@ -39,7 +46,8 @@ __exp.default = {
   description: 'Tạo sổ, lưu/mở file .nmath, quản lý trang, chọn giấy, thu phóng & di chuyển.',
   features: [
     { id: 'notebook', name: 'Tạo sổ, tab nhiều sổ', description: 'Tạo sổ mới, đổi tên sổ, dấu • khi có thay đổi chưa lưu; mở nhiều sổ cùng lúc, mỗi sổ một tab (nút × đóng, nút + sổ mới).' },
-    { id: 'file', name: 'Lưu / mở file .nmath', description: 'Lưu sổ ra file .nmath (Ctrl+Shift+S), mở file (Ctrl+O), cảnh báo khi đóng tab chưa lưu.' },
+    { id: 'recover', name: 'Khôi phục khi mở lại', description: 'Tải lại hoặc đóng nhầm trang thì lần sau mở ra đúng các sổ đang viết, kể cả phần chưa lưu.' },
+    { id: 'file', name: 'Lưu / mở file .nmath', description: 'Lưu sổ ra file .nmath (Ctrl+Shift+S), mở file (Ctrl+O); tệp của sổ đang mở thì hỏi trước khi thay.' },
     { id: 'pages', name: 'Quản lý trang', description: 'Thêm, nhân bản, xóa, đổi thứ tự trang; cột ảnh nhỏ; PageUp/PageDown.' },
     { id: 'paper', name: 'Chọn giấy', description: 'Giấy trắng, kẻ ô, kẻ dòng, chấm, ô ly, kẻ li; màu đường kẻ; khổ A0–A8, Letter, Legal, Tabloid; dọc hoặc ngang.' },
     { id: 'sheets', name: 'Sheet', description: 'Chia sổ thành nhiều sheet, mỗi sheet một bộ trang (thanh sheet ở dưới trang); đổi tên, xóa sheet.' },
@@ -62,7 +70,7 @@ __exp.default = {
       const sv = tabs[k].saved; tabs[k].saved = null; active = k;
       store.replaceDoc(sv.doc);
       if (sv.dirty) store.setUI({ dirty: true });
-      if (sv.view) ctx.canvas.setView(sv.view);
+      if (sv.view) ctx.canvas.setView(sv.view); else ctx.canvas.fitWidth();
     }
     function switchTab(k) { if (k === active || !tabs[k]) return; stash(); load(k); renderTabs(); }
     function openInNewTab(doc) {
@@ -90,8 +98,61 @@ __exp.default = {
       else if (k < active) active -= 1;
       renderTabs();
     }
+    // ----- Bản khôi phục (phuc_hoi.js): ghi trễ sau mỗi thay đổi, ghi đồng bộ khi rời trang -----
+    const drafts = createDrafts({ ls: safe(() => window.localStorage), ss: safe(() => window.sessionStorage), locks: safe(() => navigator.locks) });
+    const inLib = new Set();          // sổ biết chắc đã có trong thư viện: bản khôi phục chỉ cần giữ id
+    let draftOn = false, draftPending = false, draftSeq = 0, draftTimer = 0;
+    ctx.bus.on('library:saved', ({ id }) => { inLib.add(id); markDraft(); });
+    ctx.bus.on('library:removed', ({ id }) => { inLib.delete(id); markDraft(); });
+    const emptyDoc = (d) => d.pages.length === 1 && !d.pages[0].objects.length && !d.pages[0].background;
+    function snapshotTabs() {
+      const all = tabs.map((tb, i) => (i === active ? { doc: store.getDoc(), dirty: store.getUI().dirty, on: true } : { doc: tb.saved.doc, dirty: !!tb.saved.dirty })).filter((x) => x.dirty || !emptyDoc(x.doc));
+      if (!all.length) return null;
+      return { at: Date.now(), active: Math.max(0, all.findIndex((x) => x.on)), tabs: all.map((x) => (!x.dirty && inLib.has(x.doc.id) ? { id: x.doc.id } : { doc: x.doc, dirty: x.dirty })) };
+    }
+    function markDraft() {
+      if (!draftOn || !ctx.isFeatureEnabled('recover')) return;
+      draftPending = true; draftSeq++;
+      clearTimeout(draftTimer);
+      draftTimer = setTimeout(ctx.guard(async () => { const my = draftSeq; if ((await drafts.write(snapshotTabs())) && my === draftSeq) draftPending = false; }, 'ghi bản khôi phục', 'recover'), 700);
+    }
+    /** true = nội dung đang mở đã được giữ (IndexedDB hoặc bản đồng bộ). */
+    function flushDraft() {
+      if (!draftOn || !ctx.isFeatureEnabled('recover')) return false;
+      if (!draftPending) return true;
+      const s = snapshotTabs(); return !s || drafts.flush(s);
+    }
+    window.addEventListener('pagehide', () => flushDraft());
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushDraft(); });
+    ctx.bus.on('doc:changed', markDraft);
+    ctx.bus.on('ui:changed', ({ patch }) => { if ('dirty' in patch || 'currentPage' in patch) markDraft(); });
+    async function restore() {
+      const s = ctx.isFeatureEnabled('recover') ? await drafts.open() : null;
+      draftOn = true;
+      if (!s || !isBlank() || tabs.length > 1) return;
+      const list = [];
+      for (const [i, tb] of s.tabs.entries()) {
+        const id = tb.id || tb.doc?.id, lib = id && ctx.commands.has('library.load') ? await ctx.commands.execute('library.load', id) : null;
+        if (lib) inLib.add(id);
+        const on = i === s.active;
+        try {
+          if (!tb.doc || (!tb.dirty && lib)) { if (lib) list.push({ doc: normalizeDoc(lib), dirty: false, on }); continue; }
+          const doc = normalizeDoc(tb.doc);
+          // sổ này đã được sửa và lưu ở nơi khác sau bản khôi phục: mở cả hai, bản khôi phục thành sổ riêng
+          if (tb.dirty && lib && (lib.meta?.updated || 0) > (doc.meta.updated || 0) + 1000) { list.push({ doc: normalizeDoc(lib), dirty: false, on: false }); doc.id = uid('nb'); doc.name = t('{name} (bản khôi phục)', { name: doc.name }); }
+          list.push({ doc, dirty: !!tb.dirty, on });
+        } catch (err) { ctx.log.warn(`Bản khôi phục hỏng: ${err.message}`); }
+      }
+      if (!list.length) return;
+      tabs.splice(0, tabs.length, ...list.map((x) => ({ id: uid('tab'), saved: { doc: x.doc, dirty: x.dirty, view: null } })));
+      load(Math.max(0, list.findIndex((x) => x.on)));
+      renderTabs();
+      if (list.some((x) => x.dirty)) ui.toast('Đã mở lại phần đang viết dở', 'success', 4000);
+    }
+    ctx.commands.register('restore', restore);
+
     let tabBar = null;
-    function renderTabs() { tabBar?.refresh(); }
+    function renderTabs() { tabBar?.refresh(); markDraft(); }
     tabBar = ui.addBar({
       id: 'tabs', side: 'top', feature: 'notebook',
       render(el) {
@@ -126,6 +187,8 @@ __exp.default = {
       else openInNewTab(doc);
       ui.toast('Đã tạo sổ mới', 'success');
     }
+    // sổ mở ở tab khác: Thư viện đổi tên, chuyển project thì sửa luôn bản đang giữ, không để lần lưu sau ghi đè bằng tên cũ
+    ctx.commands.register('patchTabs', (fn) => { tabs.forEach((tb, i) => { if (i === active || !tb.saved) return; const d = tb.saved.doc, p = fn(d); if (p) tb.saved.doc = { ...d, ...p, meta: { ...d.meta, ...(p.meta || {}) } }; }); renderTabs(); }, { feature: 'notebook' });
     ctx.commands.register('openDoc', openDoc, { feature: 'notebook' });
     // sổ mẫu: 6 bài thực hành + sheet Xử lý sự cố (mục 49, 51)
     const openSample = () => { openDoc(buildSample()); ui.toast('Đã mở sổ mẫu: 6 bài thực hành, sheet "Xử lý sự cố" ở thanh dưới trang', 'success', 4000); };
@@ -160,25 +223,37 @@ __exp.default = {
       store.markSaved();
       ui.toast(t('Đã lưu "{name}"', { name: d.name }), 'success');
     }
-    async function openFile() {
-      const [file] = await pickFiles({ accept: '.nmath,.nrn,.json,application/json' });
+    /** Tệp của sổ đang mở (tab này hoặc tab khác): hỏi, không thay nội dung đang viết. false = người dùng thôi mở. */
+    async function openParsed(doc) {
+      const k = doc.id ? tabs.findIndex((tb, i) => (i === active ? store.getDoc() : tb.saved.doc).id === doc.id) : -1;
+      if (k < 0) { openDoc(doc); return true; }
+      const v = await ui.dialog({ title: 'Sổ này đang mở', message: t('Sổ "{name}" trong tệp đang mở ở NoteMath. Chọn cách mở:', { name: doc.name || '' }), okText: 'Mở',
+        fields: [{ name: 'how', label: 'Cách mở', type: 'select', value: 'copy', options: [{ value: 'copy', label: 'Mở thành bản sao ở tab mới (giữ sổ đang mở)' }, { value: 'replace', label: 'Thay sổ đang mở bằng nội dung trong tệp' }] }] });
+      if (!v) { ui.toast('Đã giữ nguyên sổ đang mở'); return false; }
+      if (v.how === 'replace') { switchTab(k); store.replaceDoc(doc); ctx.canvas.fitWidth(); renderTabs(); return true; }
+      openInNewTab({ ...doc, id: uid('nb'), name: t('{name} (bản sao)', { name: doc.name || '' }) });
+      return true;
+    }
+    async function openFile(given) {
+      const [file] = given instanceof File ? [given] : await pickFiles({ accept: '.nmath,.nrn,.json,application/json' });
       if (!file) return;
       try {
-        openDoc(parseDoc(await readAsText(file)));
+        if (!(await openParsed(parseDoc(await readAsText(file))))) return;
         ui.toast(t('Đã mở "{name}"', { name: store.getDoc().name }), 'success');
       } catch (err) {
         ui.toast(err.message, 'error');
       }
     }
-    ui.addButton({ id: 'open', icon: '📂', label: 'Mở file .nmath', feature: 'file', shortcut: 'Ctrl+O', onClick: openFile });
+    ui.addButton({ id: 'open', icon: '📂', label: 'Mở file .nmath', feature: 'file', shortcut: 'Ctrl+O', onClick: () => openFile() });
+    ctx.commands.register('openFile', (file) => openFile(file), { feature: 'file' });
     ui.addButton({ id: 'save-file', icon: '⬇️', label: 'Lưu ra file .nmath', feature: 'file', shortcut: 'Ctrl+Shift+S', onClick: saveFile });
-    ctx.keys.register('ctrl+o', openFile, { feature: 'file', description: 'Mở file .nmath' });
+    ctx.keys.register('ctrl+o', () => { openFile(); }, { feature: 'file', description: 'Mở file .nmath' });
     ctx.keys.register('ctrl+shift+s', saveFile, { feature: 'file', description: 'Lưu ra file .nmath' });
     // Ctrl+S dự phòng: chỉ chạy khi module Thư viện (ưu tiên cao hơn) bị tắt
     ctx.keys.register('ctrl+s', saveFile, { feature: 'file', priority: -10, description: 'Lưu ra file (khi Thư viện tắt)' });
     ctx.commands.register('saveFile', saveFile, { feature: 'file' });
     window.addEventListener('beforeunload', ctx.guard((e) => {
-      if (store.getUI().dirty || tabs.some((tb) => tb.saved?.dirty)) { e.preventDefault(); e.returnValue = ''; }
+      if ((store.getUI().dirty || tabs.some((tb) => tb.saved?.dirty)) && !flushDraft()) { e.preventDefault(); e.returnValue = ''; }
     }, 'beforeunload', 'file'));
 
     // ===== F3. Quản lý trang =====
@@ -198,7 +273,7 @@ __exp.default = {
       store.commitDoc((d) => {
         const copy = structuredClone(d.pages[i]);
         copy.id = uid('pg');
-        for (const o of copy.objects) o.id = uid('o');
+        copy.objects = cloneObjects(copy.objects);
         d.pages.splice(i + 1, 0, copy);
       }, { label: 'Nhân bản trang' });
       goto(i + 1);
@@ -208,7 +283,7 @@ __exp.default = {
       const d = store.getDoc();
       const L = sheetPages(), k = L.indexOf(i);
       if (L.length <= 1) { ui.toast(d.sheets.length > 1 ? 'Sheet phải có ít nhất 1 trang' : 'Sổ phải có ít nhất 1 trang', 'warn'); return; }
-      if (d.pages[i].objects.length && !(await ui.confirm(t('Xóa trang {i} và mọi nội dung trên đó?', { i: k + 1 })))) return;
+      if ((d.pages[i].objects.length || d.pages[i].background) && !(await ui.confirm(t('Xóa trang {i} và mọi nội dung trên đó?', { i: k + 1 })))) return;
       store.commitDoc((doc) => { doc.pages.splice(i, 1); }, { label: 'Xóa trang', pages: [] });
       const next = k + 1 < L.length ? L[k + 1] - 1 : L[k - 1];
       goto(next);
@@ -340,8 +415,11 @@ __exp.default = {
           { name: 'preset', label: 'Mức phóng', type: 'select', value: 'fit', options: [{ value: 'fit', label: 'Vừa chiều rộng' }, ...[50, 75, 100, 150, 200, 300].map((z) => ({ value: String(z), label: `${z}%` })), { value: 'custom', label: 'Số khác (ô bên dưới)' }] },
           { name: 'custom', label: 'Thu phóng (%)', type: 'number', value: cur },
         ],
+        setup: ({ inputs }) => inputs.custom.addEventListener('input', () => { if (inputs.preset.value === 'custom') return; inputs.preset.value = 'custom'; if (typeof GX !== 'undefined' && GX.mark) GX.mark(inputs.preset); }),
       });
       if (!v) return;
+      // gõ số mà không chọn mức có sẵn: lấy số vừa gõ
+      if (v.preset === 'fit' && v.custom > 0 && Math.round(v.custom) !== cur) v.preset = 'custom';
       if (v.preset === 'fit') { ctx.canvas.fitWidth(); return; }
       const z = v.preset === 'custom' ? Number(v.custom) : Number(v.preset);
       if (Number.isFinite(z) && z > 0) ctx.canvas.zoomAt(z / 100 / ctx.canvas.getView().zoom);

@@ -108,6 +108,7 @@ __exp.default = {
       }
     }
     ctx.renderers.registerType('mindmap', {
+      styles: ['opacity'],
       draw, feature: 'mindmap',
       hitTest: (o, lp, r) => !!L.hit(o.data, lp.x, lp.y, measure, r),
     });
@@ -131,6 +132,11 @@ __exp.default = {
       if (o.w <= S.W - 2 * m) o.x = Math.min(Math.max(o.x, m), S.W - m - o.w);
       if (o.h <= S.H - 2 * m) o.y = Math.min(Math.max(o.y, m), S.H - m - o.h);
     }
+    /** Hỏi chữ trước, bấm OK mới tạo sơ đồ / nhánh; Hủy thì trang giữ nguyên. */
+    async function askText(value) {
+      const v = await ui.dialog({ title: 'Sửa nội dung nhánh', fields: [{ name: 'text', label: 'Nội dung', type: 'textarea', rows: 3, value }] });
+      return v ? String(v.text).replace(/\s+$/, '') || value : null;
+    }
     async function editText(nodeId) {
       const o = curMap(), n = o && L.byId(o.data, nodeId); if (!n) return;
       const v = await ui.dialog({ title: 'Sửa nội dung nhánh', fields: [{ name: 'text', label: 'Nội dung', type: 'textarea', rows: 3, value: n.t }] });
@@ -138,21 +144,22 @@ __exp.default = {
       const text = String(v.text).replace(/\s+$/, '') || n.t;
       commit((m) => { L.byId(m, nodeId).t = text; if (m.auto) L.autoLayout(m, measure); }, 'Sửa nội dung nhánh');
     }
-    function create(p) {
-      const data = L.newMap(t('Chủ đề chính'));
+    async function create(p) {
+      const text = await askText(t('Chủ đề chính')); if (text == null) return;
+      const data = L.newMap(text);
       const o = makeObject('mindmap', { x: p.x, y: p.y, w: 10, h: 10, data, style: { color: '#1d2b53', width: 2 } });
       L.normalize(o, measure);
       const r = L.root(data); o.x = p.x - r.x; o.y = p.y - r.y;   // tâm nút gốc đúng chỗ bấm
       store.addObjects([o], { label: t('Tạo sơ đồ tư duy') });
       select(o.id, r.id);
-      editText(r.id);
     }
-    function addBranch(kind) {
-      const n = curNode(); if (!n) return false;
+    async function addBranch(kind) {
+      const n0 = curNode(), mapId = st.mapId; if (!n0) return;
+      const text = await askText(t('Ý mới')); if (text == null) return;
+      const n = curNode(); if (!n || n.id !== n0.id || st.mapId !== mapId) return;
       let made = null;
-      commit((m) => { made = kind === 'sibling' ? L.addSibling(m, n.id, measure, t('Ý mới')) : L.addChild(m, n.id, measure, t('Ý mới')); }, 'Thêm nhánh');
-      if (made) { st.nodeId = made.id; refresh(); ctx.canvas.invalidate(); editText(made.id); }
-      return true;
+      commit((m) => { made = kind === 'sibling' ? L.addSibling(m, n.id, measure, text) : L.addChild(m, n.id, measure, text); }, 'Thêm nhánh');
+      if (made) { st.nodeId = made.id; refresh(); ctx.canvas.invalidate(); }
     }
     function removeNode() {
       const n = curNode(); if (!n) return false;

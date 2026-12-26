@@ -3,7 +3,8 @@ NM.def('core/settings', function (__req, __exp) {
 const SETTINGS_DEFAULTS = Object.freeze({
   language: 'vi',
   theme: 'system',
-  autosave: false,
+  autosave: true,
+  tuLuu: 2,          // phiên bản 129: tự động lưu bật sẵn. Bản cũ ghi autosave=false cho mọi người dù không ai chọn nên bỏ giá trị cũ một lần
   touchMode: 'auto',
   penPressure: true,
   subject: 'all',
@@ -37,7 +38,7 @@ function safeLocalStorage() {
 
 function createSettings(bus, storage = createMemoryStorage(), key = 'phs.notemath.settings') {
   const values = { ...SETTINGS_DEFAULTS };
-  try { Object.assign(values, JSON.parse(storage.getItem(key) || '{}')); } catch { /* cài đặt hỏng → dùng mặc định */ }
+  try { const old = JSON.parse(storage.getItem(key) || '{}'); if (!old.tuLuu) delete old.autosave; Object.assign(values, old); } catch { /* cài đặt hỏng → dùng mặc định */ }
 
   const persist = () => {
     try { storage.setItem(key, JSON.stringify(values)); } catch { /* hết dung lượng */ }
@@ -51,9 +52,11 @@ function createSettings(bus, storage = createMemoryStorage(), key = 'phs.notemat
       bus.emit('settings:changed', { key: k, value: v, source });
     },
     all: () => ({ ...values }),
+    /** Mọi cài đặt về mặc định; phân hệ con, tính năng đang tắt (bảng Kiểm tra) giữ nguyên. */
     reset() {
+      const { disabledModules, disabledFeatures } = values;
       for (const k of Object.keys(values)) delete values[k];
-      Object.assign(values, SETTINGS_DEFAULTS);
+      Object.assign(values, SETTINGS_DEFAULTS, { disabledModules, disabledFeatures });
       persist();
       bus.emit('settings:changed', { key: '*', value: null });
     },

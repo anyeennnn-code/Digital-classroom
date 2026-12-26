@@ -6,7 +6,7 @@ if(GD.on) window.GX=(function(){
 const DN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 const on=()=>GD.on, AU=[];
 const fire=(el,t)=>el.dispatchEvent(new Event(t,{bubbles:true}));
-const nameOf=el=>{ const l=(el.id&&document.querySelector('label[for="'+el.id+'"]'))||el.closest('label'); return el.getAttribute('aria-label')||(l?[...l.childNodes].filter(n=>n!==el&&!(n.contains&&n.contains(el))).map(n=>n.textContent).join(' ').trim():'')||el.title||'Lựa chọn'; };
+const nameOf=el=>{ const l=(el.id&&document.querySelector('label[for="'+el.id+'"]'))||el.closest('label'); return el.getAttribute('aria-label')||(l?[...l.childNodes].filter(n=>n!==el&&!(n.contains&&n.contains(el))).map(n=>n.textContent).join(' ').trim():'')||el.title||(typeof I18N!=='undefined'?I18N.t('Lựa chọn'):'Lựa chọn'); };
 const cur=el=>{ const o=el.options[el.selectedIndex]; return o?o.textContent:''; };
 /* ---- danh sách chọn ---- */
 let pop=null, who=null;

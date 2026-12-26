@@ -49,6 +49,8 @@ function createRenderers() {
       try {
         g.translate(o.x, o.y);
         g.scale(sx, sy);
+        // độ mờ chung cho mọi loại; loại tự vẽ độ mờ (nét bút, ảnh) khai báo ownOpacity
+        if (!t.def.ownOpacity && o.style?.opacity < 1) g.globalAlpha = o.style.opacity;
         t.def.draw(g, o, env);
       } catch (err) {
         g.restore();
@@ -83,6 +85,12 @@ function createRenderers() {
         registerType: (type, def) => api.registerType(owner, type, def, h),
         registerLayer: (def) => api.registerLayer(owner, def, h),
         hitTest: (o, p, r) => api.hitTest(o, p, r),
+        /** Kiểu chỉnh được của loại đối tượng: 'color' | 'width' | 'dash' | 'opacity' (def.styles; không khai báo = tất cả). */
+        styles: (type) => types.get(type)?.def.styles || ['color', 'width', 'dash', 'opacity'],
+        /** Đổi màu: loại có hình dựng sẵn (công thức) khai báo setColor(o, màu). */
+        setColor(o, c) { const f = types.get(o.type)?.def.setColor; if (f) f(o, c); o.style.color = c; },
+        /** Đổi bề rộng để chữ xuống dòng lại: chỉ loại có setWidth(o, bề rộng). */
+        widthSetter: (type) => types.get(type)?.def.setWidth || null,
         /** Đối tượng trên cùng tại điểm p (lọc tuỳ chọn). */
         topmostAt(objects, p, r = 4, filter = () => true) {
           for (let i = objects.length - 1; i >= 0; i--) {

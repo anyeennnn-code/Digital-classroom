@@ -13,6 +13,7 @@ const EN = {
   'Không thuộc project': 'No project', '+ Project mới...': '+ New project...', 'Project mới': 'New project',
   'Tên project': 'Project name', 'Màu': 'Color', 'Tất cả sổ': 'All notebooks', 'Tìm sổ...': 'Search notebooks...',
   'Chưa có sổ nào. Bấm Lưu để đưa sổ đang mở vào thư viện.': 'No notebooks yet. Click Save to add the open notebook.',
+  'Không tìm thấy sổ có tên “{q}”.': 'No notebook named “{q}”.', 'Chưa có sổ nào trong mục này.': 'No notebooks here yet.', 'Xóa tìm kiếm': 'Clear search', 'Trình duyệt không cho lưu lâu dài: sổ chỉ giữ tới khi đóng trang. Hãy dùng Lưu tệp.': 'This browser does not allow permanent storage: notebooks last until the page closes. Use Save file.',
   'Đang mở': 'Open', 'Đổi tên': 'Rename', 'Chuyển đến': 'Move to', 'Nhân bản': 'Duplicate', 'Xóa sổ': 'Delete',
   'Xóa sổ "{name}" khỏi thư viện?': 'Delete "{name}" from the library?', 'Đã lưu "{name}"': 'Saved "{name}"',
   'Không lưu được: {msg}': 'Could not save: {msg}', '✓ Đã tự lưu': '✓ Autosaved', 'Bỏ các thay đổi chưa lưu?': 'Discard unsaved changes?',
@@ -150,7 +151,8 @@ __exp.default = {
     ui.addButton({ id: 'library', icon: '📚', label: 'Thư viện', feature: 'browse', onClick: () => panel.toggle() });
 
     async function openNotebook(id) {
-      if (id === store.getDoc().id && !store.getUI().dirty) { panel.close(); return; }
+      // sổ đang mở: giữ nguyên phần đang viết, không nạp lại bản đã lưu
+      if (id === store.getDoc().id) { panel.close(); return; }
       const viaTabs = ctx.commands.has('notebook.openDoc'); // có phân hệ Sổ: mở ở tab mới (hoặc tab đang trống)
       if (!viaTabs && store.getUI().dirty && !(await ui.confirm('Bỏ các thay đổi chưa lưu?'))) return;
       const d = await (await libReady).loadNotebook(id);
@@ -161,6 +163,9 @@ __exp.default = {
       ui.toast(t('Đã mở "{name}"', { name: d.name }), 'success');
     }
     ctx.commands.register('open', openNotebook, { feature: 'browse' });
+    ctx.commands.register('load', async (id) => (await libReady).loadNotebook(id));
+    /** Sửa cả sổ đang mở ở tab khác (tên, project, thư mục). */
+    const patchTabs = (fn) => { if (ctx.commands.has('notebook.patchTabs')) ctx.commands.execute('notebook.patchTabs', fn); };
 
     // Vẽ lại tuần tự: lần vẽ sau thay kết quả lần trước, không bị chồng do bất đồng bộ.
     let renderSeq = 0;
@@ -178,7 +183,8 @@ __exp.default = {
       renderChips(projects, folders);
       paintGrid(items, projects);
       const info = await storageInfo().catch(() => null);
-      if (usageEl) usageEl.textContent = info?.quota ? `${t('Bộ nhớ: {used} / {quota}', { used: fmtBytes(info.usage), quota: fmtBytes(info.quota) })} · ${lib.kind}` : lib.kind;
+      if (usageEl) usageEl.textContent = info?.quota ? `${t('Bộ nhớ: {used} / {quota}', { used: fmtBytes(info.usage), quota: fmtBytes(info.quota) })}` : '';
+      if (usageEl && lib.kind === 'memory') usageEl.textContent = t('Trình duyệt không cho lưu lâu dài: sổ chỉ giữ tới khi đóng trang. Hãy dùng Lưu tệp.');
     }, 'vẽ thư viện');
     const renderGrid = renderAll;
 
@@ -213,6 +219,7 @@ __exp.default = {
           if (!(await ui.confirm(t('Xóa project "{name}"? Các sổ trong project được giữ lại.', { name: cur.name })))) return;
           await (await libReady).deleteProject(cur.id);
           if (store.getDoc().meta.projectId === cur.id) store.commitDoc((d) => { d.meta.projectId = null; }, { history: false, pages: [] });
+          patchTabs((d) => (d.meta.projectId === cur.id ? { meta: { projectId: null, folderId: null } } : null));
           st.filter.project = 'all';
           renderAll();
         }, 'xóa project', 'projects') }) : null].filter(Boolean));
@@ -231,6 +238,7 @@ __exp.default = {
           if (!(await ui.confirm(t('Xóa thư mục "{name}"? Các sổ trong đó được giữ lại trong project.', { name: curF.name })))) return;
           await (await libReady).deleteFolder(curF.id);
           if (store.getDoc().meta.folderId === curF.id) store.commitDoc((d) => { d.meta.folderId = null; }, { history: false, pages: [] });
+          patchTabs((d) => (d.meta.folderId === curF.id ? { meta: { folderId: null } } : null));
           st.filter.folder = 'all';
           renderAll();
         }, 'xóa thư mục', 'projects') }) : null));
@@ -242,7 +250,9 @@ __exp.default = {
       searchEl.hidden = !ctx.isFeatureEnabled('search');
       const curId = store.getDoc().id;
       if (!items.length) {
-        gridEl.replaceChildren(h('p', { class: 'muted', text: t('Chưa có sổ nào. Bấm Lưu để đưa sổ đang mở vào thư viện.') }));
+        const q = ctx.isFeatureEnabled('search') ? st.filter.query.trim() : '', loc = st.filter.project !== 'all';
+        gridEl.replaceChildren(h('p', { class: 'muted', text: q ? t('Không tìm thấy sổ có tên “{q}”.', { q }) : t(loc ? 'Chưa có sổ nào trong mục này.' : 'Chưa có sổ nào. Bấm Lưu để đưa sổ đang mở vào thư viện.') }),
+          q ? h('button', { class: 'btn small', type: 'button', text: t('Xóa tìm kiếm'), onclick: () => { st.filter.query = ''; searchEl.value = ''; renderAll(); searchEl.focus(); } }) : '');
         return;
       }
       gridEl.replaceChildren(...items.map((n) => {
@@ -271,7 +281,7 @@ __exp.default = {
             const wasDirty = store.getUI().dirty;
             store.commitDoc((d) => { d.name = v.name.trim(); }, { history: false, label: 'Đổi tên', pages: [] });
             if (!wasDirty) store.markSaved();
-          }
+          } else patchTabs((d) => (d.id === n.id ? { name: v.name.trim() } : null));
           renderAll();
         }),
         ctx.isFeatureEnabled('projects') ? act('⇄', 'Chuyển đến', async () => {
@@ -284,12 +294,14 @@ __exp.default = {
           const projectId = isF ? fs.find((f) => f.id === folderId)?.projectId : v.project || null;
           await (await libReady).move(n.id, projectId, folderId);
           if (n.id === store.getDoc().id) store.commitDoc((d) => { d.meta.projectId = projectId; d.meta.folderId = folderId; }, { history: false, pages: [] });
+          else patchTabs((d) => (d.id === n.id ? { meta: { projectId, folderId } } : null));
           renderAll();
         }) : null,
         act('⧉', 'Nhân bản', async () => { await (await libReady).duplicate(n.id); renderAll(); }),
         act('🗑', 'Xóa sổ', async () => {
           if (!(await ui.confirm(t('Xóa sổ "{name}" khỏi thư viện?', { name: n.name })))) return;
           await (await libReady).remove(n.id);
+          ctx.bus.emit('library:removed', { id: n.id });
           renderAll();
         }));
     }

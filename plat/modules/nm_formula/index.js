@@ -105,7 +105,9 @@ __exp.default = {
     const { h } = ui;
     ctx.i18n.add({ en: EN });
     const st = Object.assign(ctx.state, { group: 'common', at: null, editing: null, color: COLORS[0], size: 32, query: '' });
-    ctx.renderers.registerType('formula', { draw: (g, o) => drawFormula(g, o, () => ctx.canvas.invalidate()) });
+    ctx.renderers.registerType('formula', { styles: ['color', 'opacity'],
+      setColor(o, c) { const d = o.data; if (d.svg && d.color) d.svg = d.svg.split(d.color).join(c); d.color = c; },
+      draw: (g, o) => drawFormula(g, o, () => ctx.canvas.invalidate()) });
 
     let texEl, previewEl, gridEl, groupsEl, searchEl, actionBtn, colorEl, sizeEl;
     const panel = ui.addPanel({
@@ -118,7 +120,7 @@ __exp.default = {
         texEl = h('textarea', { class: 'input fx-tex', rows: 2, spellcheck: 'false', placeholder: t('Gõ LaTeX hoặc bấm ký hiệu ở trên. Ví dụ: \\frac{-b \\pm \\sqrt{\\Delta}}{2a}'), 'aria-label': t('Soạn công thức (LaTeX)'),
           oninput: () => schedulePreview() });
         previewEl = h('div', { class: 'fx-preview', 'aria-live': 'polite' });
-        colorEl = h('div', { class: 'row gap' }, ...COLORS.map((c) => h('button', { class: 'dot', type: 'button', style: `--c:${c}`, dataset: { c }, onclick: () => { st.color = c; paintColors(); schedulePreview(); } })));
+        colorEl = h('div', { class: 'row gap' }, ...COLORS.map((c) => h('button', { class: 'dot', type: 'button', title: ui.colorName(c), 'aria-label': ui.colorName(c), style: `--c:${c}`, dataset: { c }, onclick: () => { st.color = c; paintColors(); schedulePreview(); } })));
         sizeEl = h('select', { class: 'input', 'aria-label': t('Cỡ'), onchange: (e) => { st.size = Number(e.target.value); } }, SIZES.map((s) => h('option', { value: String(s), text: String(s) })));
         actionBtn = h('button', { class: 'btn primary', type: 'button', text: t('Chèn vào trang'), onclick: ctx.guard(commit, 'chèn công thức', 'formula') });
         body.classList.add('fx-body');
@@ -181,7 +183,7 @@ __exp.default = {
       const { w, h: hgt, data } = formulaBox(tex, r, st.color, st.size);
       if (st.editing) {
         const id = st.editing;
-        store.updateObjects([id], (o) => { const sx = o.w / o.w0, sy = o.h / o.h0; o.data = data; o.w0 = w; o.h0 = hgt; o.w = w * sx; o.h = hgt * sy; }, { label: 'Sửa công thức' });
+        store.updateObjects([id], (o) => { const sx = o.w / o.w0, sy = o.h / o.h0; o.data = data; o.style.color = st.color; o.w0 = w; o.h0 = hgt; o.w = w * sx; o.h = hgt * sy; }, { label: 'Sửa công thức' });
       } else {
         const p = st.at || ctx.canvas.viewCenter();
         store.addObjects([makeObject('formula', { x: p.x, y: p.y, w, h: hgt, data, style: { color: st.color, width: 0 } })], { label: 'Chèn công thức' });
