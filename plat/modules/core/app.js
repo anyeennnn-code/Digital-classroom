@@ -135,7 +135,7 @@ const HSX=(function(){ const sels=[]; let drag=null, noClick=0;
     if(r.left<e.left+28) el.scrollLeft-=e.left+28-r.left; else if(r.right>e.right-28) el.scrollLeft+=r.right-(e.right-28); }
   function refresh(){ all().forEach(el=>{ el.classList.add('hsx'); if(!el.__hsx&&window.ResizeObserver){ el.__hsx=new ResizeObserver(()=>{ upd(el); reveal(el); upd(el); }); el.__hsx.observe(el); } reveal(el); upd(el); }); }
   document.addEventListener('scroll',e=>{ const el=e.target&&e.target.nodeType===1?hit(e.target):null; if(el===e.target) upd(el); },true);
-  document.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse'||e.button!==0) return; const el=hit(e.target); if(!el||el.scrollWidth<=el.clientWidth+2) return; drag={el:el,x:e.clientX,sl:el.scrollLeft,id:e.pointerId,moved:false}; });
+  document.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse'||e.button!==0||(e.target.closest&&e.target.closest('input,select,textarea'))) return; /* thanh kéo, ô nhập tự dùng thao tác kéo */ const el=hit(e.target); if(!el||el.scrollWidth<=el.clientWidth+2) return; drag={el:el,x:e.clientX,sl:el.scrollLeft,id:e.pointerId,moved:false}; });
   document.addEventListener('pointermove',e=>{ if(!drag||e.pointerId!==drag.id) return; const dx=e.clientX-drag.x;
     if(!drag.moved&&Math.abs(dx)>5){ drag.moved=true; drag.el.classList.add('hsx-drag'); try{ drag.el.setPointerCapture(e.pointerId); }catch(_){} }
     if(drag.moved){ drag.el.scrollLeft=drag.sl-dx; e.preventDefault(); } });
