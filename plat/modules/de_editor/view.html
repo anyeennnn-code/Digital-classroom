@@ -23,7 +23,7 @@
 #v-soan-de .de-p .de-f,#v-soan-de .de-part .de-f{display:block;min-height:1.4em}
 #v-soan-de .de-q{position:relative;border-radius:4px}
 #v-soan-de .de-q.act{box-shadow:0 0 0 1.5px rgba(31,95,209,.35);background:rgba(31,95,209,.025)}
-#v-soan-de .de-qbar{display:none;position:absolute;right:0;top:-30px;z-index:5;gap:4px;align-items:center;padding:3px 5px;border-radius:8px;background:var(--surface);color:var(--ink);border:1px solid var(--line2);box-shadow:var(--shadow);font:13px var(--f-body);line-height:1.2}
+#v-soan-de .de-qbar{display:none;position:absolute;right:0;top:0;z-index:5;gap:4px;align-items:center;padding:3px 5px;border-radius:8px;background:var(--surface);color:var(--ink);border:1px solid var(--line2);box-shadow:var(--shadow);font:13px var(--f-body);line-height:1.2}
 #v-soan-de .de-q.act .de-qbar{display:flex}
 #v-soan-de .de-qbar.out{flex-direction:column;align-items:stretch;width:128px}
 #v-soan-de .de-qbar.out .de-lay{display:grid;grid-template-columns:1fr 1fr}
@@ -57,6 +57,36 @@
 #v-soan-de .de-modal label{display:flex;gap:8px;align-items:center}
 #v-soan-de .de-modal fieldset{border:1px solid var(--line);border-radius:10px;padding:6px 10px 8px;margin:0;display:flex;flex-direction:column;gap:4px;min-width:0}
 #v-soan-de .de-modal legend{font-size:13px;color:var(--muted);padding:0 4px}
+/* thêm, xóa, đổi chỗ câu */
+#v-soan-de .de-qa{display:inline-flex;gap:2px}
+#v-soan-de .de-qa button{display:inline-grid;place-items:center;padding:2px 5px}
+#v-soan-de .de-qbar.out .de-qa{display:grid;grid-template-columns:repeat(5,1fr)}
+#v-soan-de .de-qbar.out .de-qa button{padding:2px 0}
+#v-soan-de .de-qbar button.del{color:var(--bad)}
+#v-soan-de .de-tb .btn.ic[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+/* dải cố định cho thanh của câu, thanh của bảng khi ngoài trang không đủ lề */
+#v-soan-de .de-khung{min-width:0;display:flex;flex-direction:column}
+#v-soan-de .de-dock{display:none}
+#v-soan-de.de-docked .de-dock{display:flex;align-items:center;gap:6px;min-height:42px;margin-bottom:6px;overflow-x:auto;scrollbar-width:thin}
+#v-soan-de .de-dock .dk{display:flex;position:static;transform:none;flex:none;flex-wrap:nowrap;width:auto;max-width:none}
+#v-soan-de .de-dock #deFlow{flex:none;margin-left:auto}
+#v-soan-de .de-dock #deFlow[hidden]{display:none}
+/* trang ghép nhiều tờ A4: vạch xám ở chỗ hết mỗi tờ */
+#v-soan-de .de-page[data-to]{background-image:repeating-linear-gradient(to bottom,transparent 0 1119px,#B9C3CF 1119px 1123px)}
+/* Ctrl+A lần thứ hai: chọn cả đề */
+#v-soan-de .de-pages.de-ca .de-body>.de-blk:not(.de-hdr){background:rgba(31,95,209,.18)}
+#v-soan-de .de-pages.de-ca .de-f:focus{background:none}
+#v-soan-de .de-pages.de-ca .de-f::selection,#v-soan-de .de-pages.de-ca .de-f *::selection{background:transparent}
+/* Dòng chảy (màn hẹp, chỉ khi soạn) */
+#v-soan-de .de-pages.flow{display:block}
+#v-soan-de .de-page.de-flow{width:100%;height:auto;min-height:60vh;font-size:16px;border-radius:8px}
+#v-soan-de .de-page.de-flow .de-body{position:relative;padding:14px 12px 40px}
+#v-soan-de .de-page.de-flow .de-hdr{font-size:13px;gap:8px}
+#v-soan-de .de-page.de-flow .de-tw{overflow-x:auto}
+#v-soan-de .de-page.de-flow .de-tf{min-width:40px;min-height:40px;font-size:15px}
+#v-soan-de .de-page.de-flow .de-ol[data-ol]{display:inline-grid;place-items:center;min-width:40px;min-height:40px}
+#v-soan-de .de-page.de-flow .de-ansin{min-height:40px}
+@media (max-width:600px){ #v-soan-de.de-docked .de-khung>.de-dock.de-dock :is(button,select){min-height:40px;min-width:40px;font-size:14px} }
 /* Bảng số liệu (F-T1 … F-T4) */
 #v-soan-de .de-tc{display:block;min-height:1.3em}
 #v-soan-de .de-tw.act .de-tbl{outline:1.5px dashed rgba(31,95,209,.45);outline-offset:3px}
@@ -92,14 +122,17 @@ html.gdm #v-soan-de .de-tb .de-grp{flex:none;flex-wrap:nowrap}
 html.gdm #v-soan-de .de-tb .de-grp:empty{display:none}
 html.gdm #v-soan-de .de-tb .de-grp+.de-grp{padding-left:7px;border-left:1px solid var(--line)}
 html.gdm #main #v-soan-de .de-tb .btn{min-height:38px;padding:0 12px;font-size:14.5px;white-space:nowrap}
+@media (min-width:901px) and (max-width:1440px){ html.gdm #v-soan-de .de-tb{gap:4px} html.gdm #main #v-soan-de .de-tb .btn:not(.ic){padding:0 9px} html.gdm #v-soan-de .de-tb .de-grp+.de-grp{padding-left:5px} } /* đủ nút trên một hàng ở 1366 px, kể cả nút Chèn ảnh */
 html.gdm #main #v-soan-de .de-tb .btn.ic{min-width:38px;padding:0;border-color:transparent;background:var(--raise)}
 html.gdm #main #v-soan-de .de-tb .btn.ic:hover{background:var(--accent-soft)}
+html.gdm #main #v-soan-de .de-tb .btn.ic[aria-pressed="true"]{background:var(--nut);color:#fff}
 html.gdm #main #v-soan-de .de-tb .btn:disabled{opacity:1;color:var(--muted);background:none}
 html.gdm #v-soan-de .de-tb :is(.gx-s,.gx-g button){min-height:38px;white-space:nowrap}
 html.gdm #v-soan-de .de-tep{position:fixed;right:auto;z-index:85;min-width:200px}
 html.gdm #v-soan-de .de-main{grid-template-columns:250px minmax(0,1fr);gap:10px}
 html.gdm #v-soan-de .de-main.side{grid-template-columns:250px minmax(0,1fr) 300px}
-html.gdm #v-soan-de :is(.de-scroll,.de-ct){height:calc(100vh - 164px);min-height:420px}
+html.gdm #v-soan-de :is(.de-khung,.de-ct){height:calc(100vh - 164px);min-height:420px}
+html.gdm #v-soan-de .de-khung .de-scroll{flex:1 1 0;height:auto;min-height:0}
 html.gdm #v-soan-de .de-scroll{border:1px solid var(--rim2);border-radius:20px;background:var(--work);box-shadow:inset 0 2px 8px rgba(6,45,86,.18)}
 html.gdm #v-soan-de :is(.de-ct,.de-side){box-sizing:border-box;overflow:auto;padding:14px;border:1px solid var(--rim2);border-radius:20px;background:var(--surface);box-shadow:0 8px 22px var(--sh);font-size:15px}
 .de-ctb{display:none!important}
@@ -141,6 +174,16 @@ html.gdm #v-soan-de .de-qbar.out .de-lay{gap:4px}
 html.gdm #v-soan-de .de-qbar.out .de-lay button{padding:3px 2px;font-size:13px;white-space:nowrap}
 /* trang dịch sang trái khi lề phải không đủ chỗ cho thanh của câu, để thanh không che chữ */
 html.gdm #v-soan-de .de-pages{margin:0 auto 0 max(0px,min(50% - 397px,100% - 954px))}
+html.gdm #v-soan-de.de-docked .de-pages{margin:0 auto}
+html.gdm #v-soan-de .de-qbar.out .de-qa{gap:3px;grid-template-columns:repeat(3,1fr)}
+html.gdm #v-soan-de .de-qbar.out .de-qa button{padding:0}
+html.gdm #v-soan-de .de-dock .btn{min-height:38px}
+.de-ct li{position:relative}
+.de-ct li[data-ke] button{cursor:grab}
+.de-ct li.keo{opacity:.45}
+.de-ct li.tren::before,.de-ct li.duoi::before{content:"";position:absolute;left:0;right:0;height:3px;border-radius:3px;background:var(--accent)}
+.de-ct li.tren::before{top:-2px}
+.de-ct li.duoi::before{bottom:-2px}
 html.gdm #v-soan-de .de-tbar.out{width:212px;box-sizing:border-box;gap:4px}
 html.gdm #v-soan-de .de-tbar.out.phai{width:134px}
 html.gdm #v-soan-de .de-tbar.out.phai button:not([data-tb^="al:"]){grid-column:span 6;min-height:29px}
@@ -168,7 +211,7 @@ html.gdm #v-soan-de.de-hep .de-main{grid-template-columns:minmax(0,1fr);position
 html.gdm #v-soan-de.de-hep .de-main.side{grid-template-columns:minmax(0,1fr) 300px}
 html.gdm #v-soan-de.de-hep .de-ct{display:none}
 html.gdm #v-soan-de.de-hep .de-ct.mo{display:block;position:absolute;left:0;top:0;z-index:25;width:min(300px,100%);height:auto;min-height:0;max-height:70vh}
-html.gdm #v-soan-de.de-hep .de-scroll{height:calc(100vh - 224px)}
+html.gdm #v-soan-de.de-hep .de-khung{height:calc(100vh - 224px)}
 html.gdm #v-soan-de.de-nho .de-main.side{grid-template-columns:minmax(0,1fr)}
 html.gdm #v-soan-de.de-nho .de-side{height:auto;min-height:0;order:-1;max-height:60vh}
 html.gdm #main>#v-soan-de.de-hep>.vhead{flex-wrap:wrap}
@@ -218,7 +261,8 @@ html.gdm #main>#v-soan-de.de-nho>.vhead>.gc-tools .btn{flex:1 1 auto;justify-con
     <span class="de-status" id="deStatus" aria-live="polite"></span>
   </div>
   <div class="de-main" id="deMain">
-    <div class="de-scroll" id="deScroll"><div class="de-pages" id="dePages"></div></div>
+    <div class="de-khung"><div class="de-dock" id="deDock"><button type="button" class="btn sm" id="deFlow" hidden></button></div>
+    <div class="de-scroll" id="deScroll"><div class="de-pages" id="dePages"></div></div></div>
     <aside class="de-side" id="deSide" hidden></aside>
   </div>
 </section>

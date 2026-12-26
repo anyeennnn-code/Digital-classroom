@@ -7,6 +7,8 @@
     "html": "view.html",
     "files": [
         "editor.js",
+        "dan.js",
+        "ban_phim.js",
         "bo_cuc.js",
         "en.js"
     ],
@@ -17,6 +19,7 @@
     ],
     "tests": [
         "tests/t_soande.js",
-        "tests/t_soande_bang.js"
+        "tests/t_soande_bang.js",
+        "tests/t_soande_sua.js"
     ]
 }

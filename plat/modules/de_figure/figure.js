@@ -96,6 +96,16 @@ function insert(payload,target,fromFrame){ let id=null; const fig=L.figureFrom(p
   if(!DE.commit(x=>{ id=L.insertFigure(x,target,fig,payload.png); },'Chèn hình')) { toast(t('Chưa chèn được hình.')); return null; }
   select(id); if(fromFrame&&payload.source&&payload.source.app==='toanpad'&&payload.source.link!=='snapshot') try{ fromFrame.postMessage({ toanpad:'deLink', figureId:id },'*'); }catch(e){}
   return id; }
+/** Ảnh dán, thả hoặc chọn từ máy → Hình của đề. at: chỗ thả {x, y}; không có thì vào câu đang có con trỏ, không thì sau khối đang sửa. Ảnh lớn thu còn ≤ 2000 px. */
+async function addImages(files,at){ const s=DE.sel(), d0=DE.doc(), B=s&&d0.blocks.find(b=>b.id===s.blockId); let tg=at?L.resolveDrop(examLayout(),at):null; if(!tg) tg=B&&B.kind==='question'?{where:s.field==='sol'?'sol':'q',qid:B.id}:{where:'block',at:B?d0.blocks.indexOf(B)+1:d0.blocks.length};
+  let n=0; for(const f of [...files].filter(f=>/^image\//.test(f.type))){ let r=null; try{ r=await docAnh(f); }catch(e){} if(!r){ toast(t('Không đọc được ảnh')+(f.name?' “'+f.name+'”':'')+'.'); continue; } if(insert({png:r.url,natural:{w:r.w*2,h:r.h*2},source:{app:'anh',link:'snapshot',ref:{name:f.name||''}}},tg)) n++; if(tg.where==='block') tg.at++; }
+  if(n) toast(t('Đã chèn hình vào đề.')); return n; }
+function docAnh(f){ return new Promise((res,rej)=>{ const u=URL.createObjectURL(f), im=new Image(); im.onerror=()=>{ URL.revokeObjectURL(u); rej(new Error('ảnh')); };
+    im.onload=()=>{ const w0=im.naturalWidth||600, h0=im.naturalHeight||400, k=Math.min(1,2000/Math.max(w0,h0)), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w0*k)); c.height=Math.max(1,Math.round(h0*k)); const g=c.getContext('2d'), anhChup=f.type==='image/jpeg'; if(anhChup){ g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); } g.drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u);
+      let r=c.toDataURL(anhChup?'image/jpeg':'image/png',0.9); /* ảnh chụp lưu dạng PNG quá nặng: đổi sang JPEG nền trắng */ if(!anhChup&&r.length>1.5e6){ const c2=document.createElement('canvas'); c2.width=c.width; c2.height=c.height; const g2=c2.getContext('2d'); g2.fillStyle='#fff'; g2.fillRect(0,0,c.width,c.height); g2.drawImage(c,0,0); const j=c2.toDataURL('image/jpeg',0.88); if(j.length<r.length*0.6) r=j; } res({url:r,w:c.width,h:c.height}); }; im.src=u; }); }
+/* nút Chèn ảnh trên thanh công cụ */
+(function(){ const tb=$('#deTable'); if(!tb) return; const b=document.createElement('button'), i=document.createElement('input'); b.type='button'; b.className='btn ic'; b.id='deImg'; b.title=t('Chèn ảnh từ máy (dán, thả ảnh vào đề cũng được)'); b.setAttribute('aria-label',t('Chèn ảnh')); b.innerHTML='<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="1.5"/><circle cx="7" cy="8" r="1.4"/><path d="M3 14.5l4.5-4 3 2.5 3-3.5 4 4.5"/></svg>';
+  i.type='file'; i.accept='image/*'; i.multiple=true; i.hidden=true; i.id='deImgF'; b.addEventListener('mousedown',e=>e.preventDefault()); b.addEventListener('click',()=>i.click()); i.addEventListener('change',()=>{ const f=[...i.files]; i.value=''; if(f.length) addImages(f); }); tb.after(b,i); })();
 function moveFigure(id,target){ let ok=false; DE.commit(x=>{ const f=L.removeFigure(x,id); if(!f) throw new Error('Không thấy hình'); const png=null; L.insertFigure(x,target,f,png); ok=true; },'Chuyển hình'); if(ok) select(id); return ok?id:null; }
 
 /* ================= F-B2: tay nắm kéo từ NoteMath ================= */
@@ -150,7 +160,7 @@ function placeSel(){ ensureSelUI(); const el=selFig&&figEl(selFig), box=el&&el.q
   const f=L.findFigure(DE.doc(),selFig), fg=f&&f.fig; sbar.hidden=false;
   sbar.querySelectorAll('[data-fa]').forEach(b=>b.setAttribute('aria-pressed',String(fg&&(fg.align||'center')===b.dataset.fa)));
   sbar.querySelectorAll('[data-fw]').forEach(b=>b.setAttribute('aria-pressed',String(fg&&Math.round((fg.width||0)*100)===+b.dataset.fw)));
-  const live=fg&&fg.source&&fg.source.link!=='snapshot'; sbar.querySelector('[data-fx=unlink]').hidden=!live;
+  const live=fg&&fg.source&&fg.source.link!=='snapshot'; sbar.querySelector('[data-fx=unlink]').hidden=!live; sbar.querySelector('[data-fx=open]').hidden=!!(fg&&fg.source&&fg.source.app==='anh');
   const bw=sbar.offsetWidth, bh=sbar.offsetHeight; let top=r.top-bh-8; if(top<8) top=r.bottom+8; sbar.style.left=Math.max(8,Math.min(innerWidth-bw-8,r.left+r.width/2-bw/2))+'px'; sbar.style.top=top+'px'; }
 function setFig(id,patch,label){ DE.commit(x=>{ const r=L.findFigure(x,id); if(!r) throw new Error('Không thấy hình'); if(patch.width!=null) patch.width=L.clampWidth(patch.width); Object.assign(r.fig,patch); },label); select(id); }
 function delFig(id){ DE.commit(x=>{ if(!L.removeFigure(x,id)) throw new Error('Không thấy hình'); },'Xóa hình'); deselect(); }
@@ -204,5 +214,5 @@ function reopen(id){ const r=L.findFigure(DE.doc(),id); if(!r) return; const f=r
 const prevShow=ONSHOW['soan-de'], prevHide=ONHIDE['soan-de'];
 ONSHOW['soan-de']=()=>{ const r=prevShow&&prevShow(); const c=conf(); if(c.on) enable(c.board); if(window.NOTEMATH&&NOTEMATH.app) watchNoteMath(); return r; };
 ONHIDE['soan-de']=()=>{ if(split){ const keep=split; disable(true); saveConf({ on:true, board:keep }); } deselect(); if(prevHide) prevHide(); };
-DE.figure={ enable:enable, disable:disable, get split(){ return split; }, select:select, get selected(){ return selFig; }, examLayout:examLayout, startDrag:startDrag, moveDrag:moveDrag, endDrag:endDrag, insert:insert, liveUpdate:liveUpdate, syncNoteMath:syncNoteMath, reopen:reopen };
+DE.figure={ enable:enable, disable:disable, get split(){ return split; }, select:select, get selected(){ return selFig; }, examLayout:examLayout, startDrag:startDrag, moveDrag:moveDrag, endDrag:endDrag, insert:insert, addImages:addImages, liveUpdate:liveUpdate, syncNoteMath:syncNoteMath, reopen:reopen };
 })();
