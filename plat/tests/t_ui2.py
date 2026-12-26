@@ -2,12 +2,12 @@ import asyncio,os,sys
 from playwright.async_api import async_playwright
 D=os.path.abspath('dist')
 async def main():
-    open(D+'/w.html','w',encoding='utf-8').write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>'+open(D+'/index.html',encoding='utf-8').read()+'</body></html>')
+    open(D+'/w_cu.html','w',encoding='utf-8').write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>'+open(D+'/index.html',encoding='utf-8').read()+'</body></html>')
     async with async_playwright() as p:
         b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1360,'height':900})
         errs=[]; pg.on('pageerror',lambda e:errs.append('PE:'+str(e))); pg.on('console',lambda m: errs.append('C:'+m.text[:200]) if m.type=='error' and 'net::' not in m.text else None)
         await pg.route('**/*',lambda r: r.continue_() if r.request.url.startswith('file') else r.abort())
-        await pg.goto('file://'+D+'/w.html'); await pg.wait_for_timeout(500)
+        await pg.goto('file://'+D+'/w_cu.html'); await pg.wait_for_timeout(500)
         go=lambda h: pg.evaluate(f"location.hash='{h}'")
         # STEM
         await go('stem'); await pg.wait_for_timeout(500); await pg.click('#stemTab [data-k=proj]'); await pg.wait_for_timeout(300)

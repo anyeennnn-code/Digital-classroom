@@ -1,8 +1,8 @@
-"""Tiện ích chung cho kiểm thử Python (t_bench.py, t_bench2.py, t_ui.py, t_ui3.py): mở Chromium, trang dist/index.html, ghi kết quả.
+"""Tiện ích chung cho kiểm thử Python (t_bench.py, t_bench2.py, t_ui.py, t_ui3.py): mở Chromium, trang dist/cu.html (giao diện cũ, cần build.py --moi), ghi kết quả.
 Bản Playwright của Python có thể khác bản trình duyệt đã cài: không mở được thì dùng /opt/pw-browsers/chromium (hoặc biến CHROMIUM)."""
 import os, sys
 D = os.path.abspath('dist')
-URL = 'file://' + D + '/index.html'
+URL = 'file://' + D + '/cu.html'
 RES = []
 
 

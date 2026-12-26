@@ -1,7 +1,7 @@
 {
  "_ghi_chu": "Cấu hình bản web (Vercel) cho dich_web.py. CHỈ ghi giá trị công khai: địa chỉ dự án Supabase, khóa publishable (anon). Khóa service_role / secret KHÔNG BAO GIỜ ghi ở đây.",
  "target": "vercel",
- "version": "121-web",
+ "version": "128-web",
  "origins": [],
  "frameAncestors": [],
  "feedback": {

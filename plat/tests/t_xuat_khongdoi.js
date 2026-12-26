@@ -1,5 +1,5 @@
 // Tệp xuất ra không đổi khi đổi giao diện (docs/giao-dien/SPEC-GIAO-DIEN-MOI.md mục 1.3, 10.2; bảng việc 6.6).
-// Cùng một đề, một sổ, một bài thí nghiệm: xuất ở giao diện cũ (index.html) và giao diện mới (moi.html) rồi so từng byte:
+// Cùng một đề, một sổ, một bài thí nghiệm: xuất ở giao diện cũ (cu.html) và giao diện mới (moi.html) rồi so từng byte:
 //   Soạn đề – PDF chữ thật, PDF ảnh, Word (bản giáo viên, học sinh); NoteMath – PNG, PDF; STEM – KHBD Word; Thí nghiệm ảo – báo cáo
 // (báo cáo: so toàn bộ chữ, bảng và số hình; hình bàn thí nghiệm là hình vẽ mới đã duyệt ở đợt 2 nên không so điểm ảnh).
 // GOC=thư mục dist của một bản dựng cũ: so thêm Soạn đề, NoteMath với bản đó (bản trước đợt 1 là commit bdb9c80).
@@ -50,6 +50,6 @@ const doc = (k, s) => /^(Soạn đề|NoteMath: P|STEM)/.test(k) ? Buffer.from(s
 const so = (nhan, a, b) => { for (const k of Object.keys(a.kqx)) { const x = a.kqx[k], y = b.kqx[k], bx = doc(k, x), by = doc(k, y || ''); if (OUT) { fs.mkdirSync(OUT, { recursive: true }); const t = k.replace(/[^\p{L}\d]+/gu, '_'); fs.writeFileSync(path.join(OUT, t + '_a'), bx); fs.writeFileSync(path.join(OUT, t + '_b'), by); }
   let i = 0; while (i < bx.length && bx[i] === by[i]) i++; check(nhan + k, x && x === y && bx.length > 0, `${bx.length} và ${by.length} byte, khác từ byte ${i}`); } check(nhan + 'không lỗi trang', !a.loi.length && !b.loi.length, a.loi.concat(b.loi).slice(0, 3).join(' | ')); };
 (async () => { const b = await chromium.launch();
-  const cu = await xuat(b, 'dist', 'index.html', ['de', 'so', 'kh', 'bc']), [moi, goc] = await Promise.all([xuat(b, 'dist', 'moi.html', ['de', 'so', 'kh', 'bc']), GOC ? xuat(b, GOC, 'index.html', ['de', 'so']) : null]);
+  const cu = await xuat(b, 'dist', 'cu.html', ['de', 'so', 'kh', 'bc']), [moi, goc] = await Promise.all([xuat(b, 'dist', 'moi.html', ['de', 'so', 'kh', 'bc']), GOC ? xuat(b, GOC, 'index.html', ['de', 'so']) : null]);
   so('Cũ và mới – ', cu, moi); if (goc) so('Trước đợt 1 và mới – ', goc, moi);
   await b.close(); console.log(`\n${kq.filter(Boolean).length}/${kq.length} đạt`); process.exit(kq.every(Boolean) ? 0 : 1); })();

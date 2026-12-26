@@ -13,7 +13,7 @@ async def main():
         b=await launch(p); pg=await b.new_page(viewport={'width':400,'height':800})
         errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
         await pg.route('**/*',lambda r: r.continue_() if r.request.url.startswith('file') else r.abort())
-        await pg.goto('file://'+D+'/w.html'); await pg.wait_for_timeout(600)
+        await pg.goto('file://'+D+'/w_cu.html'); await pg.wait_for_timeout(600)
         # menu
         check('Nút menu hiện ở 400 px', await pg.is_visible('#menuBtn'))
         check('Danh sách phân hệ ẩn khi chưa mở menu', not await pg.is_visible('#side a[data-v=stem]'))

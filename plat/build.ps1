@@ -3,7 +3,7 @@
 #   powershell -File build.ps1 -Only ly        thêm dist/m_ly.html (chỉ module ly và các module nó cần)
 #   powershell -File build.ps1 -Only all       m_<id>.html cho mọi module
 #   powershell -File build.ps1 -Iso            thêm dist/w_<id>.html (module <id> bị chèn lỗi) cho tests/t_iso.py
-#   powershell -File build.ps1 -Moi            thêm dist/moi.html, dist/w_moi.html (giao diện mới, cờ bật sẵn)
+#   powershell -File build.ps1 -Moi            thêm trang cho kiểm thử: dist/moi.html, dist/w_moi.html (giao diện mới), dist/cu.html (giao diện cũ)
 #   powershell -File build.ps1 -Break ly       chèn lỗi vào module ly ngay trong index.html (chỉ để thử)
 param([string]$Only='', [switch]$Iso, [switch]$Moi, [string]$Break=$env:BREAK)
 $ErrorActionPreference='Stop'
@@ -62,7 +62,7 @@ function Wrap($h){ '<!doctype html><html lang="vi"><head><meta charset="utf-8"><
 New-Item -ItemType Directory -Force dist | Out-Null
 $out=Page $mods $Break
 WriteU 'dist\index.html' $out; WriteU 'dist\w.html' (Wrap $out)
-if($Moi){ $bat="<script>window.PHS_FLAGS={giao_dien_moi:true};</script>`n"; WriteU 'dist\moi.html' ($bat+$out); WriteU 'dist\w_moi.html' (Wrap ($bat+$out)) }
+if($Moi){ $bat="<script>window.PHS_FLAGS={giao_dien_moi:true};</script>`n"; WriteU 'dist\moi.html' ($bat+$out); WriteU 'dist\w_moi.html' (Wrap ($bat+$out)); WriteU 'dist\cu.html' ($bat.Replace('true','false')+$out); WriteU 'dist\w_cu.html' (Wrap ($bat.Replace('true','false')+$out)) }
 $all="`"use strict`";`n"; foreach($m in $mods){ foreach($f in $m.files){ $all+=Code $m $f } }; WriteU 'dist\_all.js' $all
 $tc=''; foreach($m in $mods){ if($m.id -eq 'tinhtoan'){ foreach($f in $m.files){ $tc+=Code $m $f } } }; WriteU 'dist\tpcore.js' $tc
 WriteU 'dist\modules.json' ((@($mods | % { [ordered]@{id=$_.id;name=$_.name;order=$_.order;view=$_.view;deps=@($_.deps);files=@($_.files);tests=@($_.tests)} })) | ConvertTo-Json -Depth 4)

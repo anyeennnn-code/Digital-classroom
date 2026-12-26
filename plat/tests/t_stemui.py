@@ -7,7 +7,7 @@ async def main():
         for name,vw in [('d',1440),('p',400)]:
             pg=await b.new_page(viewport={'width':vw,'height':900}); errs=[]; pg.on('pageerror',lambda e:errs.append('PE:'+str(e)))
             await pg.route('**/*',lambda r: r.continue_() if r.request.url.startswith('file') else r.abort())
-            await pg.goto('file://'+D+'/w.html'); await pg.wait_for_timeout(300)
+            await pg.goto('file://'+D+'/w_cu.html'); await pg.wait_for_timeout(300)
             await pg.evaluate("localStorage.setItem('phs.stem.tab',JSON.stringify('cat'));localStorage.setItem('phs.stem.lv',JSON.stringify('thcs'))")
             await pg.evaluate("location.hash='stem'"); await pg.wait_for_timeout(500)
             await pg.click('#stemTab [data-k=cat]'); await pg.wait_for_timeout(300)

@@ -10,7 +10,7 @@ async def main():
         for lv,name,pre,btn,w in CASES:
             pg=await b.new_page(viewport={'width':1440,'height':950}); pg.on('pageerror',lambda e:errs.append('PE:'+str(e)))
             await pg.route('**/*',lambda r: r.continue_() if r.request.url.startswith('file') else r.abort())
-            await pg.goto('file://'+D+'/w.html'); await pg.wait_for_timeout(300); await pg.add_init_script("window.MODE='"+os.environ.get('MODE','onoff')+"'")
+            await pg.goto('file://'+D+'/w_cu.html'); await pg.wait_for_timeout(300); await pg.add_init_script("window.MODE='"+os.environ.get('MODE','onoff')+"'")
             await pg.evaluate(f"localStorage.setItem('phs.stem.lv',JSON.stringify('{lv}'));localStorage.setItem('phs.stem.tab',JSON.stringify('shop'))"); await pg.reload(); await pg.wait_for_timeout(300)
             await pg.evaluate("location.hash='stem'"); await pg.wait_for_timeout(500)
             i=await pg.evaluate(f"BENCH.def('stem').templates.findIndex(t=>t[0].indexOf('{name}')>=0)")

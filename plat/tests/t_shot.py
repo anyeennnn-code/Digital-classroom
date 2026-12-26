@@ -6,7 +6,7 @@ async def main():
         b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1440,'height':950})
         errs=[]; pg.on('pageerror',lambda e:errs.append('PE:'+str(e)))
         await pg.route('**/*',lambda r: r.continue_() if r.request.url.startswith('file') else r.abort())
-        await pg.goto('file://'+D+'/w.html'); await pg.wait_for_timeout(500)
+        await pg.goto('file://'+D+'/w_cu.html'); await pg.wait_for_timeout(500)
         await pg.evaluate("location.hash='thi-nghiem'"); await pg.wait_for_timeout(200)
         await pg.click('#labTabs [data-lt=tu]'); await pg.wait_for_timeout(400); await pg.click('#bdSubj [data-k=ly]'); await pg.wait_for_timeout(300)
         opts=await pg.evaluate("[...document.querySelectorAll('#bdTpl option')].filter(o=>o.value!=='').map(o=>[o.value,o.text])")

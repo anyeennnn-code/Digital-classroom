@@ -1,5 +1,5 @@
 // Dữ liệu người dùng (SPEC 11.1 mục 9), cần build --moi: tạo dữ liệu bằng trang cũ, mở bằng giao diện mới rồi quay lại trang cũ, mọi thứ phải còn nguyên.
-//   node tests/t_dulieu.js            trang cũ là dist/index.html (tắt công tắc)
+//   node tests/t_dulieu.js            trang cũ là dist/cu.html (tắt công tắc)
 //   GOC=<thư mục dist của bản cũ> node tests/t_dulieu.js     trang cũ là bản đang phát hành, ví dụ bản 127
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), D = path.resolve('dist'), G = path.resolve(process.env.GOC || 'dist');
 const K = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.css': 'text/css' };
@@ -9,7 +9,7 @@ let dat = 0, tong = 0; const ck = (n, ok, d) => { tong++; if (ok) dat++; console
   const sv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split(/[?#]/)[0]), cu = u.startsWith('/cu/'), f = path.join(cu ? G : D, cu ? u.slice(3) : u); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': K[path.extname(f)] || 'application/octet-stream' }); r.end(e ? '' : b); }); });
   await new Promise((ok) => sv.listen(0, ok)); const U = 'http://127.0.0.1:' + sv.address().port; const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 1366, height: 768 } }), loi = []; c.setDefaultTimeout(8000);
   await c.route(/^https:/, (r) => r.abort());
-  const mo = async (moi, h, cho = 1300) => { const p = await c.newPage(); p.on('pageerror', (e) => loi.push((moi ? 'mới ' : 'cũ ') + h + ': ' + e.message)); await p.goto(U + (moi ? '/moi.html' : '/cu/index.html') + '#' + h); await p.waitForTimeout(cho); return p; };
+  const mo = async (moi, h, cho = 1300) => { const p = await c.newPage(); p.on('pageerror', (e) => loi.push((moi ? 'mới ' : 'cũ ') + h + ': ' + e.message)); await p.goto(U + (moi ? '/moi.html' : (process.env.GOC ? '/cu/index.html' : '/cu/cu.html')) + '#' + h); await p.waitForTimeout(cho); return p; };
   const tpf = async (p) => { for (let i = 0; i < 40; i++) { const f = p.frames().find((x) => /toanpad\.html/.test(x.url())); if (f && await f.evaluate(() => !!window.TPDE).catch(() => false)) return f; await p.waitForTimeout(150); } };
   const lamCu = {
     notemath: async () => { const p = await mo(0, 'notemath'); const r = await p.locator('#v-notemath canvas').first().boundingBox(); await p.click('[data-id="pen.pen"]').catch(() => {}); const X = r.x + r.width / 2, Y = r.y + 200; for (let k = 0; k < 3; k++) { await p.mouse.move(X - 90, Y + k * 40); await p.mouse.down(); for (let i = 1; i < 12; i++) await p.mouse.move(X - 90 + i * 15, Y + k * 40 + Math.sin(i) * 12); await p.mouse.up(); } await p.waitForTimeout(400);

@@ -15,7 +15,7 @@ Tài liệu này là chuẩn khi thêm hoặc sửa giao diện. Phần A mô t�
 | Kho thẻ thiết bị hai mặt | `labcore/kho.js` (`window.KHO`) |
 | Bộ vẽ thiết bị | `labcore/ve3.js` (`window.V3`) |
 | Xem đủ 18 thành phần, mọi trạng thái | `plat/tests/fixtures/thanh_phan.html` |
-| Mặc định bật hay tắt | một dòng `giao_dien_moi:false` ở đầu `plat/shell.html` |
+| Mặc định bật hay tắt | một dòng `giao_dien_moi:true` (bật từ phiên bản 128) ở đầu `plat/shell.html` |
 
 CSS của giao diện mới viết dưới `html.gdm`; giao diện tối là `html.gdm.gdm-d`.
 

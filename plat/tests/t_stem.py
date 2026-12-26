@@ -7,7 +7,7 @@ async def main():
         b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1440,'height':950})
         errs=[]; pg.on('pageerror',lambda e:errs.append('PE:'+str(e))); pg.on('console',lambda m: errs.append('C:'+m.text[:300]) if m.type=='error' and 'net::' not in m.text else None)
         await pg.route('**/*',lambda r: r.continue_() if r.request.url.startswith('file') else r.abort())
-        await pg.goto('file://'+D+'/w.html'); await pg.wait_for_timeout(400)
+        await pg.goto('file://'+D+'/w_cu.html'); await pg.wait_for_timeout(400)
         await pg.evaluate(f"localStorage.setItem('phs.stem.lv',JSON.stringify('{lv}'));localStorage.setItem('phs.stem.tab',JSON.stringify('shop'))")
         await pg.evaluate("location.hash='stem'"); await pg.wait_for_timeout(500)
         names=await pg.evaluate("BENCH.def('stem').templates.map((t,i)=>[i,t[0],t[2]])")

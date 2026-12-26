@@ -7,7 +7,7 @@ async def main():
         b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1440,'height':950})
         errs=[]; pg.on('pageerror',lambda e:errs.append('PE:'+str(e)))
         await pg.route('**/*',lambda r: r.continue_() if r.request.url.startswith('file') else r.abort())
-        await pg.goto('file://'+D+'/w.html'); await pg.wait_for_timeout(400)
+        await pg.goto('file://'+D+'/w_cu.html'); await pg.wait_for_timeout(400)
         await pg.evaluate("location.hash='mo-phong'"); await pg.wait_for_timeout(500)  # bàn Toán ở Mô phỏng từ phiên bản 79
         await pg.click('#mpSubj [data-k=toan]'); await pg.wait_for_timeout(400)
         names=await pg.evaluate("BENCH.def('toan').templates.map(t=>t[0])")

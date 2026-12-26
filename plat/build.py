@@ -4,7 +4,7 @@
   python3 build.py --only ly       thêm dist/m_ly.html: chỉ gồm module ly và các module nó phụ thuộc (để sửa lỗi riêng)
   python3 build.py --only all      dựng m_<id>.html cho mọi module
   python3 build.py --iso           thêm dist/w_<id>.html: bản có module <id> bị chèn lỗi cú pháp (cho tests/t_iso.py)
-  python3 build.py --moi           thêm dist/moi.html, dist/w_moi.html: giao diện mới (cờ PHS_FLAGS.giao_dien_moi bật)
+  python3 build.py --moi           thêm trang cho kiểm thử: dist/moi.html, dist/w_moi.html (giao diện mới, cờ PHS_FLAGS.giao_dien_moi bật), dist/cu.html, dist/w_cu.html (giao diện cũ, cờ tắt)
   BREAK=<id> python3 build.py      chèn lỗi vào module <id> ngay trong index.html (chỉ để thử, đừng xuất bản)
 """
 import os,sys,json, shutil
@@ -94,9 +94,10 @@ def main():
     out=page(mods,os.environ.get('BREAK',''))
     open('dist/index.html','w',encoding='utf-8').write(out)
     open('dist/w.html','w',encoding='utf-8').write(wrap(out))
-    if '--moi' in args: # bản xem trước giao diện mới: cùng trang, cờ bật sẵn
+    if '--moi' in args: # trang cho kiểm thử: cùng nội dung, cờ bật sẵn / tắt sẵn
         bat='<script>window.PHS_FLAGS={giao_dien_moi:true};</script>\n'
         open('dist/moi.html','w',encoding='utf-8').write(bat+out); open('dist/w_moi.html','w',encoding='utf-8').write(wrap(bat+out))
+        open('dist/cu.html','w',encoding='utf-8').write(bat.replace('true','false')+out); open('dist/w_cu.html','w',encoding='utf-8').write(wrap(bat.replace('true','false')+out))
     open('dist/_all.js','w',encoding='utf-8').write('"use strict";\n'+''.join(code(m,f) for m in mods for f in m['files']))
     open('dist/tpcore.js','w',encoding='utf-8').write(''.join(code(m,f) for m in mods if m['id']=='tinhtoan' for f in m['files']))
     open('dist/modules.json','w',encoding='utf-8').write(json.dumps([{k:m[k] for k in ('id','name','order','view','deps','files','tests')} for m in mods],ensure_ascii=False,indent=1))
