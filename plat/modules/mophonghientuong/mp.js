@@ -80,10 +80,13 @@ function markSeg(){ const f=F(); Array.from(document.querySelectorAll('#mpSubj b
 function openItem(it,cfg){ if(!it) return false; if(!inF(it,F())){ store.set('mophong.subj',it.s); markSeg(); } return !!(window.MPS2&&MPS2.has(it.id)&&MPS2.open(it,cfg)); }
 function setF(f){ store.set('mophong.subj',f); if(window.MPS2&&MPS2.cur){ const it=ITEMS.find(x=>x.id===MPS2.cur); if(it&&inF(it,f)){ const b=$('#mp2Lib'); if(b) render(b,'',{v2:it.id}); return; } } if(!openItem(first(f))) none(); }
 function none(){ $('#mpHost').innerHTML='<p class="msg bad" role="alert">'+esc(I18N.t('Không tìm thấy mô phỏng nào khớp.'))+'</p>'; }
+/* báo một lần số bài đã lưu kiểu cũ vừa được chuyển */
+let baoRoi=false;
+function baoChuyen(){ if(baoRoi) return; baoRoi=true; if(CONV&&(CONV.n||CONV.lost)) setTimeout(()=>toast(I18N.t('Đã chuyển {n} mô phỏng đã lưu kiểu cũ sang dạng mới.',{n:CONV.n})+(CONV.n>CONV.exact?' '+I18N.t('{m} bài không còn mục cùng tên nên được gắn với mục gần nhất cùng chủ đề.',{m:CONV.n-CONV.exact}):'')+(CONV.lost?' '+I18N.t('{k} bài không chuyển được.',{k:CONV.lost}):'')),400); }
 let wired=false;
 function show(){ const f=F();
   if(!wired){ wired=true; seg($('#mpSubj'),SUBJ,f,setF);
-    if(CONV&&(CONV.n||CONV.lost)) setTimeout(()=>toast(I18N.t('Đã chuyển {n} mô phỏng đã lưu kiểu cũ sang dạng mới.',{n:CONV.n})+(CONV.n>CONV.exact?' '+I18N.t('{m} bài không còn mục cùng tên nên được gắn với mục gần nhất cùng chủ đề.',{m:CONV.n-CONV.exact}):'')+(CONV.lost?' '+I18N.t('{k} bài không chuyển được.',{k:CONV.lost}):'')),400); }
+    baoChuyen(); }
   if(window.MPS2){ if(MPS2.cur&&$('#mp2')){ MPS2.resume(); return; } const lt=store.get('mophong.last',null), it2=lt&&ITEMS.find(x=>x.id===lt.id); if(it2&&MPS2.has(it2.id)&&inF(it2,f)){ MPS2.open(it2); return; } }
   if(!openItem(first(f))) none(); }
 ONSHOW['mo-phong']=()=>{ show(); };
@@ -98,5 +101,5 @@ function find(src){ if(src&&src.id){ const hit=ITEMS.find(it=>it.id===src.id); i
   return ITEMS.find(it=>(!src.subj||src.subj===it.s)&&(it.t==='sim'?!!src.sim||src.app==='mophong':!src.sim)&&[it.n,nameOf(it),I18N.t(nameOf(it))].concat(it.aliases||[]).indexOf(ti)>=0)||null; }
 function reopen(src){ const it=find(src); if(!it) return false; const f=F(); if(!inF(it,f)) store.set('mophong.subj',it.s);
   location.hash='mo-phong'; setTimeout(()=>{ try{ if(curView!=='mo-phong') return; markSeg(); openItem(it,src.cfg); }catch(e){ PHS.err('mophonghientuong',e,'mở lại từ NoteMath'); } },350); return true; }
-window.MOPHONG={ycOf:ycOf, items:ITEMS, find:find, reopen:reopen, open:id=>{ const it=ITEMS.find(x=>x.id===id); if(!it) return false; location.hash='mo-phong'; setTimeout(()=>openItem(it),200); return true; }, lop:lop, grades:grades, migrateSaves:migrateSaves, convertOld:convertOld, convertOne:convertOne, renderLib:render, title:nameOf, openItem:openItem};
+window.MOPHONG={ycOf:ycOf, items:ITEMS, find:find, reopen:reopen, open:id=>{ const it=ITEMS.find(x=>x.id===id); if(!it) return false; location.hash='mo-phong'; setTimeout(()=>openItem(it),200); return true; }, lop:lop, grades:grades, migrateSaves:migrateSaves, convertOld:convertOld, convertOne:convertOne, renderLib:render, title:nameOf, openItem:openItem, baoChuyen:baoChuyen};
 })();

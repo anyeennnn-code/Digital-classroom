@@ -104,6 +104,54 @@
 @media (max-width:900px){ #v-phan-tu .pt{grid-template-columns:minmax(0,1fr)} #v-phan-tu .pt-lib{position:static;max-height:280px} }
 @media (max-width:520px){ #v-phan-tu .pt-bar .seg button{padding:6px 8px;font-size:12.5px} #v-phan-tu .pt-stage{aspect-ratio:1/1} }
 </style>
+<!-- Giao diện mới (cờ giao_dien_moi, docs/giao-dien/SPEC-GIAO-DIEN-MOI.md mục 8.4): .pt-3 ba cột vừa màn hình, .pt-1 một cột (bo_cuc.js) -->
+<style>
+html.gdm #v-phan-tu #ptTopics,html.gdm #v-phan-tu .pt-grp h3{display:none}
+html.gdm #main>#v-phan-tu>.vhead>.gc-tt{flex:1 1 0;max-width:none}
+html.gdm #main>#v-phan-tu>.vhead>.gm-mid{flex:0 1 auto} html.gdm #main>#v-phan-tu>.vhead .seg{margin:0}
+@media(min-width:901px){ html.gdm #main>#v-phan-tu>.vhead{position:sticky;top:10px;z-index:13} }
+@media(max-width:1500px){ html.gdm #main>#v-phan-tu>.vhead .seg button{padding:0 11px} html.gdm #main>#v-phan-tu>.vhead .gc-tools .btn{padding:0 12px;font-size:14.5px} }
+html.gdm #v-phan-tu .vhead .pt-out{display:flex;flex-wrap:wrap;gap:8px;position:relative}
+html.gdm #v-phan-tu .vhead .pt-ask{bottom:auto;top:calc(100% + 8px);z-index:30;padding:10px;border-radius:18px;background:#063E75;white-space:nowrap} html.gdm #v-phan-tu .vhead .pt-ask[hidden]{display:none} html.gdm #main #v-phan-tu .vhead .pt-ask .hint{color:#fff}
+html.gdm #v-phan-tu .pt{gap:10px;grid-template-columns:264px minmax(0,1fr)}
+html.gdm #v-phan-tu .pt-lib{padding:12px;border:1px solid var(--rim2);border-radius:20px;box-shadow:0 8px 22px var(--sh)}
+html.gdm #v-phan-tu .pt-cd{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;font-size:15px;font-weight:600} html.gdm #v-phan-tu .pt-cd[hidden]{display:none}
+html.gdm #v-phan-tu .pt-item{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:10px;align-items:center;min-height:62px;margin-bottom:2px;padding:5px 10px 5px 6px;border:0;border-radius:12px;font-size:15px}
+html.gdm #v-phan-tu .pt-item>.pt-th{grid-row:1/3;width:64px;height:50px;border-radius:9px;background:radial-gradient(circle at 50% 42%,#fff,#DCE9F6 90%);box-shadow:inset 0 0 0 1px rgba(20,60,100,.12)}
+html.gdm.gdm-d #v-phan-tu .pt-item>.pt-th{background:radial-gradient(circle at 50% 42%,#33536F,#1A2D41 90%)}
+html.gdm #v-phan-tu .pt-item>span{align-self:end;line-height:1.25} html.gdm #v-phan-tu .pt-item>small{align-self:start;font-size:14px}
+html.gdm #v-phan-tu .pt-item[aria-current=true]{background:var(--nut);color:#fff}
+html.gdm #v-phan-tu .pt-main{gap:10px;grid-template-columns:minmax(0,1fr) 330px}
+html.gdm #v-phan-tu .pt-stagebox{gap:8px;padding:0;border:0;background:none}
+html.gdm #v-phan-tu .pt-stagebox>.pt-bar{margin:0;padding:6px 10px;border:1px solid var(--rim2);border-radius:26px;background:var(--gl);box-shadow:inset 0 1.5px 0 var(--rim)}
+html.gdm #main #v-phan-tu .btn.sm{min-height:38px;padding:0 13px;font-size:14.5px} html.gdm #main #v-phan-tu .pt-vb{gap:6px} html.gdm #main #v-phan-tu .pt-vb .btn.sm{padding:0 9px;font-size:14px}
+@media(max-width:1450px){ html.gdm #v-phan-tu.pt-3 .pt-main{grid-template-columns:minmax(0,1fr) 312px} html.gdm #main #v-phan-tu .pt-vb{gap:5px;padding:6px 8px} html.gdm #main #v-phan-tu .pt-vb .btn.sm{padding:0 8px;font-size:13.5px} }
+html.gdm #main #v-phan-tu .pt-q .btn{min-width:38px;padding:0 8px}
+html.gdm #v-phan-tu .pt-el{min-width:38px;height:38px;border-radius:10px;font-size:15px}
+html.gdm #v-phan-tu .pt-stage{border:1px solid var(--rim2);border-radius:20px;background:radial-gradient(ellipse at 50% 42%,#fff,#E3EFFA 70%,#B9D6EF);box-shadow:0 8px 22px var(--sh)}
+html.gdm.gdm-d #v-phan-tu .pt-stage{background:radial-gradient(ellipse at 50% 42%,#234058,#142636 75%)}
+html.gdm #v-phan-tu .pt-bar .seg button{font-size:14.5px} html.gdm #v-phan-tu .pt-hint{margin:0;padding:0 8px;font-size:14px;color:var(--ink)}
+html.gdm #v-phan-tu .pt-rt{display:flex;flex-direction:column;gap:10px;min-width:0}
+html.gdm #v-phan-tu .pt-rt>.pt-build{padding:12px 14px;border:1px solid var(--rim2);border-radius:20px;background:var(--surface);box-shadow:0 8px 22px var(--sh);flex:none}
+html.gdm #v-phan-tu .pt-info{padding:14px 16px;border:1px solid var(--rim2);border-radius:20px;box-shadow:0 8px 22px var(--sh);font-size:15px}
+html.gdm #v-phan-tu :is(.pt-dl,.pt-chk,.pt-blab,.pt-sp-leg,.pt-chk h4,.pt-sel h4){font-size:15px} html.gdm #v-phan-tu :is(.pt-bhint,.pt-sub,.pt-ptname,.pt-pthint,.pt-ext,.pt-vs .ext){font-size:14px}
+html.gdm #v-phan-tu .pt-cnt table.t{font-size:14px} html.gdm #v-phan-tu .pt-blab{color:var(--ink)}
+html.gdm #v-phan-tu .pt-rt .pt-dl{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)} html.gdm #v-phan-tu .pt-rt .pt-dl dd{overflow-wrap:break-word}
+html.gdm #v-phan-tu .pt-name{font-size:21px;font-weight:600}
+html.gdm #v-phan-tu .pt-yc{padding:10px 13px;border:1.5px solid var(--yc-l);border-radius:14px;background:var(--yc);color:var(--yc-ink);font-size:15px} html.gdm #v-phan-tu .pt-yc h4{color:var(--yc-b);font-size:15px;font-weight:600}
+html.gdm #v-phan-tu .pt-ptdlg{border-radius:24px} html.gdm #v-phan-tu .pt-pc small,html.gdm #v-phan-tu .pt-ph{font-size:12px}
+/* ba cột vừa màn hình: khung 3D cao hết phần còn lại, hai cột bên cuộn riêng */
+html.gdm #main>#v-phan-tu.pt-3:not([hidden]){display:flex;flex-direction:column;height:100vh;overflow:hidden}
+html.gdm #main>#v-phan-tu.pt-3>.vhead{position:relative;top:0;flex:none}
+html.gdm #v-phan-tu.pt-3 .pt{flex:1 1 0;min-height:0;align-items:stretch}
+html.gdm #v-phan-tu.pt-3 .pt-lib{position:relative;top:0;max-height:none;min-height:0}
+html.gdm #v-phan-tu.pt-3 .pt-main{min-height:0;align-items:stretch}
+html.gdm #v-phan-tu.pt-3 .pt-stagebox{min-height:0} html.gdm #v-phan-tu.pt-3 .pt-stage{flex:1 1 0;min-height:0;max-height:none;aspect-ratio:auto}
+html.gdm #v-phan-tu.pt-3 .pt-rt{min-height:0;overflow:auto;padding:0 2px 12px 0} html.gdm #v-phan-tu.pt-3 .pt-rt>.pt-info{flex:1 0 auto}
+html.gdm #v-phan-tu:not(.pt-3) .pt-main{grid-template-columns:minmax(0,1fr)}
+html.gdm #v-phan-tu.pt-1 .pt{grid-template-columns:minmax(0,1fr)} html.gdm #v-phan-tu.pt-1 .pt-lib{position:static;max-height:300px} html.gdm #v-phan-tu.pt-1 .pt-stage{aspect-ratio:1/1}
+@media(max-width:900px){ html.gdm #main>#v-phan-tu>.vhead>.gm-mid{flex:1 1 100%;order:3} html.gdm #main>#v-phan-tu>.vhead .seg{width:100%} html.gdm #main>#v-phan-tu>.vhead .seg button{flex:1 0 auto} }
+</style>
 <section class="view" id="v-phan-tu" hidden>
   <div class="vhead"><div><h1>Cấu trúc phân tử</h1><p>Xem mô hình phân tử theo bài học: xoay, phóng to, đổi mô hình que – bi hoặc đặc, xem cặp electron không liên kết, đo độ dài và góc liên kết.</p></div><div class="seg" id="ptMode" aria-label="Chế độ" hidden></div></div>
   <div class="seg" id="ptTopics" aria-label="Chủ đề"></div>

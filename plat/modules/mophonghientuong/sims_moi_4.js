@@ -260,4 +260,5 @@ R({ id:'sinh.dt.phien-ma-dich-ma', time:'stage', stages:PMS, tscale:1,
 });
 
 MPS2.KM4=KM4;
+MPS2.X=Object.assign(MPS2.X||{},{heatCol,MATN,SAP,pHcol,PMS,SUB,VAL,LKS,ELN4:ELN,AAN});
 })();

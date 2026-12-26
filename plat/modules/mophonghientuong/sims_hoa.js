@@ -126,4 +126,5 @@ R({ id:'hoa.cc.can-bang-phuong-trinh', q:'Chọn hệ số thế nào để số
   limits:['Chỉ đổi hệ số, công thức các chất giữ nguyên'] });
 
 MPS2.KH={econf,VS,CRY,rho,PROP,phOf,formula,balance,EQS};
+MPS2.X=Object.assign(MPS2.X||{},{indCol,IND,EL,ELN,sub,PROP,VS,CRY,vsDirs});
 })();

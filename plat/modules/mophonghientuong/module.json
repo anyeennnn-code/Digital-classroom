@@ -18,15 +18,21 @@
         "sims_moi_2.js",
         "sims_moi_3.js",
         "sims_moi_4.js",
+        "ve_mp.js",
         "lien_ket.js",
         "mp.js",
+        "danh_muc.js",
         "en.js"
+    ],
+    "kem": [
+        "anh-mo-phong"
     ],
     "deps": [
         "core"
     ],
     "tests": [
         "tests/t_mophong.js",
+        "tests/t_mophong_moi.js",
         "tests/t_gd6.js",
         "tests/t_gd6b.js",
         "tests/t_gd6c.js",

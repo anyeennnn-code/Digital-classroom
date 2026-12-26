@@ -39,7 +39,7 @@ I18N.add({
 'Giải thích được sự hình thành liên kết σ và liên kết π qua sự xen phủ AO.':'Explain how σ and π bonds form by overlap of atomic orbitals.',
 'Lắp được mô hình phân tử, tinh thể NaCl (theo mô hình có sẵn).':'Assemble molecular models and the NaCl crystal (from a given model).',
 'Viết được công thức Lewis, sử dụng được mô hình VSEPR để dự đoán hình học cho một số phân tử đơn giản.':'Write Lewis structures and use the VSEPR model to predict the geometry of simple molecules.',
-'Trình bày được khái niệm về sự lai hoá AO (sp, sp2, sp3), vận dụng giải thích liên kết trong một số phân tử (CO2; BF3; CH4;...).':'Describe hybridisation of atomic orbitals (sp, sp2, sp3) and use it to explain bonding in some molecules (CO2, BF3, CH4…).',
+'Trình bày được khái niệm về sự lai hoá AO (sp, sp², sp³), vận dụng giải thích liên kết trong một số phân tử (CO₂; BF₃; CH₄;...).':'Describe hybridisation of atomic orbitals (sp, sp², sp³) and use it to explain bonding in some molecules (CO₂, BF₃, CH₄…).',
 'Giải thích được hiện tượng đồng phân trong hoá học hữu cơ.':'Explain isomerism in organic chemistry.',
 'Nêu được chất đồng đẳng, chất đồng phân dựa vào công thức cấu tạo cụ thể của các hợp chất hữu cơ.':'Identify homologues and isomers from the structural formulas of organic compounds.',
 'Trình bày được đặc điểm về liên kết hoá học trong phân tử alkane, hình dạng phân tử của methane, ethane…':'Describe bonding in alkanes and the shapes of methane and ethane…',

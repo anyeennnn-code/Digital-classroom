@@ -13,10 +13,12 @@
         "lib.js",
         "crystal.js",
         "render.js",
+        "ve_pt.js",
         "ui.js",
         "build.js",
         "vsepr.js",
         "tinhthe.js",
+        "bo_cuc.js",
         "en.js"
     ],
     "deps": [

@@ -63,8 +63,8 @@ R({ id:'sinh.tb.tham-thau', time:'cont', tscale:0.5,
 
 /* ================= Hình vẽ nhiễm sắc thể dùng chung cho nguyên phân, giảm phân ================= */
 const PAIRC=['#E03131','#1C7ED6','#2F9E44','#F59F00','#AE3EC9','#0B7285','#C2255C','#5C940D'];
-function chrom(c,x,y,len,col,kep,ang,col2,cx){ c.save(); c.translate(x,y); c.rotate(ang||0); c.lineCap='round'; const w=Math.max(2.2,len*0.2);
-  const rod=(dx,cc,cc2)=>{ c.strokeStyle=cc; c.lineWidth=w; c.beginPath(); c.moveTo(dx,-len/2); c.lineTo(dx,len/2); c.stroke(); if(cc2){ c.strokeStyle=cc2; c.beginPath(); c.moveTo(dx,len*0.15); c.lineTo(dx,len/2); c.stroke(); } };
+function chrom(c,x,y,len,col,kep,ang,col2,cx){ c.save(); c.translate(x,y); c.rotate(ang||0); if(MPS2.litCell){ c.scale(MPS2.litCell,MPS2.litCell); } c.lineCap='round'; const w=Math.max(2.2,len*0.2);
+  const rod=(dx,cc,cc2)=>{ if(MPS2.rod){ MPS2.rod(c,dx,len,w,cc,cc2); return; } c.strokeStyle=cc; c.lineWidth=w; c.beginPath(); c.moveTo(dx,-len/2); c.lineTo(dx,len/2); c.stroke(); if(cc2){ c.strokeStyle=cc2; c.beginPath(); c.moveTo(dx,len*0.15); c.lineTo(dx,len/2); c.stroke(); } };
   if(kep){ rod(-w*0.55,col,null); rod(w*0.55,col,cx?col2:null); } else rod(0,col,col2||null);
   K.dot(c,0,-len*0.05,w*0.55,K.ink()); c.restore(); }
 const shade=(hex,dark)=>{ const n=parseInt(hex.slice(1),16), r=n>>16, g=n>>8&255, b=n&255, f=dark?0.62:1; return 'rgb('+Math.round(r*f+(dark?0:(255-r)*0.25))+','+Math.round(g*f+(dark?0:(255-g)*0.25))+','+Math.round(b*f+(dark?0:(255-b)*0.25))+')'; };
@@ -96,7 +96,7 @@ R({ id:'sinh.tb.nguyen-phan', time:'stage', stages:NPS, tscale:1,
       K.txt(c,T(NPS[sg]),12,16,{s:13,w:700,c:K.col(2)});
       const two=sg===5&&!col, split=sg===4&&!col?ph*0.18:0;
       const cellPath=(x,y,rx,ry,pinch)=>{ c.beginPath(); for(let i=0;i<=72;i++){ const a=2*PI*i/72, pp=1-pinch*Math.pow(abs(sin(a)),6); c.lineTo(x+rx*cos(a),y+ry*sin(a)*pp); } };
-      c.fillStyle='rgba(255,236,200,.55)'; c.strokeStyle=K.ink(); c.lineWidth=2;
+      c.fillStyle=MPS2.cellFill?MPS2.cellFill(c,cx,cy,Rx):'rgba(255,236,200,.55)'; c.strokeStyle=K.ink(); c.lineWidth=2;
       if(two){ const off=Rx*0.52*(0.9+0.1*ph); [-1,1].forEach(s=>{ c.beginPath(); c.ellipse(cx+s*off,cy,Rx*0.48,Ry*0.85,0,0,7); c.fill(); c.stroke(); }); }
       else { cellPath(cx,cy,Rx,Ry,sg===4&&!col?ph*0.55:0); c.fill(); c.stroke(); }
       const poles=sg>=1&&sg<=4&&!col, pd=sg===1?ph:1, px=Rx*0.85*pd; if(poles){ [-1,1].forEach(s=>{ K.dot(c,cx+s*px,cy,4,K.ink()); for(let a=0;a<8;a++){ const an=a*PI/4; K.seg(c,cx+s*px,cy,cx+s*px+8*cos(an),cy+8*sin(an),K.mut(),1); } }); }
@@ -159,16 +159,16 @@ R({ id:'sinh.tb.giam-phan', time:'stage', stages:GPS, tscale:1,
   views:{ secondName:'Các giao tử tạo thành',
     macro(c,W,H,st,p,d){ const n2=GLO[p.loai].n2, n=n2/2, sg=st.stage, ph=Math.min(1,st.ph), co=p.co==='1', big=n2>8, base=big?Math.max(6,H/28):Math.min(36,H/6.5), or=gpOrient(n,p.sx), nd=p.nd;
       const chrs=[]; for(let i=0;i<n;i++) for(let h=0;h<2;h++) chrs.push({i:i,h:h,col:shade(PAIRC[i%8],h===1),oc:shade(PAIRC[i%8],h===0),len:chrLen(i,Math.max(n,2),base)});
-      const ell=(x,y,rx,ry)=>{ c.fillStyle='rgba(255,236,200,.55)'; c.strokeStyle=K.ink(); c.lineWidth=2; c.beginPath(); c.ellipse(x,y,rx,ry,0,0,7); c.fill(); c.stroke(); };
+      const ell=(x,y,rx,ry)=>{ c.fillStyle=MPS2.cellFill?MPS2.cellFill(c,x,y,rx):'rgba(255,236,200,.55)'; c.strokeStyle=K.ink(); c.lineWidth=MPS2.cellFill?2.4:2; c.beginPath(); c.ellipse(x,y,rx,ry,0,0,7); c.fill(); c.stroke(); };
       const cx=W/2, cy=H/2+6;
       // nhóm NST đi về mỗi tế bào sau giảm phân I: tế bào trái nhận h = or[i] của cặp i (cặp 0 rối loạn khi nd = I)
       const side=(o)=>{ if(nd==='I'&&o.i===0) return 0; return o.h===or[o.i]?0:1; };
       if(sg<=3){ const Rx=Math.min(W*0.42,H*0.9), Ry=Math.min(H*0.42,Rx*0.7); ell(cx,cy,Rx,Ry*(sg===3?1-0.15*ph:1));
         chrs.forEach((o,k)=>{ const yi=cy-Ry*0.7+Ry*1.4*(o.i+0.5)/n; let x, y=yi, ang=0;
           if(sg===0){ const r=K.rng(k+3); x=cx+(r()-0.5)*Rx; y=cy+(r()-0.5)*Ry*1.2; chrom(c,x,y,o.len*(0.5+0.5*ph),o.col,ph>0.4,r()*PI); return; }
-          if(sg===1){ x=cx+(o.h?1:-1)*(10+(1-ph)*30); ang=PI/2*0; }
-          if(sg===2){ x=cx+(side(o)?1:-1)*10; }
-          if(sg===3){ x=cx+(side(o)?1:-1)*(10+ph*Rx*0.6); }
+          if(sg===1){ x=cx+(o.h?1:-1)*((MPS2.litCell?20:10)+(1-ph)*30); ang=PI/2*0; }
+          if(sg===2){ x=cx+(side(o)?1:-1)*(MPS2.litCell?20:10); }
+          if(sg===3){ x=cx+(side(o)?1:-1)*((MPS2.litCell?20:10)+ph*Rx*0.6); }
           chrom(c,x,y,o.len,o.col,true,0,co&&sg>=1?o.oc:null,co); });
         if(sg===1&&co&&ph>0.5) K.txt(c,T('Trao đổi đoạn giữa hai crômatit khác nguồn của cặp tương đồng'),12,H-12,{s:11,w:700,c:K.col(2)}); }
       else if(sg<=7){ const Rx=Math.min(W*0.22,H*0.7), Ry=Math.min(H*0.4,Rx*0.9); [0,1].forEach(sd=>{ const x0=cx+(sd?1:-1)*W*0.24; ell(x0,cy,Rx,Ry); const mine=chrs.filter(o=>side(o)===sd);
@@ -285,4 +285,5 @@ R({ id:'sinh.dt.tai-ban-dna', time:'gen', rate:0.8,
 });
 
 MPS2.KM2=KM2;
+MPS2.X=Object.assign(MPS2.X||{},{CELL,OSK});
 })();

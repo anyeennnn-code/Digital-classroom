@@ -9,7 +9,7 @@ const GROUPS=[
       'Lắp được mô hình phân tử, tinh thể NaCl (theo mô hình có sẵn).']},
  {id:'vsepr',n:'Hình học phân tử – VSEPR, lai hóa',lop:'Chuyên đề 10.1',src:'TT32/2018, dòng 211',
   yc:['Viết được công thức Lewis, sử dụng được mô hình VSEPR để dự đoán hình học cho một số phân tử đơn giản.',
-      'Trình bày được khái niệm về sự lai hoá AO (sp, sp2, sp3), vận dụng giải thích liên kết trong một số phân tử (CO2; BF3; CH4;...).']},
+      'Trình bày được khái niệm về sự lai hoá AO (sp, sp², sp³), vận dụng giải thích liên kết trong một số phân tử (CO₂; BF₃; CH₄;...).']},
  {id:'dp',n:'Cấu tạo hợp chất hữu cơ, đồng phân',lop:'Hóa học 11',src:'TT32/2018, dòng 246',
   yc:['Giải thích được hiện tượng đồng phân trong hoá học hữu cơ.',
       'Nêu được chất đồng đẳng, chất đồng phân dựa vào công thức cấu tạo cụ thể của các hợp chất hữu cơ.']},

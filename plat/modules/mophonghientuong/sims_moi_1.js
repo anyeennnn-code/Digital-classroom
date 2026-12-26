@@ -61,6 +61,10 @@ KM.heat=(m,T0,Q)=>{ const q1=WAT.ci*m*(0-T0), q2=q1+WAT.lf*m, q3=q2+WAT.cw*m*100
   if(Q<=q3) return {T:(Q-q2)/(WAT.cw*m),ph:'l',fr:1,mark:[q1,q2,q3,q4]};
   if(Q<q4) return {T:100,ph:'s',fr:(Q-q3)/(WAT.lv*m),mark:[q1,q2,q3,q4]};
   return {T:100,ph:'k',fr:1,mark:[q1,q2,q3,q4]}; };
+/* kí hiệu thế năng, động năng có chỉ số dưới, theo ngôn ngữ đang chọn */
+const wS=k=>T(k).replace(/^W(.+)$/,'W<sub>$1</sub>');
+/* phần rắn, lỏng, khí (0 – 1) để vẽ; d.fr của số đo tính bằng % */
+KM.phan=d=>{ const f=(d.fr||0)/100; return {ran:d.ph==='r'?1:d.ph==='nc'?1-f:0, long:d.ph==='l'?1:d.ph==='nc'?f:d.ph==='s'?1-f:0, khi:d.ph==='k'?1:d.ph==='s'?f:0}; };
 const PHN={r:'Thể rắn (nước đá đang nóng lên)',nc:'Đang nóng chảy',l:'Thể lỏng (nước đang nóng lên)',s:'Đang sôi',k:'Đã hóa hơi hết'};
 R({ id:'ly.nhiet.chuyen-the', time:'cont', tscale:20,
   q:'Khi nước đá đang tan, ta vẫn tiếp tục đun nóng mà sao nhiệt độ không tăng?',
@@ -74,18 +78,18 @@ R({ id:'ly.nhiet.chuyen-the', time:'cont', tscale:20,
     derived(st,p){ const h=KM.heat(p.m,p.T0,st.Q); return {valid:true,t:st.t,Tc:h.T,Q:st.Q/1000,fr:h.ph==='nc'||h.ph==='s'?h.fr*100:h.ph==='k'?100:0,ph:h.ph,tm:WAT.lf*p.m/p.P,ts:WAT.lv*p.m/p.P,mark:h.mark}; },
     done(st,p){ return KM.heat(p.m,p.T0,st.Q).ph==='k'; } },
   views:{ secondName:'Sắp xếp phân tử (vi mô)',
-    macro(c,W,H,st,p,d,ctx){ const cx=W*0.42, by=H-40, bw=Math.min(170,W*0.38), bh=Math.min(130,H*0.5);
+    macro(c,W,H,st,p,d,ctx){ const Z=KM.phan(d), cx=W*0.42, by=H-40, bw=Math.min(170,W*0.38), bh=Math.min(130,H*0.5);
       const fl=Math.min(1,p.P/2000); for(let i=0;i<5;i++){ const x=cx-30+i*15, hh=10+fl*18*(0.7+0.3*sin(st.t*9+i)); c.fillStyle='rgba(28,126,214,.75)'; c.beginPath(); c.moveTo(x-5,by+28); c.quadraticCurveTo(x,by+28-hh*2,x+5,by+28); c.fill(); }
       c.fillStyle=K.mut(); c.fillRect(cx-bw/2-12,by+26,bw+24,6);
       c.strokeStyle=K.ink(); c.lineWidth=2; c.beginPath(); c.moveTo(cx-bw/2,by-bh); c.lineTo(cx-bw/2,by); c.lineTo(cx+bw/2,by); c.lineTo(cx+bw/2,by-bh); c.stroke();
-      const lv=d.ph==='k'?0:d.ph==='s'?(1-d.fr):1, wh=bh*0.55*lv; if(wh>0){ c.fillStyle='rgba(116,192,252,.45)'; c.fillRect(cx-bw/2+2,by-wh,bw-4,wh-2); }
-      const ice=d.ph==='r'?1:d.ph==='nc'?1-d.fr:0, r=K.rng(3); for(let i=0;i<Math.round(9*ice);i++){ const x=cx-bw/2+14+r()*(bw-40), y=by-12-r()*Math.max(10,wh-20), s=14+r()*8; c.fillStyle='rgba(235,245,255,.95)'; c.strokeStyle='#74C0FC'; c.lineWidth=1.2; K.rr(c,x,y-s,s,s,3); c.fill(); c.stroke(); }
+      const wh=bh*0.55*Z.long; if(wh>0){ c.fillStyle='rgba(116,192,252,.45)'; c.fillRect(cx-bw/2+2,by-wh,bw-4,wh-2); }
+      const ice=Z.ran, r=K.rng(3); for(let i=0;i<Math.round(9*ice);i++){ const x=cx-bw/2+14+r()*(bw-40), y=by-12-r()*Math.max(10,wh-20), s=14+r()*8; c.fillStyle='rgba(235,245,255,.95)'; c.strokeStyle='#74C0FC'; c.lineWidth=1.2; K.rr(c,x,y-s,s,s,3); c.fill(); c.stroke(); }
       if(d.ph==='s'||(d.ph==='l'&&d.Tc>85)) for(let i=0;i<14;i++){ const x=cx-bw/2+10+((i*37+st.t*60)%(bw-20)), y=by-((st.t*80+i*23)%Math.max(10,wh)); K.dot(c,x,y,2.5,'rgba(255,255,255,.9)','#74C0FC'); }
       if(d.ph==='s'||d.ph==='k') for(let i=0;i<6;i++){ c.strokeStyle='rgba(134,142,150,.5)'; c.lineWidth=3; c.beginPath(); const x=cx-40+i*16, y=by-bh-6; c.moveTo(x,y); c.bezierCurveTo(x+10*sin(st.t*3+i),y-20,x-10,y-40,x+6*sin(st.t*2+i),y-60); c.stroke(); }
       const tx=W*0.8, ty=26, th=H-80, tl=(d.Tc+30)/140; c.strokeStyle=K.ink(); c.lineWidth=1.5; K.rr(c,tx-6,ty,12,th,6); c.stroke(); c.fillStyle='#E03131'; c.fillRect(tx-3,ty+th*(1-tl),6,th*tl); K.dot(c,tx,ty+th+8,9,'#E03131');
       [-20,0,50,100].forEach(v=>{ const y=ty+th*(1-(v+30)/140); K.seg(c,tx+7,y,tx+14,y,K.mut(),1); K.txt(c,vn(v,0)+' °C',tx+17,y,{s:10,c:K.mut()}); });
       K.txt(c,T(PHN[d.ph]),12,16,{s:13,w:700,c:K.col(2)}); if(!ctx.lv.thcs) K.txt(c,ctx.f('Tc',d.Tc),tx,ty-12,{a:'center',s:12,w:700}); },
-    second(c,W,H,st,p,d){ const N=36, r=K.rng(5), cols=6, cw=Math.min(28,(W-40)/cols), x0=W/2-cw*cols/2, y0=H/2-cw*3+10, gas=d.ph==='k'?1:d.ph==='s'?d.fr:0, liq=d.ph==='l'?1:d.ph==='nc'?d.fr:d.ph==='s'?1-d.fr:0, sol=1-gas-liq, tt=st.t*6;
+    second(c,W,H,st,p,d){ const Z=KM.phan(d), N=36, r=K.rng(5), cols=6, cw=Math.min(28,(W-40)/cols), x0=W/2-cw*cols/2, y0=H/2-cw*3+10, gas=Z.khi, liq=Z.long, sol=Z.ran, tt=st.t*6;
       for(let i=0;i<N;i++){ const gx=x0+(i%cols)*cw+cw/2, gy=y0+Math.floor(i/cols)*cw+cw/2, u=i/N; let x=gx, y=gy;
         if(u<sol){ x+=2*sin(tt+i); y+=2*cos(tt*1.3+i); } else if(u<sol+liq){ x+=(r()-0.5)*cw*1.2+5*sin(tt*0.4+i); y+=(r()-0.5)*cw*0.6+H*0.12; } else { x=14+r()*(W-28)+20*sin(tt*0.2+i); y=26+r()*(H*0.35)+10*cos(tt*0.3+i); }
         K.dot(c,x,y,6,u<sol?'#4DABF7':u<sol+liq?'#1C7ED6':'#ADB5BD'); }
@@ -172,7 +176,7 @@ R({ id:'ly.co.nang-luong', time:'cont', tscale:1,
       if(!ctx.lv.thcs) K.txt(c,'v = '+ctx.f('v',d.v)+' · h = '+ctx.f('hh',d.hh),12,16,{s:12,w:700}); else K.txt(c,T(d.v<0.05&&d.hh>0.05?'Vật dừng lại ở điểm cao':'Vật đang chuyển động'),12,16,{s:12,w:700}); },
     second(c,W,H,st,p,d,ctx){ const E0=p.m*G9*p.h, cols=[K.col(1),K.col(3),K.col(2)], labs=[T('Thế năng'),T('Động năng'),T('Nhiệt (ma sát)')], vals=[d.Wt,d.Wd,d.Q];
       K.bars(c,W,H,vals,labs,{max:E0,cols:cols,fmt:ctx.lv.thcs?null:v=>vn(v,1)+' J',title:T('Năng lượng ban đầu = 100 % chiều cao cột')}); } },
-  card:(p,d,lv,ctx)=>K.card(['W<sub>t</sub> = m · g · h; W<sub>đ</sub> = ½ · m · v²','W = W<sub>t</sub> + W<sub>đ</sub> = '+ctx.f('W',d.W),esc(T('Không ma sát: W không đổi. Có ma sát: W giảm, phần giảm bằng nhiệt tỏa ra Q'))]),
+  card:(p,d,lv,ctx)=>K.card([wS('Wt')+' = m · g · h; '+wS('Wđ')+' = ½ · m · v²','W = '+wS('Wt')+' + '+wS('Wđ')+' = '+ctx.f('W',d.W),esc(T('Không ma sát: W không đổi. Có ma sát: W giảm, phần giảm bằng nhiệt tỏa ra Q'))]),
   graph(st){ const H=st.hist; return {x0:0,x1:Math.max(3,H[H.length-1][0]),series:[{pts:H.map(q=>[q[0],q[1]]),color:K.col(1)},{pts:H.map(q=>[q[0],q[2]]),color:K.col(3)},{pts:H.map(q=>[q[0],q[3]]),color:K.col(2)},{pts:H.map(q=>[q[0],q[1]+q[2]]),color:K.ink(),dash:true,w:1.5}],xlab:T('Thời gian t (s)'),ylab:T('Năng lượng (J)'),legend:[[T('Thế năng'),K.col(1)],[T('Động năng'),K.col(3)],[T('Nhiệt'),K.col(2)],[T('Cơ năng'),K.ink()]]}; },
   explain(st,p,d,lv,ctx){ const L=[]; const down=st.v*st.x<0;
     L.push({t:d.hh<0.02?T('Ở đáy máng thế năng nhỏ nhất, động năng lớn nhất: vật chạy nhanh nhất.'):down?T('Vật đang đi xuống: thế năng giảm dần, chuyển hóa thành động năng nên vật chạy nhanh dần.'):abs(st.v)<0.05?T('Vật dừng tức thời ở điểm cao: động năng bằng 0, năng lượng nằm ở dạng thế năng.'):T('Vật đang đi lên: động năng giảm dần, chuyển hóa ngược lại thành thế năng.')});
@@ -326,4 +330,5 @@ R({ id:'hoa.pu.bao-toan-khoi-luong', time:'cont', tscale:1,
 });
 
 MPS2.KM=KM;
+MPS2.X=Object.assign(MPS2.X||{},{PHN,TL,MAT,RX,BT});
 })();

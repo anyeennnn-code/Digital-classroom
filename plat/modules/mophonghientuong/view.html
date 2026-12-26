@@ -75,3 +75,55 @@ body.calc-side #v-mo-phong{container-type:inline-size;container-name:view}
   <div class="vhead"><div><h1>Mô phỏng</h1><p>Quan sát hiện tượng, đổi từng đại lượng để thấy mối liên hệ, xem quá trình diễn ra theo thời gian rồi tự giải thích. Có KHTN, Vật lí, Hóa học, Sinh học và Toán. Muốn đo bằng dụng cụ và làm đúng quy trình, dùng phân hệ Thí nghiệm ảo.</p></div><div class="seg" id="mpSubj" aria-label="Môn học"></div></div>
   <div id="mpHost"></div>
 </section>
+<!-- Giao diện mới (cờ giao_dien_moi, docs/giao-dien/SPEC-GIAO-DIEN-MOI.md mục 8.3): danh mục .mp-chon, vùng hẹp một cột .mp-1 (danh_muc.js) -->
+<style>
+html.gdm #v-mo-phong .gm-cat[hidden],html.gdm #v-mo-phong #mpHost[hidden],html.gdm #v-mo-phong .mp2-lib,html.gdm #v-mo-phong .mp2-head{display:none}
+@media(min-width:901px){ html.gdm #main>#v-mo-phong>.vhead{position:sticky;top:10px;z-index:13} html.gdm #v-mo-phong .gc-fil{top:86px} }
+html.gdm #main>#v-mo-phong:not(.mp-chon)>.vhead>.gc-tt{flex:1 1 0;max-width:none}
+html.gdm #main>#v-mo-phong>.vhead>.gm-mid{flex:0 0 auto;max-width:100%}
+html.gdm #main>#v-mo-phong>.vhead .seg{margin:0}
+@media(min-width:901px){ html.gdm #main>#v-mo-phong.mp-2h:not(.mp-chon)>.vhead{flex-wrap:wrap;row-gap:6px} html.gdm #main>#v-mo-phong.mp-2h:not(.mp-chon)>.vhead>.gc-tools{order:9;flex:1 1 100%;justify-content:flex-end} }
+@media(max-width:1500px){ html.gdm #main>#v-mo-phong>.vhead .seg button{padding:0 11px} html.gdm #main>#v-mo-phong>.vhead .gc-tools .btn{padding:0 13px;font-size:14.5px} html.gdm #main>#v-mo-phong>.vhead .gm-x{padding:0 14px} html.gdm #main>#v-mo-phong .mp2-scr b{margin-right:5px} }
+html.gdm #main>#v-mo-phong .mp2{display:block}
+html.gdm #v-mo-phong .mp2-main{gap:10px}
+html.gdm #v-mo-phong .mp2-bar{gap:8px 12px;padding:6px 10px;border:1px solid var(--rim2);border-radius:26px;background:var(--gl);box-shadow:inset 0 1.5px 0 var(--rim)}
+html.gdm #main #v-mo-phong .mp2-scr b{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:7px;border-radius:50%;background:rgba(255,255,255,.92);color:#0B5CA8;font-size:13px}
+html.gdm #main #v-mo-phong .mp2-scr button[aria-selected=true] b{background:#0B5CA8;color:#fff}
+html.gdm #v-mo-phong .mp2-lv,html.gdm #v-mo-phong .mp2-lv1,html.gdm #v-mo-phong .mp-hien{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--ink)}
+html.gdm #v-mo-phong .mp2-reps{margin-left:auto;align-items:center}
+html.gdm #v-mo-phong:not(.mp-chon) .gc-tt p{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+html.gdm #v-mo-phong .chipb{min-height:38px;padding:0 14px;font-size:15px;font-weight:500;border:1.5px solid var(--line2);background:var(--raise)}
+html.gdm #v-mo-phong .chipb[aria-pressed=true]{background:linear-gradient(#1C74C8,#0B5CA8);border-color:#0B5CA8;color:#fff}
+html.gdm #v-mo-phong .mp2-grid{grid-template-columns:minmax(0,1fr) 344px;gap:0 10px;grid-template-areas:"z1 z1" "z2 z4" "z3 z4" "z5 z4" "z5 z6" "z5 z7" "z9 z9";grid-template-rows:auto var(--h2,auto) var(--h3,auto) auto auto 1fr auto}
+html.gdm #v-mo-phong .mp2-grid>:is(.z2,.z3){align-self:start}
+html.gdm #v-mo-phong .mp2[data-screen=obs] .mp2-grid{grid-template-areas:"z1 z1" "z2 z4" "z3 z4" "z5 z4" "z5 z7" "z5 z7" "z9 z9"}
+html.gdm #main #v-mo-phong .z{padding:14px 16px;margin-bottom:10px;border:1px solid var(--rim2);border-radius:20px;background:var(--surface);box-shadow:0 8px 22px var(--sh);font-size:15px}
+html.gdm #v-mo-phong .z h3{font-size:17px;font-weight:600;color:var(--title)}
+html.gdm #main #v-mo-phong .z1{padding:10px 16px;border:1.5px solid var(--yc-l);background:var(--yc);color:var(--yc-ink)}
+html.gdm #v-mo-phong .z1 .mp2-q{font-size:17px;font-weight:600;color:var(--yc-ink);margin:0 0 2px}
+html.gdm #v-mo-phong .z1 .mp2-yc{font-size:15px;line-height:1.45;color:var(--yc-ink)}
+html.gdm #v-mo-phong .mp2-yc b{color:var(--yc-b)}
+html.gdm #main #v-mo-phong .z2{padding:8px 8px 6px;margin-bottom:0;border-radius:20px 20px 0 0;border-bottom:0}
+html.gdm #main #v-mo-phong .z3{padding:6px 12px 10px;border-radius:0 0 20px 20px;border-top:0}
+html.gdm #main #v-mo-phong .z2:has(+.z3[hidden]){border-radius:20px;margin-bottom:10px;border-bottom:1px solid var(--rim2)}
+html.gdm #v-mo-phong .mp2-cv{border-radius:14px;height:var(--cv,300px)}
+html.gdm #v-mo-phong :is(.mp2-scale,.mp2-par small,.mp2-gext,.mp2-note,.mp2-lens){font-size:14px}
+html.gdm #v-mo-phong :is(.mp2-par,.mp2-pred,.mp2-opt,.mp2-say,.msg.warn,.mp2-stamp,.z9){font-size:15px}
+html.gdm #v-mo-phong .z9{color:var(--ink)}
+html.gdm #v-mo-phong .mp2-par{gap:5px} html.gdm #v-mo-phong .mp2-par>span{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:500}
+html.gdm #v-mo-phong .mp2-par>span b{flex:none;padding:2px 12px;border-radius:99px;background:var(--accent-soft);color:var(--title);font-weight:600;font-variant-numeric:tabular-nums}
+html.gdm #v-mo-phong .mp2-time .seg{flex:0 0 auto}
+html.gdm #v-mo-phong .mp2-clock{font-family:var(--f-body);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+html.gdm #v-mo-phong .mp2-stamp{border-radius:999px;padding:5px 13px;color:var(--ink)}
+html.gdm #v-mo-phong .mp2-stages li{font-size:14px;padding:4px 13px;border:0;border-radius:999px;color:var(--ink)}
+html.gdm #v-mo-phong .mp2-stages li[aria-current]{background:#0B5CA8;font-weight:600}
+html.gdm #v-mo-phong .mpb{font-size:13px;padding:4px 10px;border-radius:999px;font-weight:600}
+html.gdm #v-mo-phong .mp2-pred{border-radius:14px;padding:11px 14px}
+html.gdm #v-mo-phong .mp2-opt{gap:10px;min-height:32px;align-items:center} html.gdm #v-mo-phong .mp2-opt input{flex:none;width:20px;height:20px;accent-color:#0B5CA8}
+html.gdm #v-mo-phong .mp2-graph{height:240px}
+/* vùng hẹp (điện thoại, máy tính bảng dọc, khung máy tính đang mở): một cột 1 – 2 – 3 – 4 – 7 – 5 – 6 – 9 */
+html.gdm #v-mo-phong.mp-1 .mp2-grid,html.gdm #v-mo-phong.mp-1 .mp2[data-screen=obs] .mp2-grid{display:flex;flex-direction:column}
+html.gdm #v-mo-phong.mp-1 .z1{order:1} html.gdm #v-mo-phong.mp-1 .z2{order:2} html.gdm #v-mo-phong.mp-1 .z3{order:3} html.gdm #v-mo-phong.mp-1 .z4{order:4} html.gdm #v-mo-phong.mp-1 .z7{order:5} html.gdm #v-mo-phong.mp-1 .z5{order:6} html.gdm #v-mo-phong.mp-1 .z6{order:7} html.gdm #v-mo-phong.mp-1 .z9{order:9}
+html.gdm #v-mo-phong.mp-1 .mp2-reps{margin-left:0} html.gdm #v-mo-phong.mp-1 .mp2-grid>*{align-self:stretch!important}
+@media(max-width:900px){ html.gdm #main>#v-mo-phong>.vhead>.gm-mid{flex:1 1 100%;order:3} html.gdm #main>#v-mo-phong>.vhead>.gm-mid[hidden]{display:none} html.gdm #main>#v-mo-phong>.vhead .mp2-scr{margin:0;width:100%} html.gdm #main>#v-mo-phong>.vhead .mp2-scr button{flex:1 1 auto;padding:0 8px} html.gdm #v-mo-phong .mp2-cv{height:270px} html.gdm #v-mo-phong .mp2-bar .seg{flex:1 1 auto} html.gdm #v-mo-phong .mp2-bar .seg button{flex:1 1 auto} }
+</style>

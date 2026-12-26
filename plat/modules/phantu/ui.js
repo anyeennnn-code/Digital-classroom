@@ -38,6 +38,10 @@ function saveFile(blob,name){ name=ascii(name);
     if(dl) return dl.save({filename:name,data:blob}).then(()=>toast(T('Đã tạo')+' '+name)).catch(er=>{ if(!er||er.code!=='declined') toast(er&&er.code==='rate_limited'?T('Đang có một hộp thoại lưu tệp, hãy thử lại sau giây lát.'):T('Không lưu được tệp: ')+((er&&er.message)||er)); });
     const u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); }); }
 
+/* ---------- ảnh nhỏ: vẽ dần từng phân tử, nhớ theo mã ---------- */
+const TH={c:{},q:[],on:false,html(k,f,o){ if(!PT_VIEW.thumb) return ''; if(!TH.c[k]&&!TH.q.some(x=>x[0]===k)) TH.q.push([k,f,o]); if(!TH.on&&TH.q.length){ TH.on=true; setTimeout(TH.run,30); } return '<img class="pt-th" alt="" data-th="'+esc(k)+'"'+(TH.c[k]?' src="'+TH.c[k]+'"':'')+'>'; },
+  run(){ const t=performance.now(); while(TH.q.length&&performance.now()-t<14){ const x=TH.q.shift(); try{ TH.c[x[0]]=PT_VIEW.thumb(x[1](),128,100,x[2]); document.querySelectorAll('#ptLib img[data-th="'+CSS.escape(x[0])+'"]').forEach(e=>{ e.src=TH.c[x[0]]; }); }catch(e){ if(window.PHS) PHS.err('phantu',e,'ảnh nhỏ '+x[0]); } } if(TH.q.length) setTimeout(TH.run,16); else TH.on=false; } };
+window.PT_TH=TH;
 /* ---------- thư viện ---------- */
 /* chủ đề đang chọn; đang tìm thì tìm trong mọi chủ đề */
 const topicOk=()=>LIB.groups.some(g=>g.id===S.topic);
@@ -46,7 +50,7 @@ function topics(){ const el=$('#ptTopics'); if(!el) return; if(!topicOk()) S.top
 function libHtml(){ const q=S.q.trim().toLowerCase();
   return LIB.groups.filter(g=>q||g.id===S.topic).map(g=>{ const its=LIB.items.filter(it=>it.g===g.id&&(!q||(T(it.n)+' '+it.n+' '+formulaOf(it.k)).toLowerCase().indexOf(q)>=0));
     if(!its.length) return '';
-    return '<div class="pt-grp"><h3>'+esc(g.n)+' <small>'+esc(g.lop)+'</small></h3>'+its.map(it=>'<button type="button" class="pt-item" data-k="'+esc(it.k)+'"'+(it.k===S.k?' aria-current="true"':'')+'><span>'+esc(it.n)+'</span><small>'+esc(formulaOf(it.k))+(it.ext?' · <i>'+esc(T('Mở rộng'))+'</i>':'')+'</small></button>').join('')+'</div>'; }).join('')||'<p class="hint">'+esc(T('Không tìm thấy phân tử phù hợp.'))+'</p>'; }
+    return '<div class="pt-grp"><h3>'+esc(g.n)+' <small>'+esc(g.lop)+'</small></h3>'+its.map(it=>'<button type="button" class="pt-item" data-k="'+esc(it.k)+'"'+(it.k===S.k?' aria-current="true"':'')+'>'+TH.html(it.k,()=>M.fromLib(LIB.data(it.k)))+'<span>'+esc(it.n)+'</span><small>'+esc(formulaOf(it.k))+(it.ext?' · <i>'+esc(T('Mở rộng'))+'</i>':'')+'</small></button>').join('')+'</div>'; }).join('')||'<p class="hint">'+esc(T('Không tìm thấy phân tử phù hợp.'))+'</p>'; }
 const fcache={}; function formulaOf(k){ if(fcache[k]) return fcache[k]; if(LIB.form[k]) return fcache[k]=LIB.form[k]; const d=LIB.data(k); return fcache[k]=d?M.formula(M.fromLib(d)).text:''; }
 function renderLib(){ const md=modeOf(S.mode), own=!!(md&&md.h.lib); topics();
   const tp=$('#ptTopics'), sr=$('#ptSearch'); if(tp) tp.hidden=own; if(sr) sr.hidden=own;

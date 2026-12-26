@@ -604,4 +604,5 @@ EXP({ id:'toan.xs.uoc-luong-pi', q:'Rắc ngẫu nhiên các điểm vào hình 
   limits:['Điểm rơi ngẫu nhiên, phân bố đều trong hình vuông','Số ngẫu nhiên của máy tính có hạt giống cố định khi mở lại cấu hình'] });
 
 MPS2.KT={quart,medOf,gnStat,tStat,parseNums,solidM,rndM,toaM,triM,vecM,conM,laiM,gopM,riem,dijk,degOf,GRAPHS,ways,biP,cdP,cardP,ways};
+MPS2.X=Object.assign(MPS2.X||{},{CDEV,CARD,vAng,VCOL,CLS,TEMP,GN,SNAME,solidV,TRI,FNS,RFN,laiM,QH,GRAPHS,DG});
 })();

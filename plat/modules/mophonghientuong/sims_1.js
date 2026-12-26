@@ -85,7 +85,7 @@ MPS2.reg({ id:'ly.song.con-lac-don', time:'cont', tscale:1,
       const r=8+p.m*28, g=c.createRadialGradient(bx-r*0.3,by-r*0.3,1,bx,by,r); g.addColorStop(0,'#E6EAEE'); g.addColorStop(1,'#5A6068'); c.fillStyle=g; c.beginPath(); c.arc(bx,by,r,0,7); c.fill();
       if(ctx.sym){ arrow(c,bx,by,bx,by+40,css('--c2'),2); txt(c,'P = mg',bx+6,by+40,{s:11,c:css('--c2')}); }
       txt(c,'l = '+ctx.f('l',p.l),12,H-14,{s:12,c:mut()}); },
-    second(c,W,H,st,p,d,ctx){ const B=[['Wđ',d.Wd,css('--c1')],['Wt',d.Wt,css('--c3')],['W',d.W,css('--c5')]], top=24, bh=H-64, bw=Math.min(60,(W-60)/4);
+    second(c,W,H,st,p,d,ctx){ const B=[[T('Wđ'),d.Wd,css('--c1')],[T('Wt'),d.Wt,css('--c3')],['W',d.W,css('--c5')]], top=24, bh=H-64, bw=Math.min(60,(W-60)/4);
       txt(c,T('Động năng, thế năng, cơ năng'),12,12,{s:11,c:mut()});
       B.forEach((b,i)=>{ const x=30+i*(bw+24), h=d.W>0?b[1]/d.W*bh:0; c.fillStyle=css('--panel'); c.fillRect(x,top,bw,bh); c.fillStyle=b[2]; c.fillRect(x,top+bh-h,bw,h); txt(c,b[0],x+bw/2,top+bh+14,{a:'center',w:700}); }); } },
   card(p,d,lv,ctx){ return '<p>θ″ = −(g/l)·sin θ</p><p>'+esc(T('Dao động nhỏ'))+': T₀ = 2π√(l/g) = '+ctx.f('T0',d.T0)+'</p><p>'+esc(T('Biên độ bất kì'))+': T = 4√(l/g)·K(sin(θ₀/2)) = '+ctx.f('T',d.T)+'</p><p>'+esc(T('Giữ cố định'))+': g = '+ctx.f('g',p.g)+'; '+esc(T('không có ma sát nên cơ năng không đổi'))+'.</p>'; },
@@ -194,4 +194,5 @@ MPS2.reg({ id:'toan.xs.xac-suat-thuc-nghiem', time:'gen', toan:true, rate:8,
   limits:['Đồng xu, xúc xắc, vòng quay cân đối: các kết quả đồng khả năng','Các lần thử độc lập với nhau','Bộ bài đủ 52 lá; rút xong trả lại và xáo đều'] });
 function A_rr(c,x,y,w,h,r){ c.beginPath(); if(c.roundRect) c.roundRect(x,y,w,h,r); else c.rect(x,y,w,h); }
 MPS2.K={proj:proj, pend:pend, ellK:ellK, NO:NO, pOf:pOf, rng:rng};
+MPS2.X=Object.assign(MPS2.X||{},{EV});
 })();

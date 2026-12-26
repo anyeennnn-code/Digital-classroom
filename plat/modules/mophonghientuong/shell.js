@@ -21,9 +21,9 @@ const FL=()=>window.PHS_FLAGS||{};
 let S=null, host=null, raf=0, last=0, ro=null;
 
 /* ---- định dạng số: một quy tắc cho mọi vùng ---- */
-function fq(sim,k,v){ const q=(sim.qty||{})[k]||{}; if(typeof v==='string') return T(v); if(v==null||!isFinite(v)) return '—'; return vn(v,q.dec!=null?q.dec:2)+(q.u?(q.u==='°'?'°':' '+q.u):''); }
+function fq(sim,k,v){ const q=(sim.qty||{})[k]||{}; if(typeof v==='string') return T(v); if(v==null||!isFinite(v)) return '—'; return vn(v,q.dec!=null?q.dec:2)+(q.u?(q.u==='°'?'°':' '+T(q.u)):''); }
 function fnum(sim,k,v){ const q=(sim.qty||{})[k]||{}; if(typeof v==='string') return T(v); return v==null||!isFinite(v)?'—':vn(v,q.dec!=null?q.dec:2); }
-const ql=(sim,k)=>{ const q=(sim.qty||{})[k]||{}; return T(q.l||k)+(q.u?' ('+q.u+')':''); };
+const ql=(sim,k)=>{ const q=(sim.qty||{})[k]||{}; return T(q.l||k)+(q.u?' ('+T(q.u)+')':''); };
 
 function reg(sim){ REG[sim.id]=sim; }
 const has=id=>!!REG[id];
@@ -136,12 +136,12 @@ function z4(){ const sim=S.sim, el=$('#mpZ4'), lk=locked(); let h='<h3>'+esc(T('
   h+='<div class="mp2-params'+(lk?' lock':'')+'">'+sim.params.filter(x=>!x.hide||!x.hide(S.p)).map(x=>{ const v=S.p[x.k];
     if(x.text) return '<label class="mp2-par"><span>'+esc(T(x.l))+'</span><input type="text" data-k="'+x.k+'" value="'+esc(String(v))+'"'+(lk?' disabled':'')+' inputmode="decimal">'+(x.hint?'<small>'+esc(T(x.hint))+'</small>':'')+'</label>';
     if(x.opts) return '<label class="mp2-par"><span>'+esc(T(x.l))+'</span><select data-k="'+x.k+'"'+(lk?' disabled':'')+'>'+x.opts.map(o=>'<option value="'+o[0]+'"'+(String(o[0])===String(v)?' selected':'')+'>'+esc(T(o[1]))+'</option>').join('')+'</select></label>';
-    return '<label class="mp2-par"><span>'+esc(T(x.l))+' <b data-v="'+x.k+'">'+vn(v,x.dec||0)+(x.u?(x.u==='°'?'°':' '+x.u):'')+'</b></span><input type="range" data-k="'+x.k+'" min="'+x.min+'" max="'+x.max+'" step="'+x.step+'" value="'+v+'"'+(lk?' disabled':'')+'><small>'+vn(x.min,x.dec||0)+' · '+esc(T('mặc định'))+' '+vn(x.def,x.dec||0)+' · '+vn(x.max,x.dec||0)+'</small></label>'; }).join('')+'</div>';
+    return '<label class="mp2-par"><span>'+esc(T(x.l))+' <b data-v="'+x.k+'">'+vn(v,x.dec||0)+(x.u?(x.u==='°'?'°':' '+T(x.u)):'')+'</b></span><input type="range" data-k="'+x.k+'" min="'+x.min+'" max="'+x.max+'" step="'+x.step+'" value="'+v+'"'+(lk?' disabled':'')+'><small>'+vn(x.min,x.dec||0)+' · '+esc(T('mặc định'))+' '+vn(x.def,x.dec||0)+' · '+vn(x.max,x.dec||0)+'</small></label>'; }).join('')+'</div>';
   el.innerHTML=h;
   const lkb=$('#mp2Link'); if(lkb&&sim.link) lkb.hidden=!sim.link.when(S.p); /* nút mở sang phân hệ khác theo tham số đang chọn (vd. chỉ NaCl) */
   $$('input[name=mpPred]',el).forEach(r=>r.onchange=()=>{ S.pred=r.value; renderAll(); });
   $$('.mp2-params [data-k]',el).forEach(inp=>{ const x=sim.params.find(z=>z.k===inp.dataset.k);
-    const set=()=>{ S.p[x.k]=x.text?inp.value:x.opts?(isNaN(+inp.value)?inp.value:+inp.value):+inp.value; const b=$('[data-v="'+x.k+'"]',el); if(b) b.textContent=vn(S.p[x.k],x.dec||0)+(x.u?(x.u==='°'?'°':' '+x.u):''); if(sim.keepState&&!x.reset){ sim.keepState(S.st,S.p,x.k); } else reset(); after(); z3(); };
+    const set=()=>{ S.p[x.k]=x.text?inp.value:x.opts?(isNaN(+inp.value)?inp.value:+inp.value):+inp.value; const b=$('[data-v="'+x.k+'"]',el); if(b) b.textContent=vn(S.p[x.k],x.dec||0)+(x.u?(x.u==='°'?'°':' '+T(x.u)):''); if(sim.keepState&&!x.reset){ sim.keepState(S.st,S.p,x.k); } else reset(); after(); z3(); };
     if(x.text){ inp.onchange=set; return; } inp.oninput=set; inp.onchange=()=>{ set(); if(x.opts) z4(); }; }); }
 
 function z5(){ const sim=S.sim, el=$('#mpZ5c'), d=D(), lv=LV();
@@ -221,7 +221,7 @@ const dv=(v)=>typeof v==='function'?v(S.p):v;
 function lvOk(sim){ const a=sim.data; return !a||!a.lv||a.lv.indexOf(LV().k)>=0; }
 function hasTP(sim){ return !!(FL().mophong_toanpad&&window.TOANPAD&&(sim.toanpad||(sim.data&&sim.data.x&&lvOk(sim)))); }
 function hasCS(sim){ return !!(FL().mophong_casio&&window.CALC_EMU&&(sim.casio||(sim.data&&sim.data.x&&lvOk(sim)&&dv(sim.data.creg)!==false&&dv(sim.data.reg)))); }
-function lab(sim,k){ const q=(sim.qty||{})[k], pr=(sim.params||[]).find(x=>x.k===k), l=q&&q.l||pr&&pr.l||k, u=q?q.u:pr&&pr.u; return T(l)+(u?' ('+u+')':''); }
+function lab(sim,k){ const q=(sim.qty||{})[k], pr=(sim.params||[]).find(x=>x.k===k), l=q&&q.l||pr&&pr.l||k, u=q?q.u:pr&&pr.u; return T(l)+(u?' ('+T(u)+')':''); }
 function decOf(sim,k){ const q=(sim.qty||{})[k], pr=(sim.params||[]).find(x=>x.k===k); return q&&q.dec!=null?q.dec:pr&&pr.dec!=null?pr.dec:2; }
 function pairs(sim,round){ const a=sim.data; return S.recs.map(r=>[r[a.x],r[a.y]]).filter(r=>r[0]!=null&&r[1]!=null&&isFinite(r[0])&&isFinite(r[1])&&(!a.pos||r[1]>0))
   .map(r=>round?[+(+r[0]).toFixed(decOf(sim,a.x)),+(+r[1]).toFixed(decOf(sim,a.y))]:r); }

@@ -95,6 +95,8 @@ R({ id:'ly.truong.electron-trong-tu', time:'cont', tscale:1e-9, q:'Electron bay 
   limits:['Điện trường đều trong tụ, bằng 0 ngoài tụ','Bỏ qua trọng lực của electron (rất nhỏ so với lực điện)'] });
 
 /* 6. Êlectron chuyển động tròn trong từ trường */
+/* góc trên màn hình (trục y hướng xuống): B hướng ra ngoài, điện tích âm nên êlectron quay ngược chiều kim đồng hồ, góc giảm dần; vận tốc (sin a, −cos a) */
+const gocE=(t,T0)=>-2*PI*t/T0;
 const etM=p=>{ const B=p.B*1e-3, r=ME*p.v*1e6/(QE*B), Tp=2*PI*ME/(QE*B); return {r:r*100,T:Tp,f:1/Tp}; };
 R({ id:'ly.truong.electron-tu-truong', time:'cont', tscale:1e-8, q:'Electron bay vuông góc với đường sức từ thì chuyển động thế nào?',
   params:[{k:'B',l:'Cảm ứng từ B',u:'mT',min:0.5,max:5,step:0.1,def:1,dec:1},{k:'v',l:'Tốc độ electron (×10⁶)',u:'m/s',min:1,max:20,step:0.5,def:10,dec:1}],
@@ -103,8 +105,8 @@ R({ id:'ly.truong.electron-tu-truong', time:'cont', tscale:1e-8, q:'Electron bay
   model:{ init(){ return {t:0}; }, step(st,p,dt){ st.t+=dt; }, derived(st,p){ return Object.assign({valid:true},etM(p)); } },
   views:{ macro(c,W,H,st,p,d){ const sc=Math.min(W,H)*0.42/Math.max(d.r,6), cx=W/2, cy=H/2+d.r*sc*0.0; 
       for(let i=24;i<W;i+=36) for(let j=24;j<H;j+=36){ K.dot(c,i,j,1.6,K.mut()); c.strokeStyle=K.mut(); c.beginPath(); c.arc(i,j,5,0,7); c.stroke(); } K.txt(c,T('B⃗ hướng ra khỏi mặt phẳng hình'),12,12,{s:11,c:K.mut()});
-      const R0=d.r*sc, ang=2*PI*st.t/d.T; c.strokeStyle=K.col(5); c.lineWidth=1.6; c.setLineDash([5,4]); c.beginPath(); c.arc(cx,cy,R0,0,7); c.stroke(); c.setLineDash([]);
-      const ex=cx+R0*cos(ang), ey=cy+R0*sin(ang); K.dot(c,ex,ey,6,K.col(5)); K.arrow(c,ex,ey,ex-34*sin(ang),ey+34*cos(ang),K.col(1),2); K.arrow(c,ex,ey,ex+(cx-ex)*0.35,ey+(cy-ey)*0.35,K.col(2),2); K.txt(c,'v⃗',ex-38*sin(ang),ey+38*cos(ang),{w:700,c:K.col(1)}); K.txt(c,'F⃗',ex+(cx-ex)*0.4,ey+(cy-ey)*0.4,{w:700,c:K.col(2)}); K.seg(c,cx,cy,cx+R0,cy,K.mut(),1); K.txt(c,'r = '+vn(d.r,2)+' cm',cx+R0/2,cy-10,{a:'center',s:11}); } },
+      const R0=d.r*sc, ang=gocE(st.t,d.T); c.strokeStyle=K.col(5); c.lineWidth=1.6; c.setLineDash([5,4]); c.beginPath(); c.arc(cx,cy,R0,0,7); c.stroke(); c.setLineDash([]);
+      const ex=cx+R0*cos(ang), ey=cy+R0*sin(ang); K.dot(c,ex,ey,6,K.col(5)); K.arrow(c,ex,ey,ex+34*sin(ang),ey-34*cos(ang),K.col(1),2); K.arrow(c,ex,ey,ex+(cx-ex)*0.35,ey+(cy-ey)*0.35,K.col(2),2); K.txt(c,'v⃗',ex+38*sin(ang),ey-38*cos(ang),{w:700,c:K.col(1)}); K.txt(c,'F⃗',ex+(cx-ex)*0.4,ey+(cy-ey)*0.4,{w:700,c:K.col(2)}); K.seg(c,cx,cy,cx+R0,cy,K.mut(),1); K.txt(c,'r = '+vn(d.r,2)+' cm',cx+R0/2,cy-10,{a:'center',s:11}); } },
   card:(p,d,lv,ctx)=>K.card(['F = |e|vB (lực Lorentz) ⊥ v⃗','|e|vB = mv²/r ⇒ r = mv/(|e|B)','T = 2πm/(|e|B) = '+E(d.T)+' s']),
   explain(st,p,d,lv,ctx){ return [{t:T('Lực Lorentz luôn vuông góc với vận tốc nên chỉ đổi hướng chuyển động, không đổi tốc độ: electron chuyển động tròn đều.')},{t:T('Chu kì T = 2πm/(|e|B) không phụ thuộc tốc độ: electron nhanh hơn đi vòng lớn hơn nhưng mất cùng thời gian.')}]; },
   poe:[{q:'Tăng tốc độ electron gấp đôi (giữ B) thì chu kì quay thay đổi thế nào?',opts:[['x2','Gấp đôi'],['half','Giảm một nửa'],['same','Không đổi']],ans:'same',need:2,why:'r tăng gấp đôi, quãng đường gấp đôi, tốc độ gấp đôi: thời gian một vòng không đổi.',mis:'Chạy nhanh hơn thì quay một vòng nhanh hơn.'}],
@@ -175,5 +177,6 @@ R({ id:'ly.hn.phan-ra', time:'gen', rate:4, q:'Không biết hạt nhân nào s�
   poe:[{q:'Sau 2 chu kì bán rã, còn lại khoảng bao nhiêu phần số hạt nhân ban đầu?',opts:[['0','Không còn hạt nào'],['14','Khoảng một phần tư'],['12','Khoảng một nửa']],ans:'14',need:2,why:'Mỗi chu kì còn một nửa: ½ · ½ = ¼.',mis:'Hai lần “mất một nửa” là mất hết.'}],
   limits:['Các hạt nhân phân rã độc lập, xác suất không đổi theo thời gian','Thời gian xét theo từng phút'] });
 
-MPS2.KL={sd,efield,tuM,etM,brD,QE,ME,KC};
+MPS2.KL={sd,efield,tuM,etM,gocE,brD,QE,ME,KC};
+MPS2.X=Object.assign(MPS2.X||{},{lamRGB});
 })();

@@ -167,12 +167,13 @@ function undo(redo){ const cur=X.cx, o=redo?X.hist.redo(cur):X.hist.undo(cur); i
 const paint=()=>kind()==='crystal'?paintCrystal():paintCx();
 function build(keepView){ X.lig=-1; X.sel=-1; if(kind()==='crystal'){ X.cx=null; X.map=null; buildCrystal(keepView); } else { X.cell=null; buildCx(keepView); } }
 
+const cxThumb=k=>{ const c=C.CX_TPL[k].cx, r=C.cxMol(C.complex(c.geom,c.center,c.ligands)); return r.atoms?r:r.mol||r.m; };
 function lib(){ return GRP.map(g=>'<div class="pt-grp"><h3>'+esc(T(g.n))+' <small>'+esc(T(g.lop))+'</small></h3>'+
   TPL.filter(t=>t.g===g.id).map(t=>{ let a, b;
     if(t.metal){ const m0=C.METAL[t.metal]; a=T(m0.n); b=m0.el+' · '+T('số phối trí')+' '+m0.cn; }
     else if(t.kind==='crystal'){ a=T('Tinh thể NaCl'); b='NaCl · '+T('ô mạng lập phương'); }
     else { const cx=C.CX_TPL[t.k].cx; a=C.cxFormula(cx); b=T(C.GEO[cx.geom].n)+' · '+T('số phối trí')+' '+cx.ligands.length; }
-    return '<button type="button" class="pt-item pt-tpl" data-ck="'+t.k+'"'+(t.k===X.k?' aria-current="true"':'')+'><span>'+esc(a)+'</span><small>'+esc(b)+'</small></button>'; }).join('')+'</div>').join(''); }
+    return '<button type="button" class="pt-item pt-tpl" data-ck="'+t.k+'"'+(t.k===X.k?' aria-current="true"':'')+'>'+(window.PT_TH?PT_TH.html('ck-'+t.k,()=>t.kind==='crystal'?C.toMol(t.metal?C.metal(t.metal):C.nacl(1)):cxThumb(t.k),t.kind==='crystal'?{R:viewR(),zoom:1.05}:null):'')+'<span>'+esc(a)+'</span><small>'+esc(b)+'</small></button>'; }).join('')+'</div>').join(''); }
 
 function paintBar(){ const b=bar(); if(!b) return;
   if(!b.dataset.wired){ b.dataset.wired='1';

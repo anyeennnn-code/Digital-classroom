@@ -1346,6 +1346,7 @@ I18N.add({
   'Lượng hoocmôn ADH':'ADH hormone level',
   'Glucose lọc qua cầu thận':'Glucose filtered by the glomerulus',
   'mg/phút':'mg/min',
+  'Wđ':'Wk', 'Wt':'Wp',
   'Glucose được tái hấp thu':'Glucose reabsorbed',
   'Glucose thải theo nước tiểu':'Glucose excreted in urine',
   'Lượng nước tiểu':'Urine volume',
@@ -2851,3 +2852,7 @@ I18N.add({
   'Giữ nguyên năng lượng sinh vật sản xuất và hiệu suất sinh thái, chỉ đổi số bậc dinh dưỡng. Hệ số b của y = a·b^x bằng đại lượng nào?':'Keep the producer energy and ecological efficiency fixed, change only the number of trophic levels. Which quantity does b of y = a·b^x equal?',
   'Hệ số b của y = a·b^x bằng bao nhiêu? Sau k lần nhân đôi, từ một phân tử DNA tạo ra bao nhiêu phân tử?':'What is b of y = a·b^x? After k replications, how many molecules come from one DNA molecule?',
   'Hệ số b của y = a·e^(bx) bằng đại lượng nào của quần thể? So với tốc độ tăng trưởng r đã đặt.':'Which quantity of the population does b of y = a·e^(bx) equal? Compare with the growth rate r you set.'});
+/* giao diện mới, đợt 4 (danh_muc.js) */
+I18N.add({'mô phỏng':'simulations','mô phỏng phù hợp':'matching simulations','Tìm mô phỏng':'Find a simulation','Ví dụ: con lắc, nguyên phân':'e.g. pendulum, mitosis','Tất cả các môn':'All subjects','Tất cả các lớp':'All grades','Tất cả chủ đề':'All topics','Chủ đề':'Topic','Môn':'Subject','Lớp':'Grade','Mô phỏng đã lưu trên máy này':'Simulations saved on this device','Hiển thị':'Show','91 mô phỏng Vật lí, Hóa học, Sinh học, Toán':'91 simulations in Physics, Chemistry, Biology and Maths'});
+I18N.addP([[/^(\d+) mô phỏng phù hợp$/,'$1 matching simulations'],[/^(\d+) mô phỏng$/,'$1 simulations'],[/^(\d+) mục$/,'$1 items']]);
+I18N.add({'Vật lí 11 – Dao động (con lắc đơn)':'Physics 11 – Oscillations (simple pendulum)','Vận dụng được biểu thức chu kì T = 2π√(l/g) của con lắc đơn.':'Use the period formula T = 2π√(l/g) of the simple pendulum.','Thực hiện được dự án hay đề tài nghiên cứu tìm điều kiện ném vật trong không khí ở độ cao nào đó để đạt độ cao hoặc tầm xa lớn nhất.':'Carry out a project to find how to throw an object in air from a given height for the greatest height or range.','Làm quen với mô hình xác suất đơn giản; biểu diễn được xác suất thực nghiệm.':'Get to know simple probability models; express experimental probability.','Nhận biết được mối liên hệ giữa xác suất thực nghiệm và xác suất của biến cố (luật số lớn).':'Recognise the link between experimental probability and the probability of an event (law of large numbers).'});

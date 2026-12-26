@@ -329,4 +329,5 @@ R({ id:'sinh.tdc.trao-doi-nuoc', time:'cont', tscale:0.5, tunit:'giờ',
 });
 
 MPS2.KM3=KM3;
+MPS2.X=Object.assign(MPS2.X||{},{MODE,MET,ENV,GHEP});
 })();

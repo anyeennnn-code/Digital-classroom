@@ -211,8 +211,8 @@ R({ id:'sinh.bt.don-vi-than', q:'Vì sao người bị tiểu đường có gluc
       const dots=(n,col,pts)=>{ for(let i=0;i<n;i++){ const t=(i+0.5)/n, q=pts(t); K.dot(c,q[0],q[1],3.2,col); } };
       dots(Math.round(d.load/25),'#F59F00',t=>[cx+34+t*(W*0.42-cx-34),cy-10*sin(t*PI)]); dots(Math.round(d.reab/25),'#2F9E44',t=>[W*0.45+18,H*0.35+t*H*0.4]); dots(Math.round(d.exc/25),'#E03131',t=>[W*0.78,H*0.6+t*(H*0.35)]);
       K.txt(c,T('Lọc'),W*0.33,cy-26,{s:11,w:700,c:'#F59F00'}); K.txt(c,T('Tái hấp thu về máu'),W*0.45+28,H*0.5,{s:11,w:700,c:'#2F9E44'}); K.txt(c,T('Nước tiểu'),W*0.78+10,H-16,{s:11,w:700,c:'#E03131'}); } },
-  graph(st,p,recs){ const pts=[], ex=[]; for(let G=60;G<=400;G+=10){ const q=than({G:G,adh:p.adh}); pts.push([G,q.reab]); ex.push([G,q.exc]); } return {x0:60,x1:400,series:[{pts:pts,color:K.col(3)},{pts:ex,color:K.col(2)}],xlab:T('Glucose máu (mg/dL)'),ylab:'mg/phút',legend:[[T('Tái hấp thu'),K.col(3)],[T('Thải theo nước tiểu'),K.col(2)]]}; },
-  card:(p,d,lv,ctx)=>K.card([esc(T('Glucose lọc'))+' = '+esc(T('nồng độ máu'))+' × GFR (125 mL/phút)',esc(T('Tái hấp thu tối đa'))+' T<sub>m</sub> = 225 mg/phút ⇒ '+esc(T('ngưỡng thận'))+' 180 mg/dL',esc(T('ADH tăng tái hấp thu nước ở ống góp'))]),
+  graph(st,p,recs){ const pts=[], ex=[]; for(let G=60;G<=400;G+=10){ const q=than({G:G,adh:p.adh}); pts.push([G,q.reab]); ex.push([G,q.exc]); } return {x0:60,x1:400,series:[{pts:pts,color:K.col(3)},{pts:ex,color:K.col(2)}],xlab:T('Glucose máu (mg/dL)'),ylab:T('mg/phút'),legend:[[T('Tái hấp thu'),K.col(3)],[T('Thải theo nước tiểu'),K.col(2)]]}; },
+  card:(p,d,lv,ctx)=>K.card([esc(T('Glucose lọc'))+' = '+esc(T('nồng độ máu'))+' × GFR (125 '+esc(T('mL/phút'))+')',esc(T('Tái hấp thu tối đa'))+' T<sub>m</sub> = 225 '+esc(T('mg/phút'))+' ⇒ '+esc(T('ngưỡng thận'))+' 180 mg/dL',esc(T('ADH tăng tái hấp thu nước ở ống góp'))]),
   explain(st,p,d,lv,ctx){ return [{t:d.exc>0?T('Glucose máu {g} mg/dL vượt ngưỡng thận 180 mg/dL: ống thận không tái hấp thu hết, {e} glucose ra nước tiểu và kéo theo nước (tiểu nhiều).',{g:p.G,e:ctx.f('exc',d.exc)}):T('Toàn bộ glucose được lọc ({l}) đều được tái hấp thu ở ống lượn gần nên nước tiểu không có glucose.',{l:ctx.f('load',d.load)})},{t:T({thap:'ADH thấp (uống nhiều nước): ống góp ít thấm nước, nước ít được tái hấp thu nên nước tiểu nhiều và loãng ({u}).',bt:'ADH bình thường: ống góp tái hấp thu nước vừa đủ, nước tiểu khoảng {u}.',cao:'ADH cao (cơ thể thiếu nước): ống góp tăng tái hấp thu nước trả về máu nên nước tiểu ít và đặc ({u}).'}[p.adh],{u:ctx.f('urine',d.urine)})}]; },
   poe:[{q:'Glucose máu tăng từ 100 lên 150 mg/dL, glucose trong nước tiểu thế nào?',opts:[['0','Vẫn không có'],['some','Có một ít'],['double','Tăng gấp rưỡi']],ans:'0',need:2,why:'150 mg/dL vẫn dưới ngưỡng thận 180 mg/dL: ống thận tái hấp thu hết.',mis:'Glucose trong nước tiểu tăng tỉ lệ với glucose máu.'}],
   limits:['Mức lọc cầu thận không đổi 125 mL/phút','Ngưỡng thận coi là 180 mg/dL (giá trị tham khảo)'] });
@@ -232,4 +232,5 @@ R({ id:'sinh.md.dap-ung-mien-dich', time:'cont', tscale:3, tunit:'ngày', q:'Vì
   limits:['Đường cong kháng thể là mô hình định tính, đơn vị tương đối','Thời gian tiềm ẩn, đỉnh đáp ứng lấy giá trị điển hình'] });
 
 MPS2.KS={bac,morP,xlink,hwRun,mendel,tankBal,moth,popN,than,titer,PED,KAR};
+MPS2.X=Object.assign(MPS2.X||{},{KAR,phen,CROSS,PEDN,MOM});
 })();

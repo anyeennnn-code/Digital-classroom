@@ -18,11 +18,14 @@ const STEPS={
     ['#deCheck','Kiểm tra đề','Tìm câu thiếu đáp án, phương án trùng trước khi in hoặc phát.'],
     ['#deExp','Tải và phát đề','Tải PDF, Word bản giáo viên hoặc học sinh, hoặc phát cho học sinh làm trực tuyến.']],
   'mo-phong':[
+    ['html.gdm #v-mo-phong .gc-fil','Tìm, lọc mô phỏng','Gõ tên hiện tượng, hoặc chọn môn, lớp, chủ đề. Lớp 6–9 gồm cả các mục KHTN.'],
+    ['html.gdm #v-mo-phong .gc-cd','Danh mục mô phỏng','Mỗi thẻ là một hiện tượng kèm yêu cầu cần đạt: bấm thẻ để mở.'],
+    ['html.gdm #v-mo-phong #mp2Scr','Ba bước học','Quan sát hiện tượng, xem giải thích rồi vận dụng vào tình huống mới.'],
     ['#mpSubj','Chọn môn','KHTN (lớp 6–9), Vật lí, Hóa học, Sinh học hoặc Toán.'],
     ['#v-mo-phong #mp2Lib || #v-mo-phong #bdLib','Danh sách mô phỏng','Mỗi mục là một hiện tượng: bấm để mở, đổi từng đại lượng rồi quan sát.'],
     ['#v-mo-phong #mpZ2 || #v-mo-phong #bdMain:not([hidden]) #bdCv || #v-mo-phong #simHost','Vùng mô phỏng','Hiện tượng diễn ra ở đây; số liệu và nhận xét ở khung bên cạnh.']],
   'phan-tu':[
-    ['#ptTopics','Chủ đề','Chọn chủ đề bài học: liên kết hóa học, VSEPR, đồng phân, hydrocarbon…'],
+    ['html.gdm #v-phan-tu .pt-cd || #ptTopics','Chủ đề','Chọn chủ đề bài học: liên kết hóa học, VSEPR, đồng phân, hydrocarbon…'],
     ['#v-phan-tu .pt-lib','Thư viện theo bài','Phân tử xếp theo bài học của chương trình Hóa học 2018; bấm để mở.'],
     ['#ptCv','Mô hình 3D','Kéo để xoay, lăn chuột để phóng to; bấm nguyên tử để xem kiểu VSEPR, bấm thêm để đo góc.'],
     ['#v-phan-tu .pt-bar','Kiểu mô hình, nhãn','Đổi que – bi / đặc / que, hiện nhãn, cặp electron không liên kết.']],
