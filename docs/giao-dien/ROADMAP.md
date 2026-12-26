@@ -4,11 +4,11 @@ Theo kế hoạch 7 đợt đã chốt ở [SPEC-GIAO-DIEN-MOI.md](SPEC-GIAO-DIE
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 14:58 ngày 26/12/2026. Đã xong **70 / 73 việc**.
+Cập nhật 15:09 ngày 26/12/2026. Đã xong **71 / 73 việc**.
 
-- 🟨 **AI đang làm:** **7.6** Bật giao diện mới, phát hành một lần
+- 🟨 **AI đang làm:** chưa có việc nào
 - **Chờ An Yênnn:** không có
-- **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
+- **AI làm được tiếp ngay:** **7.7** Gỡ công tắc và mã giao diện cũ (9.3)
 - 🟥 **Kẹt:** **5.7** Nút “Cài ngay”, “⋯” che chữ trên thân máy fx-580VN X
 
 | Đợt | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
@@ -20,7 +20,7 @@ Cập nhật 14:58 ngày 26/12/2026. Đã xong **70 / 73 việc**.
 | 4 | Mô phỏng, Cấu trúc phân tử | 0 | 0 | 8 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩 |
 | 5 | ToánPad, Giả lập máy tính | 0 | 0 | 8 | 0 | 1 | 🟩🟩🟩🟩🟩🟩🟩🟩🟥 |
 | 6 | NoteMath, Soạn đề, Video | 0 | 0 | 7 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩 |
-| 7 | Rà soát, phát hành | 1 | 1 | 6 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟨⬜ |
+| 7 | Rà soát, phát hành | 1 | 0 | 7 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩⬜ |
 
 <!-- HET-TONG-HOP -->
 
@@ -143,7 +143,7 @@ Cập nhật 14:58 ngày 26/12/2026. Đã xong **70 / 73 việc**.
 | 🟩 | 7.3 | Chụp lại hình Trang chủ nếu phân hệ có đổi (5b.5) | Hình thẻ giống phân hệ thật | AI | 7.1 | 26/12/2026. So từng hình với phân hệ: chỉ hình sổ thí nghiệm (bước 1) khác, đã chụp lại cả bộ sáng và tối |
 | 🟩 | 7.4 | Cập nhật tài liệu thiết kế và ảnh Hướng dẫn sử dụng | Ảnh đúng giao diện mới | AI | 7.1 | 26/12/2026. Hướng dẫn sử dụng viết lại, 17 ảnh mới, có bản PDF; tài liệu thiết kế viết lại. Trang Hướng dẫn trên mạng đổi cùng lúc phát hành (7.6) |
 | 🟩 | 7.5 | Cho phép bật giao diện mới | An Yênnn đồng ý | An Yênnn | 7.2, 7.3, 7.4 | 26/12/2026. An Yênnn cho phát hành |
-| 🟨 | 7.6 | Bật giao diện mới, phát hành một lần | Trang chính thức chạy, dữ liệu cũ mở được | AI | 7.5 | |
+| 🟩 | 7.6 | Bật giao diện mới, phát hành một lần | Trang chính thức chạy, dữ liệu cũ mở được | AI | 7.5 | 26/12/2026. Phiên bản 128 chạy trên trang chính thức, mọi tệp khớp bản dựng; `t_dulieu.js` 24/24; Vercel dựng lại từ `main` thành công; trang Hướng dẫn đã cập nhật |
 | ⬜ | 7.7 | Gỡ công tắc và mã giao diện cũ (9.3) | Sau 2 lần phát hành ổn định | AI | 7.6 | |
 | 🟩 | 7.8 | Đổi các mục kiểm thử cũ chỉ đúng với giao diện cũ; đổi phông, màu dải “Bản web thử nghiệm” và trang quyền riêng tư | Mọi kiểm thử đạt khi công tắc bật | AI | 1.12 | 26/12/2026. Các bộ kiểm thử cũ đạt khi bật và khi tắt giao diện mới; dải thông báo và trang quyền riêng tư đổi theo công tắc |
 
