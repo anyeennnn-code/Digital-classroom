@@ -83,16 +83,16 @@ build(root){ const S={v:20,a:45,h:0,g:9.8,fly:null,traces:[]}, COLS=['--c1','--c
 start(){ this.lp.start(); }, stop(){ this.lp.stop(); }});
 
 /* ============ HÓA HỌC 1: CHUẨN ĐỘ ============ */
-SIMS.push({k:'titr',s:'hoa',n:'Chuẩn độ axit – bazơ',d:'Nhỏ dung dịch NaOH vào axit, quan sát màu chất chỉ thị và đường cong pH quanh điểm tương đương.',
+SIMS.push({k:'titr',s:'hoa',n:'Chuẩn độ acid – bazơ',d:'Nhỏ dung dịch NaOH vào acid, quan sát màu chất chỉ thị và đường cong pH quanh điểm tương đương.',
 build(root){ const S={acid:'HCl',Ca:0.1,Va:20,Cb:0.1,ind:'pp',Vb:0,pts:[[0,0]],auto:false,drops:[]};
-  const IND={pp:{n:'Phenolphtalein',r:[8.2,10],c:[[250,250,255,.15],[224,33,138,.75]]},mo:{n:'Metyl da cam',r:[3.1,4.4],c:[[215,48,31,.8],[242,178,27,.75]]},bt:{n:'Bromothymol xanh',r:[6,7.6],c:[[232,200,30,.75],[47,100,201,.75]]}};
+  const IND={pp:{n:'Phenolphtalein',r:[8.2,10],c:[[250,250,255,.15],[224,33,138,.75]]},mo:{n:'Methyl da cam',r:[3.1,4.4],c:[[215,48,31,.8],[242,178,27,.75]]},bt:{n:'Bromothymol xanh',r:[6,7.6],c:[[232,200,30,.75],[47,100,201,.75]]}};
   root.innerHTML='<div class="grid2"><div class="card"><h3>Chuẩn bị</h3>'
-   +'<div class="row"><label class="lab" for="tA">Axit trong bình</label><select id="tA"><option value="HCl">HCl (axit mạnh)</option><option value="AcOH">CH₃COOH (axit yếu, Kₐ = 1,8·10⁻⁵)</option></select></div>'
-   +'<div class="ctl">'+slider('tCa','Nồng độ axit',0.01,0.2,0.01,0.1)+slider('tVa','Thể tích axit',10,50,1,20)+slider('tCb','Nồng độ NaOH',0.01,0.2,0.01,0.1)+'</div>'
-   +'<div class="row"><label class="lab" for="tI">Chất chỉ thị</label><select id="tI"><option value="pp">Phenolphtalein (8,2 – 10)</option><option value="mo">Metyl da cam (3,1 – 4,4)</option><option value="bt">Bromothymol xanh (6,0 – 7,6)</option></select></div>'
+   +'<div class="row"><label class="lab" for="tA">Acid trong bình</label><select id="tA"><option value="HCl">HCl (acid mạnh)</option><option value="AcOH">CH₃COOH (acid yếu, Kₐ = 1,8·10⁻⁵)</option></select></div>'
+   +'<div class="ctl">'+slider('tCa','Nồng độ acid',0.01,0.2,0.01,0.1)+slider('tVa','Thể tích acid',10,50,1,20)+slider('tCb','Nồng độ NaOH',0.01,0.2,0.01,0.1)+'</div>'
+   +'<div class="row"><label class="lab" for="tI">Chất chỉ thị</label><select id="tI"><option value="pp">Phenolphtalein (8,2 – 10)</option><option value="mo">Methyl da cam (3,1 – 4,4)</option><option value="bt">Bromothymol xanh (6,0 – 7,6)</option></select></div>'
    +'<h3>Nhỏ NaOH</h3><div class="row"><button class="btn" data-dv="0.05">1 giọt</button><button class="btn" data-dv="0.5">+0,5 mL</button><button class="btn" data-dv="1">+1 mL</button><button class="btn" data-dv="5">+5 mL</button></div>'
    +'<div class="row"><button class="btn pri" id="tAuto">Nhỏ tự động</button><button class="btn" id="tRe">Làm lại</button></div></div>'
-   +'<div class="card"><div class="grid2 wide" style="grid-template-columns:minmax(0,200px) minmax(0,1fr)"><canvas class="stage" id="tCv" style="height:330px" aria-label="Buret và bình tam giác"></canvas><div class="view" style="gap:10px"><div class="kv">'+kv([['V NaOH đã nhỏ','tkV'],['pH','tkP'],['Điểm tương đương','tkE'],['Màu dung dịch','tkC']])+'</div><canvas class="chart" id="tCh" style="height:230px" aria-label="Đường cong chuẩn độ"></canvas></div></div><p class="hint" id="tNote"></p></div></div>';
+   +'<div class="card"><div class="grid2 wide" style="grid-template-columns:minmax(0,200px) minmax(0,1fr)"><canvas class="stage" id="tCv" style="height:330px" aria-label="Burette và bình tam giác"></canvas><div class="view" style="gap:10px"><div class="kv">'+kv([['V NaOH đã nhỏ','tkV'],['pH','tkP'],['Điểm tương đương','tkE'],['Màu dung dịch','tkC']])+'</div><canvas class="chart" id="tCh" style="height:230px" aria-label="Đường cong chuẩn độ"></canvas></div></div><p class="hint" id="tNote"></p></div></div>';
   function pH(Vb){ const Vt=S.Va+Vb, CA=S.Ca*S.Va/Vt, CN=S.Cb*Vb/Vt, Ka=S.acid==='HCl'?1e8:1.8e-5, Kw=1e-14; let lo=-14, hi=1;
     for(let i=0;i<80;i++){ const m=(lo+hi)/2, h=Math.pow(10,m), f=CN+h-Kw/h-CA*Ka/(Ka+h); if(f>0) hi=m; else lo=m; } return -(lo+hi)/2; }
   const Ve=()=>S.Ca*S.Va/S.Cb;
@@ -100,7 +100,7 @@ build(root){ const S={acid:'HCl',Ca:0.1,Va:20,Cb:0.1,ind:'pp',Vb:0,pts:[[0,0]],a
   function cname(p){ const I=IND[S.ind], t=(p-I.r[0])/(I.r[1]-I.r[0]); const nm={pp:['không màu','hồng nhạt','hồng'],mo:['đỏ','da cam','vàng'],bt:['vàng','xanh lục','xanh lam']}[S.ind]; return t<0.05?nm[0]:t<0.95?nm[1]:nm[2]; }
   function add(dv){ const vmax=Math.max(50,Ve()*2); if(S.Vb>=vmax){ S.auto=false; $('#tAuto',root).textContent='Nhỏ tự động'; return; } S.Vb=Math.min(vmax,+(S.Vb+dv).toFixed(3)); S.pts.push([S.Vb,pH(S.Vb)]); S.drops.push(0); upd(); }
   function upd(){ const p=pH(S.Vb); $('#tkV',root).textContent=vn(S.Vb,2)+' mL'; $('#tkP',root).textContent=vn(p,2); $('#tkE',root).textContent=vn(Ve(),1)+' mL'; $('#tkC',root).textContent=cname(p);
-    const pe=pH(Ve()), I=IND[S.ind]; $('#tNote',root).textContent='Tại điểm tương đương pH ≈ '+vn(pe,2)+'. '+I.n+' đổi màu trong khoảng pH '+vn(I.r[0],1)+' – '+vn(I.r[1],1)+(pe>=I.r[0]-0.6&&pe<=I.r[1]+0.6?': phù hợp với phép chuẩn độ này.':(S.acid==='AcOH'&&S.ind==='mo'?': đổi màu quá sớm, không phù hợp khi chuẩn độ axit yếu.':': vẫn dùng được nhờ bước nhảy pH lớn quanh điểm tương đương.'));
+    const pe=pH(Ve()), I=IND[S.ind]; $('#tNote',root).textContent='Tại điểm tương đương pH ≈ '+vn(pe,2)+'. '+I.n+' đổi màu trong khoảng pH '+vn(I.r[0],1)+' – '+vn(I.r[1],1)+(pe>=I.r[0]-0.6&&pe<=I.r[1]+0.6?': phù hợp với phép chuẩn độ này.':(S.acid==='AcOH'&&S.ind==='mo'?': đổi màu quá sớm, không phù hợp khi chuẩn độ acid yếu.':': vẫn dùng được nhờ bước nhảy pH lớn quanh điểm tương đương.'));
     const xm=Math.max(50,Ve()*2), th=[]; for(let i=0;i<=200;i++){ const v=xm*i/200; th.push([v,pH(v)]); }
     drawChart($('#tCh',root),{x0:0,x1:xm,y0:0,y1:14,series:[{pts:th,color:css('--line'),w:1.5},{pts:S.pts.map(q=>[q[0],q[1]===0?pH(q[0]):q[1]]),color:css('--c4'),w:2.2}],vlines:[{x:Ve(),t:'V tương đương'}],marks:[{x:S.Vb,y:p,color:css('--c2')}],xlab:'V NaOH (mL)',ylab:'pH'}); }
   function draw(){ const f=fitCanvas($('#tCv',root),330), c=f.c, W=f.W, H=f.H; c.clearRect(0,0,W,H); const cx=W/2, vmax=Math.max(50,Ve()*2);
@@ -160,12 +160,12 @@ build(root){ const MASS={H:1,He:4,Li:7,Be:9,B:11,C:12,N:14,O:16,F:19,Ne:20,Na:23
   go(); }});
 
 /* ============ SINH HỌC 1: DI TRUYỀN MENĐEN ============ */
-SIMS.push({k:'mend',s:'sinh',n:'Phép lai Menđen',d:'Chọn kiểu gen của bố mẹ, lập khung Punnett, so sánh tỉ lệ lý thuyết với kết quả mô phỏng nhiều cá thể con.',
+SIMS.push({k:'mend',s:'sinh',n:'Phép lai Menđen',d:'Chọn kiểu gene của bố mẹ, lập khung Punnett, so sánh tỉ lệ lý thuyết với kết quả mô phỏng nhiều cá thể con.',
 build(root){ const S={two:false,p1:['Aa','Bb'],p2:['Aa','Bb'],sim:null};
   const GS=['AA','Aa','aa'], GSB=['BB','Bb','bb'];
   root.innerHTML='<div class="grid2"><div class="card"><h3>Thế hệ P</h3><div class="seg" id="mMode"></div><p class="hint">Tính trạng ở đậu Hà Lan: A (hạt vàng) trội hoàn toàn so với a (hạt xanh); B (vỏ trơn) trội hoàn toàn so với b (vỏ nhăn).</p>'
-   +'<div class="row"><span class="lab" style="min-width:52px">Bố</span><select id="mA1" aria-label="Kiểu gen bố, cặp A">'+GS.map(g=>'<option>'+g+'</option>').join('')+'</select><select id="mB1" aria-label="Kiểu gen bố, cặp B">'+GSB.map(g=>'<option>'+g+'</option>').join('')+'</select></div>'
-   +'<div class="row"><span class="lab" style="min-width:52px">Mẹ</span><select id="mA2" aria-label="Kiểu gen mẹ, cặp A">'+GS.map(g=>'<option>'+g+'</option>').join('')+'</select><select id="mB2" aria-label="Kiểu gen mẹ, cặp B">'+GSB.map(g=>'<option>'+g+'</option>').join('')+'</select></div>'
+   +'<div class="row"><span class="lab" style="min-width:52px">Bố</span><select id="mA1" aria-label="Kiểu gene bố, cặp A">'+GS.map(g=>'<option>'+g+'</option>').join('')+'</select><select id="mB1" aria-label="Kiểu gene bố, cặp B">'+GSB.map(g=>'<option>'+g+'</option>').join('')+'</select></div>'
+   +'<div class="row"><span class="lab" style="min-width:52px">Mẹ</span><select id="mA2" aria-label="Kiểu gene mẹ, cặp A">'+GS.map(g=>'<option>'+g+'</option>').join('')+'</select><select id="mB2" aria-label="Kiểu gene mẹ, cặp B">'+GSB.map(g=>'<option>'+g+'</option>').join('')+'</select></div>'
    +'<h3>Mô phỏng thế hệ con</h3><div class="row"><button class="btn" data-n="100">100 cá thể</button><button class="btn" data-n="1000">1000 cá thể</button><button class="btn" data-n="10000">10000 cá thể</button></div><div id="mChi" class="hint"></div></div>'
    +'<div class="card"><h3 id="mTitle">Khung Punnett</h3><div class="tbl" id="mPun"></div><div class="kv" id="mRat"></div><canvas class="chart" id="mCh" aria-label="So sánh tỉ lệ kiểu hình"></canvas></div></div>';
   seg($('#mMode',root),[['1','Lai một cặp tính trạng'],['2','Lai hai cặp tính trạng']],'1',k=>{ S.two=k==='2'; S.sim=null; ui(); });
@@ -183,7 +183,7 @@ build(root){ const S={two:false,p1:['Aa','Bb'],p2:['Aa','Bb'],sim:null};
     g2.forEach(b=>{ h+='<tr><th style="text-transform:none">'+b[0]+'</th>'; g1.forEach(a=>{ const z=zyg(a[0],b[0]), p=a[1]*b[1]; geno[z]=(geno[z]||0)+p; const f=pheno(z); ph[f]=(ph[f]||0)+p; h+='<td><div class="row" style="gap:4px;flex-wrap:nowrap">'+pea(z)+'<span style="font-family:var(--f-math)">'+z+'</span></div></td>'; }); h+='</tr>'; });
     $('#mPun',root).innerHTML=h+'</tbody></table>'; $('#mTitle',root).textContent='P: '+(S.two?p1.join(''):p1[0])+' × '+(S.two?p2.join(''):p2[0]);
     const frac=p=>String(Math.round(p*(S.two?16:4)));
-    $('#mRat',root).innerHTML='<div><span>Tỉ lệ kiểu gen</span><b style="font-size:14.5px">'+Object.keys(geno).sort().map(z=>frac(geno[z])+' '+z).join(' : ')+'</b></div><div><span>Tỉ lệ kiểu hình</span><b style="font-size:14.5px">'+PH().filter(f=>ph[f]).map(f=>frac(ph[f])+' '+f).join(' : ')+'</b></div>';
+    $('#mRat',root).innerHTML='<div><span>Tỉ lệ kiểu gene</span><b style="font-size:14.5px">'+Object.keys(geno).sort().map(z=>frac(geno[z])+' '+z).join(' : ')+'</b></div><div><span>Tỉ lệ kiểu hình</span><b style="font-size:14.5px">'+PH().filter(f=>ph[f]).map(f=>frac(ph[f])+' '+f).join(' : ')+'</b></div>';
     S.exp=PH().map(f=>ph[f]||0); chart(); }
   function chart(){ const cats=PH(), ex=S.exp, ser=[{pts:ex.map((v,i)=>[i,v*100]),type:'bar',color:css('--line'),bw:28,off:-0.55,alpha:1}];
     if(S.sim){ const n=S.sim.n; ser.push({pts:S.sim.c.map((v,i)=>[i,v/n*100]),type:'bar',color:css('--c3'),bw:28,off:0.55}); }

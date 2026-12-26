@@ -5,7 +5,7 @@
 (function(){
 if(!window.ART||!window.CHEM||!CHEM.tit) return;
 const T=CHEM.T, A=ART, X=CHEM.tit, PI=Math.PI;
-if(T.burette){ T.burette.spec='Buret 25 mL, độ chia 0,05 mL; vạch dài mỗi 1 mL';
+if(T.burette){ T.burette.spec='Burette 25 mL, độ chia 0,05 mL; vạch dài mỗi 1 mL';
   T.burette.draw=function(c,o,s){ const q=(s&&s.x.ti_td)||{V:0}, k=11.6, top=-180, colr=o.p.tit==='KMnO4'?'rgba(142,44,154,.78)':'rgba(170,205,235,.75)';
    A.metal(c,-44,198,88,12); A.metal(c,-38,-202,6,402,true); A.metal(c,-36,-152,34,6); c.fillStyle='#3A3F45'; A.rr(c,-10,-156,20,14,3); c.fill(); /* kẹp buret */
    const lv=top+Math.min(25,q.V)*k;
@@ -16,7 +16,7 @@ if(T.burette){ T.burette.spec='Buret 25 mL, độ chia 0,05 mL; vạch dài mỗ
    c.fillStyle='rgba(205,228,245,.6)'; c.beginPath(); c.moveTo(-3,125); c.lineTo(3,125); c.lineTo(1,142); c.lineTo(-1,142); c.fill();
    if(q.auto&&s){ c.fillStyle=o.p.tit==='KMnO4'?'#8E2C9A':'#7FB3E0'; c.beginPath(); c.arc(0,148+((s.time*80)%14),2.4,0,7); c.fill(); } };
   T.burette.zoom={kind:'vscale',value(s,o){ const st=X.state(s); if(!st) return null; const r=X.bur(s,st); return {v:r.v==null?0:r.v,lo:0,hi:25,div:0.05,unit:'mL',maj:20,mid:10,ldec:0,dir:1,fill:o.p.tit==='KMnO4'?'rgba(142,44,154,.75)':'rgba(140,190,235,.7)',span:9,par:1}; }}; }
-if(T.tflask) T.tflask.spec='Mẫu lấy bằng pipet 10 mL, độ chia 0,1 mL (TT39 sửa bởi TT26/2023)';
+if(T.tflask) T.tflask.spec='Mẫu lấy bằng pipette 10 mL, độ chia 0,1 mL';
 if(T.phmeter){ T.phmeter.spec='pH 0,00 – 14,00, độ phân giải 0,01';
   T.phmeter.draw=function(c,o,s){ A.casing(c,-28,-72,56,82,8,'dark'); let v='--.--'; if(s&&!o.icon&&window.MEAS){ const t=X.near(s,o); if(t&&t.p!=null) v=A.lcdText(X.ph(s,t.p).text); }
    A.lcd(c,-23,-64,46,22,v,{digits:4}); c.fillStyle='#AEB9C8'; c.font='600 9px '+css('--f-body'); c.textAlign='center'; c.fillText('pH',0,-30); [-12,0,12].forEach(x=>{ c.fillStyle='#525B67'; c.beginPath(); c.arc(x,-14,4,0,7); c.fill(); });

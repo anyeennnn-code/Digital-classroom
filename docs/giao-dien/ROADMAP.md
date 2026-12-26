@@ -4,18 +4,18 @@ Theo kế hoạch 7 đợt đã chốt ở [SPEC-GIAO-DIEN-MOI.md](SPEC-GIAO-DIE
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 08:29 ngày 26/12/2026. Đã xong **22 / 72 việc**.
+Cập nhật 08:40 ngày 26/12/2026. Đã xong **24 / 72 việc**.
 
 - 🟨 **AI đang làm:** chưa có việc nào
 - **Chờ An Yênnn:** không có
-- **AI làm được tiếp ngay:** **2.5** Vẽ nốt dụng cụ trong kho chưa thuộc bài nào: la bàn, điện tích, ống dây, cầu chì… (3.4); **2.6** Nội dung thiết bị đã duyệt: tên, mô tả, thông số, thuật ngữ (6.5); **2.7** Vật lí: M1 lực kế, M2 dây đun, M3 lò xo, M4 tần số, M5 câu mô tả, M6 lăng kính, M7 laser
+- **AI làm được tiếp ngay:** **2.7** Vật lí: M1 lực kế, M2 dây đun, M3 lò xo, M4 tần số, M5 câu mô tả, M6 lăng kính, M7 laser; **2.8** Hóa học: M8 điện cực than chì, M12 pha dung dịch 100 mL; **2.9** Sinh học: M9 thử lipid, M10 NaHCO₃ và NaCl 0,65 %, M11 kính hiển vi
 - 🟥 **Kẹt:** **5.7** Nút “Cài ngay”, “⋯” che chữ trên thân máy fx-580VN X
 
 | Đợt | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
 |---|---|--:|--:|--:|--:|--:|---|
 | 0 | Chốt thiết kế | 0 | 0 | 6 | 0 | 0 | 🟩🟩🟩🟩🟩🟩 |
 | 1 | Nền tảng, khung trang, Trang chủ | 0 | 0 | 12 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
-| 2 | Thí nghiệm ảo | 9 | 0 | 4 | 1 | 0 | 🟩🟩🟩🟩🟦⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
+| 2 | Thí nghiệm ảo | 8 | 0 | 6 | 0 | 0 | 🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜⬜⬜ |
 | 3 | Thí nghiệm STEM | 6 | 0 | 0 | 2 | 0 | 🟦🟦⬜⬜⬜⬜⬜⬜ |
 | 4 | Mô phỏng, Cấu trúc phân tử | 7 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜⬜ |
 | 5 | ToánPad, Giả lập máy tính | 8 | 0 | 0 | 0 | 1 | 🟥⬜⬜⬜⬜⬜⬜⬜⬜ |
@@ -70,8 +70,8 @@ Cập nhật 08:29 ngày 26/12/2026. Đã xong **22 / 72 việc**.
 | 🟩 | 2.2 | Bài dựng sẵn, Tự lắp, khóa lắp ráp, bỏ nút Xóa bàn (6.1, 6.2) | `t_khoa.js`, `t_tulap.js` đạt | AI | 2.1 | 26/12/2026. `t_khoa.js` 36/36, `t_tulap.js` 22/22 |
 | 🟩 | 2.3 | Kho Thiết bị, Hóa chất; thẻ 3D lật mặt sau (TP13) | 163 thẻ không tràn chữ | AI | 2.2 | 26/12/2026. 160 thiết bị, 87 hóa chất, hai mặt không tràn chữ. 4 mô hình nguyên tử, phân tử không có trong kho vì chủ đề này đã chuyển hẳn sang Mô phỏng. Bản dịch tiếng Anh của câu Mục đích làm cùng 2.6 |
 | 🟩 | 2.4 | Hình vẽ mới Hóa học, Vật lí, Sinh học (3.4) | 131 bài mở, chạy không lỗi; 25 thiết bị dưới 16 ms một khung | AI | 1.12 | 26/12/2026. `t_thinghiem_moi.js` 15/15: 131 bài mở, chạy không lỗi; 25 thiết bị 6 – 15 ms một khung; kiểm thử cũ của ba môn không có lỗi mới khi tắt công tắc |
-| 🟦 | 2.5 | Vẽ nốt dụng cụ trong kho chưa thuộc bài nào: la bàn, điện tích, ống dây, cầu chì… (3.4) | Kho không còn lẫn hai kiểu vẽ | AI | 2.4 | Bản chốt chưa có |
-| ⬜ | 2.6 | Nội dung thiết bị đã duyệt: tên, mô tả, thông số, thuật ngữ (6.5) | `t_thietbi.js` khớp bảng đã duyệt | AI | 2.3 | Tên bài và mã thiết bị giữ nguyên |
+| 🟩 | 2.5 | Vẽ nốt dụng cụ trong kho chưa thuộc bài nào: la bàn, điện tích, ống dây, cầu chì… (3.4) | Kho không còn lẫn hai kiểu vẽ | AI | 2.4 | 26/12/2026. Vẽ lại 16 dụng cụ: cầu chì, máy rung và dây, chậu giao thoa, bộ Young, quả cầu tích điện, đầu dò, tụ phẳng, súng điện tử, dây dẫn, ống dây, la bàn, vùng từ trường, kính hiển vi Brown, bảng phân rã, tủ hút, bể thủy sinh. Sơ đồ phả hệ, tháp sinh thái, bộ nhiễm sắc thể giữ dạng sơ đồ |
+| 🟩 | 2.6 | Nội dung thiết bị đã duyệt: tên, mô tả, thông số, thuật ngữ (6.5) | `t_thietbi.js` khớp bảng đã duyệt | AI | 2.3 | 26/12/2026. `t_thietbi.js` 12/12: mục đích đúng nguyên văn, mọi con số thông số đã duyệt có trên thẻ, đủ tiếng Anh. Thuật ngữ đổi cả ở STEM, Mô phỏng |
 | ⬜ | 2.7 | Vật lí: M1 lực kế, M2 dây đun, M3 lò xo, M4 tần số, M5 câu mô tả, M6 lăng kính, M7 laser | Kiểm thử số liệu môn Vật lí đạt; bài đã lưu mở được | AI | 2.4 | |
 | ⬜ | 2.8 | Hóa học: M8 điện cực than chì, M12 pha dung dịch 100 mL | Kiểm thử số liệu môn Hóa học đạt | AI | 2.4 | |
 | ⬜ | 2.9 | Sinh học: M9 thử lipid, M10 NaHCO₃ và NaCl 0,65 %, M11 kính hiển vi | Kiểm thử số liệu môn Sinh học đạt | AI | 2.4 | |

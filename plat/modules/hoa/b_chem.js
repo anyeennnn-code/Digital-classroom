@@ -23,7 +23,7 @@ const RX=[
  [{H2SO4:1,KOH:2},{K2SO4:1},null,'Phản ứng trung hòa.','H₂SO₄ + 2KOH → K₂SO₄ + 2H₂O'],
  [{HNO3:1,NaOH:1},{NaNO3:1},null,'Phản ứng trung hòa.','HNO₃ + NaOH → NaNO₃ + H₂O'],
  [{HCl:2,CaOH2:1},{CaCl2:1},null,'Phản ứng trung hòa.','2HCl + Ca(OH)₂ → CaCl₂ + 2H₂O'],
- [{AcOH:1,NaOH:1},{AcONa:1},null,'Phản ứng trung hòa axit yếu.','CH₃COOH + NaOH → CH₃COONa + H₂O'],
+ [{AcOH:1,NaOH:1},{AcONa:1},null,'Phản ứng trung hòa acid yếu.','CH₃COOH + NaOH → CH₃COONa + H₂O'],
  [{HCl:2,Zn:1},{ZnCl2:1},{H2:1},'Kẽm tan dần, sủi bọt khí không màu.','Zn + 2HCl → ZnCl₂ + H₂↑'],
  [{HCl:2,Fe:1},{FeCl2:1},{H2:1},'Sắt tan dần, sủi bọt khí không màu, dung dịch có màu lục nhạt.','Fe + 2HCl → FeCl₂ + H₂↑'],
  [{HCl:2,Mg:1},{MgCl2:1},{H2:1},'Magie tan nhanh, sủi bọt khí mạnh, ống nghiệm nóng lên.','Mg + 2HCl → MgCl₂ + H₂↑'],
@@ -41,7 +41,7 @@ const RX=[
  [{AgNO3:1,NaCl:1},{AgCl:1,NaNO3:1},null,'Xuất hiện kết tủa trắng.','AgNO₃ + NaCl → AgCl↓ + NaNO₃'],
  [{AgNO3:1,HCl:1},{AgCl:1,HNO3:1},null,'Xuất hiện kết tủa trắng.','AgNO₃ + HCl → AgCl↓ + HNO₃'],
  [{AgNO3:1,KCl:1},{AgCl:1,KNO3:1},null,'Xuất hiện kết tủa trắng.','AgNO₃ + KCl → AgCl↓ + KNO₃'],
- [{BaCl2:1,H2SO4:1},{BaSO4:1,HCl:2},null,'Xuất hiện kết tủa trắng, không tan trong axit.','BaCl₂ + H₂SO₄ → BaSO₄↓ + 2HCl'],
+ [{BaCl2:1,H2SO4:1},{BaSO4:1,HCl:2},null,'Xuất hiện kết tủa trắng, không tan trong acid.','BaCl₂ + H₂SO₄ → BaSO₄↓ + 2HCl'],
  [{BaCl2:1,Na2SO4:1},{BaSO4:1,NaCl:2},null,'Xuất hiện kết tủa trắng.','BaCl₂ + Na₂SO₄ → BaSO₄↓ + 2NaCl'],
  [{BaCl2:1,CuSO4:1},{BaSO4:1,CuCl2:1},null,'Xuất hiện kết tủa trắng.','BaCl₂ + CuSO₄ → BaSO₄↓ + CuCl₂'],
  [{Fe:1,CuSO4:1},{FeSO4:1,Cu:1},null,'Có lớp kim loại màu đỏ bám trên đinh sắt, màu xanh của dung dịch nhạt dần.','Fe + CuSO₄ → FeSO₄ + Cu'],
@@ -70,22 +70,22 @@ const T={
  beaker:{n:'Cốc thủy tinh 100 mL',kind:'equip',w:120,h:140,cap:100,accepts:(t)=>!!T[t].add||T[t].tool,d:'Đựng dung dịch, quan sát phản ứng.',draw:(c,o,s)=>vessel(c,o,s,'beaker')},
  tube:{n:'Ống nghiệm',kind:'equip',w:46,h:170,cap:20,accepts:(t)=>!!T[t].add||T[t].tool,d:'Dùng cho lượng nhỏ hóa chất; đun nóng được trên đèn cồn.',draw:(c,o,s)=>vessel(c,o,s,'tube')},
  flask:{n:'Bình tam giác 100 mL',kind:'equip',w:120,h:150,cap:100,accepts:(t)=>!!T[t].add||T[t].tool,d:'Thường dùng khi chuẩn độ hoặc lắc dung dịch.',draw:(c,o,s)=>vessel(c,o,s,'flask')},
- lamp:{n:'Đèn cồn',kind:'equip',w:70,h:70,d:'Đặt ngay dưới cốc hoặc ống nghiệm để đun nóng. Bấm vào đèn để thắp hoặc tắt.',p:{lit:true},props:[{k:'lit',l:'Đang cháy',type:'bool'}],
+ lamp:{n:'Đèn cồn',kind:'equip',w:70,h:70,d:'Đặt ngay dưới cốc hoặc ống nghiệm để đun nóng. Khi đun cốc phải có lưới tản nhiệt. Bấm vào đèn để thắp hoặc tắt.',p:{lit:true},props:[{k:'lit',l:'Đang cháy',type:'bool'}],
   draw(c,o,s){ c.fillStyle='rgba(180,210,235,.6)'; c.strokeStyle=css('--ink'); c.lineWidth=1.6; c.beginPath(); c.ellipse(0,18,30,16,0,0,7); c.fill(); c.stroke(); c.fillStyle='#ccc'; c.fillRect(-6,-8,12,12); c.strokeRect(-6,-8,12,12);
    if(o.p.lit){ const t=(s&&s.time)||0, fl=1+0.12*Math.sin(t*14); const g=c.createRadialGradient(0,-22,2,0,-22,20*fl); g.addColorStop(0,'rgba(255,240,180,.95)'); g.addColorStop(.5,'rgba(255,160,40,.8)'); g.addColorStop(1,'rgba(255,120,20,0)'); c.fillStyle=g; c.beginPath(); c.ellipse(0,-22,10*fl,22*fl,0,0,7); c.fill(); } }},
  rack:{n:'Giá ống nghiệm',kind:'equip',w:200,h:60,d:'Giá đặt ống nghiệm.',draw(c){ c.fillStyle='#C8A277'; c.strokeStyle='#7A5A36'; c.lineWidth=1.5; c.fillRect(-100,-10,200,14); c.strokeRect(-100,-10,200,14); c.fillRect(-96,4,10,26); c.fillRect(86,4,10,26); for(let i=-3;i<=3;i++){ c.fillStyle='#7A5A36'; c.beginPath(); c.arc(i*26,-3,6,0,7); c.fill(); } }},
- HCl:R('HCl','Dung dịch HCl 1M','Axit clohiđric loãng.',{HCl:2},2), H2SO4:R('H₂SO₄','Dung dịch H₂SO₄ 1M','Axit sunfuric loãng.',{H2SO4:2},2), HNO3:R('HNO₃','Dung dịch HNO₃ 1M','Axit nitric loãng.',{HNO3:2},2), AcOH:R('CH₃COOH','Giấm ăn (CH₃COOH 1M)','Axit yếu.',{AcOH:2},2),
+ HCl:R('HCl','Dung dịch HCl 1M','Hydrochloric acid loãng.',{HCl:2},2), H2SO4:R('H₂SO₄','Dung dịch H₂SO₄ 1M','Sulfuric acid loãng.',{H2SO4:2},2), HNO3:R('HNO₃','Dung dịch HNO₃ 1M','Nitric acid loãng.',{HNO3:2},2), AcOH:R('CH₃COOH','Giấm ăn (CH₃COOH 1M)','Acid yếu.',{AcOH:2},2),
  NaOH:R('NaOH','Dung dịch NaOH 1M','Bazơ mạnh (kiềm).',{NaOH:2},2), KOH:R('KOH','Dung dịch KOH 1M','Bazơ mạnh.',{KOH:2},2), CaOH2:R('Ca(OH)₂','Nước vôi trong','Dung dịch Ca(OH)₂ loãng.',{CaOH2:0.2},4),
  NaCl:R('NaCl','Dung dịch NaCl 1M','Muối ăn.',{NaCl:2},2), CuSO4:R('CuSO₄','Dung dịch CuSO₄ 0,5M','Dung dịch màu xanh lam.',{CuSO4:1},2,{col:'#3D8BD9'}), FeCl3:R('FeCl₃','Dung dịch FeCl₃ 0,5M','Dung dịch màu vàng nâu.',{FeCl3:1},2,{col:'#C9892B'}),
  AgNO3:R('AgNO₃','Dung dịch AgNO₃ 0,1M','Thuốc thử nhận biết ion clorua.',{AgNO3:0.2},2), BaCl2:R('BaCl₂','Dung dịch BaCl₂ 0,5M','Thuốc thử nhận biết ion sunfat.',{BaCl2:1},2), Na2CO3:R('Na₂CO₃','Dung dịch Na₂CO₃ 1M','Soda.',{Na2CO3:2},2),
  NaHCO3:R('NaHCO₃','Dung dịch NaHCO₃ 1M','Muối nở (baking soda).',{NaHCO3:2},2), NaHCO3s:R('NaHCO₃','NaHCO₃ rắn','Bột muối nở, dùng để nhiệt phân.',{NaHCO3:4},0), Na2SO4:R('Na₂SO₄','Dung dịch Na₂SO₄ 0,5M','Muối sunfat.',{Na2SO4:1},2), CaCl2:R('CaCl₂','Dung dịch CaCl₂ 0,5M','Muối canxi.',{CaCl2:1},2), NH4Cl:R('NH₄Cl','Dung dịch NH₄Cl 1M','Muối amoni.',{NH4Cl:2},2),
  KMnO4:R('KMnO₄','Thuốc tím KMnO₄ rắn','Tinh thể tím đen; đun nóng giải phóng khí oxi.',{KMnO4:3},0),
  Zn:R('Zn','Viên kẽm','Kim loại kẽm.',{Zn:3},0), Fe:R('Fe','Đinh sắt','Kim loại sắt.',{Fe:4},0), Mg:R('Mg','Dải magie','Kim loại magie.',{Mg:4},0), Cu:R('Cu','Dây đồng','Kim loại đồng.',{Cu:3},0), Na:R('Na','Mẩu natri','Kim loại kiềm, phản ứng mạnh với nước. Trong thực tế phải dùng mẩu rất nhỏ.',{Na:2},0),
- CaCO3:R('CaCO₃','Đá vôi','Canxi cacbonat.',{CaCO3:4},0), CaO:R('CaO','Vôi sống','Canxi oxit.',{CaO:4},0), starch:R('tinh bột','Hồ tinh bột','Nhận biết iot.',{starch:1},2), I2:R('I₂','Dung dịch iot','Nhận biết tinh bột.',{I2:0.1},1,{col:'#B5651D'}),
- quy:R('quỳ','Quỳ tím','Chất chỉ thị: axit làm quỳ hóa đỏ, bazơ làm quỳ hóa xanh.',{quy:0.001},0), pp:R('pp','Phenolphtalein','Chất chỉ thị: không màu trong axit và môi trường trung tính, hồng trong kiềm.',{pp:0.001},0.5),
+ CaCO3:R('CaCO₃','Đá vôi','Canxi cacbonat.',{CaCO3:4},0), CaO:R('CaO','Vôi sống','Canxi oxit.',{CaO:4},0), starch:R('tinh bột','Hồ tinh bột','Nhận biết iodine.',{starch:1},2), I2:R('I₂','Dung dịch iodine','Nhận biết tinh bột.',{I2:0.1},1,{col:'#B5651D'}),
+ quy:R('quỳ','Quỳ tím','Chất chỉ thị: acid làm quỳ hóa đỏ, bazơ làm quỳ hóa xanh.',{quy:0.001},0), pp:R('pp','Phenolphtalein','Chất chỉ thị: không màu trong acid và môi trường trung tính, hồng trong kiềm.',{pp:0.001},0.5),
  water:R('H₂O','Nước cất','Thêm 5 mL nước.',{},5),
  splint:{n:'Que đóm đang cháy',kind:'subst',tool:true,w:70,h:20,d:'Đưa vào miệng dụng cụ có khí vừa thoát ra để thử khí.',draw(c){ c.fillStyle='#C8A277'; c.fillRect(-30,-3,52,6); const g=c.createRadialGradient(26,0,1,26,0,10); g.addColorStop(0,'#FFE38A'); g.addColorStop(1,'rgba(255,120,20,0)'); c.fillStyle=g; c.beginPath(); c.arc(26,0,10,0,7); c.fill(); }},
- litmus:{n:'Giấy quỳ tím ẩm',kind:'subst',tool:true,w:60,h:20,d:'Đưa lên miệng dụng cụ để thử khí có tính axit hay bazơ.',draw(c){ c.fillStyle='#8A4FA8'; c.fillRect(-26,-6,52,12); }}
+ litmus:{n:'Giấy quỳ tím ẩm',kind:'subst',tool:true,w:60,h:20,d:'Đưa lên miệng dụng cụ để thử khí có tính acid hay bazơ.',draw(c){ c.fillStyle='#8A4FA8'; c.fillRect(-26,-6,52,12); }}
 };
 const isWet=o=>(o.c.__vol||0)>0.01;
 function pH(o){ const c=o.c, v=c.__vol||0; if(v<=0.01) return null; const C=k=>(c[k]||0)/v;
@@ -97,7 +97,7 @@ function pH(o){ const c=o.c, v=c.__vol||0; if(v<=0.01) return null; const C=k=>(
 function color(o){ const c=o.c, v=c.__vol||0; if(v<=0.01) return null; const p=pH(o);
   if(c.starch>0&&c.I2>0) return ['#2B2D7A',.85,'xanh tím'];
   if(c.pp>0&&p>=8.3) return ['#E0218A',Math.min(.85,.3+(p-8.3)*.3),'hồng'];
-  if(c.quy>0&&c.Cl2>0) return ['rgba(230,230,210,1)',.3,'mất màu (clo ẩm tẩy màu)']; if(c.quy>0) return p<5?['#D93A3A',.7,'đỏ']:p>8?['#3A62D9',.7,'xanh']:['#8A4FA8',.6,'tím'];
+  if(c.quy>0&&c.Cl2>0) return ['rgba(230,230,210,1)',.3,'mất màu (chlorine ẩm tẩy màu)']; if(c.quy>0) return p<5?['#D93A3A',.7,'đỏ']:p>8?['#3A62D9',.7,'xanh']:['#8A4FA8',.6,'tím'];
   let best=null, bw=0; Object.keys(c).forEach(k=>{ const sp=SP[k]; if(!sp||sp.st!=='aq'||!sp.col) return; const w=c[k]/v; if(w>bw){ bw=w; best=sp; } });
   if(c.KMnO4>0&&isWet(o)) return ['#8E2C9A',.8,'tím'];
   if(best) return [best.col,Math.min(.8,.25+bw*1.5),best.cn||{'#3D8BD9':'xanh lam','#C9892B':'vàng nâu','#A9CF8F':'lục nhạt','#3FA7A0':'xanh lục','#B5651D':'vàng nâu'}[best.col]||'có màu'];
@@ -112,7 +112,7 @@ function react(s,o,heat){ const c=o.c, fx=s.x.fx[o.id]||(s.x.fx[o.id]={}); let a
       if(/kết tủa/.test(obs)) fx.ppt=2; if(/nóng|nhiệt/.test(obs)) fx.hot=4; if(r.Na) fx.na=4;
       BENCH.note(obs+'|'+eq,'good'); any=true; again=true; } }
   if(!any){ const ks=Object.keys(c).filter(k=>SP[k]); NORX.forEach(n=>{ if(n[0].every(k=>ks.indexOf(k)>=0)&&!(o.c.__nr||[]).includes(n[0].join())){ (o.c.__nr=o.c.__nr||[]).push(n[0].join()); BENCH.note(n[1],''); } }); }
-  if(c.starch>0&&c.I2>0&&!fx.si){ fx.si=1; BENCH.note('Dung dịch chuyển màu xanh tím: iot nhận biết tinh bột.|tinh bột + I₂ → hợp chất màu xanh tím','good'); }
+  if(c.starch>0&&c.I2>0&&!fx.si){ fx.si=1; BENCH.note('Dung dịch chuyển màu xanh tím: iodine nhận biết tinh bột.|tinh bột + I₂ → hợp chất màu xanh tím','good'); }
   return any; }
 /* ---- vẽ dụng cụ chứa ---- */
 /* giai đoạn 5, đợt 3: viền thủy tinh trong (mép dày, vệt phản quang, miệng loe, mỏ rót của cốc) – theo docs/thi-nghiem/QUY-CHUAN-HINH-ANH.md */
@@ -147,7 +147,7 @@ function vessel(c,o,s,kind){ if(window.CHEM&&CHEM.v3) return CHEM.v3(c,o,s,kind)
 /* ---------- đăng ký ---------- */
 window.CHEM={vessel:vessel,bottle:bottle,SP:SP,RX:RX,NORX:NORX,T:T,G:G,R:R,pH:pH,color:color,heated:heated,react:react};
 BENCH.reg('hoa',{n:'Hóa học',T:T,
- cats:[{n:'Dụng cụ chứa',items:['beaker','tube','flask']},{n:'Dụng cụ đun và giá đỡ',items:['lamp','rack']},{n:'Axit',items:['HCl','H2SO4','HNO3','AcOH']},{n:'Bazơ',items:['NaOH','KOH','CaOH2']},
+ cats:[{n:'Dụng cụ chứa',items:['beaker','tube','flask']},{n:'Dụng cụ đun và giá đỡ',items:['lamp','rack']},{n:'Acid',items:['HCl','H2SO4','HNO3','AcOH']},{n:'Bazơ',items:['NaOH','KOH','CaOH2']},
        {n:'Muối',items:['NaCl','CuSO4','FeCl3','AgNO3','BaCl2','Na2CO3','NaHCO3','NaHCO3s','Na2SO4','CaCl2','NH4Cl','KMnO4']},{n:'Kim loại',items:['Zn','Fe','Mg','Cu','Na']},{n:'Oxit và chất khác',items:['CaCO3','CaO','starch','I2','water']},
        {n:'Chất chỉ thị',items:['quy','pp']},{n:'Dụng cụ thử khí',items:['splint','litmus']}],
  tip:'Kéo hóa chất (khung nét đứt) thả vào cốc hoặc ống nghiệm. Đặt ống nghiệm ngay trên đèn cồn để đun.',
@@ -156,7 +156,7 @@ BENCH.reg('hoa',{n:'Hóa học',T:T,
  drop(s,t,o){ const tp=T[t]; s.x.fx=s.x.fx||{}; s.x.gas=s.x.gas||{};
    if(tp.tool){ const g=s.x.gas[o.id], recent=g&&s.time-g.t<40;
      if(t==='splint') return !recent?'Que đóm vẫn cháy bình thường: chưa có khí đặc biệt thoát ra.':{O2:'Que đóm bùng cháy mạnh: khí thoát ra là O₂, khí duy trì sự cháy.',H2:'Có tiếng nổ nhỏ lách tách: khí H₂ cháy trong không khí.',CO2:'Que đóm tắt: khí CO₂ không duy trì sự cháy.',NH3:'Que đóm tắt.',NO:'Que đóm tắt; khí hóa nâu ngoài không khí.',SO2:'Que đóm tắt; khí có mùi hắc.',C2H4:'Khí cháy với ngọn lửa sáng.',C2H2:'Khí cháy với ngọn lửa sáng, nhiều muội than.'}[g.g]||'Que đóm tắt.';
-     return !recent?'Giấy quỳ ẩm không đổi màu.':g.g==='SO2'?'Giấy quỳ ẩm hóa đỏ: SO₂ là oxit axit.':g.g==='CH3NH2'?'Giấy quỳ ẩm hóa xanh: metylamin có tính bazơ.':g.g==='NH3'?'Giấy quỳ ẩm hóa xanh: khí NH₃ có tính bazơ.':g.g==='CO2'?'Giấy quỳ ẩm chuyển hồng nhạt: CO₂ tan trong nước tạo axit yếu.':'Giấy quỳ ẩm không đổi màu.'; }
+     return !recent?'Giấy quỳ ẩm không đổi màu.':g.g==='SO2'?'Giấy quỳ ẩm hóa đỏ: SO₂ là oxit acid.':g.g==='CH3NH2'?'Giấy quỳ ẩm hóa xanh: metylamin có tính bazơ.':g.g==='NH3'?'Giấy quỳ ẩm hóa xanh: khí NH₃ có tính bazơ.':g.g==='CO2'?'Giấy quỳ ẩm chuyển hồng nhạt: CO₂ tan trong nước tạo acid yếu.':'Giấy quỳ ẩm không đổi màu.'; }
    /* lượng mỗi lần thả: 1 giọt (0,05 mL, chỉ với chất lỏng), lượng chuẩn của chất (×1) hoặc ×5; nhật kí ghi số thứ tự lần thêm vào từng dụng cụ */
    const md=o.p&&o.p.mult, drop1=md==='g'&&tp.vol>0, mult=drop1?0.05/tp.vol:(+md||1), cap=T[o.t].cap, v=(o.c.__vol||0)+tp.vol*mult; if(v>cap+1e-9){ toast('Dụng cụ đã đầy. Hãy đổ bớt hoặc dùng dụng cụ lớn hơn.'); return null; }
    const sq=(o.c.__seq||0)+1; o.c.__seq=sq; o.c.__vol=v; for(const k in tp.add) o.c[k]=(o.c[k]||0)+tp.add[k]*mult; BENCH.note('Lần '+sq+': thêm '+lc(tp.n)+(tp.vol?' ('+(drop1?'1 giọt, 0,05 mL':vn(tp.vol*mult,1)+' mL')+')':'')+' vào '+lc(T[o.t].n)+'.');

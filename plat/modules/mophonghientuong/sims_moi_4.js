@@ -127,7 +127,7 @@ const SUBL={NaCl:'NaCl (muối ăn)',MgO:'MgO',KCl:'KCl',H2:'H₂',Cl2:'Cl₂',O
 KM4.lk=k=>{ const s=SUB[k], dEN=abs(ELN[s.a]-ELN[s.b]); const type=dEN>=1.7?'ion':dEN>=0.4?'phancuc':'kpc'; const sig=s.kind==='ion'?0:(s.n||1), pi=s.kind==='ion'?0:(s.ord-1)*(s.n||1); return {dEN:dEN,type:type,sig:sig,pi:pi,pairs:s.pairs||0,tr:s.tr||0,bp:s.bp,hb:!!s.hb}; };
 const LKS=['Các nguyên tử riêng rẽ','Electron dịch chuyển hoặc dùng chung','Liên kết hình thành'];
 R({ id:'hoa.nt.lien-ket', time:'stage', stages:LKS, tscale:1,
-  q:'Vì sao natri và clo “dính” chặt với nhau thành muối ăn rắn, còn hai nguyên tử hydrogen kết hợp thành khí H₂?',
+  q:'Vì sao natri và chlorine “dính” chặt với nhau thành muối ăn rắn, còn hai nguyên tử hydrogen kết hợp thành khí H₂?',
   levels:[{k:'K7',l:'KHTN 7'},{k:'H10',l:'Hóa học 10'}],
   params:[{k:'s',l:'Chất',opts:Object.keys(SUB).map(k=>[k,SUBL[k]]),def:'NaCl',reset:true}],
   qty:{dEN:{l:'Hiệu độ âm điện Δχ',dec:2},kind:{l:'Loại liên kết'},pairs:{l:'Số cặp electron dùng chung',dec:0},tr:{l:'Số electron nhường – nhận',dec:0},sp:{l:'Liên kết σ, π'},bp:{l:'Nhiệt độ sôi',u:'°C',dec:0}},
@@ -159,7 +159,7 @@ R({ id:'hoa.nt.lien-ket', time:'stage', stages:LKS, tscale:1,
     if(lv.k==='H10'){ L.push({t:T('Hiệu độ âm điện Δχ = {d}: {k}.',{d:vn(r.dEN,2),k:T(d.kind).toLowerCase()})}); if(s.kind!=='ion') L.push({t:T('Có {s} liên kết σ và {p} liên kết π: liên kết σ do các AO xen phủ trục, liên kết π do xen phủ bên.',{s:r.sig,p:r.pi})});
       L.push({t:s.kind==='ion'?T('Chất ion tạo mạng tinh thể, lực hút giữa các ion rất mạnh nên nhiệt độ nóng chảy, nhiệt độ sôi rất cao ({b}).',{b:ctx.f('bp',r.bp)}):r.hb?T('Giữa các phân tử có liên kết hydrogen nên nhiệt độ sôi ({b}) cao hơn hẳn các chất cùng cỡ phân tử.',{b:ctx.f('bp',r.bp)}):T('Giữa các phân tử chỉ có tương tác van der Waals yếu nên nhiệt độ sôi thấp ({b}).',{b:ctx.f('bp',r.bp)})}); }
     return L; },
-  poe:[{q:'Trong phân tử NaCl, giữa natri và clo có điều gì xảy ra với electron?',opts:[['nhuong','Na nhường 1 electron cho Cl'],['chung','Na và Cl dùng chung một cặp electron'],['khong','Không có electron nào dịch chuyển']],ans:'nhuong',need:0,why:'Na là kim loại có 1 electron lớp ngoài cùng, dễ nhường; Cl là phi kim có 7 electron lớp ngoài cùng, dễ nhận: tạo ion Na⁺ và Cl⁻ hút nhau.',mis:'Mọi liên kết đều là dùng chung electron.'}],
+  poe:[{q:'Trong phân tử NaCl, giữa natri và chlorine có điều gì xảy ra với electron?',opts:[['nhuong','Na nhường 1 electron cho Cl'],['chung','Na và Cl dùng chung một cặp electron'],['khong','Không có electron nào dịch chuyển']],ans:'nhuong',need:0,why:'Na là kim loại có 1 electron lớp ngoài cùng, dễ nhường; Cl là phi kim có 7 electron lớp ngoài cùng, dễ nhận: tạo ion Na⁺ và Cl⁻ hút nhau.',mis:'Mọi liên kết đều là dùng chung electron.'}],
   apply:{t:'Nhiệt độ sôi của một số chất (°C).',table:{cols:['Chất','Loại liên kết','Nhiệt độ sôi (°C)'],rows:['NaCl','HCl','H2O','CH4','N2'].map(k=>[SUBL[k],KM4.lk(k).type==='ion'?T('ion'):T('cộng hóa trị'),vn(SUB[k].bp,0)])},
     q:'Vì sao nước (H₂O) sôi ở 100 °C còn methane (CH₄) có phân tử cùng cỡ lại sôi ở −161 °C?',opts:[['a','Giữa các phân tử nước có liên kết hydrogen'],['b','Phân tử nước nặng hơn rất nhiều'],['c','Nước là chất ion']],ans:'a',
     why:'Liên kết hydrogen giữa các phân tử H₂O mạnh hơn nhiều tương tác van der Waals giữa các phân tử CH₄ nên cần nhiều năng lượng hơn để tách các phân tử nước.'},
@@ -167,7 +167,7 @@ R({ id:'hoa.nt.lien-ket', time:'stage', stages:LKS, tscale:1,
 });
 
 /* ================= 5. Acid, base, thang pH, sự điện li ================= */
-const SOL={hcl:{l:'HCl (acid mạnh)',t:'sa'},ch3cooh:{l:'CH₃COOH (giấm, acid yếu)',t:'wa',K:1.75e-5},naoh:{l:'NaOH (base mạnh)',t:'sb'},nh3:{l:'NH₃ (base yếu)',t:'wb',K:1.8e-5},nacl:{l:'NaCl (muối)',t:'salt'},duong:{l:'Đường saccarozơ',t:'non'},nuoc:{l:'Nước cất',t:'water'}};
+const SOL={hcl:{l:'HCl (acid mạnh)',t:'sa'},ch3cooh:{l:'CH₃COOH (giấm, acid yếu)',t:'wa',K:1.75e-5},naoh:{l:'NaOH (base mạnh)',t:'sb'},nh3:{l:'NH₃ (base yếu)',t:'wb',K:1.8e-5},nacl:{l:'NaCl (muối)',t:'salt'},duong:{l:'Đường saccharose',t:'non'},nuoc:{l:'Nước cất',t:'water'}};
 const LAM={H:35,OH:19.8,Na:5,Cl:7.6,Ac:4.1,NH4:7.3};
 KM4.ab=(k,C)=>{ const s=SOL[k]; let H=1e-7, alpha=null, ions=0, kap=0;
   if(s.t==='sa'){ H=C; alpha=1; kap=C*(LAM.H+LAM.Cl); }
@@ -203,7 +203,7 @@ R({ id:'hoa.td.acid-base-dien-li', q:'Vì sao giấm có vị chua và làm gi�
   card:(p,d,lv,ctx)=>K.card([esc(T('Acid tạo ra ion H⁺ trong nước; base tạo ra ion OH⁻'))+' · pH < 7: '+esc(T('acid'))+'; pH = 7: '+esc(T('trung tính'))+'; pH > 7: '+esc(T('base'))].concat(lv.k==='H11'?['pH = −lg[H⁺] = '+ctx.n('pH',d.pH),'α = '+esc(T('số phân tử phân li / tổng số phân tử'))+' = '+ctx.f('alpha',d.alpha)]:[])),
   explain(st,p,d,lv,ctx){ const s=SOL[p.k], L=[];
     L.push({t:d.loai==='Acid'?T('Dung dịch có môi trường acid (pH = {p} < 7): trong nước tạo ra ion H⁺, làm giấy chỉ thị chuyển sang màu đỏ, cam.',{p:ctx.n('pH',d.pH)}):d.loai==='Base'?T('Dung dịch có môi trường base (pH = {p} > 7): trong nước tạo ra ion OH⁻, làm giấy chỉ thị chuyển sang màu xanh.',{p:ctx.n('pH',d.pH)}):T('Dung dịch trung tính (pH = 7): giấy chỉ thị màu xanh lục.')});
-    if(lv.k==='H11'){ L.push({t:{sa:T('HCl là chất điện li mạnh: phân li hoàn toàn thành H⁺ và Cl⁻, nhiều ion nên dẫn điện tốt.'),wa:T('CH₃COOH là chất điện li yếu: chỉ khoảng {a} phân tử phân li thành ion nên dẫn điện yếu, pH cao hơn HCl cùng nồng độ.',{a:ctx.f('alpha',d.alpha)}),sb:T('NaOH là chất điện li mạnh, phân li hoàn toàn thành Na⁺ và OH⁻.'),wb:T('NH₃ là base yếu: nhận H⁺ của nước (thuyết Brønsted – Lowry), chỉ khoảng {a} tạo thành ion NH₄⁺ và OH⁻.',{a:ctx.f('alpha',d.alpha)}),salt:T('NaCl là chất điện li mạnh nhưng không tạo H⁺ hay OH⁻: dung dịch trung tính mà vẫn dẫn điện.'),non:T('Saccarozơ là chất không điện li: tan trong nước nhưng không tạo ion nên không dẫn điện.'),water:T('Nước nguyên chất phân li rất ít ([H⁺] = 10⁻⁷ M) nên hầu như không dẫn điện.')}[s.t]});
+    if(lv.k==='H11'){ L.push({t:{sa:T('HCl là chất điện li mạnh: phân li hoàn toàn thành H⁺ và Cl⁻, nhiều ion nên dẫn điện tốt.'),wa:T('CH₃COOH là chất điện li yếu: chỉ khoảng {a} phân tử phân li thành ion nên dẫn điện yếu, pH cao hơn HCl cùng nồng độ.',{a:ctx.f('alpha',d.alpha)}),sb:T('NaOH là chất điện li mạnh, phân li hoàn toàn thành Na⁺ và OH⁻.'),wb:T('NH₃ là base yếu: nhận H⁺ của nước (thuyết Brønsted – Lowry), chỉ khoảng {a} tạo thành ion NH₄⁺ và OH⁻.',{a:ctx.f('alpha',d.alpha)}),salt:T('NaCl là chất điện li mạnh nhưng không tạo H⁺ hay OH⁻: dung dịch trung tính mà vẫn dẫn điện.'),non:T('Saccharose là chất không điện li: tan trong nước nhưng không tạo ion nên không dẫn điện.'),water:T('Nước nguyên chất phân li rất ít ([H⁺] = 10⁻⁷ M) nên hầu như không dẫn điện.')}[s.t]});
       if(s.t==='sa'||s.t==='wa') L.push({t:T('Theo thuyết Brønsted – Lowry, acid là chất cho proton H⁺.')}); }
     else L.push({t:d.kap>0.02?T('Dung dịch có ion nên dẫn điện, đèn sáng.'):T('Dung dịch không có (hoặc gần như không có) ion nên không dẫn điện.')});
     return L; },

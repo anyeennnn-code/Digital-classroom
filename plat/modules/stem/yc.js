@@ -91,7 +91,7 @@ BENCH.yc('stem',{
  'Hộp cách âm: định luật khối lượng, giảm 30 dB':E('Vật lí 11 – Sóng âm, cường độ âm, mức cường độ âm','Đo mức cường độ âm trong và ngoài hộp, tính độ giảm âm theo khối lượng mặt vỏ.',
   'Vận dụng được mức cường độ âm L = 10·lg(I/I₀); giải thích được định luật khối lượng trong cách âm.','Thiết kế được vỏ hộp có độ giảm âm từ 30 dB.'),
  'Bộ lọc nước nhiễm phèn: độ trong và lưu lượng':E('Hóa học 11 – Cân bằng trong dung dịch, pH; Hóa học 10 – Phản ứng; Công nghệ','Đo độ đục, pH, độ dẫn điện và lưu lượng nước sau lọc; giải thích vai trò lớp đá vôi với nước nhiễm phèn.',
-  'Viết được phương trình phản ứng trung hòa axit của đá vôi; giải thích được ý nghĩa của pH và độ dẫn điện của nước.','Cân đối được độ dày các lớp lọc để đạt đồng thời độ đục ≤ 1 NTU và lưu lượng từ 5 L/giờ.'),
+  'Viết được phương trình phản ứng trung hòa acid của đá vôi; giải thích được ý nghĩa của pH và độ dẫn điện của nước.','Cân đối được độ dày các lớp lọc để đạt đồng thời độ đục ≤ 1 NTU và lưu lượng từ 5 L/giờ.'),
  'Máng nghiêng: gia tốc và hệ số cản lăn':E('Vật lí 10 – Chuyển động biến đổi đều, định luật II Newton, lực ma sát','Ghi quãng đường theo thời gian bằng cảm biến, tính gia tốc từ s = ½·a·t² và hệ số cản lăn μ.',
   'Vận dụng được định luật II Newton trên mặt phẳng nghiêng: a = g(sin α − μ·cos α).','So sánh được hệ số cản lăn của các loại bánh, khi có và không có ổ bi.'),
  'Lực kế lò xo 1 kg theo định luật Hooke':E('Vật lí 10 – Biến dạng của vật rắn, định luật Hooke','Đo độ giãn theo khối lượng treo, vẽ đồ thị F theo Δℓ, xác định độ cứng k và giới hạn đàn hồi.',

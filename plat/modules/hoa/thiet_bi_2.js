@@ -53,17 +53,17 @@ Object.keys(T).forEach(k=>{ const tp=T[k]; if(tp.kind==='subst'&&!tp.tool&&tp.ad
 const VA=(t)=>!!T[t].add||T[t].tool;
 T.rflask={n:'Bình cầu không nhánh đáy tròn 250 mL',kind:'equip',w:110,h:160,cap:250,accepts:VA,spec:'Φ84 mm, cao 130 mm, cổ dài 65 mm',d:'Đựng hóa chất khi đun nóng; đặt trên đèn cồn có lưới tản nhiệt.',draw:(c,o,s)=>C.vessel(c,o,s,'rflask')};
 /* ---------- kẹp gỗ ---------- */
-T.holder={n:'Kẹp ống nghiệm bằng gỗ',kind:'equip',w:130,h:30,spec:'Kẹp ở khoảng 1/3 ống nghiệm tính từ miệng',d:'Kẹp ống nghiệm khi đun: kẹp ở khoảng 1/3 chiều dài ống tính từ miệng, cầm vào cán, không để ngón tay lên chỗ bấm.',
+T.holder={n:'Kẹp ống nghiệm bằng gỗ',kind:'equip',w:130,h:30,spec:'Bằng gỗ hoặc kim loại, kẹp được ống nghiệm Φ16 – 24 mm',d:'Kẹp ống nghiệm khi đun: kẹp ở khoảng 1/3 chiều dài ống tính từ miệng, cầm vào cán, không để ngón tay lên chỗ bấm.',
   draw(c){ wood(c,-60,-4,80,8); c.fillStyle='#8E8E8E'; A.rr(c,18,-7,12,14,2); c.fill(); c.strokeStyle='#5A5A5A'; c.lineWidth=1.2; c.beginPath(); c.moveTo(24,-6); c.quadraticCurveTo(46,-14,62,-6); c.moveTo(24,6); c.quadraticCurveTo(46,14,62,6); c.stroke(); c.fillStyle='#C9A170'; c.beginPath(); c.moveTo(30,-5); c.lineTo(62,-9); c.lineTo(62,-3); c.lineTo(30,-1); c.closePath(); c.fill(); c.beginPath(); c.moveTo(30,5); c.lineTo(62,9); c.lineTo(62,3); c.lineTo(30,1); c.closePath(); c.fill(); }};
 /* ---------- phễu lọc + giấy lọc ---------- */
-T.funnel={n:'Phễu lọc thủy tinh cuống ngắn và giấy lọc',kind:'equip',w:100,h:130,spec:'Φ80 mm, cuống Φ10 mm dài 20 mm; giấy lọc Φ120 mm',d:'Đặt phễu ngay trên một cốc hoặc bình hứng. Bấm “Lọc hỗn hợp” để rót hỗn hợp ở dụng cụ gần nhất qua giấy lọc: chất rắn không tan nằm lại trên giấy lọc, dung dịch chảy xuống dụng cụ hứng.',
+T.funnel={n:'Phễu lọc thủy tinh cuống ngắn và giấy lọc',kind:'equip',w:100,h:130,spec:'Φ80 mm, dài 90 mm; giấy lọc Φ110 mm (THPT), Φ120 mm (THCS)',d:'Đặt phễu ngay trên một cốc hoặc bình hứng. Bấm “Lọc hỗn hợp” để rót hỗn hợp ở dụng cụ gần nhất qua giấy lọc: chất rắn không tan nằm lại trên giấy lọc, dung dịch chảy xuống dụng cụ hứng.',
   draw(c,o){ const res=Object.keys(o.c||{}).filter(k=>C.SP[k]&&C.SP[k].st==='s'&&o.c[k]>1e-6);
     A.glass(c,()=>{ c.beginPath(); c.moveTo(-42,-50); c.lineTo(42,-50); c.lineTo(5,8); c.lineTo(5,60); c.lineTo(-5,60); c.lineTo(-5,8); c.closePath(); },[-42,-50,84,110]);
     c.fillStyle='rgba(250,250,245,.92)'; c.beginPath(); c.moveTo(-36,-46); c.lineTo(36,-46); c.lineTo(0,4); c.closePath(); c.fill(); c.strokeStyle='rgba(0,0,0,.18)'; c.lineWidth=0.8; c.beginPath(); c.moveTo(0,-46); c.lineTo(0,4); c.stroke(); /* giấy lọc gấp tư */
     if(res.length){ c.fillStyle=C.SP[res[0]].col; c.globalAlpha=.85; c.beginPath(); c.moveTo(-14,-16); c.lineTo(14,-16); c.lineTo(0,2); c.closePath(); c.fill(); c.globalAlpha=1; }
     if(!o.icon&&res.length){ c.fillStyle=css('--muted'); c.font='11px '+css('--f-body'); c.textAlign='center'; c.fillText(I18N.t('Chất rắn trên giấy lọc'),0,78); } }};
 /* ---------- tủ hút ---------- */
-T.hood={n:'Tủ hút khí độc',kind:'equip',w:360,h:300,shadow:false,p:{on:true},props:[{k:'on',l:'Bật quạt hút',type:'bool'}],spec:'Có quạt hút, lọc than hoạt tính; cửa kính kéo',d:'Đặt dụng cụ vào trong tủ hút (khung kính) và bật quạt trước khi làm thí nghiệm có khí độc: nước clo, nước brom, axit nitric tác dụng với kim loại.',
+T.hood={n:'Tủ hút khí độc',kind:'equip',w:360,h:300,shadow:false,p:{on:true},props:[{k:'on',l:'Bật quạt hút',type:'bool'}],spec:'Có quạt hút, lọc than hoạt tính; cửa kính kéo',d:'Đặt dụng cụ vào trong tủ hút (khung kính) và bật quạt trước khi làm thí nghiệm có khí độc: nước chlorine, nước bromine, nitric acid tác dụng với kim loại.',
   draw(c,o,s){ const t=(s&&s.time)||0, on=o.p&&o.p.on; c.save(); c.fillStyle=dk()?'rgba(40,48,58,.55)':'rgba(220,226,232,.45)'; c.fillRect(-180,-150,360,300); c.strokeStyle=dk()?'#9AA6B4':'#5E6A78'; c.lineWidth=6; c.strokeRect(-177,-147,354,294);
     c.fillStyle=dk()?'#39424E':'#C9D0D8'; c.fillRect(-180,-150,360,34); c.fillStyle=on?'#3DBE5A':'#7B8590'; c.beginPath(); c.arc(150,-133,6,0,7); c.fill();
     c.fillStyle=dk()?'#E6ECF2':'#1F2A36'; c.font='600 12px '+css('--f-body'); c.textAlign='left'; c.textBaseline='middle'; if(!o.icon) c.fillText(I18N.t(on?'Tủ hút – quạt đang chạy':'Tủ hút – quạt tắt'),-168,-133);
@@ -88,5 +88,5 @@ const TOXIC=['Cl2w','Br2w','HNO3'];
 const inHood=(s,o)=>s.items.some(h=>h.t==='hood'&&h.bench===o.bench&&h.p&&h.p.on&&Math.abs(o.x-h.x)<170&&o.y>h.y-110&&o.y<h.y+150);
 if(window.LABFLOW) LABFLOW.rules('hoa',[{id:'hood',l:'Làm thí nghiệm có khí độc ngoài tủ hút',key:ev=>ev.target?ev.target.id:'',
   test:(s,ev)=>ev.k==='drop'&&TOXIC.indexOf(ev.t)>=0&&ev.target&&(ev.t!=='HNO3'||['Cu','Fe','Zn','Mg'].some(k=>(ev.target.c||{})[k]>0))&&s.items.some(h=>h.t==='hood'&&h.bench===ev.target.bench)&&!inHood(s,ev.target),
-  m:'Bạn làm thí nghiệm sinh khí độc ở ngoài tủ hút đang chạy.',why:'Clo, brom, khí NO₂ (từ HNO₃ tác dụng với kim loại) độc, gây tổn thương đường hô hấp. Đặt dụng cụ vào trong tủ hút và bật quạt hút trước khi cho hóa chất.'}]);
+  m:'Bạn làm thí nghiệm sinh khí độc ở ngoài tủ hút đang chạy.',why:'Chlorine, bromine, khí NO₂ (từ HNO₃ tác dụng với kim loại) độc, gây tổn thương đường hô hấp. Đặt dụng cụ vào trong tủ hút và bật quạt hút trước khi cho hóa chất.'}]);
 })();

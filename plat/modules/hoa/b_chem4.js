@@ -14,7 +14,7 @@ const TASK={
  nacl10:{n:'Pha 100 g dung dịch NaCl 10 %',k:'pct',f:'NaCl',M:58.5,mdd:100,C:10,col:'rgba(220,230,240,.55)'},
  nacl09:{n:'Pha 200 g nước muối sinh lí NaCl 0,9 %',k:'pct',f:'NaCl',M:58.5,mdd:200,C:0.9,col:'rgba(220,230,240,.55)'},
  cuso4:{n:'Pha 100 mL dung dịch CuSO₄ 0,1 M (từ CuSO₄·5H₂O)',k:'cm',f:'CuSO₄·5H₂O',M:250,V:100,C:0.1,col:'rgba(61,139,217,.55)'},
- sug:{n:'Pha 250 mL dung dịch đường saccarozơ 0,2 M',k:'cm',f:'C₁₂H₂₂O₁₁',M:342,V:250,C:0.2,col:'rgba(240,236,220,.6)'},
+ sug:{n:'Pha 250 mL dung dịch đường saccharose 0,2 M',k:'cm',f:'C₁₂H₂₂O₁₁',M:342,V:250,C:0.2,col:'rgba(240,236,220,.6)'},
  dil:{n:'Pha loãng: từ dung dịch NaCl 1 M pha 100 mL dung dịch NaCl 0,2 M',k:'dil',f:'NaCl 1 M',C0:1,V:100,C:0.2,col:'rgba(220,230,240,.55)'}
 };
 const need=t=>t.k==='pct'?t.mdd*t.C/100:t.k==='cm'?t.C*t.V/1000*t.M:t.C*t.V/t.C0;   // g chất tan, hoặc mL dung dịch đặc
@@ -60,14 +60,14 @@ H.ddc={own:true,tip:'Chọn nhiệm vụ pha chế ở khung Thuộc tính; tín
 /* ================= VẬT LIỆU POLYMER ================= */
 const MATS={
  pe:['Màng PE (túi ni lông)','#E8F0F6','Nhựa nhiệt dẻo'], pvc:['Ống nhựa PVC','#D8DEE6','Nhựa nhiệt dẻo'], ps:['Nhựa PS (hộp xốp)','#FAFAF5','Nhựa nhiệt dẻo'],
- pf:['Nhựa phenol – fomanđehit (vỏ ổ cắm điện)','#4A3426','Nhựa nhiệt rắn'], rub:['Cao su lưu hóa (dây chun)','#C9A270','Vật liệu đàn hồi'],
+ pf:['Nhựa phenol formaldehyde (vỏ ổ cắm điện)','#4A3426','Nhựa nhiệt rắn'], rub:['Cao su lưu hóa (dây chun)','#C9A270','Vật liệu đàn hồi'],
  silk:['Tơ tằm','#F4EBD6','Tơ thiên nhiên (protein)'], cot:['Sợi bông','#FFFFFF','Tơ thiên nhiên (xenlulozơ)'], nyl:['Tơ nilon-6,6','#EEF2F4','Tơ tổng hợp (poliamit)']
 };
-const TESTS=[['heat','Hơ nóng'],['burn','Đốt'],['acet','Ngâm axeton'],['naoh','Đun với dung dịch NaOH'],['pull','Kéo giãn']];
+const TESTS=[['heat','Hơ nóng'],['burn','Đốt'],['acet','Ngâm acetone'],['naoh','Đun với dung dịch NaOH'],['pull','Kéo giãn']];
 const OBS={
  pe:{heat:'Mềm ra, chảy dẻo; để nguội lại rắn: nhựa nhiệt dẻo.',burn:'Cháy, chảy thành giọt, mùi giống nến (parafin).',acet:'Không tan.',naoh:'Không thay đổi: bền với kiềm.',pull:'Giãn ra rồi đứt, không co lại.'},
  pvc:{heat:'Mềm ra, uốn được; nguội lại rắn: nhựa nhiệt dẻo.',burn:'Khó cháy, khói đen, mùi xốc (có khí HCl), ngọn lửa viền xanh lục.',acet:'Phồng nhẹ, hầu như không tan.',naoh:'Hầu như không thay đổi.',pull:'Cứng, không giãn.'},
- ps:{heat:'Co lại, mềm và chảy: nhựa nhiệt dẻo.',burn:'Cháy, nhiều muội đen, mùi thơm hắc.',acet:'Tan, co rút nhanh (polistiren tan trong axeton).',naoh:'Không thay đổi.',pull:'Giòn, gãy vụn.'},
+ ps:{heat:'Co lại, mềm và chảy: nhựa nhiệt dẻo.',burn:'Cháy, nhiều muội đen, mùi thơm hắc.',acet:'Tan, co rút nhanh (polistiren tan trong acetone).',naoh:'Không thay đổi.',pull:'Giòn, gãy vụn.'},
  pf:{heat:'Không mềm, không chảy; nung mạnh thì cháy thành than: nhựa nhiệt rắn.',burn:'Khó cháy, cháy thành than, mùi phenol.',acet:'Không tan.',naoh:'Không thay đổi rõ.',pull:'Rất cứng, không giãn.'},
  rub:{heat:'Mềm hơn nhưng không chảy (cao su lưu hóa có cầu nối –S–S–).',burn:'Cháy, khói đen, mùi khét của lưu huỳnh.',acet:'Phồng lên, không tan.',naoh:'Không thay đổi.',pull:'Giãn dài rồi co lại gần như ban đầu: tính đàn hồi.'},
  silk:{heat:'Không chảy, sợi co lại.',burn:'Cháy chậm, mùi khét như tóc cháy, tro vón cục dễ bóp vụn (protein).',acet:'Không tan.',naoh:'Bị thủy phân, sợi yếu và tan dần (liên kết peptit kém bền trong kiềm).',pull:'Bền, giãn ít.'},
@@ -75,7 +75,7 @@ const OBS={
  nyl:{heat:'Co lại và chảy thành giọt: polime nhiệt dẻo.',burn:'Cháy chảy thành giọt nóng, mùi cần tây; giọt nguội cứng.',acet:'Không tan.',naoh:'Đun lâu bị thủy phân một phần (liên kết amit).',pull:'Bền, giãn nhiều.'}
 };
 Object.assign(T,{
- poly:{n:'Mẫu vật liệu polymer và dụng cụ thử',kind:'equip',w:360,h:260,d:'Mẫu vật liệu, đèn cồn, kẹp, cốc axeton, cốc dung dịch NaOH. Chọn mẫu rồi bấm thử nghiệm ở khung bên phải; ghi hiện tượng để phân loại vật liệu.',p:{mat:'pe'},
+ poly:{n:'Mẫu vật liệu polymer và dụng cụ thử',kind:'equip',w:360,h:260,d:'Mẫu vật liệu, đèn cồn, kẹp, cốc acetone, cốc dung dịch NaOH. Chọn mẫu rồi bấm thử nghiệm ở khung bên phải; ghi hiện tượng để phân loại vật liệu.',p:{mat:'pe'},
   props:[{k:'mat',l:'Mẫu vật liệu',type:'select',o:Object.keys(MATS).map(k=>[k,MATS[k][0]])}],
   draw(c,o,s){ const M=MATS[o.p.mat], last=((s&&s.x.last_pl)||{})[o.id]; c.fillStyle=M[1]; c.strokeStyle='rgba(0,0,0,.35)'; c.lineWidth=1.2;
    if(o.p.mat==='silk'||o.p.mat==='cot'||o.p.mat==='nyl'){ c.strokeStyle=M[1]==='#FFFFFF'?'#BFC7D1':'#B9AE8E'; c.lineWidth=2; for(let i=0;i<6;i++){ c.beginPath(); c.moveTo(-140,-40+i*6); c.bezierCurveTo(-100,-60+i*6,-60,-20+i*6,-20,-40+i*6); c.stroke(); } }
@@ -83,7 +83,7 @@ Object.assign(T,{
    else { c.fillRect(-140,-60,120,40); c.strokeRect(-140,-60,120,40); }
    c.fillStyle='#BFC7D1'; c.fillRect(30,40,40,50); c.fillStyle='rgba(120,180,225,.4)'; c.fillRect(31,60,38,29); c.fillStyle='#D9D4C7'; c.fillRect(90,40,40,50); c.fillStyle='rgba(240,236,220,.6)'; c.fillRect(91,60,38,29);
    c.fillStyle='#6B7280'; c.fillRect(-120,40,40,46); c.fillStyle='#E9A23B'; c.beginPath(); c.moveTo(-100,40); c.quadraticCurveTo(-112,22,-100,4); c.quadraticCurveTo(-88,22,-100,40); c.fill();
-   if(!o.icon){ c.fillStyle=css('--muted'); c.font='10px '+css('--f-body'); c.textAlign='center'; c.fillText('đèn cồn',-100,104); c.fillText('axeton',50,104); c.fillText('NaOH',110,104); c.fillText(M[0],-80,-72); } }}
+   if(!o.icon){ c.fillStyle=css('--muted'); c.font='10px '+css('--f-body'); c.textAlign='center'; c.fillText('đèn cồn',-100,104); c.fillText('acetone',50,104); c.fillText('NaOH',110,104); c.fillText(M[0],-80,-72); } }}
 });
 H.pl={own:true,tip:'Chọn mẫu vật liệu ở khung Thuộc tính; bấm từng thử nghiệm ở khung bên phải và ghi hiện tượng vào bảng.',
  panel(s,el,light){ if(light) return; const L=its(s,'pl','poly'); if(!L.length){ el.innerHTML='<h3>Polymer, vật liệu</h3><p class="hint">Mở mẫu “Tính chất của vật liệu polymer”.</p>'; return; }
@@ -116,6 +116,6 @@ T.poly.w=460; T.poly.h=300; T.poly.ownShadow=true; T.poly.draw=function(c,o,s){ 
   if(k==='silk'||k==='cot'||k==='nyl'){ for(let i=0;i<46;i++){ const a=i*.61; c.strokeStyle=k==='silk'?(i%2?'#F4E7B8':'#CDB87A'):k==='cot'?(i%2?'#FFFFFF':'#D3D7DB'):(i%2?'#F8FBFF':'#AFC3D8'); c.lineWidth=k==='cot'?2.4:1.3; c.beginPath(); c.moveTo(-62+Math.sin(a)*8,(i%12)*1.7-10); c.bezierCurveTo(-26,-18+Math.sin(a*2)*10,26,16+Math.cos(a)*9,62+Math.cos(a)*8,(i%11)*1.8-10); c.stroke(); } }
   else if(k==='rub'){ const w=last==='pull'?82:50; c.strokeStyle='rgba(30,14,6,.9)'; c.lineWidth=12; V.el(c,0,0,w,14); c.stroke(); c.strokeStyle=M[1]; c.lineWidth=9; c.stroke(); c.strokeStyle='rgba(255,255,255,.35)'; c.lineWidth=2; V.el(c,-1,-2,w,14); c.stroke(); }
   else { c.beginPath(); c.moveTo(-66,-14); c.lineTo(58,-14); c.lineTo(72,14); c.lineTo(-80,14); c.closePath(); c.fillStyle=M[1]; c.fill(); c.fillStyle=V.lin(c,-70,-14,60,14,[[0,'rgba(255,255,255,.75)'],[.3,'rgba(255,255,255,.05)'],[.55,'rgba(255,255,255,.45)'],[.7,'rgba(255,255,255,0)'],[1,'rgba(0,0,0,.18)']]); c.fill(); c.strokeStyle='rgba(30,50,70,.55)'; c.lineWidth=1.2; c.stroke(); if(k==='pf'||k==='ps'||k==='pvc'){ c.fillStyle='rgba(20,30,40,.35)'; c.fillRect(-80,14,152,4); } }
-  c.restore(); c.restore(); V.ground(c,48,136,38); V.lamp(c,48,134,1.1,true,t); [[122,'rgba(196,220,240,.5)','axeton'],[194,'rgba(236,232,214,.6)','NaOH']].forEach(q=>{ V.ground(c,q[0],132,28); V.cyl(c,{x:q[0],t:66,b:134,a:29,lip:true,liq:q[1],lv:92}); if(!o.icon) V.txt(c,q[2],q[0],152,{s:12.5}); }); if(!o.icon){ V.txt(c,'đèn cồn',48,152,{s:12.5}); V.txt(c,M[0],-112,62,{s:14}); } };
+  c.restore(); c.restore(); V.ground(c,48,136,38); V.lamp(c,48,134,1.1,true,t); [[122,'rgba(196,220,240,.5)','acetone'],[194,'rgba(236,232,214,.6)','NaOH']].forEach(q=>{ V.ground(c,q[0],132,28); V.cyl(c,{x:q[0],t:66,b:134,a:29,lip:true,liq:q[1],lv:92}); if(!o.icon) V.txt(c,q[2],q[0],152,{s:12.5}); }); if(!o.icon){ V.txt(c,'đèn cồn',48,152,{s:12.5}); V.txt(c,M[0],-112,62,{s:14}); } };
 }
 })();

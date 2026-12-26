@@ -35,6 +35,6 @@
         "tests/t_gd3.js",
         "tests/t_gd4.js",
         "tests/t_gd7.js",
-        "tests/t_labcore.js", "tests/t_danhmuc.js", "tests/t_khoa.js", "tests/t_tulap.js", "tests/t_thinghiem_moi.js"
+        "tests/t_labcore.js", "tests/t_danhmuc.js", "tests/t_khoa.js", "tests/t_tulap.js", "tests/t_thinghiem_moi.js", "tests/t_thietbi.js"
     ]
 }

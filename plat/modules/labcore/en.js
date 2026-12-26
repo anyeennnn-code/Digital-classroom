@@ -202,3 +202,5 @@ I18N.add({'Thiết bị đã nối dây thì đứng yên.':'Wired equipment sta
 'Bài dựng sẵn chỉ đo và chỉnh thông số. Bấm “Lắp thêm thiết bị” nếu muốn thay đổi bộ thí nghiệm.':'In a ready-made lesson you can only measure and adjust settings. Click “Add equipment” to change the setup.','Đã mở phần lắp ráp: thêm, xóa thiết bị và nối dây được. Số liệu đã ghi vẫn giữ.':'Assembly is unlocked: you can add or remove equipment and wire it. Recorded data are kept.','Bài dựng sẵn':'Ready-made lesson','Đang lắp thêm':'Adding equipment'});
 I18N.addP([[/^Thí nghiệm ảo · (\d+) bài$/,'Virtual lab · $1 experiments']]);
 }
+
+I18N.add({'Theo danh mục thiết bị':'In the official equipment list','Khoảng chỉnh trong mô phỏng':'Adjustable in the simulation'});

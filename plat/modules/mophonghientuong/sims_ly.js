@@ -80,7 +80,7 @@ R({ id:'ly.truong.duong-suc-dien', q:'Đường sức điện của hai điện 
 
 /* 5. Chùm êlectron lệch trong tụ điện */
 const tuM=p=>{ const a=QE*p.U/(ME*p.d*1e-2), t=p.L*1e-2/(p.v0*1e6), y=0.5*a*t*t; return {a,t,y:y*100,hit:y*100>p.d/2,vy:a*t}; };
-R({ id:'ly.truong.electron-trong-tu', time:'cont', tscale:1e-9, q:'Êlectron bay vào giữa hai bản tụ điện thì quỹ đạo có dạng gì?',
+R({ id:'ly.truong.electron-trong-tu', time:'cont', tscale:1e-9, q:'Electron bay vào giữa hai bản tụ điện thì quỹ đạo có dạng gì?',
   params:[{k:'U',l:'Hiệu điện thế giữa hai bản',u:'V',min:0,max:200,step:5,def:60,dec:0},{k:'v0',l:'Vận tốc ban đầu (×10⁶)',u:'m/s',min:10,max:50,step:1,def:20,dec:0},{k:'L',l:'Chiều dài bản tụ',u:'cm',min:2,max:10,step:0.5,def:5,dec:1},{k:'d',l:'Khoảng cách hai bản',u:'cm',min:1,max:4,step:0.5,def:2,dec:1}],
   qty:{y:{l:'Độ lệch khi ra khỏi tụ',u:'cm',dec:3},a:{l:'Gia tốc',u:'m/s²',dec:0},t:{l:'Thời gian bay trong tụ',u:'s',dec:0}}, show:['y'], rec:{cols:['U','v0','y']}, sweep:{k:'U',vals:[20,40,60,80,100],l:'Quét U = 20 – 100 V'},
   model:{ init(){ return {t:0,x:0,y:0,done:false}; }, step(st,p,dt){ if(st.done) return; const m=tuM(p); st.t+=dt; const tt=Math.min(st.t,m.t*1.6); st.x=p.v0*1e6*tt*100; const inside=st.x<=p.L; const tin=Math.min(tt,m.t); st.y=0.5*m.a*tin*tin*100+(tt>m.t?m.vy*(tt-m.t)*100:0); if(st.y>p.d/2&&st.x<=p.L){ st.done=true; st.hit=true; } if(tt>=m.t*1.6) st.done=true; },
@@ -88,16 +88,16 @@ R({ id:'ly.truong.electron-trong-tu', time:'cont', tscale:1e-9, q:'Êlectron bay
   views:{ macro(c,W,H,st,p,d){ const m=tuM(p), sx=(W-80)/(p.L*1.6), sy=Math.min(sx*3,(H-60)/(p.d*1.5)), X=x=>40+x*sx, Y=y=>H/2+y*sy;
       c.fillStyle='#E03131'; c.fillRect(X(0),Y(-p.d/2)-6,p.L*sx,6); c.fillStyle='#1C7ED6'; c.fillRect(X(0),Y(p.d/2),p.L*sx,6); K.txt(c,'−',X(0)-12,Y(-p.d/2)-3,{w:700,s:16,c:'#E03131'}); K.txt(c,'+',X(0)-12,Y(p.d/2)+3,{w:700,s:16,c:'#1C7ED6'});
       c.strokeStyle=K.col(5); c.lineWidth=2; c.beginPath(); for(let i=0;i<=100;i++){ const x=st.x*i/100, tt=x/100/(p.v0*1e6), tin=Math.min(tt,m.t), y=0.5*m.a*tin*tin*100+(tt>m.t?m.vy*(tt-m.t)*100:0); i?c.lineTo(X(x),Y(Math.min(y,p.d/2))):c.moveTo(X(0),Y(0)); } c.stroke(); K.dot(c,X(st.x),Y(Math.min(st.y,p.d/2)),5,K.col(5)); K.txt(c,'e⁻',X(st.x)+8,Y(Math.min(st.y,p.d/2))-8,{w:700,c:K.col(5)});
-      K.seg(c,X(0),Y(0),X(p.L*1.6),Y(0),K.mut(),1,[4,4]); if(st.hit) K.txt(c,T('Êlectron đập vào bản dương'),W/2,24,{a:'center',w:700,c:K.col(2)}); } },
+      K.seg(c,X(0),Y(0),X(p.L*1.6),Y(0),K.mut(),1,[4,4]); if(st.hit) K.txt(c,T('Electron đập vào bản dương'),W/2,24,{a:'center',w:700,c:K.col(2)}); } },
   card:(p,d,lv,ctx)=>K.card(['F = eE = eU/d '+esc(T('hướng về bản dương'))+'; a = eU/(md)','x = v₀t; y = ½at² ⇒ '+esc(T('quỹ đạo parabol')),'y = eUL² / (2mdv₀²)']),
-  explain(st,p,d,lv,ctx){ return [{t:T('Lực điện không đổi vuông góc với vận tốc ban đầu (như trọng lực trong chuyển động ném ngang) nên quỹ đạo trong tụ là một nhánh parabol.')},{t:d.hit?T('Độ lệch lớn hơn nửa khoảng cách hai bản: êlectron đập vào bản dương. Giảm U hoặc tăng v₀.'):T('Ra khỏi tụ, êlectron lệch {y} về phía bản dương rồi chuyển động thẳng.',{y:ctx.f('y',d.y)})}]; },
+  explain(st,p,d,lv,ctx){ return [{t:T('Lực điện không đổi vuông góc với vận tốc ban đầu (như trọng lực trong chuyển động ném ngang) nên quỹ đạo trong tụ là một nhánh parabol.')},{t:d.hit?T('Độ lệch lớn hơn nửa khoảng cách hai bản: electron đập vào bản dương. Giảm U hoặc tăng v₀.'):T('Ra khỏi tụ, electron lệch {y} về phía bản dương rồi chuyển động thẳng.',{y:ctx.f('y',d.y)})}]; },
   poe:[{q:'Tăng hiệu điện thế giữa hai bản gấp đôi thì độ lệch thay đổi thế nào?',opts:[['x2','Gấp đôi'],['x4','Gấp bốn'],['same','Không đổi']],ans:'x2',need:2,why:'y = eUL²/(2mdv₀²) tỉ lệ thuận với U.',mis:'Độ lệch tỉ lệ với bình phương U.'}],
-  limits:['Điện trường đều trong tụ, bằng 0 ngoài tụ','Bỏ qua trọng lực của êlectron (rất nhỏ so với lực điện)'] });
+  limits:['Điện trường đều trong tụ, bằng 0 ngoài tụ','Bỏ qua trọng lực của electron (rất nhỏ so với lực điện)'] });
 
 /* 6. Êlectron chuyển động tròn trong từ trường */
 const etM=p=>{ const B=p.B*1e-3, r=ME*p.v*1e6/(QE*B), Tp=2*PI*ME/(QE*B); return {r:r*100,T:Tp,f:1/Tp}; };
-R({ id:'ly.truong.electron-tu-truong', time:'cont', tscale:1e-8, q:'Êlectron bay vuông góc với đường sức từ thì chuyển động thế nào?',
-  params:[{k:'B',l:'Cảm ứng từ B',u:'mT',min:0.5,max:5,step:0.1,def:1,dec:1},{k:'v',l:'Tốc độ êlectron (×10⁶)',u:'m/s',min:1,max:20,step:0.5,def:10,dec:1}],
+R({ id:'ly.truong.electron-tu-truong', time:'cont', tscale:1e-8, q:'Electron bay vuông góc với đường sức từ thì chuyển động thế nào?',
+  params:[{k:'B',l:'Cảm ứng từ B',u:'mT',min:0.5,max:5,step:0.1,def:1,dec:1},{k:'v',l:'Tốc độ electron (×10⁶)',u:'m/s',min:1,max:20,step:0.5,def:10,dec:1}],
   qty:{r:{l:'Bán kính quỹ đạo',u:'cm',dec:2},T:{l:'Chu kì',u:'s',dec:0}}, show:['r'], rec:{cols:['B','v','r']}, sweep:{k:'B',vals:[0.5,1,2,3,4,5],l:'Quét B = 0,5 – 5 mT'},
   keepState(st){ },
   model:{ init(){ return {t:0}; }, step(st,p,dt){ st.t+=dt; }, derived(st,p){ return Object.assign({valid:true},etM(p)); } },
@@ -106,8 +106,8 @@ R({ id:'ly.truong.electron-tu-truong', time:'cont', tscale:1e-8, q:'Êlectron ba
       const R0=d.r*sc, ang=2*PI*st.t/d.T; c.strokeStyle=K.col(5); c.lineWidth=1.6; c.setLineDash([5,4]); c.beginPath(); c.arc(cx,cy,R0,0,7); c.stroke(); c.setLineDash([]);
       const ex=cx+R0*cos(ang), ey=cy+R0*sin(ang); K.dot(c,ex,ey,6,K.col(5)); K.arrow(c,ex,ey,ex-34*sin(ang),ey+34*cos(ang),K.col(1),2); K.arrow(c,ex,ey,ex+(cx-ex)*0.35,ey+(cy-ey)*0.35,K.col(2),2); K.txt(c,'v⃗',ex-38*sin(ang),ey+38*cos(ang),{w:700,c:K.col(1)}); K.txt(c,'F⃗',ex+(cx-ex)*0.4,ey+(cy-ey)*0.4,{w:700,c:K.col(2)}); K.seg(c,cx,cy,cx+R0,cy,K.mut(),1); K.txt(c,'r = '+vn(d.r,2)+' cm',cx+R0/2,cy-10,{a:'center',s:11}); } },
   card:(p,d,lv,ctx)=>K.card(['F = |e|vB (lực Lorentz) ⊥ v⃗','|e|vB = mv²/r ⇒ r = mv/(|e|B)','T = 2πm/(|e|B) = '+E(d.T)+' s']),
-  explain(st,p,d,lv,ctx){ return [{t:T('Lực Lorentz luôn vuông góc với vận tốc nên chỉ đổi hướng chuyển động, không đổi tốc độ: êlectron chuyển động tròn đều.')},{t:T('Chu kì T = 2πm/(|e|B) không phụ thuộc tốc độ: êlectron nhanh hơn đi vòng lớn hơn nhưng mất cùng thời gian.')}]; },
-  poe:[{q:'Tăng tốc độ êlectron gấp đôi (giữ B) thì chu kì quay thay đổi thế nào?',opts:[['x2','Gấp đôi'],['half','Giảm một nửa'],['same','Không đổi']],ans:'same',need:2,why:'r tăng gấp đôi, quãng đường gấp đôi, tốc độ gấp đôi: thời gian một vòng không đổi.',mis:'Chạy nhanh hơn thì quay một vòng nhanh hơn.'}],
+  explain(st,p,d,lv,ctx){ return [{t:T('Lực Lorentz luôn vuông góc với vận tốc nên chỉ đổi hướng chuyển động, không đổi tốc độ: electron chuyển động tròn đều.')},{t:T('Chu kì T = 2πm/(|e|B) không phụ thuộc tốc độ: electron nhanh hơn đi vòng lớn hơn nhưng mất cùng thời gian.')}]; },
+  poe:[{q:'Tăng tốc độ electron gấp đôi (giữ B) thì chu kì quay thay đổi thế nào?',opts:[['x2','Gấp đôi'],['half','Giảm một nửa'],['same','Không đổi']],ans:'same',need:2,why:'r tăng gấp đôi, quãng đường gấp đôi, tốc độ gấp đôi: thời gian một vòng không đổi.',mis:'Chạy nhanh hơn thì quay một vòng nhanh hơn.'}],
   limits:['Từ trường đều, vận tốc vuông góc với B','Bỏ qua bức xạ và hiệu ứng tương đối tính'] });
 
 /* 7. Từ phổ nam châm thẳng và ống dây */

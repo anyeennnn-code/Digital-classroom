@@ -25,7 +25,7 @@ R({ id:'sinh.vs.sinh-truong-vi-khuan', time:'cont', tscale:0.5, tunit:'giờ', q
 const KAR={nam:{l:'Nam bình thường',sex:'XY',extra:null,n:46},nu:{l:'Nữ bình thường',sex:'XX',extra:null,n:46},down:{l:'Hội chứng Down (3 NST số 21)',sex:'XY',extra:21,n:47},patau:{l:'Hội chứng Patau (3 NST số 13)',sex:'XX',extra:13,n:47},edw:{l:'Hội chứng Edwards (3 NST số 18)',sex:'XX',extra:18,n:47},turner:{l:'Hội chứng Turner (XO)',sex:'X',extra:null,n:45},kline:{l:'Hội chứng Klinefelter (XXY)',sex:'XXY',extra:null,n:47}};
 /* mỗi bộ NST: biểu hiện (f), cơ chế hình thành (m), lưu ý quan niệm sai (w) */
 const KARI={
- nam:{f:'Bộ NST gồm 22 cặp NST thường và cặp NST giới tính XY; NST Y nhỏ, mang gen quy định giới tính nam.',m:'Hợp tử XY tạo thành khi trứng (mang X) thụ tinh với tinh trùng mang Y; mỗi cặp NST có một chiếc từ mẹ, một chiếc từ bố.'},
+ nam:{f:'Bộ NST gồm 22 cặp NST thường và cặp NST giới tính XY; NST Y nhỏ, mang gene quy định giới tính nam.',m:'Hợp tử XY tạo thành khi trứng (mang X) thụ tinh với tinh trùng mang Y; mỗi cặp NST có một chiếc từ mẹ, một chiếc từ bố.'},
  nu:{f:'Bộ NST gồm 22 cặp NST thường và cặp NST giới tính XX gồm hai chiếc giống nhau.',m:'Hợp tử XX tạo thành khi trứng (mang X) thụ tinh với tinh trùng mang X; giới tính do tinh trùng của bố quyết định.'},
  down:{f:'Biểu hiện: cổ ngắn, gáy rộng và dẹt, mắt một mí xếch, lưỡi dày, ngón tay ngắn, chậm phát triển trí tuệ; thường vô sinh. Là hội chứng thể ba hay gặp nhất ở người.',m:'Cặp NST số 21 không phân li trong giảm phân (thường ở mẹ) tạo giao tử mang 2 NST 21; giao tử này thụ tinh với giao tử bình thường cho hợp tử có 3 NST 21. Nguy cơ tăng rõ khi mẹ sinh con sau 35 tuổi.'},
  patau:{f:'Biểu hiện: đầu nhỏ, sứt môi, hở hàm ếch, tai thấp và biến dạng, thừa ngón, dị tật tim và não; phần lớn trẻ chết sớm trong năm đầu.',m:'Cặp NST số 13 không phân li trong giảm phân tạo giao tử mang 2 NST 13; thụ tinh với giao tử bình thường cho hợp tử có 3 NST 13.'},
@@ -42,13 +42,13 @@ R({ id:'sinh.dt.bo-nst', q:'Thừa hoặc thiếu một nhiễm sắc thể gây
         K.txt(c,lab,x,y+h+14,{a:'center',s:10,w:600,c:i===k.extra||(i===23&&k.n!==46)?K.col(2):K.mut()}); } } },
   card:(p,d,lv,ctx)=>K.card(['2n = 46: 22 '+esc(T('cặp NST thường'))+' + 1 '+esc(T('cặp NST giới tính')),esc(T('Thể ba'))+' 2n + 1 = 47; '+esc(T('thể một'))+' 2n − 1 = 45',esc(T('Nguyên nhân: một cặp NST không phân li trong giảm phân'))]),
   explain(st,p,d,lv,ctx){ const k=KAR[p.k], I=KARI[p.k]; return [{t:T('{l}: {n} nhiễm sắc thể – {d}.',{l:T(k.l),n:k.n,d:T(d.kind)})},{t:T(I.f)},{t:T(I.m)}].concat(I.w?[{t:T(I.w),warn:true}]:[]); },
-  poe:[{q:'Người mắc hội chứng Down có bao nhiêu nhiễm sắc thể trong tế bào sinh dưỡng?',opts:[['45','45'],['46','46'],['47','47']],ans:'47',need:0,why:'Có 3 NST số 21: 2n + 1 = 47.',mis:'Down là đột biến gen nên số NST vẫn 46.'}],
+  poe:[{q:'Người mắc hội chứng Down có bao nhiêu nhiễm sắc thể trong tế bào sinh dưỡng?',opts:[['45','45'],['46','46'],['47','47']],ans:'47',need:0,why:'Có 3 NST số 21: 2n + 1 = 47.',mis:'Down là đột biến gene nên số NST vẫn 46.'}],
   limits:['Vẽ bộ NST dạng sơ đồ, chưa đúng hình dạng và kích thước từng NST'] });
 
 /* 3. Liên kết gen, hoán vị gen (Morgan) */
 const morP=f=>({AB:(1-f)/2,ab:(1-f)/2,Ab:f/2,aB:f/2});
-R({ id:'sinh.dt.morgan', time:'gen', rate:8, q:'Lai phân tích ruồi giấm dị hợp hai cặp gen, vì sao xuất hiện kiểu hình mới với tỉ lệ nhỏ?',
-  params:[{k:'f',l:'Tần số hoán vị gen f',u:'%',min:0,max:50,step:1,def:17,dec:0},{k:'batch',l:'Số con mỗi lượt',opts:[[10,'10 con'],[100,'100 con']],def:10},{k:'nmax',l:'Dừng sau',opts:[[200,'200 con'],[1000,'1 000 con'],[5000,'5 000 con']],def:1000}],
+R({ id:'sinh.dt.morgan', time:'gen', rate:8, q:'Lai phân tích ruồi giấm dị hợp hai cặp gene, vì sao xuất hiện kiểu hình mới với tỉ lệ nhỏ?',
+  params:[{k:'f',l:'Tần số hoán vị gene f',u:'%',min:0,max:50,step:1,def:17,dec:0},{k:'batch',l:'Số con mỗi lượt',opts:[[10,'10 con'],[100,'100 con']],def:10},{k:'nmax',l:'Dừng sau',opts:[[200,'200 con'],[1000,'1 000 con'],[5000,'5 000 con']],def:1000}],
   qty:{n:{l:'Số con lai',dec:0},pr:{l:'Tỉ lệ kiểu hình mới (thực nghiệm)',u:'%',dec:1},ft:{l:'Tần số hoán vị đặt',u:'%',dec:0}}, show:['n','pr','ft'], rec:{cols:['f','n','pr']},
   model:{ init(p,seed){ return {n:0,c:{AB:0,ab:0,Ab:0,aB:0},r:K.rng(seed)}; }, step(st,p){ if(st.n>=p.nmax) return; const P=morP(p.f/100), u=st.r(); let s=0, g='AB'; for(const k of ['AB','ab','Ab','aB']){ s+=P[k]; if(u<s){ g=k; break; } } st.c[g]++; st.n++; },
     derived(st,p){ if(!st.n) return {valid:false,why:'Chưa có con lai: bấm Chạy hoặc Thêm một lượt.'}; return {valid:true,n:st.n,pr:(st.c.Ab+st.c.aB)/st.n*100,ft:p.f}; }, done(st,p){ return st.n>=p.nmax; } },
@@ -61,7 +61,7 @@ R({ id:'sinh.dt.morgan', time:'gen', rate:8, q:'Lai phân tích ruồi giấm d�
     secondName:'Kiểu hình đời con',
     second(c,W,H,st){ const L=[['AB','Thân xám, cánh dài'],['ab','Thân đen, cánh cụt'],['Ab','Thân xám, cánh cụt'],['aB','Thân đen, cánh dài']]; K.bars(c,W,H,L.map(q=>st.c[q[0]]),L.map(q=>q[0]),{cols:[K.col(1),K.col(1),K.col(2),K.col(2)],title:T('Số con theo kiểu hình (xanh: giống bố mẹ, đỏ: kiểu hình mới)'),fmt:v=>String(v)}); } },
   card:(p,d,lv,ctx)=>K.card(['f = '+esc(T('tỉ lệ giao tử hoán vị'))+' = (Ab + aB) / '+esc(T('tổng')),esc(T('Lai phân tích'))+': '+esc(T('tỉ lệ kiểu hình đời con = tỉ lệ giao tử của F₁')),esc(T('f ≤ 50 %; 1 % hoán vị ≈ 1 cM trên bản đồ di truyền'))]),
-  explain(st,p,d,lv,ctx){ return [{t:p.f===0?T('Liên kết hoàn toàn: đời con chỉ có hai kiểu hình giống bố mẹ, tỉ lệ 1 : 1.'):T('Trao đổi chéo giữa hai NST tương đồng ở kì đầu giảm phân I tạo giao tử hoán vị Ab, aB với tỉ lệ f/2 mỗi loại; đời con có {p} kiểu hình mới.',{p:ctx.f('pr',d.pr)})},{t:T('Hai gen càng xa nhau trên NST, tần số hoán vị càng lớn.')}]; },
+  explain(st,p,d,lv,ctx){ return [{t:p.f===0?T('Liên kết hoàn toàn: đời con chỉ có hai kiểu hình giống bố mẹ, tỉ lệ 1 : 1.'):T('Trao đổi chéo giữa hai NST tương đồng ở kì đầu giảm phân I tạo giao tử hoán vị Ab, aB với tỉ lệ f/2 mỗi loại; đời con có {p} kiểu hình mới.',{p:ctx.f('pr',d.pr)})},{t:T('Hai gene càng xa nhau trên NST, tần số hoán vị càng lớn.')}]; },
   poe:[{q:'Tần số hoán vị 17 %. Tỉ lệ con thân xám, cánh cụt (Ab/ab) khoảng bao nhiêu?',opts:[['17','17 %'],['85','8,5 %'],['25','25 %']],ans:'85',need:1,why:'Giao tử Ab chiếm f/2 = 8,5 %.',mis:'Mỗi kiểu hình mới chiếm đủ f = 17 %.'}],
   limits:['Hoán vị chỉ xảy ra ở con cái (như ruồi giấm)','Các giao tử thụ tinh như nhau'] });
 
@@ -69,25 +69,25 @@ R({ id:'sinh.dt.morgan', time:'gen', rate:8, q:'Lai phân tích ruồi giấm d�
 const MOM={AA:['A','A'],Aa:['A','a'],aa:['a','a']}, DAD={A:'A',a:'a'};
 function xlink(m,d){ const g=MOM[m], f=DAD[d], o={dn:0,dc:0,da:0,sn:0,sa:0}; g.forEach(x=>{ const dau=[x,f].sort().join(''); if(dau==='AA') o.dn+=0.25; else if(dau==='Aa') o.dc+=0.25; else o.da+=0.25; if(x==='A') o.sn+=0.25; else o.sa+=0.25; }); return o; }
 R({ id:'sinh.dt.lien-ket-gioi-tinh', q:'Vì sao bệnh máu khó đông gặp ở nam nhiều hơn ở nữ?',
-  params:[{k:'m',l:'Kiểu gen người mẹ',opts:[['AA','XᴬXᴬ (bình thường)'],['Aa','XᴬXᵃ (mang gen bệnh)'],['aa','XᵃXᵃ (bị bệnh)']],def:'Aa'},{k:'d',l:'Kiểu gen người bố',opts:[['A','XᴬY (bình thường)'],['a','XᵃY (bị bệnh)']],def:'A'}],
-  qty:{pd:{l:'Con gái bị bệnh (trong số con gái)',u:'%',dec:0},ps:{l:'Con trai bị bệnh (trong số con trai)',u:'%',dec:0},pc:{l:'Con gái mang gen bệnh',u:'%',dec:0}}, show:['ps','pd','pc'], rec:{cols:['pd','ps']},
+  params:[{k:'m',l:'Kiểu gene người mẹ',opts:[['AA','XᴬXᴬ (bình thường)'],['Aa','XᴬXᵃ (mang gene bệnh)'],['aa','XᵃXᵃ (bị bệnh)']],def:'Aa'},{k:'d',l:'Kiểu gene người bố',opts:[['A','XᴬY (bình thường)'],['a','XᵃY (bị bệnh)']],def:'A'}],
+  qty:{pd:{l:'Con gái bị bệnh (trong số con gái)',u:'%',dec:0},ps:{l:'Con trai bị bệnh (trong số con trai)',u:'%',dec:0},pc:{l:'Con gái mang gene bệnh',u:'%',dec:0}}, show:['ps','pd','pc'], rec:{cols:['pd','ps']},
   model:{ init(){ return {}; }, derived(st,p){ const o=xlink(p.m,p.d); return {valid:true,o:o,pd:o.da/0.5*100,ps:o.sa/0.5*100,pc:o.dc/0.5*100}; } },
   views:{ macro(c,W,H,st,p,d){ const g=MOM[p.m], f=p.d, x0=W/2-110, y0=40, cw=110, ch=(H-80)/2; const X=s=>s==='A'?'Xᴬ':'Xᵃ';
       K.txt(c,'♀ '+X(g[0])+X(g[1])+'  ×  ♂ '+X(f)+'Y',W/2,16,{a:'center',s:14,w:700});
       [X(f),'Y'].forEach((s,j)=>K.txt(c,s,x0-24,y0+ch*(j+0.5),{a:'center',s:13,w:700,c:K.col(5)})); g.forEach((s,i)=>K.txt(c,X(s),x0+cw*(i+0.5),y0-8,{a:'center',s:13,w:700,c:K.col(2)}));
       g.forEach((s,i)=>[f,'Y'].forEach((t,j)=>{ const x=x0+cw*i, y=y0+ch*j, son=t==='Y', aff=son?s==='a':(s==='a'&&t==='a'), car=!son&&!aff&&(s==='a'||t==='a'); c.fillStyle=aff?'rgba(224,49,49,.22)':car?'rgba(245,159,0,.2)':'rgba(47,158,68,.15)'; c.fillRect(x,y,cw,ch); c.strokeStyle=K.ink(); c.strokeRect(x,y,cw,ch);
-        K.txt(c,son?X(s)+'Y':[X(s),X(t)].sort().join(''),x+cw/2,y+ch/2-10,{a:'center',s:14,w:700}); K.txt(c,T(son?(aff?'Con trai bị bệnh':'Con trai bình thường'):(aff?'Con gái bị bệnh':car?'Con gái mang gen bệnh':'Con gái bình thường')),x+cw/2,y+ch/2+12,{a:'center',s:10,c:K.mut()}); })); } },
-  card:(p,d,lv,ctx)=>K.card([esc(T('Gen nằm trên NST X, không có alen trên Y'))+': X<sup>a</sup>Y '+esc(T('đã biểu hiện bệnh')),esc(T('Con trai nhận X từ mẹ, con gái nhận một X từ mẹ và một X từ bố'))]),
-  explain(st,p,d,lv,ctx){ return [{t:T('Nam chỉ có một NST X nên chỉ cần một alen lặn đã bị bệnh; nữ cần hai alen lặn mới bị bệnh nên nam mắc nhiều hơn.')},{t:T('Con trai bị bệnh {s}; con gái bị bệnh {d}, mang gen bệnh {c}.',{s:ctx.f('ps',d.ps),d:ctx.f('pd',d.pd),c:ctx.f('pc',d.pc)})}]; },
-  poe:[{q:'Mẹ XᴬXᵃ, bố XᴬY: xác suất con trai của họ bị máu khó đông là bao nhiêu?',opts:[['0','0 %'],['25','25 %'],['50','50 %']],ans:'50',need:0,why:'Con trai nhận Xᵃ hoặc Xᴬ của mẹ với xác suất bằng nhau: 50 % con trai bị bệnh.',mis:'Bố bình thường thì không con nào bị bệnh: gen bệnh của con trai đến từ mẹ.'}],
-  limits:['Một gen có hai alen, alen gây bệnh lặn nằm trên X','Mỗi kiểu tổ hợp giao tử có xác suất như nhau'] });
+        K.txt(c,son?X(s)+'Y':[X(s),X(t)].sort().join(''),x+cw/2,y+ch/2-10,{a:'center',s:14,w:700}); K.txt(c,T(son?(aff?'Con trai bị bệnh':'Con trai bình thường'):(aff?'Con gái bị bệnh':car?'Con gái mang gene bệnh':'Con gái bình thường')),x+cw/2,y+ch/2+12,{a:'center',s:10,c:K.mut()}); })); } },
+  card:(p,d,lv,ctx)=>K.card([esc(T('Gene nằm trên NST X, không có alen trên Y'))+': X<sup>a</sup>Y '+esc(T('đã biểu hiện bệnh')),esc(T('Con trai nhận X từ mẹ, con gái nhận một X từ mẹ và một X từ bố'))]),
+  explain(st,p,d,lv,ctx){ return [{t:T('Nam chỉ có một NST X nên chỉ cần một alen lặn đã bị bệnh; nữ cần hai alen lặn mới bị bệnh nên nam mắc nhiều hơn.')},{t:T('Con trai bị bệnh {s}; con gái bị bệnh {d}, mang gene bệnh {c}.',{s:ctx.f('ps',d.ps),d:ctx.f('pd',d.pd),c:ctx.f('pc',d.pc)})}]; },
+  poe:[{q:'Mẹ XᴬXᵃ, bố XᴬY: xác suất con trai của họ bị máu khó đông là bao nhiêu?',opts:[['0','0 %'],['25','25 %'],['50','50 %']],ans:'50',need:0,why:'Con trai nhận Xᵃ hoặc Xᴬ của mẹ với xác suất bằng nhau: 50 % con trai bị bệnh.',mis:'Bố bình thường thì không con nào bị bệnh: gene bệnh của con trai đến từ mẹ.'}],
+  limits:['Một gene có hai alen, alen gây bệnh lặn nằm trên X','Mỗi kiểu tổ hợp giao tử có xác suất như nhau'] });
 
 /* 5. Phân tích phả hệ */
-const PED={ lan:{l:'Bệnh bạch tạng (gen lặn trên NST thường)',mode:'Gen lặn trên NST thường',P:[[0,0,0],[1,0,0],[0,0,1],[1,0,1]],gen:[[0,1],[2,3]],aff:[3],car:[0,1],q:'Người con bình thường (số 3) mang gen bệnh với xác suất',ans:2/3},
-  troi:{l:'Bệnh tật dính ngón (gen trội trên NST thường)',mode:'Gen trội trên NST thường',aff:[0,2],car:[],q:'Con của người bệnh (dị hợp) với người bình thường bị bệnh với xác suất',ans:1/2},
-  xlan:{l:'Bệnh máu khó đông (gen lặn trên X)',mode:'Gen lặn trên NST X',aff:[3],car:[0],q:'Con trai tiếp theo của cặp bố mẹ này bị bệnh với xác suất',ans:1/2} };
+const PED={ lan:{l:'Bệnh bạch tạng (gene lặn trên NST thường)',mode:'Gene lặn trên NST thường',P:[[0,0,0],[1,0,0],[0,0,1],[1,0,1]],gen:[[0,1],[2,3]],aff:[3],car:[0,1],q:'Người con bình thường (số 3) mang gene bệnh với xác suất',ans:2/3},
+  troi:{l:'Bệnh tật dính ngón (gene trội trên NST thường)',mode:'Gene trội trên NST thường',aff:[0,2],car:[],q:'Con của người bệnh (dị hợp) với người bình thường bị bệnh với xác suất',ans:1/2},
+  xlan:{l:'Bệnh máu khó đông (gene lặn trên X)',mode:'Gene lặn trên NST X',aff:[3],car:[0],q:'Con trai tiếp theo của cặp bố mẹ này bị bệnh với xác suất',ans:1/2} };
 const PEDN={lan:[['♀',0],['♂',0],['♀',0],['♂',1]],troi:[['♀',1],['♂',0],['♂',1],['♀',0]],xlan:[['♀',0],['♂',0],['♀',0],['♂',1]]};
-R({ id:'sinh.dt.pha-he', q:'Nhìn sơ đồ phả hệ, làm sao biết bệnh do gen trội hay gen lặn, trên NST thường hay NST giới tính?',
+R({ id:'sinh.dt.pha-he', q:'Nhìn sơ đồ phả hệ, làm sao biết bệnh do gene trội hay gene lặn, trên NST thường hay NST giới tính?',
   params:[{k:'k',l:'Phả hệ',opts:Object.keys(PED).map(k=>[k,PED[k].l]),def:'lan'}],
   qty:{pr:{l:'Xác suất cần tìm',dec:3}}, show:['pr'],
   model:{ init(){ return {}; }, derived(st,p){ return {valid:true,pr:PED[p.k].ans,mode:PED[p.k].mode}; } },
@@ -95,17 +95,17 @@ R({ id:'sinh.dt.pha-he', q:'Nhìn sơ đồ phả hệ, làm sao biết bệnh d
       K.seg(c,pos[0][0]+s,pos[0][1],pos[1][0]-s,pos[1][1],K.ink(),2); K.seg(c,W/2,pos[0][1],W/2,H*0.5,K.ink(),2); K.seg(c,pos[2][0],H*0.5,pos[3][0],H*0.5,K.ink(),2); K.seg(c,pos[2][0],H*0.5,pos[2][0],pos[2][1]-s,K.ink(),2); K.seg(c,pos[3][0],H*0.5,pos[3][0],pos[3][1]-s,K.ink(),2);
       P.forEach((q,i)=>{ const [x,y]=pos[i], fill=q[1]?K.ink():css('--surface'); c.fillStyle=fill; c.strokeStyle=K.ink(); c.lineWidth=2; if(q[0]==='♂'){ c.fillRect(x-s,y-s,2*s,2*s); c.strokeRect(x-s,y-s,2*s,2*s); } else { c.beginPath(); c.arc(x,y,s,0,7); c.fill(); c.stroke(); } K.txt(c,String(i+1),x+s+8,y-s,{s:11,c:K.mut()}); });
       K.txt(c,T('■ ● tô đen: bị bệnh'),12,H-12,{s:10,c:K.mut()}); K.txt(c,'I',14,pos[0][1],{s:13,w:700}); K.txt(c,'II',14,pos[2][1],{s:13,w:700}); } },
-  card:(p,d,lv,ctx)=>K.card([esc(T('Bố mẹ bình thường sinh con bệnh ⇒ gen lặn')),esc(T('Bố mẹ bệnh sinh con bình thường ⇒ gen trội')),esc(T('Gen lặn trên X: bệnh chủ yếu ở nam, con trai bệnh nhận gen từ mẹ'))]),
-  explain(st,p,d,lv,ctx){ const k=PED[p.k], L=[]; if(p.k==='lan') L.push({t:T('Bố mẹ (1, 2) bình thường nhưng con (4) bị bệnh nên bệnh do gen lặn; bố mẹ đều dị hợp Aa. Người con 3 bình thường có kiểu gen AA hoặc Aa với tỉ lệ 1 : 2, nên mang gen bệnh với xác suất 2/3.')}); else if(p.k==='troi') L.push({t:T('Mẹ bị bệnh sinh con gái bình thường: bệnh không thể do gen lặn ở mẹ truyền hết cho con, đây là gen trội. Người bệnh dị hợp Aa × aa cho 1/2 con bị bệnh.')}); else L.push({t:T('Chỉ con trai bị bệnh, bố mẹ bình thường: mẹ mang gen XᴬXᵃ. Mỗi con trai nhận Xᵃ của mẹ với xác suất 1/2.')}); L.push({t:T('Kết luận: {m}. {q} {p}.',{m:T(k.mode),q:T(k.q),p:ctx.n('pr',d.pr)})}); return L; },
-  poe:[{q:'Bố mẹ đều bình thường sinh một con bị bệnh. Bệnh do gen gì quy định?',opts:[['lan','Gen lặn'],['troi','Gen trội'],['kxd','Không xác định được']],ans:'lan',need:0,why:'Bố mẹ mang alen bệnh nhưng không biểu hiện: alen gây bệnh là alen lặn.',mis:'Con bị bệnh mà bố mẹ bình thường thì bệnh không di truyền.'}],
-  limits:['Bệnh do một gen có hai alen quy định, không có đột biến mới','Phả hệ ngắn, chỉ hai thế hệ'] });
+  card:(p,d,lv,ctx)=>K.card([esc(T('Bố mẹ bình thường sinh con bệnh ⇒ gene lặn')),esc(T('Bố mẹ bệnh sinh con bình thường ⇒ gene trội')),esc(T('Gene lặn trên X: bệnh chủ yếu ở nam, con trai bệnh nhận gene từ mẹ'))]),
+  explain(st,p,d,lv,ctx){ const k=PED[p.k], L=[]; if(p.k==='lan') L.push({t:T('Bố mẹ (1, 2) bình thường nhưng con (4) bị bệnh nên bệnh do gene lặn; bố mẹ đều dị hợp Aa. Người con 3 bình thường có kiểu gene AA hoặc Aa với tỉ lệ 1 : 2, nên mang gene bệnh với xác suất 2/3.')}); else if(p.k==='troi') L.push({t:T('Mẹ bị bệnh sinh con gái bình thường: bệnh không thể do gene lặn ở mẹ truyền hết cho con, đây là gene trội. Người bệnh dị hợp Aa × aa cho 1/2 con bị bệnh.')}); else L.push({t:T('Chỉ con trai bị bệnh, bố mẹ bình thường: mẹ mang gene XᴬXᵃ. Mỗi con trai nhận Xᵃ của mẹ với xác suất 1/2.')}); L.push({t:T('Kết luận: {m}. {q} {p}.',{m:T(k.mode),q:T(k.q),p:ctx.n('pr',d.pr)})}); return L; },
+  poe:[{q:'Bố mẹ đều bình thường sinh một con bị bệnh. Bệnh do gene gì quy định?',opts:[['lan','Gene lặn'],['troi','Gene trội'],['kxd','Không xác định được']],ans:'lan',need:0,why:'Bố mẹ mang alen bệnh nhưng không biểu hiện: alen gây bệnh là alen lặn.',mis:'Con bị bệnh mà bố mẹ bình thường thì bệnh không di truyền.'}],
+  limits:['Bệnh do một gene có hai alen quy định, không có đột biến mới','Phả hệ ngắn, chỉ hai thế hệ'] });
 
 /* 6. Định luật Hardy – Weinberg, tự thụ phấn */
 function hwGen(p0,mode,n){ let AA=p0*p0, Aa=2*p0*(1-p0), aa=(1-p0)*(1-p0); if(mode==='tu'){ AA=p0; Aa=0; aa=1-p0; }
   if(mode==='tu') { /* quần thể ban đầu toàn dị hợp theo tỉ lệ tự chọn */ }
   return {AA,Aa,aa}; }
 function hwRun(p,n){ let s; if(p.mode==='hw'){ s={AA:p.p*p.p,Aa:2*p.p*(1-p.p),aa:Math.pow(1-p.p,2)}; } else { s={AA:p.d0,Aa:p.h0,aa:Math.max(0,1-p.d0-p.h0)}; for(let i=0;i<n;i++){ s={AA:s.AA+s.Aa/4,Aa:s.Aa/2,aa:s.aa+s.Aa/4}; } } return s; }
-R({ id:'sinh.dt.hardy-weinberg', time:'gen', rate:2, q:'Qua nhiều thế hệ, thành phần kiểu gen của quần thể giao phối ngẫu nhiên và quần thể tự thụ phấn thay đổi thế nào?',
+R({ id:'sinh.dt.hardy-weinberg', time:'gen', rate:2, q:'Qua nhiều thế hệ, thành phần kiểu gene của quần thể giao phối ngẫu nhiên và quần thể tự thụ phấn thay đổi thế nào?',
   params:[{k:'mode',l:'Kiểu quần thể',opts:[['hw','Giao phối ngẫu nhiên (Hardy – Weinberg)'],['tu','Tự thụ phấn']],def:'tu'},{k:'p',l:'Tần số alen A (p)',min:0.05,max:0.95,step:0.05,def:0.6,dec:2,hide:p=>p.mode!=='hw'},{k:'d0',l:'Tỉ lệ AA ban đầu',min:0,max:1,step:0.05,def:0,dec:2,hide:p=>p.mode!=='tu'},{k:'h0',l:'Tỉ lệ Aa ban đầu',min:0,max:1,step:0.05,def:1,dec:2,hide:p=>p.mode!=='tu'},{k:'batch',l:'Mỗi lượt',opts:[[1,'1 thế hệ']],def:1},{k:'nmax',l:'Dừng sau',opts:[[10,'10 thế hệ']],def:10}],
   qty:{n:{l:'Thế hệ',dec:0},AA:{l:'Tỉ lệ AA',dec:4},Aa:{l:'Tỉ lệ Aa',dec:4},aa:{l:'Tỉ lệ aa',dec:4},pA:{l:'Tần số alen A',dec:4}}, show:['n','AA','Aa','aa','pA'], rec:{cols:['n','AA','Aa','aa']},
   model:{ init(){ return {n:0,hist:[]}; }, step(st,p){ if(st.n<p.nmax) st.n++; },
@@ -115,9 +115,9 @@ R({ id:'sinh.dt.hardy-weinberg', time:'gen', rate:2, q:'Qua nhiều thế hệ, 
       K.txt(c,T('Thế hệ')+' '+d.n+': AA (đỏ) · Aa (hồng) · aa (trắng)',12,14,{s:11,w:600,c:K.mut()}); } },
   graph(st,p){ const pts={AA:[],Aa:[],aa:[]}; for(let n=0;n<=p.nmax;n++){ const s=hwRun(p,n); ['AA','Aa','aa'].forEach(k=>pts[k].push([n,s[k]])); } return {x0:0,x1:p.nmax,y0:0,y1:1,series:[{pts:pts.AA,color:'#C92A2A'},{pts:pts.Aa,color:'#F783AC'},{pts:pts.aa,color:K.mut()}],xlab:T('Thế hệ'),ylab:T('Tỉ lệ'),legend:[['AA','#C92A2A'],['Aa','#F783AC'],['aa',K.mut()]]}; },
   card:(p,d,lv,ctx)=>K.card(p.mode==='hw'?['p²AA + 2pqAa + q²aa = 1','p + q = 1',esc(T('Cấu trúc di truyền không đổi qua các thế hệ'))]:[esc(T('Mỗi thế hệ tự thụ, tỉ lệ Aa giảm một nửa')),'Aa<sub>n</sub> = Aa₀ · (½)ⁿ',esc(T('Tần số alen không đổi'))]),
-  explain(st,p,d,lv,ctx){ return p.mode==='hw'?[{t:T('Giao phối ngẫu nhiên: quần thể đạt cân bằng ngay sau một thế hệ và giữ nguyên tỉ lệ p² : 2pq : q².')}]:[{t:T('Tự thụ phấn làm tăng dần đồng hợp, giảm dần dị hợp; sau {n} thế hệ Aa còn {h}.',{n:d.n,h:ctx.n('Aa',d.Aa)})},{t:T('Tần số alen A vẫn là {p}: tự thụ phấn không đổi tần số alen, chỉ đổi thành phần kiểu gen.',{p:ctx.n('pA',d.pA)})}]; },
+  explain(st,p,d,lv,ctx){ return p.mode==='hw'?[{t:T('Giao phối ngẫu nhiên: quần thể đạt cân bằng ngay sau một thế hệ và giữ nguyên tỉ lệ p² : 2pq : q².')}]:[{t:T('Tự thụ phấn làm tăng dần đồng hợp, giảm dần dị hợp; sau {n} thế hệ Aa còn {h}.',{n:d.n,h:ctx.n('Aa',d.Aa)})},{t:T('Tần số alen A vẫn là {p}: tự thụ phấn không đổi tần số alen, chỉ đổi thành phần kiểu gene.',{p:ctx.n('pA',d.pA)})}]; },
   poe:[{q:'Quần thể 100 % Aa tự thụ phấn 3 thế hệ, tỉ lệ Aa còn lại là bao nhiêu?',opts:[['12','1/2'],['18','1/8'],['0','0']],ans:'18',need:1,why:'Mỗi thế hệ Aa giảm một nửa: (½)³ = 1/8.',mis:'Tự thụ phấn làm mất alen a.'}],
-  limits:['Quần thể lớn, không có đột biến, chọn lọc, di – nhập gen','Mọi cá thể có sức sống, khả năng sinh sản như nhau'] });
+  limits:['Quần thể lớn, không có đột biến, chọn lọc, di – nhập gene','Mọi cá thể có sức sống, khả năng sinh sản như nhau'] });
 
 /* 7. Lai Mendel */
 const CROSS={ mono:{l:'Aa × Aa (một cặp tính trạng)',P:['Aa','Aa']}, test:{l:'Aa × aa (lai phân tích)',P:['Aa','aa']}, di:{l:'AaBb × AaBb (hai cặp tính trạng)',P:['AaBb','AaBb']}, dtest:{l:'AaBb × aabb (lai phân tích)',P:['AaBb','aabb']} };
@@ -134,10 +134,10 @@ R({ id:'sinh.dt.lai-mendel', time:'gen', rate:8, q:'Lai hai cây đậu Hà Lan 
       g1.forEach((a,i)=>g2.forEach((b,j)=>{ const z=a.length===1?[a,b].sort().join(''):[a[0],b[0]].sort().join('')+[a[1],b[1]].sort().join(''), ph=phen(z), col=ph.startsWith('Vàng')?'#F2C94C':'#69DB7C'; c.fillStyle=col; c.globalAlpha=ph.includes('nhăn')?0.45:0.8; c.fillRect(x0+cw*i,y0+ch*j,cw,ch); c.globalAlpha=1; c.strokeStyle=K.ink(); c.strokeRect(x0+cw*i,y0+ch*j,cw,ch); K.txt(c,z,x0+cw*(i+0.5),y0+ch*(j+0.5),{a:'center',s:11,w:600,c:'#1B1D20'}); })); },
     secondName:'Kiểu hình F₁',
     second(c,W,H,st,p){ const m=mendel(p.k); K.bars(c,W,H,m.ks.map(k=>st.c[k]||0),m.ks.map(k=>T(k)),{cols:m.ks.map(k=>k.startsWith('Vàng')?'#F2C94C':'#69DB7C'),title:T('Số hạt theo kiểu hình – lí thuyết')+' '+m.ks.map(k=>m.cnt[k]).join(' : '),fmt:v=>String(v)}); } },
-  card:(p,d,lv,ctx)=>{ const m=mendel(p.k); return K.card([esc(T('Giao tử mang một alen của mỗi gen, kết hợp ngẫu nhiên khi thụ tinh')),esc(T('Tỉ lệ kiểu hình lí thuyết'))+': '+m.ks.map(k=>m.cnt[k]).join(' : ')+' ('+m.ks.map(k=>esc(T(k))).join(' : ')+')']); },
+  card:(p,d,lv,ctx)=>{ const m=mendel(p.k); return K.card([esc(T('Giao tử mang một alen của mỗi gene, kết hợp ngẫu nhiên khi thụ tinh')),esc(T('Tỉ lệ kiểu hình lí thuyết'))+': '+m.ks.map(k=>m.cnt[k]).join(' : ')+' ('+m.ks.map(k=>esc(T(k))).join(' : ')+')']); },
   explain(st,p,d,lv,ctx){ const m=d.m; return [{t:T('Lí thuyết: {r}. Thực nghiệm với {n} hạt: kiểu hình trội {e} (lí thuyết {t}).',{r:m.ks.map(k=>m.cnt[k]).join(' : '),n:d.n,e:ctx.f('r1',d.r1),t:ctx.f('t1',d.t1)})},{t:T('Số hạt càng nhiều, tỉ lệ thực nghiệm càng gần tỉ lệ lí thuyết – như Mendel đã đếm hàng nghìn hạt.')}]; },
-  poe:[{q:'Lai AaBb × AaBb (hai gen phân li độc lập), tỉ lệ kiểu hình đời con là?',opts:[['31','3 : 1'],['9331','9 : 3 : 3 : 1'],['121','1 : 2 : 1']],ans:'9331',need:1,why:'(3 : 1) × (3 : 1) = 9 : 3 : 3 : 1.',mis:'Hai cặp gen vẫn cho 3 : 1.'}],
-  limits:['Trội hoàn toàn; các gen phân li độc lập','Giao tử, hợp tử có sức sống như nhau'] });
+  poe:[{q:'Lai AaBb × AaBb (hai gene phân li độc lập), tỉ lệ kiểu hình đời con là?',opts:[['31','3 : 1'],['9331','9 : 3 : 3 : 1'],['121','1 : 2 : 1']],ans:'9331',need:1,why:'(3 : 1) × (3 : 1) = 9 : 3 : 3 : 1.',mis:'Hai cặp gene vẫn cho 3 : 1.'}],
+  limits:['Trội hoàn toàn; các gene phân li độc lập','Giao tử, hợp tử có sức sống như nhau'] });
 
 /* 8. Thiết kế bể thủy sinh */
 function tank(p,t){ const day=(t%24)<p.L; const prod=day?p.pl*0.9:0, cons=p.fish*0.35+p.pl*0.12+0.2; return {prod,cons}; }
@@ -183,7 +183,7 @@ R({ id:'sinh.st.buom-bach-duong', time:'gen', rate:3, q:'Vì sao ở vùng công
   card:(p,d,lv,ctx)=>K.card(['q<sub>n+1</sub> = q · w<sub>đen</sub> / (q · w<sub>đen</sub> + p · w<sub>trắng</sub>)',esc(T('Kiểu hình dễ bị chim phát hiện có giá trị thích nghi thấp hơn'))]),
   explain(st,p,d,lv,ctx){ return [{t:p.env==='onh'?T('Thân cây bị ám đen: bướm trắng dễ bị chim phát hiện và ăn, bướm đen sống sót và sinh sản nhiều hơn nên tỉ lệ bướm đen tăng.'):T('Thân cây sạch, sáng màu: bướm đen dễ bị phát hiện nên tỉ lệ bướm đen giảm.')},{t:T('Môi trường không tạo ra đột biến màu đen; chọn lọc tự nhiên chỉ giữ lại kiểu hình có sẵn phù hợp với môi trường.')}]; },
   poe:[{q:'Khi khói bụi công nghiệp giảm, thân cây sạch trở lại, tỉ lệ bướm đen sẽ thế nào?',opts:[['dn','Giảm dần'],['same','Giữ nguyên'],['up','Tiếp tục tăng']],ans:'dn',need:2,why:'Áp lực chọn lọc đảo chiều: bướm đen dễ bị chim ăn trên thân cây sáng màu.',mis:'Bướm “tự đổi màu” để thích nghi: đột biến xuất hiện ngẫu nhiên, chọn lọc chỉ sàng lọc.'}],
-  limits:['Màu thân do một gen quy định, chỉ xét chọn lọc do chim ăn bướm','Quần thể lớn, không có di – nhập gen'] });
+  limits:['Màu thân do một gene quy định, chỉ xét chọn lọc do chim ăn bướm','Quần thể lớn, không có di – nhập gene'] });
 
 /* 11. Tăng trưởng quần thể */
 const popN=(p,t)=>p.m==='exp'?p.N0*exp(p.r*t):p.K/(1+(p.K/p.N0-1)*exp(-p.r*t));

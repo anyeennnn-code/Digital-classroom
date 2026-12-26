@@ -79,7 +79,7 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
   await p.evaluate(() => { const s = BENCH.S(), o = s.items.find((x) => x.t === 'tube'); o.c = { __vol: 2, H2SO4d: 3 }; s.sel = o.id; BENCH.change(); });
   await pick('water'); await p.waitForTimeout(150);
   r = await p.evaluate(() => { const s = BENCH.S(), o = s.items.find((x) => x.t === 'tube'); return { vi: LABFLOW.violations(s).map((v) => v.id), vol: o.c.__vol, alarm: !document.querySelector('.lf-alarm').hidden, al: document.querySelector('.lf-alarm').innerText }; });
-  check('Rót nước vào axit đặc: vi phạm, dung dịch bắn ra (thể tích còn một nửa), chuông sự cố có câu giải thích', r.vi.includes('acidwater') && Math.abs(r.vol - 1) < 1e-9 && r.alarm && /rót từ từ axit đặc vào nước/.test(r.al), JSON.stringify(r));
+  check('Rót nước vào axit đặc: vi phạm, dung dịch bắn ra (thể tích còn một nửa), chuông sự cố có câu giải thích', r.vi.includes('acidwater') && Math.abs(r.vol - 1) < 1e-9 && r.alarm && /rót từ từ acid đặc vào nước/.test(r.al), JSON.stringify(r));
   await p.evaluate(() => { const s = BENCH.S(), o = BENCH.addItem(s, 'tube', 200, 330); o.c.__vol = 4; s.sel = o.id; BENCH.change(); });
   await pick('Na'); await p.waitForTimeout(150);
   r = await p.evaluate(() => LABFLOW.violations(BENCH.S()).map((v) => v.id));

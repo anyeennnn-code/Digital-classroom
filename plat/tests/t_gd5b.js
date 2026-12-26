@@ -30,7 +30,7 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
   r = await p.evaluate(() => { const s = BENCH.S(), o = s.items.find((x) => x.t === 'ammeter'); o.p.rng = '1'; BENCH.change(); const rd = PHYS.meterRead(s, o, PHYS.res(o).I); return { z: LABZOOM.value(o), text: rd.text, tb: Array.from(document.querySelectorAll('#bdOut table tr')).map((tr) => tr.innerText).find((x) => /^Ampe kế/.test(x)) }; });
   check('Ampe kế thang 1 A hiện số: số chỉ 3 chữ số thập phân (1 mA), không có ô Cận cảnh thị sai (dụng cụ hiện số)', r.z === null && /^0,\d{3} A$/.test(r.text) && /hiện số/.test(r.tb || ''), JSON.stringify(r));
   r = await p.evaluate(() => BENCH.def('hoa').T.tflask.spec);
-  check('Pipet 10 mL độ chia 0,1 mL (TT39 Hóa học III.1.24 sửa bởi TT26/2023)', /pipet 10 mL, độ chia 0,1 mL/.test(r || ''), r);
+  check('Pipet 10 mL độ chia 0,1 mL (TT39 Hóa học III.1.24 sửa bởi TT26/2023)', /pipette 10 mL, độ chia 0,1 mL/.test(r || ''), r);
 
   // ---- buret 25 mL ----
   await open(p, 'hoa', 'Chuẩn độ dung dịch NaOH bằng dung dịch HCl'); await p.waitForTimeout(300);

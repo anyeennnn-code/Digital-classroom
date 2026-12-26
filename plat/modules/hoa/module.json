@@ -15,7 +15,7 @@
         "thiet_bi_2.js",
         "thiet_bi_3.js",
         "yc.js",
-        "muc_dich.js",
+        "muc_dich.js", "thong_so.js", "en_kho.js",
         "en.js"
     ],
     "deps": [
@@ -24,6 +24,6 @@
     ],
     "tests": [
         "tests/t_subj.py hoa",
-        "tests/t_chemdyn.py", "tests/t_thinghiem_moi.js"
+        "tests/t_chemdyn.py", "tests/t_thinghiem_moi.js", "tests/t_thietbi.js"
     ]
 }
