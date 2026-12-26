@@ -104,5 +104,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
 document.addEventListener('change',e=>{ if(e.target.closest&&e.target.closest('#v-stem #bdProps')) mark('design'); },true);
 function stage(){ const s=BENCH.S(); if(!s||BENCH.cur!=='stem') return 1; const r=rec(); if(!r||!r.t) return s.items.some(o=>o.bench===s.bench)?2:1;
   if(!r.run) return 2; const o=$('#bdOut'), out=o?(o.innerText||o.textContent||''):''; return /(^|[\s(:.])(Đạt|Chưa đạt|Pass|Not yet)([\s.:,)]|$)/.test(out)?4:3; }
-window.STEMFLOW={stage:stage, PL:PL, LBL:LBL, tnaOk:tnaOk, mpItem:mpItem};
+/* bài mẫu thuộc một cấp: đổi cấp đang chọn theo bài trước khi mở (mở lại từ NoteMath, danh mục đề tài) */
+function cap(n){ const e=STEMX.TPL.find(x=>x[0]===n); if(!e||!e[3]||e[3]===store.get('stem.lv','thcs')) return; if(window.STEMTAB) STEMTAB.lv(e[3]); else store.set('stem.lv',e[3]); }
+window.STEMFLOW={stage:stage, cap:cap, PL:PL, LBL:LBL, tnaOk:tnaOk, mpItem:mpItem};
 })();

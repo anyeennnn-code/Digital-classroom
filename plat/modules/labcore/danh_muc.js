@@ -88,5 +88,5 @@ let cho1=null, som=false;
 function dangKi(o){ cho1=o; const s0=ONSHOW[o.v], h0=ONHIDE[o.v]; KHO.bat(o.v,{khoa:o.khoa}); $('#v-'+o.v).classList.add('dm','dm-chon');
   ONSHOW[o.v]=()=>{ if(s0) s0(); if(!G){ G=gan(o); if(G){ if(som) G.moBai(); if(ANH[o.v]) G.anh(ANH[o.v]); } else $('#v-'+o.v).classList.remove('dm','dm-chon'); } if(G) G.hien(); };
   ONHIDE[o.v]=()=>{ if(h0) h0(); if(G) G.an(); }; }
-return { gan:dangKi, get g(){ return G; }, moBai:()=>{ if(G) G.moBai(); else som=true; }, anh:(v,A)=>{ ANH[v]=A; if(G&&G.v===v) G.anh(A); } };
+return { gan:dangKi, get g(){ return G; }, moBai:()=>{ if(G) G.moBai(); else som=true; }, anh:(v,A)=>{ ANH[v]=A; if(v==='stem'){ if(window.STEM_DM) STEM_DM.anh(A); } else if(G&&G.v===v) G.anh(A); } };
 })();

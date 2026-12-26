@@ -40,7 +40,11 @@ const STEPS={
   'stem':[
     ['#stemLv','Cấp học','Chọn THCS hoặc THPT: mỗi cấp có bộ bài riêng.'],
     ['#stemTab','Nội dung','Xưởng thiết kế, Danh mục thiết bị theo Thông tư 86, Dự án mẫu.'],
-    ['#v-stem #bdLib','Bài mẫu','Chọn bài, chỉnh thông số rồi chạy thử; kết quả Đạt / Chưa đạt hiện bên dưới bàn.']],
+    ['#v-stem #bdLib','Bài mẫu','Chọn bài, chỉnh thông số rồi chạy thử; kết quả Đạt / Chưa đạt hiện bên dưới bàn.'],
+    /* giao diện mới (stem/danh_muc.js) */
+    ['#v-stem.dm .gc-fil','Tìm đề tài','Lọc theo cấp học, nhóm hoạt động, loại bài hoặc gõ tên đề tài.'],
+    ['#v-stem.dm .gc-cd','Đề tài','Mỗi thẻ ghi mục tiêu. Bấm thẻ để vào bàn; thêm, bớt thiết bị được ngay.'],
+    ['[data-st=tu]','Tự thiết kế','Chọn cấp học, nhóm hoạt động rồi lấy thiết bị từ kho.']],
   'toan':[ // '@#tpFrame|bộ chọn' = vùng bên trong khung ToánPad (cùng nguồn gốc với trang)
     ['@#tpFrame|.tabs || #tpFrame','Chọn thẻ','8 thẻ: Tính toán, Đồ thị, Hình học, Hình không gian, Trục số, Dãy số, Thống kê, Tài chính. Thẻ đang mở tô màu xanh.'],
     ['@#tpFrame|.pane:not([hidden]) > .panel','Nhập liệu','Gõ lệnh, nhập hàm số hoặc số liệu ở cột bên trái; kết quả và hình hiện bên phải.'],

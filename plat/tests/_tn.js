@@ -12,5 +12,5 @@ exports.chay=async nhom=>{ let dat=0,loi=0; const ok=(v,n,x)=>{ if(v) dat++; els
 exports.ban=p=>{ const E=(f,a)=>p.evaluate(f,a); return { E,
   st:()=>E(()=>{ const s=BENCH.S(); return {n:s.items.filter(o=>o.bench===s.bench).length,w:s.wires.filter(o=>o.bench===s.bench).length,sel:s.sel,khoa:KHO.lock()}; }),
   keo:async(a,c)=>{ await p.mouse.move(...a); await p.mouse.down(); await p.mouse.move((a[0]+c[0])/2,(a[1]+c[1])/2,{steps:3}); await p.mouse.move(...c,{steps:3}); await p.mouse.up(); await p.waitForTimeout(100); },
-  the:async t=>{ const l=p.locator('#bdCat .bitem[data-t='+t+']'); await l.scrollIntoViewIfNeeded(); const r=await l.boundingBox(); return [r.x+r.width/2,r.y+30]; },
+  the:async t=>{ const l=p.locator('#bdCat .bitem[data-t='+t+']').first(); await l.scrollIntoViewIfNeeded(); const r=await l.boundingBox(); return [r.x+r.width/2,r.y+30]; },
   cv:async(x,y)=>{ const r=await p.locator('#bdCv').boundingBox(); return [r.x+x/1000*r.width,r.y+y/600*r.height]; } }; };

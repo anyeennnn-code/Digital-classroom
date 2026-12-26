@@ -86,6 +86,7 @@ function link(a){
     } else if(source.app==='lab'&&typeof BENCH!=='undefined'){   // BENCH khai báo bằng const ở mức trang (module thinghiem), không nằm trên window
       location.hash=source.subj==='stem'?'stem':'thi-nghiem';
       setTimeout(()=>{ try{ const b=$('#bdSubj [data-k="'+source.subj+'"]'); if(b&&b.getAttribute('aria-selected')!=='true') b.click();
+        if(source.subj==='stem'&&window.STEMFLOW) STEMFLOW.cap(source.title); /* bài THPT mở được khi đang chọn THCS và ngược lại */
         const d=BENCH.def(source.subj), i=d?d.templates.findIndex(t=>t[0]===source.title):-1;
         if(source.sim&&window.LAB){ const k=(window.LAB.SIMS.find(x=>x.n===source.title)||{}).k; if(k) BENCH.enterSim(k); } else if(i>=0) BENCH.loadTpl(i); else if(source.title) toast(a.i18n.t('Không tìm thấy bài thí nghiệm "{t}"',{ t:source.title })); }catch(e){ PHS.err('notemath',e,'mở lại bàn thí nghiệm'); } },350);
     }

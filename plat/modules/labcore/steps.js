@@ -20,7 +20,7 @@ function stage(){
   return /(^|[\s(:.])(Đạt|Chưa đạt|Pass|Not yet)([\s.:,)]|$)/.test(out)?3:2;
 }
 function render(){
-  let k=wrap.closest('#v-stem')?'stem':'tn', n; if(k==='stem'&&window.STEMFLOW){ try{ n=STEMFLOW.stage(); }catch(e){ n=stage(); k='stem3'; } } else { if(k==='stem') k='stem3'; n=stage(); } if(k==='tn'&&window.KHO&&(KHO.none||KHO.self())){ k='tu'; n=KHO.none?1:Math.max(2,n); } const L=LAB[k], sig=k+n+(window.I18N&&I18N.lang?I18N.lang():'');
+  let k=wrap.closest('#v-stem')?'stem':'tn', n; if(k==='stem'&&window.STEMFLOW){ try{ n=STEMFLOW.stage(); }catch(e){ n=stage(); k='stem3'; } } else { if(k==='stem') k='stem3'; n=stage(); } if(k==='stem'&&window.KHO&&KHO.none) n=1; if(k==='tn'&&window.KHO&&(KHO.none||KHO.self())){ k='tu'; n=KHO.none?1:Math.max(2,n); } const L=LAB[k], sig=k+n+(window.I18N&&I18N.lang?I18N.lang():'');
   if(sig===last) return; last=sig;
   bar.dataset.step=n;
   bar.innerHTML=L.map((s,i)=>{ const st=i+1<n||(n===L.length&&i===L.length-1)?'done':i+1===n?'now':'';

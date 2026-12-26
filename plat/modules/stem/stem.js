@@ -145,8 +145,10 @@ P.push({k:'fruit',n:'Pin trái cây thắp sáng đèn LED',meta:'Hóa học 12 
   ['fuF','fuE','fuN','fuM'].forEach(id=>$('#'+id,el).addEventListener('input',upd)); upd(); this.redraw=upd; }});
 
 let cur=store.get('stem.cur','box'); const built={};
-function show(){ $('#stemPick').innerHTML=P.map(p=>'<button type="button" class="simb" data-pj="'+p.k+'" aria-pressed="'+(p.k===cur)+'"><b>'+esc(p.n)+'</b><span>'+esc(p.meta)+'</span></button>').join('');
+/* giao diện mới (danh_muc.js): mở mục là ba thẻ dự án, bấm thẻ mới hiện kế hoạch bài dạy */
+let xem=false;
+function show(){ if(window.STEM_DM){ $('#stemPick').hidden=true; $('#stemBody').hidden=!xem; STEM_DM.theDA(P,!xem); if(!xem) return; } $('#stemPick').innerHTML=P.map(p=>'<button type="button" class="simb" data-pj="'+p.k+'" aria-pressed="'+(p.k===cur)+'"><b>'+esc(p.n)+'</b><span>'+esc(p.meta)+'</span></button>').join('');
   $$('#stemBody>[data-pb]').forEach(el=>{ el.hidden=el.dataset.pb!==cur; }); if(!built[cur]){ const el=document.createElement('div'); el.className='view'; el.dataset.pb=cur; $('#stemBody').appendChild(el); built[cur]=true; frame(P.find(p=>p.k===cur),el); } else { const pj=P.find(p=>p.k===cur); pj.redraw&&pj.redraw(); } }
 $('#stemPick').addEventListener('click',e=>{ const b=e.target.closest('[data-pj]'); if(!b) return; cur=b.dataset.pj; store.set('stem.cur',cur); show(); });
-window.STEMPROJ={show:show};
+window.STEMPROJ={ show:show, ten:()=>P.find(p=>p.k===cur).n, mo(k){ cur=k; store.set('stem.cur',cur); xem=true; show(); STEM_DM.duAn(true); }, dong(){ xem=false; show(); STEM_DM.duAn(false); }, veDS(){ xem=false; } };
 })();

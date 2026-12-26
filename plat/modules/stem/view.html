@@ -75,6 +75,55 @@ td.pred{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .bpwrap{overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
 .bpcv{display:block;width:100%;min-width:640px;height:auto;aspect-ratio:1000/660}
 </style>
+<!-- Giao diện mới (cờ giao_dien_moi, docs/giao-dien/SPEC-GIAO-DIEN-MOI.md mục 7); khung bàn, kho thẻ, danh mục dùng CSS của labcore (.dm) và giao_dien -->
+<style>
+html.gdm #v-stem>#stemShop{display:contents}
+html.gdm #v-stem [hidden].view{display:none!important}
+html.gdm #v-stem.dm-chon #bdBench{display:none}
+html.gdm #v-stem .bside .stlinks{border:1px solid var(--rim2);border-radius:20px;background:var(--surface);box-shadow:0 8px 22px var(--sh);font-size:14px;padding:12px 14px}
+html.gdm #main #v-stem .stlinks .btn{width:100%;border-radius:16px;min-height:44px;padding:6px 14px;font-size:14px;line-height:1.3}
+html.gdm #v-stem .stlinks .stpl{border-color:transparent;border-radius:999px;background:var(--panel);color:var(--ink);padding:4px 12px;font-size:13px;font-weight:600}
+html.gdm #v-stem .stlinks .stdesc{color:var(--ink)}
+/* Danh mục thiết bị TT86, Dự án mẫu */
+@media(min-width:901px){ html.gdm #main>.dm.dm3.st-muc{height:auto;overflow:visible} html.gdm #main>.dm.st-muc>.vhead{position:sticky;top:10px;z-index:13} html.gdm #v-stem.st-muc .st-fil{top:86px} }
+html.gdm .st-fil{grid-template-columns:minmax(200px,1.4fr) minmax(200px,1.2fr) auto}
+@media(max-width:900px){ html.gdm .st-fil{grid-template-columns:minmax(0,1fr)} }
+html.gdm #main #v-stem .st-fil .gx-s{width:100%;min-height:52px;border-radius:999px;padding:0 8px 0 20px;border:2px solid rgba(255,255,255,.6);background:linear-gradient(#2770B5,#1A62A8);color:#fff;font-size:16px;font-weight:600;box-shadow:0 4px 12px var(--sh)}
+html.gdm #v-stem .st-fil .gx-s svg{background:rgba(255,255,255,.22);color:#fff}
+html.gdm #main #v-stem .st-fil>.btn{min-height:52px;border-radius:999px}
+html.gdm #v-stem .ttgrp>h2{font-size:20px;font-weight:600;margin:14px 0 0}
+html.gdm #v-stem .ttgrp>h2 small{font-size:15px;font-weight:400}
+html.gdm #v-stem .ttlist{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+html.gdm #v-stem .ttdev{border:1px solid var(--rim2);border-radius:22px;background:var(--surface);box-shadow:0 6px 16px var(--sh);padding:7px 7px 14px;gap:10px;font-size:15px}
+html.gdm #v-stem .ttdev>:not(.st-hinh){margin-inline:9px}
+html.gdm #v-stem .st-hinh{display:flex;align-items:center;justify-content:center;gap:10px;min-height:112px;padding:10px;margin:0}
+html.gdm #v-stem .st-hinh canvas{width:26%;max-width:104px;height:auto;flex:0 1 auto}
+html.gdm #v-stem .st-hinh b{padding:3px 11px;border-radius:999px;background:#0B5CA8;color:#fff;font-size:14px}
+html.gdm #v-stem .ttdev h3{font-size:18px;font-weight:600;color:var(--title);align-items:flex-start;padding-top:2px}
+html.gdm #v-stem .ttdev h3 i{padding:3px 10px;border-radius:999px;background:var(--panel);color:var(--ink);font:600 13px/1.4 var(--f-body)}
+html.gdm #v-stem .tttags:empty{display:none}
+html.gdm #v-stem .tttags span{border:0;background:var(--panel);color:var(--ink);font-size:13px;padding:3px 11px}
+html.gdm #v-stem .tttags span.min{background:#0B5CA8;color:#fff}
+html.gdm #v-stem .st-cn{display:flex;flex-direction:column;gap:2px;padding:9px 13px;border:1.5px solid #E3A72B;border-radius:12px;background:linear-gradient(#FFF1C9,#FFE59B);color:#33240A;font-size:15px}
+html.gdm #v-stem .st-cn b{font-weight:600;color:#8A3D06}
+html.gdm.gdm-d #v-stem .st-cn{background:linear-gradient(#40300C,#55400F);border-color:#B98324;color:#FFF1CB}
+html.gdm.gdm-d #v-stem .st-cn b{color:#FFCF66}
+html.gdm #v-stem .ttdev details summary{font-size:15px;font-weight:500;min-height:32px;display:flex;align-items:center;gap:8px}
+html.gdm #v-stem .ttdev details summary::before{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2.2px 2.2px 0;transform:rotate(-45deg);flex:none;transition:transform .2s;margin-left:3px}
+html.gdm #v-stem .ttdev details[open] summary::before{transform:rotate(45deg)}
+html.gdm #v-stem .ttdev details p,html.gdm #v-stem .ttdev .ttnote{font-size:15px;color:var(--ink)}
+html.gdm #v-stem .ttsim span{font-size:14px;border-radius:999px;background:var(--panel);padding:3px 11px}
+html.gdm #main #v-stem .ttdev>.btn{margin-top:auto;align-self:flex-start;min-height:44px}
+html.gdm #v-stem .st-nguon{color:var(--ink);font-size:14px;padding:4px 6px 10px}
+html.gdm #stemDA .gc-g{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+html.gdm #stemDA canvas{display:block;width:100%;aspect-ratio:16/9;mix-blend-mode:multiply}
+html.gdm #stemBody .khhd{border-left:0}
+html.gdm #stemBody .khgoal{border:1.5px solid #E3A72B;border-radius:12px;background:linear-gradient(#FFF1C9,#FFE59B);color:#33240A;font-size:16px}
+html.gdm.gdm-d #stemBody .khgoal{background:linear-gradient(#40300C,#55400F);border-color:#B98324;color:#FFF1CB}
+html.gdm #stemBody .khname{font-size:21px}
+html.gdm #stemBody .khtop,html.gdm #stemBody .khl,html.gdm #stemBody .khabc,html.gdm #stemBody .khtc th,html.gdm #stemBody .khtc td,html.gdm #stemBody .khsub,html.gdm #stemBody .steps span,html.gdm #stemBody .qs{font-size:15px}
+html.gdm #stemBody .khtop input{border-radius:12px;min-height:44px;padding:6px 14px}
+</style>
 <section class="view" id="v-stem" hidden>
   <div class="vhead labhead"><div><h1>Thí nghiệm STEM</h1><p>Lắp và chạy thử sản phẩm trong Xưởng thiết kế trước khi làm thật. Thiết bị được xếp theo danh mục khung của Thông tư 86/2026/TT-BGDĐT cho từng cấp học.</p></div><div class="seg" id="stemLv" aria-label="Cấp học"></div></div>
   <div class="seg benchseg" id="stemTab" aria-label="Nội dung phân hệ STEM"></div>

@@ -19,6 +19,7 @@ function tex(c,kind,x,y,w,h){ const r=rnd(7+Math.round(w*3+h));
   else if(kind==='felt'){ c.strokeStyle='rgba(255,255,255,.14)'; c.lineWidth=0.8; for(let i=-h;i<w;i+=5){ c.beginPath(); c.moveTo(x+i,y); c.lineTo(x+i+h,y+h); c.stroke(); c.beginPath(); c.moveTo(x+i+h,y); c.lineTo(x+i,y+h); c.stroke(); } }
   else if(kind==='rubber'){ c.fillStyle='rgba(255,255,255,.07)'; for(let i=0;i<w*h/70;i++){ c.fillRect(x+r()*w,y+r()*h,1.2,1.2); } }
   else if(kind==='metal'||kind==='plastic'){ const g=c.createLinearGradient(x,y,x+w,y+h); g.addColorStop(0,'rgba(255,255,255,.35)'); g.addColorStop(0.45,'rgba(255,255,255,0)'); g.addColorStop(0.55,'rgba(255,255,255,.12)'); g.addColorStop(1,'rgba(0,0,0,.12)'); c.fillStyle=g; c.fillRect(x,y,w,h); } }
+STEMX.tex=tex;
 /* vách hộp: chỉ phần giữa khung ngoài và lòng trong */
 function wall(c,ox,oy,ow,oh,dd,kind){ c.save(); c.beginPath(); c.rect(ox,oy,ow,oh); c.rect(ox+dd,oy+dd,ow-2*dd,oh-2*dd); c.clip('evenodd'); tex(c,kind,ox,oy,ow,oh); c.restore();
   c.strokeStyle='rgba(0,0,0,.25)'; c.lineWidth=0.8; [[ox,oy,ox+dd,oy+dd],[ox+ow,oy,ox+ow-dd,oy+dd],[ox,oy+oh,ox+dd,oy+oh-dd],[ox+ow,oy+oh,ox+ow-dd,oy+oh-dd]].forEach(l=>{ c.beginPath(); c.moveTo(l[0],l[1]); c.lineTo(l[2],l[3]); c.stroke(); }); }

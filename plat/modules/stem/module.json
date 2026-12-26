@@ -10,13 +10,20 @@
         "b_stem.js",
         "thiet_bi.js",
         "san_pham.js",
+        "ve_stem.js",
         "stem_khbd.js",
         "stem.js",
         "stem_shop.js",
         "yc.js",
         "phan_loai.js",
         "ban_ve.js",
-        "en.js"
+        "danh_muc.js",
+        "en.js",
+        "muc_dich.js",
+        "en_kho.js"
+    ],
+    "kem": [
+        "anh-stem"
     ],
     "deps": [
         "core",
@@ -27,6 +34,7 @@
         "tests/t_stem.py thpt",
         "tests/t_stemdyn.py",
         "tests/t_stemui.py",
-        "tests/t_gd7.js"
+        "tests/t_gd7.js",
+        "tests/t_stem_moi.js"
     ]
 }

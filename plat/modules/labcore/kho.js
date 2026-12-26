@@ -46,7 +46,7 @@ function list(){ const s=C.S(), d=C.def(C.cur), q=($('#bdQ').value||'').trim().t
   if(lk&&kind==='eq'){ const N={}; s.items.filter(o=>o.bench===s.bench).forEach(o=>{ N[o.t]=(N[o.t]||0)+1; }); G.push({n:'Thiết bị trong bài',items:Object.keys(N).filter(ok),N:N}); }
   else if(!(lk&&!s.items.some(o=>o.bench===s.bench&&C.T(o.t).accepts))) d.cats.filter(c=>!c.bench||c.bench===s.bench).forEach(c=>G.push({n:c.n,items:c.items.filter(t=>want(t)&&ok(t))}));
   return {G:G.filter(g=>g.items.length),q:q}; }
-function render(box){ if(!IN()) return false; box.innerHTML=''; if(none){ box.innerHTML='<p class="gk-0">Chọn môn và chủ đề ở phía trên để mở kho thiết bị.</p>'; return true; }
+function render(box){ if(!IN()) return false; box.innerHTML=''; if(none){ box.innerHTML='<p class="gk-0">'+(PH[curView].trong||'Chọn môn và chủ đề ở phía trên để mở kho thiết bị.')+'</p>'; return true; }
   const r=list(); if(!r.G.length){ box.innerHTML='<p class="gk-0">'+(r.q?'Không tìm thấy. Hãy đổi từ khóa.':kind==='hc'?'Không có hóa chất':'Không có thiết bị')+'</p>'; return true; }
   r.G.forEach(c=>{ const key='bench.closed.'+C.cur+'.'+c.n, g=document.createElement('details'); g.className='bcat'; g.open=!store.get(key,false); g.addEventListener('toggle',()=>store.set(key,!g.open)); g.innerHTML='<summary>'+esc(c.n)+'<span>'+c.items.length+'</span></summary>'; const l=document.createElement('div'); l.className='bitems'; c.items.forEach(t=>l.appendChild(card(t,c.N&&c.N[t]))); g.appendChild(l); box.appendChild(g); }); return true; }
 const box=$('#bdCat');

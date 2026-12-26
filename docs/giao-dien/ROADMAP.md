@@ -85,14 +85,14 @@ Cập nhật 10:09 ngày 26/12/2026. Đã xong **32 / 72 việc**.
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| 🟨 | 3.1 | Xưởng thiết kế: danh mục 52 đề tài, bộ lọc (7.1) | Đủ 52 thẻ có ảnh | AI | 2.14 | |
-| ⬜ | 3.2 | Trong bài: thêm thiết bị ngay, bỏ nút Xóa bàn, thanh 4 bước (7.2, 7.3) | Mở lại từ danh mục thì về đúng bài gốc | AI | 3.1 | |
-| 🟨 | 3.3 | Hình vẽ mới 52 bài (3.4) | 52 bài mở, chạy không lỗi; Đạt / Chưa đạt không đổi | AI | 2.14 | |
-| 🟦 | 3.4 | Thiết kế chi tiết Danh mục thiết bị TT86 và Dự án mẫu (7.1) | Hai mục dùng thẻ, bộ lọc mới | AI | 3.1 | Bản chốt mới đổi màu, khung |
-| 🟦 | 3.5 | Soạn 66 câu Mục đích của thiết bị STEM (7.5) | Đủ 66 câu, có căn cứ Thông tư 86 | AI | 2.14 | |
-| ⬜ | 3.6 | Duyệt 66 câu Mục đích | An Yênnn đồng ý | An Yênnn | 3.5 | |
-| ⬜ | 3.7 | Chạy kiểm thử, gửi bản xem trước | Chuyển qua lại Thí nghiệm ảo và STEM không lỗi | AI | 3.2, 3.3, 3.4, 3.6 | |
-| ⬜ | 3.8 | Duyệt đợt 3 | An Yênnn đồng ý | An Yênnn | 3.7 | |
+| 🟩 | 3.1 | Xưởng thiết kế: danh mục 52 đề tài, bộ lọc (7.1) | Đủ 52 thẻ có ảnh | AI | 2.14 | 26/12/2026. 52 thẻ đủ ảnh, mục tiêu, tag môn; bộ lọc Cấp, Nhóm hoạt động, Loại bài. `t_stem_moi.js` đạt |
+| 🟩 | 3.2 | Trong bài: thêm thiết bị ngay, bỏ nút Xóa bàn, thanh 4 bước (7.2, 7.3) | Mở lại từ danh mục thì về đúng bài gốc | AI | 3.1 | 26/12/2026. Sửa rồi mở lại cả 52 bài đều ra đúng bài gốc. `t_stem_moi.js` đạt |
+| 🟩 | 3.3 | Hình vẽ mới 52 bài (3.4) | 52 bài mở, chạy không lỗi; Đạt / Chưa đạt không đổi | AI | 2.14 | 26/12/2026. 52 bài chạy không lỗi, số liệu và Đạt / Chưa đạt như bản cũ (hai bài AI có phần ngẫu nhiên nên không so) |
+| 🟩 | 3.4 | Thiết kế chi tiết Danh mục thiết bị TT86 và Dự án mẫu (7.1) | Hai mục dùng thẻ, bộ lọc mới | AI | 3.1 | 26/12/2026. TT86 dạng thẻ giữ nguyên văn (THCS 20, THPT 25); ba dự án mẫu dạng thẻ có hình |
+| 🟩 | 3.5 | Soạn 66 câu Mục đích của thiết bị STEM (7.5) | Đủ 66 câu, có căn cứ Thông tư 86 | AI | 2.14 | 26/12/2026. 66 câu, mỗi câu kèm căn cứ Thông tư 86: `docs/thi-nghiem/DUYET-MUC-DICH-STEM.md` |
+| ⬜ | 3.6 | Duyệt 66 câu Mục đích | An Yênnn đồng ý | An Yênnn | 3.5 | Đã gửi bảng Excel cho An Yênnn ngày 26/12/2026 |
+| 🟨 | 3.7 | Chạy kiểm thử, gửi bản xem trước | Chuyển qua lại Thí nghiệm ảo và STEM không lỗi | AI | 3.2, 3.3, 3.4, 3.6 | Đang chạy kiểm thử |
+| 🟨 | 3.8 | Duyệt đợt 3 | An Yênnn đồng ý | An Yênnn | 3.7 | Đang chạy kiểm thử |
 
 ## Đợt 4. Mô phỏng, Cấu trúc phân tử
 
