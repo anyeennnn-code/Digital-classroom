@@ -6,7 +6,7 @@
 
 | # | Nội dung | Quyết định |
 |---|---|---|
-| D1 | Quan hệ với artifact claude.ai | **Chạy song song.** Artifact vẫn là bản chính, cập nhật như cũ |
+| D1 | Quan hệ với artifact claude.ai | **Chạy song song**, artifact là bản chính. **Đổi ngày 26/12/2026:** bản web là bản chính, artifact dừng ở phiên bản 128, không cập nhật nữa |
 | D2 | Supabase dùng cho | **Góp ý** và **thư viện Video** |
 | D3 | Thư viện Video | **Chỉ dán liên kết**, không tải tệp video lên (bản Vercel) |
 | D4 | Tài khoản | Vercel, Supabase **cá nhân** của An Yênnn, không phải của công ty |
@@ -199,7 +199,7 @@ revoke insert, update, delete on videos from anon, authenticated;
 ## 8. Dữ liệu người dùng giữa hai bản
 
 - NoteMath, Soạn đề, bài đã lưu nằm trong trình duyệt và **gắn với địa chỉ trang**: bản claude.ai và bản Vercel **không thấy dữ liệu của nhau**. Chuyển bằng tệp (.nmath, .phsde, tệp bài thí nghiệm, tệp phân tử).
-- Đổi từ `….vercel.app` sang tên miền công ty sau này cũng mất dữ liệu trong trình duyệt lần nữa → bản Vercel hiện **một lần** dải thông báo “Bản web thử nghiệm: dữ liệu lưu trên máy này; hãy tải tệp về để giữ.” có nút Đã hiểu (store `web.notice`), chỉ khi `PHS_CONFIG.target === 'vercel'`; mã đặt trong `core/app.js` (đọc cấu hình, không cần module mới); câu tiếng Anh vào `core/en.js`.
+- Đổi từ `….vercel.app` sang tên miền công ty sau này cũng mất dữ liệu trong trình duyệt lần nữa → bản Vercel hiện **một lần** dải thông báo “Bản web thử nghiệm: dữ liệu lưu trên máy này; hãy tải tệp về để giữ.” có nút Đã hiểu (store `web.notice`), chỉ khi `PHS_CONFIG.target === 'vercel'`; mã đặt trong `core/app.js` (đọc cấu hình, không cần module mới); câu tiếng Anh vào `core/en.js`. **Đã bỏ dải này ngày 26/12/2026** theo quyết định của An Yênnn; nội dung vẫn nằm trong trang Quyền riêng tư.
 
 ## 9. Kiểm thử
 

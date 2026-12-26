@@ -1,8 +1,7 @@
 """Tạo bản web (Vercel) từ dist/ đã dựng: python3 build.py && python3 dich_web.py
 
   Kết quả ở dist_vercel/ (không đụng tới dist/ – bản claude.ai giữ nguyên từng byte).
-  - index.html: thêm khung tài liệu HTML, window.PHS_CONFIG (giá trị công khai trong dich/vercel.json),
-    dải thông báo "Bản web thử nghiệm" (hiện một lần).
+  - index.html: thêm khung tài liệu HTML, window.PHS_CONFIG (giá trị công khai trong dich/vercel.json).
   - toanpad.html, emu/… (theo dist/kem.json): chép; thẻ meta bitex-export-origins của bản giả lập
     đổi thành origin của bản web (cổng xuất dữ liệu BITEX chỉ trả lời các origin này).
   - rieng-tu.html: chính sách quyền riêng tư.
@@ -10,7 +9,7 @@
   VERCEL_PROJECT_PRODUCTION_URL, VERCEL_BRANCH_URL, VERCEL_URL. Kế hoạch: docs/trien-khai-web/KE-HOACH.md.
 
 python3 dich_web.py --dich congty → dist_congty/ cho máy chủ công ty (cấu hình dich/congty.json, không đọc biến Vercel):
-  không có dải thông báo thử nghiệm và nhãn "Bản minh họa", trang quyền riêng tư theo đơn vị vận hành.
+  không có nhãn "Bản minh họa", trang quyền riêng tư theo đơn vị vận hành.
   Thường không gọi trực tiếp mà qua tools/dong_goi_congty.py.
 """
 import os, sys, json, re, shutil, html
@@ -36,30 +35,16 @@ shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
 # ---- index.html ----
 conf = {k: cfg[k] for k in ('target', 'version', 'feedback', 'video', 'frameAncestors') if k in cfg}
 conf_js = json.dumps(conf, ensure_ascii=False).replace('</', '<\\/')
-NOTICE = r"""<script>/* Dải thông báo bản web (chỉ bản Vercel, hiện một lần; store phs.web.notice) */
-(function(){ var K='phs.web.notice'; try{ if(localStorage.getItem(K)) return; }catch(e){ return; }
-  function show(){ if(window.PHS_FRAMED) return; var en=false; try{ en=JSON.parse(localStorage.getItem('phs.lang')||'""')==='en'; }catch(e){}
-    var d=document.createElement('div'); d.id='webNotice'; d.setAttribute('role','status');
-    var moi=document.documentElement.classList.contains('gdm'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;max-width:min(640px,calc(100vw - 24px));box-sizing:border-box;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:10px;background:'+(moi?'#063A6E':'#0F2A4C')+';color:#fff;font:14px/1.45 '+(moi?'"IBM Plex Sans",':'"Plus Jakarta Sans",')+'system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)'+(moi?';border:1px solid rgba(255,255,255,.35);border-radius:22px':'');
-    var t=document.createElement('span'); t.style.flex='1';
-    t.textContent=en?'Trial web version: your notes, exams and saved work are stored on this device only and are separate from the claude.ai version. Download files to keep them.':'Bản web thử nghiệm: sổ, đề, bài đã lưu chỉ nằm trên máy này và tách riêng với bản trên claude.ai. Hãy tải tệp về để giữ.';
-    var b=document.createElement('button'); b.type='button'; b.textContent=en?'Got it':'Đã hiểu';
-    b.style.cssText='flex:none;border:0;border-radius:8px;padding:8px 14px;background:#fff;color:#0F2A4C;font:600 14px inherit;cursor:pointer'+(moi?';min-height:44px;border-radius:999px;padding:8px 18px;font-size:14px;font-weight:600;color:#063A6E':'');
-    b.onclick=function(){ try{ localStorage.setItem(K,'1'); }catch(e){} d.remove(); };
-    d.appendChild(t); d.appendChild(b); document.body.appendChild(d); }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',show); else show(); })();
-</script>"""
 body = open(os.path.join(SRC, 'index.html'), encoding='utf-8').read()
 def thay(t, a, b):
     if t.count(a) != 1: sys.exit('Cần đúng một chỗ, thấy %d: %s' % (t.count(a), a[:80]))
     return t.replace(a, b)
 if CONGTY:
-    NOTICE = ''
     body = thay(body, '<span class="pill">Bản minh họa</span>', '')
 page = ('<!doctype html><html lang="vi"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         '<script>window.PHS_CONFIG=' + conf_js + ';</script></head><body>'
-        + body + NOTICE + '</body></html>')
+        + body + '</body></html>')
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(page)
 
 # ---- toanpad.html, tệp kèm ----
