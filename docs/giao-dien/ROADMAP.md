@@ -4,9 +4,9 @@ Theo kế hoạch 7 đợt đã chốt ở [SPEC-GIAO-DIEN-MOI.md](SPEC-GIAO-DIE
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 14:10 ngày 26/12/2026. Đã xong **64 / 73 việc**.
+Cập nhật 14:50 ngày 26/12/2026. Đã xong **68 / 73 việc**.
 
-- 🟨 **AI đang làm:** **7.1** Rà tiếng Anh, giao diện tối, điện thoại, bàn phím, tốc độ (11.1); **7.8** Đổi các mục kiểm thử cũ chỉ đúng với giao diện cũ; đổi phông, màu dải “Bản web thử nghiệm” và trang quyền riêng tư
+- 🟨 **AI đang làm:** chưa có việc nào
 - **Chờ An Yênnn:** **7.2** Thử trên iPad, bảng tương tác, máy chiếu, máy yếu (11.5)
 - **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
 - 🟥 **Kẹt:** **5.7** Nút “Cài ngay”, “⋯” che chữ trên thân máy fx-580VN X
@@ -20,7 +20,7 @@ Cập nhật 14:10 ngày 26/12/2026. Đã xong **64 / 73 việc**.
 | 4 | Mô phỏng, Cấu trúc phân tử | 0 | 0 | 8 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩 |
 | 5 | ToánPad, Giả lập máy tính | 0 | 0 | 8 | 0 | 1 | 🟩🟩🟩🟩🟩🟩🟩🟩🟥 |
 | 6 | NoteMath, Soạn đề, Video | 0 | 0 | 7 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩 |
-| 7 | Rà soát, phát hành | 6 | 2 | 0 | 0 | 0 | 🟨🟨⬜⬜⬜⬜⬜⬜ |
+| 7 | Rà soát, phát hành | 4 | 0 | 4 | 0 | 0 | 🟩🟩🟩🟩⬜⬜⬜⬜ |
 
 <!-- HET-TONG-HOP -->
 
@@ -138,14 +138,14 @@ Cập nhật 14:10 ngày 26/12/2026. Đã xong **64 / 73 việc**.
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| 🟨 | 7.1 | Rà tiếng Anh, giao diện tối, điện thoại, bàn phím, tốc độ (11.1) | Đạt đủ 9 điều kiện nghiệm thu | AI | 3.8, 4.8, 5.9, 6.7 |  |
+| 🟩 | 7.1 | Rà tiếng Anh, giao diện tối, điện thoại, bàn phím, tốc độ (11.1) | Đạt đủ 9 điều kiện nghiệm thu | AI | 3.8, 4.8, 5.9, 6.7 | 26/12/2026. Đủ 9 điều kiện trên Chromium (kết quả từng điều kiện ở SPEC 11.3). Khi giảm tốc CPU 4 lần, 19 mô phỏng và 2 bài thí nghiệm vẽ chậm hơn 33 ms một khung; kính tự đổi sang nền đặc khi máy cuộn chậm |
 | ⬜ | 7.2 | Thử trên iPad, bảng tương tác, máy chiếu, máy yếu (11.5) | An Yênnn báo dùng được | An Yênnn | 6.7 | AI chỉ thử được trên Chromium |
-| ⬜ | 7.3 | Chụp lại hình Trang chủ nếu phân hệ có đổi (5b.5) | Hình thẻ giống phân hệ thật | AI | 7.1 | |
-| ⬜ | 7.4 | Cập nhật tài liệu thiết kế và ảnh Hướng dẫn sử dụng | Ảnh đúng giao diện mới | AI | 7.1 | |
+| 🟩 | 7.3 | Chụp lại hình Trang chủ nếu phân hệ có đổi (5b.5) | Hình thẻ giống phân hệ thật | AI | 7.1 | 26/12/2026. So từng hình với phân hệ: chỉ hình sổ thí nghiệm (bước 1) khác, đã chụp lại cả bộ sáng và tối |
+| 🟩 | 7.4 | Cập nhật tài liệu thiết kế và ảnh Hướng dẫn sử dụng | Ảnh đúng giao diện mới | AI | 7.1 | 26/12/2026. Hướng dẫn sử dụng viết lại, 17 ảnh mới, có bản PDF; tài liệu thiết kế viết lại. Trang Hướng dẫn trên mạng đổi cùng lúc phát hành (7.6) |
 | ⬜ | 7.5 | Cho phép bật giao diện mới | An Yênnn đồng ý | An Yênnn | 7.2, 7.3, 7.4 | |
 | ⬜ | 7.6 | Bật giao diện mới, phát hành một lần | Trang chính thức chạy, dữ liệu cũ mở được | AI | 7.5 | |
 | ⬜ | 7.7 | Gỡ công tắc và mã giao diện cũ (9.3) | Sau 2 lần phát hành ổn định | AI | 7.6 | |
-| 🟨 | 7.8 | Đổi các mục kiểm thử cũ chỉ đúng với giao diện cũ; đổi phông, màu dải “Bản web thử nghiệm” và trang quyền riêng tư | Mọi kiểm thử đạt khi công tắc bật | AI | 1.12 | Thấy khi làm đợt 1: Góp ý (trang mặc định), Hướng dẫn (thêm bước giới thiệu), khung cạnh NoteMath (địa chỉ ToánPad), Mô phỏng (đọc màu nền) |
+| 🟩 | 7.8 | Đổi các mục kiểm thử cũ chỉ đúng với giao diện cũ; đổi phông, màu dải “Bản web thử nghiệm” và trang quyền riêng tư | Mọi kiểm thử đạt khi công tắc bật | AI | 1.12 | 26/12/2026. Các bộ kiểm thử cũ đạt khi bật và khi tắt giao diện mới; dải thông báo và trang quyền riêng tư đổi theo công tắc |
 
 ## Quy tắc cập nhật (cho AI)
 
