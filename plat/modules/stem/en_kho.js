@@ -28,7 +28,7 @@ grating:['Splits light into a spectrum with a grating or prism; compares the spe
 caliper:['Measures a part accurately and checks it against the drawing and tolerance before assembly.'],
 siggen:['Generates standard signals of chosen frequency and amplitude for electrical, electronic, oscillation and wave experiments.'],
 rcnet:['Investigates an RC filter: the cut-off frequency and how the signal amplitude changes with frequency; applied to separating low and high sounds for loudspeakers.'],
-osc:['Displays two signals together to compare waveform, amplitude and phase difference.'],
+osc:['Displays two signals together to compare waveform, amplitude and phase difference; used to measure the period and find the frequency.'],
 incub:['Investigates a system that keeps the temperature steady automatically with a sensor and a controller; compares on–off control with PI control.'],
 motor:['Converts electrical energy into mechanical energy and provides rotation for a model.'],
 gear:['Transfers rotation between two shafts, changing speed and torque by the gear ratio.'],

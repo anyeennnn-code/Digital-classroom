@@ -142,7 +142,7 @@
  "osc": {
   "ten": "Dao động kí hai kênh",
   "duyet": "Sửa",
-  "muc_dich": "Hiển thị đồng thời hai tín hiệu để so sánh dạng sóng, biên độ và độ lệch pha."
+  "muc_dich": "Hiển thị đồng thời hai tín hiệu để so sánh dạng sóng, biên độ, độ lệch pha; đo chu kì và tính tần số."
  },
  "incub": {
   "ten": "Tủ ấp trứng điều khiển tự động",

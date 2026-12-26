@@ -4,7 +4,7 @@ Theo kế hoạch 7 đợt đã chốt ở [SPEC-GIAO-DIEN-MOI.md](SPEC-GIAO-DIE
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 11:12 ngày 26/12/2026. Đã xong **39 / 72 việc**.
+Cập nhật 11:20 ngày 26/12/2026. Đã xong **40 / 73 việc**.
 
 - 🟨 **AI đang làm:** chưa có việc nào
 - **Chờ An Yênnn:** **3.8** Duyệt đợt 3
@@ -16,7 +16,7 @@ Cập nhật 11:12 ngày 26/12/2026. Đã xong **39 / 72 việc**.
 | 0 | Chốt thiết kế | 0 | 0 | 6 | 0 | 0 | 🟩🟩🟩🟩🟩🟩 |
 | 1 | Nền tảng, khung trang, Trang chủ | 0 | 0 | 12 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | 2 | Thí nghiệm ảo | 0 | 0 | 14 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
-| 3 | Thí nghiệm STEM | 1 | 0 | 7 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩⬜ |
+| 3 | Thí nghiệm STEM | 1 | 0 | 8 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩⬜ |
 | 4 | Mô phỏng, Cấu trúc phân tử | 7 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜⬜ |
 | 5 | ToánPad, Giả lập máy tính | 8 | 0 | 0 | 0 | 1 | 🟥⬜⬜⬜⬜⬜⬜⬜⬜ |
 | 6 | NoteMath, Soạn đề, Video | 6 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜ |
@@ -93,6 +93,7 @@ Cập nhật 11:12 ngày 26/12/2026. Đã xong **39 / 72 việc**.
 | 🟩 | 3.6 | Duyệt 66 câu Mục đích | An Yênnn đồng ý | An Yênnn | 3.5 | 26/12/2026. An Yênnn duyệt: 38 Đạt, 28 Sửa; đã chép nguyên văn |
 | 🟩 | 3.7 | Chạy kiểm thử, gửi bản xem trước | Chuyển qua lại Thí nghiệm ảo và STEM không lỗi | AI | 3.2, 3.3, 3.4 | 26/12/2026. `t_stem_moi.js` 97 / 97, trong đó có qua lại Thí nghiệm ảo và STEM ba lượt; đã cập nhật bản xem trước. Không chờ 3.6: sửa câu Mục đích không ảnh hưởng kiểm thử |
 | ⬜ | 3.8 | Duyệt đợt 3 | An Yênnn đồng ý | An Yênnn | 3.6, 3.7 | |
+| 🟩 | 3.9 | Thang thời gian cho dao động kí hai kênh; sửa mục 9 Phụ lục 2 theo bản gốc Thông tư 86 | Chu kì đọc trên màn đúng 1/f | AI | 3.6 | 26/12/2026. An Yênnn yêu cầu. 12 thang từ 5 µs đến 20 ms mỗi ô; 10 tần số sai dưới 1 % |
 
 ## Đợt 4. Mô phỏng, Cấu trúc phân tử
 

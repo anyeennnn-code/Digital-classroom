@@ -29,7 +29,7 @@ grating:'Tách ánh sáng thành quang phổ bằng cách tử hoặc lăng kín
 caliper:'Đo chính xác kích thước chi tiết, so với bản vẽ và dung sai cho phép trước khi lắp ráp.',
 siggen:'Tạo tín hiệu chuẩn có tần số, biên độ chọn được cho thí nghiệm điện – điện tử, dao động, sóng.',
 rcnet:'Khảo sát mạch lọc RC: tần số cắt và sự thay đổi biên độ tín hiệu theo tần số; ứng dụng tách âm trầm, âm cao cho loa.',
-osc:'Hiển thị đồng thời hai tín hiệu để so sánh dạng sóng, biên độ và độ lệch pha.',
+osc:'Hiển thị đồng thời hai tín hiệu để so sánh dạng sóng, biên độ, độ lệch pha; đo chu kì và tính tần số.',
 incub:'Khảo sát hệ thống tự động giữ nhiệt độ ổn định nhờ cảm biến và bộ điều khiển; so sánh điều khiển bật – tắt với điều khiển PI.',
 motor:'Biến điện năng thành cơ năng, tạo chuyển động quay cho mô hình.',
 gear:'Truyền chuyển động quay giữa hai trục, thay đổi tốc độ và mômen theo tỉ số truyền.',
