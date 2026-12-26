@@ -1,10 +1,77 @@
-# Hệ thống thiết kế Phòng Học Số (phiên bản 58, 17/11/2026)
+# Hệ thống thiết kế BITEX EduHub
 
-> **24/12/2026:** An Yênnn đã chốt giao diện mới (một màu xanh, Liquid Glass, IBM Plex Sans). Khi triển khai theo [`SPEC-GIAO-DIEN-MOI.md`](SPEC-GIAO-DIEN-MOI.md) thì các quy định màu, phông, bố cục bên dưới được thay thế; tới lúc đó tài liệu này vẫn là chuẩn của bản đang chạy.
+Tài liệu này là chuẩn khi thêm hoặc sửa giao diện. Phần A mô tả giao diện mới (công tắc `PHS_FLAGS.giao_dien_moi`), viết ngày 26/12/2026 theo mã hiện có. Phần B giữ quy định của giao diện cũ, chỉ còn dùng tới khi gỡ công tắc (việc 7.7). Lí do của từng quyết định nằm ở [`SPEC-GIAO-DIEN-MOI.md`](SPEC-GIAO-DIEN-MOI.md).
+
+# A. Giao diện mới
+
+## A1. Nơi khai báo
+
+| Việc | Tệp |
+|---|---|
+| Mọi màu, phông, bo góc | `plat/modules/giao_dien/token.css`. Build chép tệp này vào cả trang chính và ToánPad, nên **chỉ sửa ở đây** |
+| Khung trang, thanh tiêu đề | `giao_dien/khung.js` (`window.GD`) |
+| Ô chọn, nhóm nút, thanh trượt | `giao_dien/dieu_khien.js` (`window.GX`) |
+| Lưới thẻ có bộ lọc | `giao_dien/the.js` (`THE.luoi`) |
+| Kho thẻ thiết bị hai mặt | `labcore/kho.js` (`window.KHO`) |
+| Bộ vẽ thiết bị | `labcore/ve3.js` (`window.V3`) |
+| Xem đủ 18 thành phần, mọi trạng thái | `plat/tests/fixtures/thanh_phan.html` |
+| Mặc định bật hay tắt | một dòng `giao_dien_moi:false` ở đầu `plat/shell.html` |
+
+CSS của giao diện mới viết dưới `html.gdm`; giao diện tối là `html.gdm.gdm-d`.
+
+## A2. Màu
+
+- Giao diện dùng **một màu xanh** `--accent` (sáng `#0B5CA8`, tối `#7CC0EC`). Không đặt màu riêng cho từng phân hệ.
+- Màu khác chỉ dùng khi có nghĩa: đỏ là Thoát hoặc xóa, xanh lá là đạt hoặc đã xong, cam là cảnh báo an toàn, vàng là yêu cầu cần đạt và con trỏ bàn phím.
+- Môn học có màu tag riêng: Vật lí `#C2410C`, Hóa học `#7E22CE`, Sinh học `#15803D`, Toán `#BE185D`, KHTN `#0F766E`, Công nghệ `#854D0E`, Tin học `#475569`.
+- Màu của nội dung (dãy số liệu `--c1` … `--c6`, nguyên tố, hóa chất, màu bút) không đổi theo giao diện.
+- Chữ nằm thẳng trên nền trang dùng `--ink`. `--muted` chỉ dùng trên `--surface`, `--panel`, `--raise`.
+- Tương phản tối thiểu 4,5 : 1 ở cả sáng và tối; `t_nghiemthu.js` đo trên màu thật của màn hình.
+
+## A3. Chữ
+
+| Chỗ dùng | Phông, cỡ |
+|---|---|
+| Tên màn hình trên thanh tiêu đề | Archivo 700, 19 px, viết hoa |
+| Tên bài trên thanh tiêu đề | IBM Plex Sans 600, 19 px, chữ thường (có công thức, đơn vị) |
+| Tiêu đề khung | 18 px / 600 |
+| Chữ thường, nút | 15 px |
+| Chữ phụ | 14 px; nội dung không nhỏ hơn 13 px |
+| Số liệu trong bảng, lệnh | JetBrains Mono |
+| Công thức | MathJax, STIX Two |
+
+Sổ NoteMath có phông riêng, lưu cùng trang ở `notemath/phong-so/`. Trang đề của Soạn đề dùng phông của đề thi. Hai phần này không theo phông giao diện.
+
+## A4. Kính và máy yếu
+
+- Mỗi màn hình tối đa ba lớp kính: thanh phân hệ, thanh tiêu đề, một thanh lọc hoặc thanh bước. Thẻ, cột, hộp thoại dùng nền đặc.
+- Kính tự đổi sang nền đặc khi: trình duyệt không có `backdrop-filter`; máy bật giảm trong suốt; hoặc trang đo thấy cuộn chậm (trung vị trên 38 ms một khung), khi đó `<html>` có thêm lớp `gdm-nhe` và nhớ tới hết phiên.
+- Mọi quy tắc CSS mới phải đọc được khi kính đã thành nền đặc.
+
+## A5. Bố cục
+
+- Thanh phân hệ 104 px bên trái, nút Trang chủ đứng yên ở trên. Rộng ≤ 900 px thì thu thành thanh trên cùng có nút menu.
+- Đầu mỗi phân hệ là một thanh tiêu đề: biểu tượng, tên, một dòng phụ, thẻ ở giữa, nhóm nút, nút Thoát ở ngoài cùng bên phải.
+- Thí nghiệm ảo, STEM, Mô phỏng mở ra ở danh mục dạng lưới có bộ lọc. Danh sách bài không hiện trong bài.
+- Không cuộn ngang từ 390 đến 1920 px. Bài thí nghiệm ở 1366 × 768 thấy bàn và thông số cùng lúc.
+- Vùng bấm cao tối thiểu 40 px, trên điện thoại 44 px.
+
+## A6. Thêm một màn hình mới
+
+1. Dùng thành phần có sẵn (bảng TP1 – TP18 ở SPEC mục 4). Chưa có thì thêm vào `giao_dien` và vào `thanh_phan.html`, không viết riêng trong phân hệ.
+2. Câu chữ mới phải có bản tiếng Anh trong `en.js` của module. Chữ vẽ trên canvas qua `fitCanvas` được dịch tự động theo cùng bảng câu.
+3. Ô chọn, thanh trượt giữ ô gốc trong trang. Mã tự đổi giá trị thì gọi `GX.mark(ô)`.
+4. Chạy `t_giaodien.js` và mục của phân hệ đó trong `t_nghiemthu.js`.
+
+## A7. Đồ thị và hình 3D
+
+Quy định ở phần B vẫn còn hiệu lực cho hai mục: *Chuẩn đồ thị chung* (phiên bản 61) và *Vẽ 3D: ba bộ vẽ* (phiên bản 117).
+
+# B. Giao diện cũ (phiên bản 58 – 127)
 
 Bốn nguyên tắc (giáo viên đặt ra): **Khoa học** (chính xác, rõ ràng), **Chuyên nghiệp** (có cấu trúc, hợp môi trường giáo dục), **Dễ dùng** (không phải làm quen lâu), **Trực quan** (ưu tiên đồ thị, biểu đồ, bảng tính, mô hình).
 
-## Màu (token trong `plat/shell.html`, đồng bộ ở `toanpad/src/trang.html`)
+### Màu (token trong `plat/shell.html`, đồng bộ ở `toanpad/src/trang.html`)
 
 | Token | Sáng | Tối | Dùng cho |
 |---|---|---|---|
@@ -27,24 +94,24 @@ Bốn nguyên tắc (giáo viên đặt ra): **Khoa học** (chính xác, rõ r�
 
 Thanh phân hệ định nghĩa lại các token trong phạm vi `.rail` (chữ sáng trên nền navy), nên khối con (nút chọn ngôn ngữ, giao diện) tự đổi theo.
 
-## Chữ
+### Chữ
 
 - Giao diện: **Inter** (Google Fonts, có tiếng Việt), số dùng `tabular-nums` để cột số thẳng hàng.
 - Công thức: MathJax (phông TeX, đủ phân số, căn, tích phân, ma trận); chữ toán ngoài MathJax (`.math`, số đo trong `.kv`) dùng `--f-math` = STIX Two Text → STIX Two Math → Cambria Math; thẻ `<math>` dùng STIX Two Math / Cambria Math / Latin Modern Math.
 - Mã, ô lệnh: JetBrains Mono.
 
-## Hình khối
+### Hình khối
 
 - Bo góc: `--r-sm` 6 px (nút trong nhóm), `--r` 8 px (nút, ô nhập, ô số liệu), `--r-card` 10 px (thẻ, khung). Không dùng bo 12–16 px.
 - Thẻ phẳng: nền `--surface`, viền 1 px `--line`, **không đổ bóng**; chỉ hộp nổi (thả xuống, hộp thoại) dùng `--shadow-lg`.
 - Nút: cao 36 px (nhỏ 30 px), nút chính nền `--accent` không bóng; di chuột đổi viền sang `--accent`.
 - Bảng số liệu: tiêu đề nền `--panel`, chữ hoa nhỏ; dòng chẵn tô nhạt; số `tabular-nums`.
 
-## Biểu tượng
+### Biểu tượng
 
 Biểu tượng nét (line icon) SVG 24 × 24, nét 1,7–1,8 px, đầu tròn, **một màu** theo chữ (`currentColor`); không dùng emoji (trừ sticker là nội dung của NoteMath). Mục đang chọn trên thanh phân hệ: biểu tượng màu `--accent`, vạch nhấn bên trái.
 
-## Phân lớp (phiên bản 59)
+### Phân lớp (phiên bản 59)
 
 Mỗi màn hình có bốn lớp, mỗi lớp một màu để mắt phân biệt ngay: **nền trang** (`--bg`) → **thẻ, thanh công cụ** (`--surface`, viền `--line`/`--line2`) → **thanh tùy chọn** (`--bar`, xanh rất nhạt) → **vùng làm việc** (`--work`, xám đậm hơn; trang giấy, bảng vẽ màu trắng nằm trên đó).
 
@@ -52,7 +119,7 @@ Mỗi màn hình có bốn lớp, mỗi lớp một màu để mắt phân biệ
 - **Nút thao tác** (`.btn`): viền xanh nhạt, chữ xanh đậm `--btn-ink`, đậm 600; di chuột thì nền `--accent-soft`. Nút chính (`.btn.pri`) nền đặc màu nhấn. Nút đang bật (`aria-pressed`) nền đặc màu nhấn.
 - **Thẻ đang chọn** (thanh thẻ ToánPad): nền đặc màu nhấn, chữ trắng.
 
-## Phiên bản 60
+### Phiên bản 60
 
 - **Đầu phân hệ** (`.vhead`) nền navy chuyển sang navy sáng hơn, chữ trắng, vạch xanh nhạt bên trái; token được định nghĩa lại trong `.vhead` nên nút, ô chọn, nhóm nút bên trong tự đổi màu sáng.
 - **Nhóm nút chọn** (`.seg`: Vật lý / Hóa học…, Bài thí nghiệm / Thiết bị, Radian / Độ): mục đang chọn tô đặc màu nhấn, chữ trắng (trên nền navy: chữ navy).
@@ -60,9 +127,9 @@ Mỗi màn hình có bốn lớp, mỗi lớp một màu để mắt phân biệ
 - **NoteMath**: thanh công cụ nền `--tb`, mỗi nút là ô trắng có viền, nút đang dùng tô đặc; thanh tùy chọn nền trắng, nút đang chọn tô đặc.
 - **Nút liên kết phân hệ** (`.btn.go`, xanh lá): Chụp vào NoteMath, Gửi sang ToánPad, Gửi sang NoteMath, Gửi vào đề, Cách sửa lỗi thao tác, Mở Hình không gian / Vẽ hàm này trong ToánPad. Thêm nút đưa dữ liệu sang phân hệ khác → dùng lớp `go`.
 
-## Phiên bản 61
+### Phiên bản 61
 
-### Chuẩn đồ thị chung (Thí nghiệm ảo, STEM, ToánPad)
+#### Chuẩn đồ thị chung (Thí nghiệm ảo, STEM, ToánPad)
 
 | Thành phần | Quy định | Ở đâu |
 |---|---|---|
@@ -74,24 +141,24 @@ Mỗi màn hình có bốn lớp, mỗi lớp một màu để mắt phân biệ
 
 Thêm đồ thị mới: dùng `drawChart` (canvas) hoặc `chartFrame` (SVG, ToánPad), không tự vẽ trục riêng; ghi tên trục kèm đơn vị trong ngoặc.
 
-### Hướng dẫn lần đầu (module `tour`)
+#### Hướng dẫn lần đầu (module `tour`)
 
 Lần đầu mở mỗi phân hệ: 2–4 gợi ý (khung sáng quanh vùng, hộp chữ có Bước i/n, Bỏ qua, Trước, Tiếp/Xong; Esc, ←/→). Nút “Hướng dẫn nhanh” ở chân thanh phân hệ xem lại. Thêm nút chính mới cho phân hệ → thêm gợi ý vào `STEPS` trong `tour/tour.js` và bản dịch vào `tour/en.js`.
 
-### Khác
+#### Khác
 - Thanh đầu khung bên cạnh NoteMath nền navy; “Toàn trang” nút nổi bật xanh nhạt, “Đóng” viền trắng; nút liên kết trong khung cũng xanh lá.
 - Chip, nhãn (badge) bo 6 px; màu riêng từng phân hệ của bàn thí nghiệm (`--bcol`) thống nhất về màu nhấn.
 - Bản dịch tiếng Anh: ToánPad → **MathPad**, THCS → **Secondary School**, THPT → **High School**.
 
-## Phiên bản 62
+### Phiên bản 62
 
 Giao diện tối: `--navy` đổi từ #0A1830 (gần trùng nền #0B1220) sang #1A4385, `--navy2` #22529E, để thanh phân hệ, đầu phân hệ, đầu khung bên cạnh nổi rõ trên nền tối; chữ trắng 9,6:1. Nhãn nhóm thanh phân hệ dùng token `--rail-grp` (sáng #8095B2, tối #B9C8DE).
 
-## Phiên bản 63
+### Phiên bản 63
 
 Mục đang chọn luôn **tô đặc màu nhấn** (chữ `--accent-ink`) ở cả hai giao diện: phân hệ đang mở trên thanh phân hệ (nền xanh sáng #8DBBFF, chữ navy), bài đang mở trong thư viện Thí nghiệm ảo / STEM, nút bật (`aria-pressed`), lựa chọn trong danh sách (`.simb`), nút bật của NoteMath (`.btn.on`, sơ đồ tư duy), ToánPad (nút bật, thẻ bàn phím, bước dựng). Mục trong danh sách đối tượng ToánPad: nền `--accent-soft` kèm vạch màu nhấn trái. `--accent-soft` tối đổi #16294A → #234A85 cho rõ trên nền tối.
 
-## Phiên bản 64 – giao diện C (giáo viên duyệt 18/11/2026)
+### Phiên bản 64 – giao diện C (giáo viên duyệt 18/11/2026)
 
 Bản mẫu duyệt: 4 nguyên tắc Scientific, Professional, Intuitive, Visual Learning.
 
@@ -101,11 +168,11 @@ Bản mẫu duyệt: 4 nguyên tắc Scientific, Professional, Intuitive, Visual
 - **Bàn thí nghiệm (Thí nghiệm ảo, STEM)**: thanh 3 bước `#bdSteps` (`thinghiem/steps.js`) đầu `.bwrap` – Thí nghiệm ảo: Chọn bài → Đo và ghi số liệu → Kết luận; STEM: Chọn đề tài → Lắp và chạy thử → Đánh giá, cải tiến; bước tự suy ra (chưa mở bài / đã mở bài hoặc có thiết bị / khung kết quả có “Đạt” hoặc “Chưa đạt”). Ba cột 240 | bàn | 330 px từ 1200 px; ô thiết bị dạng thẻ viền, 3 cột (4 cột trên điện thoại); số đo `.kv b` 22 px.
 - **NoteMath**: nút mở ToánPad / Máy tính viền xanh lá (liên kết phân hệ).
 
-## Phiên bản 65
+### Phiên bản 65
 
 ToánPad đồng bộ giao diện C: khi chạy trong Phòng Học Số (`html.embed`, gắn ở `09_khoi_dong.js`) nội dung trải hết bề rộng, nền trong suốt, canh lề theo trang chính (`.tpframe` bỏ viền, nền); ≤ 700 px (khung bên cạnh NoteMath) lề 10 px. Nhãn `.panel h2` (Dòng lệnh, Kết quả, Đơn vị góc…) viết thường 15 px chữ đậm; nhãn kết quả, nhóm, danh sách đối tượng viết thường. Mở riêng `toanpad.html` vẫn như cũ (khung 1180 px giữa trang).
 
-## Phiên bản 76 – mỗi phân hệ một màu (giáo viên chọn 19/11/2026)
+### Phiên bản 76 – mỗi phân hệ một màu (giáo viên chọn 19/11/2026)
 
 Giáo viên chọn qua 4 vòng bản mẫu: phương án A (màu riêng từng phân hệ), đầu phân hệ kiểu A2, thanh phân hệ cách 3, hàng thẻ viên thuốc (hàng thẻ 1) trên nền 1. Mã ở khối CSS “Phiên bản 76” cuối `plat/shell.html` và cuối `toanpad/src/trang.html`.
 
@@ -132,23 +199,23 @@ Trong mỗi phân hệ, `--accent`, `--accent-soft`, `--btn-ink` (và các biế
 
 **Hàng thẻ** (viên thuốc, nền 1): `#bdBench`, `#stemTab`, nhóm nút trong đầu phân hệ (`.vhead .seg`) và thanh thẻ ToánPad (`.tabs`): dải nền màu phân hệ khoảng 20 % (`--tint`), bo 14 px; mỗi thẻ là viên thuốc nền trắng viền nhạt; thẻ đang chọn tô đặc `--mod-ink`, chữ trắng, bóng màu. Thêm hàng thẻ mới cho một phân hệ → dùng cùng quy tắc (thêm bộ chọn vào khối Phiên bản 76).
 
-## Phiên bản 77 – bên trong NoteMath (giáo viên chọn cách 1)
+### Phiên bản 77 – bên trong NoteMath (giáo viên chọn cách 1)
 
 Khối CSS “Phiên bản 77” cuối `plat/modules/notemath/view.html`, dùng `--mod`, `--mod-ink`, `--tint` của khung trang (tím NoteMath). Thanh công cụ nền trắng; nhãn nhóm và biểu tượng màu tím; mỗi nút là ô tím rất nhạt viền tím nhạt; công cụ đang dùng ô tím đặc, biểu tượng trắng. Thanh tùy chọn (`#nm-tool-options`) và hàng thẻ trang (`#nm-bar-bottom .nm-tab`) là viên thuốc trên dải tím nhạt như hàng thẻ chung; chỉ áp cho nút `.btn` – ô màu bút `.pen-slot`, chấm màu `.dot`, chấm cỡ nét `.size-dot` giữ nguyên. Nền quanh trang giấy ngả tím rất nhẹ. Không chọn cách tô màu theo từng nhóm công cụ.
 
-## Phiên bản 78 – khung bên cạnh NoteMath, bên trong ToánPad, hướng dẫn ToánPad
+### Phiên bản 78 – khung bên cạnh NoteMath, bên trong ToánPad, hướng dẫn ToánPad
 
 - **Khung bên cạnh NoteMath** (`notemath/view.html` khối “Phiên bản 78”; `start.js` gắn `data-k` = `toan` | `calc` cho `.nm-dock` và chép ô biểu tượng `.nm-dic` từ thanh phân hệ): đầu khung như đầu phân hệ thu nhỏ theo màu công cụ đang mở – ToánPad xanh lam #3B5BDB, Giả lập xanh dầu #0B7285 (`--dm`): vạch màu 4 px trên cùng, nền chuyển nhẹ, ô biểu tượng 30 px, Toàn trang tô đặc, Đóng viền viên thuốc. Giả lập trong khung dùng màu xanh dầu (`#nmDockCalc` đặt lại `--mod`, `--accent`…), không lấy màu tím của NoteMath.
 - **Bên trong ToánPad** (`trang.html` khối “Phiên bản 78”, giống NoteMath cách 1): nút nhóm trên thanh của hình (`.tpbar .tpb`) ô xanh lam rất nhạt, chữ và biểu tượng xanh lam, nhóm đang dùng tô đặc; tiêu đề mục cột trái màu xanh lam có vạch 4 px phía trước; cột trái viền xanh lam 3 px trên cùng; khung hình viền xanh lam nhạt; nút chính tô xanh lam.
 
-## Phiên bản 79 – phân hệ Mô phỏng
+### Phiên bản 79 – phân hệ Mô phỏng
 
 - Màu phân hệ (phiên bản 80): tím hoa cà `--mod:#AE3EC9` (trang trí, ô biểu tượng, vạch đầu trang), `--mod-ink:#9C36B5` (chữ, nút chữ trắng – tương phản 5,8 : 1). Giáo viên chọn sau khi so sánh 4 phương án (xanh chàm ban đầu gần trùng ToánPad; mận trùng họ Soạn đề, Phiếu; xanh lơ trùng sắc Giả lập máy tính).
 - Biểu tượng: quỹ đạo quanh hạt nhân (ba elip xoay 0°, 60°, 120° và chấm tâm), nét 1,8 như các biểu tượng khác.
 - Mục trong danh mục: tên, nhãn lớp, hàng huy hiệu nhỏ 11 px – `MP` (màu phân hệ nhạt), `Đang chuyển đổi` (cam nhạt), `Mở rộng` (viền xám). Mục đang mở tô đặc, huy hiệu nền trắng mờ.
 - Thanh phân hệ có 9 phân hệ: ở màn hình rộng ô biểu tượng 34 px, đệm dọc 6/5 px.
 
-## Phiên bản 102 – phân hệ Cấu trúc phân tử
+### Phiên bản 102 – phân hệ Cấu trúc phân tử
 
 - Màu như Phiếu học tập (giáo viên chọn 25/11/2026): `#v-phan-tu{--mod:#E64980;--mod-ink:#C92A6B}` – hai phân hệ cùng màu; tên “Cấu trúc phân tử”.
 - Thanh chủ đề `#ptTopics`: viên thuốc trên dải `--tint`, chủ đề đang chọn tô đặc `--mod-ink`, cuộn ngang (`HSX`) – cùng kiểu hàng chủ đề `#bdBench` của Thí nghiệm ảo.
@@ -159,7 +226,7 @@ Khối CSS “Phiên bản 77” cuối `plat/modules/notemath/view.html`, dùng
   - Nút “Gửi sang NoteMath” dùng `.btn.go`.
   - Cặp electron không liên kết vẽ màu tím nhạt, sáng hơn ở giao diện tối.
 
-## Phiên bản 117 – Vẽ 3D: ba bộ vẽ, mỗi bộ một việc (giáo viên chốt 07/12/2026)
+### Phiên bản 117 – Vẽ 3D: ba bộ vẽ, mỗi bộ một việc (giáo viên chốt 07/12/2026)
 
 BITEX EduHub giữ **ba bộ vẽ 3D song song**, không gộp, không viết bộ thứ tư. Lí do và các lỗi đã sửa: `docs/ve-3d/SPEC.md`.
 

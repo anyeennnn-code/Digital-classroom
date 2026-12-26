@@ -142,7 +142,7 @@ const VIEWS = ['notemath', 'soan-de', 'mo-phong', 'phan-tu', 'thi-nghiem', 'stem
 
   // TC-U2, TC-U17: #phieu, 10 mục
   p = await open({ hash: 'phieu' }); await p.click('#fbBtn'); s = await st(p);
-  check('TC-U2: mở ở #phieu (Phiếu học tập tắt, trang mở NoteMath) → mục 1 là NoteMath', s.view === 'notemath', s.view);
+  check('TC-U2: mở ở #phieu (Phiếu học tập tắt, trang mở NoteMath) → mục 1 là NoteMath; giao diện mới mở Trang chủ → Khác', s.view === (process.env.MOI ? 'khac' : 'notemath'), s.view);
   for (let i = 1; i < 10; i++) { await p.click('.fb-add'); await p.selectOption('.fb-item.open .fb-view', { index: 1 }); }
   s = await st(p);
   check('TC-U17: đủ 10 mục → ẩn + Thêm phân hệ, hiện “Phiếu đã có đủ các phân hệ.”', s.items === 10 && !s.add && s.note === 'Phiếu đã có đủ các phân hệ.', JSON.stringify({ items: s.items, add: s.add, note: s.note }));

@@ -146,4 +146,4 @@ Mục tiêu: vẽ được các hình tính thể tích của Toán 12 (khối t
 
 ## Tài liệu cho người dùng
 
-- Hướng dẫn sử dụng (16/11/2026): artifact riêng `https://claude.ai/artifact/Vnd4XBbkX1eQevnPQmYwxJ`, bản sao `docs/huong-dan/index.html` + `docs/huong-dan/img/`, bản PDF `docs/huong-dan/Huong-dan-Phong-Hoc-So.pdf` (18 trang, in từ trang bằng Playwright, phông Inter). Ảnh chụp bằng `plat/tools/chup_huong_dan.js` (cần bản MathJax, JSXGraph cục bộ; sửa đường dẫn đầu tệp). Thêm hoặc đổi tính năng lớn thì cập nhật hướng dẫn.
+- Hướng dẫn sử dụng theo giao diện mới viết xong 26/12/2026 (`docs/huong-dan/index.html`, PDF); **cập nhật artifact khi phát hành giao diện mới**. Bản đang có trên artifact (16/11/2026, bản sao nay ở `docs/huong-dan/ban-cu/`): artifact riêng `https://claude.ai/artifact/Vnd4XBbkX1eQevnPQmYwxJ`, bản sao `docs/huong-dan/index.html` + `docs/huong-dan/img/`, bản PDF `docs/huong-dan/Huong-dan-Phong-Hoc-So.pdf` (18 trang, in từ trang bằng Playwright, phông Inter). Ảnh chụp bằng `plat/tools/chup_huong_dan.js` (cần bản MathJax, JSXGraph cục bộ; sửa đường dẫn đầu tệp). Thêm hoặc đổi tính năng lớn thì cập nhật hướng dẫn.

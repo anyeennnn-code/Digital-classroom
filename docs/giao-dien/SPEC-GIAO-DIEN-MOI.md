@@ -646,6 +646,8 @@ Mỗi đợt có bản xem trước để An Yênnn duyệt rồi mới sang đ�
 | `t_danhmuc.js` | Lọc, tìm, số lượng, thẻ đủ ảnh và YCCĐ cho Thí nghiệm ảo, STEM, Mô phỏng |
 | `t_tulap.js` | 40 mục thao tác chuột của bản chốt, chạy cho cả STEM |
 | `t_khoa.js` | 131 bài Thí nghiệm ảo ở trạng thái khóa: chạy được, không thêm / xóa / nối được. 52 bài STEM: thêm được, mở lại ra bài gốc. Hai phân hệ không có nút “Xóa bàn” |
+| `t_nghiemthu.js` | Điều kiện 2 – 6 của mục 11.1 trên mọi phân hệ; máy cuộn chậm |
+| `t_dulieu.js` | Dữ liệu lưu ở bản cũ mở ở giao diện mới và ngược lại |
 | `t_xuat_khongdoi.js` | PDF, Word, PNG, SVG, KHBD, báo cáo trước và sau đổi giao diện giống nhau |
 
 ### 11.3. Kết quả trên bản xem trước (25/12/2026)
@@ -659,7 +661,23 @@ Mỗi đợt có bản xem trước để An Yênnn duyệt rồi mới sang đ�
 | ToánPad | Oxyz 59/59, 3D 44/44, mặt cong 74/74, bố cục 47/47; nét khuất 42/44, hai mục so mốc hình cũ |
 | NoteMath | 56/56 hàm thuần; các bộ chạy trên trình duyệt chỉ còn lỗi có từ trước |
 
-**Chưa kiểm:** iPad, bảng tương tác, Safari; toàn bộ giao diện tiếng Anh của phần mới; giao diện tối của mọi bài Thí nghiệm ảo; `build.ps1`.
+**Chưa kiểm lúc đó:** iPad, bảng tương tác, Safari; toàn bộ giao diện tiếng Anh của phần mới; giao diện tối của mọi bài Thí nghiệm ảo; `build.ps1`.
+
+**Kết quả nghiệm thu đợt 7 (26/12/2026), theo số của mục 11.1**
+
+| Điều kiện | Kết quả | Kiểm bằng |
+|---|---|---|
+| 1. Đủ tính năng | Đạt. Các bộ kiểm thử cũ chạy được cả khi bật giao diện mới | `node -r ./tests/_moi.js tests/t_….js` |
+| 2. Bố cục năm cỡ màn hình | Đạt | `t_nghiemthu.js`, mục `bo-cuc` và từng phân hệ |
+| 3. Tương phản | Đạt ở sáng và tối, đo trên điểm ảnh của màn hình | `t_nghiemthu.js` |
+| 4. Bàn phím | Đạt, luôn thấy con trỏ | `t_nghiemthu.js` |
+| 5. Tiếng Anh | Đạt, kể cả chữ vẽ trên hình của mọi bài | `t_nghiemthu.js`, `t_en_quet.js` |
+| 6. Sổ lỗi | Trống | `t_nghiemthu.js` |
+| 7. Tốc độ | 131 bài dưới 10 ms, 91 mô phỏng dưới 12 ms một khung; mở phân hệ dưới 0,2 giây. Khi giảm tốc CPU 4 lần: mở dưới 0,7 giây; 19 mô phỏng và 2 bài vượt 33 ms một khung | đo riêng khi máy rảnh |
+| 8. Tắt công tắc | Ảnh chụp như bản đang chạy, trừ các thay đổi đã duyệt (chỉ số hóa học, câu báo lưu của Soạn đề) | so ảnh 9 phân hệ, sáng và tối |
+| 9. Dữ liệu cũ | Đạt, mở được theo cả hai chiều | `t_dulieu.js` |
+
+**Chưa kiểm được:** Safari, iPad, bảng tương tác, máy chiếu (mục 11.5); tệp Word mở bằng LibreOffice vì máy dựng thiếu gói công thức.
 
 ### 11.4. Kiểm thử cũ phải sửa
 
@@ -702,7 +720,7 @@ Nút “Cài ngay”, “⋯” che chữ trên thân máy fx-580VN X là nút c
 
 | Rủi ro | Mức | Cách xử lí |
 |---|---|---|
-| Kính làm chậm máy yếu, màn chiếu cũ | Trung bình | Tối đa 3 lớp kính; đo ở CPU chậm 4 lần; không đạt thì tự đổi sang nền đặc |
+| Kính làm chậm máy yếu, màn chiếu cũ | Trung bình | Tối đa 3 lớp kính; đo ở CPU chậm 4 lần; không đạt thì tự đổi sang nền đặc. Đã làm ở đợt 7: lớp `gdm-nhe` khi cuộn chậm hơn 38 ms một khung |
 | CSS cũ nhiều lớp đè nhau (phiên bản 58 đến 102) | Cao | Làm sau cờ, gỡ CSS cũ một lần ở cuối, so ảnh từng màn hình |
 | Bàn dùng chung làm STEM và Thí nghiệm ảo ảnh hưởng nhau | Cao | Làm đợt 2 xong mới đợt 3; kiểm thử chuyển qua lại hai phân hệ |
 | ToánPad lệch màu với trang chính | Trung bình | Một nguồn token do bộ dựng chèn |
