@@ -102,7 +102,7 @@ function color(o){ const c=o.c, v=c.__vol||0; if(v<=0.01) return null; const p=p
   if(c.KMnO4>0&&isWet(o)) return ['#8E2C9A',.8,'tím'];
   if(best) return [best.col,Math.min(.8,.25+bw*1.5),best.cn||{'#3D8BD9':'xanh lam','#C9892B':'vàng nâu','#A9CF8F':'lục nhạt','#3FA7A0':'xanh lục','#B5651D':'vàng nâu'}[best.col]||'có màu'];
   return ['rgba(170,205,235,1)',.35,'không màu']; }
-function heated(s,o){ return s.items.some(l=>l.t==='lamp'&&l.p.lit&&l.bench===o.bench&&Math.abs(l.x-o.x)<50&&(l.y-35)-(o.y+T[o.t].h/2)<70&&(l.y-35)-(o.y+T[o.t].h/2)>-30); }
+function heated(s,o){ const a=(window.V3?o.rot||0:0)*Math.PI/180, h=T[o.t].h/2, ex=o.x-Math.sin(a)*h, ey=o.y+Math.cos(a)*h+Math.abs(Math.sin(a))*17; /* đáy dụng cụ, kể cả khi đặt nghiêng */ return s.items.some(l=>l.t==='lamp'&&l.p.lit&&l.bench===o.bench&&Math.abs(l.x-ex)<50&&(l.y-35)-ey<70&&(l.y-35)-ey>-30); }
 function react(s,o,heat){ const c=o.c, fx=s.x.fx[o.id]||(s.x.fx[o.id]={}); let any=false, guard=0;
   for(let again=true;again&&guard<40;guard++){ again=false;
     for(const rx of RX){ const [r,p,g,obs,eq,opt]=rx, op=opt||{}; if(op.heat&&!heat) continue; if(op.w&&!isWet(o)) continue; if(op.dry&&isWet(o)) continue;
@@ -122,7 +122,7 @@ function glassOutline(c,kind,w,h,shape){ const dk=ART.dark(); c.save(); shape();
   if(kind==='beaker'){ c.strokeStyle=dk?'rgba(190,215,240,.85)':'rgba(55,85,115,.9)'; c.lineWidth=1.8; c.beginPath(); c.moveTo(-w/2+4,-h/2); c.quadraticCurveTo(-w/2-2,-h/2-2,-w/2-4,-h/2-6); c.stroke(); } /* mỏ rót */
   c.strokeStyle='rgba(255,255,255,'+(dk?.25:.75)+')'; c.lineWidth=3; c.lineCap='round'; c.beginPath(); const hx=kind==='tube'?-w/2+11:kind==='rflask'?-w/2+18:-w/2+15; c.moveTo(hx,-h/2+16); c.lineTo(kind==='flask'?-w/2+22:hx+2,h/2-(kind==='tube'?30:34)); c.stroke();
   c.lineWidth=1.5; c.beginPath(); c.moveTo(hx+5,-h/2+18); c.lineTo(hx+6,-h/2+40); c.stroke(); c.restore(); }
-function vessel(c,o,s,kind){ const tp=T[o.t], w=tp.w, h=tp.h, v=(o.c&&o.c.__vol)||0, col=o.c?color(o):null, fx=(s&&s.x.fx&&s.x.fx[o.id])||{}, t=(s&&s.time)||0;
+function vessel(c,o,s,kind){ if(window.CHEM&&CHEM.v3) return CHEM.v3(c,o,s,kind); const tp=T[o.t], w=tp.w, h=tp.h, v=(o.c&&o.c.__vol)||0, col=o.c?color(o):null, fx=(s&&s.x.fx&&s.x.fx[o.id])||{}, t=(s&&s.time)||0;
   const shape=()=>{ c.beginPath(); if(kind==='beaker'){ c.moveTo(-w/2+4,-h/2); c.lineTo(-w/2+8,h/2-6); c.quadraticCurveTo(-w/2+8,h/2,-w/2+14,h/2); c.lineTo(w/2-14,h/2); c.quadraticCurveTo(w/2-8,h/2,w/2-8,h/2-6); c.lineTo(w/2-4,-h/2); }
     else if(kind==='tube'){ c.moveTo(-w/2+6,-h/2); c.lineTo(-w/2+6,h/2-w/2+6); c.arc(0,h/2-w/2+6,w/2-6,Math.PI,0,true); c.lineTo(w/2-6,-h/2); }
     else if(kind==='rflask'){ const R=w/2-6, cy=h/2-R-4, a0=Math.asin(11/R); c.moveTo(-11,-h/2); c.lineTo(-11,cy-R*Math.cos(a0)); c.arc(0,cy,R,-Math.PI/2-a0,-Math.PI/2+a0,true); c.lineTo(11,-h/2); }
@@ -182,6 +182,6 @@ BENCH.reg('hoa',{n:'Hóa học',T:T,
   ['Nhận biết axit, bazơ bằng chất chỉ thị',s=>{ const A=BENCH.addItem; A(s,'rack',500,470); [['HCl',{HCl:2}],['NaOH',{NaOH:2}],['NaCl',{NaCl:2}]].forEach((q,i)=>{ const o=A(s,'tube',420+i*80,360); o.p.mult=1; o.c.__vol=2; Object.assign(o.c,q[1]); }); }],
   ['Kết tủa Cu(OH)₂ rồi đun nóng',s=>{ const A=BENCH.addItem; const o=A(s,'tube',420,330); o.p.mult=1; o.c.__vol=2; o.c.CuSO4=1; A(s,'lamp',700,520); }],
   ['Đinh sắt trong dung dịch CuSO₄',s=>{ const A=BENCH.addItem; const o=A(s,'beaker',420,390); o.p.mult=1; o.c.__vol=10; o.c.CuSO4=5; }],
-  ['Nhiệt phân thuốc tím (điều chế oxi)',s=>{ const A=BENCH.addItem; const o=A(s,'tube',500,350); o.p.mult=1; o.c.KMnO4=3; A(s,'lamp',500,520).p.lit=false; }]]
+  ['Nhiệt phân thuốc tím (điều chế oxi)',s=>{ const A=BENCH.addItem; if(!window.V3){ const o=A(s,'tube',500,350); o.p.mult=1; o.c.KMnO4=3; A(s,'lamp',500,520).p.lit=false; return; } const o=A(s,'tube',372,378); o.rot=97; o.p.mult=1; o.c.KMnO4=3; A(s,'lamp',300,478).p.lit=false; if(BENCH.def('hoa').T.gascol) A(s,'gascol',740,412); }]]
 });
 })();

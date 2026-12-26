@@ -17,7 +17,9 @@
         "thiet_bi_1.js",
         "thiet_bi_2.js",
         "dong_ho.js",
+        "ve_ly.js",
         "yc.js",
+        "muc_dich.js",
         "en.js"
     ],
     "deps": [
@@ -27,6 +29,6 @@
     "tests": [
         "tests/t_subj.py ly",
         "tests/t_phys.py",
-        "tests/t_phys2.py"
+        "tests/t_phys2.py", "tests/t_thinghiem_moi.js"
     ]
 }

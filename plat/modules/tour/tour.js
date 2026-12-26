@@ -30,6 +30,12 @@ const STEPS={
     ['#bdSubj','Chọn môn','Vật lý, Hóa học hoặc Sinh học.'],
     ['#bdBench','Chọn chủ đề','Mỗi chủ đề là một bàn thí nghiệm có thiết bị riêng.'],
     ['#bdLib','Thư viện bài','Bấm một bài để mở ngay; thẻ Thiết bị để tự lắp thí nghiệm.'],
+    /* giao diện mới (labcore/danh_muc.js): danh mục, rồi bàn */
+    ['.dm .gc-fil','Tìm bài','Lọc theo môn, lớp, chủ đề hoặc gõ tên bài.'],
+    ['.dm .gc-cd','Bài dựng sẵn','Mỗi thẻ ghi yêu cầu cần đạt. Bấm thẻ để vào bài.'],
+    ['[data-dm=tu]','Tự lắp thí nghiệm','Chọn môn, chủ đề rồi lấy thiết bị từ kho.'],
+    ['.dm #bdLeft','Thiết bị, hóa chất, quy trình','Bấm Thông tin trên thẻ để xem mục đích và thông số.'],
+    ['[data-dm=them]','Lắp thêm thiết bị','Bài dựng sẵn khóa phần lắp ráp. Bấm nút này để thêm thiết bị, nối lại dây.'],
     ['#bdNM','Ghi bài','Chụp bàn thí nghiệm và số liệu sang NoteMath.']],
   'stem':[
     ['#stemLv','Cấp học','Chọn THCS hoặc THPT: mỗi cấp có bộ bài riêng.'],

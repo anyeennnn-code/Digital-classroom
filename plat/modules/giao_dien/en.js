@@ -33,4 +33,6 @@ I18N.add({
  'Lựa chọn':'Option',
  'Không có mục phù hợp. Hãy xóa bớt bộ lọc hoặc đổi từ khóa.':'No matches. Clear some filters or change the search words.'
 });
+I18N.add({'bài':'experiments','bài phù hợp':'matching experiments','mục phù hợp':'matching items','đề tài phù hợp':'matching projects','phân tử phù hợp':'matching molecules'});
+I18N.addP([[/^Lớp (\d+)$/,'Grade $1'],[/^((?:KHTN|Vật lí|Hóa học|Sinh học|Toán) \d+), (.+)$/,'$1, $2']]);
 }

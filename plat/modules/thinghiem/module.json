@@ -7,7 +7,11 @@
     "html": "view.html",
     "files": [
         "labtabs.js",
-        "scenario.js"
+        "scenario.js",
+        "danh_muc.js"
+    ],
+    "kem": [
+        "anh-thi-nghiem"
     ],
     "deps": [
         "core",
@@ -20,6 +24,6 @@
         "tests/t_thinghiem_yc.js",
         "tests/t_gd3.js",
         "tests/t_gd4.js",
-        "tests/t_gd7.js"
+        "tests/t_gd7.js", "tests/t_danhmuc.js", "tests/t_khoa.js", "tests/t_tulap.js"
     ]
 }

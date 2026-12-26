@@ -48,4 +48,6 @@ H.kk={own:true,tip:'Đổi loại lá, mặt biểu bì, điều kiện và vậ
   const c2=el.querySelector('#kkClr'); if(c2) c2.onclick=()=>{ s.x.rows_kk=[]; BENCH.change(); }; }};
 D.cats.push({n:'Khí khổng',bench:'kk',items:['stoma']});
 D.templates.push(['Quan sát khí khổng',s=>{ s.bench='kk'; BENCH.addItem(s,'stoma',500,300,{leaf:'thai',side:'down',cond:'light',obj:40}); },'kk']);
+/* ----- vẽ sát thực tế (V3) ----- */
+if(window.V3){ const V=V3, f0=T.stoma.draw; T.stoma.ownShadow=true; T.stoma.draw=function(c,o,s){ const ic=o.icon; /* vi trường chỉ phụ thuộc thông số: vẽ một lần */ ART.cache(c,'stoma|'+seedOf(o)+JSON.stringify(o.p),470,480,c=>{ c.save(); c.shadowColor='rgba(20,40,65,.35)'; c.shadowBlur=16; c.shadowOffsetY=8; V.el(c,0,0,212,212); c.fillStyle='#2A3138'; c.fill(); c.restore(); f0.call(this,c,Object.assign({},o,{icon:true}),s); if(V.eye) V.eye(c,199); }); if(!ic) V.txt(c,I18N.t(LEAF[o.p.leaf][0])+' · '+I18N.t(o.p.side==='up'?'mặt trên':'mặt dưới')+' · '+o.p.obj+'×',0,232,{s:15}); }; }
 })();

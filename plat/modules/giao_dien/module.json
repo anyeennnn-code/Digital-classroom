@@ -8,5 +8,5 @@
  "token": "token.css",
  "files": ["khung.js", "dieu_khien.js", "the.js", "en.js"],
  "deps": ["core"],
- "tests": ["tests/t_giaodien.js"]
+ "tests": ["tests/t_giaodien.js", "tests/t_danhmuc.js"]
 }
