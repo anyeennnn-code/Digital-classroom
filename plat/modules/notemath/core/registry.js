@@ -175,6 +175,7 @@ function createRegistry({ bus, store, logger, settings, i18n, ext = {} }) {
         get: (k) => settings.get(k),
         set: (k, v) => settings.set(k, v, id),
         all: () => settings.all(),
+        reset: () => settings.reset(),
       },
       commands: {
         register: (name, fn, o) => commandApi.register(id, name, fn, o),
@@ -297,7 +298,7 @@ function createRegistry({ bus, store, logger, settings, i18n, ext = {} }) {
     const r = records.get(id);
     if (!r) return [{ name: 'Module tồn tại', pass: false, detail: id }];
     const results = [
-      { name: 'Cấu trúc module hợp lệ', pass: validateModule(r.def).length === 0, detail: validateModule(r.def).join('; ') },
+      { name: 'Cấu trúc hợp lệ', pass: validateModule(r.def).length === 0, detail: validateModule(r.def).join('; ') },
       { name: 'Khởi tạo thành công', pass: r.status !== 'failed', detail: r.status },
     ];
     if (typeof r.def?.selfTest === 'function' && r.ctx) {

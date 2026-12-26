@@ -1,4 +1,4 @@
-/* ===== Soạn đề – phím điều hướng và chọn cả đề (từ phiên bản 129) =====
+/* ===== Soạn đề – phím điều hướng và chọn cả đề (từ phiên bản 130) =====
    ↑ ↓ ở dòng đầu / dòng cuối của ô sang ô phía trên / dưới (theo vị trí trên trang, cả ô bảng); ← → ở đầu / cuối ô sang ô liền kề; Delete ở cuối đoạn nối đoạn sau;
    Ctrl+A lần thứ hai chọn cả thân đề: chép (chữ và HTML), cắt, xóa, gõ hoặc dán đè. Mỗi ô là một vùng soạn riêng nên chưa kéo chuột chọn vắt qua nhiều đoạn được. */
 (function(){

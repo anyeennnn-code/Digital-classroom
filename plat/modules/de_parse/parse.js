@@ -1,7 +1,7 @@
 /* ===== Soạn đề – bộ nhận dạng chữ gõ/dán (F-A1, F-A2, F-A4: gõ nhanh $…$) =====
    Hàm thuần, thêm vào window.DE_LOGIC: detectQuestionStart, detectPartStart, detectOptionStart, detectAnswerLine,
    splitOptionLine, parseInline, mathify, parsePasted.
-   Khi dán (từ phiên bản 129) mỗi dòng là chuỗi hoặc Inline[] (đọc từ HTML của Word, xem html.js) hoặc {table}; mọi phép nhận dạng chạy trên
+   Khi dán (từ phiên bản 130) mỗi dòng là chuỗi hoặc Inline[] (đọc từ HTML của Word, xem html.js) hoặc {table}; mọi phép nhận dạng chạy trên
    chữ thuần của dòng, công thức tính là một kí tự U+FFFC nên vị trí cắt dùng được cho cả hai kiểu. */
 (function(G){
 const L=G.DE_LOGIC, OBJ='\uFFFC';

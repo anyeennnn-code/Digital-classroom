@@ -26,7 +26,7 @@ Tài liệu liên quan (đọc kèm, quy tắc ở đây không chép lại nộ
 1. **PHẢI** chỉnh sửa tăng dần trên mã hiện có. **KHÔNG ĐƯỢC** viết lại từ đầu một module đang chạy nếu chưa có phê duyệt bằng văn bản.
 2. **PHẢI** hỏi lại khi yêu cầu chưa rõ (phạm vi, câu chữ, số liệu, nguồn chương trình). **KHÔNG ĐƯỢC** tự suy diễn nội dung giáo dục, thông số thiết bị, yêu cầu cần đạt.
 3. **KHÔNG ĐƯỢC** làm mất dữ liệu người dùng đã lưu (bài, sổ, đề, cấu hình, cài đặt) dưới bất kỳ hình thức nào (mục 7).
-4. **PHẢI** giữ chỉ **một** bản phát hành chính thức. Hiện tại là artifact ghi trong `CLAUDE.md`; khi lên web là tên miền chính thức. Không mở thêm bản song song nếu chưa có quyết định.
+4. **PHẢI** giữ chỉ **một** bản phát hành chính thức. Từ 26/12/2026 là bản web ghi trong `CLAUDE.md` (dựng từ nhánh `main`); artifact dừng ở phiên bản 128, không cập nhật nữa. Không mở thêm bản song song nếu chưa có quyết định.
 5. Quyết định về nội dung, giao diện, bật / tắt phân hệ thuộc về giáo viên phụ trách (An Yênnn) và BITEX. Mọi quyết định **PHẢI** ghi lại (mục 12).
 6. **KHÔNG ĐƯỢC** thêm tính năng dùng AI, hay khả năng gọi mô hình AI từ trang (quyết định phiên bản 66–67), nếu chưa có quyết định mới.
 7. **KHÔNG ĐƯỢC** thêm tính năng vào NoteMath khi phân hệ riêng đã có tính năng đó (máy tính, dựng hình, đồ thị, thí nghiệm); NoteMath chỉ liên kết.
@@ -187,7 +187,7 @@ Mỗi thay đổi **PHẢI** được xếp vào một loại trước khi làm.
 
 ## 11. Quy trình duyệt và phát hành
 
-### 11.1. Hiện tại (artifact)
+### 11.1. Artifact (đã dừng từ 26/12/2026, chỉ để tra cứu)
 1. Dựng `python3 build.py`; chạy kiểm thử theo mục 9.
 2. Giáo viên duyệt thay đổi loại B, C, D, E, H trước khi xuất bản.
 3. Xuất bản đúng artifact ghi trong `CLAUDE.md`:

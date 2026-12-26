@@ -26,6 +26,7 @@ const EN = {
   'Bấm lại cây bút đang chọn để đổi loại, màu, độ dày; cây bút nhớ mãi': 'Each pen remembers its type, colour and width',
   'Bút nháp': 'Scratch pen', 'Nét nháp mờ, không lưu; đổi công cụ là tự mất': 'Faint scratch strokes, not saved; they disappear when you switch tools',
   'Giữ nét tới khi đổi công cụ': 'Keep until tool change', 'Mờ dần sau khi viết': 'Fade after writing', 'Màu laser': 'Laser colour', 'Theo màu bút': 'Pen colour', 'Độ chói': 'Glow',
+  'Laser đỏ': 'Red laser', 'Laser xanh lá': 'Green laser', 'Laser xanh dương': 'Blue laser',
   'Tẩy từng đoạn': 'Erase part', 'Đã tự kẻ thẳng': 'Straightened', 'Đã thành hình: {k}': 'Shape: {k}',
   'đường tròn': 'circle', 'elip': 'ellipse', 'tam giác': 'triangle', 'hình chữ nhật': 'rectangle', 'tứ giác': 'quadrilateral', 'đa giác': 'polygon',
 };
@@ -124,13 +125,14 @@ __exp.default = {
     });
 
     ctx.renderers.registerType('stroke', {
+      ownOpacity: true,
       draw: (g, o) => drawPoints(g, o.data.points, o.style, o.data.pressure),
       hitTest: (o, lp, r) => distToPolyline(o.data.points, lp.x, lp.y) <= r + o.style.width / 2,
     });
 
     // --- tiện ích dựng thanh tuỳ chọn ---
     const colorRow = (colors, cur, set, big = false) => colors.map((c) => h('button', {
-      class: 'dot' + (big ? ' big' : '') + (c === cur ? ' sel' : ''), type: 'button', style: `--c:${c}`, title: c,
+      class: 'dot' + (big ? ' big' : '') + (c === cur ? ' sel' : ''), type: 'button', style: `--c:${c}`, title: ui.colorName(c), 'aria-label': ui.colorName(c),
       onclick: () => { set(c); ctx.tools.refreshOptions(); },
     }));
     const sizeRow = (sizes, cur, set) => sizes.map((s) => h('button', {
@@ -231,6 +233,9 @@ __exp.default = {
     ctx.commands.register('setMode', (k) => { st.mode = k; ctx.settings.set('penMode', k); }, { feature: 'pen' });
     ctx.keys.register('p', () => ctx.tools.activate('pen'), { feature: 'pen', description: 'Bút' });
 
+    // Khôi phục mặc định ở Cài đặt: năm cây bút và chế độ viết cũng về ban đầu
+    ctx.bus.on('settings:changed', ({ key }) => { if (key !== '*') return; st.slots = DEFAULT_SLOTS.map((x) => ({ ...x })); st.slot = 0; st.mode = 'hand'; ctx.tools.refreshOptions(); });
+
     // ===== F2. Bút dạ quang =====
     const hlStyle = () => ({ color: st.hl, width: st.hlSize, opacity: 0.45, composite: 'multiply' });
     ctx.tools.register({
@@ -269,12 +274,14 @@ __exp.default = {
       id: 'draft', icon: '✎', label: 'Bút nháp', feature: 'draft', cursor: 'crosshair',
       onDown(p) { draftPts = [p.x, p.y]; },
       onMove(p) { if (draftPts) { draftPts.push(p.x, p.y); ctx.canvas.invalidate(); } },
-      onUp() { if (draftPts && draftPts.length >= 4) drafts.push(draftPts); draftPts = null; ctx.canvas.invalidate(); },
+      onUp() { if (draftPts && draftPts.length >= 4) drafts.push(draftPts); draftPts = null; ctx.canvas.invalidate(); ctx.bus.emit('draft:changed', { n: drafts.length }); },
       onCancel() { draftPts = null; },
-      onDeactivate() { drafts.length = 0; draftPts = null; ctx.canvas.invalidate(); },
+      onDeactivate() { drafts.length = 0; draftPts = null; ctx.canvas.invalidate(); ctx.bus.emit('draft:changed', { n: 0 }); },
       drawOverlay(g) { for (const d of drafts) drawPoints(g, d, draftStyle()); if (draftPts) drawPoints(g, draftPts, draftStyle()); },
       renderOptions(el) { el.append(h('span', { class: 'opt-hint', text: t('Nét nháp mờ, không lưu; đổi công cụ là tự mất') })); },
     });
+    // Hoàn tác khi đang dùng Bút nháp: bỏ nét nháp cuối trước, hết nét nháp mới tới nét thật
+    ctx.commands.register('undoDraft', () => { if (!drafts.length) return false; drafts.pop(); ctx.canvas.invalidate(); ctx.bus.emit('draft:changed', { n: drafts.length }); return true; }, { feature: 'draft' });
     ctx.commands.register('draftCount', () => drafts.length, { feature: 'draft' });
 
     // ===== F4. Bút laser =====
@@ -323,7 +330,7 @@ __exp.default = {
           class: 'btn small' + (st.laserMode === k ? ' on' : ''), type: 'button', text: t(l), onclick: () => { st.laserMode = k; if (k === 'fade' && !animating && trail.length) { animating = true; requestAnimationFrame(animate); } ctx.tools.refreshOptions(); },
         })), sep(), h('span', { class: 'opt-label', text: t('Màu laser') }),
         h('button', { class: 'btn small' + (st.laserColor === 'pen' ? ' on' : ''), type: 'button', text: t('Theo màu bút'), onclick: () => { st.laserColor = 'pen'; ctx.tools.refreshOptions(); } }),
-        ...Object.keys(LASER_COLORS).map((k) => h('button', { class: 'dot' + (st.laserColor === k ? ' sel' : ''), type: 'button', style: `--c:rgb(${LASER_COLORS[k].join(',')})`, onclick: () => { st.laserColor = k; ctx.tools.refreshOptions(); } })), sep(),
+        ...Object.keys(LASER_COLORS).map((k) => h('button', { class: 'dot' + (st.laserColor === k ? ' sel' : ''), type: 'button', title: t({ red: 'Laser đỏ', green: 'Laser xanh lá', blue: 'Laser xanh dương' }[k]), 'aria-label': t({ red: 'Laser đỏ', green: 'Laser xanh lá', blue: 'Laser xanh dương' }[k]), style: `--c:rgb(${LASER_COLORS[k].join(',')})`, onclick: () => { st.laserColor = k; ctx.tools.refreshOptions(); } })), sep(),
         h('label', { class: 'opt-label' }, t('Độ chói'), h('input', { type: 'range', min: '0', max: '1', step: '0.05', value: String(st.laserGlow), oninput: (e) => { st.laserGlow = Number(e.target.value); ctx.canvas.invalidate(); } })), sep(),
         h('span', { class: 'opt-hint', text: t('Bút laser: chỉ trỏ, nét tự mờ và không lưu vào sổ') }));
       },
@@ -343,8 +350,9 @@ __exp.default = {
       const changes = [];
       for (const o of pg.objects) {
         if (o.type !== 'stroke' || o.x > x1 + r || o.y > y1 + r || o.x + o.w < x0 - r || o.y + o.h < y0 - r) continue;
-        const runs = eraseFromPolyline(absPoints(o), path, r + (o.style.width || 2) / 2);
-        if (runs) changes.push({ id: o.id, add: runs.map((pts) => objectFromPoints('stroke', pts, { ...o.style }, { kind: o.data.kind })) });
+        const pr = Array.isArray(o.data.pressure) && o.data.pressure.length * 2 === o.data.points.length ? o.data.pressure : null;
+        const runs = eraseFromPolyline(absPoints(o), path, r + (o.style.width || 2) / 2, pr);
+        if (runs) changes.push({ id: o.id, add: runs.map((x) => objectFromPoints('stroke', pr ? x.points : x, { ...o.style }, { kind: o.data.kind, ...(pr ? { pressure: x.pressure } : {}) })) });
       }
       if (!changes.length) return;
       store.commitDoc((d) => {

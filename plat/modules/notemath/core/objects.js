@@ -57,6 +57,14 @@ function cloneObject(obj, dx = 0, dy = 0) {
   return c;
 }
 
+/** Sao chép cả cụm: mũi tên dính khung (data.from, data.to) nối sang khung bản sao; khung không nằm trong cụm thì thôi dính. */
+function cloneObjects(objs, dx = 0, dy = 0) {
+  const out = objs.map((o) => cloneObject(o, dx, dy));
+  const map = new Map(objs.map((o, i) => [o.id, out[i].id]));
+  for (const c of out) for (const k of ['from', 'to']) if (c.data?.[k]) { const id = map.get(c.data[k]); if (id) c.data[k] = id; else delete c.data[k]; }
+  return out;
+}
+
 function scaleOf(obj) {
   return { sx: obj.w / (obj.w0 || obj.w || 1), sy: obj.h / (obj.h0 || obj.h || 1) };
 }
@@ -80,5 +88,5 @@ function findFreeSpot(objects, w, h, pref, W, H, gap = 12) {
   return { x: Math.min(maxX, px + 30 * n), y: Math.min(maxY, py + 30 * n), free: false };
 }
 
-Object.assign(__exp, { findFreeSpot, PAGE_W, PAGE_H, PAPER_SIZES, pageSize, uid, makeObject, objectFromPoints, cloneObject, scaleOf });
+Object.assign(__exp, { findFreeSpot, PAGE_W, PAGE_H, PAPER_SIZES, pageSize, uid, makeObject, objectFromPoints, cloneObject, cloneObjects, scaleOf });
 });

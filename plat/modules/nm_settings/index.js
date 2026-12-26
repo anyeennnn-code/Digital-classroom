@@ -7,7 +7,7 @@ NM.def('modules/settings/index', function (__req, __exp) {
 const EN = {
   'Cài đặt': 'Settings', 'Tự động lưu': 'Autosave', 'Ngôn ngữ': 'Language', 'Giao diện': 'Appearance',
   'Sáng': 'Light', 'Tối': 'Dark', 'Theo hệ thống': 'System', 'Môn dạy & thanh công cụ': 'Subject & toolbar',
-  'Phím tắt': 'Keyboard shortcuts', 'Tự lưu sổ vào thư viện khi đang viết (cần module Thư viện).': 'Save the notebook to the library while you write (needs the Library module).',
+  'Phím tắt': 'Keyboard shortcuts', 'Tự lưu sổ vào thư viện khi đang viết (cần phân hệ Thư viện).': 'Save the notebook to the library while you write (needs the Library part).', 'Đã khôi phục cài đặt mặc định': 'Settings are back to defaults',
   'Môn dạy': 'Subject', 'Tất cả công cụ': 'All tools', 'Toán': 'Math', 'Vật lí / Hóa học': 'Physics / Chemistry',
   'Ngữ văn / Xã hội': 'Literature / Social', 'Tối giản': 'Minimal', 'Hiện / ẩn từng nút:': 'Show / hide each button:',
   'Khôi phục mặc định': 'Reset to defaults', 'Khôi phục mọi cài đặt về mặc định?': 'Reset all settings to defaults?',
@@ -15,7 +15,7 @@ const EN = {
   'Tự động (có bút thì ngón tay cuộn)': 'Auto (finger scrolls once a stylus is used)', 'Ngón tay vẽ': 'Finger draws', 'Ngón tay cuộn / thu phóng': 'Finger scrolls / zooms',
   'Nét đậm nhạt theo lực nhấn bút': 'Pressure-sensitive stroke width', 'Hai ngón tay luôn dùng để thu phóng và kéo trang.': 'Two fingers always pinch-zoom and pan.',
   '☝ Ngón tay: vẽ': '☝ Finger: draw', '☝ Ngón tay: cuộn': '☝ Finger: scroll', '☝ Ngón tay: tự động': '☝ Finger: auto', 'Bấm để đổi chế độ ngón tay': 'Tap to change finger mode',
-  'Thứ tự nhóm nút (kéo thả hoặc bấm ▲ ▼):': 'Toolbar group order (drag, or use ▲ ▼):', 'Thứ tự mặc định': 'Default order', 'Lên': 'Up', 'Xuống': 'Down', 'Tổ hợp': 'Keys', 'Chức năng': 'Action', 'Module': 'Module',
+  'Thứ tự nhóm nút (kéo thả hoặc bấm ▲ ▼):': 'Toolbar group order (drag, or use ▲ ▼):', 'Thứ tự mặc định': 'Default order', 'Lên': 'Up', 'Xuống': 'Down', 'Tổ hợp': 'Keys', 'Chức năng': 'Action', 'Nhóm': 'Group',
 };
 
 // Môn dạy → danh sách nút bị ẩn (theo id nút; module không tồn tại thì bỏ qua)
@@ -31,8 +31,9 @@ const SUBJECT_PRESETS = {
 const TOUCH_MODES = [['auto', 'Tự động (có bút thì ngón tay cuộn)'], ['draw', 'Ngón tay vẽ'], ['scroll', 'Ngón tay cuộn / thu phóng']];
 
 const fmtCombo = (c) => {
+  const TENPHIM = { arrowleft: '←', arrowright: '→', arrowup: '↑', arrowdown: '↓', escape: 'Esc', pagedown: 'Page Down', pageup: 'Page Up', enter: 'Enter', delete: 'Delete', backspace: 'Backspace' };
   const parts = c.endsWith('++') ? [...c.slice(0, -2).split('+'), '+'] : c.split('+');
-  return parts.filter(Boolean).map((k) => (k.length === 1 ? k.toUpperCase() : k[0].toUpperCase() + k.slice(1))).join(' + ');
+  return parts.filter(Boolean).map((k) => TENPHIM[k] || (k.length === 1 ? k.toUpperCase() : k[0].toUpperCase() + k.slice(1))).join(' + ');
 };
 
 __exp.default = {
@@ -45,7 +46,7 @@ __exp.default = {
     { id: 'language', name: 'Ngôn ngữ', description: 'Tiếng Việt / English cho toàn bộ giao diện.' },
     { id: 'theme', name: 'Giao diện sáng / tối', description: 'Sáng, tối hoặc theo hệ thống.' },
     { id: 'toolbar', name: 'Môn dạy & thanh công cụ', description: 'Chọn môn dạy để gợi ý bộ công cụ; ẩn/hiện từng nút trên thanh.' },
-    { id: 'shortcuts', name: 'Bảng phím tắt', description: 'Danh sách mọi phím tắt đang hoạt động của các module.' },
+    { id: 'shortcuts', name: 'Bảng phím tắt', description: 'Danh sách mọi phím tắt đang dùng được.' },
     { id: 'input', name: 'Bút cảm ứng & ngón tay', description: 'Ngón tay vẽ hay cuộn trang, chống chạm lòng bàn tay, nét theo lực nhấn bút (iPad, Android, màn hình cảm ứng).' },
   ],
 
@@ -92,7 +93,7 @@ __exp.default = {
       if (ctx.isFeatureEnabled('autosave')) {
         parts.push(section('Tự động lưu', h('label', { class: 'check' },
           h('input', { type: 'checkbox', checked: !!settings.get('autosave'), onchange: (e) => settings.set('autosave', e.target.checked) }),
-          h('span', { text: t('Tự lưu sổ vào thư viện khi đang viết (cần module Thư viện).') }))));
+          h('span', { text: t('Tự lưu sổ vào thư viện khi đang viết (cần phân hệ Thư viện).') }))));
       }
       // ===== F2. Ngôn ngữ =====
       if (ctx.isFeatureEnabled('language')) {
@@ -127,7 +128,7 @@ __exp.default = {
             const s = new Set(settings.get('hiddenButtons') || []);
             e.target.checked ? s.delete(b.id) : s.add(b.id);
             settings.set('hiddenButtons', [...s]);
-          } }), h('span', { text: `${b.icon} ${b.label}` }))))));
+          } }), h('span', { class: 'btn-ten' }, ui.iconEl(b.id === 'notebook.zoom' ? '' : b.icon), b.label))))));
         // sắp xếp nhóm nút: kéo thả hoặc bấm ▲ ▼ (mục 47)
         const groupsNow = ui.listGroups(), saved = settings.get('toolbarOrder') || [];
         const ordered = groupsNow.slice().sort((a, b) => { const ia = saved.indexOf(a.owner), ib = saved.indexOf(b.owner); return (ia < 0 ? 99 + groupsNow.indexOf(a) : ia) - (ib < 0 ? 99 + groupsNow.indexOf(b) : ib); });
@@ -159,13 +160,13 @@ __exp.default = {
       }
       // ===== F5. Bảng phím tắt =====
       if (ctx.isFeatureEnabled('shortcuts')) {
-        const keys = ctx.keys.list().sort((a, b) => a.owner.localeCompare(b.owner));
+        const names = new Map(ui.listGroups().map((g) => [g.owner, g.name])), keys = ctx.keys.list().sort((a, b) => a.owner.localeCompare(b.owner));
         parts.push(section('Phím tắt', h('table', { class: 'stat-table' },
-          h('tr', {}, h('th', { text: t('Tổ hợp') }), h('th', { text: t('Chức năng') }), h('th', { text: t('Module') })),
-          keys.map((k) => h('tr', {}, h('td', {}, h('kbd', { text: fmtCombo(k.combo) })), h('td', { text: t(k.description) }), h('td', { class: 'muted', text: k.owner }))))));
+          h('tr', {}, h('th', { text: t('Tổ hợp') }), h('th', { text: t('Chức năng') }), h('th', { text: t('Nhóm') })),
+          keys.map((k) => h('tr', {}, h('td', {}, h('kbd', { text: fmtCombo(k.combo) })), h('td', { text: t(k.description) }), h('td', { class: 'muted', text: names.get(k.owner) || '' }))))));
       }
       parts.push(h('div', { class: 'row gap' }, h('button', { class: 'btn small danger', type: 'button', text: t('Khôi phục mặc định'), onclick: ctx.guard(async () => {
-        if (await ui.confirm('Khôi phục mọi cài đặt về mặc định?')) { settings.set('hiddenButtons', []); settings.set('subject', 'all'); settings.set('theme', 'system'); settings.set('language', 'vi'); settings.set('autosave', false); }
+        if (await ui.confirm('Khôi phục mọi cài đặt về mặc định?')) { settings.reset(); ui.toast('Đã khôi phục cài đặt mặc định', 'success'); }
       }, 'khôi phục') })));
       bodyEl.replaceChildren(...parts);
     }

@@ -1,4 +1,4 @@
-/* ===== Soạn đề – dán (F-A1; viết lại ở phiên bản 129) =====
+/* ===== Soạn đề – dán (F-A1; viết lại ở phiên bản 130) =====
    Dán theo ô đang có con trỏ (DE_LOGIC.pasteLines): Lời giải, đầu đề nhận mọi dòng; đề bài, phương án nối tiếp vào câu; vùng đang chọn được thay.
    Có HTML (Word, Google Docs, trang web) thì đọc định dạng qua DE_LOGIC.htmlToLines; ảnh dán, thả thành Hình của đề (DE.figure.addImages).
    Trình duyệt không bao giờ tự chèn nội dung dán vào trang: thứ không nhận được thì báo. */

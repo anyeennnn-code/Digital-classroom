@@ -54,7 +54,7 @@ const paste = (page, sel, text) => page.evaluate(([sel, text]) => { const el = d
   // Câu đúng – sai
   await page.click('.de-oc[data-f="opt:3"]'); await page.keyboard.press('End'); await page.keyboard.press('Enter');
   await page.keyboard.type('Câu 2. Xét tính đúng sai'); await page.keyboard.press('Enter'); await page.keyboard.type('a) Ý một'); await page.waitForTimeout(150);
-  // Từ phiên bản 129 (lỗi L18): “a) ” đơn lẻ giữ là đoạn văn (câu tự luận cũng có ý a, b); gõ đủ bốn ý a) – d) thì cả bốn thành câu Đúng – Sai.
+  // Từ phiên bản 130 (lỗi L18): “a) ” đơn lẻ giữ là đoạn văn (câu tự luận cũng có ý a, b); gõ đủ bốn ý a) – d) thì cả bốn thành câu Đúng – Sai.
   check('L18 mới gõ “a) ” thì câu chưa đổi thành Đúng – Sai', (await state(page))[1].qt === 'essay');
   for (const x of ['b) Ý hai', 'c) Ý ba', 'd) Ý bốn']) { await page.keyboard.press('Enter'); await page.keyboard.type(x); } await page.waitForTimeout(150);
   s = await state(page);
@@ -210,7 +210,7 @@ const paste = (page, sel, text) => page.evaluate(([sel, text]) => { const el = d
 
   // ===== 3. Không mạng: công thức hiện dạng chữ =====
   ({ ctx, page, errs } = await openPage(b, 'index.html', {}));
-  // Từ phiên bản 129 bộ vẽ công thức nằm ngay trên máy chủ của trang (thư mục mathjax/) nên phải chặn cả bản này mới là “không tải được”.
+  // Từ phiên bản 130 bộ vẽ công thức nằm ngay trên máy chủ của trang (thư mục mathjax/) nên phải chặn cả bản này mới là “không tải được”.
   await page.route('**/mathjax/**', (r) => r.abort());
   await page.evaluate(() => { DE.newDoc(); DE.open(Object.assign(DE.doc(), { blocks: [DE_LOGIC.question('essay', DE_LOGIC.parseInline('Tính $\\sqrt{2}$'))] })); }); await page.waitForTimeout(1500);
   check('F-A4 không mạng: công thức hiện dạng LaTeX, không lỗi', await page.evaluate(() => { const m = document.querySelector('#dePages .m'); return !!m && /sqrt/.test(m.textContent) && !m.classList.contains('m-err'); }) && errs.length === 0, errs.join(' | '));
@@ -227,7 +227,7 @@ const paste = (page, sel, text) => page.evaluate(([sel, text]) => { const el = d
   await page.screenshot({ path: path.join(DIST, '_soande_dark_en.png') });
   await ctx.close();
   ({ ctx, page, errs } = await openPage(b, 'index.html', { viewport: { width: 400, height: 800 } }));
-  // Từ phiên bản 129 (lỗi L23) màn hẹp mở ở chế độ Dòng chảy: chữ 16 px, không thu nhỏ; nút Xem trang A4 đưa về trang thu nhỏ như trước.
+  // Từ phiên bản 130 (lỗi L23) màn hẹp mở ở chế độ Dòng chảy: chữ 16 px, không thu nhỏ; nút Xem trang A4 đưa về trang thu nhỏ như trước.
   const dc = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, z: +document.querySelector('#dePages').style.zoom || 1 }));
   check('400 px: mở ở chế độ Dòng chảy, không cuộn ngang, không thu nhỏ chữ', dc.sw <= dc.cw + 1 && dc.z === 1, JSON.stringify(dc));
   await page.evaluate(() => document.querySelector('#deFlow').click()); await page.waitForTimeout(200);

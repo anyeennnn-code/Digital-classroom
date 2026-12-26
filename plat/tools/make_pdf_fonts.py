@@ -8,7 +8,7 @@ Hy Lạp, dấu câu, mũi tên, ký hiệu toán; bỏ hinting. Bản cắt là
     pip install fonttools
     python3 tools/make_pdf_fonts.py [thư mục chứa LiberationSerif-*.ttf] [STIXTwoMath-Regular.ttf]
 
-Kiểu thứ năm 's' ("PHS Symbol", từ phiên bản 129) chỉ gồm các kí hiệu toán, hóa mà Liberation Serif không có (∈ ⊥ ∥ △ ℝ ⇌ ⁺ ℃…), cắt từ
+Kiểu thứ năm 's' ("PHS Symbol", từ phiên bản 130) chỉ gồm các kí hiệu toán, hóa mà Liberation Serif không có (∈ ⊥ ∥ △ ℝ ⇌ ⁺ ℃…), cắt từ
 STIX Two Math 2.12 (SIL OFL 1.1, tên bảo lưu "TM Math"; github.com/google/fonts/tree/main/ofl/stixtwomath, để kèm OFL.txt cùng thư mục).
 """
 import base64, hashlib, io, os, sys

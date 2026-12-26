@@ -1,4 +1,4 @@
-/* ===== Soạn đề – đọc HTML của bộ nhớ tạm khi dán từ Word, Google Docs, trang web (từ phiên bản 129) =====
+/* ===== Soạn đề – đọc HTML của bộ nhớ tạm khi dán từ Word, Google Docs, trang web (từ phiên bản 130) =====
    DE_LOGIC.htmlToLines(html) → {lines, congThuc, hinh}: lines gồm Inline[] (giữ đậm, nghiêng, gạch chân, chỉ số trên / dưới, công thức chép từ Soạn đề) và {table}.
    congThuc, hinh: số công thức Equation và số ảnh có trong đoạn chép mà HTML không mang nội dung lấy được, để báo cho người dùng.
    HTML chỉ được đọc bằng DOMParser (tài liệu trơ: không chạy mã, không tải ảnh) và chỉ lấy chữ, không đưa thẻ nào vào trang. */
