@@ -190,7 +190,7 @@ Mỗi thành phần phải có đủ trạng thái: thường, di chuột, nhấ
 | Phần | Hiện nay | Sau khi đổi |
 |---|---|---|
 | Thanh phân hệ | Nền trắng, 10 ô biểu tượng nhiều màu | Kính sáng 104 px, biểu tượng một màu; mục đang mở là viên xanh có hiệu ứng trượt |
-| Chân thanh | Hướng dẫn, Góp ý, Cài đặt | Giữ ba nút, nhãn “Mới” của Góp ý giữ màu đỏ. Trang chủ không có nút Hướng dẫn |
+| Chân thanh | Hướng dẫn, Góp ý, Cài đặt | Giữ ba nút, biểu tượng nét nâu #3A2703 trong hình tròn vàng (#FFE38A – #F7BD24, viền #B97F00), tên nút in đậm và luôn hiện (An Yênnn duyệt 26/12/2026). Màn cao từ 750 px: mỗi nút một hàng; thấp hơn: Hướng dẫn một hàng, Góp ý và Cài đặt một hàng. Trang chủ: biểu tượng và tên cùng hàng. Menu điện thoại: Hướng dẫn, Góp ý cùng kiểu. Nhãn “Mới” của Góp ý giữ màu đỏ, sát biểu tượng. Trang chủ không có nút Hướng dẫn |
 | Nút Trang chủ `#tcHome` | Chưa có | Đứng yên trên đầu thanh phân hệ, ngoài vùng cuộn `#side`; bo 18 px, nền #0A4A87 – #063A6E, chữ trắng. Menu điện thoại cũng vậy |
 | Logo | Logo chữ BITEX EduHub | Logo BITEX EDU trên nền trắng ở Trang chủ và thanh trên của điện thoại; bấm thì về đầu Trang chủ |
 | Hộp Cài đặt `#rpop` | Ngôn ngữ, Giao diện, Bản minh họa | Bộ nút chọn TP5; chọn xong thì tự đóng sau 0,25 giây (điện thoại đóng cả menu). Bỏ nhãn “Bản minh họa”; dòng cuối là “BITEX EduHub – Kết nối tri thức, kiến tạo trải nghiệm học tập số.” |
