@@ -4,9 +4,9 @@ Theo kế hoạch 7 đợt đã chốt ở [SPEC-GIAO-DIEN-MOI.md](SPEC-GIAO-DIE
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 10:21 ngày 26/12/2026. Đã xong **37 / 72 việc**.
+Cập nhật 10:37 ngày 26/12/2026. Đã xong **38 / 72 việc**.
 
-- 🟨 **AI đang làm:** **3.7** Chạy kiểm thử, gửi bản xem trước
+- 🟨 **AI đang làm:** chưa có việc nào
 - **Chờ An Yênnn:** **3.6** Duyệt 66 câu Mục đích
 - **AI làm được tiếp ngay:** **4.1** Danh mục 91 mô phỏng (8.3); **4.3** Sửa lỗi Sự chuyển thể và êlectron trong từ trường (8.3); **4.5** Cấu trúc phân tử: bố cục, hình phân tử, tinh thể (8.4)
 - 🟥 **Kẹt:** **5.7** Nút “Cài ngay”, “⋯” che chữ trên thân máy fx-580VN X
@@ -16,7 +16,7 @@ Cập nhật 10:21 ngày 26/12/2026. Đã xong **37 / 72 việc**.
 | 0 | Chốt thiết kế | 0 | 0 | 6 | 0 | 0 | 🟩🟩🟩🟩🟩🟩 |
 | 1 | Nền tảng, khung trang, Trang chủ | 0 | 0 | 12 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | 2 | Thí nghiệm ảo | 0 | 0 | 14 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
-| 3 | Thí nghiệm STEM | 2 | 1 | 5 | 0 | 0 | 🟩🟩🟩🟩🟩🟨⬜⬜ |
+| 3 | Thí nghiệm STEM | 2 | 0 | 6 | 0 | 0 | 🟩🟩🟩🟩🟩🟩⬜⬜ |
 | 4 | Mô phỏng, Cấu trúc phân tử | 7 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜⬜ |
 | 5 | ToánPad, Giả lập máy tính | 8 | 0 | 0 | 0 | 1 | 🟥⬜⬜⬜⬜⬜⬜⬜⬜ |
 | 6 | NoteMath, Soạn đề, Video | 6 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜ |
@@ -91,7 +91,7 @@ Cập nhật 10:21 ngày 26/12/2026. Đã xong **37 / 72 việc**.
 | 🟩 | 3.4 | Thiết kế chi tiết Danh mục thiết bị TT86 và Dự án mẫu (7.1) | Hai mục dùng thẻ, bộ lọc mới | AI | 3.1 | 26/12/2026. TT86 dạng thẻ giữ nguyên văn (THCS 20, THPT 25); ba dự án mẫu dạng thẻ có hình |
 | 🟩 | 3.5 | Soạn 66 câu Mục đích của thiết bị STEM (7.5) | Đủ 66 câu, có căn cứ Thông tư 86 | AI | 2.14 | 26/12/2026. 66 câu, mỗi câu kèm căn cứ Thông tư 86: `docs/thi-nghiem/DUYET-MUC-DICH-STEM.md` |
 | ⬜ | 3.6 | Duyệt 66 câu Mục đích | An Yênnn đồng ý | An Yênnn | 3.5 | Đã gửi bảng Excel cho An Yênnn ngày 26/12/2026 |
-| 🟨 | 3.7 | Chạy kiểm thử, gửi bản xem trước | Chuyển qua lại Thí nghiệm ảo và STEM không lỗi | AI | 3.2, 3.3, 3.4 | Đang chạy kiểm thử. Không chờ 3.6: sửa câu Mục đích không ảnh hưởng kiểm thử |
+| 🟩 | 3.7 | Chạy kiểm thử, gửi bản xem trước | Chuyển qua lại Thí nghiệm ảo và STEM không lỗi | AI | 3.2, 3.3, 3.4 | 26/12/2026. `t_stem_moi.js` 97 / 97, trong đó có qua lại Thí nghiệm ảo và STEM ba lượt; đã cập nhật bản xem trước. Không chờ 3.6: sửa câu Mục đích không ảnh hưởng kiểm thử |
 | ⬜ | 3.8 | Duyệt đợt 3 | An Yênnn đồng ý | An Yênnn | 3.6, 3.7 | |
 
 ## Đợt 4. Mô phỏng, Cấu trúc phân tử
