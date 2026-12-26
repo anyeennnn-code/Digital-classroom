@@ -98,9 +98,9 @@ BENCH.hook('title',(cur,title)=>{ const el=bar(); if(!el) return; const e=cur===
    Đánh giá, cải tiến: đã chạy thử và khung kết quả có kết luận Đạt / Chưa đạt. Trạng thái lưu theo bàn và tên bài: s.x['st4_<bàn>']. */
 function rec(){ const s=BENCH.S(); if(!s||BENCH.cur!=='stem') return null; const title=s.x['title_'+s.bench]||null, k='st4_'+s.bench; let r=s.x[k];
   if(!r||r.t!==title){ r=s.x[k]={t:title,run:false,design:false}; } return r; }
-const hasStart=()=>[...document.querySelectorAll('#bdProps button,#bdOut button')].some(b=>b.offsetParent&&!b.closest('[data-keep],.nb')&&!/^(Xóa|Xoay|Delete|Rotate|Đọc)/.test(b.textContent.trim()));
+const hasStart=()=>[...document.querySelectorAll('#bdProps button,#bdOut button')].some(b=>b.offsetParent&&!b.closest('[data-keep],.nb,.gx-b,.gx-g,.gx-s')&&!/^(Xóa|Xoay|Delete|Rotate|Đọc)/.test(b.textContent.trim()));
 function mark(kind){ if(!onStem()) return; const r=rec(); if(!r) return; if(kind==='btn') r.run=true; else { r.design=true; if(!hasStart()) r.run=true; } if(window.BENCH_STEPS) BENCH_STEPS.render(); }
-document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#v-stem #bdProps button,#v-stem #bdOut button'); if(!b||b.closest('[data-keep],.nb')||b.dataset.act==='zoom'||b.dataset.act==='del'||b.dataset.act==='rot') return; mark('btn'); },true);
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#v-stem #bdProps button,#v-stem #bdOut button'); if(!b||b.closest('[data-keep],.nb,.gx-b,.gx-g,.gx-s')||b.dataset.act==='zoom'||b.dataset.act==='del'||b.dataset.act==='rot') return; mark('btn'); },true);
 document.addEventListener('change',e=>{ if(e.target.closest&&e.target.closest('#v-stem #bdProps')) mark('design'); },true);
 function stage(){ const s=BENCH.S(); if(!s||BENCH.cur!=='stem') return 1; const r=rec(); if(!r||!r.t) return s.items.some(o=>o.bench===s.bench)?2:1;
   if(!r.run) return 2; const o=$('#bdOut'), out=o?(o.innerText||o.textContent||''):''; return /(^|[\s(:.])(Đạt|Chưa đạt|Pass|Not yet)([\s.:,)]|$)/.test(out)?4:3; }

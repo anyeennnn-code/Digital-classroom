@@ -69,8 +69,12 @@ const NEW = ['ly.nhiet.khi-ap-suat', 'ly.nhiet.chuyen-the', 'ly.song.song-am', '
   let r = await p.evaluate((ids) => ({ n: MOPHONG.items.length, has: ids.every((id) => MPS2.has(id) && MOPHONG.items.some((x) => x.id === id && x.t === 'new')), yc: ids.map((id) => { const it = MOPHONG.items.find((x) => x.id === id); return (MOPHONG.ycOf(it) || { y: [] }).y.length; }),
     khtn: ids.filter((id) => MOPHONG.grades(MOPHONG.items.find((x) => x.id === id)).some((x) => x <= 9)).length }), NEW);
   check('Danh mục có 91 mục; 12 mục đợt 2 đăng kí trên khung mới, mỗi mục có ≥ 2 yêu cầu cần đạt; 11 mục có lớp 6–9 (hiện cả ở KHTN)', r.n === 91 && r.has && r.yc.every((x) => x >= 2) && r.khtn === 11, JSON.stringify(r));
+  if (process.env.MOI) { // giao diện mới: danh mục dạng thẻ có bộ lọc môn
+    r = await p.evaluate((ids) => MP_DM.items.filter((x) => ids.includes(x.it.id) && x.f.g.some((g) => +g <= 9)).length, NEW);
+  } else {
   await p.click('#mpSubj [data-k=khtn]'); await p.waitForTimeout(300);
   r = await p.evaluate((ids) => { const L = Array.from(document.querySelectorAll('#v-mo-phong .litem[data-id]')).map((x) => x.dataset.id); return ids.filter((id) => L.includes(id)).length; }, NEW);
+  }
   check('KHTN: danh mục có 11 mục mới (trừ Thẩm thấu – Sinh học 10)', r === 11, String(r));
 
   // ---- Mở cả 12 mục ----
@@ -130,9 +134,9 @@ const NEW = ['ly.nhiet.khi-ap-suat', 'ly.nhiet.chuyen-the', 'ly.song.song-am', '
   r = await p.evaluate(async (ids) => { const w = (t) => new Promise((o) => setTimeout(o, t)); const left = [];
     for (const id of ids) { MOPHONG.openItem(MOPHONG.items.find((x) => x.id === id)); await w(80); const tx = [document.querySelector('#mpZ1 .mp2-q').textContent, document.querySelector('#mp2Title').textContent].concat(Array.from(document.querySelectorAll('#mpZ7 p,#mpZ9 li,#mpZ4 label > span')).map((x) => x.textContent));
       tx.forEach((t) => { if (/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(t)) left.push(id + ': ' + t.slice(0, 60)); }); }
-    return { left, bg: getComputedStyle(document.body).backgroundColor }; }, NEW);
+    return { left, bg: getComputedStyle(document.body).backgroundColor, moi: document.documentElement.classList.contains('gdm-d'), nen: css('--bg') }; }, NEW);
   check('English: câu hỏi, tên mục, giải thích, giả thiết, nhãn tham số của 12 mục đều có bản dịch', r.left.length === 0, r.left.slice(0, 5).join(' | '));
-  check('Giao diện tối', /rgb\((\d+), (\d+), (\d+)\)/.test(r.bg) && Number(r.bg.match(/\d+/)[0]) < 60, r.bg);
+  check('Giao diện tối', process.env.MOI ? r.moi && r.nen === '#0B1C2B' : /rgb\((\d+), (\d+), (\d+)\)/.test(r.bg) && Number(r.bg.match(/\d+/)[0]) < 60, r.bg);
   await p.close();
   p = await open({ width: 400, height: 860 });
   r = await p.evaluate(async (ids) => { const w = (t) => new Promise((o) => setTimeout(o, t)); const bad = []; for (const id of ids) { MOPHONG.openItem(MOPHONG.items.find((x) => x.id === id)); await w(60); if (document.documentElement.scrollWidth > 401) bad.push(id + ' ' + document.documentElement.scrollWidth); } return bad; }, NEW);

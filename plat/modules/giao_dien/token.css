@@ -22,4 +22,5 @@
   --yc:linear-gradient(100deg,#40300C,#55400F);--yc-ink:#FFF1CB;--yc-b:#FFCF66;--yc-l:#B98324
 }
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:root.gdm{--gl:#D9E8F5;--gh:#063E75}:root.gdm.gdm-d{--gl:#1B3246;--gh:#073058}}
+:root.gdm.gdm-nhe{--gl:#D9E8F5;--gh:#063E75}:root.gdm.gdm-nhe.gdm-d{--gl:#1B3246;--gh:#073058}
 @supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){:root.gdm{--gl:#D9E8F5;--gh:#063E75}:root.gdm.gdm-d{--gl:#1B3246;--gh:#073058}}

@@ -1,5 +1,6 @@
 // Giai đoạn 5 – đồng hồ đo điện đa năng hiện số, cảm biến điện thế, cảm biến dòng điện (phiên bản 90).
 // Chạy trong plat: node tests/t_gd5d.js
+const KHO = require('./_kho.js');
 const { chromium } = require('playwright'); const path = require('path'); const http = require('http'); const fs = require('fs');
 const results = []; const check = (n, ok, d = '') => { results.push(ok); console.log(`${ok ? '✔' : '✘'} ${n}${d && !ok ? ' — ' + d : ''}`); };
 const DIST = path.resolve('dist');
@@ -22,8 +23,8 @@ const TPL = 'Đo suất điện động và điện trở trong của pin';
     return { bad, spec: [T.multimeter.spec, T.vsens.spec, T.isens.spec], tA: T.multimeter.terms({ p: { rng: 'A0.6' } })[0][0], tV: T.multimeter.terms({ p: { rng: 'V6' } })[0][0], rngs: T.multimeter.props[0].o.length }; });
   check('Vẽ đồng hồ đa năng (V, A), cảm biến điện thế, cảm biến dòng điện không lỗi; có dòng thông số', r.bad.length === 0 && r.spec.every(Boolean), JSON.stringify(r));
   check('Núm xoay có 8 thang (V⎓ 600 mV – 600 V, A⎓ 600 µA – 10 A); vặn sang A thì dây đỏ chuyển từ lỗ VΩ sang lỗ A', r.rngs === 8 && r.tA === -34 && r.tV === 0, JSON.stringify(r));
-  await p.evaluate(() => BENCH.setLeft('cat')); await p.waitForTimeout(150);
-  r = await p.evaluate(() => ['multimeter', 'vsens', 'isens'].every((t) => document.querySelector('#bdCat .bitem[data-t="' + t + '"]')));
+  if (process.env.MOI) await setup(p, {}); // giao diện mới: kho chỉ hiện khi đã mở bài
+  r = await KHO(p); r = ['multimeter', 'vsens', 'isens'].every((t) => r.ds.includes(t));
   check('Kho dụng cụ bàn Mạch điện có đồng hồ đa năng, cảm biến điện thế, cảm biến dòng điện', r);
 
   await setup(p, { voltmeter: ['multimeter', { rng: 'V6' }], ammeter: ['multimeter', { rng: 'A0.6' }] }); await p.waitForTimeout(200);
@@ -84,8 +85,7 @@ const TPL = 'Đo suất điện động và điện trở trong của pin';
   r = await pd.evaluate(() => document.documentElement.getAttribute('data-theme') || getComputedStyle(document.body).backgroundColor);
   check('Giao diện tối: mở bàn có đồng hồ đa năng, cảm biến không lỗi', true);
   const pe = await mk(null, 1440, 'en'); await pe.evaluate(() => BENCH.setLeft('cat')); await pe.waitForTimeout(300);
-  await setup(pe, {}); await pe.waitForTimeout(300); await pe.evaluate(() => BENCH.setLeft('cat')); await pe.waitForTimeout(300);
-  r = await pe.evaluate(() => Array.from(document.querySelectorAll('#bdCat .bitem')).map((x) => x.textContent).join(' | '));
+  await setup(pe, {}); await pe.waitForTimeout(300); r = (await KHO(pe)).chu;
   check('English: kho dụng cụ ghi Digital multimeter, Voltage sensor, Current sensor', /Digital multimeter/.test(r) && /Voltage sensor/.test(r) && /Current sensor/.test(r), r.slice(0, 300));
   const pm = await mk(null, 400); await setup(pm, { voltmeter: ['multimeter', { rng: 'V6' }], ammeter: ['multimeter', { rng: 'A0.6' }] }); await pm.waitForTimeout(300);
   r = await pm.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);

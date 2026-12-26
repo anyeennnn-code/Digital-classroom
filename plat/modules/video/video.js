@@ -55,7 +55,7 @@ const P={li:0,si:0,t:0,play:false,speed:1};
 const HIEN=!!(window.GD&&GD.on);
 /** Cho bố cục mới: danh sách bài, mở bài (dừng ở cảnh đầu), vẽ hình thẻ. */
 window.VIDEO_BAI={ ds:LESSONS.map(L=>({ t:L.t, g:L.g, n:L.steps.length, s:Math.round(L.steps.reduce((a,x)=>a+x.d,0)) })), mo(i){ P.play=false; setLesson(i); playBtn(); }, dung(){ P.play=false; playBtn(); },
-  hinh(cv,i,k){ const W=640,H=360,r=Math.min(2,window.devicePixelRatio||1); cv.width=W*r; cv.height=H*r; const c=cv.getContext('2d'); c.setTransform(r,0,0,r,0,0); c.fillStyle=css('--surface'); c.fillRect(0,0,W,H); LESSONS[i].steps[k].draw(c,W,H,1); } };
+  hinh(cv,i,k){ const W=640,H=360,r=Math.min(2,window.devicePixelRatio||1); cv.width=W*r; cv.height=H*r; const c=dichCv(cv.getContext('2d')); c.setTransform(r,0,0,r,0,0); c.fillStyle=css('--surface'); c.fillRect(0,0,W,H); LESSONS[i].steps[k].draw(c,W,H,1); } };
 function stepDur(s){ return s.d; }
 function render(){ const L=LESSONS[P.li], s=L.steps[P.si], cv=$('#lsCv'), f=fitCanvas(cv), c=f.c; c.clearRect(0,0,f.W,f.H); c.fillStyle=css('--surface'); c.fillRect(0,0,f.W,f.H); try{ s.draw(c,f.W,f.H,HIEN&&!P.play&&P.t===0?1:cl(P.t/stepDur(s))); }catch(e){ console.error(e); }
   $('#lsCap').innerHTML=s.cap; $('#lsStep').textContent='Bước '+(P.si+1)+'/'+L.steps.length;

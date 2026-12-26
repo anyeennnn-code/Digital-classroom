@@ -11,6 +11,12 @@ let was=toi(); R.classList.toggle('gdm-d',was);
 function sync(){ const d=toi(); if(d===was) return; was=d; R.classList.toggle('gdm-d',d); ln.forEach(f=>{ try{ f(d); }catch(e){ PHS.err('giao_dien',e,'đổi sáng / tối'); } }); }
 mq.addEventListener('change',sync); new MutationObserver(sync).observe(R,{attributes:true,attributeFilter:['data-theme']});
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---- máy yếu: đang cuộn mà quá nửa số khung hình chậm hơn 38 ms (24 khung liền; chế độ tiết kiệm pin chạy 30 hình một giây, 33 ms, không tính là chậm) thì đổi kính sang nền đặc tới khi đóng thẻ (SPEC mục 13).
+   Kiểm thử tự động không tự đổi, trừ khi sessionStorage 'gd.nhe.thu' = '1' ---- */
+(function(){ const K='gd.nhe', ss=(k,v)=>{ try{ return v===undefined?sessionStorage.getItem(k):sessionStorage.setItem(k,v); }catch(e){ return null; } }, nhe=()=>R.classList.add('gdm-nhe');
+  if(ss(K)==='1'){ nhe(); return; } if(navigator.webdriver&&ss('gd.nhe.thu')!=='1') return;
+  let T=[], cuoi=0, chay=false, truoc=0; const dem=t=>{ if(performance.now()-cuoi>160||document.hidden){ chay=false; T=[]; return; } if(truoc) T.push(t-truoc); truoc=t; if(T.length>=24){ const X=T.slice().sort((a,b)=>a-b); T=[]; if(X[12]>38){ nhe(); ss(K,'1'); removeEventListener('scroll',nghe,true); return; } } requestAnimationFrame(dem); };
+  const nghe=()=>{ cuoi=performance.now(); if(!chay){ chay=true; truoc=0; requestAnimationFrame(dem); } }; addEventListener('scroll',nghe,{passive:true,capture:true}); })();
 /* ---- viên kính trượt giữa các nút: GL.bind(hộp, bộ chọn mục đang mở) trả về hàm đưa viên về mục đó ---- */
 const GL={ calm:calm,
   to(box,el,now){ const p=box.querySelector(':scope>.gl'); if(!p) return; box.querySelectorAll('[data-on]').forEach(x=>x.removeAttribute('data-on')); if(!el||!el.offsetWidth){ p.style.opacity=0; return; }

@@ -81,9 +81,11 @@ function seg(box,items,cur,onPick){ box.setAttribute('role','tablist'); box.inne
   box.onclick=e=>{ const b=e.target.closest('[data-k]'); if(!b) return; $$('button',box).forEach(x=>x.setAttribute('aria-selected',String(x===b))); onPick(b.dataset.k); }; }
 
 /* ----- canvas sắc nét theo mật độ điểm ảnh ----- */
-function fitCanvas(cv,h){ const r=cv.getBoundingClientRect(), d=window.devicePixelRatio||1, W=Math.max(10,r.width), H=h||r.height||W*0.6; if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){ cv.width=Math.round(W*d); cv.height=Math.round(H*d); } const c=cv.getContext('2d'); c.setTransform(d,0,0,d,0,0); return {c:c,W:W,H:H}; }
+function fitCanvas(cv,h){ const r=cv.getBoundingClientRect(), d=window.devicePixelRatio||1, W=Math.max(10,r.width), H=h||r.height||W*0.6; if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){ cv.width=Math.round(W*d); cv.height=Math.round(H*d); } const c=cv.getContext('2d'); c.setTransform(d,0,0,d,0,0); return {c:dichCv(c),W:W,H:H}; }
 function nice(raw){ const p=Math.pow(10,Math.floor(Math.log10(raw))), m=raw/p; return (m<=1?1:m<=2?2:m<=5?5:10)*p; }
 /* drawChart: series = [{pts:[[x,y]], color, type:'line'|'dot'|'bar', w, dash}] */
+/* giao diện mới, English: chữ vẽ trên canvas qua bộ dịch (chữ không có bản dịch thì giữ nguyên) */
+function dichCv(c){ if(!PHS_FLAGS.giao_dien_moi||c.__dich||!window.I18N) return c; c.__dich=true; const P=CanvasRenderingContext2D.prototype; ['fillText','strokeText','measureText'].forEach(k=>{ c[k]=function(s){ const a=[].slice.call(arguments); if(I18N.lang()==='en') a[0]=I18N.t(String(s)); return P[k].apply(c,a); }; }); return c; }
 function drawChart(cv,o){ const f=fitCanvas(cv), c=f.c, W=f.W, H=f.H, ink=css('--ink'), mut=css('--muted'), ln=css('--line');
   c.clearRect(0,0,W,H); const L=o.ylab?62:46, R=12, T=12, B=o.xlab&&!o.cats?50:34; let {x0,x1,y0,y1}=o;
   if(y0===undefined||y1===undefined){ let lo=1e300, hi=-1e300; o.series.forEach(s=>s.pts.forEach(p=>{ if(isFinite(p[1])){ lo=Math.min(lo,p[1]); hi=Math.max(hi,p[1]); } })); if(lo>hi){ lo=0; hi=1; } if(o.zero!==false){ lo=Math.min(lo,0); } if(hi-lo<1e-9){ hi+=1; lo-=o.zero===false?1:0; } const pad=(hi-lo)*(o.legend?0.16:0.08); y0=y0===undefined?lo-(o.zero!==false&&lo===0?0:pad):y0; y1=y1===undefined?hi+pad:y1; }

@@ -205,3 +205,12 @@ I18N.addP([[/^Thí nghiệm ảo · (\d+) bài$/,'Virtual lab · $1 experiments'
 
 I18N.add({'Theo danh mục thiết bị':'In the official equipment list','Khoảng chỉnh trong mô phỏng':'Adjustable in the simulation'});
 I18N.add({'Đáp án số':'Answer no.'});
+I18N.add({'Xem mặt sau: thông tin':'See the back: information'});
+/* chữ vẽ trên bàn và trục đồ thị (giao diện mới, đợt 7) */
+if(window.GD&&GD.on){
+I18N.add({'t (phút)':'t (min)','t (giờ)':'t (h)','Nhiệt độ (°C)':'Temperature (°C)','Ánh sáng (lux)':'Light (lux)','Hiệu điện thế (V)':'Voltage (V)','Cường độ dòng điện (A)':'Current (A)','Âm thanh (dB)':'Sound (dB)','Độ dẫn điện (µS/cm)':'Conductivity (µS/cm)','Nồng độ CO₂ (ppm)':'CO₂ concentration (ppm)','Nồng độ O₂ (%)':'O₂ concentration (%)','Khoảng cách, chuyển động (cm)':'Distance, motion (cm)','lệch khỏi vạch (cm)':'offset from the line (cm)',
+ 'V phần cất (mL)':'Distillate V (mL)','V khí (mL)':'Gas V (mL)','chưa lắc':'not shaken','đang lắc':'shaking','LiCl: đỏ tía':'LiCl: crimson','BaCl₂: lục vàng':'BaCl₂: yellow-green','H₂SO₄đ':'conc. H₂SO₄','Fe trong dầu':'Fe in oil',
+ 'vảy hành':'onion epidermis','niêm mạc':'cheek cells','Hạt sống':'Live seed','Hạt đã luộc':'Boiled seed','chưa ủ':'not incubated','quá dày (không đếm được)':'too many to count','Lá tươi':'Fresh leaf','Che băng giấy đen, để trong tối 2 ngày':'Covered with black paper, kept in the dark for 2 days','Hạt khô':'Dry seeds','Hạt nảy mầm':'Germinating seeds','thân':'stem','rễ':'root','Thể tích phổi (mL)':'Lung volume (mL)','Nghiền mẫu với nước muối':'Grind the sample with salt water','Thêm nước rửa bát, khuấy nhẹ 5 phút':'Add dish soap, stir gently for 5 min','Sẵn sàng':'Ready','Đối chứng':'Control','mặt dưới':'lower side','mặt trên':'upper side','nhịp/phút':'beats/min'});
+I18N.addP([[/^Kênh (\d)$/,'Channel $1'],[/^I lớn nhất ở (.+)$/,'I max at $1'],[/^Cổng (\d): (.+)$/,'Gate $1: $2'],[/^Âm: (.+)$/,'Sound: $1'],[/^(.+)\/ô$/,'$1/div'],[/^Đã hứng: (.+)$/,'Collected: $1'],[/^Ngày thứ (\d+)$/,'Day $1'],[/^(\d+) nhịp\/phút$/,'$1 beats/min'],[/^(\d+) khuẩn lạc$/,'$1 colonies'],[/^Chu kì (\d+)\/(\d+)$/,'Cycle $1/$2']]);
+}
+if(window.GD&&GD.on) I18N.add({'H₂SO₄ đ':'conc. H₂SO₄'});

@@ -18,3 +18,4 @@ I18N.add({'Sửa':'Edit','Lưu thay đổi':'Save changes','Hủy sửa':'Cancel
 /* Giao diện mới (bo_cuc.js) */
 if(window.GD&&GD.on) I18N.add({'Thư viện chưa có video nào. Bấm “Thêm video” để gắn liên kết YouTube hoặc tải tệp video lên.':'The library has no videos yet. Press “Add a video” to add a YouTube link or upload a video file.','Bài giảng hình động và thư viện video của giáo viên':'Animated lessons and the teacher video library'});
 if(window.GD&&GD.on) I18N.add({'3 bài giảng':'3 lessons'});
+if(window.GD&&GD.on) I18N.add({'S trống = c²':'Empty area = c²','S trống = a² + b²':'Empty area = a² + b²','CĐ (−1 ; 3)':'max (−1 ; 3)','CT (1 ; −1)':'min (1 ; −1)'});

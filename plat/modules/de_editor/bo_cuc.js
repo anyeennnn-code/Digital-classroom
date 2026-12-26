@@ -18,7 +18,7 @@ POP.addEventListener('keydown',e=>{ const O=[...POP.children], i=O.indexOf(docum
 /* nút mở Cấu trúc đề khi màn hình hẹp */
 const CB=D('button','btn de-ctb'); CB.type='button'; CB.textContent='Cấu trúc đề'; CB.setAttribute('aria-expanded','false'); G.append(CB);
 /* cột Cấu trúc đề */
-const A=D('aside','de-ct'); A.id='deCT'; A.setAttribute('aria-label','Cấu trúc đề'); A.dataset.noi18n=''; MN.prepend(A);
+const A=D('aside','de-ct'); A.id='deCT'; A.dataset.noi18n=''; MN.prepend(A);
 const mo=o=>{ A.classList.toggle('mo',o); CB.setAttribute('aria-expanded',String(o)); }; CB.onclick=e=>{ e.stopPropagation(); mo(!A.classList.contains('mo')); if(A.classList.contains('mo')){ const f=A.querySelector('button'); if(f) f.focus(); } };
 document.addEventListener('click',e=>{ if(!A.contains(e.target)) mo(false); }); A.addEventListener('keydown',e=>{ if(e.key==='Escape'&&A.classList.contains('mo')){ mo(false); CB.focus(); } });
 const KIEU={ mc:'Trắc nghiệm', tf:'Đúng / Sai', sa:'Trả lời ngắn', essay:'Tự luận' }, chu=c=>L.plain(c||[]).replace(/\$([^$]*)\$/g,(m,x)=>gon(x)).replace(/\s+/g,' ').trim();
@@ -33,6 +33,7 @@ function ve(){ const d=DE.doc(); if(!d) return; const so=L.numberQuestions(d.blo
   d.blocks.forEach(b=>{ if(b.kind==='part') h+='<li class="p"><button type="button" data-ct="'+esc(b.id)+'"><span>'+esc(chu(b.title||b.content)||t('Phần'))+'</span></button></li>';
     else if(b.kind==='question'){ const v=du(b), x=v===null?'':t(v?'Đã có đáp án':'Chưa có đáp án'); k++; if(v!==null){ m++; if(v) n++; }
       h+='<li><button type="button" data-ct="'+esc(b.id)+'"><b>'+so.get(b.id)+'</b><span>'+esc(chu(b.stem)||t(KIEU[b.qtype]||'Câu hỏi'))+'</span>'+(x?'<i class="'+(v?'co':'chua')+'" role="img" aria-label="'+esc(x)+'" title="'+esc(x)+'"></i>':'')+'</button></li>'; } });
+  A.setAttribute('aria-label',t('Cấu trúc đề'));
   h='<h2>'+esc(t('Cấu trúc đề'))+'</h2>'+(k?'<p>'+k+' '+esc(t('câu'))+(m?' · '+n+' / '+m+' '+esc(t('câu có đáp án')):'')+'</p><ul>'+h+'</ul>':'<p>'+esc(t('Đề chưa có câu nào. Gõ “Câu 1.” trên trang để bắt đầu, hoặc dán đề từ Word.'))+'</p>'+(h?'<ul>'+h+'</ul>':''));
   if(h===cu) return; cu=h; const y=A.scrollTop, a=document.activeElement, f=a&&A.contains(a)?a.dataset.ct:null; A.innerHTML=h; A.scrollTop=y; if(f){ const b=A.querySelector('[data-ct="'+f+'"]'); if(b) b.focus({preventScroll:true}); } }
 A.addEventListener('click',e=>{ const b=e.target.closest('[data-ct]'); if(!b) return; const x=PG.querySelector('[data-b="'+b.dataset.ct+'"]'); mo(false); if(!x) return;

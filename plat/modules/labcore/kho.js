@@ -25,7 +25,7 @@ C.applyTpl=i=>{ const r=o0.applyTpl(i); if(C.canFinish()){ setLock(true); if(win
 C.clearBench=()=>{ o0.clearBench(); if(C.canFinish()&&IN()){ setLock(false,true); C.save(); } };
 /* ---- hình có bề dày ---- */
 function draw(g,o,W,H){ const tp=C.T(o.t); g.save(); const k=Math.min((W-6)/tp.w,(H-6)/tp.h,1.5); g.translate(W/2,H/2); g.scale(k,k); try{ tp.draw(g,o,C.S()); }catch(e){} g.restore(); }
-function solid(o,W,H,n){ if(C.T(o.t).accepts) n=Math.min(n,3); const d=Math.min(2,window.devicePixelRatio||1), mk=()=>{ const c=document.createElement('canvas'); c.width=W*d; c.height=H*d; return c; }, a=mk(), g=a.getContext('2d'); g.scale(d,d); draw(g,o,W,H);
+function solid(o,W,H,n){ if(C.T(o.t).accepts) n=Math.min(n,3); const d=Math.min(2,window.devicePixelRatio||1), mk=()=>{ const c=document.createElement('canvas'); c.width=W*d; c.height=H*d; dichCv(c.getContext('2d')); return c; }, a=mk(), g=a.getContext('2d'); g.scale(d,d); draw(g,o,W,H);
   const s=mk(), q=s.getContext('2d'); q.save(); q.scale(d,d); q.fillText=q.strokeText=()=>{}; draw(q,o,W,H); q.restore(); q.setTransform(1,0,0,1,0,0); /* lớp bề dày không vẽ chữ để nhãn khỏi nhòe */ q.globalCompositeOperation='source-atop'; q.fillStyle=C.T(o.t).accepts?'rgba(150,190,222,.75)':'rgba(24,52,84,.62)'; q.fillRect(0,0,s.width,s.height);
   const w=document.createElement('span'); w.className='g3'; w.style.cssText='width:'+W+'px;height:'+H+'px'; const b=document.createElement('span'); b.className='g3o'; w.appendChild(b);
   for(let i=n;i>0;i--){ const c=mk(); c.getContext('2d').drawImage(s,0,0); c.style.transform='translateZ('+(-i*1.5)+'px)'; b.appendChild(c); } a.style.transform='translateZ(0)'; b.appendChild(a); return w; }

@@ -16,13 +16,15 @@ const URL = 'file://' + path.resolve('dist/index.html');
       next: bx.querySelector('.tour-next').textContent, prevHidden: bx.querySelector('.tour-prev').hidden, inView: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, ring: g.width > 10 && g.height > 10,
       bg: getComputedStyle(bx).backgroundColor, sw: document.documentElement.scrollWidth, iw: innerWidth }; });
 
+  // Giao diện mới (MOI=1): thêm bước giới thiệu ở đầu và bước “Bốn thẻ công cụ”.
+  const N = process.env.MOI ? 6 : 4;
   let p = await open({ width: 1440, height: 900 }, 'notemath');
   let s = await state(p);
-  check('Lần đầu mở NoteMath: hiện hướng dẫn bước 1/4, khung sáng quanh thanh công cụ, nút Bỏ qua, Tiếp', s.shown && s.a.view === 'notemath' && s.a.i === 0 && s.a.n === 4 && s.ring && s.skip === 'Bỏ qua' && s.next === 'Tiếp' && s.prevHidden && s.inView, JSON.stringify(s));
+  check('Lần đầu mở NoteMath: hiện hướng dẫn bước đầu, khung sáng quanh thanh công cụ, nút Bỏ qua, Tiếp', s.shown && s.a.view === 'notemath' && s.a.i === 0 && s.a.n === N && s.ring && s.skip === 'Bỏ qua' && s.next === 'Tiếp' && s.prevHidden && s.inView, JSON.stringify(s));
   await p.click('.tour-next'); await p.waitForTimeout(300); s = await state(p);
-  check('Bấm Tiếp: sang bước 2, hiện nút Trước', s.a.i === 1 && !s.prevHidden && s.h === 'Thanh tùy chọn', JSON.stringify(s));
-  await p.keyboard.press('ArrowRight'); await p.waitForTimeout(200); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(300); s = await state(p);
-  check('Phím → sang bước cuối, nút đổi thành Xong', s.a.i === 3 && s.next === 'Xong', JSON.stringify(s));
+  check('Bấm Tiếp: sang bước 2, hiện nút Trước', s.a.i === 1 && !s.prevHidden && s.h === (process.env.MOI ? 'Bốn thẻ công cụ' : 'Thanh tùy chọn'), JSON.stringify(s));
+  for (let i = 2; i < N; i++) { await p.keyboard.press('ArrowRight'); await p.waitForTimeout(250); } s = await state(p);
+  check('Phím → sang bước cuối, nút đổi thành Xong', s.a.i === N - 1 && s.next === 'Xong', JSON.stringify(s));
   await p.click('.tour-next'); await p.waitForTimeout(300); s = await state(p);
   check('Bấm Xong: đóng hướng dẫn, ghi đã xem', !s.shown && (await p.evaluate(() => JSON.parse(localStorage.getItem('phs.tour.seen')).notemath === true)));
   await p.reload(); await p.waitForTimeout(2200);

@@ -1,6 +1,7 @@
 // Giai đoạn 5, đợt 3–4 – vẽ lại thiết bị Hóa học (thủy tinh, mặt khum, vạch cốc 10 mL, đèn cồn, giá gỗ, lọ có nhãn GHS, bình cầu,
 // kẹp gỗ, phễu lọc lọc được hỗn hợp, tủ hút có luật an toàn) và Sinh học (kính hiển vi, lam kính – lamen, máy đo huyết áp, bộ đo thoát hơi nước).
 // Chạy trong plat: node tests/t_gd5c.js
+const KHO = require('./_kho.js');
 const { chromium } = require('playwright'); const path = require('path'); const http = require('http'); const fs = require('fs');
 const results = []; const check = (n, ok, d = '') => { results.push(ok); console.log(`${ok ? '✔' : '✘'} ${n}${d && !ok ? ' — ' + d : ''}`); };
 const DIST = path.resolve('dist');
@@ -23,8 +24,7 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
   check('Vẽ 16 thiết bị, hóa chất Hóa học (cả bình cầu, kẹp gỗ, phễu lọc, tủ hút) không lỗi', r.length === 0, JSON.stringify(r));
   r = await p.evaluate(() => { const T = BENCH.def('hoa').T; return { hcl: T.HCl.spec, kmno4: T.KMnO4.spec, etoh: T.EtOH && T.EtOH.spec, nacl: T.NaCl.spec, rf: T.rflask.cap, lamp: T.lamp.spec }; });
   check('Lọ hóa chất có nhãn cảnh báo GHS trong dòng thông số (HCl ăn mòn, KMnO₄ chất oxi hóa, etanol dễ cháy; NaCl không cảnh báo); bình cầu 250 mL', /Ăn mòn/.test(r.hcl) && /oxi hóa/.test(r.kmno4) && /Dễ cháy/.test(r.etoh || '') && !r.nacl && r.rf === 250 && /sứ/.test(r.lamp), JSON.stringify(r));
-  await p.evaluate(() => BENCH.setLeft('cat')); await p.waitForTimeout(150);
-  r = await p.evaluate(() => ['rflask', 'funnel', 'holder', 'hood'].every((t) => document.querySelector('#bdCat .bitem[data-t="' + t + '"]')));
+  r = await KHO(p); r = ['rflask', 'funnel', 'holder', 'hood'].every((t) => r.ds.includes(t));
   check('Kho dụng cụ có nhóm Lọc, tủ hút và dụng cụ phụ (bình cầu, phễu lọc, kẹp gỗ, tủ hút)', r);
   // lọc hỗn hợp
   r = await p.evaluate(() => { const s = BENCH.S(); s.items.slice().forEach((o) => { if (o.bench === s.bench) s.items.splice(s.items.indexOf(o), 1); });
@@ -46,7 +46,7 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
   // ---- Sinh học ----
   await open(p, 'sinh', 'Co nguyên sinh ở tế bào vảy hành'); await p.waitForTimeout(300);
   const S4 = ['scope', 'slide', 'tube', 'beaker', 'bp', 'potometer'];
-  r = await p.evaluate((S4) => { const T = BENCH.def('sinh').T, cv = document.createElement('canvas'); cv.width = 500; cv.height = 400; const c = cv.getContext('2d'), bad = []; S4.forEach((k) => { try { c.save(); c.translate(250, 200); T[k].draw(c, { id: 'x' + k, t: k, p: JSON.parse(JSON.stringify(T[k].p || {})), c: { spec: 'onion', mb: 1, lamen: 1, v: 5 }, rot: 0, icon: false }, BENCH.S()); c.restore(); } catch (e) { bad.push(k + ': ' + e.message); c.restore(); } }); return { bad, spec: S4.filter((k) => !T[k].spec && k !== 'tube' && k !== 'beaker') }; }, S4);
+  r = await p.evaluate((S4) => { const T = BENCH.def('sinh').T, cv = document.createElement('canvas'); cv.width = 500; cv.height = 400; const c = cv.getContext('2d'), bad = []; S4.forEach((k) => { try { c.save(); c.translate(250, 200); T[k].draw(c, { id: 'x' + k, t: k, x: 500, y: 300, p: JSON.parse(JSON.stringify(T[k].p || {})), c: { spec: 'onion', mb: 1, lamen: 1, v: 5 }, rot: 0, icon: false }, BENCH.S()); c.restore(); } catch (e) { bad.push(k + ': ' + e.message); c.restore(); } }); return { bad, spec: S4.filter((k) => !T[k].spec && k !== 'tube' && k !== 'beaker') }; }, S4);
   check('Vẽ kính hiển vi, lam kính – lamen, ống nghiệm, cốc, máy đo huyết áp, bộ đo thoát hơi nước không lỗi; có dòng thông số', r.bad.length === 0 && r.spec.length === 0, JSON.stringify(r));
   r = await p.evaluate(() => BENCH.def('sinh').T.scope.spec);
   check('Kính hiển vi: phóng đại 40 – 1600 lần, vật kính 4×, 10×, 40×, 100× (TT38 KHTN mục 55)', /40 – 1600/.test(r) && /100×/.test(r), r);
@@ -61,8 +61,7 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
   // tối, English, 400 px
   const pd = await mk('dark'); await open(pd, 'hoa', 'Tính chất của amoniac'); await pd.waitForTimeout(300);
   check('Giao diện tối: bàn Hóa mở được, không lỗi', true);
-  const pe = await mk(null, 1440, 'en'); await open(pe, 'hoa', 'Tính chất của amoniac'); await pe.waitForTimeout(300); await pe.evaluate(() => BENCH.setLeft('cat')); await pe.waitForTimeout(200);
-  r = await pe.evaluate(() => Array.from(document.querySelectorAll('#bdCat .bitem')).map((x) => x.textContent).join(' | '));
+  const pe = await mk(null, 1440, 'en'); await open(pe, 'hoa', 'Tính chất của amoniac'); await pe.waitForTimeout(300); r = (await KHO(pe)).chu;
   check('English: tên bình cầu, phễu lọc, tủ hút, cảnh báo GHS đã dịch', /round-bottom flask/.test(r) && /Fume hood/.test(r) && /filter funnel/.test(r) && /Corrosive/.test(r), r.slice(0, 500));
   const pm = await mk(null, 400); await open(pm, 'sinh', 'Đo huyết áp và nhịp tim'); await pm.waitForTimeout(300);
   check('400 px: bàn Sinh không cuộn ngang', await pm.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));

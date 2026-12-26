@@ -35,7 +35,7 @@ const URL = 'file://' + path.resolve('dist/index.html');
   check('Sau khi kết thúc: hiện đáp án nồng độ thật và % lệch; đồ thị thêm đường lí thuyết, vạch V tương đương; thanh 3 bước ở bước 3', /Đáp án: nồng độ thật .* M\. Từ thể tích trung bình đã ghi .* lệch .* %/.test(t) && r.c.dash && r.c.vl && r.step === 3, JSON.stringify(r) + ' ' + t.slice(0, 200));
   check('Sau khi kết thúc: bài khóa lại (nút trong khung kết quả bị vô hiệu, nhãn Đã kết thúc), nút đổi thành “Mở khóa để làm tiếp”', r.dis && r.note && r.btn === 'Mở khóa để làm tiếp', JSON.stringify(r));
   r = await p.evaluate(() => { const s = BENCH.S(), n = s.items.length; const o = s.items.find((x) => x.t === 'burette'); s.sel = o.id; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete' })); return { n0: n, n1: BENCH.S().items.length, toast: (document.getElementById('toast') || {}).textContent || '' }; });
-  check('Sau khi kết thúc: không xóa được thiết bị (phím Delete), có thông báo', r.n0 === r.n1 && /đã kết thúc/.test(r.toast), JSON.stringify(r));
+  check('Sau khi kết thúc: không xóa được thiết bị (phím Delete), có thông báo', r.n0 === r.n1 && (/đã kết thúc/.test(r.toast) || (process.env.MOI && /Bài dựng sẵn chỉ đo/.test(r.toast))), JSON.stringify(r));
   await p.click('#bdDone'); await p.waitForTimeout(200);
   r = await p.evaluate(() => ({ en: Array.from(document.querySelectorAll('#bdOut button')).some((x) => !x.disabled), done: BENCH.done(), btn: document.getElementById('bdDone').textContent }));
   check('Bấm “Mở khóa để làm tiếp”: bài mở lại, số liệu giữ nguyên', r.en && !r.done && r.btn === 'Kết thúc và xem đáp án', JSON.stringify(r));

@@ -24,7 +24,7 @@
     a.href=location.href; a.target='_blank'; a.rel='noopener'; a.textContent='Mở trong thẻ mới / Open in a new tab'; p2.appendChild(a); b.appendChild(p1); b.appendChild(p2); document.body.appendChild(b); };
   if(document.body) add(); document.addEventListener('DOMContentLoaded',add); })();</script>
 <script>/* giao diện mới (cờ PHS_FLAGS.giao_dien_moi, mặc định tắt): gắn lớp trước khi trang hiện để không nháy màu; phông chỉ tải khi bật */
-(function(){ var f=window.PHS_FLAGS; if(!f||!f.giao_dien_moi) return; var d=document.documentElement, t=''; d.classList.add('gdm'); try{ t=JSON.parse(localStorage.getItem('phs.theme')||'""'); }catch(e){}
+(function(){ var f=window.PHS_FLAGS=Object.assign({giao_dien_moi:false},window.PHS_FLAGS||{}); /* MẶC ĐỊNH của công tắc: chỉ đổi ở đây khi phát hành */ if(!f.giao_dien_moi) return; var d=document.documentElement, t=''; d.classList.add('gdm'); try{ t=JSON.parse(localStorage.getItem('phs.theme')||'""'); }catch(e){}
   if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)) d.classList.add('gdm-d');
   var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap'; document.head.appendChild(l); })();</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
