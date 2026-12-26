@@ -4,10 +4,10 @@ Theo kế hoạch 7 đợt đã chốt ở [SPEC-GIAO-DIEN-MOI.md](SPEC-GIAO-DIE
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 09:20 ngày 26/12/2026. Đã xong **30 / 72 việc**.
+Cập nhật 09:41 ngày 26/12/2026. Đã xong **31 / 72 việc**.
 
-- 🟨 **AI đang làm:** **2.13** Chạy toàn bộ kiểm thử, gửi bản xem trước
-- **Chờ An Yênnn:** không có
+- 🟨 **AI đang làm:** chưa có việc nào
+- **Chờ An Yênnn:** **2.14** Duyệt đợt 2
 - **AI làm được tiếp ngay:** **5.1** ToánPad: đầu trang 8 thẻ, thanh công cụ một hàng (8.5); **5.5** Giả lập máy tính: cột phải, Cách dùng nhanh, giữ đủ hai mẫu máy (8.7); **6.5** Video: thẻ bài giảng, khung lớn (8.6)
 - 🟥 **Kẹt:** **5.7** Nút “Cài ngay”, “⋯” che chữ trên thân máy fx-580VN X
 
@@ -15,7 +15,7 @@ Cập nhật 09:20 ngày 26/12/2026. Đã xong **30 / 72 việc**.
 |---|---|--:|--:|--:|--:|--:|---|
 | 0 | Chốt thiết kế | 0 | 0 | 6 | 0 | 0 | 🟩🟩🟩🟩🟩🟩 |
 | 1 | Nền tảng, khung trang, Trang chủ | 0 | 0 | 12 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
-| 2 | Thí nghiệm ảo | 1 | 1 | 12 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟨⬜ |
+| 2 | Thí nghiệm ảo | 1 | 0 | 13 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ |
 | 3 | Thí nghiệm STEM | 6 | 0 | 0 | 2 | 0 | 🟦🟦⬜⬜⬜⬜⬜⬜ |
 | 4 | Mô phỏng, Cấu trúc phân tử | 7 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜⬜ |
 | 5 | ToánPad, Giả lập máy tính | 8 | 0 | 0 | 0 | 1 | 🟥⬜⬜⬜⬜⬜⬜⬜⬜ |
@@ -78,7 +78,7 @@ Cập nhật 09:20 ngày 26/12/2026. Đã xong **30 / 72 việc**.
 | 🟩 | 2.10 | Sinh học: M13 tiêu bản châu chấu đực, M14 pH, CO₂, nhịp thở | Có hình, mô hình tính và kiểm thử | AI | 2.9 | 26/12/2026. Tiêu bản tinh hoàn châu chấu đực có hình 8 kì; bể thủy sinh có CO₂, pH; máy đo huyết áp có đếm nhịp thở |
 | 🟩 | 2.11 | Duyệt số liệu M8, M10, M13, M14 | An Yênnn đồng ý | An Yênnn | 2.8, 2.10 | 26/12/2026. An Yênnn đồng ý toàn bộ số liệu |
 | 🟩 | 2.12 | Hộp Kịch bản; sửa lỗi hiển thị cũ ở mục 6.4 | Hết các lỗi đã liệt kê | AI | 2.3 | 26/12/2026. Hộp Kịch bản: mọi ô cao 44 px, phím Tab không ra khỏi hộp, đủ tiếng Anh. Màn số không còn cắt chữ số, dùng dấu phẩy; số trong sổ thẳng cột; đầu khung máy tính màu xanh chung |
-| 🟨 | 2.13 | Chạy toàn bộ kiểm thử, gửi bản xem trước | Đủ tính năng ở mục 6.3, không có lỗi mới | AI | 2.5, 2.6, 2.7, 2.11, 2.12 | |
+| 🟩 | 2.13 | Chạy toàn bộ kiểm thử, gửi bản xem trước | Đủ tính năng ở mục 6.3, không có lỗi mới | AI | 2.5, 2.6, 2.7, 2.11, 2.12 | 26/12/2026. Toàn bộ kiểm thử không có lỗi mới; tính năng ở mục 6.3 thử thêm khi bật giao diện mới (`MOI=1` cho `t_gd4.js`, `t_thinghiem_yc.js`). Sửa thêm: tên mẫu máy ở khung máy tính bên phải, thẻ Quy trình khi mở kịch bản, nhãn Δl của giá treo lò xo |
 | ⬜ | 2.14 | Duyệt đợt 2 | An Yênnn đồng ý | An Yênnn | 2.13 | |
 
 ## Đợt 3. Thí nghiệm STEM

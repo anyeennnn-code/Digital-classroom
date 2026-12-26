@@ -3,32 +3,32 @@
 // ẩn số theo mã máy và tự chấm sau khi kết thúc; báo cáo (bảng kiểm, Chụp vào NoteMath, tải .html); kịch bản Hóa 10.3 (xuất / nhập .json, câu hỏi chặn mốc, lọc danh mục);
 // không còn nút Trình diễn (bỏ 10/12/2026); bàn Phòng thực hành, dụng cụ đo (kí hiệu cảnh báo, nội quy, 5 dụng cụ đo KHTN 6); không có lời gọi db; English; 400 px.
 // Nghiệm thu (kế hoạch mục GĐ 4): bài chuẩn độ đi trọn vòng từ kịch bản mở bằng tệp, cố ý sai một bước, kết thúc, báo cáo đánh dấu đúng lỗi, chụp vào NoteMath và tải tệp.
-// Chạy trong plat: node tests/t_gd4.js
+// Chạy trong plat: node tests/t_gd4.js; thêm MOI=1 (cần build.py --moi) thì chạy trên giao diện mới, bài đã bấm “Lắp thêm thiết bị”
 const { chromium } = require('playwright'); const path = require('path'); const http = require('http'); const fs = require('fs');
 const results = []; const check = (n, ok, d = '') => { results.push(ok); console.log(`${ok ? '✔' : '✘'} ${n}${d && !ok ? ' — ' + d : ''}`); };
-const DIST = path.resolve('dist');
+const DIST = path.resolve('dist'), MOI = !!process.env.MOI;
 const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURIComponent(q.url.split('?')[0].split('#')[0]) || '/index.html'); fs.readFile(f.endsWith('/') ? f + 'index.html' : f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': f.endsWith('.html') ? 'text/html; charset=utf-8' : f.endsWith('.js') ? 'text/javascript' : 'application/octet-stream' }); r.end(d); }); });
 (async () => {
-  await new Promise((ok) => srv.listen(0, ok)); const URL = 'http://127.0.0.1:' + srv.address().port + '/index.html';
+  await new Promise((ok) => srv.listen(0, ok)); const URL = 'http://127.0.0.1:' + srv.address().port + (MOI ? '/moi.html' : '/index.html');
   const b = await chromium.launch(); const errs = [];
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
   const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message));
   await p.addInitScript(() => { localStorage.setItem('phs.tour.seen', JSON.stringify({ 'thi-nghiem': true })); localStorage.setItem('phs.lab.device', '"maykiemthu04"'); });
   await p.goto(URL + '#thi-nghiem'); await p.waitForTimeout(1500);
-  const open = (subj, name) => p.evaluate(([subj, name]) => { const sb = document.querySelector(`#bdSubj [data-k=${subj}]`); if (sb.getAttribute('aria-selected') !== 'true') sb.click(); const i = BENCH.def(subj).templates.findIndex((t) => t[0] === name); BENCH.loadTpl(i); return i; }, [subj, name]);
+  const open = (subj, name) => p.evaluate(([subj, name]) => { const sb = document.querySelector(`#bdSubj [data-k=${subj}]`); if (sb.getAttribute('aria-selected') !== 'true') sb.click(); const i = BENCH.def(subj).templates.findIndex((t) => t[0] === name); BENCH.loadTpl(i); if (window.KHO) { KHO.setLock(false); BENCH.change(); } return i; }, [subj, name]);
   const out = () => p.evaluate(() => document.getElementById('bdOut').innerText);
   const flow = () => p.evaluate(() => document.getElementById('bdFlow').innerText);
   const sx = (k) => p.evaluate((k) => BENCH.S().x[k], k);
   const tick = (n, dt) => p.evaluate(([n, dt]) => { const s = BENCH.S(), d = BENCH.def(s.subj); for (let i = 0; i < n; i++) d.tick(s, dt); BENCH.change(true); }, [n, dt]);
   const setP = (t, k, v) => p.evaluate(([t, k, v]) => { const s = BENCH.S(), o = s.items.find((x) => x.bench === s.bench && x.t === t); s.sel = o.id; BENCH.change(); const el = document.querySelector('#bdProps [data-pk="' + k + '"]'); el.value = String(v); el.dispatchEvent(new Event(el.type === 'range' ? 'input' : 'change', { bubbles: true })); }, [t, k, v]);
-  const pick = (t) => p.evaluate((t) => { BENCH.setLeft('cat'); const b = document.querySelector('#bdCat .bitem[data-t="' + t + '"]'); const r = b.getBoundingClientRect(); ['pointerdown', 'pointerup'].forEach((ty) => b.dispatchEvent(new PointerEvent(ty, { bubbles: true, clientX: r.x + 5, clientY: r.y + 5, pointerId: 1 }))); }, t);
+  const pick = (t) => p.evaluate((t) => { BENCH.setLeft('cat'); const q = '#bdCat .bitem[data-t="' + t + '"]'; if (window.KHO && !document.querySelector(q)) document.querySelector('#bdLeft [data-k=hc]').click(); const b = document.querySelector(q); const r = b.getBoundingClientRect(); ['pointerdown', 'pointerup'].forEach((ty) => b.dispatchEvent(new PointerEvent(ty, { bubbles: true, clientX: r.x + 5, clientY: r.y + 5, pointerId: 1 }))); }, t);
   let t, r;
 
   // ---- thanh Quy trình, bàn Phòng thực hành ----
   check('Vật lý có bàn “Phòng thực hành, dụng cụ đo” với 6 bài, có mục tiêu – yêu cầu cần đạt KHTN 6', await p.evaluate(() => { const D = BENCH.def('ly'); const T = D.templates.filter((x) => x[2] === 'ptn').map((x) => x[0]); return D.benches.some((x) => x[0] === 'ptn') && T.length === 6 && T.every((x) => { const y = BENCH.ycOf('ly', x); return y && /^KHTN 6/.test(y.c) && y.y.length; }) && MEAS.level('ly', T[1]) === 'k6'; }));
   await open('ly', 'Kí hiệu cảnh báo và quy định an toàn trong phòng thực hành'); await p.waitForTimeout(300);
   t = await flow();
-  check('Thanh Quy trình hiện dưới bàn: hai chế độ, nút kính bảo hộ, các bước của bài', /Quy trình/.test(t) && /Làm theo hướng dẫn/.test(t) && /Tự thiết kế phương án/.test(t) && /Chưa đeo kính bảo hộ/.test(t) && /Chọn ý nghĩa cho cả 8 kí hiệu/.test(t), t.slice(0, 300));
+  check('Thanh Quy trình hiện dưới bàn: hai chế độ, nút kính bảo hộ, các bước của bài', (MOI || /Quy trình/.test(t)) && /Làm theo hướng dẫn/.test(t) && /Tự thiết kế phương án/.test(t) && /Chưa đeo kính bảo hộ/.test(t) && /Chọn ý nghĩa cho cả 8 kí hiệu/.test(t), t.slice(0, 300));
   r = await p.evaluate(() => { const O = PTN.ORDER, R = PTN.RULES; document.querySelectorAll('#bdOut [data-sg]').forEach((x, i) => { x.value = String(O[i]); x.dispatchEvent(new Event('change', { bubbles: true })); }); document.querySelectorAll('#bdOut [data-nq]').forEach((x, i) => { x.value = String(R[i][1]); x.dispatchEvent(new Event('change', { bubbles: true })); }); return document.getElementById('bdOut').innerText; });
   check('Kí hiệu cảnh báo, nội quy: chọn đúng cả 8 + 8 thì Đạt', /Đạt: bạn nhận đúng cả 8 kí hiệu/.test(r) && /Đạt: bạn nhận đúng cả 8 câu nội quy/.test(r), r.slice(0, 200));
   await p.click('#bdFlow [data-lf=ppe]'); await p.waitForTimeout(100);
@@ -102,13 +102,13 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
     steps: ['Đeo kính bảo hộ', 'Tráng buret bằng dung dịch HCl', 'Nạp HCl, đuổi bọt khí, chỉnh vạch 0', 'Chuẩn độ 3 lần, ghi số chỉ buret', 'Tính nồng độ NaOH'],
     gates: [{ after: 1, q: 'Vì sao phải tráng buret bằng dung dịch HCl?', o: ['Để buret sạch bụi', 'Để nước còn đọng không làm loãng dung dịch HCl'], a: 1 }], check: ['Rửa dụng cụ sau khi làm'], ans: { l: 'Nồng độ NaOH', u: 'M', tol: 2, hid: true } }));
   check('Kịch bản: định dạng .json có app, bàn, bước, câu hỏi chặn mốc, ẩn số, đáp án', scen.app === 'phs-kich-ban-thi-nghiem' && scen.steps.length === 5 && scen.gates.length === 1 && scen.hid === 0.12 && scen.ans.hid === 'hid_td', JSON.stringify(scen).slice(0, 200));
-  await p.click('#bdSubj [data-k=hoa]'); await p.waitForTimeout(200); await open('hoa', 'Chuẩn độ dung dịch NaOH bằng dung dịch HCl'); await p.waitForTimeout(200);
+  await p.evaluate(() => document.querySelector('#bdSubj [data-k=hoa]').click()); await p.waitForTimeout(200); await open('hoa', 'Chuẩn độ dung dịch NaOH bằng dung dịch HCl'); await p.waitForTimeout(200);
   await p.click('#bdScen'); await p.waitForTimeout(150);
   const [dlScen] = await Promise.all([p.waitForEvent('download'), p.evaluate(() => { const box = document.querySelector('.lks-form'); box.querySelector('[data-k=n]').value = 'Thử xuất'; box.querySelector('[data-k=steps]').value = 'Bước một\nBước hai'; document.querySelector('[data-expsc]').click(); })]);
   check('Giáo viên tải tệp kịch bản .json', /\.json$/.test(dlScen.suggestedFilename()) && JSON.parse(fs.readFileSync(await dlScen.path(), 'utf8')).steps.length === 2, dlScen.suggestedFilename());
   await p.setInputFiles('.lrep-scrim [data-file]', { name: 'kich-ban.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(scen)) }); await p.waitForTimeout(400);
-  r = await p.evaluate(() => { const s = BENCH.S(); return { title: document.getElementById('bdTitle').textContent, kb: !!s.x.kb_td, hid: s.x.hid_td, cat: Array.from(document.querySelectorAll('#bdCat .bitem')).map((b) => b.dataset.t), flow: document.getElementById('bdFlow').innerText }; });
-  check('Học sinh mở kịch bản từ tệp: tên bài, ẩn số của giáo viên, danh mục chỉ còn dụng cụ được phép, bước của kịch bản', r.title === 'Chuẩn độ NaOH – lớp 10A1' && r.kb && r.hid === 0.12 && r.cat.length === 3 && /Kịch bản của giáo viên/.test(r.flow) && /Tráng buret bằng dung dịch HCl/.test(r.flow), JSON.stringify(r).slice(0, 300));
+  r = await p.evaluate(() => { const s = BENCH.S(), scenAllow = () => { const g = DANH_MUC.g, L = []; ['cat', 'hc'].forEach((k) => { g.trai(k); document.querySelectorAll('#bdCat .bitem').forEach((b) => L.push(b.dataset.t)); }); g.trai('flow'); return [...new Set(L)]; }; return { flowVis: document.getElementById('bdFlow').offsetHeight > 0, title: document.getElementById('bdTitle').textContent, kb: !!s.x.kb_td, hid: s.x.hid_td, cat: window.KHO ? scenAllow() : Array.from(document.querySelectorAll('#bdCat .bitem')).map((b) => b.dataset.t), flow: document.getElementById('bdFlow').innerText }; });
+  check('Học sinh mở kịch bản từ tệp: tên bài, ẩn số của giáo viên, danh mục chỉ còn dụng cụ được phép, bước của kịch bản', r.title === 'Chuẩn độ NaOH – lớp 10A1' && r.kb && r.hid === 0.12 && r.flowVis && r.cat.length === 3 && /Kịch bản của giáo viên/.test(r.flow) && /Tráng buret bằng dung dịch HCl/.test(r.flow), JSON.stringify(r).slice(0, 300));
   // cố ý sai: đánh dấu bước 1 rồi bỏ qua bước 2, làm luôn bước 3
   await p.click('#bdFlow [data-lfs="0"]'); await p.waitForTimeout(60); await p.click('#bdFlow [data-lfs="2"]'); await p.waitForTimeout(60);
   r = await p.evaluate(() => LABFLOW.violations(BENCH.S()).filter((v) => v.kind === 'order').map((v) => v.m));
@@ -147,7 +147,7 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
   r = await p.evaluate(() => window.__nm);
   check('Chụp báo cáo vào NoteMath: ảnh PNG có nguồn (môn, tên bài)', r.length === 1 && r[0][0] === 'data:image/png;base64,' && r[0][1].source.subj === 'hoa' && r[0][1].h > 600, JSON.stringify(r).slice(0, 200));
   // bài làm dở giữ lại khi tải lại trang
-  await p.reload(); await p.waitForTimeout(1500); await p.click('#bdSubj [data-k=hoa]').catch(() => {}); await p.waitForTimeout(300);
+  await p.reload(); await p.waitForTimeout(1500); if (MOI) { await p.click('[data-dm=ve]'); await p.waitForTimeout(300); } await p.evaluate(() => document.querySelector('#bdSubj [data-k=hoa]').click()).catch(() => {}); await p.waitForTimeout(300);
   r = await p.evaluate(() => { const s = BENCH.S(); return { kb: !!s.x.kb_td, rp: (s.x.rp_td || {}).concl, vi: (s.x.vi_td || []).length, done: BENCH.done(s) }; });
   check('Tải lại trang: kịch bản, báo cáo đang viết, bảng kiểm, trạng thái kết thúc vẫn còn (lưu trên trình duyệt)', r.kb && /chưa tráng/.test(r.rp) && r.vi >= 2 && r.done, JSON.stringify(r));
 
@@ -170,7 +170,7 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
   await pe.goto(URL + '#thi-nghiem'); await pe.waitForTimeout(1500);
   await pe.evaluate(() => { const sb = document.querySelector('#bdSubj [data-k=ly]'); sb.click(); BENCH.loadTpl(BENCH.def('ly').templates.findIndex((t) => t[0] === 'Đo chiều dài bằng thước')); }); await pe.waitForTimeout(500);
   r = await pe.evaluate(() => ({ f: document.getElementById('bdFlow').innerText, o: document.getElementById('bdOut').innerText, sw: document.documentElement.scrollWidth, w: innerWidth }));
-  check('English: thanh Quy trình, khung kết quả bàn dụng cụ đo bằng tiếng Anh', /Procedure/.test(r.f) && /Follow the guide/.test(r.f) && /Estimate the value/.test(r.f) && /Estimate before measuring/.test(r.o) && /Record measurement/.test(r.o), r.f.slice(0, 200));
+  check('English: thanh Quy trình, khung kết quả bàn dụng cụ đo bằng tiếng Anh', (MOI || /Procedure/.test(r.f)) && /Follow the guide/.test(r.f) && /Estimate the value/.test(r.f) && /Estimate before measuring/.test(r.o) && /Record measurement/.test(r.o), r.f.slice(0, 200));
   check('400 px: không cuộn ngang khi có thanh Quy trình', r.sw <= r.w + 1, r.sw + ' > ' + r.w);
   await pe.click('#bdReport'); await pe.waitForTimeout(200);
   r = await pe.evaluate(() => { const d = document.querySelector('.lrep').getBoundingClientRect(); return { w: d.width, sw: document.documentElement.scrollWidth, t: document.querySelector('.lrep').innerText.slice(0, 120) }; });

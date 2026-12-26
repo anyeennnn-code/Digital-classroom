@@ -60,7 +60,7 @@ function tieuDe(){ const s=C.S(), t=C.title(); if(dang||!s) GD.head(o.v,o.chon,o
   else GD.head(o.v,t||'Thí nghiệm tự lắp',[o.ten,(M[C.cur]||[''])[0],tenBan(C.cur,s.bench),KHO.lock()?'Bài dựng sẵn':t?'Đang lắp thêm':''].filter(Boolean).join(' · '),!t); }
 C.on('change',()=>{ if(!shown) return; muon(); if(!dang) dong(); });
 RE.addEventListener('click',()=>{ if(!shown) return; if(RE.dataset.sure!=='1'){ RE.dataset.sure='1'; RE.textContent='Bấm lần nữa để xóa số liệu'; setTimeout(()=>{ RE.dataset.sure=''; if(shown) dong(); },2500); return; } RE.dataset.sure=''; const s=C.S(); moTen(C.cur,s.x['tpl_'+s.bench]); });
-H.addEventListener('click',e=>{ const b=e.target.closest('[data-dm]'); if(!b) return; const k=b.dataset.dm; if(k==='thoat') chon(true); else if(k==='ve'){ trai('cat'); chon(false); } else if(k==='tu') tuLap();
+H.addEventListener('click',e=>{ const b=e.target.closest('[data-dm]'); if(!b) return; const k=b.dataset.dm; if(k==='thoat') chon(true); else if(k==='ve'){ trai(buoc()?'flow':'cat'); chon(false); } else if(k==='tu') tuLap();
   else { KHO.setLock(false); C.save(); U.refresh(); trai('cat'); dong(); keu(true); toast('Đã mở phần lắp ráp: thêm, xóa thiết bị và nối dây được. Số liệu đã ghi vẫn giữ.'); } });
 /* ---- cột trái: Thiết bị · Hóa chất · Quy trình ---- */
 const LB=$('#bdLeft'), CB=$q(W,'.bcatbox'); let cu=null;

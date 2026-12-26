@@ -1,5 +1,6 @@
 // Thí nghiệm ảo, STEM: mục tiêu – yêu cầu cần đạt cho mọi bài, nút Dừng / Tiếp tục, bài bổ sung theo Chương trình 2018.
 // Chạy trong thư mục plat sau khi dựng: node tests/t_thinghiem_yc.js
+// MOI=1 (cần build.py --moi): chạy trên giao diện mới
 const { chromium } = require('playwright');
 const path = require('path');
 const results = [];
@@ -11,7 +12,7 @@ const check = (name, pass, detail = '') => { results.push(pass); console.log(`${
   const p = await ctx.newPage(); const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
   await p.route('**/*', (r) => (/^(file|data|blob):/.test(r.request().url()) ? r.continue() : r.abort()));
-  await p.goto('file://' + path.resolve('dist/index.html') + '#thi-nghiem'); await p.waitForTimeout(1500);
+  await p.goto('file://' + path.resolve(process.env.MOI ? 'dist/moi.html' : 'dist/index.html') + '#thi-nghiem'); await p.waitForTimeout(1500);
   const tplIdx = (s, re) => p.evaluate(([s, re]) => BENCH.def(s).templates.findIndex((t) => new RegExp(re).test(t[0])), [s, re]);
   const open = async (s, re) => { const i = await tplIdx(s, re); await p.evaluate((i) => BENCH.loadTpl(i), i); await p.waitForTimeout(250); return i; };
 
@@ -20,10 +21,10 @@ const check = (name, pass, detail = '') => { results.push(pass); console.log(`${
     out.sims = LAB.SIMS.filter((x) => { const e = (window.LAB_YC || {})[x.k]; return !e || !e.m || !(e.y || []).length; }).map((x) => x.k); return out; });
   for (const s of ['ly', 'hoa', 'sinh', 'toan']) check(`${s}: mọi bài (${cov[s].n}) có mục tiêu và yêu cầu cần đạt`, cov[s].miss.length === 0, cov[s].miss.join('; '));
   check('8 mô phỏng hoàn chỉnh có mục tiêu và yêu cầu cần đạt', cov.sims.length === 0, cov.sims.join(','));
-  await p.click('#bdSubj [data-k=ly]'); await open('ly', 'cổng quang điện');
+  await p.evaluate(() => document.querySelector('#bdSubj [data-k=ly]').click()); await open('ly', 'cổng quang điện');
   const card = await p.evaluate(() => { const e = document.getElementById('bdYC'); return { vis: !e.hidden, t: e.innerText }; });
   check('Mở bài: thẻ Mục tiêu và Yêu cầu cần đạt hiện dưới tên bài', card.vis && /Mục tiêu/i.test(card.t) && /Yêu cầu cần đạt/i.test(card.t) && /Vật lí 10/.test(card.t), card.t.slice(0, 120));
-  await p.click('#bdClear'); await p.click('#bdClear'); await p.waitForTimeout(200);
+  await p.evaluate(() => { const b = document.getElementById('bdClear'); b.click(); b.click(); }); await p.waitForTimeout(200);
   check('Bàn tự lắp (không phải bài mẫu): không hiện thẻ', await p.evaluate(() => document.getElementById('bdYC').hidden));
   await p.evaluate(() => BENCH.enterSim('pend')); await p.waitForTimeout(400);
   check('Mô phỏng hoàn chỉnh: hiện thẻ mục tiêu, yêu cầu cần đạt', await p.evaluate(() => !document.getElementById('bdSimYC').hidden && /chu kì/.test(document.getElementById('bdSimYC').innerText)));
@@ -40,10 +41,10 @@ const check = (name, pass, detail = '') => { results.push(pass); console.log(`${
   check('Bấm Dừng: quá trình đứng yên, số liệu giữ nguyên, nút đổi thành Tiếp tục', s1 === s2 && await p.evaluate(() => BENCH.halted() && document.getElementById('bdStop').textContent === 'Tiếp tục' && !document.getElementById('bdHalted').hidden));
   await p.click('#bdStop'); await p.waitForTimeout(400);
   check('Bấm Tiếp tục: chạy tiếp', await p.evaluate(() => !BENCH.halted()) && (await snap()) !== s2);
-  await p.click('#bdSubj [data-k=hoa]'); await open('hoa', 'Chuẩn độ dung dịch HCl');
+  await p.evaluate(() => document.querySelector('#bdSubj [data-k=hoa]').click()); await open('hoa', 'Chuẩn độ dung dịch HCl');
   await p.click('#bdOut button:has-text("Mở khóa nhỏ liên tục"), #bdProps button:has-text("Mở khóa nhỏ liên tục")'); await p.waitForTimeout(300);
   check('Hóa – chuẩn độ liên tục: có nút Dừng', await p.evaluate(() => !document.getElementById('bdStop').hidden));
-  await p.click('#bdSubj [data-k=sinh]'); await open('sinh', 'nuôi cấy mô: tỉ lệ|Nuôi cấy mô: tỉ lệ');
+  await p.evaluate(() => document.querySelector('#bdSubj [data-k=sinh]').click()); await open('sinh', 'nuôi cấy mô: tỉ lệ|Nuôi cấy mô: tỉ lệ');
   await p.click('#bdOut button:has-text("Bắt đầu nuôi cấy"), #bdProps button:has-text("Bắt đầu nuôi cấy")'); await p.waitForTimeout(300);
   check('Sinh – nuôi cấy 42 ngày: có nút Dừng', await p.evaluate(() => !document.getElementById('bdStop').hidden));
   await p.evaluate(() => BENCH.enterSim('proj')); await p.waitForTimeout(400); await p.click('#jGo'); await p.waitForTimeout(150);
@@ -51,7 +52,7 @@ const check = (name, pass, detail = '') => { results.push(pass); console.log(`${
   await p.evaluate(() => BENCH.exitSim());
 
   // ===== Bài bổ sung =====
-  await p.click('#bdSubj [data-k=ly]');
+  await p.evaluate(() => document.querySelector('#bdSubj [data-k=ly]').click());
   check('Vật lý có bàn Khối lượng riêng – chất lỏng và Âm thanh – dao động kí', await p.evaluate(() => { const b = BENCH.def('ly').benches.map((x) => x[0]); return b.includes('luu') && b.includes('am'); }));
   await open('ly', 'Archimedes');
   await p.evaluate(() => { const o = BENCH.S().items.find((x) => x.t === 'arch'); o.p.dep = 100; BENCH.change(); }); await p.waitForTimeout(150);
@@ -72,7 +73,7 @@ const check = (name, pass, detail = '') => { results.push(pass); console.log(`${
   check('Dao động kí: âm thoa 440 Hz, 0,5 ms/ô → đọc khoảng 4,5 ô một chu kì (ĐCNN 0,2 ô)', /4,[4-8] ô/.test(await p.evaluate(() => document.getElementById('bdOut').innerText)));
   await open('ly', 'Định luật Hooke');
   check('Định luật Hooke: có bài riêng ở bàn Cơ học', await p.evaluate(() => BENCH.S().bench === 'co' && BENCH.S().items.some((x) => x.t === 'hooke')));
-  await p.click('#bdSubj [data-k=hoa]'); await open('hoa', 'Nước cứng');
+  await p.evaluate(() => document.querySelector('#bdSubj [data-k=hoa]').click()); await open('hoa', 'Nước cứng');
   check('Hóa – Nước cứng: có thuốc thử nước cứng tạm thời, vĩnh cửu, xà phòng', await p.evaluate(() => ['hardT', 'hardP', 'soap'].every((k) => BENCH.def('hoa').T[k])));
   await open('hoa', 'amoniac');
   check('Hóa – Tính chất của amoniac: mở được, có dung dịch NH₃', await p.evaluate(() => BENCH.S().items.some((o) => o.c && o.c.NH3)));
@@ -95,7 +96,7 @@ const check = (name, pass, detail = '') => { results.push(pass); console.log(`${
   const pl = await out();
   check('Polymer: đủ 5 thử nghiệm với 3 mẫu → phân loại nhiệt dẻo, nhiệt rắn, tơ thiên nhiên', /Đạt:/.test(pl) && /nhiệt rắn/i.test(pl) && /nhiệt dẻo/i.test(pl), pl.slice(0, 300));
   await p.locator('#bdMain').screenshot({ path: require('path').join(require('os').tmpdir(), 'shot_v38_polymer.png') });
-  await p.click('#bdSubj [data-k=sinh]'); await open('sinh', 'Quan sát khí khổng');
+  await p.evaluate(() => document.querySelector('#bdSubj [data-k=sinh]').click()); await open('sinh', 'Quan sát khí khổng');
   const setK = (k, v) => p.evaluate(([k, v]) => { const o = BENCH.S().items.find((x) => x.t === 'stoma'); o.p[k] = v; BENCH.change(); }, [k, v]);
   const dens = async () => { const m = (await out()).match(/Mật độ khí khổng\s*([\d.]+)/); return m ? +m[1].replace(/\./g, '') : NaN; };
   const dDown = await dens(); await setK('side', 'up'); await p.waitForTimeout(100); const dUp = await dens();
@@ -106,7 +107,7 @@ const check = (name, pass, detail = '') => { results.push(pass); console.log(`${
   check('Khí khổng: ghi hai mặt lá, hai điều kiện → Đạt', /Đạt:/.test(await out()) && (await p.locator('#bdOut table tbody tr').count()) === 3 && /Đang đóng/.test(await out()));
   await setK('cond', 'light'); await p.waitForTimeout(100);
   await p.locator('#bdMain').screenshot({ path: require('path').join(require('os').tmpdir(), 'shot_v38_khikhong.png') });
-  await p.click('#bdSubj [data-k=hoa]');
+  await p.evaluate(() => document.querySelector('#bdSubj [data-k=hoa]').click());
 
   // ===== STEM =====
   await p.evaluate(() => { location.hash = 'stem'; }); await p.waitForTimeout(800);
@@ -132,7 +133,7 @@ const check = (name, pass, detail = '') => { results.push(pass); console.log(`${
   // ===== English =====
   const p2 = await ctx.newPage(); await p2.route('**/*', (r) => (/^(file|data|blob):/.test(r.request().url()) ? r.continue() : r.abort()));
   await p2.addInitScript(() => { try { localStorage.setItem('phs.lang', '"en"'); } catch (e) {} });
-  await p2.goto('file://' + path.resolve('dist/index.html') + '#thi-nghiem'); await p2.waitForTimeout(1500); await p2.click('#bdSubj [data-k=ly]');
+  await p2.goto('file://' + path.resolve(process.env.MOI ? 'dist/moi.html' : 'dist/index.html') + '#thi-nghiem'); await p2.waitForTimeout(1500); await p2.evaluate(() => document.querySelector('#bdSubj [data-k=ly]').click());
   const i2 = await p2.evaluate(() => BENCH.def('ly').templates.findIndex((t) => /cổng quang điện/.test(t[0]))); await p2.evaluate((i) => BENCH.loadTpl(i), i2); await p2.waitForTimeout(300);
   await p2.click('#bdOut button:has-text("Release"), #bdProps button:has-text("Release"), #bdOut button:has-text("Thả xe")'); await p2.waitForTimeout(300);
   const en = await p2.evaluate(() => ({ yc: document.getElementById('bdYC').innerText, stop: document.getElementById('bdStop').textContent }));

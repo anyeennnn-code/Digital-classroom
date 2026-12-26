@@ -20,8 +20,8 @@ function apply(sc){ sc=clean(sc); const go=()=>{ const D=BENCH.def(SUBJ); let i=
    if(i>=0) BENCH.loadTpl(i); else { const s=BENCH.S(); BENCH.gotoBench(sc.bench); s.items=s.items.filter(o=>o.bench!==sc.bench); s.wires=s.wires.filter(w=>w.bench!==sc.bench); s.log=[]; if(D.clearBench) D.clearBench(s,sc.bench); }
    const s=BENCH.S(), b=sc.bench; if(BENCH.done(s)) BENCH.setDone(false);
    ['jr','fs','vi','ppe','ans','pa','gt','rp','fm'].forEach(k=>delete s.x[k+'_'+b]);
-   s.x['title_'+b]=sc.n; s.x['kb_'+b]=sc; const h=HID[b]; if(h&&sc.hid!=null) s.x[h.key]=sc.hid;
-   BENCH.refresh(); BENCH.save(); BENCH.note(t('Đã mở kịch bản')+' “'+sc.n+'”.','good'); toast(t('Đã mở kịch bản')+' “'+sc.n+'”.'); };
+   if(i<0&&window.KHO) KHO.setLock(false,true); s.x['title_'+b]=sc.n; s.x['kb_'+b]=sc; const h=HID[b]; if(h&&sc.hid!=null) s.x[h.key]=sc.hid;
+   BENCH.refresh(); BENCH.save(); if(window.DANH_MUC&&DANH_MUC.g&&!DANH_MUC.g.dang) DANH_MUC.g.trai(sc.steps.length||LABFLOW.def(s)?'flow':'cat'); BENCH.note(t('Đã mở kịch bản')+' “'+sc.n+'”.','good'); toast(t('Đã mở kịch bản')+' “'+sc.n+'”.'); };
   const btn=document.querySelector('#bdSubj [data-k="'+SUBJ+'"]'); if(BENCH.cur!==SUBJ&&btn){ btn.click(); setTimeout(go,80); } else go(); }
 function exportFile(sc){ const name='kich-ban-'+String(sc.n).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)+'.json', blob=new Blob([JSON.stringify(sc,null,1)],{type:'application/json'});
   window.__labScen={name:name,json:JSON.stringify(sc)};
