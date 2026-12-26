@@ -128,18 +128,19 @@
 #v-notemath .chips.folders { width: 100%; padding-left: 10px; border-left: 2px solid var(--line); margin-top: 2px; }
 #v-notemath .chip.small { font-size: 12px; padding: 2px 8px; }
 /* công thức (mục 25) */
-#v-notemath .panel-body.fx-body { padding: 0; gap: 0; overflow-y: auto; }
+#v-notemath .panel-body.fx-body { padding: 0; gap: 0; overflow: hidden; }
 #v-notemath .fx-top { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 10px 10px 8px; border-bottom: 1px solid var(--line); }
-#v-notemath .fx-groups { margin: 0; }
+#v-notemath .fx-groups { margin: 0; flex-wrap: nowrap; overflow-x: auto; }
+#v-notemath .fx-groups .chip { flex: none; }
 #v-notemath .fx-groups .chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-#v-notemath .fx-lib { flex: 1 1 0; min-height: 170px; overflow-y: auto; padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 6px; }
+#v-notemath .fx-lib { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 6px; }
 #v-notemath .fx-sec { font-size: 11.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); padding: 6px 2px 0; }
 #v-notemath .fx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 5px; flex: none; }
 #v-notemath .fx-sym { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 54px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; padding: 4px 3px; min-width: 0; }
 #v-notemath .fx-sym:hover, #v-notemath .fx-sym:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
 #v-notemath .fx-glyph { font: 17px "Noto Serif", "Times New Roman", serif; line-height: 1.2; white-space: nowrap; }
 #v-notemath .fx-name { font-size: 10.5px; line-height: 1.2; color: var(--muted); text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-#v-notemath .fx-compose { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px 10px; border-top: 1px solid var(--line); background: var(--panel); }
+#v-notemath .fx-compose { flex: none; max-height: 62%; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px 10px; border-top: 1px solid var(--line); background: var(--panel); }
 #v-notemath .fx-opts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 #v-notemath .fx-opts select { width: auto; min-width: 64px; }
 #v-notemath .fx-opts .btn.primary { margin-left: auto; }
@@ -410,7 +411,8 @@ html.gdm main.de-split>#v-notemath>.vhead{flex:none}
 html.gdm main.de-split>#v-notemath>.nm-split{flex:1 1 0;min-height:0}
 }
 @media(max-width:900px){
-html.gdm #v-notemath .nm-app{height:calc(100dvh - 160px);min-height:440px}
+html.gdm #v-notemath .nm-app{height:calc(100dvh - 168px);min-height:440px}
+html.gdm #main>#v-notemath.nm-hep:not(.nm-nho) .nm-app{height:calc(100dvh - 226px)} /* đầu phân hệ hai hàng */
 }
 /* thanh công cụ */
 html.gdm #v-notemath #nm-toolbar{align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--surface)!important}
@@ -567,6 +569,46 @@ html.gdm #main>#v-notemath.nm-nho>.vhead .seg button{flex:1 1 auto;padding:0 8px
 #v-notemath.nm-nho .nm-more{display:inline-flex;align-items:center;justify-content:center;flex:none;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
 html.gdm #main>#v-notemath.nm-nho>.vhead>.gc-tools{display:none;position:absolute;right:8px;top:calc(100% + 6px);z-index:30;flex-direction:column;align-items:stretch;gap:6px;min-width:190px;padding:10px;border-radius:18px;background:#0B4A86;box-shadow:0 10px 26px rgba(3,24,52,.4)}
 html.gdm #main>#v-notemath.nm-nho>.vhead>.gc-tools.open{display:flex}
+/* ===== Phiên bản 129: sửa lỗi sau đợt kiểm tra NoteMath ===== */
+.nr-dialog .dlg-err{margin:0;color:var(--bad);font-weight:600}
+.nr-dialog .nm-tform{display:grid;grid-template-columns:1fr 1fr}
+.nr-dialog .nm-tform>*{grid-column:1/-1}
+.nr-dialog .nm-tform>.field:not(.check){grid-column:auto}
+.nr-dialog .nm-tgrid{display:grid;gap:4px;max-height:44vh;overflow:auto;padding:3px}
+html.gdm .nr-dialog .nm-tgrid input,.nr-dialog .nm-tgrid input{min-width:0;min-height:40px;padding:4px 8px;border-radius:8px;text-align:center}
+#v-notemath .tb-order .btn-ten{display:inline-flex;align-items:center;gap:8px}
+#v-notemath .tb-order .btn-ten .nm-ico{width:20px;height:20px}
+#v-notemath .panel-body{position:relative} /* ô chọn ẩn (absolute) trong Cài đặt từng làm cả trang cuộn dài */
+#v-notemath .fx-body.panel-body{position:static}
+#v-notemath .panel-body>.diag-main+.btn{align-self:flex-start}
+#v-notemath .diag-kq{margin:0;font-weight:600}
+#v-notemath .diag-kq.ok{color:var(--good)}
+#v-notemath .diag-kq.bad{color:var(--bad)}
+#v-notemath .diag-hong{align-items:center;justify-content:space-between}
+#v-notemath .diag-kt>summary{cursor:pointer;padding:8px 0;font-weight:600}
+#v-notemath .diag-kt[open]{display:flex;flex-direction:column;gap:8px}
+/* nét mẫu của bút không chạm tên bút */
+html.gdm #v-notemath .pen-art{height:37px;transform:none}
+html.gdm #v-notemath .pen-art svg{width:43px;height:36px}
+@media(max-width:900px){
+#v-notemath .status-item.st-ok{display:none}
+#v-notemath #nm-status-right{flex:1 1 auto;min-width:0;justify-content:flex-start}
+#v-notemath .status-item{flex:none;padding:2px 4px}
+#v-notemath .status-item:first-child{flex:0 1 auto;min-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* bảng Công thức: nhường chỗ cho kí hiệu */
+#v-notemath .fx-compose .fx-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#v-notemath .fx-compose .fx-tex{min-height:0;height:52px}
+#v-notemath .fx-compose .fx-preview{max-height:72px}
+}
+/* điện thoại, máy tính bảng: vùng chạm tối thiểu 44 px */
+@media(max-width:900px),(pointer:coarse){
+html.gdm #v-notemath .dot{width:44px;height:44px;border:9px solid var(--raise);border-radius:50%}
+html.gdm #v-notemath .size-dot{width:44px;height:44px}
+html.gdm #v-notemath .color-pick input{width:44px;height:44px}
+html.gdm #v-notemath #nm-tool-options button.btn{min-width:44px;min-height:44px}
+html.gdm #v-notemath :is(#nm-bar-top,#nm-bar-bottom) .nm-tab{min-height:44px}
+html.gdm #v-notemath .fx-opts .btn{min-height:44px}
+}
 </style>
 <section class="view" id="v-notemath" hidden>
   <div class="vhead"><div><h1>NoteMath</h1><p>Sổ ghi chép, bảng giảng: viết tay, chữ, đường kẻ, ảnh, nhiều trang và thư viện sổ. Hình có sẵn, dựng hình và đồ thị hàm số dùng phân hệ ToánPad; máy tính dùng phân hệ Giả lập máy tính.</p></div></div>

@@ -15,7 +15,7 @@ function compile(src) {
   const f = T.compileF(T.parse(String(src)), ['x']);
   return { fn: ({ x }) => { const deg = T.getDeg(); if (deg) T.setDeg(false); try { return f([x]); } finally { if (deg) T.setDeg(true); } } };
 }
-const { SHAPE_KINDS, shapeVertices, niceStep, sampleFunction, GRAPH_COLORS, splitFunctions, LINE_KINDS, linePath, edgePoint, parseTable, tableText, emptyTable, floodRegion } = __req('modules/shapes/logic');
+const { SHAPE_KINDS, shapeVertices, niceStep, sampleFunction, GRAPH_COLORS, splitFunctions, LINE_KINDS, linePath, edgePoint, wrapLines, parseTable, emptyTable, floodRegion } = __req('modules/shapes/logic');
 
 const COLORS = ['#1d2b53', '#d62828', '#1f6feb', '#2a9d3f', '#7b2cbf'];
 const FILLS = ['#ffd6d6', '#fff3bf', '#d3f9d8', '#d0ebff', '#e5dbff', '#dee2e6'];
@@ -36,7 +36,7 @@ const EN = {
   'Kéo từ chỗ cần chú thích tới chỗ đặt khung chữ': 'Drag from the point to annotate to where the box goes',
   'Kéo từ khung này sang khung kia: mũi tên dính vào khung, kéo khung thì mũi tên đi theo': 'Drag from one box to another: the arrow sticks to the boxes and follows them',
   'Bảng': 'Table', 'Thêm bảng': 'Add table', 'Sửa bảng': 'Edit table', 'Số hàng': 'Rows', 'Số cột': 'Columns', 'Hàng đầu là tiêu đề': 'First row is a header',
-  'Nội dung (mỗi dòng một hàng, ô cách nhau bởi |)': 'Content (one row per line, cells separated by |)', 'Bấm vào trang để đặt bảng; bấm bảng có sẵn để sửa': 'Click to place a table; click a table to edit it',
+  'Nội dung các ô (dán được vùng ô của Excel)': 'Cells (you can paste a range from Excel)', 'Hàng {i}, cột {j}': 'Row {i}, column {j}', 'Vùng kín này quá sát mép trang: hãy vẽ viền cách mép một chút rồi tô lại': 'This area touches the page edge: draw the outline a little inside the page, then fill again', 'Bấm vào trang để đặt bảng; bấm bảng có sẵn để sửa': 'Click to place a table; click a table to edit it',
   'Vùng chưa khép kín: hãy vẽ kín các cạnh rồi tô lại': 'The area is not closed: close the outline, then fill again', 'Bấm vào khung chữ, bảng hoặc vùng kín để tô màu': 'Click a text box, table or closed area to fill it',
   'Đã tô vùng kín': 'Area filled', 'Viết tay': 'Handwriting', 'Vở tập viết': 'School cursive', 'Chữ in': 'Print',
 };
@@ -44,12 +44,15 @@ const EN = {
 // ---------- vẽ ----------
 const { MOI, famOf, lhOf, fsOf, loadFonts } = __req('core/fonts');
 const fontOf = (d) => `${d.bold ? 'bold ' : ''}${fsOf(d.font, d.fontSize || 28)}px ${famOf(d.font)}`;
+const linesOf = (d) => (Array.isArray(d.lines) ? d.lines : String(d.text || ' ').split('\n'));
 let measureCtx = null;
 function measureText(data) {
   measureCtx ||= document.createElement('canvas').getContext('2d');
   measureCtx.font = fontOf(data);
-  const lines = String(data.text || ' ').split('\n');
-  const w = Math.max(16, ...lines.map((l) => measureCtx.measureText(l).width));
+  // data.wrap: bề rộng chữ tối đa; data.lines: các dòng đã ngắt, lưu kèm để máy khác vẽ giống hệt
+  if (data.wrap) data.lines = wrapLines(data.text || ' ', data.wrap, (s) => measureCtx.measureText(s).width); else delete data.lines;
+  const lines = linesOf(data);
+  const w = data.wrap || Math.max(16, ...lines.map((l) => measureCtx.measureText(l).width));
   const pad = data.frame ? 12 : 4;
   return { w: w + pad * 2, h: lines.length * (data.fontSize || 28) * lhOf(data.font) + pad * 2 - 4, pad };
 }
@@ -61,9 +64,9 @@ function drawText(g, o) {
   if (d.frame) { g.strokeStyle = o.style.color; g.lineWidth = 2; g.strokeRect(1, 1, o.w0 - 2, o.h0 - 2); }
   g.fillStyle = o.style.color;
   g.font = fontOf(d);
-  if (d.font) { const lh = d.fontSize * lhOf(d.font); g.textBaseline = 'alphabetic'; String(d.text).split('\n').forEach((l, i) => g.fillText(l, pad, pad - 2 + i * lh + lh * (d.font === 'vo' ? 0.68 : 0.74))); return; }
+  if (d.font) { const lh = d.fontSize * lhOf(d.font); g.textBaseline = 'alphabetic'; linesOf(d).forEach((l, i) => g.fillText(l, pad, pad - 2 + i * lh + lh * (d.font === 'vo' ? 0.68 : 0.74))); return; }
   g.textBaseline = 'top';
-  String(d.text).split('\n').forEach((l, i) => g.fillText(l, pad, pad - 2 + i * d.fontSize * 1.3 + d.fontSize * 0.1));
+  linesOf(d).forEach((l, i) => g.fillText(l, pad, pad - 2 + i * d.fontSize * 1.3 + d.fontSize * 0.1));
 }
 
 function drawArrowHead(g, x1, y1, x2, y2, size) {
@@ -125,22 +128,39 @@ function drawLine(g, o) {
   if (arrowStart) drawArrowHead(g, x2, y2, x1, y1, size);
 }
 
-/** Bảng (mục 19): ô đều nhau trong khung; hàng đầu đậm nếu data.header. */
+const tableFont = (d, head) => `${head ? 'bold ' : ''}${fsOf(d.font, d.fontSize || 22)}px ${famOf(d.font)}`;
+/** Khoảng trống hai bên chữ trong ô; bảng lưu từ trước (không có data.rh) giữ mức cũ để hình không đổi. */
+const padOf = (rh) => (rh ? 14 : 4);
+/** Các dòng chữ của từng ô khi cột rộng cw (nhớ theo data vì vẽ lại liên tục). */
+const cellCache = new WeakMap();
+function cellLines(d, cw, pad) {
+  const c = cellCache.get(d); if (c && c.cw === cw) return c.L;
+  measureCtx ||= document.createElement('canvas').getContext('2d');
+  const L = d.cells.map((row, j) => { measureCtx.font = tableFont(d, d.header && j === 0); return row.map((s) => wrapLines(s ?? '', cw - pad, (x) => measureCtx.measureText(x).width)); });
+  if (Object.isFrozen(d)) cellCache.set(d, { cw, L });
+  return L;
+}
+/** Chiều cao từng hàng: đủ cho ô nhiều dòng nhất, không thấp hơn min. */
+const rowHeights = (d, cw, min) => cellLines(d, cw, padOf(true)).map((row) => { const n = Math.max(1, ...row.map((x) => x.length)); return n < 2 ? min : Math.max(min, n * (d.fontSize || 22) * lhOf(d.font) + 14); });
+/** Bảng (mục 19): các cột đều nhau; hàng đều nhau hoặc theo data.rh; hàng đầu đậm nếu data.header. */
 function drawTable(g, o) {
-  const cells = o.data.cells || [['']], R = cells.length, C = cells[0].length, W = o.w0, H = o.h0, cw = W / C, rh = H / R, fs = o.data.fontSize || 22;
+  const cells = o.data.cells || [['']], R = cells.length, C = cells[0].length, W = o.w0, H = o.h0, cw = W / C, fs = o.data.fontSize || 22;
+  const rhs = Array.isArray(o.data.rh) && o.data.rh.length === R ? o.data.rh : null, ys = [0]; for (let j = 0; j < R; j++) ys.push(rhs ? ys[j] + rhs[j] : (j + 1) * (H / R));
+  const lines = cellLines(o.data, cw, padOf(rhs)), lh = fs * lhOf(o.data.font);
   if (o.style.fill && o.style.fill !== 'none') { g.fillStyle = o.style.fill; g.fillRect(0, 0, W, H); }
-  if (o.data.header) { g.fillStyle = 'rgba(43,92,143,0.10)'; g.fillRect(0, 0, W, rh); }
+  if (o.data.header) { g.fillStyle = 'rgba(43,92,143,0.10)'; g.fillRect(0, 0, W, ys[1]); }
   g.strokeStyle = o.style.color; g.lineWidth = Math.max(1, o.style.width || 1.5);
   g.strokeRect(0.5, 0.5, W - 1, H - 1);
   g.beginPath();
   for (let i = 1; i < C; i++) { g.moveTo(i * cw, 0); g.lineTo(i * cw, H); }
-  for (let j = 1; j < R; j++) { g.moveTo(0, j * rh); g.lineTo(W, j * rh); }
+  for (let j = 1; j < R; j++) { g.moveTo(0, ys[j]); g.lineTo(W, ys[j]); }
   g.stroke();
   g.fillStyle = o.style.color; g.textAlign = 'center'; g.textBaseline = 'middle';
   for (let j = 0; j < R; j++) for (let i = 0; i < C; i++) {
-    g.font = `${o.data.header && j === 0 ? 'bold ' : ''}${fsOf(o.data.font, fs)}px ${famOf(o.data.font)}`;
-    g.save(); g.beginPath(); g.rect(i * cw + 2, j * rh + 2, cw - 4, rh - 4); g.clip();
-    g.fillText(String(cells[j][i] ?? ''), i * cw + cw / 2, j * rh + rh / 2); g.restore();
+    const y0 = ys[j], rh = ys[j + 1] - y0, L = lines[j][i];
+    g.font = tableFont(o.data, o.data.header && j === 0);
+    g.save(); g.beginPath(); g.rect(i * cw + 2, y0 + 2, cw - 4, rh - 4); g.clip();
+    L.forEach((s, k) => g.fillText(s, i * cw + cw / 2, y0 + rh / 2 + (k - (L.length - 1) / 2) * lh)); g.restore();
   }
   g.textAlign = 'start';
 }
@@ -241,7 +261,7 @@ __exp.default = {
   features: [
     { id: 'text', name: 'Gõ chữ & khung chữ', description: 'Gõ chữ nhiều dòng, 4 cỡ chữ, chữ đậm, khung quanh chữ; bấm chữ có sẵn để sửa (phím T).' },
     { id: 'line', name: 'Đường kẻ & mũi tên', description: 'Đoạn thẳng, mũi tên 1 / 2 đầu, gấp khúc, cong, cung, ngoặc vuông, ngoặc nhọn, khung chú thích; mũi tên dính vào khung; nét đứt; Shift bắt góc 15°.' },
-    { id: 'table', name: 'Bảng', description: 'Chèn bảng (số hàng, số cột), hàng tiêu đề; bấm bảng để sửa nội dung, mỗi dòng một hàng, ô cách nhau bởi |.' },
+    { id: 'table', name: 'Bảng', description: 'Chèn bảng (số hàng, số cột), hàng tiêu đề; gõ thẳng vào từng ô, dán được vùng ô của Excel; bấm bảng để sửa.' },
     { id: 'fill', name: 'Tô màu', description: 'Tô nền khung chữ, bảng; tô vùng kín bao bởi nét bút, đường kẻ, ảnh (vùng chưa kín thì báo).' },
   ],
 
@@ -258,17 +278,28 @@ __exp.default = {
     const sep = () => h('span', { class: 'opt-sep' });
     const label = (s) => h('span', { class: 'opt-label', text: t(s) });
     const colorRow = (cur, set) => COLORS.map((c) => h('button', {
-      class: 'dot' + (c === cur ? ' sel' : ''), type: 'button', style: `--c:${c}`, onclick: () => { set(c); ctx.tools.refreshOptions(); },
+      class: 'dot' + (c === cur ? ' sel' : ''), type: 'button', title: ui.colorName(c), 'aria-label': ui.colorName(c), style: `--c:${c}`, onclick: () => { set(c); ctx.tools.refreshOptions(); },
     }));
     const toggleBtn = (text, on, fn) => h('button', { class: 'btn small' + (on ? ' on' : ''), type: 'button', text: t(text), onclick: () => { fn(); ctx.tools.refreshOptions(); } });
     const topmost = (p, types) => ctx.renderers.topmostAt(store.currentPage().objects, p, 4, (o) => types.includes(o.type));
 
+    ctx.bus.on('settings:changed', ({ key }) => { if (key === '*' && MOI) { st.font = 'tay'; ctx.tools.refreshOptions(); } });
+
     // ===== F1. Gõ chữ & khung chữ =====
-    ctx.renderers.registerType('text', { draw: drawText, feature: undefined });
+    ctx.renderers.registerType('text', { draw: drawText, feature: undefined, styles: ['color', 'opacity'],
+      setWidth(o, w) { const s = o.w / o.w0, pad = o.data.frame ? 12 : 4; o.data.wrap = Math.max(60, w / s - pad * 2); fit(o, s, o.h / o.h0); } });
+    const fit = (o, sx, sy) => { const m = measureText(o.data); o.w0 = m.w; o.h0 = m.h; o.w = m.w * sx; o.h = m.h * sy; };
+    const MG = 20;   // chữ, bảng cách mép phải trang
     function textObject(text, x, y, opts = {}) {
       const data = { text, fontSize: opts.fontSize ?? st.fontSize, bold: opts.bold ?? st.bold, frame: opts.frame ?? st.frame };
       const f = opts.font ?? st.font; if (f) data.font = f;
-      const m = measureText(data);
+      let m = measureText(data);
+      // câu dài: lùi vào trong trang, còn dài thì tự xuống dòng ở mép phải
+      const W = ctx.canvas.size().W;
+      if (x + m.w > W - MG) {
+        x = Math.min(x, Math.max(MG, W - MG - Math.max(260, Math.min(m.w, 320))));
+        if (x + m.w > W - MG) { data.wrap = W - MG - x - m.pad * 2; m = measureText(data); }
+      }
       return makeObject('text', { x, y, w: m.w, h: m.h, data, style: { color: opts.color ?? st.color, width: 2 } });
     }
     const faceDlg = (k) => k && setTimeout(() => { const a = document.querySelector('.nr-dialog[open] textarea'); if (a) { a.style.fontFamily = famOf(k); a.style.fontSize = '20px'; a.style.lineHeight = '1.6'; } }, 0);
@@ -285,8 +316,9 @@ __exp.default = {
         store.updateObjects([existing.id], (o) => {
           const sx = o.w / o.w0, sy = o.h / o.h0;
           o.data.text = text;
-          const m = measureText(o.data);
-          o.w0 = m.w; o.h0 = m.h; o.w = m.w * sx; o.h = m.h * sy;
+          fit(o, sx, sy);
+          const W = ctx.canvas.size().W;
+          if (!o.data.wrap && o.x + o.w > W - MG && W - MG - o.x >= 120) { o.data.wrap = (W - MG - o.x) / sx - (o.data.frame ? 24 : 8); fit(o, sx, sy); }
         }, { label: 'Sửa chữ' });
       } else if (text) {
         store.addObjects([textObject(text, p.x, p.y)], { label: 'Thêm chữ' });
@@ -376,7 +408,7 @@ __exp.default = {
           const pg = d.pages[store.currentPageIndex()];
           for (const f of fix) {
             const i = pg.objects.findIndex((o) => o.id === f.id); if (i < 0) continue;
-            const old = pg.objects[i], kind = old.data.path === 'elbow' ? 'elbow' : old.data.path === 'curve' ? 'curve' : old.data.arrowStart ? 'double' : 'arrow';
+            const old = pg.objects[i], kind = ['elbow', 'curve', 'arc'].includes(old.data.path) ? old.data.path : old.data.arrowStart ? 'double' : 'arrow';
             const n = lineObject(f.a, f.b, kind, f.gone ? {} : { from: old.data.from, to: old.data.to });
             n.id = old.id; n.style = old.style; n.data.arrowStart = old.data.arrowStart; n.data.arrowEnd = old.data.arrowEnd;
             pg.objects[i] = n;
@@ -430,30 +462,62 @@ __exp.default = {
     });
 
     // ===== Bảng (mục 19) =====
-    ctx.renderers.registerType('table', { draw: drawTable });
+    ctx.renderers.registerType('table', { draw: drawTable, styles: ['color', 'width', 'opacity'] });
+    const MAX_R = 20, MAX_C = 12;
+    /** Lưới ô nhập: gõ thẳng vào từng ô; dán vùng ô của Excel, Word thì điền từ ô đang đứng và tự thêm hàng, cột. */
+    function cellGrid(cells, setSize) {
+      const all = Array.from({ length: MAX_R }, (_, j) => Array.from({ length: MAX_C }, (_, i) => String(cells[j]?.[i] ?? '')));
+      const el = h('div', { class: 'nm-tgrid', role: 'group', 'aria-label': t('Nội dung các ô (dán được vùng ô của Excel)') });
+      let R = 0, C = 0;
+      const draw = (r, c) => {
+        R = Math.min(MAX_R, Math.max(1, Math.round(r) || 1)); C = Math.min(MAX_C, Math.max(1, Math.round(c) || 1));
+        el.style.gridTemplateColumns = `repeat(${C}, minmax(84px, 1fr))`;
+        el.replaceChildren(...all.slice(0, R).flatMap((row, j) => row.slice(0, C).map((v, i) => h('input', {
+          type: 'text', autocomplete: 'off', value: v, dataset: { cell: `${j}:${i}` }, 'aria-label': t('Hàng {i}, cột {j}', { i: j + 1, j: i + 1 }),
+          oninput: (e) => { all[j][i] = e.target.value; }, onpaste: (e) => paste(e, j, i),
+        }))));
+      };
+      const paste = (e, j, i) => {
+        const s = (e.clipboardData?.getData('text/plain') || '').replace(/\r/g, '').replace(/\n+$/, '');
+        if (!/[\t\n]/.test(s)) return;
+        e.preventDefault();
+        const rows = s.split('\n').map((x) => x.split('\t'));
+        rows.forEach((r, y) => r.forEach((v, x) => { if (all[j + y] && i + x < MAX_C) all[j + y][i + x] = v.trim(); }));
+        draw(Math.max(R, j + rows.length), Math.max(C, i + Math.max(...rows.map((r) => r.length)))); setSize(R, C);
+        el.querySelector(`[data-cell="${j}:${i}"]`)?.focus();
+      };
+      return { el, draw, get: () => all.slice(0, R).map((r) => r.slice(0, C).map((x) => x.trim())) };
+    }
     async function tableDialog(existing, p) {
+      const c0 = existing ? existing.data.cells : emptyTable(3, 3);
+      let inp = null;
+      const grid = cellGrid(c0, (r, c) => { if (inp) { inp.rows.value = r; inp.cols.value = c; } });
+      grid.draw(c0.length, c0[0].length);
       const v = await ui.dialog({
-        title: existing ? 'Sửa bảng' : 'Thêm bảng', wide: true,
-        fields: existing
-          ? [{ name: 'text', label: 'Nội dung (mỗi dòng một hàng, ô cách nhau bởi |)', type: 'textarea', rows: 8, value: tableText(existing.data.cells) },
-             { name: 'header', label: 'Hàng đầu là tiêu đề', type: 'checkbox', value: !!existing.data.header }]
-          : [{ name: 'rows', label: 'Số hàng', type: 'number', value: 3 }, { name: 'cols', label: 'Số cột', type: 'number', value: 3 },
-             { name: 'text', label: 'Nội dung (mỗi dòng một hàng, ô cách nhau bởi |)', type: 'textarea', rows: 5, value: '' },
-             { name: 'header', label: 'Hàng đầu là tiêu đề', type: 'checkbox', value: st.tableHeader }],
+        title: existing ? 'Sửa bảng' : 'Thêm bảng', wide: true, after: grid.el,
+        fields: [{ name: 'rows', label: 'Số hàng', type: 'number', value: c0.length }, { name: 'cols', label: 'Số cột', type: 'number', value: c0[0].length },
+          { name: 'header', label: 'Hàng đầu là tiêu đề', type: 'checkbox', value: existing ? !!existing.data.header : st.tableHeader }],
+        setup: ({ form, inputs }) => {
+          inp = inputs; form.classList.add('nm-tform');
+          for (const [k, m] of [['rows', MAX_R], ['cols', MAX_C]]) { inputs[k].min = 1; inputs[k].max = m; inputs[k].step = 1; inputs[k].addEventListener('input', () => { if (inputs[k].value !== '') grid.draw(Number(inputs.rows.value), Number(inputs.cols.value)); }); }
+        },
       });
       if (!v) return;
-      let cells = v.text && v.text.trim() ? parseTable(v.text) : emptyTable(Math.min(20, v.rows || 3), Math.min(12, v.cols || 3));
+      const cells = grid.get(), R = cells.length, C = cells[0].length, W = ctx.canvas.size().W;
       if (existing) {
         store.updateObjects([existing.id], (o) => {
-          const sx = o.w / o.w0, sy = o.h / o.h0;
-          const W = Math.max(o.w0 / (o.data.cells[0].length || 1), 60) * cells[0].length, H = Math.max(o.h0 / (o.data.cells.length || 1), 36) * cells.length;
-          o.data.cells = cells; o.data.header = !!v.header; o.w0 = W; o.h0 = H; o.w = W * sx; o.h = H * sy;
+          const sx = o.w / o.w0, sy = o.h / o.h0, max = Math.max(60, (W - 2 * MG) / sx / C);
+          const cw = Math.min(max, Math.max(o.w0 / (o.data.cells[0].length || 1), 60)), min = Array.isArray(o.data.rh) && o.data.rh.length ? Math.max(36, Math.min(...o.data.rh)) : Math.max(o.h0 / (o.data.cells.length || 1), 36);
+          o.data.cells = cells; o.data.header = !!v.header; o.data.rh = rowHeights(o.data, cw, min);
+          o.w0 = cw * C; o.h0 = o.data.rh.reduce((a, b) => a + b, 0); o.w = o.w0 * sx; o.h = o.h0 * sy;
+          if (o.x + o.w > W - MG) o.x = Math.max(MG, W - MG - o.w);
         }, { label: 'Sửa bảng' });
         return;
       }
       st.tableHeader = !!v.header;
-      const W = 120 * cells[0].length, H = 44 * cells.length;
-      store.addObjects([makeObject('table', { x: p.x, y: p.y, w: W, h: H, data: { cells, header: !!v.header, fontSize: 22, ...(st.font ? { font: st.font } : {}) }, style: { color: st.color, width: 1.5, fill: null } })], { label: 'Thêm bảng' });
+      const cw = Math.min(120, (W - 2 * MG) / C), data = { cells, header: !!v.header, fontSize: 22, ...(st.font ? { font: st.font } : {}) };
+      data.rh = rowHeights(data, cw, 44);
+      store.addObjects([makeObject('table', { x: Math.max(Math.min(p.x, MG), Math.min(p.x, W - MG - cw * C)), y: p.y, w: cw * C, h: data.rh.reduce((a, b) => a + b, 0), data, style: { color: st.color, width: 1.5, fill: null } })], { label: 'Thêm bảng' });
     }
     ctx.tools.register({
       id: 'table', icon: '⊞', label: 'Bảng', feature: 'table',
@@ -466,7 +530,7 @@ __exp.default = {
     ctx.renderers.registerType('shape', { draw: drawShape });
 
     // ===== Đồ thị trong sổ cũ: chỉ vẽ (vẽ đồ thị mới dùng ToánPad) =====
-    ctx.renderers.registerType('graph', { draw: drawGraph });
+    ctx.renderers.registerType('graph', { draw: drawGraph, styles: ['color', 'width', 'opacity'] });
     // đồ thị trong sổ cũ: gắn nguồn để bấm "Mở lại ở ToánPad" (thanh chọn) là vẽ lại trong ToánPad
     const tagGraphs = () => {
       const pages = store.getDoc().pages, idx = [];
@@ -478,13 +542,14 @@ __exp.default = {
     tagGraphs();
 
     // ===== F3. Tô màu (mục 26): khung chữ, bảng, hình cũ → tô nền; chỗ trống → tô vùng kín bao bởi nét =====
-    ctx.renderers.registerType('region', { draw: (g, o, env) => drawRegion(g, o, env, () => ctx.canvas.invalidate()) });
+    ctx.renderers.registerType('region', { styles: ['opacity'], ownOpacity: true, draw: (g, o, env) => drawRegion(g, o, env, () => ctx.canvas.invalidate()) });
     function fillRegion(p) {
-      const S = 1.5, idx = store.currentPageIndex();
+      // khổ giấy lớn (A2, A1…) thì giảm độ nét để không quá nặng
+      const D = ctx.canvas.size(), S = Math.min(1.5, Math.sqrt(8e6 / (D.W * D.H))), idx = store.currentPageIndex();
       const old = topmost(p, ['region']); // tô lại vùng đã tô → thay màu
       const c = ctx.canvas.renderPage(idx, S, { noLayers: true, skip: (o) => o.type === 'region' });
       const W = c.width, H = c.height, px = c.getContext('2d').getImageData(0, 0, W, H).data;
-      const r = floodRegion(px, W, H, p.x * S, p.y * S, { maxArea: W * H * 0.6 });
+      const r = floodRegion(px, W, H, p.x * S, p.y * S);
       if (!r) return false;
       if (r.open) { ui.toast('Vùng chưa khép kín: hãy vẽ kín các cạnh rồi tô lại', 'warn', 3500); return true; }
       // nới 1 điểm ảnh để phủ kín phần răng cưa sát nét
@@ -520,7 +585,7 @@ __exp.default = {
         if (!fillRegion(p)) ui.toast('Bấm vào khung chữ, bảng hoặc vùng kín để tô màu', 'warn');
       },
       renderOptions(el) {
-        el.append(...FILLS.map((c) => h('button', { class: 'dot big' + (st.fill === c ? ' sel' : ''), type: 'button', style: `--c:${c}`, onclick: () => { st.fill = c; ctx.tools.refreshOptions(); } })),
+        el.append(...FILLS.map((c) => h('button', { class: 'dot big' + (st.fill === c ? ' sel' : ''), type: 'button', title: ui.colorName(c), 'aria-label': ui.colorName(c), style: `--c:${c}`, onclick: () => { st.fill = c; ctx.tools.refreshOptions(); } })),
           h('button', { class: 'btn small' + (st.fill === 'none' ? ' on' : ''), type: 'button', text: t('Bỏ tô'), onclick: () => { st.fill = 'none'; ctx.tools.refreshOptions(); } }), sep(),
           h('span', { class: 'opt-hint', text: t('Bấm vào khung chữ, bảng hoặc vùng kín để tô màu') }));
       },

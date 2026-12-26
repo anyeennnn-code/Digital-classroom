@@ -40,9 +40,14 @@ const ICON_PATHS = {
   '📥': 'M6 3h8l4 4v6M14 3v4h4M6 3v18h7M17 15v6M14 18l3 3 3-3',
   '📏': 'M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2',
   '📴': 'M2 8a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01M3 3l18 18',
+  '⤒': 'M4 21h16M6 16.500h12M12 13V3M8 7l4-4 4 4',
+  '⤓': 'M4 3h16M6 7.500h12M12 11v10M8 17l4 4 4-4',
   '☝': 'M10 11V4a1.5 1.5 0 0 1 3 0v8M13 12h3a3 3 0 0 1 3 3v1a6 6 0 0 1-6 6h-1a5 5 0 0 1-4.5-3L6 15a1.5 1.5 0 0 1 2.5-1.5L10 15',
 };
 /* biểu tượng công cụ cùng một kiểu nét (chỉ dùng cho nút trên thanh công cụ) */
+const COLOR_NAMES = { '#1d2b53': 'Xanh đen', '#d62828': 'Đỏ', '#1f6feb': 'Xanh dương', '#2a9d3f': 'Xanh lá', '#7b2cbf': 'Tím', '#e8590c': 'Cam', '#ffe066': 'Vàng', '#8ce99a': 'Xanh lá nhạt', '#66d9e8': 'Xanh ngọc',
+  '#ffd6d6': 'Hồng nhạt', '#fff3bf': 'Vàng nhạt', '#d3f9d8': 'Xanh lá nhạt', '#d0ebff': 'Xanh dương nhạt', '#e5dbff': 'Tím nhạt', '#dee2e6': 'Xám nhạt' };
+const colorName = (c) => COLOR_NAMES[String(c).toLowerCase()] || c;
 const TOOL_PATHS = !__req('core/fonts').MOI ? {} : {"┄": "M3 18L7.5 13.500M10.500 10.500L14 7M17 4.500L20 2M4 22h16", "✎": "M5 19l1-4L16 5l3 3L9 18zM14 7l3 3M12 21h1M16 21h1M20 21h.01", "𝐓": "M5 7V4h14v3M12 4v16M9 20h6", "↗": "M5 19L19 5M10 5h9v9", "⊞": "M4 4h16v16H4zM4 10h16M4 15h16M10 4v16", "⬚": "M5 3l14 8-6 2-3 6z", "↕": "M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4M3 12h5M16 12h5", "↶": "M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3", "↷": "M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3", "▦": "M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16", "⤢": "M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5", "−": "M5 12h14", "➖": "M5 12h14"};
 const ICON_RE = new RegExp('(' + Object.keys(ICON_PATHS).map((k) => k.replace(/️/g, '')).join('|') + ')\\uFE0F?', 'g');
 function svgIcon(ch) {
@@ -255,7 +260,7 @@ function createUI({ root, bus, i18n, settings, isActive, moduleName }) {
     setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, timeout);
   }
 
-  function dialog({ title, message, fields = [], okText = 'OK', cancelText = 'Hủy', wide = false, content } = {}) {
+  function dialog({ title, message, fields = [], okText = 'OK', cancelText = 'Hủy', wide = false, content, after, setup, validate } = {}) {
     return new Promise((resolve) => {
       const dlg = h('dialog', { class: 'nr-dialog' + (wide ? ' wide' : ''), 'data-noi18n': '' });
       const form = h('form', { method: 'dialog' });
@@ -263,6 +268,7 @@ function createUI({ root, bus, i18n, settings, isActive, moduleName }) {
       if (message) form.append(h('p', { class: 'dlg-msg', text: t(message) }));
       if (content) form.append(content);
       const inputs = {};
+      const values = () => { const v = {}; for (const [k, i] of Object.entries(inputs)) v[k] = i.type === 'checkbox' ? i.checked : i.type === 'number' ? (i.value === '' ? null : Number(i.value)) : i.value; return v; };
       for (const f of fields) {
         let input;
         if (f.type === 'select') {
@@ -283,6 +289,15 @@ function createUI({ root, bus, i18n, settings, isActive, moduleName }) {
         form.append(h('label', { class: 'field' + (f.type === 'checkbox' ? ' check' : '') }, h('span', { text: t(f.label || f.name) }), input,
           f.hint ? h('small', { class: 'hint', text: t(f.hint) }) : null));
       }
+      if (after) form.append(after);
+      // validate(giá trị) trả về câu báo lỗi: hộp thoại giữ nguyên để sửa
+      const errEl = h('p', { class: 'dlg-err', role: 'alert', hidden: true });
+      form.append(errEl);
+      if (validate) form.addEventListener('submit', (e) => {
+        if (e.submitter && e.submitter.value === 'cancel') return;
+        const m = validate(values()); if (!m) return;
+        e.preventDefault(); errEl.textContent = t(m); errEl.hidden = false;
+      });
       // nút OK đặt trước trong DOM để phím Enter = OK (hiển thị đảo bằng CSS)
       const actions = h('div', { class: 'dlg-actions' },
         h('button', { type: 'submit', value: 'ok', class: 'btn primary', text: t(okText) }),
@@ -292,22 +307,26 @@ function createUI({ root, bus, i18n, settings, isActive, moduleName }) {
       document.body.append(dlg);
       dlg.addEventListener('close', () => {
         const ok = dlg.returnValue === 'ok';
-        const vals = {};
-        for (const [k, i] of Object.entries(inputs)) {
-          vals[k] = i.type === 'checkbox' ? i.checked : i.type === 'number' ? (i.value === '' ? null : Number(i.value)) : i.value;
-        }
+        const vals = values();
         dlg.remove();
         resolve(ok ? vals : null);
       });
+      setup?.({ form, inputs });
       dlg.showModal();
       const first = Object.values(inputs)[0];
       if (first) { first.focus(); first.select?.(); }
     });
   }
 
+  /** Biểu tượng của nút (hình nét như trên thanh công cụ) để dùng ở danh sách, bảng. */
+  function iconEl(icon) {
+    const el = h('span', { class: 'tb-icon', 'aria-hidden': 'true', text: icon || '' }), p = TOOL_PATHS[icon] || TOOL_PATHS[icon + '\uFE0F'];
+    if (p) { el.textContent = ''; const s = svgIcon('✋'); s.firstChild.setAttribute('d', p); el.append(s); }
+    return el;
+  }
   const confirm = (message, okText = 'Đồng ý') => dialog({ title: 'Xác nhận', message, okText }).then((v) => !!v);
 
-  function setStatus(owner, key, { text = '', title = '', onClick = null, feature } = {}) {
+  function setStatus(owner, key, { text = '', title = '', onClick = null, feature, ok = false } = {}) {
     const k = `${owner}.${key}`;
     let s = statuses.get(k);
     if (!s) {
@@ -324,6 +343,7 @@ function createUI({ root, bus, i18n, settings, isActive, moduleName }) {
     setText(s.el, t(text));
     s.el.title = t(title);
     s.el.classList.toggle('clickable', !!onClick);
+    s.el.classList.toggle('st-ok', !!ok);   // tin “mọi thứ bình thường”: màn hẹp thì ẩn để nhường chỗ cho tên sổ, số trang
     s.el.hidden = !isActive(owner, feature) || !text;
   }
 
@@ -338,12 +358,12 @@ function createUI({ root, bus, i18n, settings, isActive, moduleName }) {
         addPanel: (o) => addPanel(owner, { ...o, render: g(o.render, `panel ${o.id}`, o.feature), onOpen: g(o.onOpen, `mở panel ${o.id}`, o.feature) }),
         addBar: (o) => addBar(owner, { ...o, render: g(o.render, `thanh ${o.id}`, o.feature) }),
         setStatus: (key, o = {}) => setStatus(owner, key, { ...o, onClick: g(o.onClick, `trạng thái ${key}`, o.feature) }),
-        toast, dialog, confirm,
+        toast, dialog, confirm, iconEl, colorName: (c) => t(colorName(c)),
         listButtons: () => buttons.map((b) => ({ id: b.fullId, owner: b.owner, icon: b.o.icon, label: t(b.o.label || b.o.title || b.o.id), module: t(moduleName(b.owner)) })),
         listGroups: () => [...groups.keys()].filter((o) => o !== 'core').map((o) => ({ owner: o, name: t(moduleName(o)) })),
       };
     },
   };
 }
-Object.assign(__exp, { h, createUI, setText, svgIcon });
+Object.assign(__exp, { h, colorName, createUI, setText, svgIcon });
 });

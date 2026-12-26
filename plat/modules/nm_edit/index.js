@@ -4,9 +4,9 @@ NM.def('modules/edit/index', function (__req, __exp) {
  * Hoạt động với MỌI loại đối tượng nhờ mô hình khung chung (x, y, w, h) của lõi,
  * nên không cần biết đối tượng do module nào tạo ra.
  */
-const { cloneObject } = __req('core/objects');
+const { cloneObjects } = __req('core/objects');
 const { normalizeRect, rectsIntersect, rectContains } = __req('core/geometry');
-const { selectionBox, handleAt, handlePoints, resizeBox, mapRect, HANDLES, pointInPolygon, paperLines, groupWords, snapToLine } = __req('modules/edit/logic');
+const { selectionBox, handleAt, handlePoints, resizeBox, mapRect, clampMove, HANDLES, pointInPolygon, paperLines, groupWords, snapToLine } = __req('modules/edit/logic');
 
 const COLORS = ['#1d2b53', '#d62828', '#1f6feb', '#2a9d3f', '#7b2cbf', '#e8590c'];
 
@@ -15,7 +15,7 @@ const EN = {
   'Bấm vào đối tượng hoặc kéo để chọn vùng. Shift+bấm để chọn thêm.': 'Click an object or drag to select. Shift+click to add.',
   'Đã chọn {n}': '{n} selected', 'Nét': 'Width', 'Nét đứt': 'Dashed', 'Lên trên': 'Bring to front', 'Xuống dưới': 'Send to back',
   'Sao chép': 'Copy', 'Cắt': 'Cut', 'Dán': 'Paste', 'Nhân bản': 'Duplicate', 'Xóa': 'Delete', 'Chọn tất cả': 'Select all',
-  'Màu': 'Color', 'Đã sao chép {n} đối tượng': 'Copied {n} objects', 'Mờ': 'Opacity',
+  'Màu': 'Color', 'Đã sao chép {n} đối tượng': 'Copied {n} objects', 'Độ mờ': 'Opacity', 'Đổi bề rộng chữ': 'Change text width', 'Đối tượng này chép ở cửa sổ khác. Hãy mở hai sổ trong cùng một cửa sổ (mỗi sổ một tab của NoteMath) rồi chép lại.': 'These objects were copied in another window. Open both notebooks in the same window (one NoteMath tab each) and copy again.',
   'Mở lại ở {app}': 'Open again in {app}', 'Xoay 90°': 'Rotate 90°', 'Cắt ảnh': 'Crop', 'Thí nghiệm ảo': 'Virtual lab', 'Mô phỏng': 'Simulations', 'nơi tạo': 'its source', 'Khung chữ nhật': 'Rectangle', 'Khoanh vùng tự do': 'Lasso', 'Kiểu chọn': 'Selection', 'Căn dòng': 'Align to lines',
   'Căn dòng cần giấy có dòng kẻ (kẻ dòng, ô vuông, ô ly…)': 'Aligning needs ruled paper (lines, grid, school grid…)', 'Đã căn {n} từ theo dòng kẻ': 'Aligned {n} words to the lines',
   'Chèn khoảng trống': 'Insert space', 'Đặt bút ở chỗ cần chèn, kéo xuống để đẩy mọi thứ bên dưới xuống (kéo lên để thu hẹp)': 'Put the pen where you need space and drag down to push everything below (drag up to close the gap)',
@@ -42,7 +42,7 @@ __exp.default = {
     const { ui, t, store } = ctx;
     const { h } = ui;
     ctx.i18n.add({ en: EN });
-    const st = Object.assign(ctx.state, { sel: new Set(), clip: [], pasteN: 0, lasso: false });
+    const st = Object.assign(ctx.state, { sel: new Set(), clip: [], clipAssets: {}, clipId: '', clipText: '', clipMarked: false, pasteN: 0, lasso: false });
 
     const page = () => store.currentPage();
     const selected = () => page().objects.filter((o) => st.sel.has(o.id));
@@ -66,6 +66,10 @@ __exp.default = {
     // ===== F1 + F2. Công cụ Chọn (chọn / di chuyển / đổi cỡ) =====
     let drag = null;
     const snapshot = () => Object.fromEntries(selected().map((o) => [o.id, { x: o.x, y: o.y, w: o.w, h: o.h }]));
+    /** Một khối chữ đang chọn: có tay nắm ở cạnh phải để đổi bề rộng, chữ tự xuống dòng lại. */
+    const widthTarget = () => { const s = selected(); return canTransform() && s.length === 1 && ctx.renderers.widthSetter(s[0].type) ? s[0] : null; };
+    /** Độ dời không để cụm đang chọn ra hẳn ngoài trang. */
+    const inPage = (box, dx, dy) => { const S = ctx.canvas.size(); return box ? clampMove(box, dx, dy, S.W, S.H) : { dx, dy }; };
     const canTransform = () => ctx.isFeatureEnabled('transform');
 
     ctx.tools.register({
@@ -75,6 +79,8 @@ __exp.default = {
         const box = selectionBox(selected());
         const handle = canTransform() && handleAt(box, p, tol);
         if (handle) { drag = { mode: 'resize', handle, box, orig: snapshot(), first: true }; return; }
+        const one = widthTarget();
+        if (one && Math.abs(p.x - (one.x + one.w)) <= tol && Math.abs(p.y - (one.y + one.h / 2)) <= tol * 1.6) { drag = { mode: 'width', id: one.id, first: true }; return; }
         const hit = ctx.renderers.topmostAt(page().objects, p, 5 / zoom());
         if (hit) {
           if (e.shiftKey) {
@@ -82,10 +88,10 @@ __exp.default = {
             s.has(hit.id) ? s.delete(hit.id) : s.add(hit.id);
             setSel(s);
           } else if (!st.sel.has(hit.id)) setSel([hit.id]);
-          drag = canTransform() ? { mode: 'move', start: p, orig: snapshot(), first: true } : null;
+          drag = canTransform() ? { mode: 'move', start: p, orig: snapshot(), box: selectionBox(selected()), first: true } : null;
           return;
         }
-        if (box && rectContains(box, p) && canTransform()) { drag = { mode: 'move', start: p, orig: snapshot(), first: true }; return; }
+        if (box && rectContains(box, p) && canTransform()) { drag = { mode: 'move', start: p, orig: snapshot(), box, first: true }; return; }
         if (!e.shiftKey) setSel([]);
         drag = { mode: 'marquee', start: p, cur: p, add: e.shiftKey, path: st.lasso && ctx.isFeatureEnabled('lasso') ? [p.x, p.y] : null };
       },
@@ -93,10 +99,13 @@ __exp.default = {
         if (!drag) return;
         if (drag.mode === 'marquee') { drag.cur = p; if (drag.path) drag.path.push(p.x, p.y); return; }
         if (drag.mode === 'move') {
-          const dx = p.x - drag.start.x, dy = p.y - drag.start.y;
-          if (drag.first && Math.hypot(dx, dy) < 2 / zoom()) return;
+          if (drag.first && Math.hypot(p.x - drag.start.x, p.y - drag.start.y) < 2 / zoom()) return;
+          const { dx, dy } = inPage(drag.box, p.x - drag.start.x, p.y - drag.start.y);
           store.updateObjects([...st.sel], (o) => { const r = drag.orig[o.id]; o.x = r.x + dx; o.y = r.y + dy; },
             { history: drag.first, rollback: drag.first, label: 'Di chuyển' });
+          drag.first = false;
+        } else if (drag.mode === 'width') {
+          store.updateObjects([drag.id], (o) => ctx.renderers.widthSetter(o.type)(o, Math.max(60, p.x - o.x)), { history: drag.first, rollback: drag.first, label: 'Đổi bề rộng chữ' });
           drag.first = false;
         } else if (drag.mode === 'resize') {
           const nb = resizeBox(drag.box, drag.handle, p, e.shiftKey);
@@ -126,7 +135,8 @@ __exp.default = {
       onHover(p) {
         const box = selectionBox(selected());
         const hd = canTransform() && handleAt(box, p, 8 / zoom());
-        ctx.canvas.element.style.cursor = hd ? (hd === 'nw' || hd === 'se' ? 'nwse-resize' : 'nesw-resize')
+        const wt = widthTarget(), tol = 8 / zoom(), onW = wt && Math.abs(p.x - (wt.x + wt.w)) <= tol && Math.abs(p.y - (wt.y + wt.h / 2)) <= tol * 1.6;
+        ctx.canvas.element.style.cursor = onW ? 'ew-resize' : hd ? (hd === 'nw' || hd === 'se' ? 'nwse-resize' : 'nesw-resize')
           : ctx.renderers.topmostAt(page().objects, p, 5 / zoom()) ? 'move' : 'default';
       },
       drawOverlay(g, env) {
@@ -160,6 +170,8 @@ __exp.default = {
         const pts = handlePoints(b);
         g.fillStyle = '#fff';
         for (const k of HANDLES) { g.fillRect(pts[k].x - hs / 2, pts[k].y - hs / 2, hs, hs); g.strokeRect(pts[k].x - hs / 2, pts[k].y - hs / 2, hs, hs); }
+        const wt = widthTarget();
+        if (wt) { const x = wt.x + wt.w, y = wt.y + wt.h / 2; g.beginPath(); g.roundRect(x - hs * 0.35, y - hs * 0.9, hs * 0.7, hs * 1.8, hs * 0.35); g.fill(); g.stroke(); }
       },
     });
 
@@ -214,7 +226,9 @@ __exp.default = {
 
     const nudge = (dx, dy) => () => {
       if (!st.sel.size) return false;
-      store.updateObjects([...st.sel], (o) => { o.x += dx; o.y += dy; }, { label: 'Nhích' });
+      const m = inPage(selectionBox(selected()), dx, dy);
+      if (!m.dx && !m.dy) return;
+      store.updateObjects([...st.sel], (o) => { o.x += m.dx; o.y += m.dy; }, { label: 'Nhích' });
     };
     for (const [k, dx, dy] of [['arrowleft', -1, 0], ['arrowright', 1, 0], ['arrowup', 0, -1], ['arrowdown', 0, 1]]) {
       ctx.keys.register(k, nudge(dx, dy), { feature: 'transform', description: 'Nhích 1 đơn vị' });
@@ -238,20 +252,27 @@ __exp.default = {
       if (!st.sel.size) return false;
       st.clip = structuredClone(selected());
       st.pasteN = 0;
+      // mang theo ảnh để dán được sang sổ khác
+      st.clipAssets = {};
+      for (const o of st.clip) { const id = o.data?.assetId, src = id && store.getAsset(id); if (src) st.clipAssets[id] = src; }
+      st.clipId = Math.random().toString(36).slice(2); st.clipMarked = false;
+      st.clipText = st.clip.filter((o) => typeof o.data?.text === 'string').map((o) => o.data.text).join('\n') || 'NoteMath';
       ui.toast(t('Đã sao chép {n} đối tượng', { n: st.clip.length }));
     }
     function cut() { if (!st.sel.size) return false; copy(); del(); }
     function paste() {
       if (!st.clip.length) return false;
       st.pasteN++;
-      const objs = st.clip.map((o) => cloneObject(o, 20 * st.pasteN, 20 * st.pasteN));
+      const S = ctx.canvas.size(), d = clampMove(selectionBox(st.clip), 20 * st.pasteN, 20 * st.pasteN, S.W, S.H);
+      const objs = cloneObjects(st.clip, d.dx, d.dy);
+      for (const o of objs) { const id = o.data?.assetId, src = id && st.clipAssets[id]; if (src && store.getAsset(id) !== src) o.data.assetId = store.addAsset(src); }
       store.addObjects(objs, { label: 'Dán' });
       ctx.tools.activate('select');
       setSel(objs.map((o) => o.id));
     }
     function duplicate() {
       if (!st.sel.size) return false;
-      const objs = selected().map((o) => cloneObject(o, 20, 20));
+      const d = inPage(selectionBox(selected()), 20, 20), objs = cloneObjects(selected(), d.dx, d.dy);
       store.addObjects(objs, { label: 'Nhân bản' });
       setSel(objs.map((o) => o.id));
     }
@@ -260,9 +281,29 @@ __exp.default = {
       store.removeObjects([...st.sel], { label: 'Xóa' });
       setSel([]);
     }
-    ctx.keys.register('ctrl+c', copy, { feature: 'clipboard', description: 'Sao chép' });
-    ctx.keys.register('ctrl+x', cut, { feature: 'clipboard', description: 'Cắt' });
-    ctx.keys.register('ctrl+v', paste, { feature: 'clipboard', description: 'Dán' });
+    // Bộ nhớ tạm của máy: mỗi lần sao chép trong sổ ghi một dấu vào đó. Khi dán, còn dấu là dán đối tượng của sổ; không còn dấu nghĩa là
+    // người dùng vừa sao chép ảnh, chữ ở nơi khác nên dán nội dung mới đó. Trả về false để trình duyệt vẫn phát sự kiện copy / cut / paste.
+    const onPage = (e) => { const el = e.target, tag = el?.tagName; return ctx.canvas.element.getClientRects().length > 0 && !document.querySelector('dialog[open]') && !(tag === 'INPUT' || tag === 'TEXTAREA' || el?.isContentEditable) && !el?.closest?.('.nm-dock'); };
+    const MARK = 'text/x-notemath';
+    let marking = false;
+    const mark = (e) => { if (!marking || !e.clipboardData) return; marking = false; e.preventDefault(); e.clipboardData.setData('text/plain', st.clipText); try { e.clipboardData.setData(MARK, st.clipId); } catch { /* trình duyệt chỉ nhận chữ */ } st.clipMarked = true; };
+    window.addEventListener('copy', ctx.guard(mark, 'sao chép', 'clipboard')); window.addEventListener('cut', ctx.guard(mark, 'cắt', 'clipboard'));
+    const viaKey = (fn) => () => { if (fn() !== false) { marking = true; setTimeout(() => { marking = false; }, 500); } return false; };
+    const viaButton = (fn) => () => { if (fn() === false) return; marking = true; try { document.execCommand('copy'); } catch { /* không có quyền */ } marking = false; };
+    ctx.keys.register('ctrl+c', viaKey(copy), { feature: 'clipboard', description: 'Sao chép' });
+    ctx.keys.register('ctrl+x', viaKey(cut), { feature: 'clipboard', description: 'Cắt' });
+    ctx.keys.register('ctrl+v', () => false, { feature: 'clipboard', description: 'Dán' });   // dán ở sự kiện paste bên dưới
+    window.addEventListener('paste', ctx.guard((e) => {
+      if (e.defaultPrevented || !onPage(e)) return;
+      const D = e.clipboardData, text = (D?.getData('text/plain') || '').replace(/\r/g, ''), img = [...(D?.files || [])].some((f) => f.type.startsWith('image/'));
+      const mine = st.clip.length && (!st.clipMarked || (!img && (!text.trim() || D.getData(MARK) === st.clipId || text === st.clipText)));
+      if (mine) { e.preventDefault(); paste(); return; }
+      // đối tượng chép ở cửa sổ NoteMath khác: chỉ chuyển được phần chữ
+      if (D.getData(MARK) && text === 'NoteMath') { e.preventDefault(); ui.toast('Đối tượng này chép ở cửa sổ khác. Hãy mở hai sổ trong cùng một cửa sổ (mỗi sổ một tab của NoteMath) rồi chép lại.', 'warn', 5000); return; }
+      if (img || !text.trim()) return;                    // ảnh: phân hệ Ảnh nhận
+      e.preventDefault();
+      ctx.bus.emit('content:insert-text', { text: text.replace(/\t/g, '    ').replace(/\s+$/, '').slice(0, 20000) });
+    }, 'dán', 'clipboard'));
     ctx.keys.register('ctrl+d', duplicate, { feature: 'clipboard', description: 'Nhân bản' });
     ctx.keys.register('delete', del, { feature: 'clipboard', description: 'Xóa đối tượng đã chọn' });
     ctx.keys.register('backspace', del, { feature: 'clipboard', description: 'Xóa đối tượng đã chọn' });
@@ -290,28 +331,33 @@ __exp.default = {
       if (objs.length === 1 && objs[0].data?.source) el.append(sep(), h('button', { class: 'btn small', type: 'button', dataset: { opensource: '' }, text: t('Mở lại ở {app}', { app: t({ toanpad: 'ToánPad', lab: 'Thí nghiệm ảo', mophong: 'Mô phỏng', phantu: 'Cấu trúc phân tử' }[(window.MOPHONG && window.MOPHONG.find(objs[0].data.source)) ? 'mophong' : objs[0].data.source.app] || 'nơi tạo') }), onclick: () => ctx.bus.emit('content:open-source', { id: objs[0].id, source: objs[0].data.source }) }));
       if (ctx.isFeatureEnabled('stylebar')) {
         const op = objs[0].style.opacity ?? 1;
-        el.append(sep(), h('span', { class: 'opt-label', text: t('Màu') }),
-          ...COLORS.map((c) => h('button', { class: 'dot', type: 'button', style: `--c:${c}`, onclick: ctx.guard(() => apply((o) => { o.style.color = c; }, 'Đổi màu'), 'đổi màu', 'stylebar') })),
-          sep(), h('span', { class: 'opt-label', text: t('Nét') }),
+        const can = (k) => objs.some((o) => ctx.renderers.styles(o.type).includes(k));
+        if (can('color')) el.append(sep(), h('span', { class: 'opt-label', text: t('Màu') }),
+          ...COLORS.map((c) => h('button', { class: 'dot', type: 'button', style: `--c:${c}`, title: ui.colorName(c), 'aria-label': ui.colorName(c), onclick: ctx.guard(() => apply((o) => ctx.renderers.setColor(o, c), 'Đổi màu'), 'đổi màu', 'stylebar') })));
+        // chỉ hiện nút có tác dụng với loại đang chọn
+        if (can('width')) el.append(sep(), h('span', { class: 'opt-label', text: t('Nét') }),
           btn('−', 'Nét', () => apply((o) => { o.style.width = Math.max(1, (o.style.width || 3) / 1.4); }, 'Đổi nét')),
-          btn('+', 'Nét', () => apply((o) => { o.style.width = Math.min(60, (o.style.width || 3) * 1.4); }, 'Đổi nét')),
-          btn('┄', 'Nét đứt', () => apply((o) => { o.style.dash = o.style.dash ? null : [12, 8]; }, 'Nét đứt')),
-          h('label', { class: 'opt-label', title: t('Mờ') }, '◐', h('input', { type: 'range', min: '0.15', max: '1', step: '0.05', value: String(op), class: 'range',
-            onchange: ctx.guard((e) => apply((o) => { o.style.opacity = Number(e.target.value); }, 'Độ mờ'), 'độ mờ', 'stylebar') })),
-          sep(), btn('⬆', 'Lên trên', () => reorder(true)), btn('⬇', 'Xuống dưới', () => reorder(false)));
+          btn('+', 'Nét', () => apply((o) => { o.style.width = Math.min(60, (o.style.width || 3) * 1.4); }, 'Đổi nét')));
+        if (can('dash')) el.append(btn('┄', 'Nét đứt', () => apply((o) => { o.style.dash = o.style.dash ? null : [12, 8]; }, 'Nét đứt')));
+        if (can('opacity')) el.append(sep(), h('label', { class: 'opt-label nm-mo', title: t('Độ mờ') }, t('Độ mờ') + ' ', h('input', { 'aria-label': t('Độ mờ'), type: 'range', min: '0.15', max: '1', step: '0.05', value: String(op), class: 'range',
+            onchange: ctx.guard((e) => apply((o) => { o.style.opacity = Number(e.target.value); }, 'Độ mờ'), 'độ mờ', 'stylebar') })));
+        el.append(sep(), btn('⤒', 'Lên trên', () => reorder(true)), btn('⤓', 'Xuống dưới', () => reorder(false)));
       }
       if (ctx.isFeatureEnabled('clipboard')) {
-        el.append(sep(), btn('⧉', 'Sao chép', copy), btn('✂', 'Cắt', cut), btn('📋', 'Dán', paste), btn('⿻', 'Nhân bản', duplicate), btn('🗑', 'Xóa', del, 'danger'));
+        el.append(sep(), btn('⧉', 'Sao chép', viaButton(copy)), btn('✂', 'Cắt', viaButton(cut)), btn('📋', 'Dán', paste), btn('⿻', 'Nhân bản', duplicate), btn('🗑', 'Xóa', del, 'danger'));
       }
     }
 
     // ===== F5. Hoàn tác / làm lại =====
-    const undoBtn = ui.addButton({ id: 'undo', icon: '↶', label: 'Hoàn tác', feature: 'history', shortcut: 'Ctrl+Z', onClick: () => store.undo() });
+    const draftN = () => (ctx.commands.has('pen.draftCount') ? ctx.commands.execute('pen.draftCount') || 0 : 0);
+    const undo = () => (draftN() ? ctx.commands.execute('pen.undoDraft') : store.undo());
+    const undoBtn = ui.addButton({ id: 'undo', icon: '↶', label: 'Hoàn tác', feature: 'history', shortcut: 'Ctrl+Z', onClick: () => undo() });
     const redoBtn = ui.addButton({ id: 'redo', icon: '↷', label: 'Làm lại', feature: 'history', shortcut: 'Ctrl+Y', onClick: () => store.redo() });
-    const syncHistory = () => { undoBtn.setDisabled(!store.canUndo()); redoBtn.setDisabled(!store.canRedo()); };
+    const syncHistory = () => { undoBtn.setDisabled(!store.canUndo() && !draftN()); redoBtn.setDisabled(!store.canRedo()); };
     ctx.bus.on('doc:changed', syncHistory, { feature: 'history' });
+    ctx.bus.on('draft:changed', syncHistory, { feature: 'history' });
     syncHistory();
-    ctx.keys.register('ctrl+z', () => store.undo(), { feature: 'history', description: 'Hoàn tác' });
+    ctx.keys.register('ctrl+z', undo, { feature: 'history', description: 'Hoàn tác' });
     ctx.keys.register('ctrl+y', () => store.redo(), { feature: 'history', description: 'Làm lại' });
     ctx.keys.register('ctrl+shift+z', () => store.redo(), { feature: 'history', description: 'Làm lại' });
   },

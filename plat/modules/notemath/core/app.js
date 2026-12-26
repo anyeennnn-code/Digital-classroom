@@ -42,6 +42,8 @@ async function startApp(root = document, { moduleIds = [], isVisible = () => tru
 
   registry = createRegistry({ bus, store, logger, settings, i18n, ext: { ui, tools, renderers, keys, canvas } });
 
+  // bấm nút bằng chuột, ngón tay xong thì trả tiêu điểm cho trang: phím Space kéo trang chứ không bấm lại nút vừa dùng (bấm bằng bàn phím: detail = 0, giữ nguyên)
+  (root.addEventListener ? root : document).addEventListener('click', (e) => { const b = e.detail > 0 && e.target.closest?.('button'); if (b && !b.closest('.nm-dock,dialog')) b.blur(); }, true);
   document.addEventListener('keydown', (e) => { if (isVisible()) keys.handle(e); });
   window.addEventListener('error', (e) => logger.child('window').error(e.message || 'Lỗi không rõ'));
   window.addEventListener('unhandledrejection', (e) => logger.child('window').error(String(e.reason?.message ?? e.reason)));
@@ -57,6 +59,8 @@ async function startApp(root = document, { moduleIds = [], isVisible = () => tru
     }
   }
   await registry.initAll();
+  // mở lại sổ đang viết dở (bản khôi phục của phân hệ Sổ) trước khi nơi khác chèn nội dung vào trang
+  if (registry.commands.has('notebook.restore')) await Promise.race([registry.commands.execute('notebook.restore'), new Promise((r) => setTimeout(r, 8000))]);
 
   const coreUI = ui.forModule('core', registry.helpersFor('core'));
   setupDiagnostics({ ui, coreUI, registry, logger, bus, i18n });
