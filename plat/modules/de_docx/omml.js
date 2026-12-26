@@ -34,6 +34,10 @@ const isMo=(n,s)=>n&&n.tag==='mo'&&(s==null||text(n).trim()===s);
 const NARY='∫∬∭∮∯∰∑∏∐⋃⋂⋁⋀⨁⨂', INT='∫∬∭∮∯∰';
 const FUNCS=/^(lim|max|min|sup|inf|limsup|liminf)$/;
 const REL='=<>≤≥≠≈≡∼≃≅∝∈∉⊂⊃⊆⊇→⇒⇔⟹⟺,;';
+/** mũi tên thuận nghịch của \\ce{… <=> …}: MathJax ghép từ hai nửa mũi tên ⇀ ↽ chồng lên nhau, coi là một kí hiệu ⇌ */
+const vis=n=>n.text!=null?n.text:n.tag==='mphantom'?'':(n.kids||[]).map(vis).join('');
+function reversible(n){ if(!n||n.tag!=='mrow') return false; const s=vis(n).replace(/[\s\u00A0\u2061-\u2064]/g,''); return s.indexOf('↽')>=0&&s.indexOf('⇀')>=0&&/^[↽⇀−\-]+$/.test(s); }
+O.reversible=reversible;
 /** bỏ lớp bọc không mang nghĩa (mstyle, mpadded, mrow có một con, TeXAtom) để nhận ra phần gốc là ∫, lim… */
 function core(n){ while(n&&n.tag&&(n.tag==='mstyle'||n.tag==='mpadded'||n.tag==='mrow'||n.tag==='semantics')&&els(n).length===1) n=els(n)[0]; return n; }
 const naryChr=n=>{ const c=core(n); if(c&&c.tag==='mo'){ const s=text(c).trim(); if(s.length===1&&NARY.indexOf(s)>=0) return s; } return null; };
@@ -92,7 +96,7 @@ function under(n){ const [base,u]=els(n); const c=core(u), s=c&&c.tag==='mo'?tex
   if(s==='_'||s==='―'||s==='¯'||s==='̲') return '<m:bar><m:barPr><m:pos m:val="bot"/></m:barPr>'+E(node(base))+'</m:bar>';
   if(funcName(base)) return limFunc(n,[]);
   return '<m:limLow>'+E(node(base))+wrap('lim',node(u))+'</m:limLow>'; }
-function node(n,o){ o=o||{}; if(n.text!=null) return run(n.text);
+function node(n,o){ o=o||{}; if(n.text!=null) return run(n.text); if(reversible(n)) return run('⇌');
   const k=els(n);
   switch(n.tag){
     case 'math': case 'mrow': case 'mstyle': case 'mpadded': case 'mtd': {

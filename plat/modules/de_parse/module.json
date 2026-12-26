@@ -6,7 +6,8 @@
     "view": null,
     "html": null,
     "files": [
-        "parse.js"
+        "parse.js",
+        "html.js"
     ],
     "deps": [
         "core",

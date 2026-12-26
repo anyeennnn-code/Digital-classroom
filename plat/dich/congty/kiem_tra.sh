@@ -18,7 +18,7 @@ H="$(dau khong-co-tep-nay.html)"; ket "Tệp không có trả 404" "$(co "$H" '^
 
 N=0; L=0
 while read -r h f; do N=$((N+1)); g="$("${C[@]}" "$U/${f#trang/}" | sha256sum | cut -d' ' -f1)"; [ "$g" = "$h" ] || { L=$((L+1)); echo "      khác: $f"; }
-done < <(grep -E ' +trang/([^/]+|emu/[^/]+/[^/]+|pdfjs/[^/]+)$' "$HERE/SHA256SUMS.txt")
+done < <(grep -E ' +trang/([^/]+|emu/[^/]+/[^/]+|pdfjs/[^/]+|mathjax/[^/]+)$' "$HERE/SHA256SUMS.txt")
 ket "$N tệp chính trên máy chủ trùng mã băm với gói" "$([ "$L" = 0 ] && [ "$N" -gt 0 ] && echo 1 || echo 0)" "($L tệp khác)"
 
 T='{"website":"kiem-tra","items":[]}'
