@@ -456,7 +456,7 @@ Mã khung ở `ban-chot/gdm/`: chuyển chỗ các nút, ô có sẵn và **gi�
 | Điện thoại | Đầu trang một hàng; Thư viện sổ, Lưu, ToánPad, Máy tính nằm trong nút “⋯” |
 | Vùng giấy, laser, quay bài giảng, thước, compa | Giấy và nét vẽ không đổi, chỉ đổi vỏ nút |
 
-Phông viết tay tải từ Google Fonts; không có mạng thì dùng phông viết tay có sẵn trên máy. Để chữ trong sổ không đổi dáng giữa các máy, đợt 6 nên lưu hai phông này cùng trang.
+Ba phông của sổ (Playpen Sans, Playwrite VN, IBM Plex Sans) lưu cùng trang ở `plat/modules/notemath/phong-so/` từ đợt 6, nên chữ trong sổ không đổi dáng giữa các máy và không cần mạng.
 
 ### 8.2. Soạn đề
 

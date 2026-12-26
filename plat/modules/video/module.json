@@ -8,6 +8,7 @@
     "files": [
         "store.js",
         "video.js",
+        "bo_cuc.js",
         "en.js"
     ],
     "deps": [

@@ -32,10 +32,12 @@ const MOCK = () => {
   const cards = () => p.$$eval('#vdList .vcard', (L) => L.map((c) => ({ t: c.querySelector('b').textContent, vid: !!c.querySelector('video'), src: (c.querySelector('video') || {}).src || '' })));
   check('Giáo viên (có quyền sửa): hiện ô Thêm video và ô tải tệp', await p.evaluate(() => !document.getElementById('vaBox').hidden && !document.getElementById('vaFileRow').hidden));
   await p.evaluate(() => { document.getElementById('vaBox').open = true; });
+  const dongHop = async () => { if (process.env.MOI) await p.evaluate(() => { document.getElementById('vaBox').open = false; }); await p.waitForTimeout(50); };
+  const moHop = () => p.evaluate(() => { document.getElementById('vaBox').open = true; }); // giao diện mới: biểu mẫu nằm trong hộp thoại, lưu xong thì hộp đóng
   const file = (name, type, mb) => ({ name, mimeType: type, buffer: Buffer.alloc(Math.round(mb * 1048576), 1) });
 
   // tệp .mov bị từ chối trước khi tải lên
-  await p.fill('#vaT', 'Bài mov'); await p.setInputFiles('#vaFile', file('clip.mov', 'video/quicktime', 0.1));
+  await moHop(); await p.waitForTimeout(50); await p.fill('#vaT', 'Bài mov'); await p.setInputFiles('#vaFile', file('clip.mov', 'video/quicktime', 0.1));
   check('Chọn tệp .mov: báo ngay chỉ nhận MP4/WebM', /MP4 hoặc WebM/.test(await msg()));
   await p.click('#vaGo'); await p.waitForTimeout(100);
   check('Bấm Thêm với tệp .mov: không gọi tải lên, báo lỗi tiếng Việt', (await p.evaluate(() => __V.uploads.length)) === 0 && /MP4 hoặc WebM/.test(await msg()));
@@ -43,7 +45,7 @@ const MOCK = () => {
   check('Tệp 21 MB: báo vượt 20 MB, có dung lượng tệp', /20 MB/.test(await msg()) && /21/.test(await msg()));
 
   // tệp hợp lệ, trình duyệt không cho biết loại (type rỗng) → đoán theo đuôi
-  await p.fill('#vaT', 'Phương trình mũ'); await p.setInputFiles('#vaFile', file('bai1.mp4', '', 0.2));
+  await moHop(); await p.waitForTimeout(50); await p.fill('#vaT', 'Phương trình mũ'); await p.setInputFiles('#vaFile', file('bai1.mp4', '', 0.2));
   await p.click('#vaGo'); await p.waitForTimeout(250);
   const up1 = await p.evaluate(() => __V.uploads[0]);
   check('Tệp .mp4 không có loại: tải lên với type video/mp4', up1 && up1.type === 'video/mp4', JSON.stringify(up1));
@@ -52,37 +54,37 @@ const MOCK = () => {
   check('Thông báo đã thêm, biểu mẫu được xóa', /Đã thêm/.test(await msg()) && (await p.inputValue('#vaT')) === '');
 
   // thêm bằng liên kết
-  await p.fill('#vaT', 'Định luật Ohm'); await p.fill('#vaU', 'https://www.youtube.com/watch?v=abc'); await p.click('#vaGo'); await p.waitForTimeout(200);
+  await moHop(); await p.waitForTimeout(50); await p.fill('#vaT', 'Định luật Ohm'); await p.fill('#vaU', 'https://www.youtube.com/watch?v=abc'); await p.click('#vaGo'); await p.waitForTimeout(200);
   c = await cards(); check('Thêm video bằng liên kết', c.length === 2 && c.some((x) => x.t === 'Định luật Ohm' && !x.vid));
 
   // lỗi kho đầy: báo tiếng Việt
-  await p.fill('#vaT', 'Bài lỗi'); await p.setInputFiles('#vaFile', file('b.webm', 'video/webm', 0.1)); await p.evaluate(() => { window.__failNext = true; });
+  await moHop(); await p.waitForTimeout(50); await p.fill('#vaT', 'Bài lỗi'); await p.setInputFiles('#vaFile', file('b.webm', 'video/webm', 0.1)); await p.evaluate(() => { window.__failNext = true; });
   await p.click('#vaGo'); await p.waitForTimeout(200);
   check('Kho đầy (quota_or_state): báo “Kho lưu trữ của trang đã đầy”', /Kho lưu trữ của trang đã đầy/.test(await msg()), await msg());
   await p.evaluate(() => { document.getElementById('vaT').value = ''; document.getElementById('vaFile').value = ''; });
 
   // sửa video đã lưu: đổi tên, môn, mô tả (giữ nguyên tệp)
   const id1 = await p.evaluate(() => [...__V.rows.entries()].find(([, d]) => d.title === 'Phương trình mũ')[0]);
-  await p.click(`[data-vedit="${id1}"]`); await p.waitForTimeout(100);
+  await dongHop(); await p.click(`[data-vedit="${id1}"]`); await p.waitForTimeout(50); await p.waitForTimeout(100);
   check('Bấm Sửa: biểu mẫu điền sẵn, nút thành Lưu thay đổi, có Hủy sửa', (await p.inputValue('#vaT')) === 'Phương trình mũ' && (await p.textContent('#vaGo')) === 'Lưu thay đổi' && !(await p.evaluate(() => document.getElementById('vaCancel').hidden)));
-  await p.fill('#vaT', 'Phương trình mũ cơ bản'); await p.selectOption('#vaS', 'Toán'); await p.fill('#vaG', '11'); await p.fill('#vaD', 'Bài 1, 12 phút');
+  await moHop(); await p.waitForTimeout(50); await p.fill('#vaT', 'Phương trình mũ cơ bản'); await p.selectOption('#vaS', 'Toán'); await p.fill('#vaG', '11'); await p.fill('#vaD', 'Bài 1, 12 phút');
   await p.click('#vaGo'); await p.waitForTimeout(200);
   let r1 = await p.evaluate((id) => __V.rows.get(id), id1);
   check('Lưu thay đổi: cùng dòng, đổi tên, lớp, mô tả, giữ nguyên tệp', r1.title === 'Phương trình mũ cơ bản' && r1.grade === '11' && r1.desc === 'Bài 1, 12 phút' && r1.assetId === up1.id && (await p.evaluate(() => __V.rows.size)) === 2, JSON.stringify(r1));
   check('Sau khi lưu: biểu mẫu về Thêm video', (await p.textContent('#vaGo')) === 'Thêm vào thư viện' && /Đã lưu/.test(await msg()));
 
   // thay tệp: tệp mới tải lên, tệp cũ bị xóa khỏi kho
-  await p.click(`[data-vedit="${id1}"]`); await p.setInputFiles('#vaFile', file('bai1b.webm', 'video/webm', 0.1)); await p.click('#vaGo'); await p.waitForTimeout(250);
+  await dongHop(); await p.click(`[data-vedit="${id1}"]`); await p.waitForTimeout(50); await p.setInputFiles('#vaFile', file('bai1b.webm', 'video/webm', 0.1)); await p.click('#vaGo'); await p.waitForTimeout(250);
   r1 = await p.evaluate((id) => __V.rows.get(id), id1); const st = await p.evaluate(() => ({ up: __V.uploads.length, del: __V.deleted }));
   check('Thay tệp: dòng trỏ tới tệp mới, tệp cũ được xóa khỏi kho', r1.assetId !== up1.id && st.del.includes(up1.id), JSON.stringify([r1, st]));
 
   // đổi tệp sang liên kết
-  const a2 = r1.assetId; await p.click(`[data-vedit="${id1}"]`); await p.fill('#vaU', 'https://youtu.be/xyz'); await p.click('#vaGo'); await p.waitForTimeout(200);
+  const a2 = r1.assetId; await dongHop(); await p.click(`[data-vedit="${id1}"]`); await p.waitForTimeout(50); await p.fill('#vaU', 'https://youtu.be/xyz'); await p.click('#vaGo'); await p.waitForTimeout(200);
   r1 = await p.evaluate((id) => __V.rows.get(id), id1);
   check('Đổi tệp sang liên kết: assetId rỗng, tệp cũ được xóa', r1.url === 'https://youtu.be/xyz' && !r1.assetId && (await p.evaluate((a) => __V.deleted.includes(a), a2)));
 
   // hủy sửa
-  await p.click(`[data-vedit="${id1}"]`); await p.fill('#vaT', 'đổi rồi hủy'); await p.click('#vaCancel');
+  await dongHop(); await p.click(`[data-vedit="${id1}"]`); await p.waitForTimeout(50); await p.fill('#vaT', 'đổi rồi hủy'); await p.click('#vaCancel');
   check('Hủy sửa: không lưu, biểu mẫu trống', (await p.inputValue('#vaT')) === '' && (await p.evaluate((id) => __V.rows.get(id).title, id1)) === 'Phương trình mũ cơ bản');
 
   // xóa (bấm hai lần)

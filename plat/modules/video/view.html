@@ -14,6 +14,44 @@
 .vcard.editing{outline:2px solid var(--accent);outline-offset:-2px}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
 .form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+/* ===== Giao diện mới, mục 8.6 (đợt 6) ===== */
+html.gdm #v-video.vd-dm .grid2>.card:first-child{display:none}
+html.gdm #v-video.vd-dm .grid2{display:block}
+html.gdm #v-video.vd-dm:not(.vd-bai) .grid2,html.gdm #v-video.vd-bai :is(.vd-ds,.vd-ds~.card){display:none}
+.vd-ds h2{margin:4px 6px 12px;font-size:20px;font-weight:600;color:var(--title)}
+html.gdm .vd-im{position:relative;background:var(--surface)}
+.vd-im canvas{display:block;width:100%;aspect-ratio:16/9;transition:transform .35s}
+.gc-cd:hover .vd-im canvas{transform:scale(1.04)}
+.vd-pl{position:absolute;right:10px;bottom:10px;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--nut);color:#fff;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 6px 16px var(--sh)}
+html.gdm .gc-tg .vd-mon{background:#BE185D}
+html.gdm #v-video .player{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;padding:12px}
+html.gdm #v-video #lsCv{height:auto;width:min(100%,calc((100vh - 124px)*16/9));justify-self:center;align-self:start;border-radius:14px}
+.vd-ph{display:flex;flex-direction:column;gap:12px;min-width:0}
+.vd-ph h3{font-size:19px;line-height:1.35;color:var(--title)}
+html.gdm #v-video .vd-ph>.row:first-child{display:none}
+html.gdm #v-video #lsStep{font-size:16px;font-weight:600;color:var(--title)}
+html.gdm #v-video #lsCap{flex:1;margin:0;padding:14px 16px;border-radius:16px;background:var(--accent-soft);color:var(--ink);font-size:19px}
+html.gdm #v-video #lsBar i{height:12px;background:var(--line2)}
+html.gdm #v-video #lsBar i:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+html.gdm #v-video #lsPlay{order:-1;flex:1 1 100%;min-height:50px;font-size:17px;justify-content:center}
+html.gdm #v-video :is(#lsPrev,#lsNext){flex:1 1 44%;justify-content:center}
+html.gdm #v-video label[for=lsSpeed]{margin-left:0!important;color:var(--ink);font-size:15px}
+html.gdm #main>#v-video.vd-bai>.vhead{flex-wrap:nowrap}
+.vd-ds h2 small{font-size:16px;font-weight:400;color:var(--ink)}
+.vd-dau{align-items:center}.vd-dau h3{margin-right:auto;font-size:20px;color:var(--title)}
+html.gdm #v-video .vgrid{gap:18px}
+html.gdm #v-video .vcard{border:1px solid var(--rim2);border-radius:22px;background:var(--raise);box-shadow:0 6px 16px var(--sh)}
+html.gdm #v-video .vthumb{font-size:15px}
+html.gdm #v-video .vbody b{font-size:17px;color:var(--title)}
+html.gdm #main #v-video .vbody .btn{min-height:38px;font-size:14.5px}
+html.gdm #main #v-video [data-vdel]{background:var(--do);border-color:#BE1B1B;color:#fff}
+html.gdm .vd-hop summary{display:none}
+html.gdm .vd-hop .form{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+html.gdm .vd-hop .form label{font-size:15px;color:var(--ink)}
+html.gdm .vd-hop .form input{min-height:44px;border:1.5px solid var(--line2);border-radius:14px;background:var(--raise);color:var(--ink);padding:8px 13px;font-size:16px}
+html.gdm .vd-hop .hint{font-size:14px;color:var(--ink)}
+html.gdm #main .vd-hop .vd-dong{background:var(--do);border-color:#BE1B1B;color:#fff}
+@media(max-width:1000px){html.gdm #v-video .player{grid-template-columns:minmax(0,1fr)}html.gdm #v-video #lsCv{width:100%}}
 </style>
 <section class="view" id="v-video" hidden>
   <div class="vhead"><div><h1>Video, bài mẫu</h1><p>Bài giảng mẫu trình bày từng bước bằng hình động, xem được ngay; thư viện video để giáo viên gắn bài giảng quay sẵn.</p></div></div>

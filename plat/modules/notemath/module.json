@@ -19,6 +19,8 @@
         "core/history.js",
         "core/files.js",
         "core/registry.js",
+        "core/fonts.js",
+        "core/pointer.js",
         "core/ui.js",
         "core/renderers.js",
         "core/tools.js",
@@ -27,7 +29,11 @@
         "core/diagnostics.js",
         "core/app.js",
         "start.js",
+        "bo_cuc.js",
         "en.js"
+    ],
+    "kem": [
+        "phong-so"
     ],
     "deps": [
         "core"

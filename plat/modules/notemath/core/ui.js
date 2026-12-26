@@ -8,7 +8,7 @@ NM.def('core/ui', function (__req, __exp) {
    Chuỗi chữ chứa một trong các ký tự dưới đây được h() tự đổi thành hình vẽ; emoji khác (ví dụ sticker) giữ nguyên. */
 const ICON_PATHS = {
   '📄': 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',
-  '🧠': 'M9 9h6v6H9zM2 3h5v4H2zM17 3h5v4h-5zM2 17h5v4H2zM17 17h5v4h-5zM9 10L7 7M15 10l2-3M9 14l-2 3M15 14l2 3',
+  '🧠': !__req('core/fonts').MOI ? 'M9 9h6v6H9zM2 3h5v4H2zM17 3h5v4h-5zM2 17h5v4H2zM17 17h5v4h-5zM9 10L7 7M15 10l2-3M9 14l-2 3M15 14l2 3' : 'M9 9.5h6v5H9zM2.5 4h5v4h-5zM16.5 4h5v4h-5zM2.5 16h5v4h-5zM16.5 16h5v4h-5zM7.5 6L10 9.5M16.5 6L14 9.5M7.5 18L10 14.5M16.5 18L14 14.5',
   '➕': 'M12 5v14M5 12h14',
   '🪣': 'M5 9l7-6 7 6-7 7zM19 13c1 2 2 3 2 4a2 2 0 0 1-4 0c0-1 1-2 2-4M5 9v3',
   '🩺': 'M3 12h4l2-5 4 10 2-5h6',
@@ -42,6 +42,8 @@ const ICON_PATHS = {
   '📴': 'M2 8a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01M3 3l18 18',
   '☝': 'M10 11V4a1.5 1.5 0 0 1 3 0v8M13 12h3a3 3 0 0 1 3 3v1a6 6 0 0 1-6 6h-1a5 5 0 0 1-4.5-3L6 15a1.5 1.5 0 0 1 2.5-1.5L10 15',
 };
+/* biểu tượng công cụ cùng một kiểu nét (chỉ dùng cho nút trên thanh công cụ) */
+const TOOL_PATHS = !__req('core/fonts').MOI ? {} : {"┄": "M3 18L7.5 13.500M10.500 10.500L14 7M17 4.500L20 2M4 22h16", "✎": "M5 19l1-4L16 5l3 3L9 18zM14 7l3 3M12 21h1M16 21h1M20 21h.01", "𝐓": "M5 7V4h14v3M12 4v16M9 20h6", "↗": "M5 19L19 5M10 5h9v9", "⊞": "M4 4h16v16H4zM4 10h16M4 15h16M10 4v16", "⬚": "M5 3l14 8-6 2-3 6z", "↕": "M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4M3 12h5M16 12h5", "↶": "M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3", "↷": "M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3", "▦": "M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16", "⤢": "M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5", "−": "M5 12h14", "➖": "M5 12h14"};
 const ICON_RE = new RegExp('(' + Object.keys(ICON_PATHS).map((k) => k.replace(/️/g, '')).join('|') + ')\\uFE0F?', 'g');
 function svgIcon(ch) {
   const ns = 'http://www.w3.org/2000/svg';
@@ -130,6 +132,7 @@ function createUI({ root, bus, i18n, settings, isActive, moduleName }) {
 
   function addButton(owner, o) {
     const icon = h('span', { class: 'tb-icon', text: o.icon || '•' });
+    if (TOOL_PATHS[o.icon]) { icon.textContent = ''; const s = svgIcon('✋'); s.firstChild.setAttribute('d', TOOL_PATHS[o.icon]); icon.append(s); }
     const label = h('span', { class: 'tb-text' });
     const el = h('button', { class: 'tb-btn' + (o.wide ? ' wide' : ''), type: 'button', dataset: { id: `${owner}.${o.id}` } }, icon, label);
     if (o.onClick) el.addEventListener('click', (e) => o.onClick(e));

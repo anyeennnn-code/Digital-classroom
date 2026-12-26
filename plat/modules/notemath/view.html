@@ -386,6 +386,187 @@ html.gdm #nmDockCalc #v-may-tinh .emuwrap{flex:1;min-height:0;grid-template-rows
 html.gdm #nmDockCalc #v-may-tinh #emuHost{min-height:0;box-shadow:none}
 html.gdm #nmDockCalc #v-may-tinh #emuFrame{height:100%;min-height:0}
 html.gdm #nmDockCalc #v-may-tinh #emuFix{max-height:45%;overflow:auto;flex:none}
+/* ===== Giao diện mới, mục 8.1 (đợt 6): bốn thẻ công cụ, nút có tên, bút đã lưu, trang cao vừa màn hình ===== */
+@font-face{font-family:"Playpen Sans";font-weight:400;font-display:swap;src:url(phong-so/playpen-math-400.woff2) format("woff2");unicode-range:U+302,U+307,U+391-3A9,U+3B1-3C9,U+2071,U+2074,U+2126,U+2202,U+2206,U+220F,U+2211,U+2219-221E,U+222B,U+2248,U+2260,U+2264-2265}
+@font-face{font-family:"Playpen Sans";font-weight:700;font-display:swap;src:url(phong-so/playpen-math-700.woff2) format("woff2");unicode-range:U+302,U+307,U+391-3A9,U+3B1-3C9,U+2071,U+2074,U+2126,U+2202,U+2206,U+220F,U+2211,U+2219-221E,U+222B,U+2248,U+2260,U+2264-2265}
+@font-face{font-family:"Playpen Sans";font-weight:400;font-display:swap;src:url(phong-so/playpen-vietnamese-400.woff2) format("woff2");unicode-range:U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+300-301,U+303-304,U+308-309,U+323,U+329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Playpen Sans";font-weight:700;font-display:swap;src:url(phong-so/playpen-vietnamese-700.woff2) format("woff2");unicode-range:U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+300-301,U+303-304,U+308-309,U+323,U+329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Playpen Sans";font-weight:400;font-display:swap;src:url(phong-so/playpen-latin-400.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2009,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2032-2033,U+20AC,U+2212}
+@font-face{font-family:"Playpen Sans";font-weight:700;font-display:swap;src:url(phong-so/playpen-latin-700.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2009,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2032-2033,U+20AC,U+2212}
+@font-face{font-family:"Playwrite VN";font-weight:400;font-display:swap;src:url(phong-so/playwrite-extra-400.woff2) format("woff2");unicode-range:U+100-130,U+132-148,U+14A-151,U+154-17E,U+1A0-1A1,U+1AF-1B0,U+302,U+306-307,U+31B,U+1E80-1E85,U+1EA0-1EF9,U+220F,U+222B,U+2248,U+2260,U+2264-2265}
+@font-face{font-family:"Playwrite VN";font-weight:400;font-display:swap;src:url(phong-so/playwrite-latin-400.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308-309,U+323,U+2009,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2032-2033,U+20AC,U+2212}
+@font-face{font-family:"So In";font-weight:400;font-display:swap;src:url(phong-so/plex-vietnamese-400.woff2) format("woff2");unicode-range:U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+300-301,U+303-304,U+308-309,U+323,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"So In";font-weight:700;font-display:swap;src:url(phong-so/plex-vietnamese-700.woff2) format("woff2");unicode-range:U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+300-301,U+303-304,U+308-309,U+323,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"So In";font-weight:400;font-display:swap;src:url(phong-so/plex-latin-400.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2013-2014,U+2018-201E,U+2022,U+2026,U+20AC,U+2212}
+@font-face{font-family:"So In";font-weight:700;font-display:swap;src:url(phong-so/plex-latin-700.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2013-2014,U+2018-201E,U+2022,U+2026,U+20AC,U+2212}
+html.gdm #v-notemath .nm-an{display:none!important}
+html.gdm #v-notemath .nm-app{height:auto;min-height:0;border:1px solid var(--rim2);border-radius:20px;background:var(--work);box-shadow:0 8px 22px var(--sh);font-size:15px}
+@media(min-width:901px){
+html.gdm #main>#v-notemath:not([hidden]):not(.de-board){display:flex;flex-direction:column;height:100vh}
+html.gdm #main>#v-notemath:not(.de-board)>.nm-split{flex:1 1 0;min-height:0}
+html.gdm #v-notemath .nm-dock{height:auto;min-height:0}
+html.gdm main.de-split>#v-notemath:not([hidden]){display:flex;flex-direction:column;height:calc(100vh - 16px)}
+html.gdm main.de-split>#v-notemath>.vhead{flex:none}
+html.gdm main.de-split>#v-notemath>.nm-split{flex:1 1 0;min-height:0}
+}
+@media(max-width:900px){
+html.gdm #v-notemath .nm-app{height:calc(100dvh - 160px);min-height:440px}
+}
+/* thanh công cụ */
+html.gdm #v-notemath #nm-toolbar{align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--surface)!important}
+html.gdm #v-notemath .tb-label,html.gdm #v-notemath .tb-text{display:none}
+html.gdm #v-notemath .tb-group{margin:0;padding:0 7px 0 0;border-right:1px solid var(--line)}
+html.gdm #v-notemath .tb-group[data-module=edit]{order:7;margin-left:auto}
+html.gdm #v-notemath .tb-group[data-module=notebook]{order:8;border-right:0;padding-right:0}
+html.gdm #v-notemath .tb-group[data-module=core]{order:6;margin-left:0}
+html.gdm #v-notemath #nm-toolbar:is([data-the=trang],[data-the=tep]) .tb-group[data-module=notebook]{order:0;border-right:1px solid var(--line);padding-right:7px}
+html.gdm #v-notemath #nm-toolbar:is([data-the=trang],[data-the=tep]) .tb-group[data-module=edit]{margin-left:0}
+html.gdm #v-notemath .tb-items{gap:3px}
+html.gdm #v-notemath .tb-btn[data-id="notebook.sample"]{order:1}
+html.gdm #v-notemath .tb-btn:is([data-id^="notebook.zoom"],[data-id="notebook.fit"],[data-id="notebook.hand"]){order:2}
+html.gdm #v-notemath .tb-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:52px;height:52px;padding:4px 5px 3px;border:0!important;border-radius:14px!important;background:var(--panel)!important;color:var(--title)!important;box-shadow:none!important;font:500 12.5px/1.15 var(--f-body);transition:background .18s,color .18s}
+html.gdm #v-notemath .tb-btn[hidden]{display:none}
+html.gdm #v-notemath .tb-btn::after{content:attr(data-s);white-space:nowrap}
+html.gdm #v-notemath .tb-btn .tb-icon{display:inline-flex;align-items:center;justify-content:center;height:22px;font-size:17px}
+html.gdm #v-notemath .tb-btn .nm-ico{width:21px;height:21px;vertical-align:0}
+html.gdm #v-notemath .tb-btn.wide .tb-icon{font-size:13.5px;font-weight:600}
+html.gdm #v-notemath .tb-btn:hover:not(:disabled){background:var(--accent-soft)!important}
+html.gdm #v-notemath .tb-btn.active,html.gdm #v-notemath .tb-btn.on{background:var(--nut)!important;color:#fff!important}
+html.gdm #v-notemath .tb-btn:disabled{opacity:1;color:var(--muted)!important;background:none!important}
+html.gdm #v-notemath .tb-btn:focus-visible{outline:3px solid var(--focus);outline-offset:-1px}
+/* thanh tùy chọn, bút đã lưu */
+html.gdm #v-notemath #nm-tool-options{height:auto;min-height:64px;gap:4px;padding:3px 8px;background:var(--panel)!important;box-shadow:inset 0 -1px 0 var(--line)}
+html.gdm #v-notemath #nm-tool-options[hidden]{display:none}
+html.gdm #v-notemath #nm-tool-options button.btn{min-height:36px;padding:0 8px;font-size:13.5px;font-weight:500;color:var(--ink)!important;background:var(--raise)!important;box-shadow:0 0 0 1px var(--line2)!important}
+html.gdm #v-notemath #nm-tool-options button.btn:hover{background:var(--accent-soft)!important}
+html.gdm #v-notemath #nm-tool-options button.btn:is(.on,.active,[aria-pressed="true"]){background:var(--nut)!important;color:#fff!important;font-weight:600;box-shadow:0 3px 8px var(--sh)!important}
+html.gdm #v-notemath .opt-label{font-size:14px;color:var(--ink)!important;font-weight:400!important}
+html.gdm #v-notemath .opt-hint{font-size:14.5px;font-style:normal;color:var(--ink)}
+html.gdm #v-notemath #nm-tool-options:has(button,select,input) .opt-hint,html.gdm #v-notemath #nm-tool-options:has(.pen-slot) .opt-label{display:none}
+html.gdm #v-notemath #nm-tool-options:not(:has(button,select,input)){min-height:44px}
+html.gdm #v-notemath .opt-sep{background:var(--line2);margin:0 2px}
+html.gdm #v-notemath .dot{width:26px;height:26px;border:3px solid var(--raise);outline:1px solid var(--line2)}
+html.gdm #v-notemath .dot.sel{outline:2.5px solid var(--accent);outline-offset:0}
+html.gdm #v-notemath .size-dot{width:34px;height:34px;border-radius:10px;border-color:var(--line2);background:var(--raise)}
+html.gdm #v-notemath .size-dot.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+html.gdm #v-notemath .color-pick input{width:34px;height:32px;border-radius:9px;border-color:var(--line2)}
+html.gdm #v-notemath #nm-tool-options .pen-slot{justify-content:flex-end;gap:0;min-width:52px;height:58px;padding:0 1px 2px;overflow:hidden;border:0;border-radius:12px!important;background:none!important;color:var(--ink)}
+html.gdm #v-notemath #nm-tool-options .pen-slot small{font-size:13px;line-height:1.1}
+html.gdm #v-notemath #nm-tool-options .pen-slot:hover{background:var(--accent-soft)!important}
+html.gdm #v-notemath #nm-tool-options .pen-slot.sel{background:var(--raise)!important;box-shadow:inset 0 0 0 2.5px var(--accent)!important}
+#v-notemath .pen-art{display:block;height:39px;transform:translateY(3px);transition:transform .16s}
+#v-notemath .pen-art svg{display:block}
+#v-notemath .pen-slot:is(.sel,:hover) .pen-art{transform:none}
+html.gdm.gdm-d #v-notemath .pen-art{background:#EAF2FA;border-radius:9px}
+html.gdm #v-notemath #nm-tool-options input[type=range]{width:110px}
+/* vùng giấy, trang, sheet, trạng thái */
+html.gdm #v-notemath #nm-workspace,html.gdm #v-notemath #nm-stage{background:var(--work)}
+html.gdm #v-notemath :is(#nm-bar-top,#nm-bar-bottom){padding:5px 10px;gap:6px;border:0;background:var(--panel)}
+html.gdm #v-notemath :is(#nm-bar-top,#nm-bar-bottom) .nm-tab{min-height:32px;padding:4px 14px;border:0!important;border-radius:999px!important;background:var(--raise);color:var(--ink);font-size:14px;font-weight:500;box-shadow:0 0 0 1px var(--line2)}
+html.gdm #v-notemath :is(#nm-bar-top,#nm-bar-bottom) .nm-tab.on{background:var(--nut);color:#fff;font-weight:600;box-shadow:0 3px 8px var(--sh)}
+html.gdm #v-notemath :is(#nm-bar-top,#nm-bar-bottom) .nm-tab .x{display:grid;place-items:center;width:22px;height:22px;margin-right:-8px;border-radius:50%;color:inherit;font-size:16px}
+html.gdm #v-notemath :is(#nm-bar-top,#nm-bar-bottom) .nm-tab .x:hover{background:#BE1B1B;color:#fff}
+html.gdm #v-notemath #nm-statusbar{font-size:14px;background:var(--panel);border:0;padding:4px 12px;color:var(--ink)}
+html.gdm #v-notemath .status-item{color:var(--ink)}
+@media(min-width:901px){
+html.gdm #v-notemath #nm-statusbar{position:relative;z-index:2;align-self:flex-end;max-width:60%;margin-top:-42px;height:42px;background:none}
+html.gdm #v-notemath #nm-status-left{display:none}
+html.gdm #v-notemath #nm-bar-bottom{min-height:42px}
+}
+html.gdm #v-notemath #nm-toasts{bottom:64px}
+@media(max-width:900px){
+html.gdm #v-notemath #nm-status-left{display:none}
+html.gdm #v-notemath #nm-status-right{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+}
+html.gdm #v-notemath .hsx{scrollbar-width:none}
+html.gdm #v-notemath .toast{border-radius:999px;padding:11px 20px;font-size:15px}
+html.gdm #v-notemath .toast:not(.success):not(.error):not(.warn){background:#052C55}
+/* bảng bên phải, bên trái */
+html.gdm #v-notemath .panel-head{padding:10px 12px;border-bottom:1px solid var(--line)}
+html.gdm #v-notemath .panel-head h3{font-size:17px;font-weight:600;color:var(--title)}
+html.gdm #v-notemath .panel-head .icon-btn{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--do);color:#fff;font-size:20px;line-height:1}
+html.gdm #v-notemath .panel-head .icon-btn:hover{background:#A31414}
+html.gdm #v-notemath .panel-body{font-size:15px}
+html.gdm #v-notemath .panel-body .input,html.gdm #v-notemath .panel-body textarea{min-height:42px;border:1.5px solid var(--line2);border-radius:14px;padding:7px 12px;background:var(--raise);font-size:15px}
+html.gdm #v-notemath .panel-body .btn.icon{min-width:38px;min-height:38px;padding:0 8px;border-radius:12px}
+html.gdm #v-notemath .panel-body .btn.small{min-height:36px;padding:0 12px;font-size:14px}
+html.gdm #v-notemath .panel-body .btn.primary{background:var(--nut);border-color:#0B5CA8;color:#fff;font-weight:600}
+html.gdm #v-notemath .panel-body .btn.on{background:var(--nut);color:#fff}
+html.gdm #v-notemath .panel-body .btn.danger{background:var(--do);border-color:#BE1B1B;color:#fff}
+html.gdm #v-notemath .chip{min-height:34px;padding:4px 13px;border-radius:999px;border-color:var(--line2);background:var(--raise);font-size:14px}
+html.gdm #v-notemath .chip.on{background:var(--nut)!important;color:#fff!important;border-color:#0B5CA8!important}
+html.gdm #v-notemath :is(.hint,.lib-meta,.diag-summary,.diag-title small,.diag-features small,.fx-label,.field>span,.page-thumb,.badge,.diag-features,.diag-tests,.btn-toggles,.diag-errors){font-size:14px}
+html.gdm #v-notemath .fx-sec{font-size:14.5px;letter-spacing:0;text-transform:none;color:var(--title)}
+html.gdm #v-notemath .fx-grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:7px}
+html.gdm #v-notemath .fx-sym{min-height:62px;border-radius:12px;border-color:var(--line2);background:var(--raise)}
+html.gdm #v-notemath .fx-glyph{font-size:19px}
+html.gdm #v-notemath .fx-name{font-size:13px;color:var(--ink)}
+html.gdm #v-notemath .lib-card{padding:7px;border-radius:16px;border-color:var(--line2);background:var(--raise)}
+html.gdm #v-notemath .lib-card.current{box-shadow:0 0 0 2px var(--accent)}
+html.gdm #v-notemath .lib-thumb{border-radius:11px}
+html.gdm #v-notemath :is(.set-section,.diag-card){border-radius:16px;border-color:var(--line2);background:var(--raise)}
+html.gdm #v-notemath .set-section h4{font-size:16px;color:var(--title)}
+html.gdm #v-notemath .page-thumb{border-radius:12px;color:var(--ink)}
+html.gdm #v-notemath .switch span{background:#6F8699}
+html.gdm #v-notemath .switch input:checked+span{background:#0B5CA8}
+/* thanh sơ đồ tư duy */
+html.gdm #v-notemath .mm-pop{gap:7px;padding:9px;border-radius:20px;border:1px solid var(--rim2);background:var(--surface);box-shadow:0 12px 30px var(--sh);font-size:14.5px}
+html.gdm #v-notemath .mm-row{gap:5px}
+html.gdm #v-notemath .mm-b{gap:7px;min-width:38px;min-height:38px;padding:0 10px;border:0;border-radius:12px;background:var(--panel);color:var(--title);font-weight:500}
+html.gdm #v-notemath .mm-b:hover{background:var(--accent-soft)}
+html.gdm #v-notemath .mm-b.on{background:var(--nut);color:#fff}
+html.gdm #v-notemath :is(.mm-shape,.mm-bold,.mm-ital,.mm-more){padding:0 6px}
+html.gdm #v-notemath .mm-pri{background:var(--accent-soft);color:var(--btn-ink)}
+html.gdm #v-notemath .mm-del{color:var(--bad)}
+html.gdm #v-notemath .mm-del:hover{background:var(--do);color:#fff}
+html.gdm #v-notemath .mm-sw i{width:20px;height:20px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line2)}
+html.gdm #v-notemath .mm-size{min-height:38px;padding:0 8px;border:0;border-radius:12px;background:var(--panel);color:var(--ink)}
+html.gdm #v-notemath .mm-lab{font-size:14px;color:var(--ink)}
+html.gdm #v-notemath .mm-sep{height:24px}
+html.gdm #v-notemath .mm-pop .dot{width:30px;height:30px}
+@media(max-width:700px){
+html.gdm #v-notemath .mm-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+html.gdm #v-notemath .mm-row>*{flex:none}
+}
+/* hình công cụ đi theo bút cảm ứng, ngón tay */
+#v-notemath .nm-tip{position:absolute;left:0;top:0;z-index:14;width:48px;height:48px;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(8,30,60,.35))}
+/* hộp thoại (TP14), mẫu trang của sổ mới */
+html.gdm .nr-dialog{border:1px solid var(--rim2);border-radius:24px;background:var(--surface);color:var(--ink);font:400 15px/1.5 var(--f-body);box-shadow:0 26px 64px rgba(0,25,55,.5)}
+html.gdm .nr-dialog::backdrop{background:rgba(4,30,58,.5);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+html.gdm .nr-dialog form{padding:18px 20px;gap:12px}
+html.gdm .nr-dialog h3{font-size:19px;font-weight:600;color:var(--title)}
+html.gdm .nr-dialog .dlg-msg{margin:0;font-size:15px}
+html.gdm .nr-dialog .field{display:flex;flex-direction:column;gap:5px;font-size:15px}
+html.gdm .nr-dialog .field.check{flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:10px}
+html.gdm .nr-dialog :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea){min-height:44px;padding:8px 13px;border:1.5px solid var(--line2);border-radius:14px;background:var(--raise);font-size:16px}
+html.gdm .nr-dialog .dlg-actions{display:flex;flex-direction:row-reverse;justify-content:flex-start;gap:10px;padding-top:6px}
+html.gdm .nr-dialog .btn{min-height:44px;padding:0 20px;border:1px solid var(--accent);border-radius:999px;background:var(--raise);color:var(--ink);font:500 15px var(--f-body);cursor:pointer}
+html.gdm .nr-dialog .btn:hover{background:var(--accent-soft)}
+html.gdm .nr-dialog .btn:is(.primary,.on){background:var(--nut);border-color:#0B5CA8;color:#fff;font-weight:600}
+html.gdm .nr-dialog.wide:has(.nm-tpl){width:min(860px,94vw)}
+.nm-tpl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.nm-tpl label{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:8px;border:2px solid var(--line);border-radius:14px;cursor:pointer;text-align:center;font-size:14.5px;font-weight:500}
+.nm-tpl canvas{width:100%;height:auto;border-radius:6px;box-shadow:0 1px 5px rgba(8,40,80,.28)}
+html.gdm .nr-dialog .nm-tpl input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+.nm-tpl label:has(:checked){border-color:var(--accent);background:var(--accent-soft)}
+.nm-tpl label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+@media(max-width:700px){.nm-tpl{grid-template-columns:repeat(3,minmax(0,1fr))}.nm-tpl label{padding:6px;font-size:14px}}
+/* đầu trang: màn hẹp, điện thoại */
+.nm-more{display:none}
+html.gdm #main>#v-notemath>.vhead .seg{margin:0 auto}
+html.gdm #main>#v-notemath.nm-hep:not(.nm-nho)>.vhead{flex-wrap:wrap}
+html.gdm #main>#v-notemath.nm-hep:not(.nm-nho)>.vhead>.gc-tt{order:0;flex:1 1 200px;max-width:none}
+html.gdm #main>#v-notemath.nm-hep:not(.nm-nho)>.vhead>.gc-tools{order:1;flex:0 0 auto;flex-wrap:nowrap}
+html.gdm #main>#v-notemath.nm-hep:not(.nm-nho)>.vhead>.gm-mid{order:2;flex:1 1 100%}
+html.gdm #main>#v-notemath.nm-nho>.vhead{flex-wrap:nowrap;gap:8px;padding:8px;z-index:16}
+html.gdm #main>#v-notemath.nm-nho>.vhead>.gc-tt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html.gdm #main>#v-notemath.nm-nho>.vhead>.vic{display:none}
+html.gdm #main>#v-notemath.nm-nho>.vhead>.gm-mid{flex:1 1 0}
+html.gdm #main>#v-notemath.nm-nho>.vhead .seg{width:100%;margin:0}
+html.gdm #main>#v-notemath.nm-nho>.vhead .seg button{flex:1 1 auto;padding:0 8px}
+#v-notemath.nm-nho .nm-more{display:inline-flex;align-items:center;justify-content:center;flex:none;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
+html.gdm #main>#v-notemath.nm-nho>.vhead>.gc-tools{display:none;position:absolute;right:8px;top:calc(100% + 6px);z-index:30;flex-direction:column;align-items:stretch;gap:6px;min-width:190px;padding:10px;border-radius:18px;background:#0B4A86;box-shadow:0 10px 26px rgba(3,24,52,.4)}
+html.gdm #main>#v-notemath.nm-nho>.vhead>.gc-tools.open{display:flex}
 </style>
 <section class="view" id="v-notemath" hidden>
   <div class="vhead"><div><h1>NoteMath</h1><p>Sổ ghi chép, bảng giảng: viết tay, chữ, đường kẻ, ảnh, nhiều trang và thư viện sổ. Hình có sẵn, dựng hình và đồ thị hàm số dùng phân hệ ToánPad; máy tính dùng phân hệ Giả lập máy tính.</p></div></div>

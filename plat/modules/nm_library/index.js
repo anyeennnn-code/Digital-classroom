@@ -205,7 +205,7 @@ __exp.default = {
         style: color ? `--chip:${color}` : '', onclick: () => { st.filter.project = value; renderAll(); },
       }, color ? h('i', { class: 'chip-dot' }) : null, t(label));
       const cur = projects.find((p) => p.id === st.filter.project);
-      chipsEl.replaceChildren(
+      chipsEl.replaceChildren(...[   // replaceChildren viết null thành chữ “null” nên phải lọc
         chip('all', 'Tất cả sổ'), chip('none', 'Không thuộc project'),
         ...projects.map((p) => chip(p.id, p.name, p.color)),
         h('button', { class: 'chip add', type: 'button', text: '+ ' + t('Project mới'), onclick: ctx.guard(createProjectDialog, 'tạo project', 'projects') }),
@@ -215,7 +215,7 @@ __exp.default = {
           if (store.getDoc().meta.projectId === cur.id) store.commitDoc((d) => { d.meta.projectId = null; }, { history: false, pages: [] });
           st.filter.project = 'all';
           renderAll();
-        }, 'xóa project', 'projects') }) : null);
+        }, 'xóa project', 'projects') }) : null].filter(Boolean));
       // thư mục con của project đang chọn (mục 5)
       if (!cur) return;
       const fs = folders.filter((f) => f.projectId === cur.id), curF = fs.find((f) => f.id === st.filter.folder);

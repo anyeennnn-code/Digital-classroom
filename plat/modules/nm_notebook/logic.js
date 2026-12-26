@@ -10,6 +10,7 @@ const PAPER_TYPES = [
   { value: 'dots', label: 'Chấm' },
   { value: 'oly', label: 'Ô ly (vở học sinh)' },
   { value: 'mm', label: 'Giấy kẻ li (mm)' },
+  ...(__req('core/fonts').MOI ? [{ value: 'axes', label: 'Hệ trục tọa độ' }, { value: 'cols', label: 'Chia hai cột' }] : []),
 ];
 
 const PAPER_COLORS = [
@@ -80,6 +81,27 @@ function drawPaper(g, paper, W, H) {
       g.globalAlpha = 0.45; vlines(10); hlines(10);
       g.globalAlpha = 1; g.lineWidth = 1.4; vlines(50); hlines(50);
       break;
+    case 'axes': {
+      const U = 50, cx = Math.round(W / 2 / U) * U, cy = Math.round(H / 2 / U) * U;
+      g.globalAlpha = 0.55; vlines(25); hlines(25); g.globalAlpha = 1; vlines(U); hlines(U);
+      g.strokeStyle = g.fillStyle = '#4A6580'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(20, cy); g.lineTo(W - 24, cy); g.moveTo(cx, H - 20); g.lineTo(cx, 24); g.stroke();
+      g.beginPath(); g.moveTo(W - 14, cy); g.lineTo(W - 28, cy - 6); g.lineTo(W - 28, cy + 6); g.closePath(); g.moveTo(cx, 14); g.lineTo(cx - 6, 28); g.lineTo(cx + 6, 28); g.closePath(); g.fill();
+      g.lineWidth = 1.5; g.beginPath();
+      for (let x = cx % U; x < W - 30; x += U) if (x > 20) { g.moveTo(x, cy - 4); g.lineTo(x, cy + 4); }
+      for (let y = cy % U; y < H - 20; y += U) if (y > 30) { g.moveTo(cx - 4, y); g.lineTo(cx + 4, y); }
+      g.stroke();
+      g.font = 'italic 20px "STIX Two Text","Times New Roman",serif'; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+      g.fillText('x', W - 26, cy + 26); g.fillText('y', cx - 22, 30); g.fillText('O', cx - 20, cy + 20);
+      break;
+    }
+    case 'cols': {
+      const m = 50, top = 100, mid = Math.round(W / 2);
+      hlines(36, top + 36);
+      g.strokeStyle = '#7F9BB5'; g.lineWidth = 1.8;
+      g.beginPath(); g.moveTo(m, top); g.lineTo(W - m, top); g.moveTo(mid, top - 40); g.lineTo(mid, H - m); g.stroke();
+      break;
+    }
     default: break;
   }
   g.restore();

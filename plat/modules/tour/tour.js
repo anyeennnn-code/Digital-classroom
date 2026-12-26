@@ -9,15 +9,18 @@ const t=s=>(window.I18N?I18N.t(s):s);
 const MOI=!!(window.PHS_FLAGS&&PHS_FLAGS.giao_dien_moi); /* giao diện mới: vài câu tả màu nút khác */
 const STEPS={
   'notemath':[
+    ['html.gdm #v-notemath .gm-mid .seg','Bốn thẻ công cụ','Viết, Chèn, Trang và sổ, Tệp: bấm thẻ nào thì hàng dưới hiện công cụ của thẻ đó.'],
     ['#nm-toolbar','Thanh công cụ','Chọn bút, chữ, đường kẻ, công thức, sơ đồ tư duy… theo từng nhóm.'],
     ['#nm-tool-options','Thanh tùy chọn','Đổi màu, cỡ nét, loại bút của công cụ đang chọn.'],
     ['#nm-stage','Trang giấy','Viết, vẽ trực tiếp bằng chuột, bút cảm ứng hoặc ngón tay; lăn chuột để cuộn, kéo hai ngón để phóng to.'],
-    ['[data-id="formula.dock-toan"],[data-id="core.dock-toan"]','ToánPad, Máy tính bên cạnh','Mở ToánPad hoặc Giả lập máy tính ở khung bên phải mà vẫn viết tiếp trong sổ.']],
+    ['html.gdm #v-notemath [data-nut="dock-toan"],html:not(.gdm) [data-id="formula.dock-toan"],html:not(.gdm) [data-id="core.dock-toan"]','ToánPad, Máy tính bên cạnh','Mở ToánPad hoặc Giả lập máy tính ở khung bên phải mà vẫn viết tiếp trong sổ.']],
   'soan-de':[
+    ['html.gdm #v-soan-de .de-teb','Tệp đề','Tạo đề mới, mở đề đã lưu trên máy, mở hoặc lưu tệp đề.'],
+    ['html.gdm #v-soan-de .de-ct','Cấu trúc đề','Danh sách phần và câu, chấm xanh là câu đã có đáp án. Bấm một câu để tới câu đó.'],
     ['#deTitle','Tên đề','Đặt tên đề. Đề tự lưu trên máy sau mỗi lần gõ.'],
     ['#dePages','Trang đề','Gõ như trong Word: “Câu 1.” tự đánh số, “A. … B. … C. … D. …” tự thẳng cột, công thức viết trong $…$.'],
     ['#deCheck','Kiểm tra đề','Tìm câu thiếu đáp án, phương án trùng trước khi in hoặc phát.'],
-    ['#deExp','Tải và phát đề','Tải PDF, Word bản giáo viên hoặc học sinh, hoặc phát cho học sinh làm trực tuyến.']],
+    ['html.gdm #deExp .btn,html:not(.gdm) #deExp','Tải và phát đề','Tải PDF, Word bản giáo viên hoặc học sinh, hoặc phát cho học sinh làm trực tuyến.']],
   'mo-phong':[
     ['html.gdm #v-mo-phong .gc-fil','Tìm, lọc mô phỏng','Gõ tên hiện tượng, hoặc chọn môn, lớp, chủ đề. Lớp 6–9 gồm cả các mục KHTN.'],
     ['html.gdm #v-mo-phong .gc-cd','Danh mục mô phỏng','Mỗi thẻ là một hiện tượng kèm yêu cầu cần đạt: bấm thẻ để mở.'],
@@ -56,9 +59,9 @@ const STEPS={
     ['@#tpFrame|.pane:not([hidden]) .tpgear','Hiển thị, cài đặt','Nút bánh răng: trục, lưới, nét khuất, đơn vị góc và các tùy chọn khác của thẻ đang mở.'],
     ['@#tpFrame|.tp-send-nm','Gửi sang NoteMath',MOI?'Đưa hình đang xem vào trang NoteMath.':'Nút xanh lá đưa hình đang xem vào trang NoteMath.']],
   'video':[
-    ['#lsList','Bài giảng hình động','Chọn bài rồi bấm Phát; chỉnh tốc độ, xem từng bước.'],
+    ['html.gdm #v-video .vd-ds,html:not(.gdm) #lsList','Bài giảng hình động','Chọn bài rồi bấm Phát; chỉnh tốc độ, xem từng bước.'],
     ['#vdList','Thư viện video','Video của lớp: bấm để xem, sửa hoặc xóa.'],
-    ['#vaT','Thêm video','Dán liên kết hoặc tải tệp MP4, WebM (tối đa 20 MB).']],
+    ['html.gdm #v-video .vd-them,html:not(.gdm) #vaT','Thêm video','Dán liên kết hoặc tải tệp MP4, WebM (tối đa 20 MB).']],
   'may-tinh':[
     ['#emuModel','Model máy tính','Chọn model; bản giả lập do BITEX cung cấp.'],
     ['#emuFrame','Máy tính','Bấm phím bằng chuột hoặc gõ bàn phím như máy thật.'],
@@ -120,7 +123,7 @@ function go(i,dir){ if(!cur) return; const L=cur.list;
   box.hidden=false; ring.hidden=false; requestAnimationFrame(place); setTimeout(place,250);
   box.querySelector('.tour-next').focus({preventScroll:true}); }
 /* giao diện mới: thanh tiêu đề chỉ còn một dòng phụ ngắn nên lời giới thiệu phân hệ là bước đầu của hướng dẫn */
-function stepsOf(v){ const L=STEPS[v], g=window.GD&&GD.on&&GD.loi&&GD.loi[v]; if(!L||!g) return L; const a=document.querySelector('#side a[data-v="'+v+'"]'); return [['#v-'+v+'>.vhead',a?a.textContent.trim():'Giới thiệu',g]].concat(L); }
+function stepsOf(v){ const moi=window.GD&&GD.on, L=STEPS[v]&&STEPS[v].filter(s=>moi||!/^html\.gdm [^,]*$/.test(s[0])), g=window.GD&&GD.on&&GD.loi&&GD.loi[v]; if(!L||!g) return L; const a=document.querySelector('#side a[data-v="'+v+'"]'); return [['#v-'+v+'>.vhead',a?a.textContent.trim():'Giới thiệu',g]].concat(L); }
 function start(v,force,tries){ v=v||curView; const list=stepsOf(v); if(!list) return false;
   if(!force&&seen()[v]) return false;
   const by=framed(list); if(Object.keys(by).length&&!(tries<0)){ // hỏi vị trí các vùng trong khung trước (khung chưa nạp xong thì thử lại, tối đa ~8 giây)

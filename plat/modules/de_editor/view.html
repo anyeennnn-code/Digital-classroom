@@ -81,6 +81,103 @@
 #v-soan-de .de-tp-f input{width:4.2em;min-height:30px;padding:2px 6px}
 #v-soan-de .de-tpick .hint{margin:0;font-size:12px}
 @media (max-width:600px){ #v-soan-de .de-grp+.de-grp{border-left:0;padding-left:0} #v-soan-de .de-status{margin-left:0} }
+/* ===== Giao diện mới, mục 8.2 (đợt 6). Trang đề giữ nguyên; chỉ đổi vỏ quanh trang. ===== */
+html.gdm #main>#v-soan-de>.vhead #deTitle{flex:1 1 auto;width:100%;max-width:720px;min-height:42px;border:1px solid rgba(255,255,255,.5);border-radius:999px;background:rgba(255,255,255,.95);color:#06335F;font-weight:600;font-size:16px;padding:0 18px}
+html.gdm #v-soan-de .de-status{margin:0;color:inherit;font-size:14px}
+html.gdm #main>#v-soan-de>.vhead .de-grp{display:contents}
+html.gdm #main>#v-soan-de>.vhead #deExp .btn:first-child{background:#fff;color:#06335F}
+html.gdm #v-soan-de .de-tb{position:relative;top:0;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:6px 10px;gap:6px;border:1px solid var(--rim2);border-radius:26px;background:var(--gl);box-shadow:inset 0 1.5px 0 var(--rim);scrollbar-width:none}
+html.gdm #v-soan-de .de-tb::-webkit-scrollbar{display:none}
+html.gdm #v-soan-de .de-tb .de-grp{flex:none;flex-wrap:nowrap}
+html.gdm #v-soan-de .de-tb .de-grp:empty{display:none}
+html.gdm #v-soan-de .de-tb .de-grp+.de-grp{padding-left:7px;border-left:1px solid var(--line)}
+html.gdm #main #v-soan-de .de-tb .btn{min-height:38px;padding:0 12px;font-size:14.5px;white-space:nowrap}
+html.gdm #main #v-soan-de .de-tb .btn.ic{min-width:38px;padding:0;border-color:transparent;background:var(--raise)}
+html.gdm #main #v-soan-de .de-tb .btn.ic:hover{background:var(--accent-soft)}
+html.gdm #main #v-soan-de .de-tb .btn:disabled{opacity:1;color:var(--muted);background:none}
+html.gdm #v-soan-de .de-tb :is(.gx-s,.gx-g button){min-height:38px;white-space:nowrap}
+html.gdm #v-soan-de .de-tep{position:fixed;right:auto;z-index:85;min-width:200px}
+html.gdm #v-soan-de .de-main{grid-template-columns:250px minmax(0,1fr);gap:10px}
+html.gdm #v-soan-de .de-main.side{grid-template-columns:250px minmax(0,1fr) 300px}
+html.gdm #v-soan-de :is(.de-scroll,.de-ct){height:calc(100vh - 164px);min-height:420px}
+html.gdm #v-soan-de .de-scroll{border:1px solid var(--rim2);border-radius:20px;background:var(--work);box-shadow:inset 0 2px 8px rgba(6,45,86,.18)}
+html.gdm #v-soan-de :is(.de-ct,.de-side){box-sizing:border-box;overflow:auto;padding:14px;border:1px solid var(--rim2);border-radius:20px;background:var(--surface);box-shadow:0 8px 22px var(--sh);font-size:15px}
+.de-ctb{display:none!important}
+.de-ct h2{margin:0;font-size:18px;font-weight:600;color:var(--title)}
+.de-ct p{margin:3px 0 10px;font-size:14.5px;color:var(--ink);line-height:1.5}
+.de-ct ul{list-style:none;margin:0;padding:0}
+.de-ct button{display:flex;align-items:center;gap:9px;width:100%;min-height:42px;padding:4px 9px 4px 5px;border:0;border-radius:14px;background:none;color:var(--ink);font:400 14.5px/1.3 var(--f-body);text-align:left;cursor:pointer}
+.de-ct button:hover{background:var(--accent-soft)}
+.de-ct button:focus-visible{outline:3px solid var(--focus);outline-offset:-2px}
+.de-ct button b{flex:none;display:grid;place-items:center;min-width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:14px;font-weight:600}
+.de-ct button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.de-ct .p button span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal}
+.de-ct .p button{font-weight:600;color:var(--title);padding-left:9px}
+.de-ct i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--good)}
+.de-ct i.chua{background:none;box-shadow:inset 0 0 0 2.5px var(--de-chua,#C2410C)}
+html.gdm.gdm-d .de-ct{--de-chua:#FFB27A}
+html.gdm #v-soan-de .de-nhay{animation:denhay 1.6s}
+@keyframes denhay{0%,60%{box-shadow:0 0 0 3px #1274D0;background:rgba(18,116,208,.12)}100%{box-shadow:0 0 0 3px transparent}}
+@media(prefers-reduced-motion:reduce){html.gdm #v-soan-de .de-nhay{animation:none;box-shadow:0 0 0 3px #1274D0}}
+/* bảng Kiểm tra đề, Đề của tôi */
+html.gdm #v-soan-de .de-side{position:static;height:calc(100vh - 164px);min-height:420px;max-height:none}
+html.gdm #v-soan-de .de-side h3{font-size:18px;font-weight:600;color:var(--title)}
+html.gdm #main #v-soan-de .de-side [data-close]{background:var(--do);border-color:#BE1B1B;color:#fff}
+html.gdm #v-soan-de .de-side li>button.row-b{min-height:44px;border:1px solid var(--line2);border-left:5px solid #C2410C;border-radius:14px;background:var(--raise);font-size:14.5px}
+html.gdm #v-soan-de .de-mine li{border-radius:16px;border-color:var(--line2);background:var(--raise)}
+html.gdm #v-soan-de .de-mine li.cur{border-color:var(--accent);background:var(--accent-soft)}
+html.gdm #v-soan-de .de-mine .btn{min-height:36px;padding:0 12px;font-size:14px}
+html.gdm #main #v-soan-de .de-mine [data-m=del]{background:var(--do);border-color:#BE1B1B;color:#fff}
+html.gdm #v-soan-de .de-side .hint{font-size:14px;color:var(--ink)}
+/* thanh của câu, bảng, hình */
+html.gdm #v-soan-de :is(.de-qbar,.de-tbar,.de-figbar){padding:6px;gap:5px;border:1px solid var(--rim2);border-radius:18px;background:var(--surface);box-shadow:0 10px 26px var(--sh);font-size:14px}
+html.gdm #v-soan-de :is(.de-qbar,.de-tbar,.de-figbar) button{min-height:32px;padding:3px 9px;border:0;border-radius:11px;background:var(--panel);color:var(--title);font-size:14px;font-weight:500}
+html.gdm #v-soan-de :is(.de-qbar,.de-tbar,.de-figbar) button:hover{background:var(--accent-soft)}
+html.gdm #v-soan-de :is(.de-qbar,.de-tbar,.de-figbar) button[aria-pressed="true"]{background:var(--nut);color:#fff}
+html.gdm #v-soan-de :is(.de-qbar,.de-tbar,.de-figbar) button:is(.del,[data-q=del],[data-fb=del]){background:var(--do);color:#fff}
+html.gdm #v-soan-de .de-qbar select{min-height:34px;border:1.5px solid var(--line2);border-radius:11px;background:var(--raise);color:var(--ink)}
+html.gdm #v-soan-de .de-qbar.out{width:134px;box-sizing:border-box}
+html.gdm #v-soan-de .de-qbar.out .de-lay{gap:4px}
+html.gdm #v-soan-de .de-qbar.out .de-lay button{padding:3px 2px;font-size:13px;white-space:nowrap}
+/* trang dịch sang trái khi lề phải không đủ chỗ cho thanh của câu, để thanh không che chữ */
+html.gdm #v-soan-de .de-pages{margin:0 auto 0 max(0px,min(50% - 397px,100% - 954px))}
+html.gdm #v-soan-de .de-tbar.out{width:212px;box-sizing:border-box;gap:4px}
+html.gdm #v-soan-de .de-tbar.out.phai{width:134px}
+html.gdm #v-soan-de .de-tbar.out.phai button:not([data-tb^="al:"]){grid-column:span 6;min-height:29px}
+/* trên giấy: giữ đúng ô nhập và màu đáp án của giao diện cũ, cả khi giao diện tối */
+html.gdm #v-soan-de .de-page{--de-good:#16805A;--de-bad:#C23B2A}
+html.gdm #main #v-soan-de .de-page input[type=text]{min-height:0;border:1px solid #9aa3ae;border-radius:4px;padding:0 4px;background:#fff;color:#111;font:inherit;box-shadow:none}
+html.gdm #v-soan-de .de-page .de-tf[data-v="true"]{background:#16805A;border-color:#16805A}
+html.gdm #v-soan-de .de-page .de-tf[data-v="false"]{background:#C23B2A;border-color:#C23B2A}
+/* ô sửa công thức, bảng kí hiệu, lưới chọn bảng, hộp tải */
+html.gdm #v-soan-de .de-pop{padding:14px;gap:10px;border:1px solid var(--rim2);border-radius:20px;background:var(--surface);box-shadow:0 14px 34px var(--sh);font-size:15px}
+html.gdm #v-soan-de .de-pop :is(input[type=text],textarea,input[type=number]){border:1.5px solid var(--line2);border-radius:12px;background:var(--raise);padding:6px 11px;font-size:15px}
+html.gdm #v-soan-de .de-tp-g button{border-radius:5px}
+html.gdm #v-soan-de .de-pop .hint{font-size:14px;color:var(--ink)}
+html.gdm #v-soan-de .de-modal{background:rgba(4,30,58,.5);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+html.gdm #v-soan-de .de-modal>div{padding:20px;gap:14px;border:1px solid var(--rim2);border-radius:24px;box-shadow:0 26px 64px rgba(0,25,55,.5);font-size:15px}
+html.gdm #v-soan-de .de-modal fieldset{border-color:var(--line2);border-radius:16px;padding:8px 14px 12px}
+html.gdm #v-soan-de .de-modal legend{font-size:14.5px;color:var(--ink)}
+html.gdm #v-soan-de .de-modal label{min-height:38px}
+/* Bảng ⇄ Đề */
+html.gdm main.de-split>#deDivider::before{left:3px;width:6px;border-radius:6px;background:rgba(255,255,255,.75);box-shadow:0 0 0 1px var(--line2)}
+html.gdm main.de-split>#deDivider:is(:hover,:focus-visible)::before{background:var(--accent)}
+/* màn hẹp: cấu trúc đề mở bằng nút */
+html.gdm #v-soan-de.de-hep .de-ctb{display:inline-flex!important}
+html.gdm #v-soan-de.de-hep .de-main{grid-template-columns:minmax(0,1fr);position:relative}
+html.gdm #v-soan-de.de-hep .de-main.side{grid-template-columns:minmax(0,1fr) 300px}
+html.gdm #v-soan-de.de-hep .de-ct{display:none}
+html.gdm #v-soan-de.de-hep .de-ct.mo{display:block;position:absolute;left:0;top:0;z-index:25;width:min(300px,100%);height:auto;min-height:0;max-height:70vh}
+html.gdm #v-soan-de.de-hep .de-scroll{height:calc(100vh - 224px)}
+html.gdm #v-soan-de.de-nho .de-main.side{grid-template-columns:minmax(0,1fr)}
+html.gdm #v-soan-de.de-nho .de-side{height:auto;min-height:0;order:-1;max-height:60vh}
+html.gdm #main>#v-soan-de.de-hep>.vhead{flex-wrap:wrap}
+html.gdm #main>#v-soan-de.de-hep>.vhead>.gc-tt{order:0;flex:1 1 170px;max-width:none}
+html.gdm #main>#v-soan-de.de-hep>.vhead>.gc-tools{order:1;flex:0 1 auto}
+html.gdm #main>#v-soan-de.de-hep>.vhead>.gm-mid{order:2;flex:1 1 100%}
+html.gdm #main>#v-soan-de.de-hep>.vhead #deTitle{max-width:none}
+html.gdm #main>#v-soan-de.de-nho>.vhead>.gc-tools{order:3;flex:1 1 100%}
+html.gdm #main>#v-soan-de.de-nho>.vhead>.gc-tools .btn{flex:1 1 auto;justify-content:center}
 </style>
 <section class="view" id="v-soan-de" hidden>
   <div class="vhead"><div><h1>Soạn đề</h1><p>Gõ đề như gõ Word: gõ “Câu 1.” là câu tự đánh số, gõ “A. … B. … C. … D. …” là phương án tự thẳng cột, gõ $…$ là công thức. Bấm chữ cái để chọn đáp án; tải PDF bản giáo viên hoặc bản học sinh.</p></div></div>

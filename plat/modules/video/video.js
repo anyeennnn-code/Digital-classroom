@@ -51,8 +51,13 @@ const L3={t:'Khảo sát và vẽ đồ thị hàm số y = x³ − 3x + 1',g:'T
 
 const LESSONS=[L1,L2,L3];
 const P={li:0,si:0,t:0,play:false,speed:1};
+/* giao diện mới: chưa bấm Phát thì hiện trọn cảnh của bước đang chọn, không để khung trống */
+const HIEN=!!(window.GD&&GD.on);
+/** Cho bố cục mới: danh sách bài, mở bài (dừng ở cảnh đầu), vẽ hình thẻ. */
+window.VIDEO_BAI={ ds:LESSONS.map(L=>({ t:L.t, g:L.g, n:L.steps.length, s:Math.round(L.steps.reduce((a,x)=>a+x.d,0)) })), mo(i){ P.play=false; setLesson(i); playBtn(); }, dung(){ P.play=false; playBtn(); },
+  hinh(cv,i,k){ const W=640,H=360,r=Math.min(2,window.devicePixelRatio||1); cv.width=W*r; cv.height=H*r; const c=cv.getContext('2d'); c.setTransform(r,0,0,r,0,0); c.fillStyle=css('--surface'); c.fillRect(0,0,W,H); LESSONS[i].steps[k].draw(c,W,H,1); } };
 function stepDur(s){ return s.d; }
-function render(){ const L=LESSONS[P.li], s=L.steps[P.si], cv=$('#lsCv'), f=fitCanvas(cv), c=f.c; c.clearRect(0,0,f.W,f.H); c.fillStyle=css('--surface'); c.fillRect(0,0,f.W,f.H); try{ s.draw(c,f.W,f.H,cl(P.t/stepDur(s))); }catch(e){ console.error(e); }
+function render(){ const L=LESSONS[P.li], s=L.steps[P.si], cv=$('#lsCv'), f=fitCanvas(cv), c=f.c; c.clearRect(0,0,f.W,f.H); c.fillStyle=css('--surface'); c.fillRect(0,0,f.W,f.H); try{ s.draw(c,f.W,f.H,HIEN&&!P.play&&P.t===0?1:cl(P.t/stepDur(s))); }catch(e){ console.error(e); }
   $('#lsCap').innerHTML=s.cap; $('#lsStep').textContent='Bước '+(P.si+1)+'/'+L.steps.length;
   $$('#lsBar i').forEach((el,i)=>{ el.firstChild.style.width=(i<P.si?100:i>P.si?0:cl(P.t/stepDur(s))*100)+'%'; }); }
 function setLesson(i){ P.li=i; P.si=0; P.t=0; const L=LESSONS[i]; $('#lsTitle').textContent=L.t; $('#lsGrade').textContent=L.g; $('#lsBar').innerHTML=L.steps.map((s,k)=>'<i role="button" tabindex="0" data-st="'+k+'" aria-label="Đến bước '+(k+1)+'"><b></b></i>').join('');
@@ -80,7 +85,7 @@ function errText(e){ return (e&&ERRV[e.code])||(e&&e.code&&e.code!=='upstream_er
 async function up(file){ try{ return await V.assets.upload(file,{type:vType(file)}); }catch(e){ if(e&&e.code==='store_unavailable'){ await new Promise(r=>setTimeout(r,1500)); return V.assets.upload(file,{type:vType(file)}); } throw e; } }
 const vsrc=it=>it.assetId?'/_blob/'+it.assetId:'';
 function libRender(){ const box=$('#vdList'), f=$('#vdF').value; const items=V.items.filter(it=>!f||it.subject===f);
-  if(!items.length){ box.innerHTML='<div class="empty">'+(V.items.length?'Chưa có video cho môn này.':'Thư viện chưa có video nào.'+(V.canEdit?' Dùng ô "Thêm video" để gắn liên kết YouTube hoặc tải tệp video lên.':' Giáo viên quản lý trang sẽ thêm video bài giảng tại đây.'))+'</div>'; return; }
+  if(!items.length){ box.innerHTML='<div class="empty">'+(V.items.length?'Chưa có video cho môn này.':'Thư viện chưa có video nào.'+(V.canEdit?(HIEN?' Bấm “Thêm video” để gắn liên kết YouTube hoặc tải tệp video lên.':' Dùng ô "Thêm video" để gắn liên kết YouTube hoặc tải tệp video lên.'):' Giáo viên quản lý trang sẽ thêm video bài giảng tại đây.'))+'</div>'; return; }
   box.innerHTML=items.map(it=>{ const src=vsrc(it);
     let host=''; try{ host=it.url?new URL(it.url).hostname.replace(/^www\./,''):''; }catch(e){}
     return '<article class="vcard'+(V.edit===it.id?' editing':'')+'">'+(src?'<video controls preload="metadata" src="'+esc(src)+'"></video>':'<a class="vthumb" href="'+esc(it.url)+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--accent)"/><path d="M10 8l6 4-6 4z" fill="var(--accent-ink)"/></svg><span>Mở trên '+esc(host||'trang gốc')+'</span></a>')

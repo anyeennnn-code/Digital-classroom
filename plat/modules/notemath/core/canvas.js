@@ -1,4 +1,5 @@
 NM.def('core/canvas', function (__req, __exp) {
+const { toolArt } = __req('core/pointer'), { MOI, loadFonts } = __req('core/fonts');
 /**
  * Bề mặt vẽ: hiển thị trang hiện tại, chuyển toạ độ màn hình ↔ trang,
  * phân phối thao tác chuột/bút/cảm ứng tới công cụ đang dùng.
@@ -143,11 +144,28 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools, setting
     setView({ panX, panY });
   }
 
+  if (MOI) loadFonts().then(() => invalidate()); if (document.fonts?.addEventListener) document.fonts.addEventListener('loadingdone', () => invalidate());
   function updateCursor() {
     if (pointer?.mode === 'pan') canvasEl.style.cursor = 'grabbing';
     else if (spaceDown) canvasEl.style.cursor = 'grab';
-    else canvasEl.style.cursor = tools.getActive()?.cursor || 'default';
+    else { const tl = tools.getActive(), a = artOf(tl); curKey = a ? a.key : ''; canvasEl.style.cursor = a ? `url("data:image/svg+xml,${encodeURIComponent(a.svg)}") ${a.x} ${a.y}, ${tl.cursor === 'none' ? 'crosshair' : tl.cursor}` : tl?.cursor || 'default'; }
   }
+  /* hình công cụ: tip() trả null khi rê trên vật có thể chọn thì dùng con trỏ thường */
+  let curKey = '';
+  function artOf(tl) { if (!MOI || !tl) return null; let tip = {}; try { tip = tl.tip ? tl.tip() : {}; } catch (e) { tip = {}; } return tip ? toolArt(tl.id, tip) : null; }
+  /* bút cảm ứng, ngón tay không có con trỏ: hình công cụ đi theo điểm chạm */
+  const tipEl = document.createElement('div'); tipEl.className = 'nm-tip'; tipEl.hidden = true; tipEl.setAttribute('aria-hidden', 'true'); let tipKey = '', tipT = 0;
+  function showTip(e) {
+    if (!MOI) return;
+    if (e.pointerType === 'mouse' || pointer?.mode === 'pan' || pointer?.mode === 'pinch') { tipEl.hidden = true; return; }
+    const a = artOf(tools.getActive()); if (!a) { tipEl.hidden = true; return; }
+    const host = canvasEl.parentElement; if (tipEl.parentElement !== host) host.appendChild(tipEl);
+    if (tipKey !== a.key) { tipKey = a.key; tipEl.innerHTML = a.svg; }
+    const r = host.getBoundingClientRect(); tipEl.style.transform = `translate(${e.clientX - r.left - a.x}px,${e.clientY - r.top - a.y}px)`; tipEl.hidden = false; clearTimeout(tipT);
+  }
+  const hideTip = () => { clearTimeout(tipT); tipT = setTimeout(() => { tipEl.hidden = true; }, 260); };
+  canvasEl.addEventListener('pointerdown', (e) => setTimeout(() => { if (pointer) showTip(e); }, 0)); canvasEl.addEventListener('pointermove', showTip);
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => canvasEl.addEventListener(n, hideTip));
 
   // ---------- thao tác ----------
   const pt = (e) => screenToPage(e.clientX, e.clientY);
@@ -237,8 +255,8 @@ function createCanvas({ canvasEl, stageEl, store, bus, renderers, tools, setting
     if (!pointer) {
       const gc = grabbers.length ? grabCursor(pt(e)) : null;
       if (gc) { canvasEl.style.cursor = gc; return; }
-      if (grabbers.length) updateCursor();
-      tools.getActive()?.onHover?.(pt(e), e); return;
+      tools.getActive()?.onHover?.(pt(e), e);
+      if (grabbers.length || (artOf(tools.getActive())?.key || '') !== curKey) updateCursor(); return;
     }
     if (e.pointerId !== pointer.id) return;
     if (pointer.mode === 'pan') {

@@ -4,11 +4,11 @@ Theo kế hoạch 7 đợt đã chốt ở [SPEC-GIAO-DIEN-MOI.md](SPEC-GIAO-DIE
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 12:16 ngày 26/12/2026. Đã xong **56 / 73 việc**.
+Cập nhật 13:41 ngày 26/12/2026. Đã xong **63 / 73 việc**.
 
-- 🟨 **AI đang làm:** chưa có việc nào
-- **Chờ An Yênnn:** **5.9** Duyệt đợt 5
-- **AI làm được tiếp ngay:** **6.5** Video: thẻ bài giảng, khung lớn (8.6); **7.8** Đổi các mục kiểm thử cũ chỉ đúng với giao diện cũ; đổi phông, màu dải “Bản web thử nghiệm” và trang quyền riêng tư
+- 🟨 **AI đang làm:** **6.7** Duyệt đợt 6
+- **Chờ An Yênnn:** không có
+- **AI làm được tiếp ngay:** **7.8** Đổi các mục kiểm thử cũ chỉ đúng với giao diện cũ; đổi phông, màu dải “Bản web thử nghiệm” và trang quyền riêng tư
 - 🟥 **Kẹt:** **5.7** Nút “Cài ngay”, “⋯” che chữ trên thân máy fx-580VN X
 
 | Đợt | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
@@ -18,8 +18,8 @@ Cập nhật 12:16 ngày 26/12/2026. Đã xong **56 / 73 việc**.
 | 2 | Thí nghiệm ảo | 0 | 0 | 14 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | 3 | Thí nghiệm STEM | 0 | 0 | 9 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | 4 | Mô phỏng, Cấu trúc phân tử | 0 | 0 | 8 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩 |
-| 5 | ToánPad, Giả lập máy tính | 1 | 0 | 7 | 0 | 1 | 🟩🟩🟩🟩🟩🟩🟩🟥⬜ |
-| 6 | NoteMath, Soạn đề, Video | 6 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜ |
+| 5 | ToánPad, Giả lập máy tính | 0 | 0 | 8 | 0 | 1 | 🟩🟩🟩🟩🟩🟩🟩🟩🟥 |
+| 6 | NoteMath, Soạn đề, Video | 0 | 1 | 6 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟨 |
 | 7 | Rà soát, phát hành | 7 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜⬜ |
 
 <!-- HET-TONG-HOP -->
@@ -120,19 +120,19 @@ Cập nhật 12:16 ngày 26/12/2026. Đã xong **56 / 73 việc**.
 | 🟩 | 5.6 | Khung máy tính bên phải và khung ToánPad, Máy tính cạnh NoteMath (5, 8.1) | Các bước chuyển số liệu giữa phân hệ vẫn chạy | AI | 5.1, 5.5 | 26/12/2026. Chuyển số liệu Mô phỏng, Thí nghiệm ảo, máy tính, ToánPad, NoteMath, Soạn đề đều đạt |
 | 🟥 | 5.7 | Nút “Cài ngay”, “⋯” che chữ trên thân máy fx-580VN X | BITEX sửa, đồng bộ lại bản giả lập | BITEX | | Nút thuộc mã của BITEX, không sửa ở đây được. Không chặn các việc khác |
 | 🟩 | 5.8 | Chạy kiểm thử, gửi bản xem trước | Không có lỗi mới | AI | 5.2, 5.3, 5.4, 5.6 | 26/12/2026. Không có lỗi mới; mục tải lại trang của Hướng dẫn vẫn chập chờn từ trước (chạy lại thì đạt) |
-| ⬜ | 5.9 | Duyệt đợt 5 | An Yênnn đồng ý | An Yênnn | 5.8 | |
+| 🟩 | 5.9 | Duyệt đợt 5 | An Yênnn đồng ý | An Yênnn | 5.8 | 26/12/2026, An Yênnn duyệt |
 
 ## Đợt 6. NoteMath, Soạn đề, Video
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| ⬜ | 6.1 | NoteMath: bốn thẻ công cụ, nút có tên, đầu trang điện thoại (8.1) | Mọi công cụ cũ đều có ở một thẻ | AI | 5.9 | |
-| ⬜ | 6.2 | NoteMath: hình công cụ khi viết, bút đã lưu, chữ viết tay, mẫu sổ (8.1) | Sổ cũ mở lại không đổi chữ, nét | AI | 6.1 | |
-| 🟦 | 6.3 | Lưu phông viết tay cùng trang (8.1) | Không có mạng, chữ trong sổ vẫn đúng dáng | AI | 6.2 | Bản chốt tải từ Google Fonts |
-| ⬜ | 6.4 | Soạn đề: một hàng công cụ, cột Cấu trúc đề (8.2) | Tệp PDF, Word xuất ra không đổi | AI | 5.9 | |
-| ⬜ | 6.5 | Video: thẻ bài giảng, khung lớn (8.6) | Cảnh đầu hiện sẵn; kiểm thử Video đạt | AI | 1.12 | |
-| ⬜ | 6.6 | Chạy kiểm thử, gửi bản xem trước | `t_xuat_khongdoi.js` đạt | AI | 6.2, 6.3, 6.4, 6.5 | |
-| ⬜ | 6.7 | Duyệt đợt 6 | An Yênnn đồng ý | An Yênnn | 6.6 | |
+| 🟩 | 6.1 | NoteMath: bốn thẻ công cụ, nút có tên, đầu trang điện thoại (8.1) | Mọi công cụ cũ đều có ở một thẻ | AI | 5.9 | 26/12/2026. 4 thẻ có đủ mọi nút cũ; thẻ Viết vừa một hàng ở 1366 px; điện thoại đầu trang một hàng, 4 nút trong ⋯ |
+| 🟩 | 6.2 | NoteMath: hình công cụ khi viết, bút đã lưu, chữ viết tay, mẫu sổ (8.1) | Sổ cũ mở lại không đổi chữ, nét | AI | 6.1 | 26/12/2026. Sổ mẫu 7 trang mở ở hai giao diện giống từng điểm ảnh, cả PNG và PDF |
+| 🟩 | 6.3 | Lưu phông viết tay cùng trang (8.1) | Không có mạng, chữ trong sổ vẫn đúng dáng | AI | 6.2 | 26/12/2026. 11 tệp phông, 552 KB, kèm giấy phép; đã thử khi chặn mạng |
+| 🟩 | 6.4 | Soạn đề: một hàng công cụ, cột Cấu trúc đề (8.2) | Tệp PDF, Word xuất ra không đổi | AI | 5.9 | 26/12/2026. PDF và Word giống từng byte bản trước đợt 1; trang đề không đổi cả ở giao diện tối |
+| 🟩 | 6.5 | Video: thẻ bài giảng, khung lớn (8.6) | Cảnh đầu hiện sẵn; kiểm thử Video đạt | AI | 1.12 | 26/12/2026. Hình thẻ vẽ thẳng từ bài giảng; thêm, sửa video trong hộp thoại; kiểm thử Video đạt ở cả hai giao diện |
+| 🟩 | 6.6 | Chạy kiểm thử, gửi bản xem trước | `t_xuat_khongdoi.js` đạt | AI | 6.2, 6.3, 6.4, 6.5 | 26/12/2026. `t_xuat_khongdoi.js` 36/36; NoteMath 46/46, Soạn đề 38/38, Video 31/31; bộ kiểm thử cũ đạt ở cả hai giao diện. Mục mở Word bằng LibreOffice chưa chạy được vì máy thiếu gói công thức |
+| 🟨 | 6.7 | Duyệt đợt 6 | An Yênnn đồng ý | An Yênnn | 6.6 | Chờ An Yênnn xem bản xem trước |
 
 ## Đợt 7. Rà soát, phát hành
 

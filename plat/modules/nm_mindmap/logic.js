@@ -20,7 +20,9 @@ const GAP_X = 56, GAP_Y = 18;
 
 let seq = 0;
 const nid = () => 'n' + Date.now().toString(36) + (seq++).toString(36);
-const fontOf = (n) => `${n.i ? 'italic ' : ''}${n.b ? 'bold ' : ''}${n.fs || 18}px ${FONT}`;
+const famOf = (k) => (k === 'tay' ? '"Playpen Sans","Segoe Print","Comic Sans MS",cursive' : k === 'in' ? '"IBM Plex Sans","So In","Segoe UI",Arial,sans-serif' : FONT);
+const { MOI } = __req('core/fonts'), XANH = MOI ? '#0B5CA8' : '#1e3a8a';
+const fontOf = (n) => `${n.i ? 'italic ' : ''}${n.b ? 'bold ' : ''}${n.fs || 18}px ${famOf(n.f)}`;
 const byId = (m, id) => m.nodes.find((n) => n.id === id) || null;
 const root = (m) => m.nodes.find((n) => !n.p) || null;
 const children = (m, id) => m.nodes.filter((n) => n.p === id);
@@ -47,13 +49,13 @@ const box = (n, measure) => { const s = nodeSize(n, measure); return { x: n.x - 
 
 /** Kiểu mặc định của nút theo cấp (0 gốc, 1 nhánh lớn, ≥ 2 nhánh nhỏ) và màu nhánh. */
 function styleFor(level, color) {
-  if (level === 0) return { shape: 'ellipse', fill: '#1e3a8a', stroke: '#1e3a8a', color: '#ffffff', fs: 24, b: true, i: false, dash: false, bw: 2 };
+  if (level === 0) return { shape: 'ellipse', fill: XANH, stroke: XANH, color: '#ffffff', fs: 24, b: true, i: false, dash: false, bw: 2 };
   if (level === 1) return { shape: 'round', fill: SOFT[color] || '#eef2ff', stroke: color, color: '#1d2b53', fs: 19, b: true, i: false, dash: false, bw: 2.5 };
   return { shape: 'round', fill: '#ffffff', stroke: color, color: '#1d2b53', fs: 16, b: false, i: false, dash: false, bw: 1.5 };
 }
 /** Sơ đồ mới: một nút gốc ở (0, 0). */
 function newMap(text = 'Chủ đề chính') {
-  return { nodes: [{ id: nid(), p: null, t: text, x: 0, y: 0, ...styleFor(0) }], curve: true, lw: 3, auto: true };
+  return { nodes: [{ id: nid(), p: null, t: text, x: 0, y: 0, ...(MOI ? { f: 'tay' } : {}), ...styleFor(0) }], curve: true, lw: 3, auto: true };
 }
 
 /** Thêm nhánh con của pid; after: chèn ngay sau nút anh em này. Trả về nút mới. */
@@ -61,7 +63,7 @@ function addChild(m, pid, measure, text = 'Ý mới', after = null) {
   const p = byId(m, pid); if (!p) return null;
   const lv = depth(m, pid) + 1;
   const color = lv === 1 ? BRANCH[children(m, pid).length % BRANCH.length] : (branchOf(m, pid)?.stroke || p.stroke || BRANCH[0]);
-  const n = { id: nid(), p: pid, t: text, x: p.x, y: p.y, ...styleFor(lv, color) };
+  const n = { id: nid(), p: pid, t: text, x: p.x, y: p.y, ...(p.f ? { f: p.f } : {}), ...styleFor(lv, color) };
   if (lv === 1) {   // nhánh lớn: xen kẽ phải, trái để sơ đồ cân
     const kids = children(m, pid), right = kids.filter((k) => k.x >= p.x).length, left = kids.length - right;
     n.side = right <= left ? 1 : -1;

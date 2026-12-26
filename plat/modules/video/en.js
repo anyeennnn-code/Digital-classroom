@@ -14,3 +14,7 @@ I18N.add({'Sửa':'Edit','Lưu thay đổi':'Save changes','Hủy sửa':'Cancel
 'Tệp lớn hơn 20 MB. Hãy nén video (độ phân giải 720p) hoặc tải lên YouTube rồi dán liên kết.':'The file is larger than 20 MB. Compress the video (720p) or upload it to YouTube and paste the link.',
 'Chỉ nhận video MP4 hoặc WebM. Tệp .mov, .avi, .mkv cần chuyển sang MP4 trước.':'Only MP4 or WebM videos are accepted. Convert .mov, .avi or .mkv files to MP4 first.',
 'Video hiện tại là tệp đã tải lên. Chọn tệp khác để thay, hoặc dán liên kết để dùng liên kết thay cho tệp; để trống cả hai thì giữ nguyên video.':'The current video is an uploaded file. Choose another file to replace it, or paste a link to use instead; leave both empty to keep the video.'});
+
+/* Giao diện mới (bo_cuc.js) */
+if(window.GD&&GD.on) I18N.add({'Thư viện chưa có video nào. Bấm “Thêm video” để gắn liên kết YouTube hoặc tải tệp video lên.':'The library has no videos yet. Press “Add a video” to add a YouTube link or upload a video file.','Bài giảng hình động và thư viện video của giáo viên':'Animated lessons and the teacher video library'});
+if(window.GD&&GD.on) I18N.add({'3 bài giảng':'3 lessons'});

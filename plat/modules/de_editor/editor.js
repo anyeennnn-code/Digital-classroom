@@ -85,9 +85,12 @@ function placeBar(q){ const bar=q.querySelector('.de-qbar'), pg=q.closest('.de-p
   const z=+pagesEl.style.zoom||1, pr=pg.getBoundingClientRect(), qr=q.getBoundingClientRect(), sr=scroll.getBoundingClientRect(), bw=bar.offsetWidth*z;
   if(pr.right+12*z+bw>sr.right-8) bar.classList.remove('out'); else { bar.style.left=((pr.right-qr.left)/z+12)+'px'; bar.style.right='auto'; bar.style.top='0px'; } }
 /** Thanh của bảng: ở lề trái ngoài trang, ngang đầu bảng, nếu đủ chỗ (không che chữ, không đè thanh của câu ở lề phải); hẹp thì nằm ngay dưới bảng. */
-function placeTBar(w){ const bar=w.querySelector('.de-tbar'), pg=w.closest('.de-page'); if(!bar||!pg) return; bar.style.left=''; bar.style.top=''; bar.classList.add('out');
+function placeTBar(w){ const bar=w.querySelector('.de-tbar'), pg=w.closest('.de-page'); if(!bar||!pg) return; bar.style.left=''; bar.style.top=''; bar.classList.remove('phai'); bar.classList.add('out');
   const z=+pagesEl.style.zoom||1, pr=pg.getBoundingClientRect(), wr=w.getBoundingClientRect(), sr=scroll.getBoundingClientRect(), bw=bar.offsetWidth*z;
-  if(pr.left-12*z-bw<sr.left+8){ bar.classList.remove('out'); return; }
+  if(pr.left-12*z-bw<sr.left+8){
+    // giao diện mới có cột Cấu trúc đề nên lề trái hẹp: dùng lề phải, dưới thanh của câu nếu bảng nằm trong câu
+    if(window.GD&&GD.on){ bar.classList.add('phai'); if(pr.right+(12+bar.offsetWidth)*z<=sr.right-8){ const q=w.closest('.de-q.act'), qb=q&&q.querySelector('.de-qbar.out'); bar.style.left=((pr.right-wr.left)/z+12)+'px'; bar.style.top=(qb?Math.max(0,(qb.getBoundingClientRect().bottom-wr.top)/z+8):0)+'px'; return; } bar.classList.remove('phai'); }
+    bar.classList.remove('out'); return; }
   bar.style.left=((pr.left-wr.left)/z-12-bar.offsetWidth)+'px'; bar.style.top='0px'; }
 function toolbar(){ const d=DE.doc(); $('#deUndo').disabled=!DE.canUndo(); $('#deRedo').disabled=!DE.canRedo(); const ti=$('#deTitle'); if(document.activeElement!==ti) ti.value=d.title||'';
   $('#deFont').value=String(d.page.fontSize_pt||12); $('#deNum').value=d.numbering.restartEachPart===false?'all':'part'; }

@@ -65,7 +65,7 @@ try {
   await page.mouse.click(box.x + 300, box.y + 120);
   await page.locator('dialog textarea').fill('Bài 1. Khảo sát hàm số');
   await page.locator('dialog button[value=ok]').click();
-  await page.waitForTimeout(50);
+  await page.waitForFunction(() => window.NoteMath.store.currentPage().objects.some((o) => o.type === 'text'), null, { timeout: 3000 }).catch(() => {});
   check('Chữ: thêm được khung chữ', (await count()).includes('text'));
 
   // Chọn & di chuyển & hoàn tác

@@ -24,11 +24,13 @@ const EN = {
   'Thêm nhánh': 'Add branch', 'Dời nhánh': 'Move branch', 'Định dạng nhánh': 'Format branch', 'Xóa sơ đồ tư duy': 'Delete mind map',
   'Vẽ sơ đồ tư duy: nút gốc, nhánh con, nhánh cùng cấp; kéo để dời cả nhánh (phím M).': 'Draw mind maps: central topic, child and sibling branches; drag to move a whole branch (key M).',
   'Năm hình khung: chữ nhật, chữ nhật bo góc, elip, lục giác, đám mây.': 'Five node shapes: rectangle, rounded rectangle, ellipse, hexagon, cloud.',
+  'Nhánh con': 'Child', 'Cùng cấp': 'Sibling', 'Chữ viết tay': 'Handwriting',
   'Màu nền, màu viền, màu chữ, cỡ chữ, đậm, nghiêng, nét đứt, độ dày viền, màu nhánh; áp dụng cho một nút hoặc cả nhánh con.': 'Fill, border and text colour, font size, bold, italic, dashed border, border width, branch colour; for one node or a whole branch.',
   'Nhánh cong hoặc thẳng, độ dày nhánh, tự sắp xếp hai bên nút gốc.': 'Curved or straight branches, branch width, automatic two-sided layout.',
   'Hình khung': 'Shape', 'Định dạng': 'Formatting', 'Bố cục, nhánh nối': 'Layout and branches',
 };
-const FILLS = ['#ffffff', '#dbeafe', '#fee2e2', '#dcfce7', '#f3e8ff', '#ffedd5', '#fef9c3', '#1e3a8a'];
+const { MOI } = __req('core/fonts');
+const FILLS = ['#ffffff', '#dbeafe', '#fee2e2', '#dcfce7', '#f3e8ff', '#ffedd5', '#fef9c3', MOI ? '#0B5CA8' : '#1e3a8a'];
 const INKS = ['#1d2b53', '#ffffff', ...BRANCH.slice(0, 6)];
 const SIZES = [14, 16, 19, 24, 30];
 
@@ -36,6 +38,8 @@ let mctx = null;
 const measure = (text, font) => { mctx ||= document.createElement('canvas').getContext('2d'); mctx.font = font; return mctx.measureText(text).width; };
 
 /** Biểu tượng nhỏ cho nút chọn hình khung. */
+const ICN = { child: 'M4 9h7v6H4zM11 12h4M15 12V7h5M15 12v5h5M17.500 4.500v5M15 7h5', sib: 'M3 9.500h6v5H3zM9 12h3M12 6v12M12 6h3M12 18h3M15 4h6v4h-6zM18 15.500v5M15.500 18h5', edit: 'M5 19l1-4L16 5l3 3L9 18zM14 7l3 3', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5', more: 'M5 12h.01M12 12h.01M19 12h.01', bold: 'M7 4h6a4 4 0 0 1 0 8H7zM7 12h7a4 4 0 0 1 0 8H7z', ital: 'M10 4h8M6 20h8M14 4l-4 16', fill: 'M5 11l7-7 7 7-7 7zM5 11h14', stroke: 'M4 4h16v16H4z', color: 'M6 17L12 4l6 13M8.500 12h7', all: 'M4 10h5v4H4zM15 4h5v4h-5zM15 16h5v4h-5zM9 12h3M12 6v12M12 6h3M12 18h3', curve: 'M4 18C12 18 11 6 20 6', auto: 'M4 6h16M4 12h10M4 18h13' };
+function icn(k) { const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', '20'); s.setAttribute('height', '20'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS(ns, 'path'); p.setAttribute('d', ICN[k]); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', k === 'more' ? '3.2' : k === 'bold' ? '2.6' : '1.8'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); s.append(p); return s; }
 function shapeIcon(shape) {
   const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '-13 -9 26 18'); svg.setAttribute('width', '26'); svg.setAttribute('height', '18'); svg.setAttribute('aria-hidden', 'true');
@@ -166,7 +170,7 @@ __exp.default = {
 
     // ===== công cụ =====
     ctx.tools.register({
-      id: 'mindmap', icon: '🧠', label: 'Sơ đồ tư duy', title: 'Sơ đồ tư duy', feature: 'mindmap', shortcut: 'M', cursor: 'default',
+      id: 'mindmap', icon: '🧠', label: 'Sơ đồ tư duy', title: 'Sơ đồ tư duy', feature: 'mindmap', shortcut: 'M', cursor: 'default', tip: () => (st.hov ? null : {}), onHover(p) { st.hov = !!mapAt(p); },
       onDown(p) {
         const o = mapAt(p);
         if (!o) { st.pendingCreate = p; return; }
@@ -195,7 +199,7 @@ __exp.default = {
         const D = st.drag && st.drag.mapId === o.id && st.drag.ids.has(n.id) ? st.drag : { dx: 0, dy: 0 };
         const s = L.nodeSize(n, measure), { sx, sy } = scale(o);
         g.save(); g.translate(o.x, o.y); g.scale(sx, sy);
-        g.strokeStyle = '#1f5fd1'; g.lineWidth = 2 / Math.max(sx, 0.2); g.setLineDash([6, 4]);
+        g.strokeStyle = MOI ? '#0B5CA8' : '#1f5fd1'; g.lineWidth = 2 / Math.max(sx, 0.2); g.setLineDash([6, 4]);
         g.strokeRect(n.x + D.dx - s.w / 2 - 6, n.y + D.dy - s.h / 2 - 6, s.w + 12, s.h + 12); g.restore();
       },
       renderOptions(el) {
@@ -218,7 +222,8 @@ __exp.default = {
       const o = curMap(), n = curNode();
       if (!o || !n || !isOn()) { hidePop(); return; }
       const P = popEl(), m = o.data; P.innerHTML = ''; P.hidden = false;
-      const btn = (text, on, fn, title, cls = '') => h('button', { class: 'mm-b' + (on ? ' on' : '') + (cls ? ' ' + cls : ''), type: 'button', text: text == null ? '' : t(text), title: title ? t(title) : null, onclick: fn });
+      const btn = (text, on, fn, title, cls = '') => h('button', { class: 'mm-b' + (on ? ' on' : '') + (cls ? ' ' + cls : ''), type: 'button', text: text == null ? '' : t(text), title: title ? t(title) : null, 'aria-label': title && text !== undefined && !text ? t(title) : null, 'aria-pressed': String(!!on), onclick: fn });
+      const ib = (k, b) => { if (MOI) b.prepend(icn(k)); return b; };
       const sep = () => h('span', { class: 'mm-sep' });
       const swatch = (key, label, color) => { const b = btn(null, st.pal === key, () => { st.pal = st.pal === key ? null : key; paintPop(); }, label, 'mm-sw'); b.dataset.pal = key;
         b.append(h('i', { style: `--c:${color === 'none' ? 'transparent' : color}` }), h('span', { text: t(label) })); return b; };
@@ -232,14 +237,14 @@ __exp.default = {
         SIZES.forEach((s) => { const op = h('option', { value: String(s), text: String(s) }); if (n.fs === s) op.selected = true; size.append(op); });
         if (!SIZES.includes(n.fs)) { const op = h('option', { value: String(n.fs), text: String(n.fs) }); op.selected = true; size.prepend(op); }
         size.onchange = () => fmt({ fs: +size.value });
-        row1.append(btn('B', !!n.b, () => fmt({ b: !n.b }), 'Đậm', 'mm-bold'), btn('I', !!n.i, () => fmt({ i: !n.i }), 'Nghiêng', 'mm-ital'), size, sep(),
+        row1.append(ib('bold', btn(MOI ? '' : 'B', !!n.b, () => fmt({ b: !n.b }), 'Đậm', 'mm-bold')), ib('ital', btn(MOI ? '' : 'I', !!n.i, () => fmt({ i: !n.i }), 'Nghiêng', 'mm-ital')), size, sep(),
           swatch('fill', 'Nền', n.fill), swatch('stroke', 'Viền', n.stroke), swatch('color', 'Chữ', n.color), sep());
       }
-      const more = btn('⋯', st.pal === 'more', () => { st.pal = st.pal === 'more' ? null : 'more'; paintPop(); }, 'Thêm tùy chọn', 'mm-more'); more.dataset.pal = 'more';
+      const more = btn(MOI ? '' : '⋯', st.pal === 'more', () => { st.pal = st.pal === 'more' ? null : 'more'; paintPop(); }, 'Thêm tùy chọn', 'mm-more'); more.dataset.pal = 'more'; ib('more', more);
       row1.append(more);
       const row2 = h('div', { class: 'mm-row' },
-        btn('+ Nhánh con', false, () => addBranch('child'), 'Tab'), btn('+ Cùng cấp', false, () => addBranch('sibling'), 'Enter'),
-        btn('Sửa chữ', false, () => editText(n.id), 'F2'), btn('Xóa nhánh', false, () => removeNode(), 'Delete', 'mm-del'));
+        ib('child', btn(MOI ? 'Nhánh con' : '+ Nhánh con', false, () => addBranch('child'), 'Tab', 'mm-pri')), ib('sib', btn(MOI ? 'Cùng cấp' : '+ Cùng cấp', false, () => addBranch('sibling'), 'Enter', 'mm-pri')),
+        ib('edit', btn('Sửa chữ', false, () => editText(n.id), 'F2')), ib('del', btn('Xóa nhánh', false, () => removeNode(), 'Delete', 'mm-del')));
       P.append(row1, row2);
       if (st.pal) {
         const row3 = h('div', { class: 'mm-row mm-pal' });
@@ -249,9 +254,9 @@ __exp.default = {
         if (st.pal === 'color') row3.append(...dots(INKS, n.color, (c) => fmt({ color: c })));
         if (st.pal === 'more') {
           if (n.p && ctx.isFeatureEnabled('format')) row3.append(h('span', { class: 'mm-lab', text: t('Màu nhánh') }), ...dots(BRANCH.slice(0, 6).concat(['#64748b']), n.lc || n.stroke, (c) => fmt({ lc: c })), sep());
-          row3.append(btn('Cả nhánh con', st.all, () => { st.all = !st.all; paintPop(); }, 'Định dạng áp cho cả nhánh con'));
-          if (ctx.isFeatureEnabled('layout')) row3.append(sep(), btn('Nhánh cong', m.curve !== false, () => mapFmt({ curve: m.curve === false })),
-            h('span', { class: 'mm-lab', text: t('Độ dày nhánh') }), ...[2, 3, 5].map((w) => btn(String(w), (m.lw || 3) === w, () => mapFmt({ lw: w }))), btn('Tự sắp xếp', !!m.auto, () => mapFmt({ auto: true }, 'Tự sắp xếp')));
+          row3.append(ib('all', btn('Cả nhánh con', st.all, () => { st.all = !st.all; paintPop(); }, 'Định dạng áp cho cả nhánh con')), ...(!MOI ? [] : [btn('Chữ viết tay', L.root(m).f === 'tay', () => { const k = L.root(m).f === 'tay' ? 'in' : 'tay'; commit((q) => { q.nodes.forEach((x) => { x.f = k; }); if (q.auto) L.autoLayout(q, measure); }, 'Định dạng nhánh'); })]));
+          if (ctx.isFeatureEnabled('layout')) row3.append(sep(), ib('curve', btn('Nhánh cong', m.curve !== false, () => mapFmt({ curve: m.curve === false }))),
+            h('span', { class: 'mm-lab', text: t('Độ dày nhánh') }), ...[2, 3, 5].map((w) => btn(String(w), (m.lw || 3) === w, () => mapFmt({ lw: w }))), ib('auto', btn('Tự sắp xếp', !!m.auto, () => mapFmt({ auto: true }, 'Tự sắp xếp'))));
         }
         P.append(row3);
       }

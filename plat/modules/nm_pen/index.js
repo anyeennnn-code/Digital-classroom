@@ -198,16 +198,20 @@ __exp.default = {
     const cur = () => st.slots[st.slot];
     const saveSlots = () => ctx.settings.set('penSlots', st.slots.map((x) => ({ ...x })));
     const penStyle = () => ({ color: cur().color, width: cur().size, penType: cur().type });
+    /* hình cây bút (mũi bút tại gốc tọa độ, thân hướng lên) kèm nét viết mẫu */
+    const { PEN_ART } = __req('core/pointer'), { MOI } = __req('core/fonts');
+    const PEN_LINE = { ball: 1.6, felt: 3.4, fountain: 2.2, pencil: 1.5, brush: 3.8 };
+    const penArt = (type) => { const s = document.createElement('span'); s.className = 'pen-art'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = `<svg viewBox="0 0 48 40" width="48" height="40"><path d="M11 34.500c5-3.500 7 2.500 12 0s7-2 11-.5 6 .5 10-1" fill="none" stroke="var(--c)" stroke-width="${PEN_LINE[type] || 2}" stroke-linecap="round"${type === 'pencil' ? ' stroke-dasharray="1.6 1.1"' : ''}/><g transform="translate(11 34) rotate(42)" stroke-linejoin="round"><path d="M${({felt:5.4,fountain:4.8,pencil:4.4,brush:3.2})[type]||3.8} -11V-36" stroke="#3E5265" stroke-width="1.4"/><path d="M-${({felt:5.4,fountain:4.8,pencil:4.4,brush:3.2})[type]||3.8} -11V-36" stroke="#3E5265" stroke-width="1.4"/>${PEN_ART[type] || PEN_ART.ball}</g></svg>`; return s; };
     const TYPE_MARK = { ball: 'bi', felt: 'dạ', fountain: 'máy', pencil: 'chì', brush: 'lông' };
     ctx.tools.register({
-      id: 'pen', icon: '✒️', label: 'Bút', feature: 'pen', shortcut: 'P', cursor: 'crosshair',
+      id: 'pen', icon: '✒️', label: 'Bút', feature: 'pen', shortcut: 'P', cursor: 'crosshair', tip: () => ({ k: cur().type, c: cur().color }),
       ...freehand('pen', penStyle, 'pen'),
       renderOptions(el) {
         const slotBtns = st.slots.map((sl, k) => h('button', {
           class: 'pen-slot' + (k === st.slot ? ' sel' : ''), type: 'button', dataset: { slot: String(k) },
           title: `${t('Bút {n}', { n: k + 1 })}: ${t(PEN_TYPES.find((x) => x.value === sl.type)?.label || '')}`,
           style: `--c:${sl.color}`, onclick: () => { st.slot = k; ctx.tools.refreshOptions(); },
-        }, h('i'), h('small', { text: t(TYPE_MARK[sl.type] || '') })));
+        }, MOI ? penArt(sl.type) : h('i'), h('small', { text: t(TYPE_MARK[sl.type] || '') })));
         const set = (k, v) => { cur()[k] = v; saveSlots(); };
         el.append(...slotBtns, sep(),
           h('span', { class: 'opt-label', text: t('Loại bút') }),
@@ -230,7 +234,7 @@ __exp.default = {
     // ===== F2. Bút dạ quang =====
     const hlStyle = () => ({ color: st.hl, width: st.hlSize, opacity: 0.45, composite: 'multiply' });
     ctx.tools.register({
-      id: 'highlighter', icon: '🖍️', label: 'Bút dạ quang', feature: 'highlighter', shortcut: 'K',
+      id: 'highlighter', icon: '🖍️', label: 'Bút dạ quang', feature: 'highlighter', shortcut: 'K', tip: () => ({ c: st.hl }),
       ...freehand('highlighter', hlStyle, 'highlighter'),
       renderOptions(el) {
         el.append(h('span', { class: 'opt-label', text: t('Màu') }), ...colorRow(HL_COLORS, st.hl, (c) => { st.hl = c; }, true), sep(),
@@ -243,7 +247,7 @@ __exp.default = {
     const DASHES = { dash: [14, 9], dot: [2, 8], dashdot: [14, 7, 2, 7] };
     const dashStyle = () => ({ color: st.dashColor, width: st.dashSize, dash: DASHES[st.dashKind].map((v) => v * Math.max(1, st.dashSize / 3)) });
     ctx.tools.register({
-      id: 'dashed', icon: '┄', label: 'Nét đứt', feature: 'dashed', shortcut: 'D',
+      id: 'dashed', icon: '┄', label: 'Nét đứt', feature: 'dashed', shortcut: 'D', tip: () => ({ c: st.dashColor }),
       ...freehand('dashed', dashStyle, 'dashed'),
       renderOptions(el) {
         el.append(h('span', { class: 'opt-label', text: t('Kiểu nét') }),

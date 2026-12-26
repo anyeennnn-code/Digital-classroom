@@ -38,11 +38,12 @@ const EN = {
   'Bảng': 'Table', 'Thêm bảng': 'Add table', 'Sửa bảng': 'Edit table', 'Số hàng': 'Rows', 'Số cột': 'Columns', 'Hàng đầu là tiêu đề': 'First row is a header',
   'Nội dung (mỗi dòng một hàng, ô cách nhau bởi |)': 'Content (one row per line, cells separated by |)', 'Bấm vào trang để đặt bảng; bấm bảng có sẵn để sửa': 'Click to place a table; click a table to edit it',
   'Vùng chưa khép kín: hãy vẽ kín các cạnh rồi tô lại': 'The area is not closed: close the outline, then fill again', 'Bấm vào khung chữ, bảng hoặc vùng kín để tô màu': 'Click a text box, table or closed area to fill it',
-  'Đã tô vùng kín': 'Area filled',
+  'Đã tô vùng kín': 'Area filled', 'Viết tay': 'Handwriting', 'Vở tập viết': 'School cursive', 'Chữ in': 'Print',
 };
 
 // ---------- vẽ ----------
-const fontOf = (d) => `${d.bold ? 'bold ' : ''}${d.fontSize || 28}px "Segoe UI", Roboto, Arial, sans-serif`;
+const { MOI, famOf, lhOf, fsOf, loadFonts } = __req('core/fonts');
+const fontOf = (d) => `${d.bold ? 'bold ' : ''}${fsOf(d.font, d.fontSize || 28)}px ${famOf(d.font)}`;
 let measureCtx = null;
 function measureText(data) {
   measureCtx ||= document.createElement('canvas').getContext('2d');
@@ -50,7 +51,7 @@ function measureText(data) {
   const lines = String(data.text || ' ').split('\n');
   const w = Math.max(16, ...lines.map((l) => measureCtx.measureText(l).width));
   const pad = data.frame ? 12 : 4;
-  return { w: w + pad * 2, h: lines.length * (data.fontSize || 28) * 1.3 + pad * 2 - 4, pad };
+  return { w: w + pad * 2, h: lines.length * (data.fontSize || 28) * lhOf(data.font) + pad * 2 - 4, pad };
 }
 
 function drawText(g, o) {
@@ -60,6 +61,7 @@ function drawText(g, o) {
   if (d.frame) { g.strokeStyle = o.style.color; g.lineWidth = 2; g.strokeRect(1, 1, o.w0 - 2, o.h0 - 2); }
   g.fillStyle = o.style.color;
   g.font = fontOf(d);
+  if (d.font) { const lh = d.fontSize * lhOf(d.font); g.textBaseline = 'alphabetic'; String(d.text).split('\n').forEach((l, i) => g.fillText(l, pad, pad - 2 + i * lh + lh * (d.font === 'vo' ? 0.68 : 0.74))); return; }
   g.textBaseline = 'top';
   String(d.text).split('\n').forEach((l, i) => g.fillText(l, pad, pad - 2 + i * d.fontSize * 1.3 + d.fontSize * 0.1));
 }
@@ -136,7 +138,7 @@ function drawTable(g, o) {
   g.stroke();
   g.fillStyle = o.style.color; g.textAlign = 'center'; g.textBaseline = 'middle';
   for (let j = 0; j < R; j++) for (let i = 0; i < C; i++) {
-    g.font = `${o.data.header && j === 0 ? 'bold ' : ''}${fs}px "Segoe UI", Roboto, Arial, sans-serif`;
+    g.font = `${o.data.header && j === 0 ? 'bold ' : ''}${fsOf(o.data.font, fs)}px ${famOf(o.data.font)}`;
     g.save(); g.beginPath(); g.rect(i * cw + 2, j * rh + 2, cw - 4, rh - 4); g.clip();
     g.fillText(String(cells[j][i] ?? ''), i * cw + cw / 2, j * rh + rh / 2); g.restore();
   }
@@ -248,7 +250,7 @@ __exp.default = {
     const { h } = ui;
     ctx.i18n.add({ en: EN });
     const st = Object.assign(ctx.state, {
-      color: COLORS[0], fontSize: 28, bold: false, frame: false,
+      color: COLORS[0], fontSize: 28, bold: false, frame: false, ...(MOI ? { font: ctx.settings.get('textFont') || 'tay' } : {}),
       lineKind: 'arrow', lineColor: COLORS[0], lineDash: false, lineWidth: 3, tableHeader: true,
       shapeKind: 'triangle', shapeColor: COLORS[0],
       fill: FILLS[0],
@@ -265,15 +267,18 @@ __exp.default = {
     ctx.renderers.registerType('text', { draw: drawText, feature: undefined });
     function textObject(text, x, y, opts = {}) {
       const data = { text, fontSize: opts.fontSize ?? st.fontSize, bold: opts.bold ?? st.bold, frame: opts.frame ?? st.frame };
+      const f = opts.font ?? st.font; if (f) data.font = f;
       const m = measureText(data);
       return makeObject('text', { x, y, w: m.w, h: m.h, data, style: { color: opts.color ?? st.color, width: 2 } });
     }
+    const faceDlg = (k) => k && setTimeout(() => { const a = document.querySelector('.nr-dialog[open] textarea'); if (a) { a.style.fontFamily = famOf(k); a.style.fontSize = '20px'; a.style.lineHeight = '1.6'; } }, 0);
     async function editText(existing, p) {
+      faceDlg(existing ? existing.data.font : st.font); const k0 = existing ? existing.data.font : st.font, ready = k0 ? loadFonts() : null;
       const v = await ui.dialog({
         title: existing ? 'Sửa chữ' : 'Thêm chữ',
         fields: [{ name: 'text', label: 'Nội dung', type: 'textarea', value: existing?.data.text ?? '', rows: 4 }],
       });
-      if (!v) return;
+      if (!v) return; await ready;
       const text = v.text.replace(/\s+$/, '');
       if (existing) {
         if (!text) { store.removeObjects([existing.id]); return; }
@@ -288,11 +293,13 @@ __exp.default = {
       }
     }
     ctx.tools.register({
-      id: 'text', icon: '𝐓', label: 'Gõ chữ', feature: 'text', shortcut: 'T', cursor: 'text',
+      id: 'text', tip: () => ({ c: st.color }), icon: '𝐓', label: 'Gõ chữ', feature: 'text', shortcut: 'T', cursor: 'text',
       onUp(p) { editText(topmost(p, ['text']), p); },
       renderOptions(el) {
+        if (st.font) loadFonts();   // tải sẵn phông của sổ để gõ xong là chữ hiện ngay
         el.append(...colorRow(st.color, (c) => { st.color = c; }), sep(), label('Cỡ chữ'),
           ...FONT_SIZES.map((s) => toggleBtn(String(s), st.fontSize === s, () => { st.fontSize = s; })), sep(),
+          ...(!MOI ? [] : [['tay', 'Viết tay'], ['vo', 'Vở tập viết'], ['in', 'Chữ in']].map(([k, l]) => { const b = toggleBtn(l, st.font === k, () => { st.font = k; ctx.settings.set('textFont', k); }); b.style.fontFamily = famOf(k); b.dataset.font = k; return b; }).concat(sep())),
           toggleBtn('Đậm', st.bold, () => { st.bold = !st.bold; }),
           toggleBtn('Khung', st.frame, () => { st.frame = !st.frame; }), sep(),
           h('span', { class: 'opt-hint', text: t('Bấm vào trang để gõ chữ; bấm vào chữ có sẵn để sửa') }));
@@ -446,7 +453,7 @@ __exp.default = {
       }
       st.tableHeader = !!v.header;
       const W = 120 * cells[0].length, H = 44 * cells.length;
-      store.addObjects([makeObject('table', { x: p.x, y: p.y, w: W, h: H, data: { cells, header: !!v.header, fontSize: 22 }, style: { color: st.color, width: 1.5, fill: null } })], { label: 'Thêm bảng' });
+      store.addObjects([makeObject('table', { x: p.x, y: p.y, w: W, h: H, data: { cells, header: !!v.header, fontSize: 22, ...(st.font ? { font: st.font } : {}) }, style: { color: st.color, width: 1.5, fill: null } })], { label: 'Thêm bảng' });
     }
     ctx.tools.register({
       id: 'table', icon: '⊞', label: 'Bảng', feature: 'table',

@@ -7,6 +7,7 @@ const { PAGE_W, PAGE_H, PAPER_SIZES, pageSize, uid } = __req('core/objects');
 const { createPage, createSheet, createEmptyDoc, normalizeDoc } = __req('core/store');
 const { buildSample } = __req('modules/notebook/mau');
 const { downloadBlob, pickFiles, readAsText } = __req('core/files');
+const { MOI } = __req('core/fonts');
 const { serializeDoc, parseDoc, PAPER_TYPES, PAPER_COLORS, drawPaper, safeFileName, movePage } = __req('modules/notebook/logic');
 
 const EN = {
@@ -28,7 +29,7 @@ const EN = {
   'Chọn giấy': 'Paper', 'Loại giấy': 'Paper type', 'Màu đường kẻ': 'Line color', 'Áp dụng': 'Apply',
   'Thu nhỏ': 'Zoom out', 'Phóng to': 'Zoom in', 'Vừa khổ': 'Fit width', 'Bàn tay (kéo trang)': 'Hand (pan)',
   'Mức phóng — bấm để vừa khổ': 'Zoom level — click to fit',
-  ...Object.fromEntries([['Giấy trắng', 'Blank'], ['Kẻ ô vuông', 'Grid'], ['Kẻ dòng', 'Lined'], ['Chấm', 'Dotted'], ['Ô ly (vở học sinh)', 'School grid'], ['Giấy kẻ li (mm)', 'Millimetre']]),
+  ...Object.fromEntries([['Giấy trắng', 'Blank'], ['Kẻ ô vuông', 'Grid'], ['Kẻ dòng', 'Lined'], ['Hệ trục tọa độ', 'Coordinate axes'], ['Chia hai cột', 'Two columns'], ['Ô li', 'School grid'], ['Kẻ ngang', 'Lined'], ['Ô vuông', 'Grid'], ['Tạo sổ mới', 'New notebook'], ['Chọn mẫu trang. Đổi lại được ở thẻ Trang và sổ, nút Chọn giấy.', 'Choose a page template. You can change it later in Pages and notebook, Choose paper.'], ['Tạo sổ', 'Create'], ['Mẫu trang', 'Page template'], ['Chấm', 'Dotted'], ['Ô ly (vở học sinh)', 'School grid'], ['Giấy kẻ li (mm)', 'Millimetre']]),
 };
 
 __exp.default = {
@@ -107,8 +108,22 @@ __exp.default = {
     ctx.bus.on('ui:changed', ({ patch }) => { if ('dirty' in patch) renderTabs(); }, { feature: 'notebook' });
 
     async function newNotebook() {
-      if (isBlank()) { store.replaceDoc(createEmptyDoc()); ctx.canvas.fitWidth(); }
-      else openInNewTab(createEmptyDoc());
+      if (!MOI) { if (isBlank()) { store.replaceDoc(createEmptyDoc()); ctx.canvas.fitWidth(); } else openInNewTab(createEmptyDoc()); ui.toast('Đã tạo sổ mới', 'success'); return; }
+      const TP = [['blank', 'Giấy trắng'], ['grid', 'Ô vuông'], ['oly', 'Ô li'], ['lines', 'Kẻ ngang'], ['axes', 'Hệ trục tọa độ'], ['cols', 'Chia hai cột']];
+      let pick = ctx.settings.get('newPaper') || 'grid'; if (!TP.some((x) => x[0] === pick)) pick = 'grid';
+      const box = h('div', { class: 'nm-tpl', role: 'radiogroup', 'aria-label': t('Mẫu trang') }, TP.map(([k, l]) => {
+        const cv = h('canvas', { width: '240', height: '300', 'aria-hidden': 'true' }), g = cv.getContext('2d');
+        g.fillStyle = '#fff'; g.fillRect(0, 0, 240, 300); g.scale(0.5, 0.5); drawPaper(g, { type: k, color: '#a9c1da' }, 480, 600);
+        const i = h('input', { type: 'radio', name: 'nmtpl', value: k }); i.checked = k === pick; i.addEventListener('change', () => { pick = k; });
+        return h('label', {}, i, cv, h('span', { text: t(l) }));
+      }));
+      const pr = ui.dialog({ title: 'Tạo sổ mới', message: 'Chọn mẫu trang. Đổi lại được ở thẻ Trang và sổ, nút Chọn giấy.', content: box, okText: 'Tạo sổ', wide: true });
+      box.querySelector('input:checked')?.focus();
+      if (!(await pr)) return;
+      ctx.settings.set('newPaper', pick);
+      const doc = createEmptyDoc(); doc.paper = { ...doc.paper, type: pick };
+      if (isBlank()) { store.replaceDoc(doc); ctx.canvas.fitWidth(); }
+      else openInNewTab(doc);
       ui.toast('Đã tạo sổ mới', 'success');
     }
     ctx.commands.register('openDoc', openDoc, { feature: 'notebook' });
@@ -370,7 +385,7 @@ __exp.default = {
       { name: 'Lưu rồi mở lại sổ giữ nguyên nội dung', pass: back.name === 'Kiểm tra' && back.pages[0].objects.length === 1 },
       { name: 'Từ chối file không phải .nmath', pass: badFile },
       { name: 'Đổi thứ tự trang', pass: j === 1 && pages.join() === '2,1,3' },
-      { name: 'Có 6 loại giấy', pass: PAPER_TYPES.length === 6 },
+      { name: MOI ? 'Có 8 loại giấy' : 'Có 6 loại giấy', pass: PAPER_TYPES.length === (MOI ? 8 : 6) },
       { name: 'Sổ hiện tại hợp lệ', pass: ctx.store.getDoc().pages.length > 0 },
     ];
   },

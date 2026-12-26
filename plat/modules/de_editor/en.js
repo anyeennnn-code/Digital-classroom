@@ -12,3 +12,6 @@ I18N.add({'Chèn bảng':'Insert table','Chèn bảng số liệu':'Insert a dat
  'Thêm hàng phía trên':'Insert a row above','Thêm hàng phía dưới':'Insert a row below','Thêm cột bên trái':'Insert a column to the left','Thêm cột bên phải':'Insert a column to the right','Xóa hàng đang chọn':'Delete this row','Xóa cột đang chọn':'Delete this column','Hàng đầu là tiêu đề (chữ đậm)':'First row is a header (bold)',
  'Căn trái cột đang chọn':'Align this column left','Căn giữa cột đang chọn':'Centre this column','Căn phải cột đang chọn':'Align this column right','Kẻ viền bảng':'Table borders','Xóa cả bảng':'Delete the whole table',
  'Bảng đã đủ':'The table already has','hàng.':'rows.','cột.':'columns.','Bảng chỉ còn một hàng: bấm Xóa bảng này để bỏ cả bảng.':'The table has only one row: use Delete table to remove it.','Bảng chỉ còn một cột: bấm Xóa bảng này để bỏ cả bảng.':'The table has only one column: use Delete table to remove it.','Đã dán bảng':'Pasted a table'});
+
+/* Giao diện mới (bo_cuc.js) */
+if(window.GD&&GD.on) I18N.add({'Tệp đề':'File','Cấu trúc đề':'Outline','câu có đáp án':'questions answered','Đã có đáp án':'Answered','Chưa có đáp án':'No answer yet','Đề chưa có câu nào. Gõ “Câu 1.” trên trang để bắt đầu, hoặc dán đề từ Word.':'No questions yet. Type “Câu 1.” on the page to start, or paste an exam from Word.'});
