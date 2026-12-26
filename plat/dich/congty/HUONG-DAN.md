@@ -18,7 +18,7 @@ Bản phát hành, commit và cấu hình của gói này: `PHIEN-BAN.txt`. Gói
 - Tên miền và chứng chỉ HTTPS. Trang đặt ở **gốc tên miền**.
 - Khoảng 20 MB ổ đĩa cho mỗi bản.
 - Máy chủ gọi ra được `gqqshneyvxltjayhtzzd.supabase.co:443` nếu dùng cách A ở mục 4.
-- Trình duyệt của người dùng truy cập được: `cdnjs.cloudflare.com`, `cdn.jsdelivr.net` (thư viện công thức, hình học), `fonts.googleapis.com`, `fonts.gstatic.com` (phông chữ), `gqqshneyvxltjayhtzzd.supabase.co` (danh sách video).
+- Trình duyệt của người dùng truy cập được: `cdnjs.cloudflare.com`, `cdn.jsdelivr.net` (thư viện hình học; bộ vẽ công thức nằm sẵn trong gói, cdnjs chỉ là dự phòng), `fonts.googleapis.com`, `fonts.gstatic.com` (phông chữ), `gqqshneyvxltjayhtzzd.supabase.co` (danh sách video).
 
 ## 3. Cài đặt
 

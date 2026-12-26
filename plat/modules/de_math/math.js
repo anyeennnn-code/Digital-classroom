@@ -3,14 +3,14 @@
    Chưa tải được (không có mạng): hiện mã LaTeX dạng chữ đơn cách, tự vẽ lại khi MathJax sẵn sàng.
    Bảng ký hiệu lấy từ thư viện công thức của NoteMath (modules/formula/logic) nếu có, để chỉ có một bộ ký hiệu. */
 (function(){
-const MJ_URL='https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg-full.js', t=s=>I18N.t(s), root=$('#v-soan-de');
+const MJ_URL=['mathjax/tex-svg-full.js','https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg-full.js'] /* bản tự lưu trữ (mục kem của module) trước, cdnjs dự phòng */, t=s=>I18N.t(s), root=$('#v-soan-de');
 function load(){ if(window.MathJax&&window.MathJax.tex2svgPromise) return Promise.resolve(window.MathJax);
   if(window.__phsMJ) return window.__phsMJ;
   window.__phsMJ=new Promise((res,rej)=>{ const tm=setTimeout(()=>{ window.__phsMJ=null; rej(new Error('quá thời gian tải')); },20000);
     /* an toàn: gỡ gói html của TeX (\\href, \\class, \\cssId, \\style) – công thức không tự đặt liên kết, lớp, mã, kiểu; cùng cấu hình với NoteMath (nm_formula) */
     window.MathJax={ tex:{ packages:{'[+]':['mhchem','ams','cancel','color'],'[-]':['html']} }, svg:{ fontCache:'none' },
       startup:{ typeset:false, ready(){ window.MathJax.startup.defaultReady(); window.MathJax.startup.promise.then(()=>{ clearTimeout(tm); res(window.MathJax); }); } } };
-    const sc=document.createElement('script'); sc.src=MJ_URL; sc.async=true; sc.onerror=()=>{ clearTimeout(tm); window.__phsMJ=null; rej(new Error('không tải được '+MJ_URL)); }; document.head.appendChild(sc); });
+    const nap=i=>{ const sc=document.createElement('script'); sc.src=MJ_URL[i]; sc.async=true; sc.onerror=()=>{ sc.remove(); if(i+1<MJ_URL.length) return nap(i+1); clearTimeout(tm); window.__phsMJ=null; rej(new Error('không tải được MathJax')); }; document.head.appendChild(sc); }; nap(0); });
   return window.__phsMJ; }
 const cache=new Map();
 let announced=false;
@@ -35,7 +35,7 @@ if(ready()) DE.math.ready=true;
 
 /* ---------- khung sửa công thức ---------- */
 let pop=null;
-function closePop(save){ if(!pop) return; const p=pop; pop=null; document.removeEventListener('pointerdown',p.out,true); p.el.remove(); if(p.span) p.span.classList.remove('sel');
+function closePop(save){ if(!pop) return; const p=pop; pop=null; document.removeEventListener('pointerdown',p.out,true); document.removeEventListener('keydown',p.esc,true); p.el.remove(); if(p.span) p.span.classList.remove('sel');
   if(save&&p.span){ const v=p.ta.value.trim(); if(v!==p.span.dataset.tex) DE.editor.updateMath(p.span,v); } }
 function place(el,anchor){ const r=anchor.getBoundingClientRect(), w=Math.min(440,innerWidth-24); let x=Math.max(12,Math.min(innerWidth-w-12,r.left)), y=r.bottom+8; if(y+260>innerHeight) y=Math.max(12,r.top-268); el.style.left=x+'px'; el.style.top=y+'px'; }
 function edit(span,caretAt){ closePop(true); span.classList.add('sel');
@@ -47,20 +47,27 @@ function edit(span,caretAt){ closePop(true); span.classList.add('sel');
   ta.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); closePop(true); } else if(e.key==='Escape'){ e.preventDefault(); closePop(false); } });
   el.addEventListener('click',e=>{ const a=e.target.closest('[data-a]'); if(!a) return; if(a.dataset.a==='ok') closePop(true); else if(a.dataset.a==='cancel') closePop(false); else { ta.value=''; closePop(true); } });
   const out=e=>{ if(!el.contains(e.target)&&!(palEl&&palEl.contains(e.target))) closePop(true); };
-  pop={el:el,span:span,ta:ta,out:out}; setTimeout(()=>document.addEventListener('pointerdown',out,true),0);
+  const esc2=e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); closePop(false); } }; document.addEventListener('keydown',esc2,true);
+  pop={el:el,span:span,ta:ta,out:out,esc:esc2}; setTimeout(()=>document.addEventListener('pointerdown',out,true),0);
   ta.focus(); const c=caretAt!=null?caretAt:ta.value.length; ta.setSelectionRange(c,c); return el; }
 DE.math.edit=edit; DE.math.closeEdit=closePop;
 
 /* ---------- bảng ký hiệu ---------- */
 const FALLBACK=[{id:'common',name:'Hay dùng',items:[['phân số','\\frac{¦}{}','a/b'],['căn bậc hai','\\sqrt{¦}','√'],['mũ','^{¦}','xⁿ'],['chỉ số','_{¦}','xₙ'],['tích phân','\\int_{a}^{b} ¦ \\,dx','∫'],['tổng','\\sum_{k=1}^{n} ¦','Σ'],['giới hạn','\\lim\\limits_{x \\to ¦}','lim'],['hệ','\\begin{cases} ¦ \\\\  \\end{cases}','{'],['vectơ','\\overrightarrow{¦}','AB→'],['góc','\\widehat{¦}','∠'],['nhỏ hơn hoặc bằng','\\le','≤'],['lớn hơn hoặc bằng','\\ge','≥'],['khác','\\ne','≠'],['thuộc','\\in','∈'],['vuông góc','\\perp','⊥'],['song song','\\parallel','∥'],['độ','^\\circ','°'],['pi','\\pi','π'],['vô cực','\\infty','∞'],['tam giác','\\triangle ','△']]}];
+/** Tên nhóm, tên kí hiệu bằng tiếng Anh. Không đưa vào I18N vì các từ ngắn (“và”, “hợp”, “khác”…) sẽ bị dịch cả ở chỗ khác của trang. */
+const KH_EN={'phân số':'fraction','căn bậc hai':'square root','căn bậc n':'nth root','mũ, lũy thừa':'power','mũ':'power','chỉ số dưới':'subscript','chỉ số':'subscript','pi':'pi','vô cực':'infinity','thuộc':'element of','nhỏ hơn hoặc bằng':'less or equal','lớn hơn hoặc bằng':'greater or equal','khác':'not equal','hệ phương trình':'system','hệ':'system','vectơ':'vector','góc':'angle','tích phân':'integral','tổng':'sum','giới hạn':'limit','logarit':'logarithm','tổ hợp':'combinations','chỉnh hợp':'permutations','độ':'degree','bằng':'equals','xấp xỉ':'approximately','đồng dạng':'similar','đồng dư, tương đương':'congruent','nhỏ hơn':'less than','lớn hơn':'greater than','song song':'parallel','vuông góc':'perpendicular','tỉ lệ':'proportional','tập con':'subset','tập con hoặc bằng':'subset or equal','không thuộc':'not an element','cộng trừ':'plus-minus','nhân':'times','nhân chấm':'dot product','chia':'divide','giá trị tuyệt đối':'absolute value','tổng sigma':'sigma sum','tích pi':'pi product','giao':'intersection','hợp':'union','tập rỗng':'empty set','giai thừa':'factorial','phần nguyên':'floor','gạch bỏ':'cancel','suy ra':'implies','tương đương khi và chỉ khi':'if and only if','mũi tên phải':'right arrow','mũi tên trái':'left arrow','mọi':'for all','tồn tại':'there exists','và':'and','hoặc':'or','phủ định':'not','mũi tên hai chiều cân bằng':'equilibrium arrows','delta hoa':'capital delta','omega hoa':'capital omega','đạo hàm':'derivative','đạo hàm phân số':'derivative dy/dx','đạo hàm riêng':'partial derivative','nguyên hàm':'antiderivative','tích phân cận':'definite integral','tích phân hai lớp':'double integral','giới hạn vô cực':'limit at infinity','dãy số':'sequence','giá trị thay cận':'evaluated between limits','e mũ':'e to the power','ln':'ln','tam giác':'triangle','độ dài đoạn':'segment length','cung':'arc','vectơ chữ thường':'lowercase vector','tích vô hướng':'scalar product','ma trận 2x2':'2 × 2 matrix','định thức':'determinant','ngoặc tròn co giãn':'stretchy parentheses','ngoặc vuông':'square brackets','ngoặc nhọn tập hợp':'set braces','hệ hoặc (ngoặc vuông)':'either–or system','chữ thường trong công thức':'plain text','khoảng cách':'space','trung bình':'mean','xác suất':'probability','số tự nhiên':'natural numbers','số nguyên':'integers','số hữu tỉ':'rational numbers','số thực':'real numbers','số phức':'complex numbers','khoảng':'open interval','đoạn':'closed interval','phương trình hóa học':'chemical equation','phản ứng thuận nghịch':'reversible reaction','đun nóng, nhiệt độ':'heating, temperature','xúc tác':'catalyst','kết tủa':'precipitate','khí bay lên':'gas released','ion':'ion','ví dụ: đốt metan':'example: burning methane','Hay dùng':'Common','Quan hệ':'Relations','Phép toán':'Operations','Mũi tên, logic':'Arrows, logic','Chữ Hy Lạp':'Greek letters','Giải tích':'Calculus','Hình học':'Geometry','Ma trận, ngoặc':'Matrices, brackets','Thống kê, tập hợp số':'Statistics, number sets','Hóa học':'Chemistry'};
+const ten=s=>I18N.lang()==='en'&&KH_EN[s]||s;
 function groups(){ try{ if(window.NM&&NM.has&&NM.has('modules/formula/logic')) return NM.req('modules/formula/logic').GROUPS; }catch(e){} return FALLBACK; }
 let palEl=null, palGroup='common';
 function insertSnippet(snip){ const at=snip.indexOf('¦'), tex=snip.replace('¦','');
   if(pop){ const ta=pop.ta, s=ta.selectionStart, e=ta.selectionEnd; ta.value=ta.value.slice(0,s)+tex+ta.value.slice(e); const c=s+(at>=0?at:tex.length); ta.focus(); ta.setSelectionRange(c,c); ta.dispatchEvent(new Event('input')); return; }
   const sp=DE.editor.insertMath(tex); if(sp) setTimeout(()=>{ const real=sp.isConnected?sp:null; const all=[...DE.editor.pages.querySelectorAll('.m')].filter(m=>m.dataset.tex===tex); const target=real||all[all.length-1]; if(target) edit(target,at>=0?at:tex.length); },60); }
-function paintPal(){ const G=groups(); palEl.querySelector('.de-pg').innerHTML=G.map(g=>'<button type="button" class="chip small'+(g.id===palGroup?' on':'')+'" data-g="'+g.id+'" aria-pressed="'+(g.id===palGroup)+'">'+esc(t(g.name))+'</button>').join('');
-  const g=G.find(x=>x.id===palGroup)||G[0]; palEl.querySelector('.de-pi').innerHTML=g.items.map((it,i)=>'<button type="button" class="de-sym" data-i="'+i+'" title="'+esc(it[0]+'  '+it[1].replace('¦',''))+'"><span style="font:16px var(--f-math)">'+esc(it[2])+'</span><small>'+esc(it[0])+'</small></button>').join(''); }
-function togglePal(btn){ if(palEl){ palEl.remove(); palEl=null; btn.setAttribute('aria-pressed','false'); return; }
+function paintPal(){ const G=groups(); palEl.querySelector('.de-pg').innerHTML=G.map(g=>'<button type="button" class="chip small'+(g.id===palGroup?' on':'')+'" data-g="'+g.id+'" aria-pressed="'+(g.id===palGroup)+'">'+esc(ten(g.name))+'</button>').join('');
+  const g=G.find(x=>x.id===palGroup)||G[0]; palEl.querySelector('.de-pi').innerHTML=g.items.map((it,i)=>'<button type="button" class="de-sym" data-i="'+i+'" title="'+esc(ten(it[0])+'  '+it[1].replace('¦',''))+'"><span style="font:16px var(--f-math)">'+esc(it[2])+'</span><small>'+esc(ten(it[0]))+'</small></button>').join(''); }
+let palTra=null;
+const palEsc=e=>{ if(e.key==='Escape'&&palEl&&!pop){ e.preventDefault(); e.stopPropagation(); const b=$('#deSigma'); togglePal(b); if(palTra&&palTra.isConnected) palTra.focus({preventScroll:true}); else if(b) b.focus(); } };
+function togglePal(btn){ if(palEl){ palEl.remove(); palEl=null; btn.setAttribute('aria-pressed','false'); document.removeEventListener('keydown',palEsc,true); return; }
+  palTra=document.activeElement; document.addEventListener('keydown',palEsc,true);
   palEl=document.createElement('div'); palEl.className='de-pop de-pal'; palEl.setAttribute('role','dialog'); palEl.setAttribute('aria-label',t('Bảng ký hiệu'));
   palEl.innerHTML='<div class="row" style="justify-content:space-between"><b>'+esc(t('Bảng ký hiệu'))+'</b><button type="button" class="btn sm" data-x>'+esc(t('Đóng'))+'</button></div><div class="de-pg" style="display:flex;flex-wrap:wrap;gap:4px"></div><div class="de-pi" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:4px;max-height:260px;overflow:auto"></div><p class="hint" style="margin:0">'+esc(t('Bấm một mẫu để chèn vào chỗ con trỏ. Gõ $…$ ngay trong đề cũng được.'))+'</p>';
   root.appendChild(palEl); const r=btn.getBoundingClientRect(); palEl.style.left=Math.max(12,Math.min(innerWidth-452,r.left))+'px'; palEl.style.top=(r.bottom+6)+'px'; paintPal(); btn.setAttribute('aria-pressed','true');

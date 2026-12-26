@@ -8,7 +8,7 @@ NM.def('modules/formula/index', function (__req, __exp) {
 const { makeObject } = __req('core/objects');
 const { GROUPS, searchSymbols, insertSnippet, svgSize, texToPlain } = __req('modules/formula/logic');
 
-const MJ_URL = 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg-full.js';
+const MJ_URL = ['mathjax/tex-svg-full.js', 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg-full.js']; // bản tự lưu trữ (đi kèm module de_math) trước, cdnjs dự phòng
 const COLORS = ['#1d2b53', '#d62828', '#1f6feb', '#2a9d3f', '#7b2cbf'];
 const SIZES = [24, 32, 44, 60];
 
@@ -37,10 +37,13 @@ function loadMathJax() {
       svg: { fontCache: 'none' },
       startup: { typeset: false, ready() { window.MathJax.startup.defaultReady(); window.MathJax.startup.promise.then(() => { clearTimeout(timer); resolve(window.MathJax); }); } },
     };
-    const sc = document.createElement('script');
-    sc.src = MJ_URL; sc.async = true;
-    sc.onerror = () => { clearTimeout(timer); mjPromise = null; reject(new Error('không tải được ' + MJ_URL)); };
-    document.head.appendChild(sc);
+    const nap = (i) => {
+      const sc = document.createElement('script');
+      sc.src = MJ_URL[i]; sc.async = true;
+      sc.onerror = () => { sc.remove(); if (i + 1 < MJ_URL.length) return nap(i + 1); clearTimeout(timer); mjPromise = null; window.__phsMJ = null; reject(new Error('không tải được MathJax')); };
+      document.head.appendChild(sc);
+    };
+    nap(0);
   });
   window.__phsMJ = mjPromise;
   return mjPromise;

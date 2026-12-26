@@ -9,6 +9,9 @@
         "math.js",
         "en.js"
     ],
+    "kem": [
+        "mathjax"
+    ],
     "deps": [
         "core",
         "de_core",
