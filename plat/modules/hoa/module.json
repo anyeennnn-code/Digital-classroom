@@ -24,6 +24,6 @@
     ],
     "tests": [
         "tests/t_subj.py hoa",
-        "tests/t_chemdyn.py", "tests/t_thinghiem_moi.js", "tests/t_thietbi.js"
+        "tests/t_chemdyn.py", "tests/t_thinghiem_moi.js", "tests/t_thietbi.js", "tests/t_solieu.js"
     ]
 }

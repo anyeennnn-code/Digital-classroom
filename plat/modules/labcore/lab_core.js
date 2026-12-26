@@ -71,11 +71,11 @@ function act(o,a,l){ const s=S(); if(!DEF[cur].act||!o) return; const ev={k:'act
 /* đổi thông số của thiết bị: ghi nhật kí; heavy=false (thanh trượt) thì chỉ tính lại, lớp trên tự vẽ và hẹn lưu */
 function setProp(o,pr,v,vs){ const s=S(); o.p[pr.k]=v; const ev={k:'prop',id:o.id,t:o.t,key:pr.k,l:pr.l,v:v,vs:vs}; PRE(s,ev); FL(s,ev); }
 function note(m,cls){ const s=S(); s.log.unshift({m:m,t:s.time,cls:cls||''}); if(s.log.length>60) s.log.pop(); }
-function change(noSave){ const s=S(); run('sim',s); emit('change',!!noSave); if(!noSave) save(); }
+function change(noSave){ const s=S(); run('fix',s); run('sim',s); emit('change',!!noSave); if(!noSave) save(); }
 function save(){ const s=S(); store.set(SK+cur,{bench:s.bench,items:s.items,wires:s.wires,x:s.x}); }
 /* ---- chọn môn, bàn, mẫu, bài đã lưu ---- */
 /* bài đã lưu có thể chứa thiết bị mà môn không còn (hoặc phần đó đang lỗi): bỏ đi để không làm hỏng cả bàn */
-function known(k,s){ const TT=DEF[k].T||{}; s.items=s.items.filter(o=>o&&TT[o.t]); return s; }
+function known(k,s){ const TT=DEF[k].T||{}; s.items=s.items.filter(o=>o&&TT[o.t]); if(DEF[k].fix) try{ DEF[k].fix(s); }catch(e){} return s; } /* D.fix(s): đưa thông số của bài đã lưu về khoảng hiện nay */
 /* đặt môn đang dùng; lần đầu nạp trạng thái đã lưu hoặc mẫu đầu tiên; trả về bàn hợp lệ của môn */
 function select(k){ cur=k; HALT=false; if(!ST[k]){ ST[k]=fresh(k); const sv=store.get(SK+k,null);
     try{ if(sv&&Array.isArray(sv.items)){ Object.assign(ST[k],{bench:sv.bench||ST[k].bench,items:sv.items,wires:sv.wires||[],x:sv.x||{}}); } else { const t0=(DEF[k].templates||[]).find(t=>keep({k:'tpl',n:t[0]})); if(t0){ if(t0[2]) ST[k].bench=t0[2]; t0[1](ST[k]); ST[k].x['title_'+(t0[2]||'')]=t0[0]; } } known(k,ST[k]); if(DEF[k].init) DEF[k].init(ST[k]); }

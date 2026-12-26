@@ -21,7 +21,7 @@ LABFLOW.rules('hoa',[
   m:'Bạn rót nước vào sulfuric acid đặc. Dung dịch sôi bùng lên và bắn ra ngoài.',why:'Nước nhẹ hơn acid đặc nên nổi trên mặt, nhiệt tỏa ra tức thì làm nước sôi và bắn acid ra. Pha loãng đúng cách: rót từ từ acid đặc vào nước, vừa rót vừa khuấy.',
   fx:(s,ev)=>{ ev.stop=true; splash(ev.target,0.5); const fx=s.x.fx||(s.x.fx={}); (fx[ev.target.id]=fx[ev.target.id]||{}).hot=3; }},
  {id:'alkali',l:'Thả kim loại kiềm vào ống nghiệm có nước',test:(s,ev)=>ev.k==='drop'&&ev.t==='Na'&&ev.target&&ev.target.t==='tube'&&(ev.target.c.__vol||0)>0.01,
-  m:'Bạn thả mẩu natri vào ống nghiệm có nước. Hỗn hợp nóng phụt mạnh ra miệng ống.',why:'Natri phản ứng mãnh liệt với nước, tỏa nhiều nhiệt và sinh khí hiđro; trong ống nghiệm hẹp, hỗn hợp nóng bị đẩy ra ngoài. Chỉ thả mẩu natri nhỏ bằng hạt đậu xanh vào cốc hoặc chậu nước rộng, đứng xa và đeo kính bảo hộ.',
+  m:'Bạn thả mẩu natri vào ống nghiệm có nước. Hỗn hợp nóng phụt mạnh ra miệng ống.',why:'Natri phản ứng mãnh liệt với nước, tỏa nhiều nhiệt và sinh khí hydrogen; trong ống nghiệm hẹp, hỗn hợp nóng bị đẩy ra ngoài. Chỉ thả mẩu natri nhỏ bằng hạt đậu xanh vào cốc hoặc chậu nước rộng, đứng xa và đeo kính bảo hộ.',
   fx:(s,ev)=>{ ev.stop=true; splash(ev.target,0.3); }},
  {id:'ppe',l:'Lấy hóa chất nguy hiểm khi chưa đeo kính bảo hộ',test:(s,ev,c)=>((ev.k==='drop'&&HAZ.indexOf(ev.t)>=0)||(ev.k==='act'&&(ev.a==='rinse'||ev.a==='fill')))&&!c.ppe(),
   m:'Bạn lấy hóa chất nguy hiểm khi chưa đeo kính bảo hộ. Một giọt dung dịch bắn lên mặt bạn.',why:'Acid, kiềm, kim loại kiềm bắn vào mắt gây bỏng giác mạc. Bấm nút “Chưa đeo kính bảo hộ” ở thanh Quy trình để đeo kính trước khi lấy hóa chất.'},

@@ -83,13 +83,13 @@ build(root){ const S={v:20,a:45,h:0,g:9.8,fly:null,traces:[]}, COLS=['--c1','--c
 start(){ this.lp.start(); }, stop(){ this.lp.stop(); }});
 
 /* ============ HÓA HỌC 1: CHUẨN ĐỘ ============ */
-SIMS.push({k:'titr',s:'hoa',n:'Chuẩn độ acid – bazơ',d:'Nhỏ dung dịch NaOH vào acid, quan sát màu chất chỉ thị và đường cong pH quanh điểm tương đương.',
+SIMS.push({k:'titr',s:'hoa',n:'Chuẩn độ acid – base',d:'Nhỏ dung dịch NaOH vào acid, quan sát màu chất chỉ thị và đường cong pH quanh điểm tương đương.',
 build(root){ const S={acid:'HCl',Ca:0.1,Va:20,Cb:0.1,ind:'pp',Vb:0,pts:[[0,0]],auto:false,drops:[]};
-  const IND={pp:{n:'Phenolphtalein',r:[8.2,10],c:[[250,250,255,.15],[224,33,138,.75]]},mo:{n:'Methyl da cam',r:[3.1,4.4],c:[[215,48,31,.8],[242,178,27,.75]]},bt:{n:'Bromothymol xanh',r:[6,7.6],c:[[232,200,30,.75],[47,100,201,.75]]}};
+  const IND={pp:{n:'Phenolphthalein',r:[8.2,10],c:[[250,250,255,.15],[224,33,138,.75]]},mo:{n:'Methyl da cam',r:[3.1,4.4],c:[[215,48,31,.8],[242,178,27,.75]]},bt:{n:'Bromothymol xanh',r:[6,7.6],c:[[232,200,30,.75],[47,100,201,.75]]}};
   root.innerHTML='<div class="grid2"><div class="card"><h3>Chuẩn bị</h3>'
    +'<div class="row"><label class="lab" for="tA">Acid trong bình</label><select id="tA"><option value="HCl">HCl (acid mạnh)</option><option value="AcOH">CH₃COOH (acid yếu, Kₐ = 1,8·10⁻⁵)</option></select></div>'
    +'<div class="ctl">'+slider('tCa','Nồng độ acid',0.01,0.2,0.01,0.1)+slider('tVa','Thể tích acid',10,50,1,20)+slider('tCb','Nồng độ NaOH',0.01,0.2,0.01,0.1)+'</div>'
-   +'<div class="row"><label class="lab" for="tI">Chất chỉ thị</label><select id="tI"><option value="pp">Phenolphtalein (8,2 – 10)</option><option value="mo">Methyl da cam (3,1 – 4,4)</option><option value="bt">Bromothymol xanh (6,0 – 7,6)</option></select></div>'
+   +'<div class="row"><label class="lab" for="tI">Chất chỉ thị</label><select id="tI"><option value="pp">Phenolphthalein (8,2 – 10)</option><option value="mo">Methyl da cam (3,1 – 4,4)</option><option value="bt">Bromothymol xanh (6,0 – 7,6)</option></select></div>'
    +'<h3>Nhỏ NaOH</h3><div class="row"><button class="btn" data-dv="0.05">1 giọt</button><button class="btn" data-dv="0.5">+0,5 mL</button><button class="btn" data-dv="1">+1 mL</button><button class="btn" data-dv="5">+5 mL</button></div>'
    +'<div class="row"><button class="btn pri" id="tAuto">Nhỏ tự động</button><button class="btn" id="tRe">Làm lại</button></div></div>'
    +'<div class="card"><div class="grid2 wide" style="grid-template-columns:minmax(0,200px) minmax(0,1fr)"><canvas class="stage" id="tCv" style="height:330px" aria-label="Burette và bình tam giác"></canvas><div class="view" style="gap:10px"><div class="kv">'+kv([['V NaOH đã nhỏ','tkV'],['pH','tkP'],['Điểm tương đương','tkE'],['Màu dung dịch','tkC']])+'</div><canvas class="chart" id="tCh" style="height:230px" aria-label="Đường cong chuẩn độ"></canvas></div></div><p class="hint" id="tNote"></p></div></div>';

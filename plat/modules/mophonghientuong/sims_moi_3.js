@@ -9,7 +9,7 @@ const R=o=>MPS2.reg(o), KM3={}, F=96485, VM=24.79;
 function wtxt(c,t,x,y,w,o){ o=o||{}; const s=o.s||11; c.font=(o.w||500)+' '+s+'px '+css('--f-body'); const ws=String(t).split(' '); let line='', yy=y; ws.forEach(wd=>{ const tt=line?line+' '+wd:wd; if(c.measureText(tt).width>w&&line){ K.txt(c,line,x,yy,o); line=wd; yy+=s*1.3; } else line=tt; }); if(line){ K.txt(c,line,x,yy,o); yy+=s*1.3; } return yy; }
 
 /* ================= 1. Pin Galvani ================= */
-const MET={Mg:{l:'Magie (Mg)',E:-2.37,n:2,M:24.31,ion:'Mg²⁺',col:'#CED4DA'},Al:{l:'Nhôm (Al)',E:-1.66,n:3,M:26.98,ion:'Al³⁺',col:'#DEE2E6'},Zn:{l:'Kẽm (Zn)',E:-0.76,n:2,M:65.38,ion:'Zn²⁺',col:'#ADB5BD'},
+const MET={Mg:{l:'Magnesium (Mg)',E:-2.37,n:2,M:24.31,ion:'Mg²⁺',col:'#CED4DA'},Al:{l:'Nhôm (Al)',E:-1.66,n:3,M:26.98,ion:'Al³⁺',col:'#DEE2E6'},Zn:{l:'Kẽm (Zn)',E:-0.76,n:2,M:65.38,ion:'Zn²⁺',col:'#ADB5BD'},
   Fe:{l:'Sắt (Fe)',E:-0.44,n:2,M:55.85,ion:'Fe²⁺',col:'#868E96'},Pb:{l:'Chì (Pb)',E:-0.13,n:2,M:207.2,ion:'Pb²⁺',col:'#6C757D'},Cu:{l:'Đồng (Cu)',E:0.34,n:2,M:63.55,ion:'Cu²⁺',col:'#C8783C'},Ag:{l:'Bạc (Ag)',E:0.80,n:1,M:107.87,ion:'Ag⁺',col:'#E9ECEF'}};
 const RIN=5;
 KM3.pin=(a,b,cau,Rn)=>{ if(a===b||!cau) return {E:a===b?0:abs(MET[a].E-MET[b].E),I:0,an:MET[a].E<=MET[b].E?a:b,ca:MET[a].E<=MET[b].E?b:a}; const an=MET[a].E<MET[b].E?a:b, ca=an===a?b:a, E=MET[ca].E-MET[an].E; return {E:E,I:E/(Rn+RIN),an:an,ca:ca}; };
@@ -88,7 +88,7 @@ R({ id:'hoa.dh.dien-phan', time:'cont', tscale:1, tunit:'phút',
   card:(p,d,lv,ctx)=>K.card(['n<sub>e</sub> = I · t / F; m = M · I · t / (n · F)',p.dd==='cuso4'?'(−) Cu²⁺ + 2e → Cu · (+) 2H₂O → O₂ + 4H⁺ + 4e':'(−) 2H₂O + 2e → H₂ + 2OH⁻ · (+) 2Cl⁻ → Cl₂ + 2e']),
   explain(st,p,d,lv,ctx){ if(st.t<=0) return [{t:T('Bấm Chạy để cho dòng điện một chiều đi qua dung dịch.')}]; const L=[];
     if(p.dd==='cuso4'){ L.push({t:T('Ở cực âm, ion Cu²⁺ nhận electron thành đồng bám lên điện cực ({m}); màu xanh của dung dịch nhạt dần.',{m:ctx.f('mCu',d.mCu)})}); L.push({t:T('Ở cực dương (trơ), nước bị oxi hóa giải phóng khí O₂ ({v}); dung dịch có thêm ion H⁺ nên tính acid tăng.',{v:ctx.f('VA',d.VA)})}); if(d.VC>0) L.push({t:T('Cu²⁺ đã hết: ở cực âm nước bị khử, bắt đầu có khí H₂.'),warn:true}); }
-    else { L.push({t:T('Ở cực dương, ion Cl⁻ nhường electron thành khí Cl₂ màu vàng lục; ở cực âm, nước bị khử giải phóng khí H₂ ({v}) và tạo ion OH⁻ (phenolphtalein hóa hồng).',{v:ctx.f('VC',d.VC)})}); L.push({t:T('Màng ngăn giữ Cl₂ không tác dụng với NaOH, nên thu được dung dịch NaOH – cách sản xuất xút trong công nghiệp.')}); if(d.nO2>0) L.push({t:T('Cl⁻ đã hết: ở cực dương nước bị oxi hóa, có thêm khí O₂.'),warn:true}); }
+    else { L.push({t:T('Ở cực dương, ion Cl⁻ nhường electron thành khí Cl₂ màu vàng lục; ở cực âm, nước bị khử giải phóng khí H₂ ({v}) và tạo ion OH⁻ (phenolphthalein hóa hồng).',{v:ctx.f('VC',d.VC)})}); L.push({t:T('Màng ngăn giữ Cl₂ không tác dụng với NaOH, nên thu được dung dịch NaOH – cách sản xuất xút trong công nghiệp.')}); if(d.nO2>0) L.push({t:T('Cl⁻ đã hết: ở cực dương nước bị oxi hóa, có thêm khí O₂.'),warn:true}); }
     L.push({t:T('Lượng chất sinh ra tỉ lệ với điện lượng I · t (định luật Faraday): {n} mol electron đã trao đổi.',{n:ctx.f('ne',d.ne)})});
     return L; },
   poe:[{q:'Điện phân dung dịch CuSO₄ bằng điện cực trơ. Chất gì bám lên cực âm?',opts:[['cu','Đồng (Cu)'],['s','Lưu huỳnh (S)'],['h2','Khí H₂']],ans:'cu',need:1,why:'Ion Cu²⁺ đi về cực âm và nhận electron: Cu²⁺ + 2e → Cu.',mis:'Ion SO₄²⁻ bị khử ở cực âm.'}],
@@ -121,13 +121,13 @@ R({ id:'hoa.dh.an-mon', time:'cont', tscale:1, tunit:'ngày',
     second(c,W,H,st,p,d){ if(p.env==='kk'){ wtxt(c,T('Không khí khô: không có dung dịch chất điện li nên không hình thành pin điện hóa, sắt hầu như không gỉ.'),12,24,W-24,{s:12}); return; }
       const an=p.gh==='zn'?'Zn':'Fe', ca=p.gh==='cu'?'Cu':p.gh==='zn'?'Fe':'Fe (C)'; c.fillStyle=an==='Zn'?'#ADB5BD':'#868E96'; c.fillRect(20,40,W/2-30,24); c.fillStyle=p.gh==='cu'?'#C8783C':'#868E96'; c.fillRect(W/2+10,40,W/2-30,24);
       K.txt(c,T('Cực âm')+': '+an,W/4,30,{a:'center',s:11,w:700}); K.txt(c,T('Cực dương')+': '+ca,W*0.75,30,{a:'center',s:11,w:700,c:'#E03131'});
-      if(p.gh==='son'){ wtxt(c,T('Lớp sơn ngăn sắt tiếp xúc với dung dịch và oxi nên không hình thành pin điện hóa.'),12,90,W-24,{s:12}); return; }
+      if(p.gh==='son'){ wtxt(c,T('Lớp sơn ngăn sắt tiếp xúc với dung dịch và oxygen nên không hình thành pin điện hóa.'),12,90,W-24,{s:12}); return; }
       const ph=(st.t*0.8)%1; for(let i=0;i<5;i++) K.dot(c,30+(W-60)*((ph+i/5)%1),52,3,'#1C7ED6'); K.arrow(c,W/2-30,80,W/2+30,80,'#1C7ED6',1.5,6); K.txt(c,'e⁻',W/2,92,{a:'center',s:11,w:700,c:'#1C7ED6'});
       wtxt(c,an+' → '+(an==='Zn'?'Zn²⁺':'Fe²⁺')+' + 2e',12,H-40,W/2-20,{s:11,w:700}); wtxt(c,'O₂ + 2H₂O + 4e → 4OH⁻',W/2+6,H-40,W/2-14,{s:11,w:700,c:'#E03131'}); } },
   card:(p,d,lv,ctx)=>K.card([esc(T('Ăn mòn điện hóa cần: hai điện cực khác nhau, tiếp xúc với nhau và cùng tiếp xúc dung dịch chất điện li')),esc(T('Kim loại hoạt động mạnh hơn là cực âm và bị ăn mòn'))]),
   explain(st,p,d,lv,ctx){ const L=[];
     if(p.env==='kk') L.push({t:T('Không khí khô: không có dung dịch chất điện li, sắt hầu như không bị ăn mòn.')});
-    else if(p.gh==='khong') L.push({t:p.env==='muoi'?T('Trong nước muối, sắt và tạp chất (cacbon) tạo vô số pin nhỏ; nước muối dẫn điện tốt nên sắt bị ăn mòn nhanh gấp khoảng 4 lần trong nước cất – vì vậy đồ sắt gần biển gỉ nhanh.'):T('Trong nước, sắt và tạp chất tạo các pin điện hóa nhỏ nên sắt bị ăn mòn dần.')});
+    else if(p.gh==='khong') L.push({t:p.env==='muoi'?T('Trong nước muối, sắt và tạp chất (carbon) tạo vô số pin nhỏ; nước muối dẫn điện tốt nên sắt bị ăn mòn nhanh gấp khoảng 4 lần trong nước cất – vì vậy đồ sắt gần biển gỉ nhanh.'):T('Trong nước, sắt và tạp chất tạo các pin điện hóa nhỏ nên sắt bị ăn mòn dần.')});
     if(p.env!=='kk'&&p.gh==='cu') L.push({t:T('Sắt tiếp xúc với đồng trong dung dịch tạo pin điện hóa Fe – Cu: sắt (hoạt động mạnh hơn) là cực âm, bị ăn mòn nhanh hơn nhiều so với sắt riêng.')});
     if(p.env!=='kk'&&p.gh==='zn') L.push({t:T('Kẽm hoạt động mạnh hơn sắt nên kẽm là cực âm, bị ăn mòn thay cho sắt; sắt được bảo vệ (phương pháp điện hóa – gắn kẽm vào vỏ tàu biển).')});
     if(p.env!=='kk'&&p.gh==='son') L.push({t:T('Sơn phủ cách li sắt với môi trường (phương pháp bảo vệ bề mặt) nên sắt gần như không bị ăn mòn.')});
@@ -136,7 +136,7 @@ R({ id:'hoa.dh.an-mon', time:'cont', tscale:1, tunit:'ngày',
   apply:{t:'Lượng sắt bị ăn mòn sau 30 ngày trong nước muối (mô hình, mg).',table:{cols:['Cách xử lí','Sắt bị ăn mòn (mg)','Kẽm bị ăn mòn (mg)'],rows:Object.keys(GHEP).map(k=>{ const r=KM3.ram('muoi',k,30); return [GHEP[k].l,vn(r.fe,0),vn(r.zn,0)]; })},
     q:'Vì sao người ta gắn các khối kẽm vào phần vỏ tàu ngâm dưới nước biển?',opts:[['a','Kẽm bị ăn mòn thay cho vỏ tàu bằng thép'],['b','Kẽm làm tàu nặng hơn, chạy êm hơn'],['c','Kẽm làm nước biển bớt mặn']],ans:'a',
     why:'Kẽm hoạt động mạnh hơn sắt nên là cực âm của pin Zn – Fe, bị oxi hóa thay cho sắt; các khối kẽm được thay định kì.'},
-  limits:['Tốc độ ăn mòn là số liệu tương đối của mô hình, chỉ dùng để so sánh','Bỏ qua nhiệt độ, độ pH và lượng oxi hòa tan']
+  limits:['Tốc độ ăn mòn là số liệu tương đối của mô hình, chỉ dùng để so sánh','Bỏ qua nhiệt độ, độ pH và lượng oxygen hòa tan']
 });
 
 /* ================= 4. Cảm ứng điện từ ================= */

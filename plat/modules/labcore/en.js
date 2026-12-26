@@ -162,7 +162,7 @@ I18N.add({
 "Tải tệp kịch bản (.json)": "Download scenario (.json)",
 "Sau bước số": "After step",
 "Các lựa chọn (ngăn bằng dấu ;)": "Choices (separated by ;)",
-"Lựa chọn đúng (số thứ tự)": "Correct choice (number)",
+"Đáp án số": "Correct choice (number)",
 "Viết ít nhất một bước cho kịch bản.": "Write at least one step for the scenario.",
 "Đã lưu kịch bản": "Saved scenario",
 "Đã mở kịch bản": "Opened scenario",
@@ -204,3 +204,4 @@ I18N.addP([[/^Thí nghiệm ảo · (\d+) bài$/,'Virtual lab · $1 experiments'
 }
 
 I18N.add({'Theo danh mục thiết bị':'In the official equipment list','Khoảng chỉnh trong mô phỏng':'Adjustable in the simulation'});
+I18N.add({'Đáp án số':'Answer no.'});

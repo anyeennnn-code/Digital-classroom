@@ -2,7 +2,7 @@
 const {chay}=require('./_tn.js'), J=JSON.parse(require('fs').readFileSync(require('path').resolve(__dirname,'../../docs/thi-nghiem/duyet-thiet-bi.json'),'utf8'));
 /* ý trong bảng duyệt mà thông số KHÔNG chép nguyên: [mã, số], kèm lí do */
 const BO={'ly.arch':'ý về 7,7 N, 8,8 N xử lí ở mô hình (M1)','ly.heater':'giới hạn công suất xử lí ở mô hình (M2)','hoa.ptable':'thiết bị ở Mô phỏng','hoa.mol3d':'thiết bị ở Mô phỏng','hoa.atom':'thiết bị ở Mô phỏng','hoa.nacl':'thiết bị ở Mô phỏng'};
-const CU=/(^|[^\p{L}\p{N}])(axit|điốt|anốt|anot|catốt|catot|êlectron|iot|hexan|axeton|clo|brom|saccarozơ|metyl da cam|fomanđehit|stronti|côban|amerixi|xesi|gen|buret|pipet)(?![\p{L}\p{N}])/iu, TV=/[ăâđêôơưàảãáạằẳẵắặầẩẫấậèẻẽéẹềểễếệìỉĩíịòỏõóọồổỗốộờởỡớợùủũúụừửữứựỳỷỹýỵ]/i;
+const CU=/(^|[^\p{L}\p{N}])(axit|điốt|anốt|anot|catốt|catot|êlectron|iot|hexan|axeton|clo|brom|saccarozơ|metyl da cam|fomanđehit|stronti|côban|amerixi|xesi|gen|buret|pipet|glucozơ|fructozơ|mantozơ|xenlulozơ|amoniac|amoni|bazơ|phenolphtalein|etilen|axetilen|anđehit|xeton|glixerol|etanol|anilin|metylamin|magie|canxi|cacbon|liti|heli|flo|photpho|silic|clorua|sunfat|lipit|alen|sudan|ringer)(?![\p{L}\p{N}])/iu, TV=/[ăâđêôơưàảãáạằẳẵắặầẩẫấậèẻẽéẹềểễếệìỉĩíịòỏõóọồổỗốộờởỡớợùủũúụừửữứựỳỷỹýỵ]/i;
 const lay=p=>p.evaluate(()=>{ const R={}; for(const m of ['ly','hoa','sinh']){ const T=BENCH.def(m).T; R[m]={}; for(const k in T){ const t=T[k]; R[m][k]={n:t.n,d:t.d||'',spec:t.spec||'',md:KHO.mucDichCua(m,k)||'',ts:KHO.thongSo(m,k)||[],kind:t.kind,o:(t.props||[]).map(q=>[q.l,(q.o||[]).map(x=>Array.isArray(x)?x[1]:x)])}; } } return R; });
 chay({
 async vi({ok,page}){ const p=await page(), R=await lay(p); let n=0,md=[],ts=[],thieu=[];

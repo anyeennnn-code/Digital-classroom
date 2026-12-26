@@ -4,7 +4,7 @@ const C=window.CHEM, SP=C.SP, RX=C.RX, T=C.T, R=C.R;
 const rx=(r,p,g,obs,eq,o)=>[r,p,g,obs,eq,o];
 Object.assign(SP,{
  CaHCO32:{f:'Ca(HCO₃)₂',st:'aq',M:162}, MgHCO32:{f:'Mg(HCO₃)₂',st:'aq',M:146},
- Soap:{f:'C₁₇H₃₅COONa (xà phòng)',st:'aq',M:306}, scum:{f:'váng muối canxi, magie của acid béo',st:'s',M:0,col:'#EFEBDD',ppt:1},
+ Soap:{f:'C₁₇H₃₅COONa (xà phòng)',st:'aq',M:306}, scum:{f:'váng muối calcium, magnesium của acid béo',st:'s',M:0,col:'#EFEBDD',ppt:1},
  MgCO3:{f:'MgCO₃',st:'s',M:84,col:'#F4F2EA',ppt:1}
 });
 RX.push(
@@ -15,8 +15,8 @@ RX.push(
  rx({Soap:2,CaHCO32:1},{scum:1,NaHCO3:2},null,'Xuất hiện váng trắng, xà phòng ít bọt: nước cứng làm giảm tác dụng giặt rửa của xà phòng.','2C₁₇H₃₅COONa + Ca(HCO₃)₂ → (C₁₇H₃₅COO)₂Ca↓ + 2NaHCO₃'),
  rx({Soap:2,CaCl2:1},{scum:1,NaCl:2},null,'Xuất hiện váng trắng, xà phòng ít bọt (nước cứng vĩnh cửu chứa Ca²⁺, Cl⁻).','2C₁₇H₃₅COONa + CaCl₂ → (C₁₇H₃₅COO)₂Ca↓ + 2NaCl'),
  rx({Soap:2,MgSO4:1},{scum:1,Na2SO4:1},null,'Xuất hiện váng trắng, xà phòng ít bọt.','2C₁₇H₃₅COONa + MgSO₄ → (C₁₇H₃₅COO)₂Mg↓ + Na₂SO₄'),
- rx({NH3:1,HCl:1},{NH4Cl:1},null,'Phản ứng trung hòa: amoniac có tính bazơ, kết hợp với acid tạo muối amoni (ở thể khí tạo “khói trắng” NH₄Cl).','NH₃ + HCl → NH₄Cl'),
- rx({NH3:2,H2SO4:1},{NH4SO4:1},null,'Phản ứng trung hòa tạo muối amoni sunfat (một loại phân đạm).','2NH₃ + H₂SO₄ → (NH₄)₂SO₄'),
+ rx({NH3:1,HCl:1},{NH4Cl:1},null,'Phản ứng trung hòa: ammonia có tính base, kết hợp với acid tạo muối ammonium (ở thể khí tạo “khói trắng” NH₄Cl).','NH₃ + HCl → NH₄Cl'),
+ rx({NH3:2,H2SO4:1},{NH4SO4:1},null,'Phản ứng trung hòa tạo muối ammonium sulfate (một loại phân đạm).','2NH₃ + H₂SO₄ → (NH₄)₂SO₄'),
  rx({NH3:3,AlCl3:1},{AlOH3:1,NH4Cl:3},null,'Xuất hiện kết tủa keo trắng, không tan trong NH₃ dư.','AlCl₃ + 3NH₃ + 3H₂O → Al(OH)₃↓ + 3NH₄Cl')
 );
 if(!SP.NH4SO4) SP.NH4SO4={f:'(NH₄)₂SO₄',st:'aq',M:132};
@@ -25,8 +25,8 @@ if(!SP.AlOH3) SP.AlOH3={f:'Al(OH)₃',st:'s',M:78,col:'#F6F6F2',ppt:1};
 Object.assign(T,{
  hardT:R('nước cứng','Nước cứng tạm thời','Nước chứa các ion Ca²⁺, Mg²⁺ và HCO₃⁻ (như nước giếng khoan vùng núi đá vôi).',{CaHCO32:0.4,MgHCO32:0.1},10),
  hardP:R('nước cứng','Nước cứng vĩnh cửu','Nước chứa các ion Ca²⁺, Mg²⁺ cùng Cl⁻, SO₄²⁻; đun sôi không làm mềm được.',{CaCl2:0.4,MgSO4:0.1},10),
- soap:R('xà phòng','Dung dịch xà phòng','Natri stearat tan trong nước, tạo bọt khi lắc với nước mềm.',{Soap:1},2),
- AlCl3:R('AlCl₃','Dung dịch AlCl₃ 0,5M','Muối nhôm clorua.',{AlCl3:1},2)
+ soap:R('xà phòng','Dung dịch xà phòng','Sodium stearate tan trong nước, tạo bọt khi lắc với nước mềm.',{Soap:1},2),
+ AlCl3:R('AlCl₃','Dung dịch AlCl₃ 0,5M','Muối aluminium chloride.',{AlCl3:1},2)
 });
 const D=BENCH.def('hoa');
 D.cats.push({n:'Nước cứng',bench:'pu',items:['hardT','hardP','soap','Na2CO3','CaOH2','water']});

@@ -109,7 +109,7 @@ I18N.add({
 "Kim nam châm định hướng theo từ trường tổng hợp tại chỗ đặt (kể cả từ trường Trái Đất hướng lên phía trên bàn).": "The needle aligns with the resultant magnetic field where it is placed (including the Earth’s field, pointing to the top of the table).",
 "Laser chiếu qua hai khe hẹp cách nhau a, màn đặt cách hai khe một khoảng D.": "Laser light passes through two narrow slits a apart; the screen is a distance D from the slits.",
 "Loa phát âm có tần số đặt trước; micrô thu âm đưa vào dao động kí để đo chu kì và tần số.": "The loudspeaker plays a tone of set frequency; the microphone feeds the oscilloscope to measure period and frequency.",
-"Lăng kính tam giác cân, chọn góc chiết quang A. Với ánh sáng trắng sẽ thấy hiện tượng tán sắc.": "An isosceles prism with selectable apex angle A. White light shows dispersion.",
+"Lăng kính tam giác cân hoặc vuông cân, chọn góc chiết quang A. Với ánh sáng trắng sẽ thấy hiện tượng tán sắc.": "An isosceles or right isosceles prism with selectable apex angle A. White light shows dispersion.",
 "Màn hứng tia sáng; với ánh sáng trắng qua lăng kính sẽ thấy dải màu từ đỏ đến tím.": "Screen for the light; white light through a prism gives a band of colours from red to violet.",
 "Màn hứng ảnh. Ảnh thật hiện rõ nét khi màn đặt đúng vị trí ảnh.": "Screen for the image. A real image is sharp when the screen is at the image position.",
 "Máy biến áp lí tưởng: U₂/U₁ = N₂/N₁. Cuộn sơ cấp bên trái, cuộn thứ cấp bên phải.": "Ideal transformer: U₂/U₁ = N₂/N₁. Primary coil on the left, secondary on the right.",
@@ -178,7 +178,7 @@ I18N.add({
 "Băng dính (va chạm mềm)": "Tape (inelastic collision)",
 "Bạc (λ₀ = 0,26 µm)": "Silver (λ₀ = 0.26 µm)",
 "Chì": "Lead",
-"Chùm 5 tia song song": "Beam of 5 parallel rays",
+"Chùm 4 tia song song": "Beam of 4 parallel rays",
 "Cách đầu trái 10 cm": "10 cm from the left end",
 "Cách đầu trái 20 cm": "20 cm from the left end",
 "Cobalt-60 (γ, T½ = 5,27 năm)": "Cobalt-60 (γ, T½ = 5.27 years)",
@@ -856,3 +856,11 @@ I18N.add({'Ghi d, F của lực kế':'Record d, F of the spring scale','d lực
   'Số mũ b của y = a·x^b gần bằng bao nhiêu? Số xung thay đổi thế nào khi khoảng cách tới nguồn tăng gấp đôi?':'What is the exponent b of y = a·x^b close to? How does the count change when the distance to the source doubles?',
   'Từ hệ số b của y = a·e^(bx), tính bề dày tấm chắn làm số xung giảm một nửa: ln 2 / |b|. Phông tự nhiên khoảng 4 xung / 10 s làm kết quả lệch khi số xung nhỏ.':'From b of y = a·e^(bx), compute the shield thickness that halves the count: ln 2 / |b|. The natural background of about 4 counts / 10 s biases the result when counts are small.',
   'Từ hệ số b của y = a·e^(bx), tính chu kì bán rã T = ln 2 / |b|. Phông tự nhiên khoảng 4 xung / 10 s làm kết quả lệch khi số xung còn nhỏ.':'From b of y = a·e^(bx), compute the half-life T = ln 2 / |b|. The natural background of about 4 counts / 10 s biases the result when counts become small.'});
+
+I18N.add({'Thể tích vật (sắt, đồng)':'Object volume (iron, copper)','3 N/m':'3 N/m','4 N/m':'4 N/m','90° (vuông cân)':'90° (right isosceles)','Chiếu tia vuông góc với một cạnh góc vuông: tia phản xạ toàn phần ở mặt huyền rồi ló ra vuông góc với cạnh kia, lệch 90°.':'Aim the ray perpendicular to one short side: it is totally reflected at the long side and leaves perpendicular to the other short side, turned by 90°.'});
+/* M5, M8 – M14 (26/12/2026) */
+I18N.add({
+"Bề rộng cờ chắn trên xe d = 1,0 cm. Thêm cột tính, ví dụ v1 = 0.01/dt1, v2 = 0.01/dt2, a = (v2 - v1)/t12; trọng lượng quả nặng mt/1000*9.8 (N) là lực làm cả hệ (xe và quả nặng) chuyển động.": "Flag width on the cart d = 1.0 cm. Add computed columns, for example v1 = 0.01/dt1, v2 = 0.01/dt2, a = (v2 - v1)/t12; the weight mt/1000*9.8 (N) is the force that moves the whole system (cart and hanging mass)."
+});
+I18N.addP([[/^ở (.+): i = (.+)\.$/,'at $1: i = $2.']]);
+I18N.add({'KHTN 9 (STEM), Hóa học 12':'Science 9 (STEM), Chemistry 12'});

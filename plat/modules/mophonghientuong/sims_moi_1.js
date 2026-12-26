@@ -9,7 +9,7 @@ const KM={};
 
 /* ================= 1. Chất khí và áp suất ================= */
 const RG=8.314;
-const GAS={N2:{l:'Nitơ (N₂)',M:0.028},He:{l:'Heli (He)',M:0.004},CO2:{l:'Cacbon đioxit (CO₂)',M:0.044}};
+const GAS={N2:{l:'Nitơ (N₂)',M:0.028},He:{l:'Helium (He)',M:0.004},CO2:{l:'Carbon dioxide (CO₂)',M:0.044}};
 KM.gasP=(n,Tk,V)=>n*RG*Tk/V;                    // kPa khi V tính bằng lít
 KM.vrms=(Tk,M)=>sqrt(3*RG*Tk/M);                // m/s
 function gasParts(p,seed){ const r=K.rng(seed||7), N=Math.max(6,Math.min(80,Math.round(p.n*400))), L=[]; for(let i=0;i<N;i++){ const a=2*PI*r(), u=sqrt(-2*Math.log(1-r()*0.999))*0.75; L.push({x:0.05+0.9*r(),y:0.05+0.9*r(),ux:u*cos(a),uy:u*sin(a)}); } return L; }
@@ -43,7 +43,7 @@ R({ id:'ly.nhiet.khi-ap-suat', time:'cont', tscale:1,
     if(p.T>=330) L.push({t:T('Nhiệt độ cao: phân tử chuyển động nhanh, va chạm vào thành bình nhiều hơn và mạnh hơn nên áp suất lớn.')}); else if(p.T<=260) L.push({t:T('Nhiệt độ thấp: phân tử chuyển động chậm, va chạm ít và yếu nên áp suất giảm – vì vậy bóng bay để trong tủ lạnh bị xẹp bớt.')}); else L.push({t:T('Ở nhiệt độ phòng, phân tử nitơ chuyển động với tốc độ cỡ vài trăm mét mỗi giây.')});
     if(p.V<=1.8) L.push({t:T('Thể tích nhỏ: các phân tử ở gần nhau hơn, mỗi giây có nhiều va chạm hơn lên một đơn vị diện tích thành bình nên áp suất lớn.')});
     L.push({t:T('Giữ nhiệt độ không đổi, áp suất tỉ lệ nghịch với thể tích (định luật Boyle): pV = {pv} không đổi.',{pv:ctx.f('pV',d.pV)})});
-    if(p.g!=='N2') L.push({t:T(p.g==='He'?'Phân tử heli nhẹ nên chuyển động nhanh hơn nitơ ở cùng nhiệt độ, nhưng áp suất chỉ phụ thuộc số mol, nhiệt độ và thể tích.':'Phân tử CO₂ nặng nên chuyển động chậm hơn nitơ ở cùng nhiệt độ, nhưng áp suất chỉ phụ thuộc số mol, nhiệt độ và thể tích.')});
+    if(p.g!=='N2') L.push({t:T(p.g==='He'?'Phân tử helium nhẹ nên chuyển động nhanh hơn nitơ ở cùng nhiệt độ, nhưng áp suất chỉ phụ thuộc số mol, nhiệt độ và thể tích.':'Phân tử CO₂ nặng nên chuyển động chậm hơn nitơ ở cùng nhiệt độ, nhưng áp suất chỉ phụ thuộc số mol, nhiệt độ và thể tích.')});
     return L; },
   poe:[{q:'Đưa một quả bóng bay đã bơm căng vào tủ lạnh. Sau một lúc quả bóng thế nào?',opts:[['nho','Nhỏ lại'],['to','To ra'],['same','Không đổi']],ans:'nho',need:2,why:'Nhiệt độ giảm làm phân tử khí chuyển động chậm, va chạm lên vỏ bóng yếu và ít hơn nên áp suất bên trong giảm, vỏ bóng co lại.',mis:'Không khí lạnh “co lại” vì các phân tử nhỏ đi: thực ra kích thước phân tử không đổi, chỉ tốc độ chuyển động giảm.'}],
   apply:{t:'Lốp xe được bơm tới 200 kPa lúc sáng sớm (27 °C). Bảng dưới là áp suất khí trong lốp theo mô hình (thể tích lốp coi như không đổi) khi lốp nóng lên.',table:{cols:['Nhiệt độ khí trong lốp (°C)','Áp suất (kPa)'],rows:[27,37,47,57,67].map(t=>[t,vn(200*(t+273)/300,1)])},
@@ -278,13 +278,13 @@ function d0(p){ return KM.gasV(p.C,1,1e9); }
 /* ================= 7. Định luật bảo toàn khối lượng ================= */
 const BT={ ba:{l:'BaCl₂ + Na₂SO₄ → BaSO₄↓ + 2NaCl',x:'BaCl₂',mx:208.2,gas:0,pre:'Dung dịch BaCl₂ và dung dịch Na₂SO₄',el:['Ba','Cl','Na','S','O']},
   ca:{l:'CaCO₃ + 2HCl → CaCl₂ + CO₂↑ + H₂O',x:'CaCO₃',mx:100.09,gas:-44.01,pre:'Đá vôi và dung dịch HCl (dư)',el:['Ca','C','O','H','Cl']},
-  mg:{l:'2Mg + O₂ → 2MgO',x:'Mg',mx:24.31,gas:16.0,pre:'Dải magie đốt trong không khí',el:['Mg','O']} };
+  mg:{l:'2Mg + O₂ → 2MgO',x:'Mg',mx:24.31,gas:16.0,pre:'Dải magnesium đốt trong không khí',el:['Mg','O']} };
 /* khối lượng (g) trên cân theo tiến độ ξ (0 – 1); bình kín: không đổi */
 KM.btMass=(rx,x,kin,xi)=>{ const B=BT[rx], base=rx==='mg'?30+x:rx==='ba'?80+100+x*(1+142.04/208.2):80+60+x; return kin?base:base+xi*x/B.mx*B.gas; };
 KM.btProd=(rx,x)=>rx==='ba'?x/208.2*233.39:rx==='ca'?x/100.09*44.01:x/24.31*40.30;
 const ATOMS={ba:[['Ba',1],['Cl',2],['Na',2],['S',1],['O',4]],ca:[['Ca',1],['C',1],['O',3],['H',2],['Cl',2]],mg:[['Mg',2],['O',2]]};
 R({ id:'hoa.pu.bao-toan-khoi-luong', time:'cont', tscale:1,
-  q:'Đốt một dải magie trên đĩa cân thì số chỉ của cân tăng hay giảm? Khối lượng có “mất đi” trong phản ứng không?',
+  q:'Đốt một dải magnesium trên đĩa cân thì số chỉ của cân tăng hay giảm? Khối lượng có “mất đi” trong phản ứng không?',
   levels:[{k:'K8',l:'KHTN 8'}],
   params:[{k:'rx',l:'Phản ứng',opts:Object.keys(BT).map(k=>[k,BT[k].l]),def:'ca',reset:true},{k:'b',l:'Bình chứa',opts:[['ho','Để hở'],['kin','Bình kín (có bóng thu khí)']],def:'ho',reset:true},{k:'x',l:'Khối lượng chất đem phản ứng',u:'g',min:0.5,max:5,step:0.5,def:2,dec:1,reset:true}],
   qty:{m0:{l:'Số chỉ của cân lúc đầu',u:'g',dec:2},m:{l:'Số chỉ của cân lúc này',u:'g',dec:2},dm:{l:'Thay đổi số chỉ',u:'g',dec:2},xi:{l:'Mức độ phản ứng',u:'%',dec:0},pr:{l:'Khối lượng sản phẩm đáng chú ý',u:'g',dec:3}},
@@ -315,12 +315,12 @@ R({ id:'hoa.pu.bao-toan-khoi-luong', time:'cont', tscale:1,
     if(st.xi<=0) return [{t:T('Chưa cho các chất phản ứng: số chỉ của cân là tổng khối lượng các chất ban đầu (kể cả dụng cụ). Bấm Chạy để phản ứng xảy ra.')},{t:T('Trong phản ứng hóa học chỉ có liên kết giữa các nguyên tử thay đổi; số nguyên tử của mỗi nguyên tố giữ nguyên nên tổng khối lượng các chất được bảo toàn.')}];
     if(p.rx==='ba') L.push({t:T('Kết tủa trắng BaSO₄ tạo thành nhưng không có chất khí thoát ra hay đi vào, nên dù để hở hay đậy kín số chỉ của cân vẫn không đổi.')});
     if(p.rx==='ca') L.push({t:kin?T('Bình kín: khí CO₂ sinh ra bị giữ lại trong bóng nên số chỉ của cân không đổi – khối lượng được bảo toàn.'):T('Để hở: khí CO₂ ({g}) bay ra ngoài nên số chỉ của cân giảm, nhưng khối lượng không mất đi – nó nằm trong khí đã thoát ra.',{g:ctx.f('pr',d.pr)})});
-    if(p.rx==='mg') L.push({t:kin?T('Trong bình kín chứa không khí, oxi phản ứng với magie đã có sẵn trong bình nên số chỉ của cân không đổi.'):T('Đốt ngoài không khí: magie kết hợp với oxi của không khí tạo MgO, nên khối lượng chất rắn tăng thêm đúng bằng khối lượng oxi đã phản ứng ({g}).',{g:ctx.f('dm',d.dm)})});
+    if(p.rx==='mg') L.push({t:kin?T('Trong bình kín chứa không khí, oxygen phản ứng với magnesium đã có sẵn trong bình nên số chỉ của cân không đổi.'):T('Đốt ngoài không khí: magnesium kết hợp với oxygen của không khí tạo MgO, nên khối lượng chất rắn tăng thêm đúng bằng khối lượng oxygen đã phản ứng ({g}).',{g:ctx.f('dm',d.dm)})});
     L.push({t:T('Trong phản ứng hóa học chỉ có liên kết giữa các nguyên tử thay đổi; số nguyên tử của mỗi nguyên tố giữ nguyên nên tổng khối lượng các chất được bảo toàn.')});
     return L; },
-  poe:[{q:'Đốt cháy hoàn toàn một dải magie đặt trên đĩa cân để hở. Số chỉ của cân sau phản ứng thế nào?',opts:[['tang','Tăng'],['giam','Giảm'],['same','Không đổi']],ans:'tang',need:1,why:'Magie kết hợp với oxi trong không khí tạo thành magie oxit; khối lượng MgO bằng khối lượng Mg cộng khối lượng oxi đã phản ứng nên số chỉ tăng.',mis:'Đốt cháy làm chất “cháy mất” nên khối lượng giảm.'}],
-  apply:{t:'Đốt 2,4 g magie ngoài không khí, thu được 4,0 g magie oxit.',table:{cols:['Chất','Khối lượng (g)'],rows:[['Mg','2,4'],['O₂','?'],['MgO','4,0']]},
-    q:'Khối lượng oxi đã phản ứng là bao nhiêu?',opts:[['a','1,6 g'],['b','6,4 g'],['c','4,0 g']],ans:'a',
+  poe:[{q:'Đốt cháy hoàn toàn một dải magnesium đặt trên đĩa cân để hở. Số chỉ của cân sau phản ứng thế nào?',opts:[['tang','Tăng'],['giam','Giảm'],['same','Không đổi']],ans:'tang',need:1,why:'Magnesium kết hợp với oxygen trong không khí tạo thành magnesium oxide; khối lượng MgO bằng khối lượng Mg cộng khối lượng oxygen đã phản ứng nên số chỉ tăng.',mis:'Đốt cháy làm chất “cháy mất” nên khối lượng giảm.'}],
+  apply:{t:'Đốt 2,4 g magnesium ngoài không khí, thu được 4,0 g magnesium oxide.',table:{cols:['Chất','Khối lượng (g)'],rows:[['Mg','2,4'],['O₂','?'],['MgO','4,0']]},
+    q:'Khối lượng oxygen đã phản ứng là bao nhiêu?',opts:[['a','1,6 g'],['b','6,4 g'],['c','4,0 g']],ans:'a',
     why:'Theo định luật bảo toàn khối lượng: m(O₂) = m(MgO) − m(Mg) = 4,0 − 2,4 = 1,6 g.'},
   limits:['Khối lượng cốc, dung dịch, chén nung là giá trị chọn sẵn','Bỏ qua lượng nước bay hơi và lực đẩy của không khí lên bóng thu khí','Phản ứng coi là xảy ra hoàn toàn trong 4 giây']
 });

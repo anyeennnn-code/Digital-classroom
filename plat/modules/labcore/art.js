@@ -25,16 +25,16 @@ const SEG={'0':'abcdef','1':'bc','2':'abdeg','3':'abcdg','4':'bcfg','5':'acdfg',
 function digit(c,x,y,w,h,ch,on,off){ const t=Math.max(1.6,w*0.16), S={a:[[x+t,y],[x+w-t,y]],b:[[x+w,y+t],[x+w,y+h/2-t/2]],c:[[x+w,y+h/2+t/2],[x+w,y+h-t]],d:[[x+t,y+h],[x+w-t,y+h]],e:[[x,y+h/2+t/2],[x,y+h-t]],f:[[x,y+t],[x,y+h/2-t/2]],g:[[x+t,y+h/2],[x+w-t,y+h/2]]};
   const lit=SEG[ch]!=null?SEG[ch]:''; c.lineCap='round'; c.lineWidth=t; Object.keys(S).forEach(k=>{ c.strokeStyle=lit.indexOf(k)>=0?on:off; c.beginPath(); c.moveTo(S[k][0][0],S[k][0][1]); c.lineTo(S[k][1][0],S[k][1][1]); c.stroke(); }); }
 /* lcd(c, x, y, w, h, chuỗi, {digits, color, bg, unit}) – chuỗi gồm chữ số, dấu phẩy/chấm, dấu trừ, OL */
-function lcd(c,x,y,w,h,text,opt){ opt=opt||{}; const n=opt.digits||Math.max(4,String(text).replace(/[.,]/g,'').length), on=opt.color||'#1D2B1E', off=opt.off||'rgba(29,43,30,.10)', bg=opt.bg||'#B9C9A7';
+function lcd(c,x,y,w,h,text,opt){ opt=opt||{}; const len=String(text).replace(/[.,]/g,'').length, n=Math.max(opt.digits||4,len) /* số dài hơn số ô thì thêm ô, không cắt chữ số đầu */, on=opt.color||'#1D2B1E', off=opt.off||'rgba(29,43,30,.10)', bg=opt.bg||'#B9C9A7';
   c.save(); const g=c.createLinearGradient(0,y,0,y+h); g.addColorStop(0,bg); g.addColorStop(1,shade(bg,-18)); c.fillStyle=g; rr(c,x,y,w,h,3); c.fill(); c.strokeStyle='rgba(0,0,0,.45)'; c.lineWidth=1; c.stroke();
   const uw=opt.unit?h*0.55:0, pad=h*0.18, cw=(w-2*pad-uw)/n, dh=h-2*pad, dw=cw*0.62; const s=String(text); const chars=[], dots=[];
   for(const ch of s){ if((ch==='.'||ch===',')&&chars.length){ dots[chars.length-1]=1; continue; } chars.push(ch); }
   while(chars.length<n){ chars.unshift(' '); dots.unshift(0); } const st=chars.length-n;
-  for(let i=0;i<n;i++){ const ch=chars[st+i], dx=x+pad+i*cw+(cw-dw)/2; digit(c,dx,y+pad,dw,dh,ch,on,off); if(dots[st+i]){ c.fillStyle=on; c.beginPath(); c.arc(dx+dw+cw*0.17,y+pad+dh,Math.max(1.2,dw*0.11),0,7); c.fill(); } }
+  for(let i=0;i<n;i++){ const ch=chars[st+i], dx=x+pad+i*cw+(cw-dw)/2; digit(c,dx,y+pad,dw,dh,ch,on,off); if(dots[st+i]){ c.fillStyle=on; const px=dx+dw+cw*0.17, py=y+pad+dh, pr=Math.max(1.2,dw*0.11); c.beginPath(); c.arc(px,py,pr,0,7); c.fill(); if(!(window.I18N&&I18N.lang()==='en')){ c.beginPath(); c.moveTo(px+pr,py); c.quadraticCurveTo(px+pr*.9,py+pr*1.9,px-pr*.9,py+pr*2.5); c.lineTo(px-pr*.2,py+pr*.6); c.fill(); } /* dấu phẩy thập phân */ } }
   if(opt.unit){ c.fillStyle=on; c.font='600 '+Math.round(h*0.34)+'px '+css('--f-body'); c.textAlign='left'; c.textBaseline='middle'; c.fillText(opt.unit,x+w-uw-pad*0.3,y+h*0.62); }
   c.restore(); }
 function shade(hex,p){ const n=parseInt(hex.slice(1),16), f=v=>Math.max(0,Math.min(255,v+p)); return 'rgb('+f(n>>16)+','+f((n>>8)&255)+','+f(n&255)+')'; }
-/* số chỉ của MEAS → chuỗi cho LCD (dấu thập phân là dấu chấm như máy đo; OL giữ nguyên) */
+/* số chỉ của MEAS → chuỗi cho LCD (lcd vẽ dấu thập phân thành dấu phẩy ở tiếng Việt, dấu chấm ở tiếng Anh; OL giữ nguyên) */
 const lcdText=t=>String(t==null?'':t).replace(/\s*[^\d.,−\-OL ].*$/,'').replace('−','-').replace(',','.')||'----';
 /* ---- bộ đệm phần tĩnh ---- */
 const CACHE=new Map();

@@ -35,6 +35,9 @@ function add(s,key,vals){ const d=st(s,key); d.rows.push(Object.assign({},vals))
 function colsOf(d,cfg){ return cfg.cols.map(c=>({k:c.k,l:c.l||c.k,u:c.u||'',dec:c.dec==null?3:c.dec,err:c.err||0,meas:true})).concat(d.calc.map(c=>({k:c.k,l:c.k+' = '+c.e,u:'',dec:4,calc:c.e}))); }
 function rowVals(d,cfg,r){ const v=Object.assign({},r); d.calc.forEach(c=>{ try{ const x=compile(c.e,Object.keys(v))(v); v[c.k]=isFinite(x)?x:null; }catch(e){ v[c.k]=null; } }); return v; }
 const fmt=(x,dec)=>typeof x==='number'&&isFinite(x)?vn(x,dec):'—';
+/* số trong một cột có cùng số chữ số thập phân để dấu phẩy thẳng hàng: cột đo theo độ chia của dụng cụ, cột tính theo giá trị dài nhất trong cột */
+const fix=(x,n)=>{ const t=fmt(x,n); if(t==='—'||!(n>0)) return t; const i=t.indexOf(','), k=i<0?0:t.length-i-1; return (i<0?t+',':t)+'0'.repeat(Math.max(0,n-k)); };
+const colDec=(V,c)=>c.calc?Math.max(0,...V.map(v=>{ const t=fmt(v[c.k],c.dec), i=t.indexOf(','); return i<0?0:t.length-i-1; })):c.dec;
 function fit(pts){ const n=pts.length; if(n<2) return null; let sx=0,sy=0,sxx=0,sxy=0,syy=0; pts.forEach(([x,y])=>{ sx+=x; sy+=y; sxx+=x*x; sxy+=x*y; syy+=y*y; }); const den=n*sxx-sx*sx; if(Math.abs(den)<1e-18) return null;
   const b=(n*sxy-sx*sy)/den, a=(sy-b*sx)/n, rd=Math.sqrt(den*(n*syy-sy*sy)); return {a:a,b:b,r:rd>0?(n*sxy-sx*sy)/rd:1}; }
 /* ---- phiên bản 111: sang ToánPad, Giả lập máy tính ---- */
@@ -74,11 +77,12 @@ function html(s,key,cfg){ const d=st(s,key), C=colsOf(d,cfg), V=d.rows.map(r=>ro
   let h='<div class="nb" data-nb="'+esc(key)+'"><h3>'+esc(T('Sổ thí nghiệm'))+'</h3>';
   if(cfg.hint) h+='<p class="hint">'+esc(T(cfg.hint))+'</p>';
   h+='<div class="tbl"><table class="t nbt"><thead><tr><th>'+esc(T('Lần đo'))+'</th>'+C.map(c=>'<th>'+esc(c.l)+(c.u?' ('+esc(c.u)+')':'')+(c.calc?' <button type="button" class="nbx" data-nbdel="'+esc(c.k)+'" title="'+esc(T('Xóa cột tính'))+'">✕</button>':'')+'</th>').join('')+'</tr></thead><tbody>';
-  h+=V.length?V.map((v,i)=>'<tr><td>'+(i+1)+'</td>'+C.map(c=>'<td>'+fmt(v[c.k],c.dec)+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+(C.length+1)+'" class="hint">'+esc(T('Chưa có lần đo nào. Bấm Ghi số đo sau mỗi lần đọc dụng cụ.'))+'</td></tr>';
+  const ND=C.map(c=>colDec(V,c));
+  h+=V.length?V.map((v,i)=>'<tr><td>'+(i+1)+'</td>'+C.map((c,j)=>'<td class="so">'+fix(v[c.k],ND[j])+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+(C.length+1)+'" class="hint">'+esc(T('Chưa có lần đo nào. Bấm Ghi số đo sau mỗi lần đọc dụng cụ.'))+'</td></tr>';
   if(V.length>=2&&lv!=='k6'&&cfg.repeat!==false){ const S=C.map(c=>window.MEAS?MEAS.stats(V.map(v=>v[c.k]),c.err):null);
-    if(lv==='lap') h+='<tr class="nbsum"><td>'+esc(T('Độ lặp lại (lớn nhất − nhỏ nhất)'))+'</td>'+S.map((x,i)=>'<td>'+(x?fmt(x.spread,C[i].dec):'—')+'</td>').join('')+'</tr>';
-    h+='<tr class="nbsum"><td>'+esc(T('Trung bình'))+'</td>'+S.map((x,i)=>'<td>'+(x?fmt(x.mean,C[i].dec):'—')+'</td>').join('')+'</tr>';
-    if(lv==='thpt') h+='<tr class="nbsum"><td>Δ</td>'+S.map((x,i)=>'<td>'+(x?fmt(x.delta,C[i].dec+1):'—')+'</td>').join('')+'</tr>'; }
+    if(lv==='lap') h+='<tr class="nbsum"><td>'+esc(T('Độ lặp lại (lớn nhất − nhỏ nhất)'))+'</td>'+S.map((x,i)=>'<td class="so">'+(x?fix(x.spread,ND[i]):'—')+'</td>').join('')+'</tr>';
+    h+='<tr class="nbsum"><td>'+esc(T('Trung bình'))+'</td>'+S.map((x,i)=>'<td class="so">'+(x?fix(x.mean,ND[i]):'—')+'</td>').join('')+'</tr>';
+    if(lv==='thpt') h+='<tr class="nbsum"><td>Δ</td>'+S.map((x,i)=>'<td class="so">'+(x?fix(x.delta,C[i].dec+1):'—')+'</td>').join('')+'</tr>'; }
   h+='</tbody></table></div>';
   if(lv==='thpt'&&V.length>=2&&cfg.repeat!==false) h+='<p class="hint">'+esc(T('Δ = sai số ngẫu nhiên trung bình + sai số dụng cụ. Viết kết quả dạng x̄ ± Δ.'))+'</p>';
   if(lv==='k6') h+='<p class="hint">'+esc(T('Đọc đúng số chỉ của dụng cụ theo độ chia nhỏ nhất; lớp 6 không yêu cầu tính sai số.'))+'</p>';

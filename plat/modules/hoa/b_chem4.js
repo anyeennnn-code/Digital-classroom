@@ -14,7 +14,7 @@ const TASK={
  nacl10:{n:'Pha 100 g dung dịch NaCl 10 %',k:'pct',f:'NaCl',M:58.5,mdd:100,C:10,col:'rgba(220,230,240,.55)'},
  nacl09:{n:'Pha 200 g nước muối sinh lí NaCl 0,9 %',k:'pct',f:'NaCl',M:58.5,mdd:200,C:0.9,col:'rgba(220,230,240,.55)'},
  cuso4:{n:'Pha 100 mL dung dịch CuSO₄ 0,1 M (từ CuSO₄·5H₂O)',k:'cm',f:'CuSO₄·5H₂O',M:250,V:100,C:0.1,col:'rgba(61,139,217,.55)'},
- sug:{n:'Pha 250 mL dung dịch đường saccharose 0,2 M',k:'cm',f:'C₁₂H₂₂O₁₁',M:342,V:250,C:0.2,col:'rgba(240,236,220,.6)'},
+ sug:{n:'Pha 100 mL dung dịch đường saccharose 0,2 M',k:'cm',f:'C₁₂H₂₂O₁₁',M:342,V:100,C:0.2,col:'rgba(240,236,220,.6)'},
  dil:{n:'Pha loãng: từ dung dịch NaCl 1 M pha 100 mL dung dịch NaCl 0,2 M',k:'dil',f:'NaCl 1 M',C0:1,V:100,C:0.2,col:'rgba(220,230,240,.55)'}
 };
 const need=t=>t.k==='pct'?t.mdd*t.C/100:t.k==='cm'?t.C*t.V/1000*t.M:t.C*t.V/t.C0;   // g chất tan, hoặc mL dung dịch đặc
@@ -23,6 +23,8 @@ function made(t,q){ if(!q||!(q.sol>0)) return null;
   if(t.k==='pct') return q.water>0?q.sol/(q.sol+q.water)*100:null;
   if(t.k==='cm') return q.vol>0?q.sol/t.M/(q.vol/1000):null;
   return q.vol>0?t.C0*q.sol/q.vol:null; }
+/* nhiệm vụ saccharose đổi từ 250 mL sang 100 mL (M12): bài lưu đang làm dở theo 250 mL thì làm lại từ đầu */
+D.fix=s=>{ const m=s.x&&s.x.mix_ddc; if(m) for(const k in m) if(m[k]&&(m[k].vol===250||Math.abs((m[k].calc||0)-17.1)<0.35&&(s.items.find(o=>o.id===k)||{p:{}}).p.task==='sug')) m[k]={}; };
 Object.assign(T,{
  prep:{n:'Cân điện tử, cốc, bình định mức và chất tan',kind:'equip',w:420,h:320,d:'Tính lượng chất tan cần dùng, cân (hoặc đong dung dịch đặc), cho vào cốc hay bình định mức rồi thêm nước cất đến khối lượng hoặc vạch cần pha.',p:{task:'nacl10'},
   props:[{k:'task',l:'Nhiệm vụ pha chế',type:'select',o:Object.keys(TASK).map(k=>[k,TASK[k].n])}],
@@ -61,7 +63,7 @@ H.ddc={own:true,tip:'Chọn nhiệm vụ pha chế ở khung Thuộc tính; tín
 const MATS={
  pe:['Màng PE (túi ni lông)','#E8F0F6','Nhựa nhiệt dẻo'], pvc:['Ống nhựa PVC','#D8DEE6','Nhựa nhiệt dẻo'], ps:['Nhựa PS (hộp xốp)','#FAFAF5','Nhựa nhiệt dẻo'],
  pf:['Nhựa phenol formaldehyde (vỏ ổ cắm điện)','#4A3426','Nhựa nhiệt rắn'], rub:['Cao su lưu hóa (dây chun)','#C9A270','Vật liệu đàn hồi'],
- silk:['Tơ tằm','#F4EBD6','Tơ thiên nhiên (protein)'], cot:['Sợi bông','#FFFFFF','Tơ thiên nhiên (xenlulozơ)'], nyl:['Tơ nilon-6,6','#EEF2F4','Tơ tổng hợp (poliamit)']
+ silk:['Tơ tằm','#F4EBD6','Tơ thiên nhiên (protein)'], cot:['Sợi bông','#FFFFFF','Tơ thiên nhiên (cellulose)'], nyl:['Tơ nilon-6,6','#EEF2F4','Tơ tổng hợp (poliamit)']
 };
 const TESTS=[['heat','Hơ nóng'],['burn','Đốt'],['acet','Ngâm acetone'],['naoh','Đun với dung dịch NaOH'],['pull','Kéo giãn']];
 const OBS={
@@ -70,9 +72,9 @@ const OBS={
  ps:{heat:'Co lại, mềm và chảy: nhựa nhiệt dẻo.',burn:'Cháy, nhiều muội đen, mùi thơm hắc.',acet:'Tan, co rút nhanh (polistiren tan trong acetone).',naoh:'Không thay đổi.',pull:'Giòn, gãy vụn.'},
  pf:{heat:'Không mềm, không chảy; nung mạnh thì cháy thành than: nhựa nhiệt rắn.',burn:'Khó cháy, cháy thành than, mùi phenol.',acet:'Không tan.',naoh:'Không thay đổi rõ.',pull:'Rất cứng, không giãn.'},
  rub:{heat:'Mềm hơn nhưng không chảy (cao su lưu hóa có cầu nối –S–S–).',burn:'Cháy, khói đen, mùi khét của lưu huỳnh.',acet:'Phồng lên, không tan.',naoh:'Không thay đổi.',pull:'Giãn dài rồi co lại gần như ban đầu: tính đàn hồi.'},
- silk:{heat:'Không chảy, sợi co lại.',burn:'Cháy chậm, mùi khét như tóc cháy, tro vón cục dễ bóp vụn (protein).',acet:'Không tan.',naoh:'Bị thủy phân, sợi yếu và tan dần (liên kết peptit kém bền trong kiềm).',pull:'Bền, giãn ít.'},
- cot:{heat:'Không chảy; nóng quá thì hóa vàng, cháy sém.',burn:'Cháy nhanh, mùi giấy cháy, tro mịn màu xám (xenlulozơ).',acet:'Không tan.',naoh:'Hầu như không thay đổi.',pull:'Bền, gần như không giãn.'},
- nyl:{heat:'Co lại và chảy thành giọt: polime nhiệt dẻo.',burn:'Cháy chảy thành giọt nóng, mùi cần tây; giọt nguội cứng.',acet:'Không tan.',naoh:'Đun lâu bị thủy phân một phần (liên kết amit).',pull:'Bền, giãn nhiều.'}
+ silk:{heat:'Không chảy, sợi co lại.',burn:'Cháy chậm, mùi khét như tóc cháy, tro vón cục dễ bóp vụn (protein).',acet:'Không tan.',naoh:'Bị thủy phân, sợi yếu và tan dần (liên kết peptide kém bền trong kiềm).',pull:'Bền, giãn ít.'},
+ cot:{heat:'Không chảy; nóng quá thì hóa vàng, cháy sém.',burn:'Cháy nhanh, mùi giấy cháy, tro mịn màu xám (cellulose).',acet:'Không tan.',naoh:'Hầu như không thay đổi.',pull:'Bền, gần như không giãn.'},
+ nyl:{heat:'Co lại và chảy thành giọt: polymer nhiệt dẻo.',burn:'Cháy chảy thành giọt nóng, mùi cần tây; giọt nguội cứng.',acet:'Không tan.',naoh:'Đun lâu bị thủy phân một phần (liên kết amit).',pull:'Bền, giãn nhiều.'}
 };
 Object.assign(T,{
  poly:{n:'Mẫu vật liệu polymer và dụng cụ thử',kind:'equip',w:360,h:260,d:'Mẫu vật liệu, đèn cồn, kẹp, cốc acetone, cốc dung dịch NaOH. Chọn mẫu rồi bấm thử nghiệm ở khung bên phải; ghi hiện tượng để phân loại vật liệu.',p:{mat:'pe'},

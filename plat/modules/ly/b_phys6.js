@@ -25,7 +25,7 @@ Object.assign(T,{
    if(o.p.inCyl){ c.fillRect(95-sz/2,104-sz-2,sz,sz); c.strokeRect(95-sz/2,104-sz-2,sz,sz); } else if(o.p.on){ c.fillRect(-125-sz/2,66-sz,sz,sz); c.strokeRect(-125-sz/2,66-sz,sz,sz); } else { c.fillRect(-20-sz/2,104-sz,sz,sz); c.strokeRect(-20-sz/2,104-sz,sz,sz); } }},
  /* ---------- Lực đẩy Archimedes ---------- */
  arch:{n:'Lực kế, vật nặng và cốc chất lỏng',kind:'equip',w:300,h:460,d:'Treo vật vào lực kế rồi hạ dần vào cốc chất lỏng. Số chỉ lực kế giảm: lực đẩy Archimedes F_A = P − F bằng trọng lượng phần chất lỏng bị vật chiếm chỗ.',p:{mat:'al',V:100,liq:1000,dep:0},
-  props:[{k:'mat',l:'Vật',type:'select',o:MAT.slice(0,3).map(m=>[m[0],m[1]])},{k:'V',l:'Thể tích vật',type:'select',num:true,o:[[50,'50 cm³'],[100,'100 cm³']]},{k:'liq',l:'Chất lỏng',type:'select',num:true,o:LIQ.slice(0,3)},{k:'dep',l:'Phần vật chìm',type:'range',min:0,max:100,step:5,u:'%',dec:0}],
+  props:[{k:'mat',l:'Vật',type:'select',o:MAT.slice(0,3).map(m=>[m[0],m[1]])},{k:'V',l:'Thể tích vật',type:'select',num:true,o:[[50,'50 cm³'],[100,'100 cm³']],show:o=>o.p.mat==='al'},{k:'V',l:'Thể tích vật (sắt, đồng)',type:'select',num:true,o:[[50,'50 cm³']],show:o=>o.p.mat!=='al'},{k:'liq',l:'Chất lỏng',type:'select',num:true,o:LIQ.slice(0,3)},{k:'dep',l:'Phần vật chìm',type:'range',min:0,max:100,step:5,u:'%',dec:0}],
   draw(c,o){ const r=archR(o), hb=o.p.V===50?40:60, top=-210, sY=top+150, bodyTop=sY+30, liqTop=40, rise=r.Vs/o.p.V*14;
    c.fillStyle='#4A586A'; c.fillRect(-120,top-10,180,8); c.fillRect(-120,top-10,8,430);
    c.fillStyle='#E8EEF6'; c.strokeStyle=css('--ink'); c.lineWidth=1.2; c.fillRect(-14,top,28,120); c.strokeRect(-14,top,28,120); c.fillStyle='#C0392B'; c.fillRect(-12,top+10+Math.min(100,r.F*12),24,3);
@@ -44,7 +44,7 @@ Object.assign(T,{
    c.fillStyle='#10202A'; c.fillRect(20,top-70,120,34); c.fillStyle='#7CFC9A'; c.font='600 13px '+css('--f-mono'); c.textAlign='center'; if(!o.icon) c.fillText((RD6[o.id+'p']||vn(pressP(o)/1000,2)+' kPa'),80,top-48); }},
  /* ---------- Dao động kí ---------- */
  oscope:{n:'Dao động kí, micro và nguồn âm',kind:'equip',w:460,h:330,d:'Micro biến dao động âm thành tín hiệu điện hiển thị trên màn dao động kí (10 × 8 ô). Đếm số ô ứng với một chu kì rồi nhân với hệ số thời gian (ms/ô) để tính chu kì T và tần số f = 1/T.',p:{src:'tf440',f:440,A:2,tb:0.5,vd:1},
-  props:[{k:'src',l:'Nguồn âm',type:'select',o:[['tf256','Âm thoa 256 Hz'],['tf440','Âm thoa 440 Hz'],['tf512','Âm thoa 512 Hz'],['gen','Loa nối máy phát tần số']]},{k:'f',l:'Tần số máy phát',type:'range',min:100,max:2000,step:10,u:'Hz',dec:0},{k:'A',l:'Độ to (biên độ)',type:'range',min:0.5,max:3.5,step:0.5,u:'ô',dec:1},
+  props:[{k:'src',l:'Nguồn âm',type:'select',o:[['tf256','Âm thoa 256 Hz'],['tf440','Âm thoa 440 Hz'],['tf512','Âm thoa 512 Hz'],['gen','Loa nối máy phát tần số']]},{k:'f',l:'Tần số máy phát',type:'range',min:100,max:1000,step:10,u:'Hz',dec:0},{k:'A',l:'Độ to (biên độ)',type:'range',min:0.5,max:3.5,step:0.5,u:'ô',dec:1},
    {k:'tb',l:'Thời gian',type:'select',num:true,o:[[0.2,'0,2 ms/ô'],[0.5,'0,5 ms/ô'],[1,'1 ms/ô'],[2,'2 ms/ô']]}],
   draw(c,o,s){ const W=270, Hh=216, x0=-220, y0=-120, gx=W/10, gy=Hh/8, f=oscF(o), ph=(s&&s.x.oph_am)||0;
    c.fillStyle='#2A3341'; c.fillRect(x0-14,y0-14,W+28+92,Hh+28); c.fillStyle='#0E1A14'; c.fillRect(x0,y0,W,Hh);
@@ -58,7 +58,7 @@ function densM(o){ return matOf(o.p.mat)[2]*o.p.V*1e-3; }
 /* số chỉ dụng cụ cuối cùng (lực kế, cảm biến áp suất) để hình vẽ hiện đúng số trên bảng */
 const RD6={};
 const arIdx=(s,o)=>its(s,'luu','arch').indexOf(o), prIdx=(s,o)=>its(s,'luu','press').indexOf(o);
-const arRead=(s,o,k)=>{ const r=archR(o), q=MEAS.r(s,'force',k==='P'?r.P:r.F,'ar'+arIdx(s,o)+k,{range:[0,10]}); if(k==='F') RD6[o.id+'F']=q.text; return q; };
+const arRead=(s,o,k)=>{ const r=archR(o), q=MEAS.r(s,'force',k==='P'?r.P:r.F,'ar'+arIdx(s,o)+k); if(k==='F') RD6[o.id+'F']=q.text; return q; };
 const prRead=(s,o)=>{ const q=MEAS.r(s,'manom',pressP(o)/1000,'pr'+prIdx(s,o),{range:[90,150]}); RD6[o.id+'p']=q.text; return q; };
 const arCfg=s=>({cols:[{k:'liq',l:'ρ chất lỏng',u:'kg/m³',dec:0},{k:'V',l:'V chìm',u:'cm³',dec:0},{k:'P',l:'P (ngoài không khí)',u:'N',dec:2,err:0.025},{k:'F',l:'F (lực kế khi chìm)',u:'N',dec:2,err:0.025}],level:window.MEAS?MEAS.level('ly',s.x.title_luu):'k79',repeat:false,x:'V',y:'P',example:'P-F',
   hint:'Thêm cột tính lực đẩy FA = P - F, vẽ FA theo V chìm rồi khớp đường thẳng; so sánh với trọng lượng chất lỏng bị chiếm chỗ d·V = liq*9.8*V/1000000 (N).'});

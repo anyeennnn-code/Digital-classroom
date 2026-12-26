@@ -21,7 +21,7 @@ timer:['Hai thang đo 9,999 s và 99,99 s | Năm kiểu đo: A, B, A+B, A↔B, T
 pulley:['Đường kính tối thiểu 20 mm'],
 hang:['Quả nặng 50 g, có 2 móc, hộp 12 quả'],
 fallrig:['Giá đứng bằng nhôm dài 1000 mm, có dây dọi và nam châm điện | Đồng hồ hiện số ĐCNN 0,001 s, kiểu đo A→B; công tắc kép | Vật rơi là trụ kim loại Φ10 mm, dài 20 mm'],
-hooke:['Thước thẳng ĐCNN 1 mm; quả nặng 50 g | Lò xo dùng cho THPT: 3 – 4 N/m, Φ16 mm, dài 80 mm | Lò xo dùng cho THCS: chịu lực tối đa 5 N'],
+hooke:['Thước thẳng ĐCNN 1 mm; quả nặng 50 g | Lò xo dùng cho THPT: 3 – 4 N/m, Φ16 mm, dài 80 mm | Lò xo dùng cho THCS: chịu lực tối đa 5 N','Giới hạn đàn hồi trong mô phỏng: lò xo 3 – 4 N/m dãn tới 50 cm, các lò xo khác 15 cm'],
 osc:['Cảm biến khoảng cách 0,15 – 4 m, độ phân giải ±1 mm | Lò xo có độ cứng 3 – 4 N/m'],
 string:['Dây đàn hồi mảnh dài 1000 mm, bộ rung điện động | Lực kế 5 N, ĐCNN 0,1 N | Ròng rọc đường kính tối thiểu 20 mm'],
 young:['Nguồn sáng laser an toàn, khe hẹp kép, màn quan sát, trục quang học'],
@@ -48,7 +48,7 @@ scr:['Màn chắn có khe hẹp và màn quan sát, đều gắn đế nam châm
 lever:['Thanh nhựa cứng dài tối thiểu 300 mm, có lỗ móc cách đều | Giá đỡ có trục quay','Thước dài 60 cm, khối lượng 100 g'],
 ftable:['Bảng thép 400 × 550 mm, dày hơn 0,5 mm | 2 lực kế 5 N có đế nam châm; thước đo góc Φ180 mm, ĐCNN 1° | Lò xo, thanh treo có 3 con trượt','Mô phỏng dùng ròng rọc và quả nặng, chỉ tổng hợp lực đồng quy'],
 dens:['Cân hiện số | Bình tràn 650 mL, cốc 200 mL, ống đong 250 mL | Vật rắn không thấm nước','Mô phỏng thả vật trực tiếp vào bình chia độ, vật phải bỏ lọt bình'],
-arch:['Lực kế 5 N | Vật nhôm 100 cm³; bình 0,6 L'],
+arch:['Lực kế 5 N | Vật nhôm 100 cm³; bình 0,6 L','Vật sắt, đồng chỉ chọn 50 cm³ vì loại 100 cm³ nặng hơn 5 N'],
 press:['2 xi lanh 100 mL và 300 mL, quả nặng 50 g, áp kế','Mô phỏng dùng cảm biến áp suất đặt ở độ sâu h | Thủy ngân độc, chỉ dùng trong mô phỏng'],
 oscope:['Máy phát âm tần 0,1 – 1000 Hz | Cảm biến âm thanh 20 – 20 000 Hz, bộ thu nhận số liệu, loa mini'],
 mwatch:['Đồng hồ bấm giây hiện số, ĐCNN 0,01 s, độ chính xác 1/100 s | Nhớ tối thiểu 10 LAP, chống nước']

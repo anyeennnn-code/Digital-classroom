@@ -74,6 +74,8 @@ function tra(){ NM.forEach(id=>{ const e=$('#'+id); if(e&&cho[id]) cho[id].inser
   CB.classList.remove('flow'); cot(false); GX.undo(W); PK.hidden=RE.hidden=EM.hidden=true; HP.innerHTML=HP0; HP.dataset.k=''; if(cu){ const k=cu; cu=null; store.set('bench.left',k); setTimeout(()=>{ if(!shown) U.setLeft(k==='lib'?'lib':'cat'); },0); } }
 $('#bdProps').addEventListener('click',e=>{ const h=e.target.closest('.hint'); if(shown&&h) h.classList.toggle('mo'); });
 GX.auto('#v-'+o.v+' #bdWrap'); GX.auto('.lrep');
+/* TP14: phím Tab không ra ngoài hộp thoại đang mở (Báo cáo, Kịch bản) */
+document.addEventListener('keydown',e=>{ if(e.key!=='Tab'||e.defaultPrevented) return; const d=[...document.querySelectorAll('.lrep-scrim')].pop(); if(!d) return; const F=[...d.querySelectorAll('button,input,select,textarea,summary,a[href],[tabindex="0"]')].filter(x=>!x.disabled&&x.tabIndex>=0&&x.offsetParent), i=F.indexOf(document.activeElement); if(!F.length) return; if(i<0||(e.shiftKey?i===0:i===F.length-1)){ e.preventDefault(); F[e.shiftKey?F.length-1:0].focus(); } });
 /* ba cột khi vùng làm việc đủ rộng (kể cả khi khung máy tính CASIO mở), hai cột khi hẹp hơn */
 const co3=()=>{ const w=V.clientWidth; if(!w) return; V.classList.toggle('dm3',w>=1090&&innerHeight>=640); V.classList.toggle('dm2',w>=740&&w<1090); }; new ResizeObserver(co3).observe(V); addEventListener('resize',co3);
 I18N.on(()=>{ chu(); if(shown){ U.updTitle(); if(dang) L.draw(); } });
