@@ -1,0 +1,332 @@
+{
+ "logger": {
+  "ten": "Bộ thu nhận dữ liệu",
+  "duyet": "Đạt",
+  "muc_dich": "Thu nhận, hiển thị, lưu trữ số liệu từ nhiều cảm biến cùng lúc để vẽ đồ thị và xử lí số liệu."
+ },
+ "sT": {
+  "ten": "Cảm biến nhiệt độ",
+  "duyet": "Đạt",
+  "muc_dich": "Đo nhiệt độ, theo dõi sự thay đổi nhiệt độ theo thời gian trong các thí nghiệm về nhiệt."
+ },
+ "sL": {
+  "ten": "Cảm biến ánh sáng",
+  "duyet": "Đạt",
+  "muc_dich": "Đo độ rọi (lux) để so sánh mức chiếu sáng khi đổi nguồn sáng, khoảng cách hoặc góc chiếu."
+ },
+ "sS": {
+  "ten": "Cảm biến âm thanh",
+  "duyet": "Đạt",
+  "muc_dich": "Đo mức cường độ âm (dB) để so sánh độ ồn, đánh giá khả năng cách âm."
+ },
+ "sV": {
+  "ten": "Cảm biến hiệu điện thế",
+  "duyet": "Đạt",
+  "muc_dich": "Đo hiệu điện thế giữa hai điểm của mạch điện, ghi lại sự thay đổi theo thời gian."
+ },
+ "sI": {
+  "ten": "Cảm biến dòng điện",
+  "duyet": "Đạt",
+  "muc_dich": "Đo cường độ dòng điện chạy trong mạch; kết hợp với cảm biến hiệu điện thế để tính công suất."
+ },
+ "sPH": {
+  "ten": "Cảm biến pH",
+  "duyet": "Sửa",
+  "muc_dich": "Đo pH của nước, dung dịch để xác định môi trường acid, trung tính hay base."
+ },
+ "sEC": {
+  "ten": "Cảm biến độ dẫn điện",
+  "duyet": "Sửa",
+  "muc_dich": "Đo độ dẫn điện của nước để so sánh, ước lượng tổng lượng ion hòa tan."
+ },
+ "sCO2": {
+  "ten": "Cảm biến CO₂",
+  "duyet": "Sửa",
+  "muc_dich": "Đo nồng độ carbon dioxide trong không khí hoặc trong bình kín để theo dõi quang hợp, hô hấp, lên men."
+ },
+ "sO2": {
+  "ten": "Cảm biến O₂",
+  "duyet": "Sửa",
+  "muc_dich": "Đo nồng độ oxygen trong không khí hoặc trong bình kín để theo dõi quang hợp, hô hấp."
+ },
+ "sD": {
+  "ten": "Cảm biến khoảng cách, chuyển động",
+  "duyet": "Đạt",
+  "muc_dich": "Đo khoảng cách tới vật theo thời gian để nghiên cứu chuyển động thẳng."
+ },
+ "psu": {
+  "ten": "Biến áp nguồn",
+  "duyet": "Đạt",
+  "muc_dich": "Cấp nguồn điện một chiều điều chỉnh được, trong giới hạn điện áp an toàn, cho các thí nghiệm."
+ },
+ "tbox": {
+  "ten": "Hộp giữ nhiệt tự thiết kế",
+  "duyet": "Sửa",
+  "muc_dich": "Khảo sát khả năng giữ nhiệt của hộp khi thay đổi vật liệu, độ dày vách, màu mặt ngoài và nắp đậy; vận dụng kiến thức về truyền nhiệt."
+ },
+ "solar": {
+  "ten": "Tấm pin mặt trời và tải",
+  "duyet": "Sửa",
+  "muc_dich": "Khảo sát sự chuyển hóa quang năng thành điện năng; chọn diện tích tấm pin phù hợp với tải và góc nghiêng cho công suất lớn nhất."
+ },
+ "wind": {
+  "ten": "Tua-bin gió mini",
+  "duyet": "Sửa",
+  "muc_dich": "Khảo sát sự chuyển hóa năng lượng gió thành điện năng nhờ cảm ứng điện từ; tìm số cánh, bán kính và góc đặt cánh cho công suất điện lớn nhất."
+ },
+ "emag": {
+  "ten": "Cần cẩu nam châm điện",
+  "duyet": "Đạt",
+  "muc_dich": "Khảo sát lực hút của nam châm điện theo số vòng dây, lõi và cường độ dòng điện."
+ },
+ "sbox": {
+  "ten": "Hộp cách âm",
+  "duyet": "Sửa",
+  "muc_dich": "Khảo sát khả năng cách âm của hộp khi thay đổi vật liệu, độ dày, lớp tiêu âm và độ kín."
+ },
+ "wfilter": {
+  "ten": "Bộ lọc nước nhiều lớp",
+  "duyet": "Sửa",
+  "muc_dich": "Khảo sát hiệu quả lọc nước khi thay đổi loại và độ dày các lớp vật liệu; đánh giá nước sau lọc qua độ đục, pH, độ dẫn điện."
+ },
+ "chamber": {
+  "ten": "Bình sinh học kín",
+  "duyet": "Đạt",
+  "muc_dich": "Theo dõi sự trao đổi khí của sinh vật (quang hợp, hô hấp, lên men) trong bình kín."
+ },
+ "ramp": {
+  "ten": "Xe tự chế trên máng nghiêng",
+  "duyet": "Đạt",
+  "muc_dich": "Nghiên cứu chuyển động thẳng của xe trên máng nghiêng; so sánh các thiết kế bánh xe, ổ trục."
+ },
+ "spring": {
+  "ten": "Cân lò xo tự chế",
+  "duyet": "Đạt",
+  "muc_dich": "Vận dụng định luật Hooke để thiết kế cân, xác định độ nhạy và giới hạn đo."
+ },
+ "ledc": {
+  "ten": "Mạch đèn LED trên bảng mạch",
+  "duyet": "Sửa",
+  "muc_dich": "Lắp mạch đèn LED nối tiếp hoặc song song; tính điện trở hạn dòng để đèn đủ sáng mà không cháy."
+ },
+ "scope": {
+  "ten": "Kính hiển vi kiểm tra vật liệu lọc",
+  "duyet": "Sửa",
+  "muc_dich": "Quan sát cấu trúc sợi, đo khe hở của vật liệu để so sánh khả năng chặn hạt; rèn kĩ năng dùng kính hiển vi."
+ },
+ "lens": {
+  "ten": "Kính lúp, máy chiếu điện thoại",
+  "duyet": "Đạt",
+  "muc_dich": "Tạo ảnh bằng thấu kính hội tụ; chọn tiêu cự, khoảng cách phù hợp cho kính lúp, máy chiếu tự chế."
+ },
+ "grating": {
+  "ten": "Máy quang phổ mini (cách tử, lăng kính)",
+  "duyet": "Sửa",
+  "muc_dich": "Tách ánh sáng thành quang phổ bằng cách tử hoặc lăng kính; so sánh quang phổ các nguồn sáng và xác định bước sóng ánh sáng."
+ },
+ "caliper": {
+  "ten": "Thước cặp kiểm tra chi tiết",
+  "duyet": "Đạt",
+  "muc_dich": "Đo chính xác kích thước chi tiết, so với bản vẽ và dung sai cho phép trước khi lắp ráp."
+ },
+ "siggen": {
+  "ten": "Máy phát tín hiệu",
+  "duyet": "Đạt",
+  "muc_dich": "Tạo tín hiệu chuẩn có tần số, biên độ chọn được cho thí nghiệm điện – điện tử, dao động, sóng."
+ },
+ "rcnet": {
+  "ten": "Mạch lọc RC (phân tần loa)",
+  "duyet": "Sửa",
+  "muc_dich": "Khảo sát mạch lọc RC: tần số cắt và sự thay đổi biên độ tín hiệu theo tần số; ứng dụng tách âm trầm, âm cao cho loa."
+ },
+ "osc": {
+  "ten": "Dao động kí hai kênh",
+  "duyet": "Sửa",
+  "muc_dich": "Hiển thị đồng thời hai tín hiệu để so sánh dạng sóng, biên độ và độ lệch pha."
+ },
+ "incub": {
+  "ten": "Tủ ấp trứng điều khiển tự động",
+  "duyet": "Sửa",
+  "muc_dich": "Khảo sát hệ thống tự động giữ nhiệt độ ổn định nhờ cảm biến và bộ điều khiển; so sánh điều khiển bật – tắt với điều khiển PI."
+ },
+ "motor": {
+  "ten": "Động cơ và nguồn pin",
+  "duyet": "Đạt",
+  "muc_dich": "Biến điện năng thành cơ năng, tạo chuyển động quay cho mô hình."
+ },
+ "gear": {
+  "ten": "Cặp bánh răng",
+  "duyet": "Đạt",
+  "muc_dich": "Truyền chuyển động quay giữa hai trục, thay đổi tốc độ và mômen theo tỉ số truyền."
+ },
+ "pulley": {
+  "ten": "Bộ truyền đai (ròng rọc)",
+  "duyet": "Sửa",
+  "muc_dich": "Truyền chuyển động quay giữa hai trục đặt xa nhau bằng dây đai; thay đổi tốc độ và mômen theo tỉ số đường kính hai bánh đai."
+ },
+ "lscrew": {
+  "ten": "Vít me và bàn trượt",
+  "duyet": "Sửa",
+  "muc_dich": "Biến chuyển động quay thành chuyển động tịnh tiến của bàn trượt; xác định tốc độ bàn trượt theo bước ren."
+ },
+ "wheel": {
+  "ten": "Bánh xe chủ động (xe mô hình)",
+  "duyet": "Đạt",
+  "muc_dich": "Biến mômen của động cơ thành lực kéo; kiểm tra khả năng leo dốc của xe mô hình."
+ },
+ "winch": {
+  "ten": "Tời nâng hàng",
+  "duyet": "Đạt",
+  "muc_dich": "Biến chuyển động quay của động cơ thành chuyển động nâng vật; kiểm tra tải trọng nâng được."
+ },
+ "beam": {
+  "ten": "Kiểm tra kết cấu chịu lực (dầm, cầu)",
+  "duyet": "Đạt",
+  "muc_dich": "Thử độ bền, độ võng của thanh kết cấu để chọn vật liệu, kích thước trước khi chế tạo."
+ },
+ "print3d": {
+  "ten": "Máy in 3D: ước tính bản in",
+  "duyet": "Sửa",
+  "muc_dich": "Ước tính khối lượng nhựa, thời gian, chi phí và kiểm tra khổ in của chi tiết ba chiều trước khi in thật."
+ },
+ "laser": {
+  "ten": "Máy cắt, khắc laser: lập kế hoạch cắt",
+  "duyet": "Sửa",
+  "muc_dich": "Lập kế hoạch cắt, khắc vật liệu tấm: chọn loại máy, loại bỏ vật liệu không an toàn, ước tính số lượt và thời gian gia công."
+ },
+ "drill": {
+  "ten": "Máy khoan bàn: chọn tốc độ",
+  "duyet": "Sửa",
+  "muc_dich": "Chọn tốc độ khoan phù hợp với vật liệu và đường kính mũi khoan; nắm yêu cầu an toàn trước khi khoan trên máy."
+ },
+ "handtool": {
+  "ten": "Bộ dụng cụ cầm tay: chọn dụng cụ",
+  "duyet": "Sửa",
+  "muc_dich": "Chọn dụng cụ cầm tay, trình tự thao tác và biện pháp an toàn phù hợp với từng công việc gia công, lắp ráp."
+ },
+ "cnc": {
+  "ten": "Máy CNC để bàn: chế độ cắt",
+  "duyet": "Sửa",
+  "muc_dich": "Tính tốc độ trục chính, tốc độ tiến dao, số lượt cắt và thời gian phay theo vật liệu và dao trước khi gia công trên máy CNC."
+ },
+ "ecirc": {
+  "ten": "Mạch điện tử trên bảng cắm: tính điện trở",
+  "duyet": "Sửa",
+  "muc_dich": "Thiết kế mạch đèn báo LED: tính, chọn điện trở hạn dòng; kiểm tra công suất điện trở và thời gian dùng pin trước khi lắp mạch."
+ },
+ "bom": {
+  "ten": "Bảng kê vật tư, chi phí sản phẩm",
+  "duyet": "Đạt",
+  "muc_dich": "Thống kê vật tư, ước tính chi phí để lập kế hoạch chế tạo sản phẩm."
+ },
+ "track": {
+  "ten": "Sa bàn đường đi (vạch đen)",
+  "duyet": "Đạt",
+  "muc_dich": "Tạo đường đi có vạch dẫn để chạy thử và so sánh các thuật toán dò đường của robot."
+ },
+ "robot": {
+  "ten": "Xe robot dò đường",
+  "duyet": "Sửa",
+  "muc_dich": "Thử nghiệm thuật toán điều khiển robot dò đường dựa trên tín hiệu cảm biến; điều chỉnh tham số để xe bám vạch ổn định."
+ },
+ "obst": {
+  "ten": "Vật cản",
+  "duyet": "Đạt",
+  "muc_dich": "Kiểm tra khả năng phát hiện vật cản và dừng an toàn của robot."
+ },
+ "arm": {
+  "ten": "Tay gắp hai khâu (servo)",
+  "duyet": "Sửa",
+  "muc_dich": "Tìm hiểu cơ cấu tay máy hai khâu: xác định góc quay của các servo để đưa đầu gắp tới vật; chọn servo đủ mômen để nâng vật."
+ },
+ "tgt": {
+  "ten": "Vật cần gắp",
+  "duyet": "Đạt",
+  "muc_dich": "Xác định vị trí tay gắp cần tới; kiểm tra tầm với của tay gắp."
+ },
+ "iTH": {
+  "ten": "Cảm biến nhiệt độ, độ ẩm",
+  "duyet": "Đạt",
+  "muc_dich": "Đo nhiệt độ, độ ẩm không khí và gửi về bo mạch để giám sát hoặc điều khiển tự động."
+ },
+ "iSoil": {
+  "ten": "Cảm biến độ ẩm đất",
+  "duyet": "Đạt",
+  "muc_dich": "Đo độ ẩm của đất để quyết định thời điểm tưới cây."
+ },
+ "iLight": {
+  "ten": "Cảm biến ánh sáng",
+  "duyet": "Đạt",
+  "muc_dich": "Đo mức chiếu sáng để tự động bật, tắt đèn hoặc theo dõi ánh sáng cho cây."
+ },
+ "iPIR": {
+  "ten": "Cảm biến chuyển động PIR",
+  "duyet": "Đạt",
+  "muc_dich": "Phát hiện người đang di chuyển để tự động bật đèn hoặc báo động."
+ },
+ "iGas": {
+  "ten": "Cảm biến khí gas, khói",
+  "duyet": "Sửa",
+  "muc_dich": "Phát hiện khí gas, khói để bật cảnh báo trong mô hình nhà thông minh."
+ },
+ "iCO2": {
+  "ten": "Cảm biến CO₂",
+  "duyet": "Đạt",
+  "muc_dich": "Đo nồng độ carbon dioxide trong phòng để điều khiển thông gió."
+ },
+ "iPM": {
+  "ten": "Cảm biến bụi mịn PM2,5",
+  "duyet": "Đạt",
+  "muc_dich": "Đo nồng độ bụi mịn PM2,5 để theo dõi chất lượng không khí."
+ },
+ "iRain": {
+  "ten": "Cảm biến mưa",
+  "duyet": "Đạt",
+  "muc_dich": "Phát hiện trời mưa để tự động đóng mái che hoặc ghi nhận thời tiết."
+ },
+ "pump": {
+  "ten": "Máy bơm nước mini (qua rơ-le)",
+  "duyet": "Đạt",
+  "muc_dich": "Bơm nước theo lệnh của bo mạch, dùng trong hệ thống tưới tự động."
+ },
+ "fan": {
+  "ten": "Quạt thông gió (qua rơ-le)",
+  "duyet": "Đạt",
+  "muc_dich": "Tạo luồng gió để thông gió, làm mát theo lệnh của bo mạch."
+ },
+ "lamp": {
+  "ten": "Đèn chiếu sáng (qua rơ-le)",
+  "duyet": "Đạt",
+  "muc_dich": "Chiếu sáng theo lệnh của bo mạch, dùng trong hệ thống đèn tự động."
+ },
+ "buzzer": {
+  "ten": "Còi báo động",
+  "duyet": "Sửa",
+  "muc_dich": "Phát âm thanh cảnh báo theo lệnh của bo mạch khi số đo vượt ngưỡng hoặc khi phát hiện chuyển động."
+ },
+ "door": {
+  "ten": "Servo đóng mở cửa sổ, mái che",
+  "duyet": "Sửa",
+  "muc_dich": "Đóng, mở cửa sổ hoặc mái che theo lệnh của bo mạch, dùng trong hệ thống thông gió, che mưa tự động."
+ },
+ "mcu": {
+  "ten": "Bo mạch vi điều khiển Wi-Fi",
+  "duyet": "Đạt",
+  "muc_dich": "Đọc cảm biến, xử lí theo luật đã lập trình, điều khiển thiết bị và gửi dữ liệu qua Wi-Fi."
+ },
+ "dash": {
+  "ten": "Nền tảng IoT: bảng điều khiển",
+  "duyet": "Đạt",
+  "muc_dich": "Lưu trữ, hiển thị dữ liệu từ xa theo thời gian thực và cảnh báo khi vượt ngưỡng."
+ },
+ "aicam": {
+  "ten": "Camera AI nhận dạng",
+  "duyet": "Đạt",
+  "muc_dich": "Trải nghiệm các bước huấn luyện, chạy thử và đánh giá một mô hình nhận dạng hình ảnh."
+ },
+ "aiplat": {
+  "ten": "Nền tảng phân tích dữ liệu",
+  "duyet": "Đạt",
+  "muc_dich": "Xử lí, biểu diễn dữ liệu bằng biểu đồ để tìm mối liên hệ và xu hướng."
+ }
+}
