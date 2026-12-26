@@ -229,6 +229,7 @@ function render(ctx){
   by('T').forEach(o=>txt(ctx,o.d.s,X(o.val.lx),Y(o.val.ly),hot.has(o.id)?acc:colOf(o),14));
   /* xem trước khi đang dựng */
   if(S.sel.length&&S.hover&&S.tool!=='move'){ const l=O(S.sel[S.sel.length-1]); if(l&&l.c==='P'&&l.val){ ctx.strokeStyle=acc; ctx.lineWidth=1.3; ctx.setLineDash([5,5]); ctx.beginPath(); if(S.tool==='poly'){ S.sel.forEach((id,i)=>{ const q=O(id).val; if(i) ctx.lineTo(X(q.x),Y(q.y)); else ctx.moveTo(X(q.x),Y(q.y)); }); } else ctx.moveTo(X(l.val.x),Y(l.val.y)); ctx.lineTo(S.hover[0],S.hover[1]); if(S.tool==='circ'&&S.sel.length===1){ ctx.moveTo(X(l.val.x)+hyp(S.hover[0]-X(l.val.x),S.hover[1]-Y(l.val.y)),Y(l.val.y)); ctx.arc(X(l.val.x),Y(l.val.y),hyp(S.hover[0]-X(l.val.x),S.hover[1]-Y(l.val.y)),0,TAU); } ctx.stroke(); ctx.setLineDash([]); } }
+  P.segs=[]; by('LGCA').forEach(o=>{ const v=o.val; if(o.c==='L'){ const e=lineEnds(v); if(e) P.segs.push([X(e[0]),Y(e[1]),X(e[2]),Y(e[3])]); } else { const Q=o.c==='G'?v.pts:Array.from({length:40},(_,i)=>[v.cx+v.r*Math.cos(i*TAU/40),v.cy+v.r*Math.sin(i*TAU/40)]); Q.forEach((q,i)=>{ const z=Q[(i+1)%Q.length]; P.segs.push([X(q[0]),Y(q[1]),X(z[0]),Y(z[1])]); }); } });
   by('P').forEach(o=>{ const v=o.val, x=X(v.x), y=Y(v.y); if(x<-30||x>P.W+30||y<-30||y>P.H+30) return; if(hot.has(o.id)){ ctx.beginPath(); ctx.arc(x,y,10,0,TAU); ctx.fillStyle=acc; ctx.globalAlpha=.25; ctx.fill(); ctx.globalAlpha=1; }
     const free=o.t==='pt'||o.t==='on'; gDot(ctx,P,v.x,v.y,colOf(o),S.names&&o.lab!==false?nm(o)+(o.sv?'('+f2(v.x)+' ; '+f2(v.y)+')':''):'',false,free?4.5:3.6); });
 }

@@ -628,10 +628,146 @@ html.tpui #solidList .ttl{color:var(--accent);font-weight:700}
 html.tpui .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 </style>
 <style><!--TOKEN--></style>
+<style>
+/* ===== Giao diện mới (toanpad.html#gdm, SPEC-GIAO-DIEN-MOI.md mục 8.5) =====
+   Màu, chữ lấy từ token.css chèn ở trên; mọi quy tắc nằm dưới html.gdm. :is(html.gdm,#gd1): không có phần tử #gd1, chỉ để
+   thứ tự ưu tiên cao hơn các khối CSS cũ mà không phải thêm !important. Phần thao tác: 15_giao_dien_moi.js. */
+/* ----- thanh tiêu đề: hàng 8 thẻ là đầu phân hệ (TP1, TP12) ----- */
+:is(html.gdm,#gd1) body{background:transparent;color:var(--ink)}
+:is(html.gdm,#gd1){--mod:#0B5CA8;--tint:var(--panel);--ptick:var(--muted)}
+:is(html.gdm,#gd1) .wrap{padding:10px;gap:10px;max-width:none}
+:is(html.gdm,#gd1) .tabs{position:sticky;top:10px;z-index:30;display:flex;flex-wrap:nowrap;align-items:center;gap:3px;min-height:64px;box-sizing:border-box;padding:8px 12px;border:1px solid rgba(255,255,255,.25);border-radius:26px;background:rgba(6,62,117,.93);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 10px 28px var(--sh)}
+:is(html.gdm,#gd1) .tabs.hsx{scrollbar-width:none;-webkit-mask-image:none;mask-image:none}:is(html.gdm,#gd1) .tabs.hsx::-webkit-scrollbar{display:none}
+:is(html.gdm,#gd1) .tabs::before{content:"ToánPad";margin:0 10px 0 6px;color:#fff;font:700 19px var(--f-ten);font-stretch:112%;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+:is(html.gdm,#gd1)[lang=en] .tabs::before{content:"MathPad"}
+:is(html.gdm,#gd1) .tab{min-height:44px;padding:0 10px;gap:6px;border:0;background:none;box-shadow:none;color:#fff;font-weight:500;font-size:15px}
+:is(html.gdm,#gd1) .tab svg,:is(html.gdm,#gd1) .tab[aria-selected=true] svg{color:inherit}
+:is(html.gdm,#gd1) .tab:hover{background:rgba(255,255,255,.18);color:#fff;box-shadow:none}
+:is(html.gdm,#gd1) .tab[aria-selected=true]{background:linear-gradient(#fff,#D6E9FA);color:#06335F;font-weight:600;box-shadow:inset 0 2px 0 #fff,0 4px 12px rgba(0,20,45,.4)}
+:is(html.gdm,#gd1) .tabs>button:not(.tab){flex:none;min-height:44px;margin-left:auto!important;padding:0 16px!important;border:1px solid rgba(255,255,255,.5)!important;border-radius:999px!important;background:var(--nut)!important;color:#fff!important;font-size:14.5px!important}
+/* ----- khung, nút, ô nhập (TP4 – TP8) ----- */
+:is(html.gdm,#gd1) .panel{border:1px solid rgba(255,255,255,.5);border-radius:20px;background:var(--surface);box-shadow:0 8px 22px var(--sh)}
+:is(html.gdm-d,#gd1) .panel{border-color:rgba(255,255,255,.12)}
+:is(html.gdm,#gd1) .panel h2,:is(html.gdm,#gd1) .panel>.group>h2,:is(html.gdm,#gd1) .panel>.group>.row>h2,:is(html.gdm,#gd1) .panel>details>summary,:is(html.gdm,#gd1) .tpsh{font-size:17px;font-weight:600;color:var(--title)}
+:is(html.gdm,#gd1) .panel>.group>h2::before{display:none}
+:is(html.gdm,#gd1) .panel>.group+.group{border-top:1px solid var(--line);padding-top:16px}
+:is(html.gdm,#gd1) .entry .op,:is(html.gdm,#gd1) .fsec,:is(html.gdm,#gd1) .res .ttl,:is(html.gdm,#gd1) #geoList .ttl,:is(html.gdm,#gd1) #solidList .ttl,:is(html.gdm,#gd1) .badge,:is(html.gdm,#gd1) .hint,:is(html.gdm,#gd1) .lab,:is(html.gdm,#gd1) .ffield label,:is(html.gdm,#gd1) .catd,:is(html.gdm,#gd1) .tpit small{font-size:14px}
+:is(html.gdm,#gd1) .btn{min-height:40px;padding:0 16px;border:1px solid var(--accent);border-radius:999px;background:var(--raise);color:var(--ink);font-size:15px;font-weight:500}
+:is(html.gdm,#gd1) .btn:hover:not(:disabled){background:var(--accent-soft);color:var(--ink)}
+:is(html.gdm,#gd1) .btn.primary,:is(html.gdm,#gd1) .btn.primary:hover:not(:disabled),:is(html.gdm,#gd1) .btn[aria-pressed=true],:is(html.gdm,#gd1) .btn[aria-pressed=true]:hover:not(:disabled),:is(html.gdm,#gd1) .gsteps .btn[aria-pressed=true],:is(html.gdm,#gd1) .slrow .btn[aria-pressed=true],:is(html.gdm,#gd1) .tp-deins{border-color:#0B5CA8;background:var(--nut);color:#fff}
+:is(html.gdm,#gd1) .btn:disabled{opacity:.55;border-style:dashed;cursor:default}
+:is(html.gdm,#gd1) .btn.key{min-width:40px;padding:0 10px}
+:is(html.gdm,#gd1) #casGo{display:none}
+:is(html.gdm,#gd1) input[type=text],:is(html.gdm,#gd1) input[type=number],:is(html.gdm,#gd1) input[type=date],:is(html.gdm,#gd1) textarea,:is(html.gdm,#gd1) select{min-height:42px;border:1.5px solid var(--line2);border-radius:14px;background-color:var(--raise);color:var(--ink);font-size:15px}
+:is(html.gdm,#gd1) input[type=color]{min-height:36px}
+:is(html.gdm,#gd1) select{appearance:none;-webkit-appearance:none;padding:4px 40px 4px 14px;border-color:var(--accent);border-radius:21px;font-family:var(--ui);font-weight:500;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='13' fill='%230B5CA8'/%3E%3Cpath d='M8.5 11l4.5 4.5 4.5-4.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center;background-size:26px}
+:is(html.gdm,#gd1) select option{background:var(--surface);color:var(--ink)}
+:is(html.gdm,#gd1) input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:44px;height:26px;margin:0;border:0;border-radius:99px;background:#6F8699;cursor:pointer;box-shadow:inset 0 2px 5px rgba(6,30,60,.35);transition:background .2s}
+:is(html.gdm,#gd1) input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(6,30,60,.45);transition:left .2s}
+:is(html.gdm,#gd1) input[type=checkbox]:checked{background:#0B5CA8}
+:is(html.gdm,#gd1) input[type=checkbox]:checked::after{left:21px}
+:is(html.gdm,#gd1) #nlList input[type=checkbox]{appearance:auto;-webkit-appearance:auto;width:20px;height:20px;background:none;box-shadow:none;accent-color:var(--accent)}:is(html.gdm,#gd1) #nlList input[type=checkbox]::after{display:none}
+:is(html.gdm,#gd1) .chk label{display:inline-flex;align-items:center;gap:10px;min-height:34px;font-size:15px}
+:is(html.gdm,#gd1) input[type=range]{appearance:none;-webkit-appearance:none;height:30px;margin:0;background:none;cursor:pointer}
+:is(html.gdm,#gd1) input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:9px;background:linear-gradient(90deg,#1C74C8 var(--f,0%),var(--work) var(--f,0%));box-shadow:inset 0 1px 3px rgba(6,45,86,.35)}
+:is(html.gdm,#gd1) input[type=range]::-moz-range-track{height:12px;border-radius:9px;background:linear-gradient(90deg,#1C74C8 var(--f,0%),var(--work) var(--f,0%));box-shadow:inset 0 1px 3px rgba(6,45,86,.35)}
+:is(html.gdm,#gd1) input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-7px;border:3px solid #fff;border-radius:50%;background:#0B5CA8;box-shadow:0 2px 7px rgba(6,30,60,.5)}
+:is(html.gdm,#gd1) input[type=range]::-moz-range-thumb{width:20px;height:20px;border:3px solid #fff;border-radius:50%;background:#0B5CA8;box-shadow:0 2px 7px rgba(6,30,60,.5)}
+:is(html.gdm,#gd1) .seg{padding:4px;border:0;border-radius:999px;background:var(--panel);box-shadow:inset 0 1.5px 4px rgba(6,45,86,.16)}
+:is(html.gdm,#gd1) .seg button{min-height:36px;border-radius:999px;color:var(--ink);font-size:14.5px}
+:is(html.gdm,#gd1) .seg button[aria-selected=true]{background:var(--nut);color:#fff}
+:is(html.gdm,#gd1) .chips button{min-height:34px;border-radius:999px;font-size:14px}
+:is(html.gdm,#gd1) :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+/* ----- thanh công cụ một hàng, danh sách xổ, hộp thoại, dải hướng dẫn (TP14) ----- */
+:is(html.gdm,#gd1) .tpbar{padding:6px 8px;border:1px solid rgba(255,255,255,.35);border-radius:22px;background:var(--panel);box-shadow:0 5px 14px var(--sh)}
+:is(html.gdm-d,#gd1) .tpbar{border-color:rgba(255,255,255,.12)}
+:is(html.gdm,#gd1) .tpbar .tpb,:is(html.gdm,#gd1) .tpbar .btn{min-height:38px;height:38px;border-radius:999px;font-size:14.5px;box-shadow:none}
+:is(html.gdm,#gd1) .tpbar .tpb:not(.on):not(.tpgear):not(.tplib){background:none;color:var(--btn-ink)}
+:is(html.gdm,#gd1) .tpbar .tpb:not(.on):not(.tpgear):hover,:is(html.gdm,#gd1) .tpbar .tpb.open:not(.on):not(.tpgear){background:var(--accent-soft)}
+:is(html.gdm,#gd1) .tpbar .tpb.tplib{border:1px solid var(--accent);background:var(--raise);color:var(--ink);font-weight:500}
+:is(html.gdm,#gd1) .tpbar .tpb.on{background:var(--nut);color:#fff}
+:is(html.gdm,#gd1) .tpb.tpgear{border:1.5px solid var(--accent);border-radius:999px;background:var(--accent-soft);color:var(--title)}
+:is(html.gdm,#gd1) .tpb.tpgear:hover,:is(html.gdm,#gd1) .tpb.tpgear.open{background:var(--nut);color:#fff}
+:is(html.gdm,#gd1) .tpb.tpwide{min-height:42px;border:1px solid var(--accent);border-radius:21px;background:var(--raise);font-size:15px}
+:is(html.gdm,#gd1) .panel .tpbar{border:0;box-shadow:none}
+:is(html.gdm,#gd1) .tpleft{padding:0;border:0;background:none;box-shadow:none}
+:is(html.gdm,#gd1) .tpdd{border:1px solid var(--line2);border-radius:18px;background:var(--surface);box-shadow:var(--shadow-lg);padding:12px;color:var(--ink)}
+:is(html.gdm,#gd1) .tpdd.tptools button.gtl,:is(html.gdm,#gd1) .tpit{min-height:40px;border-radius:12px;font-size:15px}
+:is(html.gdm,#gd1) .tpdd.tptools button.gtl[aria-pressed=true]{background:var(--nut);color:#fff}
+:is(html.gdm,#gd1) .tpscrim{background:rgba(6,30,60,.45)}
+:is(html.gdm,#gd1) .tpdlg{border-radius:24px;background:var(--surface)}
+:is(html.gdm,#gd1) .tpdlg header h2{font-size:19px;font-weight:600;color:var(--title)}
+:is(html.gdm,#gd1) .tpx{width:40px;height:40px;border-radius:50%;background:var(--do);color:#fff}
+:is(html.gdm,#gd1) .tpx:hover{background:var(--do);filter:brightness(1.08)}
+:is(html.gdm,#gd1) .tphint{border-radius:16px;background:#063E75;box-shadow:0 5px 14px var(--sh)!important;font-size:15px}
+:is(html.gdm-d,#gd1) .tphint{background:#0B4A85}
+:is(html.gdm,#gd1) .tphint .hint{font-size:15px;color:#fff}
+:is(html.gdm,#gd1) .tphint button{min-height:34px;border-radius:999px;padding:0 14px;color:#06335F}
+:is(html.gdm,#gd1) .tphint .tppaint [data-pc]{min-height:0;border-radius:50%}
+:is(html.gdm,#gd1) .tpres{border-radius:16px;font-size:14.5px;box-shadow:0 5px 14px var(--sh)}
+:is(html.gdm,#gd1) #solidPropBox.tpinline{border-left:0;border-radius:14px}
+:is(html.gdm,#gd1) .gobj,:is(html.gdm,#gd1) #nlList .item{border-radius:12px;min-height:34px}
+:is(html.gdm,#gd1) .gobj.on,:is(html.gdm,#gd1) #nlList .item.on{background:var(--accent-soft);box-shadow:none}
+:is(html.gdm,#gd1) .sheet{border:1.5px solid var(--line2);border-radius:16px;background:var(--paper)}
+:is(html.gdm,#gd1) .tp-bgask{border-radius:18px;padding:14px;box-shadow:var(--shadow-lg)}
+/* bảng số liệu (TP16) */
+:is(html.gdm,#gd1) table th{background:var(--accent-soft);color:var(--ink);font-size:14px;text-transform:none;letter-spacing:0}
+:is(html.gdm,#gd1) table td{font-size:15px;font-variant-numeric:tabular-nums}
+/* ----- hình: cụm nút ở góc hình, hình khai triển cạnh hình khối ----- */
+.tpfloat{position:absolute;right:10px;bottom:10px;z-index:4;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line2);box-shadow:0 4px 14px var(--sh)}
+.tpfloat[hidden]{display:none}
+:is(html.gdm,#gd1) .tpfloat .btn{min-width:36px;min-height:36px;height:36px;padding:0 8px;border:0;border-radius:999px;background:none;color:var(--ink);font-size:15px;display:inline-flex;align-items:center;justify-content:center;box-shadow:none}
+:is(html.gdm,#gd1) .tpfloat .btn:hover:not(:disabled){background:var(--accent-soft)}
+:is(html.gdm,#gd1) .tpfloat select{min-height:36px;max-width:190px;border:0;background-color:transparent;font-size:14.5px}
+.solidpair{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.solidpair>div{min-width:0;display:flex;flex-direction:column;gap:10px}
+.solidpair>.net{display:none}.solidpair.mo>.net{display:flex}
+.neth{padding:11px 16px;border-radius:16px;background:var(--panel)}:is(html.gdm,#gd1) .neth h2{margin:0;font-size:16px;font-weight:600;color:var(--title);letter-spacing:0}
+:is(html.gdm,#gd1) #solidNetInfo{margin:0;padding:12px 14px;border-radius:14px;background:var(--panel);color:var(--ink);font-size:15px;line-height:1.5}:is(html.gdm,#gd1) #solidNetInfo[hidden]{display:none}:is(html.gdm,#gd1) #solidNetInfo b{color:var(--title);font-size:17px}
+:is(html.gdm,#gd1) .chart .nf,:is(html.gdm,#gd1) .chart .nfb{stroke:none;fill-opacity:1}:is(html.gdm,#gd1) .chart .ncut{stroke:var(--ink);stroke-width:2;stroke-linecap:round}:is(html.gdm,#gd1) .chart polygon.ncut{fill:none}:is(html.gdm,#gd1) .chart .nfold{stroke:var(--accent);stroke-width:1.8;stroke-dasharray:7 5;fill:none}
+:is(html.gdm,#gd1) .chart text.nl{font-size:19px;font-weight:600}:is(html.gdm,#gd1) .chart text.nd{font-size:16px;fill:var(--accent);font-family:var(--ui);font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:4px}:is(html.gdm,#gd1) .chart text.nk{font-size:15.5px;fill:var(--ink);font-family:var(--ui)}
+/* ----- tài chính: kết quả ở cột phải ----- */
+.tpfin{display:flex;flex-direction:column;gap:10px;min-height:120px}
+:is(html.gdm,#gd1) .tpfin .res{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;border:0;padding:0;background:none}
+:is(html.gdm,#gd1) .tpfin .res>.hint{grid-column:1/-1;font-size:15px}
+:is(html.gdm,#gd1) .tpfin .finq{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;background:var(--accent-soft)}
+:is(html.gdm,#gd1) .tpfin .finq i{font-style:normal;font-size:14px;color:var(--ink)}:is(html.gdm,#gd1) .tpfin .finq b{font-size:21px;line-height:1.25;color:var(--title);overflow-wrap:anywhere}
+:is(html.gdm,#gd1) #finNoChart{display:none}
+:is(html.gdm,#gd1) #solidDims{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+:is(html.gdm,#gd1) footer{font-size:14px;color:var(--title);text-align:center}
+/* ----- bề rộng ----- */
+@media(min-width:821px){
+:is(html.gdm,#gd1).tpui #gCv,:is(html.gdm,#gd1).tpui #solidSvg{height:calc(100vh - 212px);min-height:340px;aspect-ratio:auto}
+:is(html.gdm,#gd1).tpui #geoCv{height:calc(100vh - 262px);min-height:340px;aspect-ratio:auto}
+:is(html.gdm,#gd1).tpui .tpbar,:is(html.gdm,#gd1).tpui .tpbar .tplead{flex-wrap:nowrap}:is(html.gdm,#gd1).tpui .tpbar .tpb{padding-inline:9px}:is(html.gdm,#gd1).tpui #geoSample{max-width:150px}
+.tpfloat.col{flex-direction:column;border-radius:22px}.tpfloat.lft{right:auto;left:10px}
+}
+@media(min-width:1100px){:is(html.gdm,#gd1) .solidpair.mo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}:is(html.gdm,#gd1).tpui .solidpair #solidNet{display:block;width:100%;height:calc(100vh - 256px);min-height:300px;aspect-ratio:auto}}
+@media(min-width:1061px) and (max-width:1420px){:is(html.gdm,#gd1).tpui #solidBar .tplead .tpb>svg:first-child,:is(html.gdm,#gd1).tpui #solidBar .btn>svg.chi{display:none}:is(html.gdm,#gd1).tpui #solidBar .btn{padding-inline:11px}:is(html.gdm,#gd1).tpui #solidBar .tplib>svg{display:none}:is(html.gdm,#gd1).tpui #solidBar .tplib{padding-inline:12px}:is(html.gdm,#gd1).tpui #solidBar .tplead .tpb{padding-inline:7px}}
+@media(max-width:1180px){:is(html.gdm,#gd1) .tabs::before{display:none}}
+/* vùng làm việc hẹp dần: bỏ mũi tên, rồi nút nhóm chỉ còn biểu tượng (tên vẫn có khi rê chuột), nút Hiển thị luôn thấy */
+@media(max-width:1240px){:is(html.gdm,#gd1).tpui .tpbar .tpcar{display:none}}
+@media(max-width:1060px){:is(html.gdm,#gd1) .tabs>#tpSendNM:not(.bao){position:sticky;right:0;width:44px;min-width:44px;padding:0!important;font-size:0!important;box-shadow:0 0 0 14px #0B4680}
+:is(html.gdm,#gd1) .tabs>#tpSendNM:not(.bao)::before{content:"";display:block;width:22px;height:22px;margin:auto;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h9l4 4v5M6 3v18h6M14 18h7M18 15l3 3-3 3'/%3E%3C/svg%3E") center/contain no-repeat}
+:is(html.gdm,#gd1) .tabs>#tpSendNM.bao{position:sticky;right:0}
+:is(html.gdm,#gd1).tpui .tpbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}:is(html.gdm,#gd1).tpui .tpbar>*,:is(html.gdm,#gd1).tpui .tpbar .tplead{flex:none;flex-wrap:nowrap}
+:is(html.gdm,#gd1).tpui .tpbar.tpleft>.tpwide{flex:1 1 auto}
+:is(html.gdm,#gd1).tpui .tpbar:not(.tpleft)>.tpgear{position:sticky;right:0;z-index:2;margin-left:auto;background:var(--surface);box-shadow:-10px 0 10px var(--panel)}
+:is(html.gdm,#gd1).tpui .tplead .tpb:not(.tpwide):not(.tplib) .tpl{display:none}:is(html.gdm,#gd1).tpui .tplead .tpb{padding:0 10px}:is(html.gdm,#gd1).tpui .tpbar:not(.tpleft)>.tpgear .tpl{display:none}
+}
+@media(max-width:820px){
+.tpfloat{position:static;width:max-content;max-width:100%;margin:8px auto;box-shadow:none}
+}
+@media(max-width:700px){:is(html.gdm,#gd1) .wrap{padding:8px}:is(html.gdm,#gd1) .tabs{top:8px;border-radius:22px;padding:8px}}
+@media(prefers-reduced-motion:reduce){:is(html.gdm,#gd1) *{transition:none!important;animation:none!important}}
+</style>
+<style>html.pre body{visibility:hidden}</style>
 <script>/* giao diện mới: trang chính nạp toanpad.html#gdm khi cờ giao_dien_moi bật; gdm-d theo sáng / tối đang hiện */
-(function(){ if(location.hash!=='#gdm') return; var d=document.documentElement, m=matchMedia('(prefers-color-scheme: dark)'); d.classList.add('gdm');
+(function(){ var d=document.documentElement; if(location.hash!=='#gdm'&&!d.classList.contains('gdm')) return; var m=matchMedia('(prefers-color-scheme: dark)'); d.classList.add('gdm');
+  /* mở trong EduHub: đúng sáng / tối ngay từ đầu, chỉ hiện trang khi đã dựng xong (09 gỡ lớp pre; tối đa 3 giây) để không nháy giao diện cũ */
+  if(window.parent!==window){ d.classList.add('embed','pre'); try{ var v=JSON.parse(localStorage.getItem('phs.theme')||'null'); if(v==='light'||v==='dark') d.setAttribute('data-theme',v); }catch(e){} setTimeout(function(){ d.classList.remove('pre'); },3000); }
   function s(){ var t=d.dataset.theme; d.classList.toggle('gdm-d',t?t==='dark':m.matches); } s(); m.addEventListener('change',s); new MutationObserver(s).observe(d,{attributes:true,attributeFilter:['data-theme']});
-  var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap'; document.head.appendChild(l); })();</script>
+  var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=STIX+Two+Math&display=swap'; document.head.appendChild(l); })();</script>
 
 <div class="wrap">
 

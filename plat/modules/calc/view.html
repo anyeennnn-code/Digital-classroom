@@ -64,10 +64,43 @@ body.calc-side #calcSide{display:flex;flex-direction:column;position:sticky;top:
 /* giao diện mới: đầu khung kính đậm, nút trong khung theo TP8 */
 html.gdm #calcSide .cs-h{background:linear-gradient(#17639F,#0A3F70);min-height:56px;padding:8px 12px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4)}
 html.gdm #calcSide .cs-ic,html.gdm #calcSide .cs-t{display:none}
-html.gdm #calcSide .cs-h select{max-width:none;min-height:36px;font-size:15px;font-weight:600}
+html.gdm #calcSide .cs-h .gx-s{flex:1 1 auto;min-width:0;min-height:38px;padding:3px 5px 3px 13px;font-size:14.5px;font-weight:600;white-space:nowrap}
+html.gdm #calcSide .cs-h .gx-s span{overflow:hidden;text-overflow:ellipsis}
 html.gdm #calcSide .cs-b{min-height:36px;padding:0 12px;border-radius:999px;background:#fff;color:#06335F;border-color:#fff;font-size:14px;font-weight:600}
 html.gdm #calcSide #calcSideClose{background:#D92D2D;border-color:#BE1B1B;color:#fff}
 html.gdm #calcSide .cs-bar .btn{min-height:40px;border-radius:999px;padding:0 16px;font-size:15px}
+/* giao diện mới (mục 8.7): máy thấy trọn trong màn hình, cột phải có Model, Cách sửa lỗi thao tác, Gửi sang ToánPad, Cách dùng nhanh */
+#v-may-tinh .emuhd{display:none}
+html.gdm #v-may-tinh .emubar,html.gdm #v-may-tinh .emuhd,html.gdm #v-may-tinh #emuFix{box-sizing:border-box;margin:0;padding:16px;border:1px solid var(--rim2);border-radius:20px;background:var(--surface);box-shadow:0 8px 22px var(--sh)}
+html.gdm #v-may-tinh .emubar label{font-size:15px;font-weight:600;color:var(--ink)}
+html.gdm #v-may-tinh .emubar .hint{font-size:14px}
+html.gdm #v-may-tinh .emubar .btn{min-height:46px;margin:0;font-size:15px;justify-content:center;text-align:center}
+html.gdm #v-may-tinh #emuFixBtn{background:var(--raise);color:var(--ink);border:1.5px solid var(--accent)}
+html.gdm #v-may-tinh #emuHost{border:1px solid var(--rim2);border-radius:20px;background:var(--work);box-shadow:0 8px 22px var(--sh)}
+html.gdm #v-may-tinh #emuFix{border-top:5px solid var(--bad)}html.gdm #v-may-tinh #emuFix.ok{border-top-color:var(--good)}
+html.gdm #emuFix h3{font-size:17px;font-weight:600;color:var(--title)}html.gdm #emuFix h4,html.gdm #emuFix .fx-note{font-size:14px}html.gdm #emuFix li{font-size:15px}html.gdm #emuFix .fx-err{font-size:14px;border-radius:99px;padding:0 10px}
+html.gdm .emuhd h3{margin:0 0 8px;font-size:18px;font-weight:600;color:var(--title)}
+html.gdm .emuhd ol{display:flex;flex-direction:column;gap:8px;margin:0;padding-left:20px;font-size:15px;line-height:1.5}
+html.gdm .ct-box{border:1px solid var(--rim2);border-radius:20px;padding:16px;box-shadow:0 8px 22px var(--sh)}
+html.gdm .ct-box .ct-h h3{font-size:17px;font-weight:600;color:var(--title)}html.gdm .ct-box .ct-sub,html.gdm .ct-box .ct-steps,html.gdm .ct-box .ct-coef p{font-size:15px}
+html.gdm .ct-box .ct-ask{border-radius:14px}
+@media (min-width:1001px){
+html.gdm #main>#v-may-tinh:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto auto minmax(0,1fr);gap:10px;box-sizing:border-box;height:100vh;overflow:hidden}
+html.gdm #main>#v-may-tinh>.vhead{grid-column:1/-1;margin:0}
+html.gdm #main>#v-may-tinh>.emuwrap{grid-column:1;grid-row:2/4;align-items:stretch;min-height:0}
+html.gdm #main>#v-may-tinh>.emubar{grid-column:2;grid-row:2;flex-direction:column;align-items:stretch;gap:10px}
+html.gdm #main>#v-may-tinh>#emuFix,html.gdm #main>#v-may-tinh>.emuhd{display:block;grid-column:2;grid-row:3;align-self:start;max-height:100%;overflow:auto}
+html.gdm #main>#v-may-tinh>#emuFix[hidden],html.gdm #main>#v-may-tinh>#emuFix:not([hidden])~.emuhd{display:none}
+html.gdm #main>#v-may-tinh #emuHost{min-height:0}
+html.gdm #main>#v-may-tinh #emuFrame{height:100%;min-height:0}
+html.gdm #main>#v-may-tinh #emuTask{min-height:0;overflow:auto}html.gdm #main>#v-may-tinh #emuTask .ct-box{margin-top:0}
+}
+@media (max-width:1000px){
+html.gdm #main>#v-may-tinh:not([hidden]){display:flex;flex-direction:column;gap:10px}
+html.gdm #main>#v-may-tinh>.vhead{margin:0}
+html.gdm #main>#v-may-tinh>.emuhd{display:block;order:5}html.gdm #main>#v-may-tinh>.emubar{order:3}html.gdm #main>#v-may-tinh>#emuFix{order:1}html.gdm #main>#v-may-tinh>.emuwrap{order:2}
+html.gdm #main>#v-may-tinh #emuFrame{height:calc(100dvh - 170px);min-height:520px}
+}
 </style>
 <section class="view" id="v-may-tinh" hidden>
   <div class="vhead"><div><h1>Giả lập máy tính</h1><p>Bản giả lập máy tính cầm tay dùng trong học tập; chọn model ở ô bên dưới.</p></div></div>
@@ -79,6 +112,7 @@ html.gdm #calcSide .cs-bar .btn{min-height:40px;border-radius:999px;padding:0 16
     <button type="button" class="btn sm go" id="emuSend" title="Gửi số liệu đang có trên máy (Tính toán, Bảng giá trị, Thống kê) sang ToánPad">Gửi sang ToánPad</button>
   </div>
   <div id="emuFix" hidden aria-live="polite"></div>
+  <div class="emuhd"><h3>Cách dùng nhanh</h3><ol><li>Bấm phím trên máy, hoặc gõ bằng bàn phím sau khi bấm vào màn hình máy.</li><li>Máy báo lỗi sau khi bấm =: chọn <b>Cách sửa lỗi thao tác</b> để xem nguyên nhân và các phím cần bấm.</li><li>Có bảng giá trị, thống kê hoặc phương trình: chọn <b>Gửi sang ToánPad</b> để xem đồ thị.</li></ol></div>
   <div class="emuwrap">
   <div id="emuHost">
     <iframe id="emuFrame" title="Giả lập máy tính" allow="clipboard-write"></iframe>

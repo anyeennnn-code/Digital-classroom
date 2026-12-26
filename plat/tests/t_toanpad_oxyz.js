@@ -100,7 +100,7 @@ const D = path.resolve('dist');
     await run('K = (1; 1; 0)'); await page.click('#solidBar [data-st=sel]');
     const kid = await page.evaluate(() => [...document.querySelectorAll('#solidList .gobj')].find((r) => r.textContent.includes('Điểm K('))?.dataset.o);
     const hb = await page.locator(`#solidSvg circle.hit[data-i="${kid}"]`).boundingBox();
-    await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2); await page.mouse.down(); await page.mouse.move(hb.x + hb.width / 2 + 70, hb.y + hb.height / 2 + 10, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(80);
+    await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2); await page.mouse.down(); await page.mouse.move(hb.x + hb.width / 2 + 70, hb.y + hb.height / 2 + 10, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(220);
     const kNew = (await list()).match(/Điểm K\(([^)]*)\)/)?.[1] || '';
     check('Kéo điểm trong mặt song song Oxy: x, y đổi, z giữ nguyên', kNew && !kNew.startsWith('1 ; 1') && kNew.endsWith('; 0'), kNew);
     await page.keyboard.down('Shift'); const hb2 = await page.locator(`#solidSvg circle.hit[data-i="${kid}"]`).boundingBox();

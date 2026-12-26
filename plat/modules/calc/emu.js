@@ -11,6 +11,7 @@ function load(){ const m=cur(); $('#emuNone').hidden=!!m; fr.hidden=!m; if(!m) r
   if(fr.dataset.k===m.k) return; fr.dataset.k=m.k; fr.title=m.n; fr.src=m.src; info(); }
 sel.addEventListener('change',()=>{ store.set('calc.model',sel.value); if(window.CALC_EMU) CALC_EMU.closeFix(); load(); });
 info();
+if(window.GX){ const lb=$('#v-may-tinh .emubar label'); if(lb) lb.textContent='Model máy tính'; GX.auto('#v-may-tinh .emubar'); } /* giao diện mới */
 ONSHOW['may-tinh']=()=>{ try{ load(); }catch(e){ PHS.err('calc',e,'nạp bản giả lập'); } };
 /* ---- Gửi sang ToánPad: hỏi cổng xuất dữ liệu của bản giả lập (bridge.js, {bitex:'export'}), đổi bằng EMU_LINK.plan rồi gửi lệnh ToánPad ---- */
 const MSG={ port:'Chưa đọc được số liệu từ bản giả lập: cổng xuất dữ liệu của BITEX chưa mở cho địa chỉ của trang này.', empty:'Trên máy chưa có số liệu để gửi: hãy tính, sinh bảng giá trị, nhập số liệu thống kê hoặc hệ số phương trình, bất phương trình trước.',
@@ -71,5 +72,5 @@ async function fix(){ const b=$('#emuFixBtn'); b.disabled=true;
   finally{ b.disabled=false; } }
 $('#emuFixBtn').addEventListener('click',fix);
 /* nhiệm vụ máy tính (task.js): CALC_EMU.task(nhiệm vụ, {from, label, host}); ask(khung), hl(phím, khung) dùng được cho khung bên phải (side.js) */
-window.CALC_EMU={ send:send, ask:ask, hl:hl, fix:fix, closeFix:closeFix, task:(t,o)=>window.CALC_TASKUI?CALC_TASKUI.task(t,o):false, taskClose:()=>{ if(window.CALC_TASKUI) CALC_TASKUI.close(); }, models:M, current:()=>cur()&&cur().k, select:k=>{ if(M.some(m=>m.k===k)){ sel.value=k; store.set('calc.model',k); if(window.CALC_EMU) closeFix(); load(); } } };
+window.CALC_EMU={ send:send, ask:ask, hl:hl, fix:fix, closeFix:closeFix, task:(t,o)=>window.CALC_TASKUI?CALC_TASKUI.task(t,o):false, taskClose:()=>{ if(window.CALC_TASKUI) CALC_TASKUI.close(); }, models:M, current:()=>cur()&&cur().k, select:k=>{ if(M.some(m=>m.k===k)){ sel.value=k; if(window.GX) GX.mark(sel); store.set('calc.model',k); if(window.CALC_EMU) closeFix(); load(); } } };
 })();

@@ -1,6 +1,6 @@
 /* Trợ giúp cho t_danhmuc.js, t_khoa.js, t_tulap.js: máy chủ http cho dist/, trang giao diện mới (dựng bằng build.py --moi trước) */
 const {chromium}=require('playwright'), http=require('http'), fs=require('fs'), path=require('path'), D=path.resolve(__dirname,'../dist');
-const TY={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webp':'image/webp','.css':'text/css'};
+const TY={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webp':'image/webp','.css':'text/css','.svg':'image/svg+xml','.mjs':'text/javascript','.png':'image/png'};
 exports.chay=async nhom=>{ let dat=0,loi=0; const ok=(v,n,x)=>{ if(v) dat++; else loi++; console.log('  '+(v?'✔':'✘')+' '+n+(v||x===undefined?'':' '+JSON.stringify(x))); };
   const sv=http.createServer((q,r)=>{ const f=path.join(D,decodeURIComponent(q.url.split(/[?#]/)[0])); fs.readFile(f,(e,b)=>{ r.writeHead(e?404:200,{'content-type':TY[path.extname(f)]||'application/octet-stream'}); r.end(e?'':b); }); }).listen(0); const U='http://127.0.0.1:'+sv.address().port;
   const b=await chromium.launch(), ERR=[];

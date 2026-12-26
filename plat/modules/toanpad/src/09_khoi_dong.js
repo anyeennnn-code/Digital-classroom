@@ -11,7 +11,7 @@ const HSX=(function(){ const sels=[]; let drag=null, noClick=0;
     el.style.setProperty('--fl',more&&el.scrollLeft>2?'28px':'0px'); el.style.setProperty('--fr',more&&el.scrollLeft<max-2?'28px':'0px'); }
   function reveal(el){ if(el.scrollWidth<=el.clientWidth+2) return; const a=el.querySelector('[aria-selected="true"],[aria-pressed="true"],.active,.on'); if(!a) return;
     const r=a.getBoundingClientRect(), e=el.getBoundingClientRect(); if(!e.width) return;
-    if(r.left<e.left+28) el.scrollLeft-=e.left+28-r.left; else if(r.right>e.right-28) el.scrollLeft+=r.right-(e.right-28); }
+    if(r.left<e.left+28) el.scrollLeft-=e.left+28-r.left; else { const g=GDM&&el.classList.contains('tabs')&&innerWidth<=1060?70:28; /* giao diện mới: chừa chỗ nút Gửi sang NoteMath */ if(r.right>e.right-g) el.scrollLeft+=r.right-(e.right-g); } }
   function refresh(){ all().forEach(el=>{ el.classList.add('hsx'); if(!el.__hsx&&window.ResizeObserver){ el.__hsx=new ResizeObserver(()=>{ upd(el); reveal(el); upd(el); }); el.__hsx.observe(el); } reveal(el); upd(el); }); }
   document.addEventListener('scroll',e=>{ const el=e.target&&e.target.nodeType===1?hit(e.target):null; if(el===e.target) upd(el); },true);
   document.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse'||e.button!==0) return; const el=hit(e.target); if(!el||el.scrollWidth<=el.clientWidth+2) return; drag={el:el,x:e.clientX,sl:el.scrollLeft,id:e.pointerId,moved:false}; });
@@ -141,5 +141,6 @@ if(window.parent!==window){
     nav.appendChild(b);
   }
   window.TPSnapshot=tpSnapshot;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove('pre')));
 }
 })();

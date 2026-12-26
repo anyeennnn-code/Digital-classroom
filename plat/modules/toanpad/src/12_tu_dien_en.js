@@ -198,3 +198,12 @@ enAdd({"Thanh trượt:":"Sliders:",", rồi dùng tên trong lệnh:":", then u
 "độ":"degrees","Chưa có. Gõ f(x):=x^2+1 hoặc a:=5 để định nghĩa.":"None yet. Type f(x):=x^2+1 or a:=5 to define."});
 ENP.push([/^= (.+), giá trị (.+)$/,'= $1, value $2'],[/^Point đặc (.+)$/,'Filled point $1'],[/^Point rỗng (.+)$/,'Open point $1'],[/^Điểm đặc (.+)$/,'Filled point $1'],[/^Điểm rỗng (.+)$/,'Open point $1']);
 ENF.push(['Điểm đặc','Filled point'],['Điểm rỗng','Open point']); ENF.sort((a,b)=>b[0].length-a[0].length);
+
+enAdd({"Kết quả":"Result","Xem hình":"View controls","Khối tô bóng (trình chiếu)":"Shaded solids (presentation)","Hãy kiểm tra lại các kết quả quan trọng trước khi sử dụng.":"Please double-check important results before using them.",
+"Nhập số liệu ở cột bên trái rồi bấm Tính. Kết quả, biểu đồ và bảng hiện ở đây.":"Enter the values on the left and press Compute. Results, charts and tables appear here.",
+"Số thập phân gõ 2,5 hoặc 2.5. Ngăn các đối số bằng dấu chấm phẩy: log(8; 2). Danh sách viết [1; 2; 3], vectơ hoặc điểm viết (1; 2), ma trận viết [[1; 2]; [3; 4]].":"Type decimals as 2,5 or 2.5. Separate arguments with semicolons: log(8; 2). Lists are written [1; 2; 3], vectors or points (1; 2), matrices [[1; 2]; [3; 4]].",
+"Dấu phẩy trong ngoặc đang được hiểu là dấu ngăn cách. Nếu là số thập phân, hãy ngăn các số bằng dấu chấm phẩy, ví dụ [1,5; 2].":"Commas inside the brackets are read as separators. For decimals, separate the numbers with semicolons, e.g. [1,5; 2]."});
+ENP.unshift([/^(.+) · (Dấu phẩy trong ngoặc .+)$/,m=>(EN[m[1]]||m[1])+' · '+EN[m[2]]]);
+
+enAdd({"Hình khai triển":"Net","Chọn, xoay":"Select, rotate","Chọn đối tượng: bấm một điểm, đoạn hoặc mặt trên hình để đổi tên, đổi cỡ chữ, ẩn hoặc xóa. Kéo trên hình để xoay.":"Select: click a point, segment or face to rename, resize its label, hide or delete it. Drag the figure to rotate."});
+ENF.unshift(["Nét liền là đường cắt, nét đứt là nếp gấp.","Solid lines are cuts, dashed lines are folds."]);

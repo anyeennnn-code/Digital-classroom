@@ -42,5 +42,5 @@ document.addEventListener('scroll',e=>{ if(pop&&!(e.target.closest&&e.target.clo
 new MutationObserver(m=>{ if(AU.length&&m.some(x=>x.addedNodes.length)) quet(); }).observe(document.body,{subtree:true,childList:true});
 function quet(){ AU.forEach(q=>document.querySelectorAll(q).forEach(run)); }
 function auto(q){ if(!on()||AU.includes(q)) return; AU.push(q); quet(); }
-return {run:run,undo:undo,auto:auto};
+return {run:run,undo:undo,auto:auto,mark:el=>{ if(el&&el.dataset.gx) mark(el); }}; /* mark: mã tự đổi giá trị ô chọn thì gọi để nút mới ghi lại cho đúng */
 })();

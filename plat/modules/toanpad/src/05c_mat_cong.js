@@ -23,11 +23,11 @@ function zbuf3(list){ const W=300,H=225, Z=new Float32Array(W*H).fill(Infinity);
     const x0=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0]))), x1=Math.min(W-1,Math.ceil(Math.max(a[0],b[0],c[0]))), y0=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1]))), y1=Math.min(H-1,Math.ceil(Math.max(a[1],b[1],c[1])));
     for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){ const px=x+.5, py=y+.5, w1=((b[1]-c[1])*(px-c[0])+(c[0]-b[0])*(py-c[1]))/den, w2=((c[1]-a[1])*(px-c[0])+(a[0]-c[0])*(py-c[1]))/den, w3=1-w1-w2;
       if(w1<-.05||w2<-.05||w3<-.05) continue; const z=w1*a[2]+w2*b[2]+w3*c[2], k=y*W+x; if(z<Z[k]){ Z[k]=z; any=true; } } };
-  [].concat(...list.map(x=>Array.isArray(x)?x:[x])).filter(ms=>!ms.ghost).forEach(ms=>{ const S=ms.P.map(r=>r.map(p=>{ if(!p) return null; const q=rot(p); return [(300+q[0]*so.k)/2,(225-q[2]*so.k)/2,q[1]]; }));
+  [].concat(...list.map(x=>Array.isArray(x)?x:[x])).filter(ms=>!ms.ghost).forEach(ms=>{ const S=ms.P.map(r=>r.map(p=>{ if(!p) return null; const q=rot(p); return [(300+q[0]*so.k)/2,(so.oy-q[2]*so.k)/2,q[1]]; }));
     for(let i=0;i<ms.nu;i++) for(let j=0;j<ms.nv;j++){ const a=S[i][j], b=S[i+1][j], c=S[i+1][j+1], d=S[i][j+1]; if(a&&b&&c) tri(a,b,c); if(a&&c&&d) tri(a,c,d); } });
   if(!any) return null;
   const eps=0.035*(so.rad||1);
-  return p=>{ const q=rot(p), x=Math.floor((300+q[0]*so.k)/2), y=Math.floor((225-q[2]*so.k)/2); if(x<0||y<0||x>=W||y>=H) return false; return q[1]>Z[y*W+x]+eps; }; }
+  return p=>{ const q=rot(p), x=Math.floor((300+q[0]*so.k)/2), y=Math.floor((so.oy-q[2]*so.k)/2); if(x<0||y<0||x>=W||y>=H) return false; return q[1]>Z[y*W+x]+eps; }; }
 /* đường cong 3D (dãy điểm) thành các đoạn polyline; phần bị che có lớp h (nét đứt) hoặc bỏ nếu tắt nét khuất */
 function curve3(pts,cls,X){ let out='', run=[], st=null;
   const flush=()=>{ if(run.length>1&&!(st&&!X.showH)) out+='<polyline class="'+cls+(st?' h':'')+'" points="'+run.map(q=>X.f1(q[0])+','+X.f1(q[1])).join(' ')+'"/>'; run=[]; };
@@ -67,7 +67,7 @@ function meshDraw3(G,X,f){ const out={h:'',hits:'',pk:''}, L0=Array.isArray(G)?G
   if(hull.length>2) out.hits=X.poly(hull,'fhit',' data-o="'+f.id+'"');
   return out; }
 /* vẽ lại trục tọa độ sau mặt cong: phần trước mặt nét liền, phần sau mặt nét đứt */
-function axesOver3(X,L,loC){ let h=''; for(let k=0;k<3;k++){ const e=[0,0,0]; e[k]=1; const lo=Math.min(0,Math.floor(loC[k])), a=mul3(e,lo), b=mul3(e,L), A=X.pr(a), B=X.pr(b);
+function axesOver3(X,L,loC){ let h=''; for(let k=0;k<3;k++){ const e=[0,0,0]; e[k]=1; const lo=Math.min(0,Math.floor(loC[k])), a=mul3(e,lo), b=mul3(e,L[k]), A=X.pr(a), B=X.pr(b);
     segParts(a,b,X.cut,Math.hypot(B[0]-A[0],B[1]-A[1])).forEach(s=>{ if(s.h&&!X.showH) return; const p=X.pr(s.a), q=X.pr(s.b); h+='<polyline class="axl'+(s.h?' h':'')+'" points="'+X.f1(p[0])+','+X.f1(p[1])+' '+X.f1(q[0])+','+X.f1(q[1])+'"/>'; }); } return h; }
 
 /* ================= Bước 2 (phiên bản 69): KHỐI TRÒN XOAY (RV3) =================

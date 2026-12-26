@@ -368,6 +368,24 @@
 :root[data-theme="dark"] #v-notemath .nm-dock{--dm:#7C95F2}
 :root[data-theme="dark"] #v-notemath .nm-dock[data-k="calc"]{--dm:#3FA6B8}
 :root[data-theme="dark"] #nmDockCalc{--mod-ink:#5EC3D4;--accent:#5EC3D4;--btn-ink:#5EC3D4}
+/* giao diện mới (mục 8.1, đợt 5): khung ToánPad / Máy tính bên cạnh một màu xanh chung, nút Đóng đỏ, máy tính vừa khung */
+html.gdm #v-notemath .nm-dock,html.gdm #v-notemath .nm-dock[data-k]{--dm:var(--accent);border:1px solid var(--rim2);border-radius:20px;background:var(--surface);box-shadow:0 8px 22px var(--sh)}
+html.gdm #v-notemath .nm-dockbar{border-top:0;border-bottom:1px solid var(--line);background:var(--surface);padding:10px 12px}
+html.gdm #v-notemath .nm-docktitle{font-size:16px;font-weight:600;color:var(--title)}
+html.gdm #v-notemath .nm-dockbar .nm-dic{background:#0B5CA8;color:#fff}
+html.gdm #v-notemath .nm-dockbar .btn{min-height:40px;padding:0 16px;font-size:14.5px}
+html.gdm #v-notemath .nm-dockbar #nmDockClose{border-color:#BE1B1B;background:var(--do);color:#fff}
+html.gdm #v-notemath .nm-docktp{background:var(--work)}
+html.gdm #nmDockCalc:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column;padding:10px}
+html.gdm #nmDockCalc #v-may-tinh{flex:1;min-height:0;gap:10px;padding:0}
+html.gdm #nmDockCalc #v-may-tinh .emubar{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0;border:0;background:none;box-shadow:none}
+html.gdm #nmDockCalc #v-may-tinh .emubar label,html.gdm #nmDockCalc #v-may-tinh .emubar .hint{display:none}
+html.gdm #nmDockCalc #v-may-tinh .emubar .gx-s{grid-column:1/-1}
+html.gdm #nmDockCalc #v-may-tinh .emubar .btn{min-height:42px;padding:0 8px;font-size:14px}
+html.gdm #nmDockCalc #v-may-tinh .emuwrap{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch}
+html.gdm #nmDockCalc #v-may-tinh #emuHost{min-height:0;box-shadow:none}
+html.gdm #nmDockCalc #v-may-tinh #emuFrame{height:100%;min-height:0}
+html.gdm #nmDockCalc #v-may-tinh #emuFix{max-height:45%;overflow:auto;flex:none}
 </style>
 <section class="view" id="v-notemath" hidden>
   <div class="vhead"><div><h1>NoteMath</h1><p>Sổ ghi chép, bảng giảng: viết tay, chữ, đường kẻ, ảnh, nhiều trang và thư viện sổ. Hình có sẵn, dựng hình và đồ thị hàm số dùng phân hệ ToánPad; máy tính dùng phân hệ Giả lập máy tính.</p></div></div>

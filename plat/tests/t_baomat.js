@@ -97,7 +97,7 @@ const SCAN = () => { const hits = []; const walk = (doc, where) => { doc.querySe
   await go('thi-nghiem'); await p.evaluate(() => { const b = document.querySelector('#bdSubj [data-k="hoa"]'); if (b) b.click(); }); await p.waitForTimeout(1200);
   fs.writeFileSync(path.join(tmp, 'kb.json'), JSON.stringify({ app: 'phs-kich-ban-thi-nghiem', v: 1, subj: 'hoa', bench: 'td', n: PAY, tpl: PAY, allow: [PAY], ppe: true, hid: PAY, steps: [PAY, PAY], check: [PAY], gates: [{ after: 0, q: PAY, opts: [PAY, PAY], ok: 0 }], ans: { l: PAY, u: PAY, val: '1', tol: '2' } }));
   const kbBtn = await p.$('button:has-text("Kịch bản")'); let kbOpen = false;
-  if (kbBtn) { await kbBtn.click(); await p.waitForTimeout(600); const inp = await p.$('.lks input[type=file][data-file]'); if (inp) { await inp.setInputFiles(path.join(tmp, 'kb.json')); kbOpen = true; await p.waitForTimeout(2000); } }
+  if (kbBtn) { await kbBtn.evaluate((b) => b.click()); /* giao diện mới: nút nằm trong danh mục nên bấm bằng mã */ await p.waitForTimeout(600); const inp = await p.$('.lks input[type=file][data-file]'); if (inp) { await inp.setInputFiles(path.join(tmp, 'kb.json')); kbOpen = true; await p.waitForTimeout(2000); } }
   await p.evaluate(() => { const x = document.querySelector('.lrep-scrim [data-x]'); if (x) x.click(); });
   await go('phan-tu');
   fs.writeFileSync(path.join(tmp, 'a.phantu.json'), JSON.stringify({ v: 1, kind: 'phantu', name: PAY, lib: null, mol: { atoms: [['C', 0, 0, 0, 0], ['O', 1.2, 0, 0, 0]], bonds: [[0, 1, 2, 0]] } }));

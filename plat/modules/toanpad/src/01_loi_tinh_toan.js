@@ -5,6 +5,8 @@ const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll
 const COL=['#2F6FE4','#D9482B','#1E9E6A','#9A4BD6'], AX='#7C8AA0';
 /* tin nhắn chỉ nhận từ trang đã nhúng ToánPad (window.parent); mở riêng thì parent là chính nó – trang lạ không gửi lệnh được */
 const fromHost=e=>!!e&&e.source===window.parent;
+/* giao diện mới (toanpad.html#gdm, cờ PHS_FLAGS.giao_dien_moi): cách gõ số, cỡ hình, chỗ đặt tên điểm mới chỉ chạy khi GDM đúng; tắt cờ thì mọi thứ như cũ */
+const GDM=typeof document!=='undefined'&&!!document.documentElement&&document.documentElement.classList.contains('gdm');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));   /* thoát cả nháy đơn: an toàn cả khi thuộc tính viết bằng nháy đơn */
 function fmt(v,d){ if(typeof v!=='number'||!isFinite(v)) return '—'; let r=+v.toFixed(d==null?4:d); if(Object.is(r,-0)) r=0; return String(r).replace('.',',').replace('-','−'); }
 const hasLib=n=>typeof window[n]!=='undefined';
@@ -63,6 +65,18 @@ function qfromFloat(x,maxD){ if(!isFinite(x)) return null; if(Number.isInteger(x
 /* ---------- Nút cây ---------- */
 const Nn=q=>({t:'n',q:q}), Ni=i=>({t:'n',q:qm(i)}), Nf=v=>({t:'f',v:v}), Nv=n=>({t:'v',n:n}), Nc=(n,a)=>({t:'c',n:n,a:a}), Nb=(op,l,r)=>({t:'b',op:op,l:l,r:r}), Ng=e=>({t:'neg',e:e}), Nl=a=>({t:'l',a:a}), Nr=(op,l,r)=>({t:'r',op:op,l:l,r:r});
 const CONSTV={pi:Math.PI,e:Math.E,inf:Infinity};
+/* ---------- Dấu phẩy thập phân ----------
+   Chỉ ở giao diện mới. "2,5" là số thập phân khi: đứng ngoài mọi ngoặc; trong ngoặc có dấu ";" ngăn đối số; hoặc trong hàm chỉ có một đối số (sqrt(2,25)).
+   Các trường hợp còn lại ([1,2,3], (1,2), max(1,5)) vẫn là dấu ngăn cách như trước; decAmb = true để nhắc người dùng. */
+const DEC1=new Set('sqrt cbrt exp ln sin cos tan cot asin acos atan arcsin arccos arctan sinh cosh tanh abs approx tofrac floor ceil int frac todms factor simplify expand isprime sign'.split(' ')); let decAmb=false;
+function decNorm(src){ const s=String(src); decAmb=false; if(s.indexOf(',')<0) return s; const out=s.split(''), st=[{f:'',c:[],semi:false,top:true}];
+  const end=fr=>{ const tight=fr.c; if(!tight.length) return; if(fr.top||fr.semi||DEC1.has(fr.f)||(fr.f==='invnormcdf'&&fr.n===1)){ let last=-9; tight.forEach(i=>{ const run=/^\d+/.exec(s.slice(i+1))[0]; if(last===i) return; out[i]='.'; last=i+1+run.length; }); } else decAmb=true; };
+  for(let i=0;i<s.length;i++){ const ch=s[i];
+    if(ch==='('||ch==='['||ch==='{'){ const m=ch==='('?/([A-Za-z][A-Za-z0-9_]*)\s*$/.exec(s.slice(0,i)):null; st.push({f:m?m[1].toLowerCase():'',c:[],semi:false}); }
+    else if(ch===')'||ch===']'||ch==='}'){ if(st.length>1) end(st.pop()); }
+    else if(ch===';') st[st.length-1].semi=true;
+    else if(ch===','&&(st[st.length-1].n=(st[st.length-1].n||0)+1)&&/\d/.test(s[i+1]||'')&&/(^|[^A-Za-z0-9_.])\d+$/.test(s.slice(0,i))) st[st.length-1].c.push(i); }
+  while(st.length) end(st.pop()); return out.join(''); }
 /* ---------- Tách từ ---------- */
 function lex(src){
   let s=String(src).replace(/−|–/g,'-').replace(/×|·|⋅/g,'*').replace(/÷/g,'/').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/≠/g,'!=').replace(/π/g,' pi ').replace(/∞/g,' inf ').replace(/√/g,' sqrt ').replace(/²/g,'^2').replace(/³/g,'^3').replace(/;/g,',').replace(/∫/g,' integral ').replace(/Σ/g,' sum ').replace(/Π/g,' product ');
@@ -77,7 +91,7 @@ const CANON={};          /* bí danh viết thường -> tên chuẩn */
 const GREEKN={alpha:1,beta:1,gamma:1,delta:1,theta:1,lambda:1,mu:1,sigma:1,phi:1,omega:1,pi:1,inf:1,infinity:1,oo:1};
 function fnName(id){ if(defs.f[id]) return id; const k=id.toLowerCase(); if(CANON[k]) return CANON[k]; return FNAMES.has(k)?k:null; }
 function parse(src,opt){
-  opt=opt||{}; const tk=lex(src); let p=0;
+  opt=opt||{}; const tk=lex(opt.nerd||!GDM?src:decNorm(src)); let p=0;
   const peek=()=>tk[p], isOp=v=>tk[p]&&tk[p].k==='op'&&tk[p].v===v, eat=v=>{ if(isOp(v)){ p++; return true; } return false; };
   const need=v=>{ if(!eat(v)) throw uerr(p>=tk.length?'Biểu thức chưa hoàn chỉnh, còn thiếu "'+v+'".':'Sai cú pháp gần "'+tk[p].v+'".'); };
   function args(close){ const a=[]; if(eat(close)) return a; do{ a.push(rel()); }while(eat(',')); need(close); return a; }

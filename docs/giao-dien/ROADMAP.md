@@ -4,11 +4,11 @@ Theo kế hoạch 7 đợt đã chốt ở [SPEC-GIAO-DIEN-MOI.md](SPEC-GIAO-DIE
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 11:45 ngày 26/12/2026. Đã xong **48 / 73 việc**.
+Cập nhật 12:16 ngày 26/12/2026. Đã xong **56 / 73 việc**.
 
 - 🟨 **AI đang làm:** chưa có việc nào
-- **Chờ An Yênnn:** **4.8** Duyệt đợt 4
-- **AI làm được tiếp ngay:** **5.1** ToánPad: đầu trang 8 thẻ, thanh công cụ một hàng (8.5); **5.5** Giả lập máy tính: cột phải, Cách dùng nhanh, giữ đủ hai mẫu máy (8.7); **6.5** Video: thẻ bài giảng, khung lớn (8.6)
+- **Chờ An Yênnn:** **5.9** Duyệt đợt 5
+- **AI làm được tiếp ngay:** **6.5** Video: thẻ bài giảng, khung lớn (8.6); **7.8** Đổi các mục kiểm thử cũ chỉ đúng với giao diện cũ; đổi phông, màu dải “Bản web thử nghiệm” và trang quyền riêng tư
 - 🟥 **Kẹt:** **5.7** Nút “Cài ngay”, “⋯” che chữ trên thân máy fx-580VN X
 
 | Đợt | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
@@ -17,8 +17,8 @@ Cập nhật 11:45 ngày 26/12/2026. Đã xong **48 / 73 việc**.
 | 1 | Nền tảng, khung trang, Trang chủ | 0 | 0 | 12 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | 2 | Thí nghiệm ảo | 0 | 0 | 14 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | 3 | Thí nghiệm STEM | 0 | 0 | 9 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
-| 4 | Mô phỏng, Cấu trúc phân tử | 1 | 0 | 7 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩⬜ |
-| 5 | ToánPad, Giả lập máy tính | 8 | 0 | 0 | 0 | 1 | 🟥⬜⬜⬜⬜⬜⬜⬜⬜ |
+| 4 | Mô phỏng, Cấu trúc phân tử | 0 | 0 | 8 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩 |
+| 5 | ToánPad, Giả lập máy tính | 1 | 0 | 7 | 0 | 1 | 🟩🟩🟩🟩🟩🟩🟩🟥⬜ |
 | 6 | NoteMath, Soạn đề, Video | 6 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜ |
 | 7 | Rà soát, phát hành | 7 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜⬜ |
 
@@ -106,20 +106,20 @@ Cập nhật 11:45 ngày 26/12/2026. Đã xong **48 / 73 việc**.
 | 🟩 | 4.5 | Cấu trúc phân tử: bố cục, hình phân tử, tinh thể (8.4) | Kiểm thử phân tử đạt; dưới 16 ms một khung | AI | 2.14 | 26/12/2026. Kiểm thử 113/113 ở cả hai giao diện; khung hình khi xoay dưới 16 ms |
 | 🟩 | 4.6 | Viết đúng CO₂, BF₃, sp² trong yêu cầu cần đạt (8.4) | Không còn chỉ số viết ngang | AI | 4.5 | 26/12/2026 |
 | 🟩 | 4.7 | Chạy kiểm thử, gửi bản xem trước | Không có lỗi mới | AI | 4.2, 4.3, 4.4, 4.6 | 26/12/2026. Kiểm thử hai phân hệ đạt; một mục của Hướng dẫn (tải lại trang) chập chờn từ trước |
-| ⬜ | 4.8 | Duyệt đợt 4 | An Yênnn đồng ý | An Yênnn | 4.7 | |
+| 🟩 | 4.8 | Duyệt đợt 4 | An Yênnn đồng ý | An Yênnn | 4.7 | 26/12/2026, An Yênnn duyệt |
 
 ## Đợt 5. ToánPad, Giả lập máy tính
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| ⬜ | 5.1 | ToánPad: đầu trang 8 thẻ, thanh công cụ một hàng (8.5) | Đủ nút như cũ; dùng được ở khung hẹp | AI | 1.12 | |
-| ⬜ | 5.2 | Số thập phân gõ `2,5`, ngăn bằng `;` (8.5) | 187 lệnh ví dụ cho kết quả như trước | AI | 5.1 | |
-| ⬜ | 5.3 | Tên điểm tránh đè, Khối tô bóng, Hình khai triển trong Hiển thị (8.5) | Nét liền, nét đứt không đổi; ghi lại 78 hình mẫu sau khi xem từng hình | AI | 5.1 | |
-| ⬜ | 5.4 | Tài chính: kết quả sang cột phải; tải phông STIX Two Math (8.5) | Kiểm thử ToánPad đạt | AI | 5.1 | |
-| ⬜ | 5.5 | Giả lập máy tính: cột phải, Cách dùng nhanh, giữ đủ hai mẫu máy (8.7) | Kiểm thử máy tính đạt với cả hai mẫu | AI | 1.12 | |
-| ⬜ | 5.6 | Khung máy tính bên phải và khung ToánPad, Máy tính cạnh NoteMath (5, 8.1) | Các bước chuyển số liệu giữa phân hệ vẫn chạy | AI | 5.1, 5.5 | |
+| 🟩 | 5.1 | ToánPad: đầu trang 8 thẻ, thanh công cụ một hàng (8.5) | Đủ nút như cũ; dùng được ở khung hẹp | AI | 1.12 | 26/12/2026. Đủ 163 nút, ô nhập của bản cũ; 390 – 1920 px không cuộn ngang; màn hẹp nút nhóm chỉ còn biểu tượng, nút Hiển thị và Gửi sang NoteMath luôn thấy |
+| 🟩 | 5.2 | Số thập phân gõ `2,5`, ngăn bằng `;` (8.5) | 187 lệnh ví dụ cho kết quả như trước | AI | 5.1 | 26/12/2026. 187 lệnh ví dụ gõ kiểu cũ và kiểu mới cho cùng kết quả (3 lệnh ngẫu nhiên không so được). Dấu phẩy trong ngoặc hiểu được hai cách thì giữ nghĩa cũ và nhắc dùng `;` |
+| 🟩 | 5.3 | Tên điểm tránh đè, Khối tô bóng, Hình khai triển trong Hiển thị (8.5) | Nét liền, nét đứt không đổi; ghi lại 78 hình mẫu sau khi xem từng hình | AI | 5.1 | 26/12/2026. 60 hình của 15 khối có nét liền, nét đứt trùng bản cũ (lệch dưới 0,2 px sau khi quy về cùng cỡ); 18 hình mặt cong đã xem, chỉ đổi cỡ. Bộ mẫu mới ở `tests/fixtures/ve3d-svg-moi`, bộ cũ giữ nguyên |
+| 🟩 | 5.4 | Tài chính: kết quả sang cột phải; tải phông STIX Two Math (8.5) | Kiểm thử ToánPad đạt | AI | 5.1 | 26/12/2026. Tám bộ kiểm thử ToánPad đạt khi bật và khi tắt công tắc |
+| 🟩 | 5.5 | Giả lập máy tính: cột phải, Cách dùng nhanh, giữ đủ hai mẫu máy (8.7) | Kiểm thử máy tính đạt với cả hai mẫu | AI | 1.12 | 26/12/2026. Kiểm thử máy tính đạt với fx-580VN X và fx-880BTG PLUS |
+| 🟩 | 5.6 | Khung máy tính bên phải và khung ToánPad, Máy tính cạnh NoteMath (5, 8.1) | Các bước chuyển số liệu giữa phân hệ vẫn chạy | AI | 5.1, 5.5 | 26/12/2026. Chuyển số liệu Mô phỏng, Thí nghiệm ảo, máy tính, ToánPad, NoteMath, Soạn đề đều đạt |
 | 🟥 | 5.7 | Nút “Cài ngay”, “⋯” che chữ trên thân máy fx-580VN X | BITEX sửa, đồng bộ lại bản giả lập | BITEX | | Nút thuộc mã của BITEX, không sửa ở đây được. Không chặn các việc khác |
-| ⬜ | 5.8 | Chạy kiểm thử, gửi bản xem trước | Không có lỗi mới | AI | 5.2, 5.3, 5.4, 5.6 | |
+| 🟩 | 5.8 | Chạy kiểm thử, gửi bản xem trước | Không có lỗi mới | AI | 5.2, 5.3, 5.4, 5.6 | 26/12/2026. Không có lỗi mới; mục tải lại trang của Hướng dẫn vẫn chập chờn từ trước (chạy lại thì đạt) |
 | ⬜ | 5.9 | Duyệt đợt 5 | An Yênnn đồng ý | An Yênnn | 5.8 | |
 
 ## Đợt 6. NoteMath, Soạn đề, Video

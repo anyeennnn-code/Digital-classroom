@@ -6,6 +6,7 @@
    trừ khi localStorage 'phs.tour.test' = '1'. API: window.TOUR = {start(view), stop(), reset(), steps, active}. */
 (function(){
 const t=s=>(window.I18N?I18N.t(s):s);
+const MOI=!!(window.PHS_FLAGS&&PHS_FLAGS.giao_dien_moi); /* giao diện mới: vài câu tả màu nút khác */
 const STEPS={
   'notemath':[
     ['#nm-toolbar','Thanh công cụ','Chọn bút, chữ, đường kẻ, công thức, sơ đồ tư duy… theo từng nhóm.'],
@@ -49,11 +50,11 @@ const STEPS={
     ['#v-stem.dm .gc-cd','Đề tài','Mỗi thẻ ghi mục tiêu. Bấm thẻ để vào bàn; thêm, bớt thiết bị được ngay.'],
     ['[data-st=tu]','Tự thiết kế','Chọn cấp học, nhóm hoạt động rồi lấy thiết bị từ kho.']],
   'toan':[ // '@#tpFrame|bộ chọn' = vùng bên trong khung ToánPad (cùng nguồn gốc với trang)
-    ['@#tpFrame|.tabs || #tpFrame','Chọn thẻ','8 thẻ: Tính toán, Đồ thị, Hình học, Hình không gian, Trục số, Dãy số, Thống kê, Tài chính. Thẻ đang mở tô màu xanh.'],
+    ['@#tpFrame|.tabs || #tpFrame','Chọn thẻ',MOI?'8 thẻ: Tính toán, Đồ thị, Hình học, Hình không gian, Trục số, Dãy số, Thống kê, Tài chính. Thẻ đang mở có nền trắng.':'8 thẻ: Tính toán, Đồ thị, Hình học, Hình không gian, Trục số, Dãy số, Thống kê, Tài chính. Thẻ đang mở tô màu xanh.'],
     ['@#tpFrame|.pane:not([hidden]) > .panel','Nhập liệu','Gõ lệnh, nhập hàm số hoặc số liệu ở cột bên trái; kết quả và hình hiện bên phải.'],
     ['@#tpFrame|.pane:not([hidden]) .tpbar','Thanh công cụ trên hình','Các nút trên vùng kết quả hoặc hình vẽ: danh mục lệnh, nhóm công cụ (Điểm, Đường, Mặt, khối…), ví dụ. Bấm để mở danh sách. Ở Hình học, Hình không gian, dải xanh bên dưới nói bước tiếp theo.'],
     ['@#tpFrame|.pane:not([hidden]) .tpgear','Hiển thị, cài đặt','Nút bánh răng: trục, lưới, nét khuất, đơn vị góc và các tùy chọn khác của thẻ đang mở.'],
-    ['@#tpFrame|.tp-send-nm','Gửi sang NoteMath','Nút xanh lá đưa hình đang xem vào trang NoteMath.']],
+    ['@#tpFrame|.tp-send-nm','Gửi sang NoteMath',MOI?'Đưa hình đang xem vào trang NoteMath.':'Nút xanh lá đưa hình đang xem vào trang NoteMath.']],
   'video':[
     ['#lsList','Bài giảng hình động','Chọn bài rồi bấm Phát; chỉnh tốc độ, xem từng bước.'],
     ['#vdList','Thư viện video','Video của lớp: bấm để xem, sửa hoặc xóa.'],

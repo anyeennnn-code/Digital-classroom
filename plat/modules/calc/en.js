@@ -10,6 +10,9 @@ I18N.add({
   'Các phím cần bấm được tô sáng lần lượt trên máy: bấm đúng phím đang sáng thì phím kế tiếp sáng lên.':'The keys to press light up one by one on the calculator: press the lit key and the next one lights up.',
 
   'Bản giả lập máy tính cầm tay dùng trong học tập; chọn model ở ô bên dưới.':'Handheld calculator emulators for study; choose a model below.',
+  'Model máy tính':'Calculator model','Cách dùng nhanh':'Quick guide','Bấm phím trên máy, hoặc gõ bằng bàn phím sau khi bấm vào màn hình máy.':'Press the keys on the calculator, or type on your keyboard after clicking the calculator screen.',
+  'Máy báo lỗi sau khi bấm =: chọn':'If the calculator shows an error after you press =, choose','để xem nguyên nhân và các phím cần bấm.':'to see the cause and the keys to press.',
+  'Có bảng giá trị, thống kê hoặc phương trình: chọn':'With a table of values, statistics or an equation, choose','để xem đồ thị.':'to see the graph.',
   'Model':'Model', 'Chọn model máy tính':'Choose a calculator model', 'Bản giả lập của':'Emulator by',
   'Chưa có bản giả lập nào.':'No emulator is available yet.'
 ,

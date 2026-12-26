@@ -124,7 +124,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   check('Thí nghiệm ảo (Hooke), 3 lần đo: sổ thí nghiệm có nút Mở trong ToánPad và Xử lí trên máy tính CASIO', r.tp && r.cs, JSON.stringify(r));
   await p.click('#v-thi-nghiem [data-nb-cs]'); f = await sideFrame(p);
   r = await p.evaluate(() => { const s = document.getElementById('calcSide'), cv = document.getElementById('bdCv'); return { w: Math.round(s.getBoundingClientRect().width), bench: cv ? Math.round(cv.getBoundingClientRect().width) : 0, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, task: document.querySelectorAll('#nbTask .ct-tbl tbody tr').length }; });
-  check('1366×768: khung bên phải rộng 340–360 px, bàn Thí nghiệm ảo ≥ 580 px, không cuộn ngang, bảng nhiệm vụ 3 dòng dưới khung kết quả', r.w >= 340 && r.w <= 360 && r.bench >= 580 && r.sw <= r.cw && r.task === 3, JSON.stringify(r));
+  check('1366×768: khung bên phải rộng 340–360 px, bàn Thí nghiệm ảo đủ rộng (≥ 580 px; giao diện mới có cột kết quả bên cạnh: ≥ 500 px), không cuộn ngang, bảng nhiệm vụ 3 dòng dưới khung kết quả', r.w >= 340 && r.w <= 360 && r.bench >= (process.env.MOI ? 500 : 580) && r.sw <= r.cw && r.task === 3, JSON.stringify(r));
   r = await f.evaluate(() => { const d = document.querySelector('.calculator,.device').getBoundingClientRect(); return d.bottom <= innerHeight + 1 && d.right <= innerWidth + 1; });
   check('Máy nằm trọn trong khung bên phải ở 1366×768', r);
   await p.click('#v-thi-nghiem [data-nb-tp]'); t = await tpFrame(p);

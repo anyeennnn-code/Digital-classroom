@@ -112,7 +112,7 @@ function piLabel(v){ const q=qfromFloat(v/Math.PI,48); if(!q) return fmt(v,2); i
 function makePlot(cv){
   const P={v:{x0:-6,x1:6,y0:-4.5,y1:4.5},W:0,H:0,grid:true,axes:true,nums:true,piX:false,render:null,onView:null,onTap:null,onHover:null,dragTest:null,ready:false}, ctx=cv.getContext('2d');
   P.X=x=>(x-P.v.x0)/(P.v.x1-P.v.x0)*P.W; P.Y=y=>P.H-(y-P.v.y0)/(P.v.y1-P.v.y0)*P.H; P.ux=px=>P.v.x0+px/P.W*(P.v.x1-P.v.x0); P.uy=py=>P.v.y0+(P.H-py)/P.H*(P.v.y1-P.v.y0);
-  function size(){ const r=cv.getBoundingClientRect(), d=window.devicePixelRatio||1; if(r.width<2||r.height<2) return false; const w=Math.round(r.width*d), h=Math.round(r.height*d); if(cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; } P.W=r.width; P.H=r.height; ctx.setTransform(d,0,0,d,0,0); return true; }
+  function size(){ const r=cv.getBoundingClientRect(), d=window.devicePixelRatio||1; if(r.width<2||r.height<2) return false; const w=Math.round(r.width*d), h=Math.round(r.height*d); if(cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; } if(GDM&&P.ready&&P.W&&Math.abs(r.height/r.width-P.H/P.W)>0.004){ const cy=(P.v.y0+P.v.y1)/2, h2=(P.v.y1-P.v.y0)/2*(r.height/r.width)/(P.H/P.W); P.v.y0=cy-h2; P.v.y1=cy+h2; } P.W=r.width; P.H=r.height; ctx.setTransform(d,0,0,d,0,0); return true; }
   let vt=null; const fire=()=>{ if(!P.onView) return; clearTimeout(vt); vt=setTimeout(P.onView,220); };
   P.square=()=>{ if(!P.W) return; const cy=(P.v.y0+P.v.y1)/2, h=(P.v.x1-P.v.x0)*P.H/P.W/2; P.v.y0=cy-h; P.v.y1=cy+h; };
   P.setView=(x0,x1,y0,y1)=>{ if(!(x1>x0&&y1>y0)||![x0,x1,y0,y1].every(isFinite)) return; P.v={x0:x0,x1:x1,y0:y0,y1:y1}; P.draw(); fire(); };
@@ -153,6 +153,7 @@ function makePlot(cv){
   cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',e=>{ pts.delete(e.pointerId); drag=null; pinch=0; });
   cv.addEventListener('pointerleave',()=>{ if(P.onHover) P.onHover(null,null); });
   cv.addEventListener('wheel',e=>{ e.preventDefault(); const q=pos(e); P.zoom(e.deltaY>0?1.15:1/1.15,q[0],q[1]); },{passive:false});
+  if(GDM){ const d0=P.draw; P.draw=()=>{ P.labs=[]; try{ d0(); }finally{ gLabFlush(ctx,P); } }; }
   if(typeof ResizeObserver!=='undefined') new ResizeObserver(()=>P.draw()).observe(cv); else window.addEventListener('resize',()=>P.draw());
   return P;
 }
@@ -184,7 +185,16 @@ function gContour(ctx,P,F,color,w,dashed,cond){
     const t=prev; prev=cur; cur=t; }
   ctx.stroke();
 }
-function gLabel(ctx,P,X,Y,text,color){ if(!text) return; ctx.font='13px "Noto Serif",Cambria,serif'; const w=ctx.measureText(text).width; let x=X+8, y=Y-9; if(x+w>P.W-4) x=X-8-w; if(y<12) y=Y+16; ctx.textAlign='left'; ctx.textBaseline='alphabetic'; ctx.lineWidth=4; ctx.lineJoin='round'; ctx.strokeStyle=cssv('--paper'); ctx.strokeText(text,x,y); ctx.fillStyle=color||cssv('--ink'); ctx.fillText(text,x,y); }
+const GLF='13px "STIX Two Text","Noto Serif",Cambria,serif';
+function gLabel(ctx,P,X,Y,text,color){ if(!text) return; if(!GDM){ ctx.font='13px "Noto Serif",Cambria,serif'; const w=ctx.measureText(text).width; let x=X+8, y=Y-9; if(x+w>P.W-4) x=X-8-w; if(y<12) y=Y+16; ctx.textAlign='left'; ctx.textBaseline='alphabetic'; ctx.lineWidth=4; ctx.lineJoin='round'; ctx.strokeStyle=cssv('--paper'); ctx.strokeText(text,x,y); ctx.fillStyle=color||cssv('--ink'); ctx.fillText(text,x,y); return; } ctx.font=GLF; const w=ctx.measureText(text).width; if(P.labs){ P.labs.push({X:X,Y:Y,t:text,w:w,c:color||cssv('--ink')}); return; } gLabPut(ctx,X+8,Y-9,text,color); }
+function gLabPut(ctx,x,y,text,color){ ctx.font=GLF; ctx.textAlign='left'; ctx.textBaseline='alphabetic'; ctx.lineWidth=4; ctx.lineJoin='round'; ctx.strokeStyle=cssv('--paper'); ctx.strokeText(text,x,y); ctx.fillStyle=color||cssv('--ink'); ctx.fillText(text,x,y); }
+function segBox(s,b){ let t0=0,t1=1; const dx=s[2]-s[0], dy=s[3]-s[1]; for(const [p,q] of [[-dx,s[0]-b[0]],[dx,b[2]-s[0]],[-dy,s[1]-b[1]],[dy,b[3]-s[1]]]){ if(p===0){ if(q<0) return false; } else { const r=q/p; if(p<0){ if(r>t1) return false; if(r>t0) t0=r; } else { if(r<t0) return false; if(r<t1) t1=r; } } } return true; }
+/* chọn chỗ trống quanh từng điểm: tránh nhãn khác, điểm khác, đường cong và trục */
+function gLabFlush(ctx,P){ const L=P.labs; P.labs=null; if(!L||!L.length) return; const box=[], fs=P.curves?P.curves():[], ov=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3], ox=P.X(0), oy=P.Y(0);
+  L.sort((a,b)=>a.X-b.X); L.forEach(o=>{ let best=null; const w=o.w, C=[[8,-9],[-8-w,-9],[8,18],[-8-w,18],[-w/2,-13],[-w/2,24],[8,-24],[-8-w,-24],[8,34],[-8-w,34],[-w/2,-29],[-w/2,40],[11,4],[-11-w,4]], SG=P.segs||[];
+    C.forEach((c,k)=>{ const x=o.X+c[0], y=o.Y+c[1], b=[x-2,y-12,x+w+2,y+4]; let s=k*0.7; if(b[0]<2||b[2]>P.W-2||b[1]<2||b[3]>P.H-2) s+=40; box.forEach(q=>{ if(ov(b,q)) s+=30; }); L.forEach(q=>{ if(q!==o&&q.X>b[0]-4&&q.X<b[2]+4&&q.Y>b[1]-4&&q.Y<b[3]+4) s+=14; });
+      if(P.axes&&((oy>b[1]&&oy<b[3])||(ox>b[0]&&ox<b[2]))) s+=3; let hit=0; fs.forEach(f=>{ for(let i=0;i<=6;i++){ const Y=P.Y(f(P.ux(x+w*i/6))); if(Y>b[1]&&Y<b[3]) hit++; } }); s+=Math.min(9,hit*2.2); SG.forEach(e=>{ if(segBox(e,b)) s+=3; }); if(!best||s<best.s) best={s:s,x:x,y:y,b:b}; });
+    box.push(best.b); gLabPut(ctx,best.x,best.y,o.t,o.c); }); }
 function gDot(ctx,P,x,y,color,label,hollow,r){ const X=P.X(x), Y=P.Y(y); if(X<-20||X>P.W+20||Y<-20||Y>P.H+20) return; ctx.beginPath(); ctx.arc(X,Y,r||4,0,7); ctx.fillStyle=hollow?cssv('--paper'):color; ctx.fill(); ctx.lineWidth=hollow?1.6:1.5; ctx.strokeStyle=hollow?color:cssv('--paper'); ctx.stroke(); gLabel(ctx,P,X,Y,label,cssv('--ink')); }
 /* ----- phân loại và biên dịch từng dòng ----- */
 const GV=['x','y','t','theta'], POPT={calls:['f1','f2','f3','f4','f5','f6','f7','f8','df1','df2','df3','df4','df5','df6','df7','df8']};
@@ -297,7 +307,7 @@ function redraw(){ if(window.TPDE) TPDE.changed('graph');
   Object.keys(gpar).forEach(k=>{ if(!gpar[k].used){ if(gpar[k].timer) clearInterval(gpar[k].timer); delete gpar[k]; } });
   renderParams(); anSel(); anShell(); gRefresh();
 }
-function gRefresh(){ gSpecial(); anRun(); if(pl) pl.draw(); }
+function gRefresh(){ gSpecial(); anRun(); if(pl){ pl.curves=()=>funcs.filter(f=>f.kind==='fn'&&f.vis!==false&&f.fn).map(f=>f.fn); pl.draw(); } }
 /* ----- tham số trượt ----- */
 function renderParams(){
   const names=Object.keys(gpar).sort(), sig=names.join(','), box=$('#gpBox'); box.hidden=!names.length; if(sig===gpSig) return; gpSig=sig; const list=$('#gpList'); list.innerHTML='';
