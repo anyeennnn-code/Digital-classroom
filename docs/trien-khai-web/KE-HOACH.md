@@ -6,7 +6,7 @@
 
 | # | Nội dung | Quyết định |
 |---|---|---|
-| D1 | Quan hệ với artifact claude.ai | **Chạy song song.** Artifact vẫn là bản chính, cập nhật như cũ |
+| D1 | Quan hệ với artifact claude.ai | **Chạy song song**, artifact là bản chính. **Đổi ngày 26/12/2026:** bản web là bản chính, artifact dừng ở phiên bản 128, không cập nhật nữa |
 | D2 | Supabase dùng cho | **Góp ý** và **thư viện Video** |
 | D3 | Thư viện Video | **Chỉ dán liên kết**, không tải tệp video lên (bản Vercel) |
 | D4 | Tài khoản | Vercel, Supabase **cá nhân** của An Yênnn, không phải của công ty |
