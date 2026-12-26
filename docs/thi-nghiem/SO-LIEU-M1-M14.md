@@ -2,7 +2,7 @@
 
 Quyết định của An Yênnn ngày 25/12/2026 (SPEC-GIAO-DIEN-MOI mục 6.5), làm ngày 26/12/2026. Kiểm thử: `plat/tests/t_solieu.js`. Áp dụng cả khi tắt công tắc giao diện mới.
 
-## Cần An Yênnn duyệt (việc 2.11)
+## Số liệu do AI chọn, An Yênnn đã duyệt ngày 26/12/2026 (việc 2.11)
 
 Các số dưới đây do AI chọn theo kiến thức chung, chưa đối chiếu một tài liệu cụ thể.
 
