@@ -4,19 +4,19 @@ Theo kế hoạch 7 đợt đã chốt ở [SPEC-GIAO-DIEN-MOI.md](SPEC-GIAO-DIE
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 09:41 ngày 26/12/2026. Đã xong **31 / 72 việc**.
+Cập nhật 10:09 ngày 26/12/2026. Đã xong **32 / 72 việc**.
 
-- 🟨 **AI đang làm:** chưa có việc nào
-- **Chờ An Yênnn:** **2.14** Duyệt đợt 2
-- **AI làm được tiếp ngay:** **5.1** ToánPad: đầu trang 8 thẻ, thanh công cụ một hàng (8.5); **5.5** Giả lập máy tính: cột phải, Cách dùng nhanh, giữ đủ hai mẫu máy (8.7); **6.5** Video: thẻ bài giảng, khung lớn (8.6)
+- 🟨 **AI đang làm:** **3.1** Xưởng thiết kế: danh mục 52 đề tài, bộ lọc (7.1); **3.3** Hình vẽ mới 52 bài (3.4)
+- **Chờ An Yênnn:** không có
+- **AI làm được tiếp ngay:** **3.5** Soạn 66 câu Mục đích của thiết bị STEM (7.5); **4.1** Danh mục 91 mô phỏng (8.3); **4.3** Sửa lỗi Sự chuyển thể và êlectron trong từ trường (8.3)
 - 🟥 **Kẹt:** **5.7** Nút “Cài ngay”, “⋯” che chữ trên thân máy fx-580VN X
 
 | Đợt | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
 |---|---|--:|--:|--:|--:|--:|---|
 | 0 | Chốt thiết kế | 0 | 0 | 6 | 0 | 0 | 🟩🟩🟩🟩🟩🟩 |
 | 1 | Nền tảng, khung trang, Trang chủ | 0 | 0 | 12 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
-| 2 | Thí nghiệm ảo | 1 | 0 | 13 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ |
-| 3 | Thí nghiệm STEM | 6 | 0 | 0 | 2 | 0 | 🟦🟦⬜⬜⬜⬜⬜⬜ |
+| 2 | Thí nghiệm ảo | 0 | 0 | 14 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
+| 3 | Thí nghiệm STEM | 4 | 2 | 0 | 2 | 0 | 🟨🟨🟦🟦⬜⬜⬜⬜ |
 | 4 | Mô phỏng, Cấu trúc phân tử | 7 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜⬜ |
 | 5 | ToánPad, Giả lập máy tính | 8 | 0 | 0 | 0 | 1 | 🟥⬜⬜⬜⬜⬜⬜⬜⬜ |
 | 6 | NoteMath, Soạn đề, Video | 6 | 0 | 0 | 1 | 0 | 🟦⬜⬜⬜⬜⬜⬜ |
@@ -79,15 +79,15 @@ Cập nhật 09:41 ngày 26/12/2026. Đã xong **31 / 72 việc**.
 | 🟩 | 2.11 | Duyệt số liệu M8, M10, M13, M14 | An Yênnn đồng ý | An Yênnn | 2.8, 2.10 | 26/12/2026. An Yênnn đồng ý toàn bộ số liệu |
 | 🟩 | 2.12 | Hộp Kịch bản; sửa lỗi hiển thị cũ ở mục 6.4 | Hết các lỗi đã liệt kê | AI | 2.3 | 26/12/2026. Hộp Kịch bản: mọi ô cao 44 px, phím Tab không ra khỏi hộp, đủ tiếng Anh. Màn số không còn cắt chữ số, dùng dấu phẩy; số trong sổ thẳng cột; đầu khung máy tính màu xanh chung |
 | 🟩 | 2.13 | Chạy toàn bộ kiểm thử, gửi bản xem trước | Đủ tính năng ở mục 6.3, không có lỗi mới | AI | 2.5, 2.6, 2.7, 2.11, 2.12 | 26/12/2026. Toàn bộ kiểm thử không có lỗi mới; tính năng ở mục 6.3 thử thêm khi bật giao diện mới (`MOI=1` cho `t_gd4.js`, `t_thinghiem_yc.js`). Sửa thêm: tên mẫu máy ở khung máy tính bên phải, thẻ Quy trình khi mở kịch bản, nhãn Δl của giá treo lò xo |
-| ⬜ | 2.14 | Duyệt đợt 2 | An Yênnn đồng ý | An Yênnn | 2.13 | |
+| 🟩 | 2.14 | Duyệt đợt 2 | An Yênnn đồng ý | An Yênnn | 2.13 | 26/12/2026. An Yênnn duyệt |
 
 ## Đợt 3. Thí nghiệm STEM
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| ⬜ | 3.1 | Xưởng thiết kế: danh mục 52 đề tài, bộ lọc (7.1) | Đủ 52 thẻ có ảnh | AI | 2.14 | |
+| 🟨 | 3.1 | Xưởng thiết kế: danh mục 52 đề tài, bộ lọc (7.1) | Đủ 52 thẻ có ảnh | AI | 2.14 | |
 | ⬜ | 3.2 | Trong bài: thêm thiết bị ngay, bỏ nút Xóa bàn, thanh 4 bước (7.2, 7.3) | Mở lại từ danh mục thì về đúng bài gốc | AI | 3.1 | |
-| ⬜ | 3.3 | Hình vẽ mới 52 bài (3.4) | 52 bài mở, chạy không lỗi; Đạt / Chưa đạt không đổi | AI | 2.14 | |
+| 🟨 | 3.3 | Hình vẽ mới 52 bài (3.4) | 52 bài mở, chạy không lỗi; Đạt / Chưa đạt không đổi | AI | 2.14 | |
 | 🟦 | 3.4 | Thiết kế chi tiết Danh mục thiết bị TT86 và Dự án mẫu (7.1) | Hai mục dùng thẻ, bộ lọc mới | AI | 3.1 | Bản chốt mới đổi màu, khung |
 | 🟦 | 3.5 | Soạn 66 câu Mục đích của thiết bị STEM (7.5) | Đủ 66 câu, có căn cứ Thông tư 86 | AI | 2.14 | |
 | ⬜ | 3.6 | Duyệt 66 câu Mục đích | An Yênnn đồng ý | An Yênnn | 3.5 | |
