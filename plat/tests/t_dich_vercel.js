@@ -46,9 +46,7 @@ const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css
   let p = await open();
   const c = await p.evaluate(() => ({ t: window.PHS_CONFIG && PHS_CONFIG.target, fb: PHS_CONFIG.feedback, framed: window.PHS_FRAMED, n: document.getElementById('webNotice') && document.getElementById('webNotice').textContent, title: document.title }));
   check('Trang chạy với PHS_CONFIG của bản web, không bị coi là nhúng trái phép', c.t === 'vercel' && c.framed === false && c.title === 'BITEX EduHub' && c.fb.enabled === true, JSON.stringify(c));
-  check('Dải “Bản web thử nghiệm” hiện lần đầu', /Bản web thử nghiệm/.test(c.n || ''));
-  await p.click('#webNotice button'); await p.reload(); await p.waitForTimeout(1200);
-  check('Bấm Đã hiểu → tải lại trang không hiện nữa', !(await p.$('#webNotice')));
+  check('Không còn dải “Bản web thử nghiệm” (bỏ ngày 26/12/2026)', !c.n && !/Bản web thử nghiệm:/.test(await p.evaluate(() => document.body.innerText)));
 
   // Video
   await p.goto(BASE + '#video'); await p.waitForTimeout(1200);
@@ -78,8 +76,8 @@ const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css
 
   // English, 400 px
   const pe = await open({ lang: 'en', vp: { width: 400, height: 800 }, hash: 'video' });
-  const e = await pe.evaluate(() => ({ n: document.getElementById('webNotice').textContent, sw: document.documentElement.scrollWidth, cards: document.querySelectorAll('#vdList .vcard').length }));
-  check('English: dải thông báo tiếng Anh; 400 px không cuộn ngang', /Trial web version/.test(e.n) && e.sw <= 400 && e.cards === 2, JSON.stringify(e));
+  const e = await pe.evaluate(() => ({ n: !!document.getElementById('webNotice'), sw: document.documentElement.scrollWidth, cards: document.querySelectorAll('#vdList .vcard').length }));
+  check('English: không có dải thông báo; 400 px không cuộn ngang', !e.n && e.sw <= 400 && e.cards === 2, JSON.stringify(e));
   check('Không lỗi JavaScript', errs.length === 0, errs.join(' | '));
   await b.close(); srv.close();
   const n = results.filter(Boolean).length; console.log(`\n${n}/${results.length} kiểm tra đạt`); process.exit(n === results.length ? 0 : 1);
