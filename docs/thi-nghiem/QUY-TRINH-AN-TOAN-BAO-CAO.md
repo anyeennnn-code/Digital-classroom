@@ -69,7 +69,7 @@ Các bài đo đều có 5 bước:
 
 ## 5. Báo cáo thí nghiệm (mục 4.5) – đã bỏ
 
-**Đã bỏ ở phiên bản 135 (27/12/2026, An Yênnn yêu cầu)**, thay bằng mục 10. Mã lưu ở `plat/_luu_tru/thi_nghiem_bao_cao_kich_ban/`. Chữ đã viết trong bài lưu (`rp_<bàn>`) vẫn giữ. Đoạn dưới mô tả cách làm cũ.
+**Đã bỏ ở phiên bản 136 (27/12/2026, An Yênnn yêu cầu)**, thay bằng mục 10. Mã lưu ở `plat/_luu_tru/thi_nghiem_bao_cao_kich_ban/`. Chữ đã viết trong bài lưu (`rp_<bàn>`) vẫn giữ. Đoạn dưới mô tả cách làm cũ.
 
 - Nút **Báo cáo** trên thanh tiêu đề bàn mở hộp báo cáo gồm 11 mục:
   1. Mục đích (lấy từ mục tiêu của bài)
@@ -89,7 +89,7 @@ Các bài đo đều có 5 bước:
 
 ## 6. Kịch bản thí nghiệm của giáo viên – CĐ Hóa 10.3 (mục 4.6) – đã bỏ
 
-**Đã bỏ nút ở phiên bản 135 (27/12/2026, An Yênnn yêu cầu).** Bài đã lưu có kịch bản (`kb_<bàn>`) vẫn mở và chạy như trước. Đoạn dưới mô tả cách làm cũ.
+**Đã bỏ nút ở phiên bản 136 (27/12/2026, An Yênnn yêu cầu).** Bài đã lưu có kịch bản (`kb_<bàn>`) vẫn mở và chạy như trước. Đoạn dưới mô tả cách làm cũ.
 
 Nút **Kịch bản** chỉ hiện ở môn Hóa học. Căn cứ: CT Hóa học, tr. 20.
 
@@ -128,7 +128,7 @@ Kiểm thử: `tests/t_gd4.js` (luật an toàn, ẩn số, tự chấm, bài đ
 - **Luật an toàn cho Sinh học** (kính hiển vi, mẫu sinh vật): chưa có.
 - **Giai đoạn mở rộng** (mục 13 của kế hoạch, chờ duyệt): nộp bài qua `submissions`, đồng bộ bài lên máy chủ, giao bài có hạn nộp.
 
-## 10. Các bước thực hiện và kết quả cần ghi của 131 bài (phiên bản 135)
+## 10. Các bước thực hiện và kết quả cần ghi của 131 bài (phiên bản 136)
 
 An Yênnn yêu cầu ngày 27/12/2026: mở bài có sẵn phải thấy ngay cần làm những bước gì và ghi nhận kết quả nào.
 

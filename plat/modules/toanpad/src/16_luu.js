@@ -39,9 +39,9 @@ const TPLUU=(function(){
       get:()=>({l:sq.list.map(q=>({nm:q.nm,t:q.t,e:q.e,i:q.i.slice(0,2),on:!!q.on,st:q.st})),c:ctl(SQC)}),
       set:s=>{ const L=arr(s.l).filter(q=>q&&SQN.indexOf(q.nm)>=0&&SQT.some(t=>t[0]===q.t)).slice(0,3).map(q=>({nm:q.nm,t:q.t,e:str(q.e),i:arr(q.i).map(x=>str(x,60)).concat(['1','1']).slice(0,2),on:q.on!==false,st:q.st==='plot'?'plot':'connect'})); if(L.length) sq.list=L; setCtl(s.c,SQC); sqCards(); seqCalc(); }},
     stat:{
-      get:()=>({m1:mode1,m2:mode2,r1:rows1,r2:rows2,s1:$('#st1').value,s2:$('#st2').value,reg:Array.from(regSel),c:ctl(STC),tab:(($$('#stTabs [data-sv]').find(b=>b.getAttribute('aria-selected')==='true')||{dataset:{}}).dataset.sv)||'one',
+      get:()=>({src:[stSrc.one,stSrc.two],m1:mode1,m2:mode2,r1:rows1,r2:rows2,s1:$('#st1').value,s2:$('#st2').value,reg:Array.from(regSel),c:ctl(STC),tab:(($$('#stTabs [data-sv]').find(b=>b.getAttribute('aria-selected')==='true')||{dataset:{}}).dataset.sv)||'one',
         f:STF.map(id=>{ const B=$('#'+id), o={}; B.querySelectorAll('[data-k]').forEach(e=>{ o[e.dataset.k]=e.value; }); return [B.querySelector('.stsel').value,o]; })}),
-      set:s=>{ const R=(a,b)=>arr(a).filter(r=>Array.isArray(r)&&r.length===2).slice(0,2000).map(r=>r.map(x=>str(x,60))); setCtl(s.c,STC); regSel=new Set(arr(s.reg).filter(k=>REGS.some(r=>r[0]===k))); regBoxes();
+      set:s=>{ ['one','two'].forEach((k,i)=>stSource(k,str(arr(s.src)[i],60))); const R=(a,b)=>arr(a).filter(r=>Array.isArray(r)&&r.length===2).slice(0,2000).map(r=>r.map(x=>str(x,60))); setCtl(s.c,STC); regSel=new Set(arr(s.reg).filter(k=>REGS.some(r=>r[0]===k))); regBoxes();
         $('#st1').value=str(s.s1,40000); $('#st2').value=str(s.s2,40000); mode1='list'; mode2='list'; setMode1(s.m1==='list'?'list':'table'); setMode2(s.m2==='list'?'list':'table');
         if(mode1==='table'&&R(s.r1).length){ rows1=R(s.r1); editTable('#st1Tbl',['Giá trị','Tần số'],rows1,stat1); stat1(); } if(mode2==='table'&&R(s.r2).length){ rows2=R(s.r2); editTable('#st2Tbl',['x','y'],rows2,stat2); stat2(); }
         $('#st1Chart').dispatchEvent(new Event('change')); if(s.c&&s.c.st1HS){ setCtl(s.c,['st1HS','st1HW']); stat1(); }
