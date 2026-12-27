@@ -14,7 +14,7 @@ Cập nhật ngày 01/12/2026, sau phiên bản 110 (tắt Phiếu học tập),
 | D | 3.4 Dùng thử trên iPad, Safari, bút cảm ứng | Trung bình | Thấp với em | Cần giáo viên thử trên máy thật; em chỉ có Chromium |
 | E | 4.4 Đo hiệu năng Soạn đề với đề lớn | Trung bình | Cao | Sinh đề 50 câu, 20 hình, 200 công thức rồi đo |
 | F | 4.1 `build.ps1` chưa chạy thử | Thấp (giáo viên đang dựng bằng em) | Trung bình | Cần cài PowerShell trong máy dựng |
-| G | Luật an toàn Sinh học (`QUY-TRINH-AN-TOAN-BAO-CAO.md` mục 9); quy trình cho 131 bài đã viết ở phiên bản 137, đã sửa 21 lỗi theo bảng kiểm tra 27/12/2026 và trang “Góp ý thêm” | Trung bình | Trung bình | Sửa câu trong `quy_trinh.js` của từng môn |
+| G | Luật an toàn Sinh học (`QUY-TRINH-AN-TOAN-BAO-CAO.md` mục 9); quy trình cho 131 bài đã viết ở phiên bản 138, đã sửa 21 lỗi theo bảng kiểm tra 27/12/2026 và trang “Góp ý thêm” | Trung bình | Trung bình | Sửa câu trong `quy_trinh.js` của từng môn |
 | H | Kết nối STEM với Giả lập, ToánPad (mục B của `KE-HOACH.md`) | Thấp – trung bình | Cao sau việc A | Đợt sau theo kế hoạch |
 | I | Bản vẽ kĩ thuật bánh răng, tấm pin, hộp giữ nhiệt | Thấp | Trung bình | Cần giáo viên chọn kích thước mô hình |
 | J | Đối chiếu số trang PDF: YCCĐ Boyle / Charles, bàn Phòng thực hành | Thấp | Cao khi có PDF | Cần tệp chương trình |
@@ -30,7 +30,7 @@ Cập nhật ngày 01/12/2026, sau phiên bản 110 (tắt Phiếu học tập),
 
 Không còn cần làm vì đã tắt Phiếu học tập (phiên bản 110): 3.3 (phát đề cho lớp thật), 4.3 (đáp án trong dữ liệu phiếu), nộp bài qua `submissions` (`QUY-TRINH-AN-TOAN-BAO-CAO.md` mục 9).
 
-## Thí nghiệm ảo: việc còn lại sau phiên bản 137 (27/12/2026)
+## Thí nghiệm ảo: việc còn lại sau phiên bản 138 (27/12/2026)
 
 - Đã sửa 21 lỗi của bảng kiểm tra quy trình (27/12/2026). Trang “Góp ý thêm” cũng đã làm; còn chờ giáo viên xác nhận với văn bản chương trình: nhãn “(chuyên đề)” của Mạch RLC, tên chuyên đề của hai bài PCR (Sinh học 12).
 - Chờ An Yênnn quyết định nút “Kết thúc và xem đáp án”: giữ, bỏ hẳn, hay chỉ giữ ở bài có đáp án.

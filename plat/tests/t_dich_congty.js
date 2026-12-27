@@ -15,7 +15,7 @@ const HP = 18080, SP = 18443, UP = 18081, U = `https://localhost:${SP}`;
     const kh = spawnSync('grep', ['-rlE', 'sb_secret_[A-Za-z0-9_]{8}|eyJhbGciOi', goi], { encoding: 'utf8' });
     check('Không có khóa bí mật', kh.status === 1, kh.stdout);
     fs.cpSync(goi, T + '/goi', { recursive: true });
-    for (const m of ['fx580vnx', 'fx880plus']) { const f = `${T}/goi/trang/emu/${m}/index.html`; fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/(bitex-export-origins"\s+content=")[^"]*/, '$1' + U)); }
+    for (const m of fs.readdirSync(`${T}/goi/trang/emu`)) { const f = `${T}/goi/trang/emu/${m}/index.html`; fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/(bitex-export-origins"\s+content=")[^"]*/, '$1' + U)); }
     // mã băm của bản sao đã đổi tên miền
     const sums = fs.readFileSync(T + '/goi/SHA256SUMS.txt', 'utf8').split('\n').map((l) => { const m = l.match(/^\w+  (trang\/emu\/[^/]+\/index\.html)$/); return m ? execFileSync('sha256sum', [m[1]], { cwd: T + '/goi', encoding: 'utf8' }).trim() : l; });
     fs.writeFileSync(T + '/goi/SHA256SUMS.txt', sums.join('\n'));

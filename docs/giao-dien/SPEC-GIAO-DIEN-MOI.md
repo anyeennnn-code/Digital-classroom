@@ -343,7 +343,7 @@ Sổ thí nghiệm (cột tính, đồ thị, khớp đường, sao chép bảng
 
 ### 6.4. Còn phải làm thêm so với bản chốt
 
-- Hộp Kịch bản, hộp Báo cáo: đã bỏ ngày 27/12/2026 (An Yênnn yêu cầu, phiên bản 137). Các bước thực hiện và kết quả cần ghi nhận nằm trong thẻ Quy trình, có ở cả 131 bài dựng sẵn.
+- Hộp Kịch bản, hộp Báo cáo: đã bỏ ngày 27/12/2026 (An Yênnn yêu cầu, phiên bản 138). Các bước thực hiện và kết quả cần ghi nhận nằm trong thẻ Quy trình, có ở cả 131 bài dựng sẵn.
 - Đầu khung máy tính bên phải còn màu xanh dầu.
 - Sửa lỗi hiển thị đã thấy ở bản đang chạy: nhãn “10 Ω” dính hình điện trở; “141,76 g” bị cắt và dùng dấu chấm; số trong cột tính lệch chữ số; lọ thủy tinh trong kho không hiện hình (`lab_view.js` thiếu `id` khi vẽ hình nhỏ, bản vá đã có).
 - Đưa nội dung thiết bị đã duyệt vào mặt sau thẻ, theo mục 6.5.
