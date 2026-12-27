@@ -89,6 +89,7 @@ function requireFiniteDistributionValues(values) {
 // Mật độ N(μ,σ²).
 function normalPdf(x, sigma, mu) {
   requireFiniteDistributionValues([x, sigma, mu]);
+  if (sigma < 0) throw new EngineError('Argument ERROR'); // [GE] C118 (ảnh W87); σ = 0 vẫn là Math ERROR
   if (sigma <= 0) throw new EngineError('Math ERROR');
   const z = (x - mu) / sigma;
   const result = Math.exp(-0.5 * z * z) / (sigma * Math.sqrt(2 * Math.PI));
@@ -125,6 +126,7 @@ function standardNormalCdf(z) {
 // P(Lower ≤ X ≤ Upper). Đối xứng đuôi trái/phải; không mất xác suất nhỏ.
 function normalCdfBetween(lower, upper, sigma, mu, tail = standardNormalPositiveTail) {
   requireFiniteDistributionValues([lower, upper, sigma, mu]);
+  if (sigma < 0) throw new EngineError('Argument ERROR'); // [GE] C121 (An Yênnn, 24/12/2026); σ = 0 vẫn là Math ERROR
   if (sigma <= 0 || lower > upper) throw new EngineError('Math ERROR');
   if (lower === upper) return 0;
   const a = (lower - mu) / sigma, b = (upper - mu) / sigma;
@@ -219,6 +221,7 @@ function standardNormalInverse(area) {
 
 function inverseNormal(area, sigma, mu, quantile = standardNormalInverse) {
   requireFiniteDistributionValues([area, sigma, mu]);
+  if (sigma < 0) throw new EngineError('Argument ERROR'); // [GE] C121 (An Yênnn, 24/12/2026); σ = 0 vẫn là Math ERROR
   // Dù manual in miền đóng 0≤Area≤1, hai đầu cho nghiệm vô hạn nên máy
   // không thể hiển thị một số hữu hạn; coi là Math ERROR ở engine.
   if (area <= 0 || area >= 1 || sigma <= 0) throw new EngineError('Math ERROR');

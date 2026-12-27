@@ -97,6 +97,10 @@ Cập nhật: `BITEX_EXPORT_ORIGINS='https://557b50d1-da9b-4161-a92c-fc68e415b0e
 
 fx-580VN X lấy từ nhánh `codex/bugs-2111` của BITEX (commit `3a826ae`, bản qa.1 đã phát hành trên website; `main` vẫn ở `4060792`). Cổng `bridge.js` không đổi. Khi BITEX gộp vào `main`: `BITEX_EXPORT_ORIGINS='…' python3 tools/emu_sync.py fx580vnx` (không cần bản clone).
 
+## Đổi repo nguồn 27/12/2026 (phiên bản 134)
+
+Hai bản giả lập lấy từ `anyeennnn-code/580vnx` và `anyeennnn-code/880btgplus`, thay cho hai repo của `bitexedu` (An Yênnn quyết định). Cổng trao đổi dữ liệu giữ nguyên giao thức và định dạng. Cập nhật: `BITEX_EXPORT_ORIGINS='…' python3 tools/emu_sync.py fx580vnx|fx880plus [bản đã clone]`. Các mục phía trên nói về repo cũ, chỉ để tra cứu.
+
 ## Chiều ngược: nhiệm vụ máy tính từ Mô phỏng, Thí nghiệm ảo (01/12/2026, phiên bản 111)
 
 Đặc tả: `docs/lien-ket/SPEC.md` (F4–F8). Cổng của BITEX chỉ đọc nên trang **không nhập số liệu thay học sinh**:
