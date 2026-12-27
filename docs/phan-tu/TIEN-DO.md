@@ -2,6 +2,15 @@
 
 Spec đợt 2–4: [`spec/capability-map.md`](spec/capability-map.md). Kế hoạch thực hiện: [`tasks/plan.md`](tasks/plan.md), danh sách việc: [`tasks/todo.md`](tasks/todo.md).
 
+## Phiên bản 132 (27/12/2026, trên nhánh, chưa phát hành)
+
+- Sửa 33 lỗi L01 – L33 của bảng kiểm tra; mỗi mã có mục tái hiện trong `plat/tests/t_phantu_sua.js`.
+- Bảng tuần hoàn đủ 118 nguyên tố, có nguyên tử khối, nhóm, chu kì, cấu hình electron, độ âm điện, số oxi hóa.
+- Kiểm tra cấu trúc cho biết thêm chất có trong thực tế không: Có thật / Không bền hoặc không tồn tại / Chưa kết luận được. Danh sách đối chiếu có 1 222 chất.
+- Thư viện 55 phân tử (thêm α-fructose, β-fructose mạch vòng).
+- “Gửi sang NoteMath” đổi thành “Chụp vào NoteMath”.
+- Chờ An Yênnn duyệt phương án: gộp Xem với VSEPR; vào Dựng thì khung trống, có nút Thêm từ danh sách.
+
 ## Đợt 4 (phiên bản 107) – nhánh `phan-tu-dot4`
 
 - Việc 20 (30/11/2026): `crystal.js` (`window.PT_CRYSTAL`, hàm thuần, ghép sau lib.js). `nacl(n)` n = 1, 2, 3: ion theo lưới nửa ô (bước a/2, a = 5,64 Å), (i + j + k) chẵn là Cl⁻, lẻ là Na⁺; 27 / 125 / 343 ion. Quy ước ô gốc: Cl⁻ ở 8 đỉnh và 6 tâm mặt, Na⁺ ở 12 trung điểm cạnh và tâm ô; ô gốc là ô thứ nhất khi n = 1, 2, ô giữa khi n = 3; mỗi ion có `site` (corner, edge, face, body) theo ô gốc, ngoài ô gốc là null. `countCell` → Cl⁻ 8 × 1/8 + 6 × 1/2 = 4, Na⁺ 12 × 1/4 + 1 = 4; `neighbors(cell, i, k)` ion trái dấu gần nhất (ion không ở mặt ngoài khối có đúng 6, cách a/2 = 2,82 Å); `inner`, `edges` (cạnh ô chia theo từng ô, đánh dấu 12 cạnh ô gốc), `toMol`, `formula`. `PT_DATA.ION`: bán kính ion Shannon (số phối trí 6) Na⁺ 1,02 Å, Cl⁻ 1,81 Å (tổng ≈ a/2: ion kề nhau chạm nhau).

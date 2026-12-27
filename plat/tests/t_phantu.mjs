@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const ctx = { window: {}, console };
 ctx.window = ctx; vm.createContext(ctx);
-for (const f of ['data.js', 'model.js', 'geom.js', 'lib_data.js', 'lib.js', 'crystal.js']) vm.runInContext(fs.readFileSync('modules/phantu/' + f, 'utf8'), ctx, { filename: f });
+for (const f of ['bang_th.js', 'data.js', 'model.js', 'chat_that.js', 'thuc_te.js', 'geom.js', 'lib_data.js', 'lib.js', 'crystal.js']) vm.runInContext(fs.readFileSync('modules/phantu/' + f, 'utf8'), ctx, { filename: f });
 const { PT_MODEL: M, PT_GEOM: G, PT_LIBDATA: L, PT_LIB: LIB, PT_DATA: D, PT_CRYSTAL: CR } = ctx;
 const lib = k => M.fromLib(L[k]);
 const near = (a, b, t, msg) => assert.ok(Math.abs(a - b) <= t, `${msg}: ${a} ≠ ${b} ± ${t}`);

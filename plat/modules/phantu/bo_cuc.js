@@ -16,7 +16,12 @@ const VB=D('div','pt-bar pt-vb'); ['ptLP','ptCT','ptSpin','ptReset','ptClear'].f
 const RT=D('div','pt-rt'), IN=$('#ptInfo'); IN.before(RT); RT.append($('#ptBuildBar'),$('#ptVseprBar'),$('#ptCryBar'),IN);
 /* dòng phụ của tiêu đề là tên phân tử đang mở */
 function ten(){ const n=IN.querySelector('.pt-name'); GD.head('phan-tu',null,n?n.textContent:'Mô hình phân tử 3D',true); } new MutationObserver(ten).observe(IN,{childList:true,subtree:true,characterData:true});
-new ResizeObserver(()=>{ const w=V.clientWidth; if(!w) return; V.classList.toggle('pt-3',w>=1120&&innerHeight>=600); V.classList.toggle('pt-1',w<760); }).observe(V);
+new ResizeObserver(()=>{ const w=V.clientWidth; if(!w) return; V.classList.toggle('pt-3',w>=1120&&innerHeight>=600); V.classList.toggle('pt-1',w<760); xep(); }).observe(V);
 GX.auto('#v-phan-tu .pt');
+/* màn hẹp hơn ba cột: công cụ của chế độ nằm ngay dưới khung 3D; một cột: thư viện là nút mở, chọn xong thì đóng lại và hình ở ngay trên (L27) */
+const TB=['ptBuildBar','ptVseprBar','ptCryBar'].map(i=>$('#'+i)), LB=D('button','pt-lbt'), LI=V.querySelector('.pt-lib'), SG=V.querySelector('.pt-stage'); LB.type='button'; LB.setAttribute('aria-expanded','false'); LB.textContent='Chọn phân tử'; LI.prepend(LB);
+const mo=on=>{ V.classList.toggle('pt-lo',on); LB.setAttribute('aria-expanded',String(on)); }; LB.addEventListener('click',()=>mo(!V.classList.contains('pt-lo')));
+LI.addEventListener('click',e=>{ if(!e.target.closest('.pt-item')||!V.classList.contains('pt-1')) return; mo(false); requestAnimationFrame(()=>{ const r=SG.getBoundingClientRect(); if(r.top<0||r.bottom>innerHeight) SG.scrollIntoView({block:'center'}); }); });
+function xep(){ const o=V.classList.contains('pt-3')?RT:null; TB.forEach(b=>{ if(o){ if(b.parentNode!==RT) RT.insertBefore(b,IN); } else if(b.parentNode!==SG.parentNode) VB.before(b); }); }
 const s0=ONSHOW['phan-tu']; ONSHOW['phan-tu']=()=>{ s0(); chuDe(); ten(); const c=V.querySelector('.pt-item[aria-current=true]'), l=V.querySelector('.pt-lib'); if(c&&V.classList.contains('pt-3')) l.scrollTop=Math.max(0,c.offsetTop-l.clientHeight/2); };
 })();

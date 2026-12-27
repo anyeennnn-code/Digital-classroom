@@ -19,7 +19,7 @@ function paintBar(){ const b=bar(); if(!b) return; const x=V0.x||V0.ext;
   if(!V0.built){ V0.built=true;
     b.innerHTML='<div class="pt-bops"><button type="button" class="btn sm" id="ptSP" aria-pressed="false">'+esc(T('Liên kết σ / π'))+'</button>'+
       '<span class="pt-sp-leg" id="ptSPLeg" hidden><span><i class="s"></i>σ</span><span><i class="p"></i>π</span><span id="ptSPCount"></span></span></div>'+
-      '<p class="pt-bhint">'+esc(T('Bấm một nguyên tử để xem kiểu VSEPR (AXₙEₘ), hình học electron, hình học phân tử, lai hóa và góc liên kết. Ở chế độ này luôn hiện cặp electron không liên kết.'))+' '+
+      '<p class="pt-bhint">'+esc(T('Bấm một nguyên tử để xem kiểu VSEPR (AXₙEₘ), hình học electron, hình học phân tử, lai hóa và góc liên kết. Ở chế độ này luôn hiện cặp electron không liên kết, trừ kiểu Đặc.'))+' '+
         esc(T('Bấm một liên kết đôi C=C để xem nhóm thế và đồng phân cis / trans.'))+'</p>';
     b.addEventListener('click',e=>{ if(e.target.closest('#ptSP')){ V0.sp=!V0.sp; store.set('phantu.sp',V0.sp); applySP(); } }); }
   const sp=$('#ptSP'); if(sp) sp.setAttribute('aria-pressed',String(V0.sp));
@@ -34,8 +34,11 @@ function ctButton(){ const bt=$('#ptCT'); if(!bt) return null;
     bt.addEventListener('click',()=>{ if(PHANTU.mode==='vsepr'){ V0.ctVs=!V0.ctVs; store.set('phantu.ctVs',V0.ctVs); } else { V0.ctXem=!V0.ctXem; store.set('phantu.ctXem',V0.ctXem); } tags(); }); }
   return bt; }
 function tags(){ const bt=ctButton(), V=PHANTU.view, m=PHANTU.mol&&PHANTU.mol(); if(bt) bt.setAttribute('aria-pressed',String(ctOn())); if(!V||(PHANTU.modeOwns&&PHANTU.modeOwns('tags'))) return;
-  V.tags=ctOn()&&m?G.ctLabels(m).map(r=>({k:r.k,t:r.type,c:r.type==='cis'?'#5F3DC4':'#0B7285'})):[]; V.redraw(); }
-PHANTU.onChange(e=>{ tags(); if(V0.x) paintBar();
+  V.tags=ctOn()&&m?G.ctLabels(m).map(r=>({k:r.k,t:r.type,c:r.type==='cis'?'#5F3DC4':'#0B7285'})):[];
+  const nt=noteOf(); if(nt&&PHANTU.mode!=='dung') V.tags.push({k:nt.bond,t:nt.tag,c:'#A61E4D',o:26}); V.redraw(); }
+/* liên kết cho nhận được chỉ ra bằng nhãn (ion ammonium – L15) */
+const noteOf=()=>{ const L=window.PT_LIB, k=PHANTU.state&&PHANTU.state.k; return L&&L.note&&k&&L.note[k]||null; };
+PHANTU.onChange(e=>{ if(e.reason==='opening') return; tags(); if(V0.x) paintBar();
   if(!V0.x||e.reason!=='open') return; const x=V0.x, m=x.S.mol; if(m&&!x.V.sel.length&&x.V.selBond<0){ const c=centralOf(m); if(c>=0){ x.V.sel=[c]; x.V.redraw(); x.info(); } } });
 
 /* nguyên tử trung tâm mặc định: nhiều liên kết nhất (không phải H), bằng nhau thì nguyên tử đứng trước */
@@ -51,7 +54,7 @@ function measText(ms){ if(!ms||!ms.list||!ms.list.length) return '–'; const g=
 
 /* ---------- khung thông tin: liên kết đôi đang chọn (Việc 15) ---------- */
 function bondInfo(x,k){ const m=x.S.mol, d=G.ctDetail(m,k); if(!d) return ''; const A=m.atoms[d.a], B=m.atoms[d.b], la=A.el+(d.a+1), lb=B.el+(d.b+1);
-  const kind=['','Liên kết đơn','Liên kết đôi','Liên kết ba'][d.o]||'';
+  const nt=noteOf(), kind=m.bonds[k].d||nt&&nt.bond===k?'Liên kết cho nhận':['','Liên kết đơn','Liên kết đôi','Liên kết ba'][d.o]||'';
   let h='<div class="pt-sel pt-vs pt-ct"><h4>'+esc(T('Liên kết đang chọn'))+': '+esc(la+(d.o===2?'=':d.o===3?'≡':'–')+lb)+'</h4>';
   const sp=G.sigmaPi({atoms:m.atoms,bonds:[m.bonds[k]]});
   h+='<dl class="pt-dl"><dt>'+esc(T('Loại liên kết'))+'</dt><dd>'+esc(T(kind))+'</dd><dt>σ / π</dt><dd>'+sp.sigma+' σ · '+sp.pi+' π</dd>';
@@ -85,7 +88,7 @@ function info(x){ const S=x.S, V=x.V, m=S.mol; if(!m||!m.atoms.length) return ''
     '<dt>'+esc(T('Hình học phân tử'))+'</dt><dd><b>'+esc(T(r.shape))+'</b></dd>'+
     '<dt>'+esc(T('Lai hóa'))+'</dt><dd>'+esc(r.hyb||'–')+'</dd>'+
     '<dt>'+esc(T('Góc lí tưởng'))+'</dt><dd>'+esc(angText(r.ideal))+'</dd>'+
-    '<dt>'+esc(T('Góc tham khảo'))+'</dt><dd>'+esc(angText(r.ref))+'</dd>'+
+    (r.ref?'<dt>'+esc(T('Góc tham khảo'))+'</dt><dd>'+esc(angText(r.ref))+'</dd>':'')+
     '<dt>'+esc(T('Góc đo trên mô hình'))+'</dt><dd>'+esc(measText(r.measured))+'</dd></dl>';
   if(r.ext) h+='<p class="hint">'+esc(T('Dạng lai hóa sp³d, sp³d² ngoài yêu cầu của chuyên đề 10.1, chỉ để mở rộng.'))+'</p>';
   if(r.odd) h+='<p class="hint">'+esc(T('Nguyên tử có số electron lẻ: mô hình VSEPR chỉ cho kết quả gần đúng.'))+'</p>';
@@ -107,14 +110,16 @@ function click(x,hit){ const V=x.V;
 PHANTU.addMode('vsepr','VSEPR',{
   enter(x){ V0.x=x; V0.ext=x; paintBar(); const b=bar(); if(b) b.hidden=false;
     // cặp electron không liên kết luôn hiện; nhớ lựa chọn cũ để trả lại khi rời chế độ
-    V0.lp=x.V.lp; x.V.lp=true; const lp=$('#ptLP'); if(lp){ lp.setAttribute('aria-pressed','true'); lp.disabled=true; }
+    V0.lp=x.V.lp; x.V.lp=true; const lp=$('#ptLP'); if(lp){ lp.setAttribute('aria-pressed','true'); }
     x.V.sigmaPi=V0.sp;
     const m=x.S.mol; if(m){ x.V.sel=x.V.sel.filter(i=>i<m.atoms.length).slice(0,1); if(!x.V.sel.length&&x.V.selBond<0){ const c=centralOf(m); if(c>=0) x.V.sel=[c]; } }
     x.V.redraw(); },
-  leave(x){ const b=bar(); if(b) b.hidden=true; if(V0.lp!=null) x.V.lp=V0.lp; const lp=$('#ptLP'); if(lp){ lp.disabled=false; lp.setAttribute('aria-pressed',String(!!x.V.lp)); }
+  leave(x){ const b=bar(); if(b) b.hidden=true; if(V0.lp!=null) x.V.lp=V0.lp; const lp=$('#ptLP'); if(lp){ lp.setAttribute('aria-pressed',String(!!x.V.lp)); }
     x.V.sigmaPi=false; V0.x=null; x.V.redraw(); },
   click:click,
   atomInfo:false,
+  tip:'',
+  hint:'Kéo để xoay · lăn chuột hoặc chụm hai ngón để phóng to · Shift + kéo hoặc kéo hai ngón để dời · bấm nguyên tử hoặc liên kết để xem thông tin · Esc bỏ chọn.',
   info:x=>info(x)
 });
 PHANTU.vsepr={centralOf:centralOf,flip:flip,get sp(){ return V0.sp; },setSP(v){ V0.sp=!!v; store.set('phantu.sp',V0.sp); applySP(); },get ct(){ return ctOn(); }};

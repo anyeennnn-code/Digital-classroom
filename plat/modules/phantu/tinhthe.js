@@ -6,10 +6,10 @@
    tâm mặt, tâm ô) và hiện bảng đếm 4 Na⁺ + 4 Cl⁻.
    Việc 24: mẫu phức chất (PT_CRYSTAL.CX_TPL) vẽ như phân tử, liên kết cho – nhận nét đứt; cột phải: nguyên tử trung tâm, số oxi hóa, phối tử, nguyên tử cho,
    số phối trí, hình học, công thức, điện tích; bấm một phối tử → chọn H₂O / NH₃ / Cl⁻ / OH⁻ để thay, mỗi lần thay là một bước hoàn tác (Ctrl+Z, Ctrl+Y).
-   Chuyển sang Xem / Dựng / VSEPR khi đang xem phức thì phức thành phân tử thường (tự dựng, tên là công thức phức).
+   Chuyển sang Xem / Dựng / VSEPR thì trở về phân tử đang mở trước đó, không đổi (phiên bản 132, L05); muốn sửa phức như một phân tử thì bấm Mở phức này trong Dựng.
    Việc 25: nhãn cis / trans ở nguyên tử trung tâm cho MA₂B₂ vuông phẳng, MA₄B₂ bát diện, nét đứt nối hai phối tử B; nút Đổi cis ↔ trans (một bước hoàn tác);
    dạng khác báo không có đồng phân cis/trans và lí do.
-   Lưu tệp và Gửi sang NoteMath cho tinh thể, phức chất làm ở Việc 26 (docs/phan-tu/tasks/todo.md). */
+   Lưu tệp và Chụp vào NoteMath cho tinh thể, phức chất làm ở Việc 26 (docs/phan-tu/tasks/todo.md). */
 (function(){
 if(!window.PHANTU||!PHANTU.addMode||!window.PT_CRYSTAL) return;
 const C=window.PT_CRYSTAL, M=window.PT_MODEL, D=window.PT_DATA, T=(s,o)=>window.I18N?I18N.t(s,o):s;
@@ -29,7 +29,7 @@ const YC_CX=['Nêu được nguyên tử trung tâm; phối tử; liên kết ch
   'Thực hiện được một số thí nghiệm tạo phức chất của một ion kim loại chuyển tiếp trong dung dịch với một số phối tử đơn giản khác nhau (ví dụ: sự tạo phức của dung dịch Cu(II) với NH₃, OH⁻, Cl⁻,...).',
   'Nêu được một số ứng dụng của phức chất.'];
 /* màu tô theo vị trí trong ô gốc (Đếm ion) */
-const SC={corner:'#E8590C',edge:'#2B8A3E',face:'#1C7ED6',body:'#AE3EC9'};
+const SC={corner:'#E8590C',edge:'#FFD43B',face:'#1C7ED6',body:'#AE3EC9'};
 const SN={corner:'Đỉnh ô',edge:'Trung điểm cạnh',face:'Tâm mặt',body:'Tâm ô'};
 const SNH={corner:'Đỉnh lăng trụ',face:'Tâm mặt đáy',body:'Bên trong ô'};   // ô lục phương
 const FR={corner:'1/8',edge:'1/4',face:'1/2',body:'1'};
@@ -41,7 +41,7 @@ const supQ=q=>q?(Math.abs(q)>1?String(Math.abs(q)).split('').map(c=>'⁰¹²³�
 const plain=s=>String(s).replace(/[₀-₉]/g,c=>'₀₁₂₃₄₅₆₇₈₉'.indexOf(c)).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).replace(/⁺/g,'+').replace(/⁻/g,'-');
 
 const last=store.get('phantu.last',null), sv=last&&last.tinhthe;
-const X={x:null,k:'nacl',n:2,count:false,sel:-1,cell:null,cx:null,map:null,lig:-1,hist:new M.History(100),opening:false};
+const X={x:null,k:'nacl',n:2,count:false,sel:-1,cell:null,cx:null,map:null,lig:-1,hist:new M.History(100),opening:false,back:null};
 const tpl=()=>TPL.find(t=>t.k===X.k)||TPL[0];
 const kind=()=>tpl().kind;
 if(sv&&typeof sv==='object'){ if(TPL.some(t=>t.k===sv.k)) X.k=sv.k; if([1,2,3].indexOf(+sv.n)>=0) X.n=+sv.n; X.count=!!sv.count;
@@ -54,7 +54,7 @@ function viewR(){ const a=0.42, b=-0.62, ca=Math.cos(a), sa=Math.sin(a), cb=Math
   return [[cb,0,sb],[sa*sb,ca,-sa*cb],[-ca*sb,sa,ca*cb]]; }
 
 /* ================= tinh thể ================= */
-function buildCrystal(keepView){ const mt=tpl().metal; X.cell=mt?C.metal(mt):C.nacl(X.n); X.sel=-1; const V=X.x.V; V.sel=[]; V.tags=[]; V.setMol(C.toMol(X.cell),keepView); if(!keepView) V.setView({R:viewR(),zoom:1}); paint(); }
+function buildCrystal(keepView){ const mt=tpl().metal; X.cell=mt?C.metal(mt):C.nacl(X.n); X.sel=-1; const V=X.x.V; V.home=viewR(); V.sel=[]; V.tags=[]; V.setMol(C.toMol(X.cell),keepView); if(!keepView) V.setView({R:viewR(),zoom:1}); paint(); }
 function paintCrystal(){ const V=X.x.V, cell=X.cell; if(!cell) return; const acc=cvTok('--accent')||'#C92A6B', mut=cvTok('--muted')||'#888';
   V.acol={}; V.aal={}; V.halo={}; V.noQ=true; V.lp=false; V.tags=[];
   V.extras=C.edges(cell).map(e=>({a:e.a,b:e.b,c:X.count&&e.ref?acc:mut,w:X.count&&e.ref?2.4:1}));
@@ -117,7 +117,7 @@ function infoCrystal(){ const cell=X.cell; if(!cell) return ''; if(cell.metal) r
 
 /* ================= phức chất ================= */
 function cxTpl(k){ const t=C.CX_TPL[k]; return C.cxClone(t.cx); }
-function buildCx(keepView){ if(!X.cx) X.cx=cxTpl(X.k); const r=C.cxMol(X.cx), V=X.x.V; X.map=r.map; V.sel=[]; V.setMol(r.mol,keepView); paint(); }
+function buildCx(keepView){ if(!X.cx) X.cx=cxTpl(X.k); const r=C.cxMol(X.cx), V=X.x.V; V.home=null; X.map=r.map; V.sel=[]; V.setMol(r.mol,keepView); paint(); }
 /* chỉ số nguyên tử cho (nguyên tử đầu tiên) của phối tử ở vị trí pos */
 const donorOf=pos=>X.map?X.map.indexOf(pos):-1;
 function paintCx(){ const V=X.x.V; if(!X.cx) return; const acc=cvTok('--accent')||'#C92A6B';
@@ -141,7 +141,7 @@ function infoCx(){ const cx=X.cx; if(!cx) return ''; const g=C.GEO[cx.geom], e=D
     '<dt>'+esc(T('Hình học'))+'</dt><dd>'+esc(T(g.n))+'</dd>'+
     '<dt>'+esc(T('Công thức'))+'</dt><dd class="pt-f">'+esc(C.cxFormula(cx))+'</dd>'+
     '<dt>'+esc(T('Điện tích'))+'</dt><dd>'+esc(qTxt(q))+(q?'':' ('+T('phức trung hòa')+')')+'</dd></dl>'+
-    '<p class="hint">'+esc(T('Nét đứt là liên kết cho – nhận: nguyên tử cho của phối tử góp cặp electron chưa liên kết cho nguyên tử trung tâm.'))+'</p>';
+    '<p class="hint">'+esc(T('Nét đứt là liên kết cho nhận: nguyên tử cho của phối tử góp cặp electron không liên kết cho nguyên tử trung tâm.'))+'</p>';
   // phối tử đang chọn: thay bằng phối tử khác
   if(X.lig>=0&&X.lig<cx.ligands.length){ const l=cx.ligands[X.lig], L=C.LIG[l];
     h+='<div class="pt-sel pt-lg"><h4>'+esc(T('Phối tử đang chọn'))+': '+esc(L.n)+' · '+esc(T('vị trí'))+' '+(X.lig+1)+'</h4>'+
@@ -178,8 +178,8 @@ function lib(){ return GRP.map(g=>'<div class="pt-grp"><h3>'+esc(T(g.n))+' <smal
 function paintBar(){ const b=bar(); if(!b) return;
   if(!b.dataset.wired){ b.dataset.wired='1';
     b.addEventListener('click',e=>{ if(!X.x) return;
-      if(e.target.closest('#ptCount')){ X.count=!X.count; if(X.count) X.sel=-1; paint(); paintBar(); X.x.info(); X.x.persist(); }
-      else if(e.target.closest('#ptCxUndo')) undo(false); else if(e.target.closest('#ptCxRedo')) undo(true); }); }
+      if(e.target.closest('#ptCount')){ X.count=!X.count; if(X.count) X.sel=-1; paint(); paintBar(); X.x.info(); X.x.persist(); const t=X.count&&document.querySelector('#ptInfo .pt-cnt'); if(t) t.scrollIntoView({block:'nearest'}); }
+      else if(e.target.closest('#ptCxEdit')) toBuild(); else if(e.target.closest('#ptCxUndo')) undo(false); else if(e.target.closest('#ptCxRedo')) undo(true); }); }
   if(kind()==='crystal'&&tpl().metal){
     b.innerHTML='<div class="pt-bops"><button type="button" class="btn sm" id="ptCount" aria-pressed="'+X.count+'">'+esc(T('Đếm nguyên tử'))+'</button></div>'+
       '<p class="pt-bhint">'+esc(T('Bấm một nguyên tử để xem các nguyên tử gần nhất. Bật Đếm nguyên tử để đếm số nguyên tử thuộc một ô mạng.'))+'</p>'; }
@@ -189,8 +189,9 @@ function paintBar(){ const b=bar(); if(!b) return;
       '<p class="pt-bhint">'+esc(T('Bấm một ion để xem các ion trái dấu bao quanh. Bật Đếm ion để đếm số ion thuộc một ô mạng theo vị trí.'))+'</p>';
     seg($('#ptCryN'),[['1','1×1×1'],['2','2×2×2'],['3','3×3×3']],String(X.n),k=>{ X.n=+k; buildCrystal(true); paintBar(); X.x.info(); X.x.persist(); }); }
   else b.innerHTML='<div class="pt-bops"><button type="button" class="btn sm" id="ptCxUndo"'+(X.hist.u.length?'':' disabled')+'>'+esc(T('Hoàn tác'))+'</button>'+
-      '<button type="button" class="btn sm" id="ptCxRedo"'+(X.hist.r.length?'':' disabled')+'>'+esc(T('Làm lại bước'))+'</button></div>'+
-      '<p class="pt-bhint">'+esc(T('Bấm một phối tử để thay phối tử. Nét đứt là liên kết cho – nhận.'))+'</p>'; }
+      '<button type="button" class="btn sm" id="ptCxRedo"'+(X.hist.r.length?'':' disabled')+'>'+esc(T('Làm lại bước'))+'</button>'+
+      '<button type="button" class="btn sm" id="ptCxEdit">'+esc(T('Mở phức này trong Dựng'))+'</button></div>'+
+      '<p class="pt-bhint">'+esc(T('Bấm một phối tử để thay phối tử. Nét đứt là liên kết cho nhận.'))+'</p>'; }
 
 /* ---------- thao tác ---------- */
 function click(x,hit){
@@ -199,7 +200,7 @@ function click(x,hit){
   paint(); x.info(); return true; }
 function pickTpl(k){ X.k=k; X.hist.clear(); if(kind()==='complex') X.cx=cxTpl(k); build(false); paintBar(); X.x.renderLib(); X.x.info(); X.x.persist(); refreshModeBar(); }
 /* chế độ phân tử mờ đi chỉ khi đang xem tinh thể: vẽ lại thanh chế độ khi đổi giữa tinh thể và phức */
-function refreshModeBar(){ const el=$('#ptMode'); if(!el) return; const ex=kind()==='crystal';
+function refreshModeBar(){ const el=$('#ptMode'); if(!el) return; const ex=true;
   el.querySelectorAll('button').forEach(b=>{ const off=ex&&b.dataset.k!=='tinhthe'; b.classList.toggle('pt-mdim',off); if(off) b.title=T('Chế độ này dành cho phân tử'); else b.removeAttribute('title'); }); }
 document.addEventListener('click',e=>{ if(PHANTU.mode!=='tinhthe'||!X.x) return;
   const t=e.target.closest('#ptLib .pt-tpl'); if(t){ pickTpl(t.dataset.ck); return; }
@@ -215,6 +216,9 @@ document.addEventListener('keydown',e=>{ if(location.hash!=='#phan-tu'||PHANTU.m
    (chỉ khi chế độ đã vào thật: lúc khởi động, ui.js mở lại phân tử trước rồi mới vào lại chế độ đã lưu) */
 PHANTU.onChange(e=>{ if(e.reason==='open'&&PHANTU.mode==='tinhthe'&&X.x){ X.opening=true; try{ PHANTU.setMode('xem'); }finally{ X.opening=false; } } });
 if(window.THEME&&THEME.on) THEME.on(()=>{ if(PHANTU.mode==='tinhthe'&&X.x) paint(); });
+
+/* mở phức đang xem thành một phân tử ở chế độ Dựng; giữ công thức phức tới khi sửa cấu trúc (L32), phân tử tự dựng trước đó vẫn lấy lại được bằng Hoàn tác */
+function toBuild(){ const x=X.x; if(!x||!X.cx) return false; const r=C.cxMol(X.cx), f=C.cxFormula(X.cx); x.openMol(M.clone(r.mol),f,null,f); PHANTU.setMode('dung'); return true; }
 
 /* ---------- tệp, NoteMath, mở lại (Việc 26) ---------- */
 function crystalState(){ const mt=tpl().metal; return {type:mt||'nacl',n:mt?1:X.n,count:X.count}; }
@@ -237,18 +241,18 @@ function load(o){ if(!o||!(o.crystal||o.complex)) return false; const r=C.readSp
 PHANTU.addOpener(load);
 const LOCK=['#ptLP'];
 PHANTU.addMode('tinhthe','Tinh thể – phức chất',{
-  get exclusive(){ return kind()==='crystal'; },
+  exclusive:true,
+  hint:'Kéo để xoay · lăn chuột hoặc chụm hai ngón để phóng to · Shift + kéo hoặc kéo hai ngón để dời · bấm ion, nguyên tử hoặc phối tử để xem thông tin · Esc bỏ chọn.',
+  molView:()=>X.back,
   owns:['undo','tags'],
-  enter(x){ X.x=x; const b=bar(); if(b) b.hidden=false; paintBar();
+  enter(x){ X.x=x; X.back=x.V.view(); const b=bar(); if(b) b.hidden=false; paintBar();
     LOCK.forEach(s=>{ const el=$(s); if(el){ el.disabled=true; } });
     build(false); paintBar(); },
-  leave(x){ const b=bar(); if(b) b.hidden=true; const V=x.V; V.acol={}; V.aal={}; V.halo={}; V.extras=[]; V.noQ=false; V.sel=[]; V.tags=[]; V.lp=x.S.lp;
+  leave(x){ const b=bar(); if(b) b.hidden=true; const V=x.V; V.acol={}; V.aal={}; V.halo={}; V.extras=[]; V.noQ=false; V.sel=[]; V.tags=[]; V.home=null; V.lp=x.S.lp;
     LOCK.forEach(s=>{ const el=$(s); if(el){ el.disabled=false; el.removeAttribute('title'); } });
-    const asMol=kind()==='complex'&&X.cx&&!X.opening;
     X.x=null; X.cell=null; X.lig=-1;
-    if(asMol){ // phức chất sang chế độ phân tử: thành phân tử tự dựng, tên là công thức phức
-      const r=C.cxMol(X.cx); x.S.mol=M.clone(r.mol); x.S.k=null; x.S.file=true; x.S.name=C.cxFormula(X.cx); V.setMol(x.S.mol,true); x.emit('open'); }
-    else V.setMol(x.S.mol); },
+    // trả lại phân tử của người dùng cùng góc nhìn cũ; vừa mở phân tử khác thì giữ góc nhìn vừa đặt
+    if(X.opening) V.setMol(x.S.mol,true); else { V.setMol(x.S.mol); if(X.back) V.setView(X.back); } X.back=null; },
   click:click,
   atomInfo:false,
   lib:()=>lib(),
@@ -263,5 +267,5 @@ PHANTU.crystal={get state(){ return {k:X.k,kind:kind(),n:X.n,count:X.count,sel:X
     formula:X.cx?C.cxFormula(X.cx):(X.cell?C.formula(X.cell):''),iso:X.cx?C.isomer(X.cx).type:null,undo:X.hist.u.length,redo:X.hist.r.length}; },
   get cell(){ return X.cell; }, get cx(){ return X.cx?C.cxClone(X.cx):null; }, get map(){ return X.map?X.map.slice():null; },
   select(i){ if(!X.x) return false; X.sel=i; paint(); X.x.info(); return true; },setN(n){ if(!X.x) return false; X.n=n; buildCrystal(true); paintBar(); X.x.info(); X.x.persist(); return true; },
-  open(k){ if(!X.x) return false; pickTpl(k); return true; }, load:load};
+  open(k){ if(!X.x) return false; pickTpl(k); return true; },toBuild:toBuild, load:load};
 })();
