@@ -106,5 +106,5 @@ function stage(){ const s=BENCH.S(); if(!s||BENCH.cur!=='stem') return 1; const 
   if(!r.run) return 2; const o=$('#bdOut'), out=o?(o.innerText||o.textContent||''):''; return /(^|[\s(:.])(Đạt|Chưa đạt|Pass|Not yet)([\s.:,)]|$)/.test(out)?4:3; }
 /* bài mẫu thuộc một cấp: đổi cấp đang chọn theo bài trước khi mở (mở lại từ NoteMath, danh mục đề tài) */
 function cap(n){ const e=STEMX.TPL.find(x=>x[0]===n); if(!e||!e[3]||e[3]===store.get('stem.lv','thcs')) return; if(window.STEMTAB) STEMTAB.lv(e[3]); else store.set('stem.lv',e[3]); }
-window.STEMFLOW={stage:stage, cap:cap, PL:PL, LBL:LBL, tnaOk:tnaOk, mpItem:mpItem};
+window.STEMFLOW={stage:stage, mark:mark, cap:cap, PL:PL, LBL:LBL, tnaOk:tnaOk, mpItem:mpItem};
 })();

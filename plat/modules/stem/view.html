@@ -37,6 +37,22 @@ html.gdm #v-stem .stlinks .stdesc{color:var(--ink)}
 /* nút Tự lắp thí nghiệm nổi bật ở danh mục */
 html.gdm #main>#v-stem.dm-chon .gc-tools [data-st=tu]{background:#fff;color:#06335F;font-weight:700;padding-inline:20px}
 </style>
+<style>
+/* Thử thay đổi, So sánh hai lần thử */
+.stthu{display:grid;gap:10px;min-width:0}
+.stthu[hidden]{display:none}
+.stthu .card{min-width:0}
+.stthu h3,.stthu .hint{margin:0}
+.stg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px 9px 12px;border:1px solid var(--line2);border-radius:12px;font-size:14.5px;line-height:1.4}
+.stg.on{border-color:var(--accent);background:var(--accent-soft)}
+#stSo .t{width:100%;font-size:14px}
+#stSo .t th[scope=row]{text-align:left;font-weight:400;white-space:normal}
+#stSo .t td{white-space:normal;overflow-wrap:anywhere}
+#stSo .ts td:last-child,#stSo .kl th,#stSo .kl td{font-weight:700}
+#stSo td.ok{color:var(--good)} #stSo td.no{color:var(--bad)}
+#stGoc{display:inline-flex;align-items:center;gap:6px}
+#stGoc[hidden]{display:none}
+</style>
 <section class="view" id="v-stem" hidden>
   <div class="vhead labhead"><div><h1>Thí nghiệm STEM</h1><p>Mở thí nghiệm dựng sẵn, điều chỉnh thông số để hiểu mục đích của thí nghiệm, hoặc tự lắp một thí nghiệm mới trên bàn trống.</p></div><div class="seg" id="stemLv" aria-label="Cấp học"></div></div>
   <div id="stemShop" class="view" style="gap:10px"></div>

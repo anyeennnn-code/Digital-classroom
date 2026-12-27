@@ -70,7 +70,7 @@ function exitSim(){ if(!simK) return; simK=null; store.set('bench.simk.'+C.cur,n
 function tachYC(x){ const m=/^(.{2,60}?\sđược(?: rằng)?:?)(?=\s)/.exec(x)||/^(Thực (?:hiện|hành)(?: thí nghiệm)?|Vận dụng)(?=\s)/.exec(x); return m?[m[1],x.slice(m[1].length).trim()]:['',x]; }
 const verb=x=>{ const m=window.GD&&GD.on&&I18N.lang()!=='en'?tachYC(x):['',x]; return (m[0]?'<b>'+esc(m[0])+'</b> ':'')+esc(m[1]); };
 function ycShow(el,e){ if(!el) return; if(!e){ el.hidden=true; el.innerHTML=''; return; } const op=store.get('bench.ycopen',true);
-  el.hidden=false; el.innerHTML='<div class="byc-m"><span class="byc-k">'+esc(I18N.t('Mục tiêu'))+'</span><span>'+esc(e.m)+'</span></div>'
+  el.hidden=false; el.innerHTML='<div class="byc-m"><span class="byc-k">'+esc(I18N.t(e.mk||'Mục tiêu'))+'</span><span>'+esc(e.m)+'</span></div>'
    +'<details class="byc-d"'+(op?' open':'')+'><summary><span class="byc-k">'+esc(I18N.t('Yêu cầu cần đạt'))+'</span><span class="byc-c">'+esc(e.c)+' · '+esc(I18N.t('Chương trình GDPT 2018'))+'</span></summary><ul>'+(e.y||[]).filter(Boolean).map(x=>'<li>'+verb(x)+'</li>').join('')+'</ul></details>';
   el.querySelector('details').addEventListener('toggle',ev=>store.set('bench.ycopen',ev.target.open)); }
 /* ---- Dừng / Tiếp tục: hiện khi bàn đang có quá trình chạy theo thời gian; bàn nào đã có nút Dừng riêng thì không hiện thêm ---- */

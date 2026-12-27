@@ -14,7 +14,7 @@ $('#stemLv').hidden=true; TL.className='gc-tools'; TL.innerHTML='<button type="b
 H.insertAdjacentHTML('beforeend','<button type="button" class="btn gm-x" data-st="thoat">'+ic('<path d="M14 4h5v16h-5M4 12h11M11 8l4 4-4 4"/>')+'<span>Thoát</span></button>');
 const B=k=>H.querySelector('[data-st='+k+']'), keu=GD.GL.bind(TL);
 /* ---- danh mục 52 đề tài: lấy thẳng từ mẫu của xưởng, mục tiêu và dòng chương trình từ yc.js, loại bài từ phan_loai.js ---- */
-const I=STEMX.TPL.map(t=>{ const y=C.ycOf('stem',t[0])||{}, l=(STEMFLOW.PL[t[0]]||['sp'])[0], mon=Object.keys(MON).filter(m=>String(y.c||'').includes(m)); return {n:t[0],y:y,yh:'Mục tiêu',f:{c:t[3],b:t[2],l:l,m:mon},tags:mon.map(m=>[m,MON[m]]).concat([[LOAI(l)],[CAP[t[3]]]])}; });
+const I=STEMX.TPL.map(t=>{ const y=C.ycOf('stem',t[0])||{}, l=(STEMFLOW.PL[t[0]]||['sp'])[0], mon=Object.keys(MON).filter(m=>String(y.c||'').includes(m)); return {n:t[0],y:y,yh:'Mục đích',f:{c:t[3],b:t[2],l:l,m:mon},tags:mon.map(m=>[m,MON[m]]).concat([[LOAI(l)],[CAP[t[3]]]])}; });
 const chu=()=>I.forEach(x=>{ x.yc=I18N.t(x.y.m||''); }); chu();
 const L=THE.luoi({id:'stem',host:$('#stemShop'),items:I,unit:'thí nghiệm',ql:'Tìm thí nghiệm',qp:'Ví dụ: cầu, robot, cảm biến',
   fl:[{k:'c',l:'Cấp học',all:'THCS và THPT',opts:()=>Object.keys(CAP).map(k=>({v:k,l:CAP[k]}))},
@@ -48,7 +48,7 @@ C.on('change',()=>{ if(shown&&!dang&&C.cur==='stem') dong(); });
 const a0=C.applyTpl; C.applyTpl=i=>{ const r=a0(i); if(C.cur==='stem'){ KHO.none=false; tu=false; if(dang){ dang=false; setTimeout(()=>{ if(shown&&!dang&&V.classList.contains('dm-chon')) chon(false); },0); } } return r; };
 /* ---- mượn / trả các khối của bàn ---- */
 let cho=null, HP0='', EM0=EM.innerHTML, cu=null;
-function muon(){ const y=$('#bdYC'), k=$('#stemLinks'); if(!cho){ cho=document.createComment('bdYC'); y.before(cho); PK.after(y); HP0=HP.innerHTML; HP.innerHTML='<span>Kéo thiết bị ở cột trái vào bàn, hoặc bấm tên thiết bị.</span><span>Kéo từ cực này sang cực kia để nối dây.</span><span>Phím Delete để xóa, R để xoay.</span>'; cu=store.get('bench.left','lib'); $('#bdLeft').hidden=true; } if(k&&k.parentNode!==$('#bdSide')) $('#bdSide').prepend(k); }
+function muon(){ const y=$('#bdYC'), k=$('#stemLinks'); if(!cho){ cho=document.createComment('bdYC'); y.before(cho); PK.after(y); HP0=HP.innerHTML; HP.innerHTML='<span>Kéo thiết bị ở cột trái vào bàn, hoặc bấm tên thiết bị.</span><span>Kéo từ cực này sang cực kia để nối dây.</span><span>Phím Delete để xóa, R để xoay.</span>'; cu=store.get('bench.left','lib'); $('#bdLeft').hidden=true; } if(k&&k.parentNode!==$('#bdSide')) $('#bdSide').append(k); }
 function tra(){ if(!cho) return; const y=$('#bdYC'), k=$('#stemLinks'); cho.replaceWith(y); if(k) y.after(k); cho=null; HP.innerHTML=HP0; HP.dataset.k=''; $('#bdLeft').hidden=false; PK.hidden=EM.hidden=true; PK.dataset.k=''; EM.innerHTML=EM0; KHO.none=false; GX.undo(W); store.set('bench.left',cu); }
 const co3=()=>{ const w=V.clientWidth; if(!w) return; V.classList.toggle('dm3',w>=1090&&innerHeight>=640); V.classList.toggle('dm2',w>=740&&w<1090); }; new ResizeObserver(co3).observe(V); addEventListener('resize',co3);
 GX.auto('#v-stem #bdWrap');

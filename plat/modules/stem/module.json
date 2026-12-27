@@ -14,6 +14,8 @@
         "yc.js",
         "phan_loai.js",
         "ban_ve.js",
+        "thu.js",
+        "thu_so.js",
         "danh_muc.js",
         "en.js",
         "muc_dich.js",
