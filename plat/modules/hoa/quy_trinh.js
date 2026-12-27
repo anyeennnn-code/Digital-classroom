@@ -43,7 +43,8 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 - Quan sát bộ dụng cụ: ống nghiệm chứa KMnO₄ rắn đặt hơi chúc miệng xuống, bộ thu khí bằng cách đẩy nước || Look at the apparatus: a tube of solid KMnO₄ tilted slightly mouth-down and a water-displacement gas collector
 - Bấm vào đèn cồn, chọn {Thắp đèn} để đun ống nghiệm || Select the burner and choose {Thắp đèn} to heat the tube || lit
 - Quan sát chất rắn và lượng khí thu được || Observe the solid and the gas collected
-- Khi khí đang thoát ra, đưa {Que đóm đang cháy} tới miệng ống nghiệm || While gas is escaping, bring {Que đóm đang cháy} to the mouth of the tube || d:splint
+- Khi đã thu được khí, đưa {Que đóm còn tàn đỏ} vào ống thu khí || Once gas has been collected, put {Que đóm còn tàn đỏ} into the gas tube || d:ember
+- Bấm vào bộ thu khí, chọn {Rút ống dẫn khí khỏi nước}, sau đó mới tắt đèn cồn || Select the gas collector and choose {Rút ống dẫn khí khỏi nước}, and only then put out the burner || a:rut
 - Viết phương trình hóa học, xác định chất oxi hóa, chất khử || Write the equation and identify the oxidising and reducing agents
 = Màu của chất rắn trước và sau khi đun || Colour of the solid before and after heating
 = Hiện tượng khi thử khí bằng que đóm, tên khí thu được || What happens to the splint, and the name of the gas
@@ -116,6 +117,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 - Quan sát ống nước bromine với hexane để so sánh || Compare with the bromine water and hexane tube
 - Sục {Khí acetylene (sục vào)} vào ống thuốc thử Tollens || Bubble {Khí acetylene (sục vào)} into the Tollens' reagent tube || d:C2H2
 - Rửa một ống, cho {Nước bromine} mới rồi sục {Khí acetylene (sục vào)} để so sánh với ethylene || Rinse a tube, add fresh {Nước bromine}, then bubble {Khí acetylene (sục vào)} to compare with ethylene || d:Br2w&d:C2H2*2
+- Rửa một ống, cho {Dung dịch thuốc tím loãng} mới rồi sục {Khí acetylene (sục vào)} || Rinse a tube, add fresh {Dung dịch thuốc tím loãng}, then bubble {Khí acetylene (sục vào)} || d:KMnO4d&d:C2H2*3
 = Màu nước bromine và thuốc tím trước và sau khi sục ethylene, acetylene || Colour of bromine water and permanganate before and after ethylene and acetylene
 = Hexane có làm mất màu nước bromine ở nhiệt độ thường hay không || Whether hexane decolourises bromine water at room temperature
 = Hiện tượng khi sục acetylene vào thuốc thử Tollens || What happens when acetylene is bubbled into Tollens' reagent
@@ -165,10 +167,10 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 - Cốc đã có dầu ăn và dung dịch NaOH: quan sát sự tách lớp ban đầu || The beaker already holds oil and NaOH solution: note the initial layers
 - Bấm vào đèn cồn, chọn {Thắp đèn} để đun nóng || Select the burner and choose {Thắp đèn} to heat || lit
 - Quan sát hỗn hợp khi đun || Watch the mixture as it heats
-- Tắt đèn, thả {Dung dịch NaCl 1M} vào cốc và quan sát || Turn off the burner, add {Dung dịch NaCl 1M} to the beaker and observe || d:NaCl
-- Viết phương trình hóa học, nêu vai trò của NaCl || Write the equation and state the role of NaCl
+- Tắt đèn, thả {Dung dịch NaCl bão hòa} vào cốc và quan sát || Turn off the burner, add {Dung dịch NaCl bão hòa} to the beaker and observe || d:NaClbh
+- Viết phương trình hóa học, nêu vai trò của NaCl bão hòa || Write the equation and state the role of saturated NaCl
 = Số lớp chất lỏng trước và sau khi đun || Number of liquid layers before and after heating
-= Hiện tượng khi thêm muối ăn || What happens when salt is added
+= Hiện tượng khi thêm dung dịch NaCl bão hòa || What happens when saturated NaCl solution is added
 # Glucozơ và saccarozơ với Cu(OH)₂
 - Đeo kính bảo hộ || Put on safety goggles || ppe
 - Hai ống nghiệm đều chứa Cu(OH)₂: nhỏ {Dung dịch glucose} vào ống thứ nhất || Both tubes hold Cu(OH)₂: add {Dung dịch glucose} to the first || d:Glu
@@ -180,11 +182,11 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 # Protein: phản ứng biuret, đông tụ, màu với HNO₃
 - Đeo kính bảo hộ || Put on safety goggles || ppe
 - Ba ống nghiệm đều chứa dung dịch lòng trắng trứng. Ống thứ nhất: nhỏ {Dung dịch NaOH 1M} rồi {Dung dịch CuSO₄ 0,5M} || All three tubes hold egg-white solution. First tube: add {Dung dịch NaOH 1M}, then {Dung dịch CuSO₄ 0,5M} || d:NaOH&d:CuSO4
-- Ống thứ hai: nhỏ {Dung dịch HNO₃ 1M} || Second tube: add {Dung dịch HNO₃ 1M} || d:HNO3
+- Ống thứ hai: nhỏ {Dung dịch HNO₃ đặc} || Second tube: add {Dung dịch HNO₃ đặc} || d:HNO3d
 - Ống thứ ba: kéo đèn cồn tới ngay dưới ống, chọn {Thắp đèn} || Third tube: drag the burner directly under it and choose {Thắp đèn} || lit&m:lamp
 - Ghi hiện tượng ở từng ống || Note what happens in each tube
 = Màu ở ống có NaOH và CuSO₄ (phản ứng biuret) || Colour in the tube with NaOH and CuSO₄ (biuret test)
-= Hiện tượng ở ống có HNO₃ || What happens in the tube with HNO₃
+= Hiện tượng ở ống có HNO₃ đặc || What happens in the tube with concentrated HNO₃
 = Trạng thái của lòng trắng trứng sau khi đun nóng || State of the egg white after heating
 # Tính bazơ của metylamin, phản ứng của anilin
 - Đeo kính bảo hộ || Put on safety goggles || ppe
@@ -258,8 +260,8 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 # Yếu tố ảnh hưởng đến tốc độ phản ứng
 - Bấm {Bắt đầu đo} với đá vôi dạng cục, HCl 1 M, 25 °C; theo dõi thể tích khí || Press {Bắt đầu đo} with lump calcium carbonate, 1 M HCl, 25 °C; watch the gas volume || b:rtGo
 - Khi thể tích khí gần như không tăng nữa, bấm {Lưu đường cong} || When the gas volume has almost stopped rising, press {Lưu đường cong} || b:rtSave
-- Bấm vào bình phản ứng, chỉ đổi {Nồng độ dung dịch}, đo và lưu đường cong mới || Select the reactor, change only {Nồng độ dung dịch}, measure and save a new curve || p:rateapp.C&b:rtSave*2
-- Làm tương tự khi chỉ đổi {Nhiệt độ}, rồi khi chỉ đổi {Chất rắn} sang dạng bột || Do the same changing only {Nhiệt độ}, then only {Chất rắn} to powder || p:rateapp.T,p:rateapp.form
+- Bấm vào bình phản ứng, chỉ đổi {Nồng độ dung dịch}, giữ 25 °C và đá vôi dạng cục; đo và lưu đường cong mới || Select the reactor, change only {Nồng độ dung dịch}, keeping 25 °C and lump calcium carbonate; measure and save a new curve || p:rateapp.C&b:rtSave*2
+- Làm tương tự khi chỉ đổi {Nhiệt độ}, rồi khi chỉ đổi {Chất rắn} sang dạng bột; trước khi đổi yếu tố mới, trả các yếu tố còn lại về 1 M, 25 °C, đá vôi dạng cục || Do the same changing only {Nhiệt độ}, then only {Chất rắn} to powder; before changing a new factor, set the others back to 1 M, 25 °C, lump calcium carbonate || p:rateapp.T,p:rateapp.form
 - So sánh độ dốc ban đầu của các đường cong || Compare the initial slopes of the curves
 = Thể tích khí V (mL) theo thời gian t (s) ở mỗi điều kiện || Gas volume V (mL) against time t (s) for each condition
 = Tốc độ trung bình trong 20 s đầu (mL/s) của mỗi lần đo || Average rate over the first 20 s (mL/s) for each run

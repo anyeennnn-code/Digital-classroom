@@ -236,6 +236,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   for (const [id, prm, kind, dims] of R5) {
     await openItem(p, id);
     const V = await p.evaluate(([id, prm]) => { Object.assign(MPS2.state.p, prm); return MPS2.run(id, MPS2.state.p).d.V; }, [id, prm]);
+    if (kind === 'box' || kind === 'cyl') { const n = (await p.textContent('#mp2TP')).trim(); check('Mục hình khối: nút ghi “Xem hình 3D”, không ghi “Xem đồ thị”', n === 'Xem hình 3D', n); }
     await p.click('#mp2TP'); const f = await tpSolid(); if (!f) { check('R5: mở ToánPad cho ' + kind, false, 'không thấy khung ToánPad'); continue; }
     await f.waitForTimeout(300);
     const g = await f.evaluate(() => { const D = {}; document.querySelectorAll('#solidDims input').forEach((i) => { D[i.previousElementSibling ? i.previousElementSibling.textContent.trim() : i.id] = +String(i.value).replace(',', '.'); }); return { kind: document.querySelector('#solidKind').value, dims: Object.values(D), res: ([...document.querySelectorAll('#solidRes span')].map((x) => x.textContent).find((t) => /hể tích/.test(t)) || ''), tab: !document.querySelector('#pane-solid').hidden }; });

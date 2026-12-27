@@ -4,9 +4,9 @@ if(window.LABFLOW) LABFLOW.quyTrinh('ly',`
 # Mạch nối tiếp: đo I và U
 - Quan sát mạch: ampe kế mắc nối tiếp, vôn kế mắc song song với điện trở 20 Ω, công tắc đang đóng || Look at the circuit: the ammeter is in series, the voltmeter is in parallel with the 20 Ω resistor, the switch is closed
 - Đọc số chỉ ampe kế, vôn kế rồi bấm {Ghi số đo} || Read the ammeter and voltmeter, then press {Ghi số đo} || r>=1
-- Bấm vào nguồn, đổi {Hiệu điện thế} của nguồn || Select the power supply and change its {Hiệu điện thế} || p:dcsrc.E
+- Bấm vào nguồn, đổi {Hiệu điện thế} của nguồn, không quá 18 V || Select the power supply and change its {Hiệu điện thế}, no higher than 18 V || p:dcsrc.E
 - Ghi số đo ở ít nhất 3 giá trị hiệu điện thế khác nhau || Record readings for at least 3 different voltages || r>=3
-- Đo tiếp điện trở 10 Ω: mở công tắc, bấm {Lắp thêm thiết bị}, chuyển hai dây của vôn kế sang hai đầu điện trở 10 Ω, đóng công tắc và đọc số chỉ || Measure the 10 Ω resistor: open the switch, press {Lắp thêm thiết bị}, move both voltmeter leads to the 10 Ω resistor, close the switch and read the meter || w
+- Đo tiếp điện trở 10 Ω: mở công tắc, bấm {Lắp thêm thiết bị}, chuyển hai dây của vôn kế sang hai đầu điện trở 10 Ω, đặt lại nguồn đúng bằng một giá trị hiệu điện thế đã đo ở bước 4, đóng công tắc và đọc số chỉ || Measure the 10 Ω resistor: open the switch, press {Lắp thêm thiết bị}, move both voltmeter leads to the 10 Ω resistor, set the supply back to exactly one of the voltages used in step 4, close the switch and read the meter || w
 = Cường độ dòng điện I của mạch (A hoặc mA): số chỉ ampe kế || Current I in the circuit (A or mA): ammeter reading
 = Hiệu điện thế U hai đầu từng điện trở (V): số chỉ vôn kế || Voltage U across each resistor (V): voltmeter reading
 = So sánh tổng hiệu điện thế hai đầu các điện trở với hiệu điện thế của nguồn || Compare the sum of the voltages across the resistors with the supply voltage
@@ -15,6 +15,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('ly',`
 - Đọc số chỉ ampe kế khi cả hai đèn sáng, bấm {Ghi số đo} || Read the ammeter while both bulbs are lit, press {Ghi số đo} || r>=1
 - Bấm vào nguồn, giảm {Hiệu điện thế}; quan sát độ sáng hai đèn và ghi số đo ở mỗi lần đổi || Select the supply and lower its {Hiệu điện thế}; watch both bulbs and record a reading each time || p:dcsrc.E&r>=3
 - Đo mạch rẽ: mở công tắc, bấm {Lắp thêm thiết bị}, mắc thêm một ampe kế nối tiếp với một bóng đèn và một vôn kế song song với bóng đèn đó || Measure one branch: open the switch, press {Lắp thêm thiết bị}, add an ammeter in series with one bulb and a voltmeter in parallel with it || w
+- Làm tương tự với bóng đèn còn lại, giữ nguyên hiệu điện thế của nguồn || Do the same for the other bulb, keeping the supply voltage unchanged
 = Cường độ dòng điện mạch chính I và mạch rẽ I₁, I₂ (A): số chỉ ampe kế || Main current I and branch currents I₁, I₂ (A): ammeter readings
 = Hiệu điện thế U hai đầu mỗi bóng đèn (V): số chỉ vôn kế || Voltage U across each bulb (V): voltmeter reading
 = Độ sáng của hai đèn khi đổi hiệu điện thế của nguồn || Brightness of both bulbs as the supply voltage changes
@@ -74,7 +75,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('ly',`
 = Dạng của đường đặc trưng I – U: đường thẳng hay đường cong || Shape of the I–U characteristic: straight or curved
 # Đường đặc trưng I – U của điốt
 - Đọc số chỉ ampe kế, vôn kế khi diode mắc thuận, bấm {Ghi số đo} || With the diode forward biased, read the ammeter and voltmeter, press {Ghi số đo} || r>=1
-- Bấm vào nguồn, đổi {Hiệu điện thế} từ 0 V tăng dần; chia nhỏ khoảng đo khi dòng điện bắt đầu tăng nhanh || Select the supply and raise its {Hiệu điện thế} from 0 V; use smaller steps once the current starts to rise quickly || p:dcsrc.E
+- Bấm vào nguồn, tăng dần {Hiệu điện thế} từ 0 V tới khoảng 6 V, chia nhỏ khoảng đo khi dòng điện bắt đầu tăng nhanh; muốn đo cao hơn thì đổi {Thang đo} của ampe kế, vôn kế trước || Select the supply and raise its {Hiệu điện thế} from 0 V to about 6 V, using smaller steps once the current starts to rise quickly; to go higher, change the {Thang đo} of the ammeter and voltmeter first || p:dcsrc.E
 - Ghi số đo ở ít nhất 6 giá trị hiệu điện thế || Record readings for at least 6 voltages || r>=6
 - Đo chiều nghịch: bấm {Lắp thêm thiết bị}, nối lại dây để đảo hai cực của diode rồi ghi số đo || Measure in reverse: press {Lắp thêm thiết bị}, rewire to swap the diode terminals and record readings || w
 - Trong sổ thí nghiệm, vẽ đồ thị I theo U || In the notebook, plot I against U
@@ -83,8 +84,8 @@ if(window.LABFLOW) LABFLOW.quyTrinh('ly',`
 = Hiệu điện thế mà từ đó dòng điện thuận tăng nhanh (V) || Voltage above which the forward current rises quickly (V)
 # Điện trở nhiệt và quang trở trong mạch
 - Đọc số chỉ hai ampe kế (ampe kế 1 đo dòng điện qua điện trở nhiệt, ampe kế 2 qua quang trở), bấm {Ghi số đo} || Read both ammeters (ammeter 1 is for the thermistor, ammeter 2 for the LDR), press {Ghi số đo} || r>=1
-- Bấm vào điện trở nhiệt, đổi {Nhiệt độ}, chép nhiệt độ vào vở và bấm {Ghi số đo}; đo ở ít nhất 4 nhiệt độ || Select the thermistor, change {Nhiệt độ}, write down the temperature and press {Ghi số đo}; use at least 4 temperatures || p:therm.T&r>=4
-- Bấm vào quang trở, đổi {Độ rọi}, chép độ rọi vào vở và bấm {Ghi số đo}; đo ở ít nhất 4 độ rọi || Select the LDR, change {Độ rọi}, write down the light level and press {Ghi số đo}; use at least 4 light levels || p:ldr.lux&r>=8
+- Bấm vào điện trở nhiệt, đổi {Nhiệt độ}, chép nhiệt độ vào vở và bấm {Ghi số đo}; đo ở ít nhất 4 nhiệt độ, chỉ tăng tới khoảng 70 °C || Select the thermistor, change {Nhiệt độ}, write down the temperature and press {Ghi số đo}; use at least 4 temperatures, no higher than about 70 °C || p:therm.T&r>=4
+- Bấm vào quang trở, đổi {Độ rọi}, chép độ rọi vào vở và bấm {Ghi số đo}; đo ở ít nhất 4 độ rọi, chỉ tăng tới khoảng 3 000 lux; muốn đo cao hơn thì đổi {Thang đo} của ampe kế trước || Select the LDR, change {Độ rọi}, write down the light level and press {Ghi số đo}; use at least 4 light levels, no higher than about 3 000 lux; to go higher, change the {Thang đo} of the ammeter first || p:ldr.lux&r>=8
 - Tính điện trở R = U/I với hiệu điện thế của pin là 9 V || Calculate R = U/I using the 9 V battery voltage
 = Nhiệt độ t (°C) và cường độ dòng điện qua điện trở nhiệt (mA) || Temperature t (°C) and current through the thermistor (mA)
 = Độ rọi (lux) và cường độ dòng điện qua quang trở (mA) || Illuminance (lux) and current through the LDR (mA)
@@ -113,7 +114,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('ly',`
 = Dạng điện áp ra so với điện áp vào: phần nào của mỗi chu kì còn lại || Output waveform compared with the input: which part of each period remains
 = Điện áp trung bình hai đầu điện trở tải (V): số chỉ vôn kế một chiều || Average voltage across the load (V): DC voltmeter reading
 # Chỉnh lưu cả chu kì bằng cầu điốt
-- Quan sát trên dao động kí điện áp vào và điện áp ra của cầu chỉnh lưu || On the oscilloscope, compare the input and output voltages of the bridge rectifier
+- Quan sát trên dao động kí: kênh 1 nối với điện trở tải (điện áp ra), kênh 2 nối với hai cực nguồn xoay chiều (điện áp vào) || Watch the oscilloscope: channel 1 is across the load resistor (output voltage), channel 2 is across the AC source (input voltage)
 - Bấm vào nguồn xoay chiều, đổi {Tần số} hoặc {Điện áp hiệu dụng} rồi quan sát lại || Select the AC source, change {Tần số} or {Điện áp hiệu dụng} and observe again || p:acsrc.f,p:acsrc.U
 - Vẽ lại dạng điện áp vào và điện áp ra trong hai chu kì || Sketch the input and output waveforms for two periods
 - So sánh với bài Chỉnh lưu nửa chu kì || Compare with the half-wave rectification experiment
@@ -133,10 +134,10 @@ if(window.LABFLOW) LABFLOW.quyTrinh('ly',`
 - Bấm {Thả xe} rồi bấm {Ghi lần đo} || Press {Thả xe}, then {Ghi lần đo} || r>=1
 - Giữ nguyên xe, bấm vào quả nặng treo, đổi {Khối lượng} và đo ở ít nhất 4 giá trị || Keep the cart, select the hanging mass, change {Khối lượng} and measure for at least 4 values || p:hang.m&r>=4
 - Giữ nguyên quả nặng, bấm vào xe, đổi {Khối lượng} của xe và đo lại || Keep the hanging mass, select the cart, change its {Khối lượng} and measure again || p:cart.m
-- Thêm cột tính gia tốc a và lực kéo F = m.g của quả nặng; vẽ đồ thị a theo F || Add columns for the acceleration a and the pull F = m.g of the hanging mass; plot a against F
-= Khối lượng xe và khối lượng quả nặng (g) || Cart mass and hanging mass (g)
+- Thêm cột tính gia tốc a, lực kéo F = m₂.g của quả nặng treo m₂ và khối lượng của hệ M = m₁ + m₂ (m₁ là khối lượng xe); vẽ đồ thị a theo F/M || Add columns for the acceleration a, the pull F = m₂.g of the hanging mass m₂ and the mass of the system M = m₁ + m₂ (m₁ is the cart mass); plot a against F/M
+= Khối lượng xe m₁, khối lượng quả nặng m₂ và khối lượng của hệ M = m₁ + m₂ (g) || Cart mass m₁, hanging mass m₂ and mass of the system M = m₁ + m₂ (g)
 = Thời gian Δt₁, Δt₂, t₁₂ (s): đồng hồ đo thời gian || Times Δt₁, Δt₂, t₁₂ (s): timer
-= Gia tốc a (m/s²) ứng với mỗi lực kéo F (N) và mỗi khối lượng || Acceleration a (m/s²) for each pull F (N) and each mass
+= Gia tốc a (m/s²) ứng với mỗi lực kéo F (N) và mỗi khối lượng M của hệ || Acceleration a (m/s²) for each pull F (N) and each system mass M
 # Va chạm hai xe, bảo toàn động lượng
 - Đọc khối lượng hai xe: xe 1 đang được đẩy về phía xe 2 đứng yên || Note both cart masses: cart 1 is pushed towards cart 2, which is at rest
 - Bấm {Thả xe}, chờ hai xe va chạm, đọc vận tốc trước và sau va chạm || Press {Thả xe}, wait for the collision, read the velocities before and after || b:coGo
@@ -147,8 +148,8 @@ if(window.LABFLOW) LABFLOW.quyTrinh('ly',`
 = Vận tốc trước va chạm v₁, v₂ và sau va chạm v₁′, v₂′ (m/s), có dấu theo chiều chuyển động || Velocities before (v₁, v₂) and after (v₁′, v₂′) the collision (m/s), signed by direction
 = Tổng động lượng (kg.m/s) và tổng động năng (J) trước, sau va chạm || Total momentum (kg.m/s) and total kinetic energy (J) before and after
 # Đo gia tốc rơi tự do
-= Khoảng cách h (m): đọc trên thước mét || Distance h (m): read on the metre rule
-= Thời gian rơi t (s): đồng hồ đo thời gian || Fall time t (s): timer
+= Khoảng cách h (m) từ điểm thả bi đến cổng quang điện 2: đọc trên thước mét || Distance h (m) from the release point to light gate 2: read on the metre rule
+= Thời gian rơi t (s) từ điểm thả đến cổng quang điện 2: đồng hồ đo thời gian || Fall time t (s) from the release point to light gate 2: timer
 = Gia tốc rơi tự do g (m/s²) suy ra từ đồ thị h theo t² || Free-fall acceleration g (m/s²) found from the graph of h against t²
 # Con lắc lò xo, dao động cưỡng bức
 - Bấm nút {Kéo ra 5 cm rồi thả}, quan sát đồ thị li độ theo thời gian || Press {Kéo ra 5 cm rồi thả} and watch the displacement–time graph || l:Kéo ra
@@ -163,7 +164,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('ly',`
 - Đọc {Tần số âm thoa} đang dùng || Note the tuning fork frequency ({Tần số âm thoa})
 - Bấm vào ống, tăng dần {Chiều dài cột khí L} tới khi nghe âm to nhất lần thứ nhất, bấm {Ghi L₁} || Select the tube, increase {Chiều dài cột khí L} until the first loudest sound, press {Ghi L₁} || p:tube.L
 - Tiếp tục tăng L tới lần âm to nhất kế tiếp, ghi L₂; làm ít nhất 3 lần || Keep increasing L to the next loudest sound and record L₂; repeat at least 3 times || r>=3
-- Đổi tần số âm thoa và đo lại || Change the tuning fork frequency and measure again || p:tube.f
+- Đổi {Tần số âm thoa} sang 384 Hz, 440 Hz hoặc 512 Hz và đo lại (ở 256 Hz chỉ tìm được L₁ vì ống không đủ dài) || Change the tuning fork frequency ({Tần số âm thoa}) to 384 Hz, 440 Hz or 512 Hz and measure again (at 256 Hz only L₁ can be found because the tube is too short) || p:tube.f
 - Tính bước sóng λ = 2(L₂ − L₁) và tốc độ truyền âm v = λ.f || Calculate the wavelength λ = 2(L₂ − L₁) and the speed of sound v = λ.f
 = Hai vị trí pít-tông liên tiếp có âm to nhất L₁, L₂ (cm): đọc trên thước || Two consecutive piston positions with the loudest sound L₁, L₂ (cm): read on the scale
 = Tần số âm f (Hz) và nhiệt độ không khí (°C) || Sound frequency f (Hz) and air temperature (°C)
@@ -188,7 +189,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('ly',`
 - Đọc khối lượng nước, nhiệt độ ban đầu, bấm {Ghi số đo} || Read the mass of water and its initial temperature, press {Ghi số đo} || r>=1
 - Bấm {Bật dây đun}; chọn {Tua ×20} để rút ngắn thời gian chờ || Press {Bật dây đun}; choose {Tua ×20} to shorten the wait || b:nhOn
 - Cứ nhiệt độ tăng khoảng 3 °C thì ghi số đo một lần, ít nhất 5 lần || Record a reading for every rise of about 3 °C, at least 5 times || r>=5
-- Vẽ đồ thị nhiệt độ theo điện năng Q; tính c = Q/(m.Δt) || Plot temperature against electrical energy Q; calculate c = Q/(m.Δt)
+- Vẽ đồ thị nhiệt độ theo điện năng Q; tính c = (Q/Δt − C)/m, với C = 60 J/K là nhiệt dung của bình || Plot temperature against electrical energy Q; calculate c = (Q/Δt − C)/m, where C = 60 J/K is the heat capacity of the container
 = Khối lượng nước m (g): số chỉ cân || Mass of water m (g): balance reading
 = Nhiệt độ của nước (°C) theo thời gian (s): nhiệt kế và đồng hồ || Water temperature (°C) against time (s): thermometer and clock
 = Điện năng cung cấp Q (J): số chỉ jun kế; nhiệt dung riêng c (J/(kg.K)) tính được || Energy supplied Q (J): joulemeter reading; calculated specific heat c (J/(kg.K))
@@ -204,7 +205,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('ly',`
 - Bấm {Bật dây đun}, tua nhanh tới khi nước sôi (nhiệt độ không tăng nữa) || Press {Bật dây đun} and fast-forward until the water boils (temperature stops rising) || b:nhOn
 - Khi nước sôi, đọc khối lượng nước và số chỉ jun kế, bấm {Ghi số đo} || Once boiling, read the water mass and joulemeter, press {Ghi số đo} || r>=1
 - Ghi số đo ít nhất 4 lần trong khi nước đang sôi || Record at least 4 readings while the water is boiling || r>=4
-- Tính khối lượng nước đã hóa hơi Δm và nhiệt hóa hơi riêng L = Q/Δm || Calculate the mass of water vaporised Δm and the specific latent heat of vaporisation L = Q/Δm
+- Tính nhiệt hóa hơi riêng L = ΔQ/Δm, trong đó ΔQ, Δm là phần thay đổi của điện năng Q và khối lượng nước kể từ lần ghi đầu tiên khi nước đã sôi || Calculate the specific latent heat of vaporisation L = ΔQ/Δm, where ΔQ and Δm are the changes in energy Q and water mass since the first reading taken after boiling started
 = Nhiệt độ sôi của nước (°C): số chỉ nhiệt kế || Boiling temperature (°C): thermometer reading
 = Khối lượng nước còn lại (g) và điện năng Q (J) tại mỗi lần ghi || Remaining water mass (g) and energy Q (J) at each reading
 = Nhiệt hóa hơi riêng L (J/kg) tính được || Calculated specific latent heat of vaporisation L (J/kg)
@@ -213,7 +214,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('ly',`
 - Bấm vào khối kim loại, đọc {Khối lượng} và {Nhiệt độ ban đầu} của khối || Select the metal block and note its {Khối lượng} and {Nhiệt độ ban đầu}
 - Bấm {Thả khối kim loại vào}, theo dõi nhiệt kế || Press {Thả khối kim loại vào} and watch the thermometer || b:nhBlk
 - Khi nhiệt độ không đổi nữa, bấm {Ghi số đo} || When the temperature stops changing, press {Ghi số đo} || r>=2
-- Viết phương trình cân bằng nhiệt, tính nhiệt dung riêng của kim loại || Write the heat balance equation and calculate the specific heat of the metal
+- Viết phương trình cân bằng nhiệt, tính cả nhiệt dung của bình C = 60 J/K, rồi suy ra nhiệt dung riêng của kim loại || Write the heat balance equation, including the heat capacity of the container C = 60 J/K, then find the specific heat of the metal
 = Khối lượng nước và khối kim loại (g) || Masses of the water and the metal block (g)
 = Nhiệt độ ban đầu của nước, của khối kim loại và nhiệt độ cân bằng (°C) || Initial temperatures of the water and the block, and the equilibrium temperature (°C)
 = Nhiệt dung riêng của kim loại c (J/(kg.K)) tính được || Calculated specific heat of the metal c (J/(kg.K))
@@ -396,8 +397,10 @@ if(window.LABFLOW) LABFLOW.quyTrinh('ly',`
 = Khối lượng đo được ở mỗi lần và giá trị trung bình (g): số chỉ cân || Measured mass each time and the average (g): balance reading
 = Giới hạn đo và độ chia nhỏ nhất của cân đã chọn || Range and smallest division of the balance chosen
 # Đo thời gian bằng đồng hồ bấm giây
+= Thời gian ước lượng trước khi đo (s) || Estimated time before measuring (s)
 = Số dao động và thời gian đo được t (s): số chỉ đồng hồ bấm giây || Number of oscillations and measured time t (s): stopwatch reading
 = Thời gian của một dao động (s): t chia cho số dao động || Time for one oscillation (s): t divided by the number of oscillations
+= Giới hạn đo và độ chia nhỏ nhất của đồng hồ đã chọn || Range and smallest division of the timer chosen
 # Đo nhiệt độ bằng nhiệt kế
 = Nhiệt độ ước lượng trước khi đo (°C) || Estimated temperature before measuring (°C)
 = Nhiệt độ đo được ở mỗi lần và giá trị trung bình (°C): đọc trên nhiệt kế || Measured temperature each time and the average (°C): read on the thermometer

@@ -28,7 +28,7 @@ TESTS=[
  [['tpl','Phenol'],['drop',0,'Br2w'],['drop',1,'NaOH'],['log',2]],
  [['tpl','Xà phòng'],['lamp'],['wait',1500],['log',1]],
  [['tpl','Glucozơ và saccarozơ'],['drop',0,'Glu'],['drop',1,'Sac'],['log',2]],
- [['tpl','Protein'],['drop',0,'NaOH'],['drop',0,'CuSO4'],['drop',1,'HNO3'],['drop',2,'HCl'],['log',4]],
+ [['tpl','Protein'],['drop',0,'NaOH'],['drop',0,'CuSO4'],['drop',1,'HNO3d'],['drop',2,'HCl'],['log',4]],
  [['tpl','metylamin'],['drop',0,'FeCl3'],['drop',1,'Br2w'],['log',2]],
  [['tpl','Chuẩn độ dung dịch HCl'],['click','#tiAuto'],['wait',4000],['click','#tiAuto'],['out',260]],
  [['tpl','Fe²⁺'],['click','#tiAuto'],['wait',4000],['out',200]],

@@ -2,7 +2,7 @@
    Chữ trong { } là tên nút, thông số, mẫu vật trên trang (kiểm thử t_quytrinh.js kiểm tra có thật). Không nêu trước kết quả quan sát. */
 if(window.LABFLOW) LABFLOW.quyTrinh('sinh',`
 # Co nguyên sinh ở tế bào vảy hành
-- Quan sát tiêu bản vảy hành trong nước cất ở vật kính 40×, kéo thanh {Tiêu cự} để ảnh rõ nét || Observe the onion slide in distilled water at 40×, dragging {Tiêu cự} until the image is sharp
+- Quan sát tiêu bản vảy hành trong nước cất ở độ phóng đại 40×, kéo thanh {Tiêu cự} để ảnh rõ nét || Observe the onion slide in distilled water at 40× magnification, dragging {Tiêu cự} until the image is sharp
 - Chuyển sang 100× rồi 400×, chỉnh nét và vẽ một tế bào || Switch to 100×, then 400×, refocus and draw one cell || l:400×
 - Mở thẻ Hóa chất, nhỏ {NaCl 10 %} lên lam kính và quan sát tế bào || Open the Chemicals tab, add {NaCl 10 %} to the slide and observe the cells || d:s10
 - Nhỏ {Nước cất} lên lam kính và quan sát tế bào trở lại || Add {Nước cất} to the slide and observe the cells again || d:water
@@ -68,7 +68,9 @@ if(window.LABFLOW) LABFLOW.quyTrinh('sinh',`
 = Số nhiễm sắc thể trong tế bào ở từng kì (châu chấu đực) || Chromosome number per cell in each phase (male grasshopper)
 = Hình dạng, cách sắp xếp của vi khuẩn trong sữa chua || Shape and arrangement of yogurt bacteria
 # Tính thấm có chọn lọc của màng sinh chất
-- Quan sát phôi hạt ngô sống và phôi hạt ngô đã luộc sau khi ngâm thuốc nhuộm || Observe the embryos of a live and a boiled maize seed after soaking in the dye
+- Bấm vào hai hạt ngô (một hạt sống, một hạt đã luộc), chọn {Ngâm vào xanh methylene} || Select the two maize seeds (one live, one boiled) and choose {Ngâm vào xanh methylene} || a:soak
+- Chọn {Rửa sạch bằng nước} để loại thuốc nhuộm bám ngoài hạt || Choose {Rửa sạch bằng nước} to remove dye from the outside || a:wash
+- Chọn {Cắt đôi hạt}, quan sát phôi của hai hạt || Choose {Cắt đôi hạt} and observe both embryos || a:cut
 - So sánh màu của hai phôi || Compare the colours of the two embryos
 - Giải thích dựa vào chức năng của màng sinh chất || Explain using the function of the plasma membrane
 = Phôi hạt sống có bắt màu xanh methylene hay không || Whether the live embryo takes up methylene blue
@@ -171,7 +173,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('sinh',`
 - Bấm {Chuẩn bị (thước sẽ rơi bất ngờ)}, nhìn vào thước || Press {Chuẩn bị (thước sẽ rơi bất ngờ)} and watch the ruler || b:ruGo
 - Ngay khi thước rơi, bấm {Bắt thước!} || As soon as the ruler falls, press {Bắt thước!} || b:ruCatch
 - Làm ít nhất 5 lần || Repeat at least 5 times || b:ruCatch*5
-- Tính thời gian phản xạ trung bình || Calculate the average reaction time
+- Tính thời gian phản xạ mỗi lần t = √(2h/g), với h đổi ra mét và g = 9,8 m/s², rồi lấy trung bình || Calculate each reaction time t = √(2h/g), with h in metres and g = 9.8 m/s², then take the average
 = Quãng đường thước rơi h (cm) ở mỗi lần || Distance fallen by the ruler h (cm) each time
 = Thời gian phản xạ t (s) ở mỗi lần và giá trị trung bình || Reaction time t (s) each time and the average
 # Tách chiết DNA

@@ -19,7 +19,7 @@ Object.assign(SP,{
  CH3CHO:{f:'CH₃CHO',st:'aq',M:44}, Cu2O:{f:'Cu₂O',st:'s',M:144,col:'#B5422A',ppt:1}, Ace:{f:'CH₃COCH₃',st:'aq',M:58}, CHI3:{f:'CHI₃',st:'s',M:394,col:'#F0D24A',ppt:1},
  AcOEt:{f:'CH₃COOC₂H₅',st:'aq',M:88}, AcO2Mg:{f:'(CH₃COO)₂Mg',st:'aq',M:142},
  Phenol:{f:'C₆H₅OH',st:'aq',M:94,ph:5.5,col:'#EDEDE6',cn:'vẩn đục'}, PhONa:{f:'C₆H₅ONa',st:'aq',M:116}, TBP:{f:'C₆H₂Br₃OH',st:'s',M:331,col:'#F6F6F0',ppt:1},
- fat:{f:'chất béo',st:'aq',M:884,col:'#F2E3A0',cn:'vàng nhạt, tách lớp'}, soap:{f:'xà phòng',st:'aq',M:306},
+ fat:{f:'chất béo',st:'aq',M:884,col:'#F2E3A0',cn:'vàng nhạt, tách lớp'}, soap:{f:'xà phòng',st:'aq',M:306}, soapS:{f:'xà phòng (lớp rắn nổi)',st:'s',M:306,col:'#F6EFD8'}, HNO3d:{f:'HNO₃ đặc',st:'aq',M:63},
  Glu:{f:'C₆H₁₂O₆',st:'aq',M:180}, Sac:{f:'C₁₂H₂₂O₁₁',st:'aq',M:342}, CuGlu:{f:'phức đồng(II) với glucose',st:'aq',M:0,col:'#2050B8',cn:'xanh lam'}, CuSac:{f:'phức đồng(II) với saccharose',st:'aq',M:0,col:'#2050B8',cn:'xanh lam'},
  cell:{f:'cellulose',st:'s',M:0,col:'#FBFBF6'}, Svay:{f:'[Cu(NH₃)₄](OH)₂',st:'aq',M:0,col:'#1F3FA8',cn:'xanh lam thẫm'}, celSv:{f:'cellulose tan',st:'aq',M:0},
  MeNH2:{f:'CH₃NH₂',st:'aq',M:31,ph:11.8}, MeNH3Cl:{f:'CH₃NH₃Cl',st:'aq',M:67.5}, CuMe:{f:'phức copper(II) methylamine',st:'aq',M:0,col:'#1F3FA8',cn:'xanh lam thẫm'},
@@ -31,7 +31,8 @@ const rx=(r,p,g,obs,eq,o)=>[r,p,g,obs,eq,o];
 /* phản ứng ưu tiên chạy trước (đặt đầu danh sách) */
 RX.unshift(
  rx({EtOH:2,Na:2},{EtONa:2},{H2:1},'Mẩu natri tan dần, sủi bọt khí êm hơn so với khi cho vào nước.','2C₂H₅OH + 2Na → 2C₂H₅ONa + H₂↑'),
- rx({egg:1,HNO3:1},{xp:1},null,'Xuất hiện kết tủa màu vàng (phản ứng màu của protein với HNO₃).','protein + HNO₃ → sản phẩm màu vàng'),
+ rx({egg:1,HNO3d:1},{xp:1},null,'Xuất hiện kết tủa màu vàng (phản ứng màu của protein với HNO₃ đặc).','protein + HNO₃ (đặc) → sản phẩm màu vàng'),
+ rx({HNO3d:1,NaOH:1},{NaNO3:1},null,'Phản ứng trung hòa, dung dịch nóng lên.','HNO₃ + NaOH → NaNO₃ + H₂O'), rx({HNO3d:2,Na2CO3:1},{NaNO3:2},{CO2:1},'Sủi bọt khí không màu.','Na₂CO₃ + 2HNO₃ → 2NaNO₃ + H₂O + CO₂↑'),
  rx({Fe:1,S:1},{FeS:1},null,'Hỗn hợp nóng đỏ rực, tạo chất rắn màu đen: lưu huỳnh thể hiện tính oxi hóa.','Fe + S →(t°) FeS',{heat:1,dry:1}),
  rx({AcOH:1,EtOH:1,H2SO4d:1e-4},{AcOEt:1,H2SO4d:1e-4},null,'Có lớp chất lỏng nhẹ nổi trên mặt, mùi thơm của ethyl acetate.','CH₃COOH + C₂H₅OH ⇌(H₂SO₄ đặc, t°) CH₃COOC₂H₅ + H₂O',{heat:1}),
  rx({starch:1,H2SO4:1e-4},{Glu:2,H2SO4:1e-4},null,'Tinh bột bị thủy phân thành glucose khi đun nóng với acid loãng.','(C₆H₁₀O₅)ₙ + nH₂O →(H⁺, t°) nC₆H₁₂O₆',{heat:1})
@@ -67,7 +68,8 @@ RX.push(
  rx({AcOH:2,Mg:1},{AcO2Mg:1},{H2:1},'Magnesium tan dần, sủi bọt khí: acetic acid thể hiện tính acid.','2CH₃COOH + Mg → (CH₃COO)₂Mg + H₂↑'),
  rx({Phenol:1,Br2:3},{TBP:1},null,'Nước bromine mất màu, xuất hiện kết tủa trắng 2,4,6-tribromphenol.','C₆H₅OH + 3Br₂ → C₆H₂Br₃OH↓ + 3HBr'),
  rx({Phenol:1,NaOH:1},{PhONa:1},null,'Dung dịch phenol vẩn đục trở nên trong suốt: phenol có tính acid yếu.','C₆H₅OH + NaOH → C₆H₅ONa + H₂O'),
- rx({fat:1,NaOH:3},{soap:3,Gly:1},null,'Hỗn hợp dần đồng nhất; để nguội, thêm NaCl bão hòa thấy lớp xà phòng nổi lên (phản ứng xà phòng hóa).','(RCOO)₃C₃H₅ + 3NaOH →(t°) 3RCOONa + C₃H₅(OH)₃',{heat:1}),
+ rx({soap:1},{soapS:1},null,'Lớp xà phòng rắn, màu trắng ngà tách ra và nổi lên trên.','RCOONa (tan) →(NaCl bão hòa) RCOONa (rắn, nổi lên)',{w:1,if:o=>(o.c.NaCl||0)>=(o.c.__vol||1)}), /* tách xà phòng bằng muối: mô hình lấy ngưỡng NaCl trong cốc 1 mol/L */
+ rx({fat:1,NaOH:3},{soap:3,Gly:1},null,'Lớp dầu tan dần, hỗn hợp trở nên đồng nhất (phản ứng xà phòng hóa).','(RCOO)₃C₃H₅ + 3NaOH →(t°) 3RCOONa + C₃H₅(OH)₃',{heat:1}),
  rx({Glu:2,CuOH2:1},{CuGlu:1},null,'Kết tủa tan, dung dịch có màu xanh lam: glucose có nhiều nhóm OH kề nhau.','2C₆H₁₂O₆ + Cu(OH)₂ → (C₆H₁₁O₆)₂Cu + 2H₂O'),
  rx({Glu:1,Tol:2},{Ag:2},null,'Có lớp bạc sáng bám trên thành ống nghiệm: glucose có nhóm –CHO.','C₆H₁₂O₆ + 2[Ag(NH₃)₂]OH →(t°) muối ammonium gluconate + 2Ag↓',{heat:1}),
  rx({Glu:1,Br2:1},{},null,'Nước bromine mất màu: glucose bị oxi hóa.','C₆H₁₂O₆ + Br₂ + H₂O → C₆H₁₂O₇ + 2HBr'),
@@ -82,13 +84,14 @@ RX.push(
  rx({egg:1,CuSO4:0.5},{coag:1},null,'Lòng trắng trứng đông tụ khi gặp muối kim loại nặng.','protein →(Cu²⁺) protein đông tụ'),
  rx({egg:1},{coag:1},null,'Lòng trắng trứng đông tụ thành khối trắng khi đun nóng.','protein →(t°) protein đông tụ',{heat:1})
 );
-NORX.push([['AgNO3','NaF'],'Không có kết tủa: AgF tan tốt trong nước.'],[['Br2','NaCl'],'Không phản ứng: bromine không đẩy được chlorine ra khỏi muối.'],[['I2','NaBr'],'Không phản ứng: iodine không đẩy được bromine.'],
+NORX.push([['egg','HNO3'],'Chưa thấy màu vàng: phản ứng màu của protein cần HNO₃ đặc.'],[['soap','NaCl'],'Xà phòng chưa tách ra: nồng độ NaCl còn thấp, cần dùng dung dịch NaCl bão hòa.'],[['AgNO3','NaF'],'Không có kết tủa: AgF tan tốt trong nước.'],[['Br2','NaCl'],'Không phản ứng: bromine không đẩy được chlorine ra khỏi muối.'],[['I2','NaBr'],'Không phản ứng: iodine không đẩy được bromine.'],
  [['Hex','KMnO4d'],'Thuốc tím không mất màu: hexane không phản ứng với KMnO₄.'],[['Hex','Br2'],'Ở nhiệt độ thường nước bromine không mất màu: cần chiếu sáng hoặc đun nóng.'],[['Sac','Tol'],'Không có kết tủa bạc: saccharose không có nhóm –CHO.']);
 /* ---------- hóa chất trong danh mục ---------- */
 Object.assign(T,{
  NaF:R('NaF','Dung dịch NaF 0,5M','Muối florua.',{NaF:1},2), NaBr:R('NaBr','Dung dịch NaBr 0,5M','Muối bromua.',{NaBr:1},2), NaI:R('NaI','Dung dịch NaI 0,5M','Muối iotua.',{NaI:1},2),
  Cl2w:R('Cl₂','Nước chlorine','Dung dịch Cl₂ trong nước, màu vàng lục nhạt, có tính tẩy màu. Thao tác trong tủ hút.',{Cl2:0.5},2,{col:'#D8E87A'}), Br2w:R('Br₂','Nước bromine','Dung dịch Br₂ loãng màu vàng cam.',{Br2:0.3},2,{col:'#E07B1A'}),
  Sp:R('S','Bột lưu huỳnh','Chất rắn màu vàng.',{S:3},0), H2SO4d:R('H₂SO₄đ','H₂SO₄ đặc','Sulfuric acid đặc 98 %: háo nước, oxi hóa mạnh, gây bỏng nặng.',{H2SO4d:3},1),
+ HNO3d:R('HNO₃đ','Dung dịch HNO₃ đặc','Nitric acid đặc: ăn mòn, oxi hóa mạnh, làm vàng da.',{HNO3d:3},1), NaClbh:R('NaCl bh','Dung dịch NaCl bão hòa','Dung dịch muối ăn bão hòa, khoảng 5,4 mol/L ở 25 °C.',{NaCl:10.8},2),
  Sug:R('đường','Đường saccharose (rắn)','Đường kính trắng.',{Sug:2},0), NH3:R('NH₃','Dung dịch NH₃ 1M','Dung dịch ammonia.',{NH3:2},2), KSCN:R('KSCN','Dung dịch KSCN','Thuốc thử nhận biết ion Fe³⁺.',{KSCN:0.5},1),
  Li:R('Li','Mẩu lithium','Kim loại kiềm nhẹ nhất.',{Li:2},0), Kk:R('K','Mẩu kali','Kim loại kiềm hoạt động rất mạnh.',{K:2},0),
  mud:R('nước đục','Nước đục (phù sa)','Nước có các hạt đất sét lơ lửng.',{mud:2},10,{col:'#B8A07A'}), alum:R('phèn','Dung dịch phèn chua','KAl(SO₄)₂·12H₂O, dùng làm trong nước.',{alum:1},1),
@@ -108,8 +111,8 @@ const vessels=['beaker','tube','flask'];
 D.cats.push({n:'Thử màu ngọn lửa',bench:'pu',items:['flame']},
  {n:'Dụng cụ chứa',bench:'hc',items:vessels.slice()},{n:'Đun, tách và tinh chế',bench:'hc',items:['lamp','rack','distill','sepf']},
  {n:'Hydrocarbon',bench:'hc',items:['Hex','C2H4','C2H2','Br2w','KMnO4d']},{n:'Alcohol, phenol, aldehyde, acid',bench:'hc',items:['EtOH','Gly','Phenol','CH3CHO','Ace','AcOH','H2SO4d','Tol']},
- {n:'Ester, chất béo, carbohydrate',bench:'hc',items:['fat','Glu','Sac','starch','I2','cotton','Svay']},{n:'Amine, protein',bench:'hc',items:['MeNH2','Anil','egg']},
- {n:'Thuốc thử chung',bench:'hc',items:['NaOH','CuSO4','HCl','HNO3','FeCl3','Na','Mg','Na2CO3','NaCl','quy','pp','water']},{n:'Dụng cụ thử khí',bench:'hc',items:['splint','litmus']},
+ {n:'Ester, chất béo, carbohydrate',bench:'hc',items:['fat','NaClbh','Glu','Sac','starch','I2','cotton','Svay']},{n:'Amine, protein',bench:'hc',items:['MeNH2','Anil','egg','HNO3d']},
+ {n:'Thuốc thử chung',bench:'hc',items:['NaOH','CuSO4','HCl','HNO3','FeCl3','Na','Mg','Na2CO3','NaCl','quy','pp','water']},{n:'Dụng cụ thử khí',bench:'hc',items:['splint','ember','litmus']},
  {n:'Chuẩn độ',bench:'td',items:['burette','tflask','phmeter']},{n:'Đo pH',bench:'td',items:['phcup']},
  {n:'Tốc độ phản ứng',bench:'ts',items:['rateapp']},{n:'Cân bằng hóa học',bench:'ts',items:['eqtube']},{n:'Năng lượng hóa học',bench:'ts',items:['calor2']},
  {n:'Pin điện',bench:'dh',items:['gcell','fruit']},{n:'Điện phân, ăn mòn',bench:'dh',items:['elec','corr']},

@@ -29,7 +29,7 @@ if(T.rack){ T.rack.spec='Giá gỗ hai tầng, 5 lỗ Φ19 mm và 5 cọc cắm'
   T.rack.draw=function(c){ wood(c,-96,4,10,26); wood(c,86,4,10,26); wood(c,-100,-10,200,14); for(let i=-3;i<=3;i++){ c.fillStyle='#5E4326'; c.beginPath(); c.ellipse(i*26,-3,7,4,0,0,7); c.fill(); } wood(c,-100,22,200,8); }; }
 
 /* ---------- lọ hóa chất có nhãn, hình cảnh báo GHS (thoi viền đỏ) ---------- */
-const GHS={ ac:['HCl','H2SO4','HNO3','H2SO4d','NaOH','KOH','CaO','AgNO3','KOH'], ox:['KMnO4','KMnO4d','HNO3','AgNO3'], fl:['EtOH','Hex','Ace','Na','C2H4','C2H2','CH3CHO','MeNH2'], tx:['BaCl2','Br2w','Cl2w','Phenol','Anil','MeNH2'], ha:['CuSO4','FeCl3','NH4Cl','I2','KSCN','NaF','CH3CHO','alum'] };
+const GHS={ ac:['HNO3d','HCl','H2SO4','HNO3','H2SO4d','NaOH','KOH','CaO','AgNO3','KOH'], ox:['KMnO4','KMnO4d','HNO3','HNO3d','AgNO3'], fl:['EtOH','Hex','Ace','Na','C2H4','C2H2','CH3CHO','MeNH2'], tx:['BaCl2','Br2w','Cl2w','Phenol','Anil','MeNH2'], ha:['CuSO4','FeCl3','NH4Cl','I2','KSCN','NaF','CH3CHO','alum'] };
 const GHSN={ac:'Ăn mòn',ox:'Chất oxi hóa',fl:'Dễ cháy',tx:'Độc',ha:'Gây hại'};
 const ghsOf=k=>Object.keys(GHS).filter(g=>GHS[g].indexOf(k)>=0).slice(0,2);
 function diamond(c,x,y,r,g){ c.save(); c.translate(x,y); c.fillStyle='#fff'; c.strokeStyle='#D0021B'; c.lineWidth=Math.max(0.8,r*0.22); c.beginPath(); c.moveTo(0,-r); c.lineTo(r,0); c.lineTo(0,r); c.lineTo(-r,0); c.closePath(); c.fill(); c.stroke(); c.fillStyle='#111'; c.strokeStyle='#111'; const k=r/6;
@@ -38,7 +38,7 @@ function diamond(c,x,y,r,g){ c.save(); c.translate(x,y); c.fillStyle='#fff'; c.s
   else if(g==='tx'){ c.beginPath(); c.arc(0,-k*0.8,k*1.7,0,7); c.fill(); c.fillRect(-k*1,k*0.6,k*2,k*1.1); c.lineWidth=k*0.7; c.beginPath(); c.moveTo(-k*2.5,k*1.3); c.lineTo(k*2.5,k*2.8); c.moveTo(k*2.5,k*1.3); c.lineTo(-k*2.5,k*2.8); c.stroke(); }
   else { c.fillRect(-k*0.55,-k*3,k*1.1,k*3.8); c.beginPath(); c.arc(0,k*2.2,k*0.7,0,7); c.fill(); }
   c.restore(); }
-function bottle2(c,o,key){ const tp=T[o.t], solid=!tp.vol, amber=['KMnO4','AgNO3','I2','KMnO4d','H2O2'].indexOf(o.t)>=0;
+function bottle2(c,o,key){ const tp=T[o.t], solid=!tp.vol, amber=['KMnO4','AgNO3','I2','KMnO4d','H2O2','HNO3d'].indexOf(o.t)>=0;
   if(solid){ A.glass(c,()=>{ A.rr(c,-14,-18,28,42,5); },[-14,-18,28,42]); const fill=tp.col||((C.SP[Object.keys(tp.add||{})[0]]||{}).col)||'#E9E3D6'; c.save(); A.rr(c,-13,-4,26,27,4); c.clip(); c.fillStyle=fill; c.globalAlpha=.75; c.fillRect(-14,2,28,24); c.restore(); c.globalAlpha=1; c.fillStyle='#3E4A5A'; A.rr(c,-15,-25,30,8,2); c.fill(); }
   else { const body=()=>{ c.beginPath(); c.moveTo(-5,-22); c.lineTo(-5,-15); c.quadraticCurveTo(-14,-11,-14,-4); c.lineTo(-14,22); c.quadraticCurveTo(-14,25,-11,25); c.lineTo(11,25); c.quadraticCurveTo(14,25,14,22); c.lineTo(14,-4); c.quadraticCurveTo(14,-11,5,-15); c.lineTo(5,-22); c.closePath(); };
     c.save(); body(); c.fillStyle=amber?'rgba(150,85,20,.55)':'rgba(205,228,245,.22)'; c.fill(); c.clip(); if(tp.col){ c.fillStyle=tp.col; c.globalAlpha=.7; c.fillRect(-14,0,28,26); } else { c.fillStyle='rgba(170,205,235,.4)'; c.fillRect(-14,0,28,26); } c.restore(); c.globalAlpha=1;
