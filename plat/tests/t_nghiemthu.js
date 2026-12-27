@@ -10,7 +10,7 @@ const MO = { // màn hình thứ hai trở đi của từng phân hệ
   'thi-nghiem': [['trong bài', (p) => p.click('#v-thi-nghiem .gc-cd')]],
   stem: [['trong bài', (p) => p.click('#v-stem .gc-cd')]],
   'mo-phong': [['trong mục', (p) => p.click('#v-mo-phong .gc-cd')]],
-  'phan-tu': [1, 2, 3].map((i) => ['chế độ ' + i, (p) => p.evaluate((i) => document.querySelectorAll('#ptMode button')[i].click(), i)]),
+  'phan-tu': [1, 2].map((i) => ['chế độ ' + i, (p) => p.evaluate((i) => document.querySelectorAll('#ptMode button')[i].click(), i)]),
   toan: ['graph', 'geo', 'solid', 'nl', 'seq', 'stat', 'fin'].map(tp),
   video: [['trong bài giảng', (p) => p.click('#v-video .gc-cd')]],
 };

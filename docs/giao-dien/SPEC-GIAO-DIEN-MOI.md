@@ -506,13 +506,14 @@ Mỗi lỗi thêm một mục kiểm thử. Còn sót khi giao diện là tiến
 
 | Vùng / tính năng | Thiết kế đã chốt |
 |---|---|
-| Thanh tiêu đề | Bốn chế độ Xem · Dựng · VSEPR · Tinh thể – phức chất ở giữa; dòng phụ là tên phân tử; bên phải Tải PNG, Lưu tệp, Mở tệp, Gửi sang NoteMath |
+| Thanh tiêu đề | Ba chế độ Xem · Dựng · Tinh thể – phức chất ở giữa (VSEPR gộp vào Xem, An Yênnn duyệt 27/12/2026); dòng phụ là tên phân tử; bên phải Tải PNG, Lưu tệp, Mở tệp, Chụp vào NoteMath |
 | Cột trái | Danh sách chọn Chủ đề, ô tìm, danh sách có hình nhỏ, tên, công thức |
 | Giữa | Kiểu mô hình và nhãn ở trên khung 3D; cặp electron, cis / trans, Tự xoay, Đặt lại góc nhìn, Bỏ chọn ở dưới |
-| Cột phải | Công cụ của chế độ đang mở (Dựng, VSEPR, Tinh thể), rồi thông tin, số đo, YCCĐ. Khung 3D không còn bị đẩy xuống |
+| Cột phải | Công cụ của chế độ đang mở (Dựng, Tinh thể), rồi thông tin, số đo, YCCĐ. Khung 3D không còn bị đẩy xuống |
 | Hình phân tử | Cầu nhựa bóng, thanh kim loại, bóng đổ; liên kết đôi, ba tách từng thanh; kiểu Đặc cắt nhau đúng đường giao |
 | Cặp electron không liên kết | Thùy tím trong suốt có hai electron, đúng thứ tự trước – sau |
-| VSEPR | σ là thanh xanh liền, π là thanh cam ngắt đoạn |
+| Xem | Nút Hình học (mặc định: bấm nguyên tử, liên kết xem thông tin) hoặc Đo (chọn 2 – 4 nguyên tử); σ là thanh xanh liền, π là thanh cam ngắt đoạn |
+| Dựng | Khung riêng: lần đầu và sau Phân tử mới thì trống; danh sách phân tử ẩn, nút “Thêm từ danh sách” mở ra ở cột trái, thêm khi khung đã có cấu trúc thì đặt cạnh. Nút Đóng màu đỏ |
 | Tinh thể, phức chất | Khung ô mạng kim loại, ion ở xa nhạt dần, liên kết cho – nhận ngắt đoạn |
 | Màu nguyên tố | Cùng tông với Mô phỏng: C xám đen, O đỏ, N xanh dương, Cl xanh lá |
 

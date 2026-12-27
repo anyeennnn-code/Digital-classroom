@@ -123,6 +123,17 @@ html.gdm #v-phan-tu #ptMode button.pt-mdim{opacity:.7}
 @media (max-width:1250px){ #v-phan-tu .pt-main{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:900px){ #v-phan-tu .pt{grid-template-columns:minmax(0,1fr)} #v-phan-tu .pt-lib{position:static;max-height:280px} }
 @media (max-width:520px){ #v-phan-tu .pt-bar .seg button{padding:6px 8px;font-size:12.5px} #v-phan-tu .pt-stage{aspect-ratio:1/1} }
+/* chế độ Dựng: khung riêng, danh sách có sẵn chỉ mở khi bấm Thêm từ danh sách (phiên bản 133) */
+#v-phan-tu :is(#ptTool,#ptAdd,#ptSP)[hidden],#v-phan-tu .pt-empty[hidden]{display:none}
+#v-phan-tu .pt-addh{display:none;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;color:var(--title,var(--ink))}
+#v-phan-tu.pt-add .pt-addh{display:flex}
+#v-phan-tu[data-mode=dung]:not(.pt-add) :is(.pt-lib,#ptTopics){display:none} #v-phan-tu[data-mode=dung]:not(.pt-add) .pt{grid-template-columns:minmax(0,1fr)}
+#v-phan-tu :is(#ptAdd,#ptAdd1){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)} #v-phan-tu #ptAdd{margin-left:auto}
+#v-phan-tu .pt-stage{position:relative} #v-phan-tu .pt-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;pointer-events:none;color:var(--ink)}
+#v-phan-tu .pt-empty b{font-size:18px;color:var(--title,var(--ink))} #v-phan-tu .pt-empty p{margin:0;max-width:400px} #v-phan-tu .pt-empty .btn{pointer-events:auto} #v-phan-tu .pt-empty .btn[hidden]{display:none}
+html:not(.gdm) #v-phan-tu[data-mode=dung] .pt-stage{max-height:52vh}
+/* nút đóng màu đỏ như nút Thoát của cả trang */
+#v-phan-tu .btn.pt-dong,#v-phan-tu .btn.pt-dong:hover{background:#D92D2D;border-color:#BE1B1B;color:#fff}
 </style>
 <!-- Giao diện mới (cờ giao_dien_moi, docs/giao-dien/SPEC-GIAO-DIEN-MOI.md mục 8.4): .pt-3 ba cột vừa màn hình, .pt-1 một cột (bo_cuc.js) -->
 <style>
@@ -178,12 +189,17 @@ html.gdm #v-phan-tu.pt-1 .pt-build .pt-els{flex-wrap:nowrap;overflow-x:auto;padd
 /* nút Chụp vào NoteMath: cùng kiểu với nút ở Thí nghiệm ảo */
 html.gdm #main>#v-phan-tu>.vhead .gc-tools #ptNM{background:linear-gradient(180deg,#1C74C8,#0B5CA8);border-color:#0B5CA8;color:#fff} html.gdm #main>#v-phan-tu>.vhead .gc-tools #ptNM:hover{background:linear-gradient(180deg,#1866B2,#094F92)}
 @media(max-width:900px){ html.gdm #main>#v-phan-tu>.vhead>.gm-mid{flex:1 1 100%;order:3} html.gdm #main>#v-phan-tu>.vhead .seg{width:100%} html.gdm #main>#v-phan-tu>.vhead .seg button{flex:1 0 auto} }
+html.gdm #main #v-phan-tu :is(#ptAdd,#ptAdd1){background:linear-gradient(180deg,#1C74C8,#0B5CA8);border-color:#0B5CA8;color:#fff}
+html.gdm #main #v-phan-tu .btn.pt-dong{background:var(--do);border-color:#BE1B1B;color:#fff}
+html.gdm #v-phan-tu[data-mode=dung].pt-1 .pt-lbt{display:none} html.gdm #v-phan-tu.pt-1.pt-add .pt-lib>:not(.pt-lbt){display:revert} html.gdm #v-phan-tu.pt-1.pt-add .pt-lib>:is(.pt-addh,.pt-cd){display:flex} html.gdm #v-phan-tu.pt-1.pt-add .pt-lib>#ptTopics{display:none}
+@media(max-width:1450px){ html.gdm #v-phan-tu.pt-3 .pt-stagebox>.pt-bar{gap:6px} html.gdm #v-phan-tu.pt-3 .pt-stagebox>.pt-bar .seg button{padding-inline:9px;font-size:14px} }
 </style>
 <section class="view" id="v-phan-tu" hidden>
   <div class="vhead"><div><h1>Cấu trúc phân tử</h1><p>Xem mô hình phân tử theo bài học: xoay, phóng to, đổi mô hình que – bi hoặc đặc, xem cặp electron không liên kết, đo độ dài và góc liên kết.</p></div><div class="seg" id="ptMode" aria-label="Chế độ" hidden></div></div>
   <div class="seg" id="ptTopics" aria-label="Chủ đề"></div>
   <div class="pt">
     <aside class="pt-lib" aria-label="Thư viện phân tử">
+      <div class="pt-addh" id="ptAddH"><b>Chọn cấu trúc để thêm</b><button type="button" class="btn sm pt-dong" id="ptAddX">Đóng</button></div>
       <input type="search" id="ptSearch" placeholder="Tìm phân tử…" aria-label="Tìm phân tử">
       <div id="ptLib"></div>
     </aside>
@@ -192,16 +208,19 @@ html.gdm #main>#v-phan-tu>.vhead .gc-tools #ptNM{background:linear-gradient(180d
         <div class="pt-bar">
           <div class="seg" id="ptStyle" aria-label="Kiểu mô hình"></div>
           <div class="seg" id="ptLabels" aria-label="Nhãn"></div>
-          <button type="button" class="btn sm" id="ptLP" aria-pressed="false">Cặp electron không liên kết</button>
+          <div class="seg" id="ptTool" aria-label="Khi bấm nguyên tử" hidden></div>
+          <button type="button" class="btn sm" id="ptAdd" aria-expanded="false" hidden>Thêm từ danh sách</button>
+          <button type="button" class="btn sm" id="ptLP" aria-pressed="false" title="Cặp electron không liên kết">Cặp electron</button>
           <button type="button" class="btn sm" id="ptSpin" aria-pressed="false">Tự xoay</button>
           <button type="button" class="btn sm" id="ptReset">Đặt lại góc nhìn</button>
           <button type="button" class="btn sm" id="ptClear">Bỏ chọn</button>
           <button type="button" class="btn sm" id="ptCT" aria-pressed="false" hidden>Nhãn cis/trans</button>
+          <button type="button" class="btn sm" id="ptSP" aria-pressed="false" hidden>Liên kết σ / π</button>
         </div>
         <div class="pt-bar pt-build" id="ptBuildBar" aria-label="Công cụ dựng" hidden></div>
-        <div class="pt-bar pt-build" id="ptVseprBar" aria-label="Chế độ VSEPR" hidden></div>
         <div class="pt-bar pt-build" id="ptCryBar" aria-label="Tinh thể – phức chất" hidden></div>
-        <div class="pt-stage"><canvas id="ptCv" tabindex="0" aria-label="Mô hình phân tử 3D: kéo để xoay, lăn chuột để phóng to"></canvas></div>
+        <div class="pt-stage"><canvas id="ptCv" tabindex="0" aria-label="Mô hình phân tử 3D: kéo để xoay, lăn chuột để phóng to"></canvas>
+          <div class="pt-empty" id="ptEmpty" hidden><b>Khung đang trống</b><p></p><button type="button" class="btn sm" id="ptAdd1">Thêm từ danh sách</button></div></div>
         <p class="pt-hint">Kéo để xoay · lăn chuột hoặc chụm hai ngón để phóng to · Shift + kéo hoặc kéo hai ngón để dời · bấm nguyên tử để chọn (2, 3, 4 nguyên tử: độ dài, góc, góc nhị diện) · Esc bỏ chọn.</p>
         <div class="pt-out">
           <button type="button" class="btn sm" id="ptPng">Tải PNG</button>

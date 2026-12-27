@@ -43,6 +43,8 @@ function roots(g,a,b,tol){
 function uerr(m){ const e=new Error(m); e.user=true; return e; }
 const defs={v:{},f:{}};
 let angDeg=false;
+/* biến đang xét (ẩn của solve, biến của diff, integral, lim; x, y, t khi vẽ đồ thị): không thay bằng giá trị đã gán */
+let freeKeep=null; const dval=n=>freeKeep&&freeKeep[n]?undefined:defs.v[n];
 /* ---------- Phân số chính xác (BigInt) ---------- */
 const babs=a=>a<0n?-a:a;
 function bgcd(a,b){ a=babs(a); b=babs(b); while(b){ const t=a%b; a=b; b=t; } return a; }
@@ -67,25 +69,33 @@ const Nn=q=>({t:'n',q:q}), Ni=i=>({t:'n',q:qm(i)}), Nf=v=>({t:'f',v:v}), Nv=n=>(
 const CONSTV={pi:Math.PI,e:Math.E,inf:Infinity};
 /* ---------- Dấu phẩy thập phân ----------
    Chỉ ở giao diện mới. "2,5" là số thập phân khi: đứng ngoài mọi ngoặc; trong ngoặc có dấu ";" ngăn đối số; hoặc trong hàm chỉ có một đối số (sqrt(2,25)).
+   Cũng là số thập phân: log(0,01) (cơ số 0 vô nghĩa), round(2,5), hàm tự đặt một biến f(0,5), vế của phương trình solve(1/x<0,01), phép tính trong ngoặc (0,5+1,5).
    Các trường hợp còn lại ([1,2,3], (1,2), max(1,5)) vẫn là dấu ngăn cách như trước; decAmb = true để nhắc người dùng. */
-const DEC1=new Set('sqrt cbrt exp ln sin cos tan cot asin acos atan arcsin arccos arctan sinh cosh tanh abs approx tofrac floor ceil int frac todms factor simplify expand isprime sign'.split(' ')); let decAmb=false;
+const DEC1=new Set('sqrt cbrt exp ln sin cos tan cot asin acos atan arcsin arccos arctan sinh cosh tanh abs approx tofrac floor ceil int frac todms factor simplify expand isprime sign lg tg cotg arctg arccot arccotg acot factorial'.split(' ')); let decAmb=false;
+const decRel=/[<>=≤≥≠]/, DECSOLVE=/^(solve|zeros|nsolve|rewrite|exchange|getleft|getright)$/;
+/* dấu phẩy sát hai chữ số ở vị trí i trong ngoặc s[a..b) của hàm fr.f: có phải dấu thập phân không */
+function decOne(s,fr,a,b){ const body=s.slice(a,b), f=fr.f, tight=fr.c; if(/\d\.\d/.test(body)) return ()=>false;
+  if(f==='log') return i=>/(^|[^\d.])0$/.test(s.slice(a,i)); if(f==='round') return ()=>true; if(fr.raw&&defs.f[fr.raw]&&defs.f[fr.raw].params.length===1) return ()=>true;
+  if(DECSOLVE.test(f)) return i=>{ const l=s.slice(a,i).split(',').pop(), r=s.slice(i+1,b).split(',')[0]; return !(decRel.test(l)&&decRel.test(r)); };
+  if(!f&&fr.par&&fr.n===tight.length&&/[\d)]\s*[-+*\/^×÷·−:]/.test(body)&&(tight.length>1||fr.op)) return ()=>true; return ()=>false; }
 function decNorm(src){ const s=String(src); decAmb=false; if(s.indexOf(',')<0) return s; const out=s.split(''), st=[{f:'',c:[],semi:false,top:true}];
-  const end=fr=>{ const tight=fr.c; if(!tight.length) return; if(fr.top||fr.semi||DEC1.has(fr.f)||(fr.f==='invnormcdf'&&fr.n===1)){ let last=-9; tight.forEach(i=>{ const run=/^\d+/.exec(s.slice(i+1))[0]; if(last===i) return; out[i]='.'; last=i+1+run.length; }); } else decAmb=true; };
+  const end=(fr,z)=>{ const tight=fr.c; if(!tight.length) return; const all=fr.top||fr.semi||DEC1.has(fr.f)||(fr.f==='invnormcdf'&&fr.n===1), one=all?null:decOne(s,fr,fr.a,z), yes=all?tight:tight.filter(one); if(yes.length<tight.length) decAmb=true; if(yes.length){ let last=-9; yes.forEach(i=>{ const run=/^\d+/.exec(s.slice(i+1))[0]; if(last===i) return; out[i]='.'; last=i+1+run.length; }); } };
   for(let i=0;i<s.length;i++){ const ch=s[i];
-    if(ch==='('||ch==='['||ch==='{'){ const m=ch==='('?/([A-Za-z][A-Za-z0-9_]*)\s*$/.exec(s.slice(0,i)):null; st.push({f:m?m[1].toLowerCase():'',c:[],semi:false}); }
-    else if(ch===')'||ch===']'||ch==='}'){ if(st.length>1) end(st.pop()); }
+    if(ch==='('||ch==='['||ch==='{'){ const m=ch==='('?/([A-Za-z][A-Za-z0-9_]*)\s*$/.exec(s.slice(0,i)):null; st.push({f:m?m[1].toLowerCase():'',raw:m?m[1]:'',par:ch==='(',a:i+1,c:[],semi:false}); }
+    else if(ch===')'||ch===']'||ch==='}'){ if(st.length>1) end(st.pop(),i); }
     else if(ch===';') st[st.length-1].semi=true;
     else if(ch===','&&(st[st.length-1].n=(st[st.length-1].n||0)+1)&&/\d/.test(s[i+1]||'')&&/(^|[^A-Za-z0-9_.])\d+$/.test(s.slice(0,i))) st[st.length-1].c.push(i); }
-  while(st.length) end(st.pop()); return out.join(''); }
+  while(st.length) end(st.pop(),s.length); return out.join(''); }
 /* ---------- Tách từ ---------- */
 function lex(src){
-  let s=String(src).replace(/−|–/g,'-').replace(/×|·|⋅/g,'*').replace(/÷/g,'/').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/≠/g,'!=').replace(/π/g,' pi ').replace(/∞/g,' inf ').replace(/√/g,' sqrt ').replace(/²/g,'^2').replace(/³/g,'^3').replace(/;/g,',').replace(/∫/g,' integral ').replace(/Σ/g,' sum ').replace(/Π/g,' product ');
-  const out=[], re=/\s*(?:(\d+(?:\.\d+)?(?:[eE][-+]?\d+)?|\.\d+)|([A-Za-z_][A-Za-z0-9_]*)|(<=|>=|!=|:=|[-+*\/^!()\[\]{},=<>|]))/y; let m, pos=0;
+  let s=String(src).replace(/−|–/g,'-').replace(/×|·|⋅/g,'*').replace(/÷/g,'/').replace(/:(?!=)/g,'/').replace(/(^|[^\w.,])(\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?![\w])/g,(m,a,b)=>a+b.replace(/\D/g,'')).replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/≠/g,'!=').replace(/π/g,' pi ').replace(/∞/g,' inf ').replace(/√/g,' sqrt ').replace(/²/g,'^2').replace(/³/g,'^3').replace(/;/g,',').replace(/∫/g,' integral ').replace(/Σ/g,' sum ').replace(/Π/g,' product ');
+  const out=[], re=/\s*(?:(\d+(?:\.\d+)?(?:[eE][-+]?\d+)?|\.\d+)|([A-Za-z_][A-Za-z0-9_]*)|(<=|>=|!=|:=|[-+*\/^!%()\[\]{},=<>|]))/y; let m, pos=0;
   while(pos<s.length){ re.lastIndex=pos; m=re.exec(s); if(!m){ if(/^\s*$/.test(s.slice(pos))) break; throw uerr('Ký tự không hợp lệ: "'+s.slice(pos).trim()[0]+'"'); }
-    pos=re.lastIndex; if(m[1]!==undefined) out.push({k:'num',v:m[1][0]==='.'?'0'+m[1]:m[1]}); else if(m[2]!==undefined) out.push({k:'id',v:m[2]}); else out.push({k:'op',v:m[3]}); }
+    pos=re.lastIndex; if(m[1]!==undefined&&/^\.\d/.test(s.slice(pos))&&m[1].indexOf('.')>=0) throw uerr('Số "'+m[1].replace('.',',')+(/^\.\d+/.exec(s.slice(pos))[0]).replace('.',',')+'" có hai dấu thập phân. Số lớn viết liền hoặc cách nhóm ba chữ số, ví dụ 1000000 hoặc 1 000 000.'); if(m[1]!==undefined) out.push({k:'num',v:m[1][0]==='.'?'0'+m[1]:m[1]}); else if(m[2]!==undefined) out.push({k:'id',v:m[2]}); else out.push({k:'op',v:m[3]}); }
   return out;
 }
 /* ---------- Phân tích cú pháp ---------- */
+const SGKF={C:['ncr',2],A:['npr',2],P:['factorial',1]}; /* kí hiệu tổ hợp, chỉnh hợp, hoán vị trong SGK: C(n; k), A(n; k), P(n) */
 const FNAMES=new Set(); /* tên hàm và lệnh đã biết (viết thường), điền ở phần lệnh */
 const CANON={};          /* bí danh viết thường -> tên chuẩn */
 const GREEKN={alpha:1,beta:1,gamma:1,delta:1,theta:1,lambda:1,mu:1,sigma:1,phi:1,omega:1,pi:1,inf:1,infinity:1,oo:1};
@@ -101,7 +111,7 @@ function parse(src,opt){
   function mul(){ let l=unary(); for(;;){ if(eat('*')) l=Nb('*',l,unary()); else if(eat('/')) l=Nb('/',l,unary()); else if(startsPrimary()) l=Nb('*',l,pow()); else return l; } }
   function unary(){ if(eat('-')) return Ng(unary()); if(eat('+')) return unary(); return pow(); }
   function pow(){ const b=post(); if(eat('^')){ const e=unary(); return Nb('^',b,e); } return b; }
-  function post(){ let e=prim(); while(eat('!')) e=Nc('factorial',[e]); return e; }
+  function post(){ let e=prim(); for(;;){ if(eat('!')) e=Nc('factorial',[e]); else if(eat('%')) e=Nb('/',e,Ni(100)); else return e; } }
   function prim(){
     const t=peek(); if(!t) throw uerr('Biểu thức chưa hoàn chỉnh.');
     if(t.k==='num'){ p++; const n=Nn(qdec(t.v)); if(t.v.indexOf('.')>=0&&!/[eE]/.test(t.v)) n.dec=t.v; return n; }
@@ -117,9 +127,10 @@ function parse(src,opt){
     if(lc==='infinity'||lc==='oo'||lc==='inf') return Nv('inf');
     const fn=fnName(id);
     if(fn&&isOp('(')){ p++; return Nc(fn,args(')')); }
+    if(isOp('(')&&!opt.calls&&SGKF[id]&&defs.v[id]===undefined){ const p0=p; p++; const a=args(')'); if(a.length===SGKF[id][1]&&(id!=='P'||freeVars(a[0]).size===0||a[0].t==='v'&&a[0].n==='n')) return Nc(SGKF[id][0],a); p=p0; }
     if(fn&&/^(sqrt|sin|cos|tan|cot|ln|log)$/.test(fn)&&startsPrimary()) return Nc(fn,[unaryArg()]);
     if(isOp('(')&&opt.calls&&opt.calls.indexOf(id)>=0){ p++; return Nc(id,args(')')); }
-    if(!fn&&defs.v[id]===undefined){ const mm=id.match(/^(sqrt|sin|cos|tan|cot|ln|log)([A-Za-z0-9]+)$/i); if(mm){ let inner; try{ inner=parse(mm[2],opt); }catch(e){ inner=null; } if(inner) return Nc(mm[1].toLowerCase(),[inner]); } }
+    if(!fn&&defs.v[id]===undefined){ const mm=id.match(/^(sqrt|sin|cos|tan|cot|ln|log|lg)([A-Za-z0-9]+)$/i); if(mm){ let inner; try{ inner=parse(mm[2],opt); }catch(e){ inner=null; } if(inner) return Nc(mm[1].toLowerCase().replace(/^lg$/,'log'),[inner]); } }
     if(id.length===1||defs.v[id]!==undefined||GREEKN[lc]||/[0-9_]/.test(id)||(opt.keep&&opt.keep.indexOf(id)>=0)) return Nv(lc==='pi'?'pi':id);
     if(fn) throw uerr('Lệnh "'+id+'" cần có ngoặc đơn, ví dụ '+id+'(...).');
     /* nhiều chữ cái liền nhau: hiểu là tích các biến, ví dụ xy = x·y */
@@ -165,6 +176,7 @@ function surdAST(p,r,m){ /* p + r·√m với p, r hữu tỉ, m nguyên không 
   const D=p.d*r.d/bgcd(p.d,r.d), P=p.n*(D/p.d), R=r.n*(D/r.d), g=bgcd(bgcd(P,R),D)||1n, P2=P/g, R2=R/g, D2=D/g, rt=Nc('sqrt',[Ni(m)]);
   const aR=babs(R2), term=aR===1n?rt:Nb('*',Ni(aR),rt);
   let num=P2===0n?(R2<0n?Ng(term):term):(R2<0n?Nb('-',Ni(P2),term):Nb('+',Ni(P2),term));
+  if(P2===0n&&R2<0n&&D2!==1n) return Ng(Nb('/',term,Ni(D2)));
   return D2===1n?num:Nb('/',num,Ni(D2));
 }
 function surdOf(q){ if(q.n<=0n) return null; const sf=sqfree(q.n*q.d); if(!sf) return null; if(sf.m===1n) return qm(sf.k,q.d); return {ast:surdAST(Q0,qm(sf.k,q.d),sf.m),f:Math.sqrt(qnum(q))}; }
@@ -174,7 +186,7 @@ function ev(a,env){
   switch(a.t){
     case 'n': return a.q;
     case 'f': return a.v;
-    case 'v': { if(env&&Object.prototype.hasOwnProperty.call(env,a.n)) return env[a.n]; if(defs.v[a.n]!==undefined) return defs.v[a.n]; if(a.n in CONSTV) return CONSTV[a.n]; const e=new Error('Biến '+a.n+' chưa có giá trị.'); e.free=a.n; throw e; }
+    case 'v': { if(env&&Object.prototype.hasOwnProperty.call(env,a.n)) return env[a.n]; { const dv=dval(a.n); if(dv!==undefined) return dv; } if(a.n in CONSTV) return CONSTV[a.n]; const e=new Error('Biến '+a.n+' chưa có giá trị.'); e.free=a.n; throw e; }
     case 'neg': { const v=ev(a.e,env); return isL(v)?vmul(QM1,v):isQ(v)?qneg(v):-toF(v); }
     case 'b': { const l=ev(a.l,env), r=ev(a.r,env); return a.op==='+'?vadd(l,r):a.op==='-'?vadd(l,r,true):a.op==='*'?vmul(l,r):a.op==='/'?vdiv(l,r):vpow(l,r); }
     case 'c': {
@@ -193,7 +205,7 @@ function ev(a,env){
 function freeVars(a,bound,out){
   out=out||new Set(); bound=bound||{};
   switch(a.t){
-    case 'v': if(!bound[a.n]&&defs.v[a.n]===undefined&&!(a.n in CONSTV)) out.add(a.n); break;
+    case 'v': if(!bound[a.n]&&dval(a.n)===undefined&&!(a.n in CONSTV)) out.add(a.n); break;
     case 'neg': freeVars(a.e,bound,out); break;
     case 'b': case 'r': freeVars(a.l,bound,out); freeVars(a.r,bound,out); break;
     case 'l': a.a.forEach(x=>freeVars(x,bound,out)); break;
@@ -224,22 +236,24 @@ function inlineDefs(a,depth){
     case 'r': return Nr(a.op,inlineDefs(a.l,depth),inlineDefs(a.r,depth));
     case 'l': { const r=Nl(a.a.map(x=>inlineDefs(x,depth))); if(a.vec) r.vec=true; return r; }
     case 'c': { const ar=a.a.map(x=>inlineDefs(x,depth)), d=defs.f[a.n]; if(d&&ar.length===d.params.length){ const m={}; d.params.forEach((pn,i)=>{ m[pn]=ar[i]; }); return inlineDefs(substAST(d.body,m),depth+1); } return Nc(a.n,ar); }
-    case 'v': { const v=defs.v[a.n]; if(v!==undefined) return valAST(v); return a; }
+    case 'v': { const v=dval(a.n); if(v!==undefined) return valAST(v); return a; }
   }
   return a;
 }
 /* ---------- Biên dịch nhanh sang hàm số thực ---------- */
+/* số mũ hữu tỉ viết bằng chữ số: 1/3, −2/3, 0,2 … (null nếu là biểu thức khác) */
+function litQ(a){ if(a.t==='n') return a.q; if(a.t==='neg'){ const q=litQ(a.e); return q&&qneg(q); } if(a.t==='b'&&a.op==='/'){ const p=litQ(a.l), q=litQ(a.r); return p&&q&&q.n!==0n?qdiv(p,q):null; } return null; }
 function compileF(ast,vars){
   const idx={}; vars.forEach((v,i)=>{ idx[v]=i; });
   function c(a,loc){
     switch(a.t){
       case 'n': { const v=qnum(a.q); return ()=>v; }
       case 'f': { const v=a.v; return ()=>v; }
-      case 'v': { if(loc&&loc[a.n]) return loc[a.n]; if(a.n in idx){ const i=idx[a.n]; return X=>X[i]; } if(defs.v[a.n]!==undefined){ const v=toF(defs.v[a.n]); return ()=>v; } if(a.n in CONSTV){ const v=CONSTV[a.n]; return ()=>v; } throw uerr('Biến "'+a.n+'" chưa có giá trị.'); }
+      case 'v': { if(loc&&loc[a.n]) return loc[a.n]; if(a.n in idx){ const i=idx[a.n]; return X=>X[i]; } if(dval(a.n)!==undefined){ const v=toF(dval(a.n)); return ()=>v; } if(a.n in CONSTV){ const v=CONSTV[a.n]; return ()=>v; } throw uerr('Biến "'+a.n+'" chưa có giá trị.'); }
       case 'neg': { const f=c(a.e,loc); return X=>-f(X); }
       case 'b': { const l=c(a.l,loc), r=c(a.r,loc);
         if(a.op==='+') return X=>l(X)+r(X); if(a.op==='-') return X=>l(X)-r(X); if(a.op==='*') return X=>l(X)*r(X); if(a.op==='/') return X=>l(X)/r(X);
-        if(a.r.t==='n'&&!qint(a.r.q)&&a.r.q.d%2n===1n){ const pn=Number(a.r.q.n), qd=Number(a.r.q.d); return X=>{ const b=l(X); return b<0?Math.pow(-Math.pow(-b,1/qd),pn):Math.pow(b,pn/qd); }; }
+        const lq=litQ(a.r); if(lq&&!qint(lq)&&lq.d%2n===1n){ const pn=Number(lq.n), qd=Number(lq.d); /* căn bậc lẻ của số âm: (−8)^(1/3) = −2 */ return X=>{ const b=l(X); return b<0?Math.pow(-Math.pow(-b,1/qd),pn):Math.pow(b,pn/qd); }; }
         return X=>Math.pow(l(X),r(X)); }
       case 'c': { const d=defs.f[a.n];
         if(d){ if(a.a.length!==d.params.length) throw uerr('Hàm '+a.n+' cần '+d.params.length+' đối số.'); const ar=a.a.map(x=>c(x,loc)), l2={}; d.params.forEach((pn,i)=>{ l2[pn]=ar[i]; }); return c(d.body,l2); }
@@ -267,7 +281,7 @@ function ppow(a,n){ if(n>120) throw uerr('Số mũ quá lớn để khai triển
 function polyOf(a){
   switch(a.t){
     case 'n': return pconst(a.q);
-    case 'v': { const v=defs.v[a.n]; if(v!==undefined) return isQ(v)?pconst(v):null; if(a.n in CONSTV) return null; return pvar(a.n); }
+    case 'v': { const v=dval(a.n); if(v!==undefined) return isQ(v)?pconst(v):null; if(a.n in CONSTV) return null; return pvar(a.n); }
     case 'neg': { const p=polyOf(a.e); return p&&padd(new Map(),p,true); }
     case 'b': { const l=polyOf(a.l); if(!l) return null;
       if(a.op==='^'){ let k; try{ k=ev(a.r,{}); }catch(e){ return null; } if(!isQ(k)||!qint(k)||k.n<0n||k.n>120n) return null; return ppow(l,Number(k.n)); }
@@ -314,10 +328,12 @@ function rationalRoots(c){ /* trả về {roots:[Q...] (kể cả bội), rest: 
     while(c.length>1&&ueval(c,r).n===0n){ roots.push(r); c=udivmod(c,[qneg(r),Q1]).q; } if(c.length<2) break; }
   return {roots:roots,rest:c};
 }
+/* nghiệm thực của đa thức không có nghiệm bội: chia trục số theo nghiệm của đạo hàm rồi chia đôi, không bỏ sót nghiệm sát nhau */
 function realRootsNum(c){ c=utrim(c); const n=c.length-1; if(n<1) return []; const lead=Math.abs(qnum(c[n])); let B=0; for(let i=0;i<n;i++) B=Math.max(B,Math.abs(qnum(c[i]))/lead); B=1+B;
-  const f=x=>uevalF(c,x), out=[], N=6000; let px=-B, py=f(px);
-  for(let i=1;i<=N;i++){ const x=-B+2*B*i/N, y=f(x); if(py===0) out.push(px); else if(py*y<0){ let lo=px,hi=x,fl=py; for(let k=0;k<80;k++){ const m=(lo+hi)/2,fm=f(m); if(fl*fm<=0) hi=m; else { lo=m; fl=fm; } } out.push((lo+hi)/2); } px=x; py=y; }
-  return out; }
+  const rec=(p,k)=>{ if(k===1) return [-p[0]/p[1]]; const f=x=>{ let r=0; for(let i=k;i>=0;i--) r=r*x+p[i]; return r; }, d=p.slice(1).map((q,i)=>q*(i+1)), cut=[-B].concat(rec(d,k-1).filter(x=>x>-B&&x<B),[B]), out=[];
+    for(let i=1;i<cut.length;i++){ let lo=cut[i-1], hi=cut[i], fl=f(lo), fh=f(hi); if(fl===0){ out.push(lo); continue; } if(fl*fh>0||fh===0&&i<cut.length-1) continue; for(let j=0;j<200&&hi-lo>1e-16*Math.max(1,Math.abs(lo));j++){ const m=(lo+hi)/2; if(m===lo||m===hi) break; const fm=f(m); if(fm===0){ lo=hi=m; break; } if(fl*fm<0) hi=m; else { lo=m; fl=fm; } } out.push((lo+hi)/2); }
+    return out; };
+  return rec(c.map(q=>qnum(q)/lead),n); }
 function quadRoots(a,b,c){ /* nghiệm thực của ax²+bx+c: mảng {ast,f} */
   const D=qsub(qmul(b,b),qmul(qm(4),qmul(a,c))), two=qmul(qm(2),a), p=qdiv(qneg(b),two);
   if(D.n<0n) return {D:D,roots:[]};
@@ -332,11 +348,44 @@ function quadRoots(a,b,c){ /* nghiệm thực của ax²+bx+c: mảng {ast,f} */
 function polyRoots(c){
   const rr=rationalRoots(c), out=[], seen=new Set();
   rr.roots.forEach(q=>{ const k=q.n+'/'+q.d; if(!seen.has(k)){ seen.add(k); out.push({ast:Nn(q),f:qnum(q),q:q,exact:true}); } });
-  const rest=utrim(rr.rest), d=rest.length-1; let approx=false;
+  let rest=utrim(rr.rest); if(rest.length>4){ const g=ugcd(rest,uderiv(rest)); if(g.length>1) rest=udivmod(rest,g).q; } /* bỏ bội: (x² − 3)² có cùng tập nghiệm với x² − 3 */
+  const d=rest.length-1; let approx=false;
   if(d===2) quadRoots(rest[2],rest[1],rest[0]).roots.forEach(r=>{ r.exact=r.ast.t!=='f'; if(!r.exact) approx=true; out.push(r); });
+  else if(d===4&&rest[1].n===0n&&rest[3].n===0n){ quadRoots(rest[4],rest[2],rest[0]).roots.forEach(t=>{ if(t.f<0) return; const s=sqrtSurd(t.ast); [Ng(s),s].forEach((z,i)=>{ const v=(i?1:-1)*Math.sqrt(t.f); out.push({ast:i?s:(srdAST(srdOf(z))||z),f:v,exact:t.ast.t!=='f'}); if(t.ast.t==='f') approx=true; }); }); }
   else if(d>2){ realRootsNum(rest).forEach(v=>{ out.push({ast:Nf(v),f:v,exact:false}); approx=true; }); }
   out.sort((a,b)=>a.f-b.f); return {roots:out,approx:approx,rest:rest};
 }
+/* ---------- Số dạng r₀ + r₁√m₁ + r₂√m₂ + … (trục căn thức ở mẫu) ---------- */
+function srdMul(a,b){ if(a.size*b.size>64) return null; const m=new Map(); for(const [x,p] of a) for(const [y,q] of b){ const g=bgcd(x,y), k=x/g*(y/g), c=qmul(qmul(p,q),qm(g)), n=qadd(m.get(k)||Q0,c); if(n.n===0n) m.delete(k); else m.set(k,n); } return m; }
+const srdAdd=(a,b,s)=>{ const m=new Map(a); b.forEach((q,k)=>{ const n=qadd(m.get(k)||Q0,s<0?qneg(q):q); if(n.n===0n) m.delete(k); else m.set(k,n); }); return m; };
+function srdInv(d){ let num=new Map([[1n,Q1]]); if(!d.size) throw uerr('Phép chia cho 0.');
+  for(let t=0;t<8;t++){ const k=Array.from(d.keys()).find(x=>x!==1n); if(k===undefined) break; let p=k; for(let i=2n;i*i<=k;i++) if(k%i===0n){ p=i; break; } const cj=new Map(); d.forEach((q,m)=>cj.set(m,m%p===0n?qneg(q):q)); num=srdMul(num,cj); d=srdMul(d,cj); if(!num||!d||!d.size) return null; }
+  if(d.size!==1||!d.has(1n)) return null; const c=qdiv(Q1,d.get(1n)); return srdMul(num,new Map([[1n,c]])); }
+function srdOf(a){ const K=q=>q.n===0n?new Map():new Map([[1n,q]]);
+  switch(a.t){ case 'n': return K(a.q); case 'neg': { const e=srdOf(a.e); return e&&srdAdd(new Map(),e,-1); }
+    case 'v': { const v=dval(a.n); return v===undefined?null:isQ(v)?K(v):isS(v)?srdOf(v.ast):null; }
+    case 'b': { if(a.op==='^'){ let k=null; try{ k=ev(a.r,{}); }catch(e){} if(!isQ(k)) return null; const l=srdOf(a.l); if(!l) return null; if(k.d===2n&&l.size<=1&&(!l.size||l.has(1n))) return k.n===1n||k.n===-1n?srdOf(k.n>0n?Nc('sqrt',[Nn(l.get(1n)||Q0)]):Nb('/',Ni(1),Nc('sqrt',[Nn(l.get(1n)||Q0)]))):null; if(k.d!==1n||babs(k.n)>12n) return null; let r=K(Q1); for(let i=0n;i<babs(k.n);i++){ r=srdMul(r,l); if(!r) return null; } return k.n<0n?srdInv(r):r; }
+      const l=srdOf(a.l), r=l&&srdOf(a.r); if(!r) return null; if(a.op==='+') return srdAdd(l,r,1); if(a.op==='-') return srdAdd(l,r,-1); if(a.op==='*') return srdMul(l,r); if(a.op==='/'){ const i=srdInv(r); return i&&srdMul(l,i); } return null; }
+    case 'c': { if(LAZY[a.n]||defs.f[a.n]||a.a.some(x=>freeVars(x).size)) return null; if(a.n==='sqrt'&&a.a.length===1){ const u=srdOf(a.a[0]); if(!u) return null; if(u.size>1||(u.size&&!u.has(1n))){ const s=sqrtSurd(srdAST(u)); return s.t==='c'&&s.n==='sqrt'?null:srdOf(s); } } try{ const v=ev(a,{}); return isQ(v)?K(v):isS(v)&&v.ast.t!=='ml'&&v.ast.t!=='r'&&(v.ast.t!=='c'||jkey(v.ast)!==jkey(a)||a.n==='sqrt')?(v.ast.t==='c'&&v.ast.n==='sqrt'&&v.ast.a[0].t==='n'?new Map([[v.ast.a[0].q.n,Q1]]):srdOf(v.ast)):null; }catch(e){ return null; } } }
+  return null; }
+function srdAST(m){ if(!m) return null; if(!m.size) return Ni(0); let D=1n; const ks=Array.from(m.keys()).sort((a,b)=>a<b?-1:1); ks.forEach(k=>{ const d=m.get(k).d; D=D*d/bgcd(D,d); }); let num=null;
+  ks.sort((a,b)=>(m.get(a).n<0n?1:0)-(m.get(b).n<0n?1:0)||(a<b?-1:1)); if(ks.every(k=>m.get(k).n<0n)&&D===1n&&ks.length>1){ let r=null; ks.forEach(k=>{ const t=srdAST(new Map([[k,qneg(m.get(k))]])); r=r?Nb('-',r,t):Ng(t); }); return r; } if(ks.every(k=>m.get(k).n<0n)){ const p=new Map(); m.forEach((q,k)=>p.set(k,qneg(q))); return Ng(srdAST(p)); }
+  ks.forEach(k=>{ const q=m.get(k), c=babs(q.n*(D/q.d)), rt=k===1n?Ni(c):c===1n?Nc('sqrt',[Ni(k)]):Nb('*',Ni(c),Nc('sqrt',[Ni(k)])); num=num?Nb(q.n<0n?'-':'+',num,rt):rt; });
+  return D===1n?num:Nb('/',num,Ni(D)); }
+/* √(p + q√m) = √((p+s)/2) ± √((p−s)/2) khi p² − q²m = s² */
+function sqrtSurd(ast){ const m=srdOf(ast), raw=Nc('sqrt',[ast]); if(!m) return raw; if(!m.size) return Ni(0); if(m.size===1&&m.has(1n)){ const v=m.get(1n); return v.n<0n?raw:valAST(sqrtV(v)); }
+  const k=Array.from(m.keys()).find(x=>x!==1n); if(m.size===2&&m.has(1n)){ const p=m.get(1n), q=m.get(k), d=qsub(qmul(p,p),qmul(qmul(q,q),qm(k))), s=d.n>=0n?qroot(d,2n):null;
+    if(s&&p.n>0n){ const A=srdOf(Nc('sqrt',[Nn(qdiv(qadd(p,s),qm(2)))])), B=srdOf(Nc('sqrt',[Nn(qdiv(qsub(p,s),qm(2)))])); if(A&&B) return srdAST(srdAdd(A,B,q.n<0n?-1:1)); } }
+  return raw; }
+/* tổng lôgarit cùng cơ số của các số dương: ln 2 + ln 3 = ln 6 */
+function logSum(a){ const g=[]; let k0=Q0, n=0, ok=true;
+  const col=(x,s)=>{ if(!ok) return; if(x.t==='b'&&(x.op==='+'||x.op==='-')){ col(x.l,s); col(x.r,x.op==='-'?-s:s); return; } const z=coefOf(x), c=s<0?qneg(z.c):z.c; if(!z.r){ k0=qadd(k0,c); return; } const r=z.r; let u=null, b=null; if(r.t==='c'&&!defs.f[r.n]){ if(r.n==='ln'&&r.a.length===1){ u=r.a[0]; b='e'; } else if((r.n==='log'||r.n==='log10')&&r.a.length===1){ u=r.a[0]; b=''; } else if(r.n==='log'&&r.a.length===2){ u=r.a[1]; b=r.a[0]; } }
+    let q=null; try{ q=u&&ev(u,{}); }catch(e){} if(!isQ(q)||q.n<=0n||!qint(c)||babs(c.n)>40n){ ok=false; return; } n++; const key=typeof b==='string'?b:jkey(b), h=g.find(t=>t.k===key); if(h) h.v=qmul(h.v,qpow(q,c.n)); else g.push({k:key,b:b,v:qpow(q,c.n)}); };
+  try{ col(a,1); }catch(e){ return null; } if(!ok||n<2) return null; let res=null; const put=(neg,t)=>{ res=res?Nb(neg?'-':'+',res,t):neg?Ng(t):t; };
+  g.forEach(t=>{ if(t.v.n===t.v.d) return; const mk=v=>t.b==='e'?Nc('ln',[Nn(v)]):t.b===''?Nc('log',[Nn(v)]):Nc('log',[t.b,Nn(v)]), e=t.b==='e'?null:ev(mk(t.v),{}); if(isQ(e)){ k0=qadd(k0,e); return; } const inv=t.v.n===1n; put(inv,mk(inv?qdiv(Q1,t.v):t.v)); });
+  if(k0.n!==0n||!res) put(k0.n<0n,Nn(qabs(k0))); return res; }
+/* phân số do thư viện đổi từ số gần đúng (mẫu, tử quá lớn): không phải kết quả đúng */
+const junkQ=a=>{ switch(a.t){ case 'n': return a.q.d>1000000n||babs(a.q.n)>10n**12n; case 'f': return true; case 'neg': return junkQ(a.e); case 'b': case 'r': return junkQ(a.l)||junkQ(a.r); case 'l': case 'c': return a.a.some(junkQ); } return false; };
 /* ---------- Rút gọn cấu trúc ---------- */
 const jkey=a=>JSON.stringify(a,(k,v)=>typeof v==='bigint'?v.toString()+'n':v);
 const isNum=a=>a.t==='n', isZero=a=>a.t==='n'&&a.q.n===0n, isOne=a=>a.t==='n'&&a.q.n===1n&&a.q.d===1n;
@@ -435,6 +484,7 @@ function dAST(a,x){
         case 'asin': return Nb('/',du,Nc('sqrt',[Nb('-',Ni(1),sq(u))]));
         case 'acos': return Ng(Nb('/',du,Nc('sqrt',[Nb('-',Ni(1),sq(u))])));
         case 'atan': return Nb('/',du,Nb('+',Ni(1),sq(u)));
+        case 'acot': return Ng(Nb('/',du,Nb('+',Ni(1),sq(u))));
         case 'sinh': return M(Nc('cosh',[u]),du);
         case 'cosh': return M(Nc('sinh',[u]),du);
         case 'tanh': return Nb('/',du,sq(Nc('cosh',[u])));
@@ -498,7 +548,7 @@ function mlFactors(f){
   if(!f.length) return [mn('1'),4]; if(f.length===1) return ML(f[0]);
   let h='', prevP=0, prevNum=false;
   f.forEach((x,i)=>{ const r=ML(x); let s=r[0]; const num=x.t==='n'||x.t==='f'; if(r[1]<2||x.t==='neg'||(num&&r[1]<2.8)) s=mpar(s);
-    if(i){ h+=(num||prevP===2.6)?mo('·'):(prevNum&&x.t==='b'&&x.op==='^'&&(x.l.t==='n'||x.l.t==='f'))?mo('·'):IT; if(r[1]===2.6||(x.t==='c'&&/^(ln|log|sin|cos|tan|cot|asin|acos|atan)$/.test(x.n))) h+=THIN; }
+    if(i){ h+=(num||prevP===2.6)?mo('·'):(prevNum&&x.t==='b'&&x.op==='^'&&(x.l.t==='n'||x.l.t==='f'))?mo('·'):IT; if(r[1]===2.6||(x.t==='c'&&/^(ln|log|sin|cos|tan|cot|asin|acos|atan|acot)$/.test(x.n))) h+=THIN; }
     h+=s; prevP=r[1]; prevNum=num; });
   return [mrow(h),2];
 }
@@ -556,7 +606,7 @@ function ML(a){
         case 'factorial': case 'fact': { const r=ML(A[0]); return [mrow(r[1]<4?mpar(r[0]):r[0],mo('!')),3.5]; }
         case 'exp': return [msup(mi('e'),h0),3];
         case 'ln': case 'sin': case 'cos': case 'tan': case 'cot': case 'sinh': case 'cosh': case 'tanh': if(A.length===1) return applyF(mi(n),A[0]); break;
-        case 'asin': case 'acos': case 'atan': if(A.length===1) return applyF(mi('arc'+n.slice(1)),A[0]); break;
+        case 'asin': case 'acos': case 'atan': case 'acot': if(A.length===1) return applyF(mi('arc'+n.slice(1)),A[0]); break;
         case 'log': if(A.length===1) return applyF(mi('log'),A[0]); if(A.length===2) return applyF(msub(mi('log'),h0),A[1]); break;
         case 'log10': if(A.length===1) return applyF(mi('log'),A[0]); break;
         case 'ncr': if(A.length===2) return ['<msubsup><mi>C</mi>'+mrow(h0)+mrow(ML(A[1])[0])+'</msubsup>',4]; break;
@@ -567,7 +617,7 @@ function ML(a){
         case 'limit': if(A.length===3&&A[1].t==='v') return [mlLim(A[1].n,ML(A[2])[0],A[0]),2.6]; break;
         case 'sum': case 'product': if(A.length===4&&A[1].t==='v') return [mlBig(n==='sum'?'∑':'∏',A[1].n,ML(A[2])[0],ML(A[3])[0],A[0]),1.5]; break;
       }
-      const nm=(CMDLAB[n]||n); return [mrow(n.length===1?mi(n):'<mi mathvariant="normal">'+XE(nm)+'</mi>',AF,mpar(A.map(x=>ML(x)[0]).join(mo(',')))),4];
+      const nm=(CMDLAB[n]||n); return [mrow(n.length===1?mi(n):'<mi mathvariant="normal">'+XE(nm)+'</mi>',AF,mpar(A.map(x=>ML(x)[0]).join(mo(';')))),4];
     }
   }
   return [mtext('?'),4];
@@ -615,10 +665,11 @@ function dotV(u,w){ u=vecOf(u); w=vecOf(w); if(u.length!==w.length) throw uerr('
 const asVec=l=>{ l.vec=true; return l; };
 const phi=z=>{ if(z<-9) return 0; if(z>9) return 1; const g=t=>Math.exp(-t*t/2)/Math.sqrt(2*Math.PI); return 0.5+(z>=0?1:-1)*simpson(g,0,Math.abs(z)); };
 const invPhi=p=>{ if(!(p>0&&p<1)) throw uerr('Xác suất phải nằm giữa 0 và 1.'); let lo=-10,hi=10; for(let i=0;i<80;i++){ const m=(lo+hi)/2; if(phi(m)<p) lo=m; else hi=m; } return (lo+hi)/2; };
-function binomPdf(k,n,p){ k=toI(k); n=toI(n); if(k<0n||k>n) return Q0; const c=qm(ncrB(n,k)); if(isQ(p)) return qmul(c,qmul(qpow(p,k),qpow(qsub(Q1,p),n-k))); const f=toF(p); return qnum(c)*Math.pow(f,Number(k))*Math.pow(1-f,Number(n-k)); }
+const chkP=(p,open)=>{ const v=toF(p); if(!(v>=0&&v<=1)||(open&&v===0)) throw uerr('Xác suất p phải từ 0 đến 1.'); }, chkPos=(v,t)=>{ if(!(toF(v)>0)) throw uerr(t+' phải là số dương.'); }, chkN=(n,t)=>{ if(toI(n)<0n) throw uerr(t+' phải là số tự nhiên.'); };
+function binomPdf(k,n,p){ chkP(p); chkN(n,'Số phép thử n'); k=toI(k); n=toI(n); if(k<0n||k>n) return Q0; const c=qm(ncrB(n,k)); if(isQ(p)) return qmul(c,qmul(qpow(p,k),qpow(qsub(Q1,p),n-k))); const f=toF(p); return qnum(c)*Math.pow(f,Number(k))*Math.pow(1-f,Number(n-k)); }
 function rangeSum(lo,hi,f){ let a=toI(lo), b=toI(hi), s=Q0; if(b-a>100000n) throw uerr('Khoảng quá rộng.'); for(let k=a;k<=b;k++) s=vadd(s,f(qm(k))); return s; }
-const poisPdf=(k,lam)=>{ k=Number(toI(k)); const l=toF(lam); if(k<0) return 0; let r=Math.exp(-l); for(let i=1;i<=k;i++) r*=l/i; return r; };
-function hyperPdf(x,n,M,N){ x=toI(x); n=toI(n); M=toI(M); N=toI(N); return qdiv(qm(ncrB(M,x)*ncrB(N-M,n-x)),qm(ncrB(N,n))); }
+const poisPdf=(k,lam)=>{ chkPos(lam,'Tham số λ'); k=Number(toI(k)); const l=toF(lam); if(k<0) return 0; let r=Math.exp(-l); for(let i=1;i<=k;i++) r*=l/i; return r; };
+function hyperPdf(x,n,M,N){ x=toI(x); n=toI(n); M=toI(M); N=toI(N); if(n<0n||M<0n||N<1n||n>N||M>N) throw uerr('Phân phối siêu bội cần 0 ≤ n ≤ N và 0 ≤ M ≤ N.'); if(x<0n||x>n||x>M||n-x>N-M) return Q0; return qdiv(qm(ncrB(M,x)*ncrB(N-M,n-x)),qm(ncrB(N,n))); }
 function fitPoly(xs,ys,deg){ xs=needList(xs,2).map(toQ); ys=needList(ys,2).map(toQ); if(xs.length!==ys.length) throw uerr('Hai danh sách phải cùng độ dài.'); const d=Number(toI(deg)); if(d<1||d>6||xs.length<=d) throw uerr('Bậc không phù hợp với số điểm dữ liệu.');
   const A=[]; for(let i=0;i<=d;i++){ const row=[]; for(let j=0;j<=d;j++) row.push(xs.reduce((s,x)=>qadd(s,qpow(x,BigInt(i+j))),Q0)); row.push(xs.reduce((s,x,k)=>qadd(s,qmul(qpow(x,BigInt(i)),ys[k])),Q0)); A.push(row); }
   const res=rrefQ(A); if(res.rank<=d) throw uerr('Dữ liệu không đủ để xác định đa thức.'); return res.A.map(r=>r[d+1]); }
@@ -628,7 +679,7 @@ const symV=(ast,f)=>({ast:ast,f:f});
 /* ----- hàm số thực (dùng cho đồ thị) ----- */
 Object.assign(FNF,{
   sin:x=>Math.sin(rad(x)), cos:x=>Math.cos(rad(x)), tan:x=>Math.tan(rad(x)), cot:x=>1/Math.tan(rad(x)),
-  asin:x=>unrad(Math.asin(x)), acos:x=>unrad(Math.acos(x)), atan:x=>unrad(Math.atan(x)),
+  asin:x=>unrad(Math.asin(x)), acos:x=>unrad(Math.acos(x)), atan:x=>unrad(Math.atan(x)), acot:x=>unrad(Math.PI/2-Math.atan(x)),
   sinh:Math.sinh, cosh:Math.cosh, tanh:Math.tanh, ln:Math.log, exp:Math.exp, sqrt:Math.sqrt, cbrt:Math.cbrt, abs:Math.abs,
   log:(a,b)=>b===undefined?Math.log10(a):Math.log(b)/Math.log(a), log10:Math.log10, log2:Math.log2,
   root:(x,n)=>x<0&&n%2===1?-Math.pow(-x,1/n):Math.pow(x,1/n),
@@ -658,6 +709,8 @@ function exactArc(name,v){
 }
 ['sin','cos','tan','cot'].forEach(k=>{ FNI[k]=a=>{ if(a.length!==1) throw uerr('Hàm này nhận đúng một đối số.'); if(isL(a[0])) return a[0].map(x=>FNI[k]([x])); const x=rad(toF(a[0])), e=exactTrig(k,x); return e!==undefined?e:FNF[k](toF(a[0])); }; });
 ['asin','acos','atan'].forEach(k=>{ FNI[k]=a=>{ if(a.length!==1) throw uerr('Hàm này nhận đúng một đối số.'); if(isL(a[0])) return a[0].map(x=>FNI[k]([x])); const e=exactArc(k,toF(a[0])); return e!==undefined?e:FNF[k](toF(a[0])); }; });
+FNI.acot=a=>{ if(a.length!==1) throw uerr('Hàm này nhận đúng một đối số.'); const x=toF(a[0]), e=x===0?undefined:exactArc('atan',Math.abs(x)); if(x===0) return exactArc('acos',0); if(e===undefined) return FNF.acot(x); if(angDeg) return x>0?qsub(qm(90),e):qadd(qm(90),e); return exactArc('acos',Math.cos(Math.PI/2-Math.atan(x))); };
+FNAMES.add('acot'); CANON.arccot=CANON.arccotg='acot'; CANON.lg='log'; CANON.arctg='atan'; CANON.tg='tan'; CANON.cotg='cot';
 Object.assign(FNI,{
   sqrt:a=>isL(a[0])?a[0].map(sqrtV):sqrtV(a[0]),
   log:a=>{ if(a.length===2){ if(isQ(a[0])&&isQ(a[1])&&qint(a[0])&&a[0].n>1n&&a[1].n>0n){ let k=0n, v=a[1]; const b=a[0]; while(qcmp(v,Q1)>0&&k<400n){ v=qdiv(v,b); k++; } while(qcmp(v,Q1)<0&&k>-400n){ v=qmul(v,b); k--; } if(v.n===1n&&v.d===1n) return qm(k); } return Math.log(toF(a[1]))/Math.log(toF(a[0])); } if(isQ(a[0])&&a[0].n>0n){ let k=0n, v=a[0]; const b=qm(10); while(qcmp(v,Q1)>0&&k<400n){ v=qdiv(v,b); k++; } while(qcmp(v,Q1)<0&&k>-400n){ v=qmul(v,b); k--; } if(v.n===1n&&v.d===1n) return qm(k); } return Math.log10(toF(a[0])); },
@@ -684,7 +737,7 @@ Object.assign(FNI,{
   prevprime:a=>{ let n=toI(FNI.ceil([a[0]]))-1n; while(n>=2n&&!isPrimeB(n)) n--; if(n<2n) throw uerr('Không có số nguyên tố nào nhỏ hơn.'); return qm(n); },
   primefactors:a=>{ const n=toI(a[0]); if(babs(n)<2n) return qm(n); const r=symV(factAST(n),qnum(qm(n))); r.na=true; return r; },
   factors:a=>factorB(toI(a[0])).map(z=>[qm(z[0]),qm(z[1])]),
-  divisors:a=>{ const d=divisorsBig(toI(a[0]),20000); if(!d) throw uerr('Số có quá nhiều ước hoặc quá lớn.'); return d.map(x=>qm(x)); },
+  divisors:a=>{ if(toI(a[0])===0n) throw uerr('Số 0 có vô số ước.'); const d=divisorsBig(toI(a[0]),20000); if(!d) throw uerr('Số có quá nhiều ước hoặc quá lớn.'); return d.map(x=>qm(x)); },
   divisorcount:a=>qm(factorB(toI(a[0])).reduce((s,z)=>s*(z[1]+1),1)),
   divisorssum:a=>{ const d=divisorsBig(toI(a[0]),20000); if(!d) throw uerr('Số quá lớn.'); return qm(d.reduce((s,x)=>s+x,0n)); },
   tofrac:a=>{ if(isL(a[0])) return a[0].map(x=>FNI.tofrac([x])); if(isQ(a[0])) return a[0]; const q=qfromFloat(toF(a[0]),1e7); if(!q) throw uerr('Không đổi được số này thành phân số đơn giản.'); return q; },
@@ -696,7 +749,7 @@ Object.assign(FNI,{
   min:a=>sortV(flat(a))[0], max:a=>{ const s=sortV(flat(a)); if(!s.length) throw uerr('Danh sách rỗng.'); return s[s.length-1]; },
   mean:a=>{ const l=needList(flat(a)); return allQ(l)?qdiv(qsum(l),qm(l.length)):fsum(l)/l.length; },
   median:a=>medianV(sortV(needList(flat(a)))),
-  mode:a=>{ const l=needList(flat(a)), c=new Map(); l.forEach(x=>{ const k=String(toF(x)); c.set(k,(c.get(k)||{v:x,n:0})); c.get(k).n++; }); const mx=Math.max.apply(null,Array.from(c.values()).map(z=>z.n)); const r=Array.from(c.values()).filter(z=>z.n===mx).map(z=>z.v); return r.length===1?r[0]:sortV(r); },
+  mode:a=>{ const l=needList(flat(a)), c=new Map(); l.forEach(x=>{ const k=String(toF(x)); c.set(k,(c.get(k)||{v:x,n:0})); c.get(k).n++; }); const mx=Math.max.apply(null,Array.from(c.values()).map(z=>z.n)); const r=Array.from(c.values()).filter(z=>z.n===mx).map(z=>z.v); if(r.length>1&&r.length===c.size) return []; /* mọi giá trị cùng tần số: không có mốt */ return r.length===1?r[0]:sortV(r); },
   variance:a=>varP(flat(a),false), svariance:a=>varP(flat(a),true),
   stdev:a=>sqrtV(varP(flat(a),false)), sstdev:a=>sqrtV(varP(flat(a),true)),
   range:a=>{ const s=sortV(needList(flat(a))); return vadd(s[s.length-1],s[0],true); },
@@ -758,20 +811,20 @@ Object.assign(FNI,{
   line:a=>{ const A=vecOf(a[0]).map(toQ), B=vecOf(a[1]).map(toQ); if(A.length!==2||B.length!==2) throw uerr('Cần hai điểm trong mặt phẳng, ví dụ line((1, 2), (3, 5)).'); let ca=qsub(B[1],A[1]), cb=qsub(A[0],B[0]), cc=qneg(qadd(qmul(ca,A[0]),qmul(cb,A[1]))); if(ca.n===0n&&cb.n===0n) throw uerr('Hai điểm trùng nhau.');
     const L=[ca,cb,cc].reduce((l,q)=>l*q.d/bgcd(l,q.d),1n); let ia=[ca,cb,cc].map(q=>q.n*(L/q.d)); const g=ia.reduce((x,y)=>bgcd(x,y),0n)||1n; ia=ia.map(x=>x/g); if(ia[0]<0n||(ia[0]===0n&&ia[1]<0n)) ia=ia.map(x=>-x);
     const m=new Map(); if(ia[0]) m.set('x',{c:qm(ia[0]),e:{x:1}}); if(ia[1]) m.set('y',{c:qm(ia[1]),e:{y:1}}); if(ia[2]) m.set('',{c:qm(ia[2]),e:{}}); return symV(eqAST(polyAST(m),Ni(0)),0); },
-  normpdf:a=>{ const s=toF(a[1]||Q1), m=toF(a[2]||Q0), z=(toF(a[0])-m)/s; return Math.exp(-z*z/2)/(s*Math.sqrt(2*Math.PI)); },
-  normcdf:a=>{ const s=toF(a[2]||Q1), m=toF(a[3]||Q0); return phi((toF(a[1])-m)/s)-phi((toF(a[0])-m)/s); },
-  invnormcdf:a=>toF(a[2]||Q0)+toF(a[1]||Q1)*invPhi(toF(a[0])),
-  normal:a=>phi((toF(a[2])-toF(a[0]))/toF(a[1])),
-  inversenormal:a=>toF(a[0])+toF(a[1])*invPhi(toF(a[2])),
+  normpdf:a=>{ if(a[1]) chkPos(a[1],'Độ lệch chuẩn σ'); const s=toF(a[1]||Q1), m=toF(a[2]||Q0), z=(toF(a[0])-m)/s; return Math.exp(-z*z/2)/(s*Math.sqrt(2*Math.PI)); },
+  normcdf:a=>{ if(a[2]) chkPos(a[2],'Độ lệch chuẩn σ'); const s=toF(a[2]||Q1), m=toF(a[3]||Q0); return phi((toF(a[1])-m)/s)-phi((toF(a[0])-m)/s); },
+  invnormcdf:a=>{ if(a[1]) chkPos(a[1],'Độ lệch chuẩn σ'); return toF(a[2]||Q0)+toF(a[1]||Q1)*invPhi(toF(a[0])); },
+  normal:a=>{ chkPos(a[1],'Độ lệch chuẩn σ'); return phi((toF(a[2])-toF(a[0]))/toF(a[1])); },
+  inversenormal:a=>{ chkPos(a[1],'Độ lệch chuẩn σ'); return toF(a[0])+toF(a[1])*invPhi(toF(a[2])); },
   binomialpdf:a=>binomPdf(a[0],a[1],a[2]),
   binomialcdf:a=>rangeSum(a[0],a[1],k=>binomPdf(k,a[2],a[3])),
   binomialdist:a=>a[3]===true||(a[3]!==undefined&&a[3]!==false&&toF(a[3])!==0)?rangeSum(Q0,a[2],k=>binomPdf(k,a[0],a[1])):binomPdf(a[2],a[0],a[1]),
   poissonpdf:a=>poisPdf(a[0],a[1]), poissoncdf:a=>rangeSum(a[0],a[1],k=>poisPdf(k,a[2])),
   poisson:a=>a[2]===true?rangeSum(Q0,a[1],k=>poisPdf(k,a[0])):poisPdf(a[1],a[0]),
-  geopdf:a=>{ const k=toI(a[0]); if(k<1n) return Q0; return isQ(a[1])?qmul(a[1],qpow(qsub(Q1,a[1]),k-1n)):toF(a[1])*Math.pow(1-toF(a[1]),Number(k)-1); },
+  geopdf:a=>{ chkP(a[1],true); const k=toI(a[0]); if(k<1n) return Q0; return isQ(a[1])?qmul(a[1],qpow(qsub(Q1,a[1]),k-1n)):toF(a[1])*Math.pow(1-toF(a[1]),Number(k)-1); },
   geocdf:a=>rangeSum(a[0],a[1],k=>FNI.geopdf([k,a[2]])),
   hypergeopdf:a=>hyperPdf(a[0],a[1],a[2],a[3]), hypergeocdf:a=>rangeSum(a[0],a[1],k=>hyperPdf(k,a[2],a[3],a[4])),
-  exponential:a=>{ const x=toF(a[1]); return x<0?0:1-Math.exp(-toF(a[0])*x); },
+  exponential:a=>{ chkPos(a[0],'Tham số λ'); const x=toF(a[1]); return x<0?0:1-Math.exp(-toF(a[0])*x); },
   judge:a=>!!a[0]
 });
 /* ----- hàm có biến chạy ----- */
@@ -781,7 +834,7 @@ Object.assign(LAZY,{
   sum:(a,env)=>{ if(a.length!==4) return ev({t:'c',n:'sumlist',a:a},env); const k=bindVar(a,1), lo=toI(ev(a[2],env)), hi=toI(ev(a[3],env)); if(hi-lo>200000n) throw uerr('Số số hạng quá lớn.'); let s=Q0; const e2=Object.assign({},env); for(let i=lo;i<=hi;i++){ e2[k]=qm(i); s=vadd(s,ev(a[0],e2)); } return s; },
   product:(a,env)=>{ if(a.length!==4) return ev({t:'c',n:'prodlist',a:a},env); const k=bindVar(a,1), lo=toI(ev(a[2],env)), hi=toI(ev(a[3],env)); if(hi-lo>20000n) throw uerr('Số thừa số quá lớn.'); let s=Q1; const e2=Object.assign({},env); for(let i=lo;i<=hi;i++){ e2[k]=qm(i); s=vmul(s,ev(a[0],e2)); } return s; },
   seq:(a,env)=>{ if(a.length<4) throw uerr('Cú pháp: seq(biểu thức, biến, đầu, cuối[, bước])'); const k=bindVar(a,1), lo=ev(a[2],env), hi=ev(a[3],env), st=a[4]?ev(a[4],env):Q1; if(toF(st)<=0) throw uerr('Bước phải dương.'); const out=[], e2=Object.assign({},env); let x=lo; for(let n=0;toF(x)<=toF(hi)+1e-12;n++){ if(n>5000) throw uerr('Danh sách quá dài.'); e2[k]=x; out.push(ev(a[0],e2)); x=vadd(x,st); } return out; },
-  nint:(a,env)=>{ if(a.length!==4) throw uerr('Cú pháp: nInt(f, biến, a, b)'); const f=numFn(a[0],bindVar(a,1),env), lo=toF(ev(a[2],env)), hi=toF(ev(a[3],env)), r=simpson(f,lo,hi); if(!isFinite(r)) throw uerr('Hàm số không xác định trên đoạn lấy tích phân.'); return cleanF(r); },
+  nint:(a,env)=>{ if(a.length!==4) throw uerr('Cú pháp: nInt(f, biến, a, b)'); const f=numFn(a[0],bindVar(a,1),env), lo=toF(ev(a[2],env)), hi=toF(ev(a[3],env)), r=quadA(f,lo,hi,gapsIn(a[0],bindVar(a,1),lo,hi)); if(!isFinite(r)) throw uerr('Hàm số không xác định hoặc không bị chặn trên đoạn lấy tích phân.'); return cleanF(r); },
   nderiv:(a,env)=>{ if(a.length!==3) throw uerr('Cú pháp: nDeriv(f, biến, giá trị)'); const f=numFn(a[0],bindVar(a,1),env); return cleanF(Number(nd1(f,toF(ev(a[2],env))).toPrecision(8))); },
   nsolve:(a,env)=>{ const eq=a[0], g=eq.t==='r'?Nb('-',eq.l,eq.r):eq, v=a[1]?bindVar(a,1):'x', f=numFn(g,v,env);
     if(a[2]){ let x=toF(ev(a[2],env)); for(let i=0;i<80;i++){ const y=f(x), d=nd1(f,x); if(!isFinite(y)||!isFinite(d)||d===0) break; const nx=x-y/d; if(Math.abs(nx-x)<1e-13*Math.max(1,Math.abs(x))){ x=nx; break; } x=nx; } if(!(Math.abs(f(x))<1e-7)) throw uerr('Không hội tụ từ giá trị ban đầu này.'); return cleanF(x); }
@@ -794,7 +847,7 @@ Object.assign(LAZY,{
 FNI.sumlist=a=>{ const l=needList(flat(a)); return l.reduce((s,x)=>vadd(s,x),Q0); };
 FNI.prodlist=a=>{ const l=needList(flat(a)); return l.reduce((s,x)=>vmul(s,x),Q1); };
 function extremeNum(a,env,isMax){ const v=a[1]?bindVar(a,1):'x', f=numFn(a[0],v,env), lo=a[2]?toF(ev(a[2],env)):-10, hi=a[3]?toF(ev(a[3],env)):10; if(!(hi>lo)) throw uerr('Khoảng tìm kiếm không hợp lệ.');
-  const st=study(f,lo,hi), p=isMax?st.hi:st.lo; if(!p) throw uerr('Hàm số không bị chặn trên khoảng này nên không có giá trị '+(isMax?'lớn nhất.':'nhỏ nhất.')); return asVec([cleanF(Number(p.x.toPrecision(9))),cleanF(Number(p.y.toPrecision(9)))]); }
+  const st=study(f,lo,hi), un=unbounded(f,lo,hi,st), p=(isMax?un>0:un<0)||un===2?null:isMax?st.hi:st.lo; if(!p) throw uerr('Hàm số không bị chặn trên khoảng này nên không có giá trị '+(isMax?'lớn nhất.':'nhỏ nhất.')); return asVec([cleanF(Number(p.x.toPrecision(9))),cleanF(Number(p.y.toPrecision(9)))]); }
 ['sumlist','prodlist'].forEach(k=>FNAMES.add(k));
 
 /* ----- danh mục lệnh ----- */

@@ -8,14 +8,14 @@
    (PT_GEOM.fixHydrogens), tọa độ nguyên tử nặng giữ nguyên; xóa một H thì không tự thêm lại.
    Việc 6: hoàn tác / làm lại 100 bước (PT_MODEL.History: ảnh chụp phân tử + khóa thư viện, tên): nút và Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z
    (⌘ trên máy Mac) khi phân hệ đang hiện và không gõ trong ô nhập; mở phân tử khác thì phân tử tự dựng đang mở được đưa vào lịch sử
-   nên Hoàn tác lấy lại được (phiên bản 132), đổi chế độ thì giữ.
+   nên Hoàn tác lấy lại được (phiên bản 133), đổi chế độ thì giữ.
    Việc 7: nút Kiểm tra cấu trúc – viền đỏ nguyên tử thiếu / thừa hóa trị, câu giải thích ở khung thông tin (PT_MODEL.checkMessages),
    không tự sửa; sửa phân tử thì bỏ kết quả cũ. Việc 8: nút Làm đẹp theo VSEPR (PT_GEOM.relax, một bước hoàn tác).
    Việc 9: gắn nhanh −CH₃, −OH, −NH₂, −COOH, −C₆H₅ vào nguyên tử đang chọn (PT_GEOM.attachGroup: thay một H nếu có).
    Việc 10: phân tử tự dựng – tên hiển thị là công thức (ui.js), nút Phân tử mới (hoàn tác được).
-   Việc 11: hộp thoại Bảng tuần hoàn – chọn xong thành nguyên tố đang chọn; Esc đóng. Từ phiên bản 132: đủ 118 nguyên tố (bang_th.js) và khung thông tin
+   Việc 11: hộp thoại Bảng tuần hoàn – chọn xong thành nguyên tố đang chọn; Esc đóng. Từ phiên bản 133: đủ 118 nguyên tố (bang_th.js) và khung thông tin
    (nguyên tử khối, nhóm, chu kì, cấu hình electron, độ âm điện, số oxi hóa…); nguyên tố chưa có bán kính cộng hóa trị chỉ xem.
-   Phiên bản 132: công cụ Chọn (B.pick) để chọn nguyên tử, liên kết mà không sửa; viền đỏ ngay khi thừa hóa trị; Kiểm tra cấu trúc xét thêm chất có thật (PT_REAL). */
+   Phiên bản 133: công cụ Chọn (B.pick) để chọn nguyên tử, liên kết mà không sửa; viền đỏ ngay khi thừa hóa trị; Kiểm tra cấu trúc xét thêm chất có thật (PT_REAL). */
 (function(){
 if(!window.PHANTU||!PHANTU.addMode) return;
 const D=window.PT_DATA, M=window.PT_MODEL, G=window.PT_GEOM;
@@ -25,7 +25,11 @@ const QUICK=['H','C','N','O','F','P','S','Cl','Br','I','B','Na'];
 const QMIN=-3, QMAX=3;
 const el0=store.get('phantu.el','C');
 const B={el:D.E[el0]&&!D.E[el0].nb?el0:'C', pick:false, autoH:store.get('phantu.autoH',true)!==false, built:false, x:null, ext:null};
-const HIST=new M.History(100);
+/* Phiên bản 133 (An Yênnn duyệt 27/12/2026): Dựng có khung riêng. B.own – phân tử đang hiện là bản đang dựng; B.draft – bản đang dựng cất lại khi Xem mở phân tử
+   thư viện; B.stash – phân tử đang xem cất lại khi vào Dựng. Hai lịch sử: HB của bản đang dựng, HV của phân tử thư viện bị đổi cis ↔ trans ở Xem. */
+const HB=new M.History(100), HV=new M.History(100), H=()=>B.own?HB:HV;
+Object.assign(B,{own:false,draft:null,stash:null,was:null,boot:false,list:false});
+{ const sv=store.get('phantu.last',null), d=sv&&sv.dung; if(d){ B.boot=!!d.own; if(d.d) try{ B.draft={o:{mol:M.fromFile(d.d.file),k:d.d.k||null,name:d.d.file.name||null,file:true,fml:d.d.fml||null},v:d.d.v||null}; }catch(e){} } }
 const GRP=[['CH3','−CH₃'],['OH','−OH'],['NH2','−NH₂'],['COOH','−COOH'],['C6H5','−C₆H₅']];
 const bar=()=>$('#ptBuildBar');
 const SIGN=q=>q>0?'+'+q:q<0?'−'+(-q):'0';
@@ -69,7 +73,7 @@ function paintBar(){ const b=bar(); if(!b) return;
   const n1=!!at&&G.hasRoom(x.S.mol,one); $$('.pt-gb',b).forEach(g=>{ g.disabled=!n1; }); const gn=$('#ptGNote'); if(gn) gn.hidden=!at||n1;
   const nw=$('#ptNew'); if(nw) nw.disabled=!(x&&x.S.mol&&x.S.mol.atoms.length);
   const mm=x&&x.S.mol, ck=$('#ptCheck'), td=$('#ptTidy'); if(ck) ck.disabled=!(mm&&mm.atoms.length); if(td) td.disabled=!(mm&&mm.atoms.length>1);
-  const ud=$('#ptUndo'), rd=$('#ptRedo'); if(ud) ud.disabled=!HIST.u.length; if(rd) rd.disabled=!HIST.r.length;
+  const ud=$('#ptUndo'), rd=$('#ptRedo'); if(ud) ud.disabled=!HB.u.length; if(rd) rd.disabled=!HB.r.length; empty();
   const m=x&&x.S.mol, dl=$('#ptDel'); if(dl) dl.disabled=!(m&&(x.V.sel.some(i=>i<m.atoms.length)||(x.V.selBond>=0&&x.V.selBond<m.bonds.length))); }
 
 /* mọi thao tác sửa đi qua đây: phân tử thư viện bị sửa thì thành phân tử tự dựng (giữ góc nhìn) */
@@ -78,7 +82,7 @@ const snap=S=>({mol:S.mol||M.make(),k:S.k,name:S.name,file:S.file,fml:S.fml||nul
 const overOf=m=>m?M.check(m).issues.filter(it=>it.kind==='thua'):[];
 function live(x){ if(!x||!x.V||B.chk||!B.x) return; x.V.halo={}; overOf(x.S.mol).forEach(it=>{ x.V.halo[it.i]=BAD; }); }
 function edit(x,fn,reason){ const S=x.S, V=x.V; if(!S.mol){ S.mol=M.make(); V.mol=S.mol; }
-  HIST.push(snap(S)); clearCheck(x);
+  H().push(snap(S)); clearCheck(x);
   const r=fn(S.mol);
   V.sel=V.sel.filter(i=>i<S.mol.atoms.length); if(V.selBond>=S.mol.bonds.length) V.selBond=-1;
   if(S.k||S.fml){ const lib=!!S.k; S.k=null; S.fml=null; S.file=true; S.name=null; if(lib) x.renderLib(); }   // tên hiển thị là công thức (ui.js)
@@ -171,7 +175,7 @@ function ptOpen(){ const host=$('#v-phan-tu'); if(!host) return;
   heads+='<span class="pt-ph f" style="grid-row:10">'+esc(T('Họ lanthanide'))+'</span><span class="pt-ph f" style="grid-row:11">'+esc(T('Họ actinide'))+'</span>';
   const big=host.clientWidth>=900, inf='<div class="pt-pti'+(big?' in':'')+'" aria-live="polite"></div>';
   ptBox.innerHTML='<div class="pt-ptdlg" role="dialog" aria-modal="true" aria-label="'+esc(T('Bảng tuần hoàn các nguyên tố hóa học'))+'">'+
-    '<div class="pt-pthead"><h3>'+esc(T('Bảng tuần hoàn các nguyên tố hóa học'))+'</h3><button type="button" class="btn sm pt-ptx">'+esc(T('Đóng'))+'</button></div>'+
+    '<div class="pt-pthead"><h3>'+esc(T('Bảng tuần hoàn các nguyên tố hóa học'))+'</h3><button type="button" class="btn sm pt-ptx pt-dong">'+esc(T('Đóng'))+'</button></div>'+
     '<p class="hint">'+esc(T('Rê chuột hoặc chạm vào một ô để xem thông tin; bấm ô để chọn nguyên tố đem dựng.'))+'</p>'+
     '<p class="pt-pthint">'+esc(T('Vuốt ngang để xem cả bảng.'))+'</p>'+(big?'':inf)+
     '<div class="pt-ptscroll"><div class="pt-ptgrid">'+heads+cells+(big?inf:'')+'</div></div>'+
@@ -215,7 +219,9 @@ function group(x,g){ const S=x.S, V=x.V; if(!S.mol||V.sel.length!==1) return fal
   edit(x,m=>{ const r=G.attachGroup(m,i,g); if(r) i=remap(fixH(m,[r.atom]),r.atom); },'group'); keepAll(V,S.mol); done(x,[i]); return true; }
 
 /* Việc 6: hoàn tác / làm lại; trả false khi không còn bước */
-function undo(x,redo){ if(!x) return false; const S=x.S, V=x.V; const o=redo?HIST.redo(snap(S)):HIST.undo(snap(S)); if(!o) return false; clearCheck(x);
+function undo(x,redo){ if(!x) return false; const S=x.S, V=x.V; const h=H(), st=redo?h.r:h.u;
+  if(!st.length||PHANTU.mode!=='dung'&&!JSON.parse(st[st.length-1]).mol.atoms.length) return false;   // ở Xem không lùi về khung trống
+  const o=redo?h.redo(snap(S)):h.undo(snap(S)); clearCheck(x);
   S.mol=o.mol; S.k=o.k||null; S.name=o.name; S.file=o.file; S.fml=o.fml||null; V.mol=S.mol; live(x); keepAll(V,S.mol);
   x.renderLib(); x.persist(); x.emit(redo?'redo':'undo'); done(x,[]); return true; }
 document.addEventListener('keydown',e=>{ if(location.hash!=='#phan-tu'||typing(e.target)||PHANTU.exclusive||PHANTU.modeOwns('undo')) return;   // đang xem tinh thể, phức chất: chế độ đó tự lo hoàn tác
@@ -224,20 +230,51 @@ document.addEventListener('keydown',e=>{ if(location.hash!=='#phan-tu'||typing(e
   if(!B.x||PHANTU.mode!=='dung') return;
   if((e.key==='Delete'||e.key==='Backspace')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){ if(del(B.x)) e.preventDefault(); } });
 
-/* mở phân tử khác: phân tử tự dựng đang mở vào lịch sử để Hoàn tác lấy lại được (L04) */
-PHANTU.onChange(e=>{ if(e.reason==='opening'){ const S=e.x&&e.x.S; B.ext=B.ext||e.x; if(S&&!S.k&&S.mol&&S.mol.atoms.length){ HIST.push(snap(S)); toast(T('Phân tử tự dựng trước đó vẫn còn: vào chế độ Dựng bấm Hoàn tác, hoặc nhấn Ctrl+Z để lấy lại.')); } return; }
-  if(e.reason==='open'){ clearCheck(B.x||B.ext); if(B.x) live(B.x); } if(B.x) paintBar(); });
+/* ---------- khung dựng riêng ---------- */
+const keep=x=>({o:JSON.parse(JSON.stringify(snap(x.S))),v:x.V.view()}), full=d=>!!(d&&d.o.mol.atoms.length);
+function show(x,d){ const S=x.S, V=x.V, o=d.o; S.mol=o.mol; S.k=o.k||null; S.name=o.name; S.file=o.file; S.fml=o.fml||null; V.sel=[]; V.setMol(S.mol); if(d.v) V.setView(d.v); if(!S.mol.atoms.length) V.b={c:[0,0,0],r:4}; }
+const blank=()=>({o:{mol:M.make(),k:null,name:null,file:true,fml:null},v:null});
+/* khung trống: lời nhắc và nút Thêm từ danh sách */
+function empty(){ const e=$('#ptEmpty'); if(!e) return; const m=B.x&&B.x.S.mol; e.hidden=!B.x||!!(m&&m.atoms.length); if(e.hidden) return;
+  e.querySelector('p').textContent=T(B.list?'Bấm một cấu trúc trong danh sách để đưa vào khung.':'Chọn nguyên tố rồi bấm vào khung để đặt nguyên tử đầu tiên, hoặc lấy một cấu trúc có sẵn.'); e.querySelector('button').hidden=B.list; }
+/* danh sách có sẵn mở ở cột trái, chọn xong thì đóng */
+function list(on){ const v=$('#v-phan-tu'), had=B.list; B.list=!!(on&&B.x); v.classList.toggle('pt-add',B.list); const b=$('#ptAdd'); b.setAttribute('aria-expanded',String(B.list)); empty();
+  if(B.list){ const l=v.querySelector('.pt-lib'), r=l.getBoundingClientRect(); if(r.top<0||r.top>innerHeight*0.6) l.scrollIntoView({block:'start'}); $('#ptAddX').focus({preventScroll:true}); } else if(had&&B.x) b.focus({preventScroll:true}); return B.list; }
+/* thêm cấu trúc có sẵn: khung trống thì đặt vào giữa, đang có cấu trúc thì đặt cạnh bên phải */
+function add(x,k){ const S=x.S, V=x.V, it=PT_LIB.byKey[k]; if(!it) return false; list(false);
+  if(!S.mol||!S.mol.atoms.length) PHANTU.openKey(k);
+  else { const n=M.fromLib(PT_LIB.data(k)), R=V.R, P=a=>[a.x,a.y,a.z];
+    edit(x,m=>{ const span=(as,u)=>{ const d=as.map(a=>G.dot(P(a),u)); return [Math.min(...d),Math.max(...d)]; }, off=[0,1,2].map(i=>{ const a=span(m.atoms,R[i]), b=span(n.atoms,R[i]); return i?(a[0]+a[1]-b[0]-b[1])/2:a[1]-b[0]+2.8; });
+      const s=R.reduce((v,u,i)=>G.add(v,G.mul(u,off[i])),[0,0,0]), z=m.atoms.length;
+      n.atoms.forEach(a=>m.atoms.push(Object.assign({},a,{x:a.x+s[0],y:a.y+s[1],z:a.z+s[2]}))); n.bonds.forEach(b=>m.bonds.push(Object.assign({},b,{a:b.a+z,b:b.b+z}))); },'add');
+    V.b=G.bounds(S.mol); V.pan=[0,0]; done(x,[]); }
+  toast(T('Đã thêm {n}. Bấm Hoàn tác để bỏ.',{n:T(it.n)})); return true; }
+document.addEventListener('click',e=>{ if(!B.x) return; if(e.target.closest('#ptAdd')) list(!B.list); else if(e.target.closest('#ptAdd1')) list(true); else if(e.target.closest('#ptAddX')) list(false); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&B.list&&B.x&&location.hash==='#phan-tu'){ e.preventDefault(); list(false); } });
+
+/* mở phân tử khác. Ở Xem mở phân tử thư viện: bản đang dựng được cất, vào Dựng là thấy lại. Mở tệp, phức chất hoặc đang ở Dựng: phân tử mới thành bản đang dựng, bản cũ vào lịch sử (L04) */
+PHANTU.onChange(e=>{ const x=e.x;
+  if(e.reason==='opening'){ B.ext=B.ext||x; B.was=B.own&&x.S.mol?keep(x):null; return; }
+  if(e.reason==='open'){ clearCheck(B.x||B.ext); HV.clear(); const now=!!B.x, own=now||!x.S.k||B.boot; B.boot=false;
+    if(own){ const old=B.was||B.draft; B.draft=null; if(old&&(now||full(old))){ HB.push(old.o); if(!now) toast(T('Phân tử tự dựng trước đó vẫn còn: vào chế độ Dựng bấm Hoàn tác, hoặc nhấn Ctrl+Z để lấy lại.')); } }
+    else if(full(B.was)){ B.draft=B.was; toast(T('Phân tử đang dựng vẫn được giữ trong chế độ Dựng.')); }
+    B.own=own; B.was=null; x.persist(); if(B.x) live(B.x); }
+  if(B.x) paintBar(); });
 PHANTU.addMode('dung','Dựng',{
-  enter(x){ B.x=x; B.ext=x; paintBar(); const b=bar(); if(b) b.hidden=false; x.V.editDrag=!B.pick; live(x); },
+  enter(x){ B.x=x; B.ext=x; if(!B.own){ B.stash=keep(x); show(x,B.draft||blank()); B.draft=null; B.own=true; HV.clear(); } const ad=$('#ptAdd'); if(ad) ad.hidden=false; paintBar(); const b=bar(); if(b) b.hidden=false; x.V.editDrag=!B.pick; live(x); },
   hint:'Kéo ở chỗ trống để xoay · lăn chuột hoặc chụm hai ngón để phóng to · Shift + kéo hoặc kéo hai ngón để dời · cách thêm, nối, xóa ghi ở phần công cụ dựng.',
   tip:'Bấm Chọn rồi bấm một nguyên tử để xem thông tin, chỉnh điện tích hoặc gắn nhóm.',
-  empty:'Chọn nguyên tố rồi bấm vào khung để đặt nguyên tử đầu tiên.',
+  empty:'',
+  pick:(x,k)=>add(x,k),
+  persist:x=>({own:B.own&&!!(x.S.mol&&x.S.mol.atoms.length),d:full(B.draft)?{file:M.toFile(B.draft.o.mol,{name:B.draft.o.name}),k:B.draft.o.k,fml:B.draft.o.fml,v:B.draft.v}:null,xk:B.stash&&B.stash.o.k||null}),
   info:x=>chkInfo(x),
-  leave(x){ B.x=null; clearCheck(x); ptClose(); const b=bar(); if(b) b.hidden=true; x.V.editDrag=false; x.V.selBond=-1; x.V.redraw(); B.x=null; },
+  leave(x){ list(false); B.x=null; clearCheck(x); ptClose(); const ad=$('#ptAdd'); if(ad) ad.hidden=true; empty();
+    // khung còn trống thì trở lại phân tử đang xem trước đó
+    if(!x.S.mol||!x.S.mol.atoms.length){ const c=PT_LIB.byKey.CH4; show(x,B.stash||{o:{mol:M.fromLib(PT_LIB.data('CH4')),k:'CH4',name:c.n,file:null},v:null}); B.own=false; } const b=bar(); if(b) b.hidden=true; x.V.editDrag=false; x.V.selBond=-1; x.V.redraw(); B.x=null; },
   click:(x,h,p)=>{ const r=click(x,h,p); paintBar(); return r; },
   bondDrag:bondDrag
 });
 /* cho kiểm thử */
 PHANTU.build={get el(){ return B.el; },get picking(){ return B.pick; },pick:v=>setPick(v),setEl:setEl,QUICK:QUICK,openTable:()=>ptOpen(),closeTable:()=>ptClose(),
-  get autoH(){ return B.autoH; },setAutoH(v){ B.autoH=!!v; store.set('phantu.autoH',B.autoH); paintBar(); },apply:(x,fn,reason)=>{ B.ext=B.ext||x; return edit(x,fn,reason); },del:()=>B.x?del(B.x):false,newMol:()=>B.x?newMol(B.x):false,check:()=>B.x?runCheck(B.x):null,tidy:()=>B.x?tidy(B.x):false,group:g=>B.x?group(B.x,g):false,get tidyMs(){ return B.tidyMs; },get chk(){ return B.chk; },undo:()=>undo(B.x||B.ext,false),redo:()=>undo(B.x||B.ext,true),get steps(){ return [HIST.u.length,HIST.r.length]; },charge:d=>B.x?setCharge(B.x,d):false};
+  get autoH(){ return B.autoH; },setAutoH(v){ B.autoH=!!v; store.set('phantu.autoH',B.autoH); paintBar(); },apply:(x,fn,reason)=>{ B.ext=B.ext||x; return edit(x,fn,reason); },del:()=>B.x?del(B.x):false,newMol:()=>B.x?newMol(B.x):false,check:()=>B.x?runCheck(B.x):null,tidy:()=>B.x?tidy(B.x):false,group:g=>B.x?group(B.x,g):false,get tidyMs(){ return B.tidyMs; },get chk(){ return B.chk; },undo:()=>undo(B.x||B.ext,false),redo:()=>undo(B.x||B.ext,true),get steps(){ return [H().u.length,H().r.length]; },get own(){ return B.own; },get draft(){ return B.draft?B.draft.o:null; },add:k=>B.x?add(B.x,k):false,list:v=>list(v),charge:d=>B.x?setCharge(B.x,d):false};
 })();

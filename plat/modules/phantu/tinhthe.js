@@ -6,7 +6,7 @@
    tâm mặt, tâm ô) và hiện bảng đếm 4 Na⁺ + 4 Cl⁻.
    Việc 24: mẫu phức chất (PT_CRYSTAL.CX_TPL) vẽ như phân tử, liên kết cho – nhận nét đứt; cột phải: nguyên tử trung tâm, số oxi hóa, phối tử, nguyên tử cho,
    số phối trí, hình học, công thức, điện tích; bấm một phối tử → chọn H₂O / NH₃ / Cl⁻ / OH⁻ để thay, mỗi lần thay là một bước hoàn tác (Ctrl+Z, Ctrl+Y).
-   Chuyển sang Xem / Dựng / VSEPR thì trở về phân tử đang mở trước đó, không đổi (phiên bản 132, L05); muốn sửa phức như một phân tử thì bấm Mở phức này trong Dựng.
+   Chuyển sang Xem / Dựng thì trở về phân tử đang mở trước đó, không đổi (phiên bản 133, L05); muốn sửa phức như một phân tử thì bấm Mở phức này trong Dựng.
    Việc 25: nhãn cis / trans ở nguyên tử trung tâm cho MA₂B₂ vuông phẳng, MA₄B₂ bát diện, nét đứt nối hai phối tử B; nút Đổi cis ↔ trans (một bước hoàn tác);
    dạng khác báo không có đồng phân cis/trans và lí do.
    Lưu tệp và Chụp vào NoteMath cho tinh thể, phức chất làm ở Việc 26 (docs/phan-tu/tasks/todo.md). */

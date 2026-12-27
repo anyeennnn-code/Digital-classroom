@@ -31,7 +31,7 @@ const STEPS={
   'phan-tu':[
     ['html.gdm #v-phan-tu .pt-cd || #ptTopics','Chủ đề','Chọn chủ đề bài học: liên kết hóa học, VSEPR, đồng phân, hydrocarbon…'],
     ['#v-phan-tu .pt-lib','Thư viện theo bài','Phân tử xếp theo bài học của chương trình Hóa học 2018; bấm để mở.'],
-    ['#ptCv','Mô hình 3D','Kéo để xoay, lăn chuột để phóng to; bấm nguyên tử để xem kiểu VSEPR, bấm thêm để đo góc.'],
+    ['#ptCv','Mô hình 3D','Kéo để xoay, lăn chuột để phóng to; bấm nguyên tử để xem kiểu VSEPR, chọn Đo để đo độ dài và góc.'],
     ['#v-phan-tu .pt-bar','Kiểu mô hình, nhãn','Đổi que – bi / đặc / que, hiện nhãn, cặp electron không liên kết.']],
   'thi-nghiem':[
     ['#bdSubj','Chọn môn','Vật lý, Hóa học hoặc Sinh học.'],

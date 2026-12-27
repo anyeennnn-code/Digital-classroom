@@ -55,7 +55,7 @@ I18N.add({
 /* hướng dẫn lần đầu */
 'Chọn chủ đề bài học: liên kết hóa học, VSEPR, đồng phân, hydrocarbon…':'Pick a lesson topic: chemical bonding, VSEPR, isomers, hydrocarbons…',
 'Thư viện theo bài':'Lesson library','Phân tử xếp theo bài học của chương trình Hóa học 2018; bấm để mở.':'Molecules grouped by lesson of the 2018 Chemistry curriculum; click to open.',
-'Mô hình 3D':'3D model','Kéo để xoay, lăn chuột để phóng to; bấm nguyên tử để xem kiểu VSEPR, bấm thêm để đo góc.':'Drag to rotate, scroll to zoom; click an atom to see its VSEPR type, click more atoms to measure angles.',
+'Mô hình 3D':'3D model','Kéo để xoay, lăn chuột để phóng to; bấm nguyên tử để xem kiểu VSEPR, chọn Đo để đo độ dài và góc.':'Drag to rotate, scroll to zoom; click an atom to see its VSEPR type, choose Measure for lengths and angles.',
 'Kiểu mô hình, nhãn':'Model style, labels','Đổi que – bi / đặc / que, hiện nhãn, cặp electron không liên kết.':'Switch ball-and-stick / space-filling / sticks, show labels and lone pairs.',
 'Liên kết σ / π':'σ / π bonds','Bấm một liên kết đôi C=C để xem nhóm thế và đồng phân cis / trans.':'Click a C=C double bond to see its substituents and cis / trans isomerism.',
 'Nhãn cis/trans':'cis/trans labels','Liên kết đang chọn':'Selected bond','Loại liên kết':'Bond type','Liên kết đơn':'Single bond','Liên kết đôi':'Double bond','Liên kết ba':'Triple bond',
@@ -107,7 +107,7 @@ I18N.add({
 'Bấm một nguyên tử để xem các nguyên tử gần nhất. Bật Đếm nguyên tử để đếm số nguyên tử thuộc một ô mạng.':'Click an atom to see its nearest neighbours. Turn on Count atoms to count the atoms belonging to one unit cell.',
 'Đỉnh lăng trụ':'Prism corner','Tâm mặt đáy':'Base centre','Bên trong ô':'Inside the cell'
 });
-/* phiên bản 132 */
+/* phiên bản 133 */
 I18N.add({
 'Số phần rời nhau':'Separate parts','Chọn phân tử':'Choose a molecule','α-Fructose (mạch vòng)':'α-Fructose (ring)','β-Fructose (mạch vòng)':'β-Fructose (ring)','Liên kết cho nhận':'Coordinate bond',
 'Cách hình thành: nguyên tử N của NH₃ dùng cặp electron không liên kết để tạo liên kết cho nhận N → H với ion H⁺. Nhãn N → H chỉ ra liên kết đó. Sau khi hình thành, bốn liên kết N–H giống hệt nhau.':'How it forms: the N atom of NH₃ uses its lone pair to make a coordinate bond N → H with an H⁺ ion. The N → H label marks that bond. Once formed, all four N–H bonds are identical.',
@@ -148,4 +148,14 @@ I18N.add({
 'Kim loại kiềm':'Alkali metals','Kim loại kiềm thổ':'Alkaline earth metals','Kim loại chuyển tiếp':'Transition metals','Họ lanthanide':'Lanthanides','Họ actinide':'Actinides','Kim loại khác':'Other metals','Á kim':'Metalloids','Phi kim khác':'Other non-metals','Halogen':'Halogens','Khí hiếm':'Noble gases','Kim loại':'Metal','Phi kim':'Non-metal','Phi kim, halogen':'Non-metal, halogen',
 'Rắn':'Solid','Lỏng':'Liquid','Khí':'Gas','Số hiệu nguyên tử (Z)':'Atomic number (Z)','Nguyên tử khối':'Atomic mass','cột':'column','Chu kì':'Period','Cấu hình electron':'Electron configuration','Khối nguyên tố':'Block','Độ âm điện (Pauling)':'Electronegativity (Pauling)','Số oxi hóa thường gặp':'Common oxidation states','Phân loại':'Class','Thể ở 25 °C':'State at 25 °C',
 'Chỉ xem thông tin, không dựng được.':'For reading only; it cannot be used to build.','Dựng với {s}':'Build with {s}'
+});
+/* phiên bản 133: gộp VSEPR vào Xem, khung dựng riêng */
+I18N.add({
+'Hình học':'Geometry','Đo':'Measure','Khi bấm nguyên tử':'When an atom is clicked','Cặp electron':'Lone pairs',
+'Bấm 2 nguyên tử để đo độ dài, 3 nguyên tử để đo góc, 4 nguyên tử để đo góc nhị diện.':'Click 2 atoms for a length, 3 atoms for an angle, 4 atoms for a dihedral angle.',
+'Bấm một nguyên tử để xem kiểu VSEPR, hình học và lai hóa; bấm một liên kết để xem loại liên kết, đồng phân cis / trans.':'Click an atom for its VSEPR type, geometry and hybridization; click a bond for its type and cis / trans isomers.',
+'Thêm từ danh sách':'Add from list','Chọn cấu trúc để thêm':'Choose a structure to add','Khung đang trống':'Nothing here yet',
+'Bấm một cấu trúc trong danh sách để đưa vào khung.':'Click a structure in the list to place it here.',
+'Chọn nguyên tố rồi bấm vào khung để đặt nguyên tử đầu tiên, hoặc lấy một cấu trúc có sẵn.':'Choose an element and click here to place the first atom, or take a ready-made structure.',
+'Đã thêm {n}. Bấm Hoàn tác để bỏ.':'{n} added. Click Undo to remove it.','Phân tử đang dựng vẫn được giữ trong chế độ Dựng.':'The molecule you are building is kept in Build mode.'
 });
