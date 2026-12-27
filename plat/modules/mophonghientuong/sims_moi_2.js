@@ -2,7 +2,7 @@
    Nguyên phân, giảm phân dùng kiểu thời gian theo giai đoạn có tên (time:'stage'). Hàm thuần cho kiểm thử: MPS2.KM2 (tests/t_gd6c.js). */
 (function(){
 if(!window.MPS2||!window.MPK) return;
-const K=MPK, T=K.T, PI=Math.PI, sin=Math.sin, cos=Math.cos, sqrt=Math.sqrt, abs=Math.abs, exp=Math.exp;
+const vn=MPS2.vn, K=MPK, T=K.T, PI=Math.PI, sin=Math.sin, cos=Math.cos, sqrt=Math.sqrt, abs=Math.abs, exp=Math.exp;
 const R=o=>MPS2.reg(o);
 const KM2={};
 /* chữ tự xuống dòng trong bề rộng w; trả về y của dòng tiếp theo */
@@ -73,7 +73,7 @@ const chrLen=(i,pairs,base)=>base*(1-0.55*i/Math.max(1,pairs-1));
 /* ================= 2. Nguyên phân ================= */
 const NPS=['Kì trung gian','Kì đầu','Kì giữa','Kì sau','Kì cuối','Phân chia tế bào chất'], NPD=[3,1.6,1.2,1.2,1.6,1.2];
 const LOAI={mh:{l:'Mô hình (2n = 4)',n2:4},ruoi:{l:'Ruồi giấm (2n = 8)',n2:8},hanh:{l:'Hành tây (2n = 16)',n2:16},nguoi:{l:'Người (2n = 46)',n2:46}};
-/* số lượng trong một tế bào (hoặc một nhân ở kì cuối) theo kì; col = có cônsixin */
+/* số lượng trong một tế bào (hoặc một nhân ở kì cuối) theo kì; col = có colchicine */
 KM2.np=(n2,stage,ph,col)=>{ const S=n2*(col?2:1);
   if(stage===0) return ph<0.4?{nst:n2,kep:false,cro:0,td:n2,cells:1,dna:2}:{nst:n2,kep:true,cro:2*n2,td:n2,cells:1,dna:4};
   if(stage<=2) return {nst:n2,kep:true,cro:2*n2,td:n2,cells:1,dna:4};
@@ -87,8 +87,8 @@ const npM=stageModel(NPD);
 R({ id:'sinh.tb.nguyen-phan', time:'stage', stages:NPS, tscale:1,
   q:'Từ một tế bào, nguyên phân tạo ra hai tế bào con có bộ nhiễm sắc thể giống hệt tế bào mẹ bằng cách nào?',
   levels:[{k:'K9',l:'KHTN 9',thcs:true},{k:'S10',l:'Sinh học 10'}],
-  params:[{k:'loai',l:'Loài',opts:Object.keys(LOAI).map(k=>[k,LOAI[k].l]),def:'ruoi',reset:true},{k:'col',l:'Xử lí cônsixin (phá hủy thoi phân bào)',opts:[['0','Không'],['1','Có']],def:'0',reset:true}],
-  qty:{nst:{l:'Số NST (trong một nhân)',dec:0},tt:{l:'Trạng thái NST'},cro:{l:'Số crômatit',dec:0},td:{l:'Số tâm động',dec:0},cells:{l:'Số tế bào',dec:0},dna:{l:'Hàm lượng DNA trong nhân (đơn vị C)',dec:0}},
+  params:[{k:'loai',l:'Loài',opts:Object.keys(LOAI).map(k=>[k,LOAI[k].l]),def:'ruoi',reset:true},{k:'col',l:'Xử lí colchicine (phá hủy thoi phân bào)',opts:[['0','Không'],['1','Có']],def:'0',reset:true}],
+  qty:{nst:{l:'Số NST (trong một nhân)',dec:0},tt:{l:'Trạng thái NST'},cro:{l:'Số chromatid',dec:0},td:{l:'Số tâm động',dec:0},cells:{l:'Số tế bào',dec:0},dna:{l:'Hàm lượng DNA trong nhân (đơn vị C)',dec:0}},
   show:['nst','tt','cro','td','cells'], rec:{cols:['nst','cro','td','cells'],row(st,p,d){ return {}; }},
   model:Object.assign({},npM,{ derived(st,p){ const q=KM2.np(LOAI[p.loai].n2,st.stage,st.ph,p.col==='1'); return Object.assign({valid:true,tt:q.kep?'Kép':'Đơn',stg:NPS[st.stage]},q); } }),
   views:{ secondName:'Một nhiễm sắc thể nhìn gần',
@@ -111,27 +111,27 @@ R({ id:'sinh.tb.nguyen-phan', time:'stage', stages:NPS, tscale:1,
         else if(sg===3){ const dx=col?ph*12:ph*Rx*0.7; [-1,1].forEach(s=>chrom(c,cx+s*dx,ys,o.len*sc,o.col,false,col?PI/2:s*(PI/2-0.6*ph))); }
         else { const cs=two?[-1,1]:col?[0]:[-1,1]; cs.forEach(s=>{ const bx=two?cx+s*Rx*0.52:col?cx:cx+s*Rx*(0.7-split*0.3), y=cy-Ry*0.55+Ry*1.1*(k+0.5)/n2; if(col) [-1,1].forEach(q=>chrom(c,bx+q*6,y,o.len*sc*0.85,o.col,false,PI/2)); else chrom(c,bx+(rr()-0.5)*6,y,o.len*sc*0.85,o.col,false,PI/2+(rr()-0.5)*0.6); }); } });
       if(sg>=4){ if(two) [-1,1].forEach(s=>nucl(cx+s*Rx*0.52,cy,Ry*0.62,Math.min(1,ph+0.3))); else if(col) nucl(cx,cy,Ry*0.8,ph); else [-1,1].forEach(s=>nucl(cx+s*Rx*0.62,cy,Ry*0.6,ph)); }
-      if(col&&sg>=2) K.txt(c,T('Cônsixin: không có thoi phân bào, NST không đi về hai cực'),12,H-12,{s:11,w:700,c:K.col(2)}); },
+      if(col&&sg>=2) K.txt(c,T('Colchicine: không có thoi phân bào, NST không đi về hai cực'),12,H-12,{s:11,w:700,c:K.col(2)}); },
     second(c,W,H,st,p,d){ const cx=W/2, cy=H/2+4, L=Math.min(H*0.55,120), kep=d.kep; chrom(c,cx,cy,L,PAIRC[0],kep,0,null);
-      K.txt(c,T(kep?'2 crômatit chị em':'NST đơn (1 crômatit)'),cx,cy-L/2-14,{a:'center',s:11,w:600});
+      K.txt(c,T(kep?'2 chromatid chị em':'NST đơn (1 chromatid)'),cx,cy-L/2-14,{a:'center',s:11,w:600});
       K.arrow(c,cx+44,cy+L*0.32,cx+8,cy-L*0.02,K.mut(),1.4,6); K.txt(c,T('Tâm động'),cx+46,cy+L*0.32+8,{s:11});
       } },
-  card:(p,d,lv,ctx)=>K.card([esc(T('Kì trung gian: DNA nhân đôi, NST đơn → NST kép (2 crômatit)')),esc(T('Kì sau: tâm động tách, 2 crômatit thành 2 NST đơn đi về hai cực')),esc(T('Kết quả: 1 tế bào 2n → 2 tế bào con 2n giống hệt tế bào mẹ'))]),
+  card:(p,d,lv,ctx)=>K.card([esc(T('Kì trung gian: DNA nhân đôi, NST đơn → NST kép (2 chromatid)')),esc(T('Kì sau: tâm động tách, 2 chromatid thành 2 NST đơn đi về hai cực')),esc(T('Kết quả: 1 tế bào 2n → 2 tế bào con 2n giống hệt tế bào mẹ'))]),
   graph(st,p){ const pts=[]; let x=0; for(let s=0;s<NPS.length;s++){ const a=KM2.np(LOAI[p.loai].n2,s,0,p.col==='1'), b=KM2.np(LOAI[p.loai].n2,s,0.99,p.col==='1'); pts.push([x,a.dna]); if(s===0){ pts.push([x+0.4,a.dna]); pts.push([x+0.4,b.dna]); } pts.push([x+1,b.dna]); x++; }
     return {x0:0,x1:NPS.length,y0:0,y1:5,series:[{pts:pts,w:2.2}],xlab:T('Các kì (1 – 6)'),ylab:T('DNA trong nhân (C)'),vlines:[{x:st.stage+Math.min(1,st.ph),t:T('đang ở đây'),color:K.col(2)}]}; },
   explain(st,p,d,lv,ctx){ const n2=LOAI[p.loai].n2, col=p.col==='1', sg=st.stage, L=[];
-    const S={0:T(st.ph<0.4?'Kì trung gian: tế bào lớn lên, NST ở dạng sợi mảnh trong nhân; DNA chuẩn bị nhân đôi.':'Kì trung gian: DNA đã nhân đôi, mỗi NST thành NST kép gồm 2 crômatit dính nhau ở tâm động ({n} NST kép).',{n:n2}),
+    const S={0:T(st.ph<0.4?'Kì trung gian: tế bào lớn lên, NST ở dạng sợi mảnh trong nhân; DNA chuẩn bị nhân đôi.':'Kì trung gian: DNA đã nhân đôi, mỗi NST thành NST kép gồm 2 chromatid dính nhau ở tâm động ({n} NST kép).',{n:n2}),
       1:T('Kì đầu: NST kép co xoắn lại, màng nhân và nhân con biến mất, thoi phân bào hình thành.'),
-      2:col?T('Kì giữa: cônsixin đã phá hủy thoi phân bào nên NST kép không xếp được trên mặt phẳng xích đạo.'):T('Kì giữa: {n} NST kép co xoắn cực đại, xếp thành một hàng trên mặt phẳng xích đạo của thoi phân bào – lúc dễ quan sát NST nhất.',{n:n2}),
-      3:col?T('Kì sau: tâm động vẫn tách, {m} NST đơn nằm lại trong tế bào vì không có thoi phân bào kéo đi.',{m:2*n2}):T('Kì sau: mỗi tâm động tách đôi, 2 crômatit thành 2 NST đơn, thoi phân bào kéo về hai cực ({m} NST đơn trong tế bào).',{m:2*n2}),
+      2:col?T('Kì giữa: colchicine đã phá hủy thoi phân bào nên NST kép không xếp được trên mặt phẳng xích đạo.'):T('Kì giữa: {n} NST kép co xoắn cực đại, xếp thành một hàng trên mặt phẳng xích đạo của thoi phân bào – lúc dễ quan sát NST nhất.',{n:n2}),
+      3:col?T('Kì sau: tâm động vẫn tách, {m} NST đơn nằm lại trong tế bào vì không có thoi phân bào kéo đi.',{m:2*n2}):T('Kì sau: mỗi tâm động tách đôi, 2 chromatid thành 2 NST đơn, thoi phân bào kéo về hai cực ({m} NST đơn trong tế bào).',{m:2*n2}),
       4:col?T('Kì cuối: màng nhân hình thành bao lấy cả {m} NST đơn – một nhân có bộ NST tăng gấp đôi.',{m:2*n2}):T('Kì cuối: NST dãn xoắn, màng nhân hình thành ở hai cực; mỗi nhân có {n} NST đơn.',{n:n2}),
       5:col?T('Tế bào chất không phân chia: tạo ra 1 tế bào có {m} NST (4n) – thể tứ bội.',{m:2*n2}):T('Tế bào chất phân chia: từ 1 tế bào mẹ tạo ra 2 tế bào con, mỗi tế bào có {n} NST giống hệt tế bào mẹ.',{n:n2})};
     L.push({t:S[sg]});
     if(sg===5&&!col) L.push({t:T('Nguyên phân giúp cơ thể đa bào lớn lên, thay thế tế bào già, tái sinh mô; bộ NST được giữ ổn định qua các thế hệ tế bào.')});
     return L; },
   poe:[{q:'Tế bào ruồi giấm có 2n = 8. Sau nguyên phân, mỗi tế bào con có bao nhiêu NST?',opts:[['4','4'],['8','8'],['16','16']],ans:'8',need:0,why:'Nguyên phân tạo 2 tế bào con có bộ NST giống hệt tế bào mẹ: 2n = 8.',mis:'Chia đôi tế bào thì số NST cũng chia đôi (4): thực ra DNA đã nhân đôi ở kì trung gian.'}],
-  apply:{t:'Dưa hấu không hạt được tạo ra nhờ cây tứ bội. Người ta xử lí đỉnh sinh trưởng bằng cônsixin.',table:{cols:['Tế bào','Số NST (dưa hấu 2n = 22)'],rows:[['Tế bào bình thường','22'],['Tế bào sau khi xử lí cônsixin','44'],['Giao tử của cây tứ bội','22']]},
-    q:'Cônsixin làm số NST tăng gấp đôi bằng cách nào?',opts:[['a','Phá hủy thoi phân bào nên NST đã nhân đôi không chia về hai tế bào con'],['b','Làm DNA nhân đôi hai lần'],['c','Làm hai tế bào hợp lại']],ans:'a',
+  apply:{t:'Dưa hấu không hạt được tạo ra nhờ cây tứ bội. Người ta xử lí đỉnh sinh trưởng bằng colchicine.',table:{cols:['Tế bào','Số NST (dưa hấu 2n = 22)'],rows:[['Tế bào bình thường','22'],['Tế bào sau khi xử lí colchicine','44'],['Giao tử của cây tứ bội','22']]},
+    q:'Colchicine làm số NST tăng gấp đôi bằng cách nào?',opts:[['a','Phá hủy thoi phân bào nên NST đã nhân đôi không chia về hai tế bào con'],['b','Làm DNA nhân đôi hai lần'],['c','Làm hai tế bào hợp lại']],ans:'a',
     why:'NST vẫn nhân đôi và tách ở tâm động nhưng không có thoi phân bào kéo về hai cực, tế bào không phân chia nên chứa 4n NST.'},
   limits:['Thời gian các kì đã được rút ngắn; thực tế kì trung gian chiếm khoảng 90 % chu kì tế bào','NST vẽ dạng que, màu theo cặp tương đồng (đậm, nhạt: nguồn gốc từ bố, mẹ)','Bộ 2n = 46 vẽ thu nhỏ']
 });
@@ -150,7 +150,7 @@ const GLO={mh:{l:'Mô hình (2n = 4)',n2:4},ruoi:{l:'Ruồi giấm (2n = 8)',n2:
 function gpOrient(n,sx){ const o=[]; for(let i=0;i<n;i++) o.push(i===0?0:((sx-1)>>(i-1))&1); return o; }
 R({ id:'sinh.tb.giam-phan', time:'stage', stages:GPS, tscale:1,
   q:'Vì sao con cái sinh ra từ cùng bố mẹ lại không giống hệt nhau? Giảm phân tạo ra giao tử như thế nào?',
-  levels:[{k:'K9',l:'KHTN 9',thcs:true},{k:'S10',l:'Sinh học 10'}],
+  levels:[{k:'K9',l:'KHTN 9',thcs:true},{k:'S10',l:'Sinh học 10'},{k:'S12',l:'Sinh học 12'}],
   params:[{k:'loai',l:'Loài',opts:Object.keys(GLO).map(k=>[k,GLO[k].l]),def:'mh',reset:true},{k:'co',l:'Trao đổi chéo ở kì đầu I',opts:[['0','Không'],['1','Có']],def:'1',reset:true},
     {k:'sx',l:'Cách sắp xếp các cặp NST ở kì giữa I (số thứ tự)',min:1,max:8,step:1,def:1,dec:0,reset:true},{k:'nd',l:'Rối loạn phân li',opts:[['khong','Không'],['I','Một cặp NST không phân li ở giảm phân I'],['II','Một NST kép không phân li ở giảm phân II']],def:'khong',reset:true}],
   qty:{cells:{l:'Số tế bào',dec:0},nst:{l:'Số NST mỗi tế bào'},tt:{l:'Trạng thái NST'},combo:{l:'Số loại giao tử có thể (không trao đổi chéo)',dec:0}},
@@ -170,7 +170,7 @@ R({ id:'sinh.tb.giam-phan', time:'stage', stages:GPS, tscale:1,
           if(sg===2){ x=cx+(side(o)?1:-1)*(MPS2.litCell?20:10); }
           if(sg===3){ x=cx+(side(o)?1:-1)*((MPS2.litCell?20:10)+ph*Rx*0.6); }
           chrom(c,x,y,o.len,o.col,true,0,co&&sg>=1?o.oc:null,co); });
-        if(sg===1&&co&&ph>0.5) K.txt(c,T('Trao đổi đoạn giữa hai crômatit khác nguồn của cặp tương đồng'),12,H-12,{s:11,w:700,c:K.col(2)}); }
+        if(sg===1&&co&&ph>0.5) K.txt(c,T('Trao đổi đoạn giữa hai chromatid khác nguồn của cặp tương đồng'),12,H-12,{s:11,w:700,c:K.col(2)}); }
       else if(sg<=7){ const Rx=Math.min(W*0.22,H*0.7), Ry=Math.min(H*0.4,Rx*0.9); [0,1].forEach(sd=>{ const x0=cx+(sd?1:-1)*W*0.24; ell(x0,cy,Rx,Ry); const mine=chrs.filter(o=>side(o)===sd);
           mine.forEach((o,k)=>{ const y=cy-Ry*0.7+Ry*1.4*(k+0.5)/Math.max(mine.length,1);
             if(sg<=6) chrom(c,x0+(sg===6?0:(k%2?8:-8)),y,o.len*0.9,o.col,true,0,co?o.oc:null,co);
@@ -182,16 +182,16 @@ R({ id:'sinh.tb.giam-phan', time:'stage', stages:GPS, tscale:1,
       K.txt(c,T(GPS[sg]),12,16,{s:13,w:700,c:K.col(2)}); },
     second(c,W,H,st,p,d){ const n=GLO[p.loai].n2/2; if(st.stage<8){ let y=wtxt(c,T('Giao tử tạo ra ở cuối giảm phân II.'),12,20,W-24,{s:12}); y=wtxt(c,T('Số cách tổ hợp các NST khác nguồn vào giao tử: 2ⁿ = {c}',{c:vn(KM2.combos(n),0)}),12,y+6,W-24,{s:12,w:700}); wtxt(c,T('Thêm trao đổi chéo, số loại giao tử còn nhiều hơn nữa.'),12,y+6,W-24,{s:11,c:K.mut()}); return; }
       const q=KM2.gp(GLO[p.loai].n2,8,p.nd), bw=(W-34)/2, bh=(H-34)/2; q.nst.forEach((v,i)=>{ const x=12+(i%2)*(bw+10), y=12+Math.floor(i/2)*(bh+10); c.fillStyle=K.panel(); K.rr(c,x,y,bw,bh,8); c.fill(); c.strokeStyle=v!==n?K.col(2):K.line(); c.lineWidth=1.5; c.stroke(); K.txt(c,T('Giao tử {i}',{i:i+1}),x+8,y+16,{s:11,w:700}); K.txt(c,'n = '+v,x+8,y+36,{s:13,w:700,c:v!==n?K.col(2):K.ink()}); wtxt(c,T(v>n?'thừa 1 NST':v<n?'thiếu 1 NST':'bình thường'),x+8,y+56,bw-14,{s:11,c:K.mut()}); }); } },
-  card:(p,d,lv,ctx)=>K.card([esc(T('Giảm phân I: các cặp NST kép tương đồng tách nhau → 2 tế bào n NST kép')),esc(T('Giảm phân II: crômatit chị em tách nhau → 4 tế bào n NST đơn')),esc(T('Phân li độc lập của các cặp NST: 2ⁿ cách tổ hợp; trao đổi chéo tạo thêm biến dị tổ hợp'))]),
+  card:(p,d,lv,ctx)=>K.card([esc(T('Giảm phân I: các cặp NST kép tương đồng tách nhau → 2 tế bào n NST kép')),esc(T('Giảm phân II: chromatid chị em tách nhau → 4 tế bào n NST đơn')),esc(T('Phân li độc lập của các cặp NST: 2ⁿ cách tổ hợp; trao đổi chéo tạo thêm biến dị tổ hợp'))]),
   explain(st,p,d,lv,ctx){ const n2=GLO[p.loai].n2, n=n2/2, sg=st.stage, co=p.co==='1', L=[];
     const S=[T('Kì trung gian: DNA nhân đôi, mỗi NST thành NST kép.'),
-      co?T('Kì đầu I: các NST kép tương đồng bắt cặp (tiếp hợp) và có thể trao đổi đoạn crômatit cho nhau (trao đổi chéo).'):T('Kì đầu I: các NST kép tương đồng bắt cặp với nhau theo từng cặp (tiếp hợp).'),
+      co?T('Kì đầu I: các NST kép tương đồng bắt cặp (tiếp hợp) và có thể trao đổi đoạn chromatid cho nhau (trao đổi chéo).'):T('Kì đầu I: các NST kép tương đồng bắt cặp với nhau theo từng cặp (tiếp hợp).'),
       T('Kì giữa I: {n} cặp NST kép tương đồng xếp thành hai hàng trên mặt phẳng xích đạo; mỗi cặp có thể quay về cực nào là ngẫu nhiên.',{n:n}),
       p.nd==='I'?T('Kì sau I: một cặp NST kép tương đồng không phân li, cùng đi về một cực.'):T('Kì sau I: mỗi NST kép trong cặp tương đồng đi về một cực (NST vẫn ở trạng thái kép).'),
       p.nd==='I'?T('Kì cuối I: hai tế bào con có số NST kép khác nhau: {a} và {b}.',{a:n+1,b:n-1}):T('Kì cuối I: tạo 2 tế bào con, mỗi tế bào có {n} NST kép – số NST đã giảm đi một nửa.',{n:n}),
       T('Kì đầu II: NST kép co xoắn lại, thoi phân bào mới hình thành; không có nhân đôi DNA trước giảm phân II.'),
       T('Kì giữa II: các NST kép xếp thành một hàng trên mặt phẳng xích đạo ở mỗi tế bào.'),
-      p.nd==='II'?T('Kì sau II: ở một tế bào, hai crômatit của một NST không tách nhau.'):T('Kì sau II: tâm động tách, hai crômatit chị em thành hai NST đơn đi về hai cực.'),
+      p.nd==='II'?T('Kì sau II: ở một tế bào, hai chromatid của một NST không tách nhau.'):T('Kì sau II: tâm động tách, hai chromatid chị em thành hai NST đơn đi về hai cực.'),
       p.nd!=='khong'?T('Kì cuối II: tạo 4 giao tử, có giao tử thừa hoặc thiếu một NST (n + 1, n − 1); thụ tinh với giao tử bình thường sẽ tạo thể ba hoặc thể một.'):T('Kì cuối II: từ 1 tế bào 2n = {m} tạo ra 4 tế bào con, mỗi tế bào có n = {n} NST đơn.',{m:n2,n:n})];
     L.push({t:S[sg]});
     if(sg>=2) L.push({t:T('Có 2ⁿ = {c} cách tổ hợp các NST khác nguồn gốc vào giao tử; cùng với trao đổi chéo và thụ tinh, đó là lí do con cái không giống hệt nhau.',{c:vn(KM2.combos(n),0)})});
@@ -268,14 +268,14 @@ R({ id:'sinh.dt.tai-ban-dna', time:'gen', rate:0.8,
     second(c,W,H,st,p,d){ const n=st.n, cw=Math.min(70,(W-30)/(n+1)); for(let g=0;g<=n;g++){ const b=KM2.bands(p.mode,g), x=20+g*cw+cw/2, top=30, h=H-70; c.strokeStyle=K.ink(); c.lineWidth=1.5; c.beginPath(); c.moveTo(x-12,top); c.lineTo(x-12,top+h-10); c.quadraticCurveTo(x,top+h+6,x+12,top+h-10); c.lineTo(x+12,top); c.stroke();
         [[0,0.78],[1,0.6],[2,0.42]].forEach(q=>{ const v=b[q[0]]; if(v>0){ c.fillStyle='rgba(28,126,214,'+(0.25+0.75*v)+')'; c.fillRect(x-11,top+h*q[1]-3,22,6); } }); K.txt(c,T('Lần {g}',{g:g}),x,top+h+18,{a:'center',s:10}); }
       wtxt(c,T('Vạch dưới: nặng · giữa: lai · trên: nhẹ'),12,14,W-24,{s:10,c:K.mut()}); } },
-  card:(p,d,lv,ctx)=>K.card([esc(T('Nguyên tắc bổ sung: A liên kết T, G liên kết X'))+' · '+esc(T('Nguyên tắc bán bảo toàn: mỗi DNA con có một mạch cũ, một mạch mới')),esc(T('Sau k lần nhân đôi'))+': 2<sup>k</sup> '+esc(T('phân tử'))+'; '+esc(T('nucleotide cung cấp'))+' = N · (2<sup>k</sup> − 1)']),
+  card:(p,d,lv,ctx)=>K.card([esc(T('Nguyên tắc bổ sung: A liên kết T, G liên kết C'))+' · '+esc(T('Nguyên tắc bán bảo toàn: mỗi DNA con có một mạch cũ, một mạch mới')),esc(T('Sau k lần nhân đôi'))+': 2<sup>k</sup> '+esc(T('phân tử'))+'; '+esc(T('nucleotide cung cấp'))+' = N · (2<sup>k</sup> − 1)']),
   graph(st,p){ const pts=[[],[],[]]; for(let g=0;g<=Math.max(st.n,1);g++){ const b=KM2.bands(p.mode,g); b.forEach((v,i)=>pts[i].push([g,v*100])); } return {x0:0,x1:Math.max(st.n,1),y0:0,y1:100,series:[{pts:pts[0],color:'#C92A2A'},{pts:pts[1],color:K.col(5)},{pts:pts[2],color:'#1C7ED6'}],xlab:T('Số lần nhân đôi'),ylab:T('Tỉ lệ phân tử (%)'),legend:[[T('Nặng ¹⁵N¹⁵N'),'#C92A2A'],[T('Lai ¹⁵N¹⁴N'),K.col(5)],[T('Nhẹ ¹⁴N¹⁴N'),'#1C7ED6']]}; },
   explain(st,p,d,lv,ctx){ const L=[], n=st.n;
     if(n===0) L.push({t:T('Phân tử DNA ban đầu có cả hai mạch chứa ¹⁵N (đỏ). Bấm Thêm một lượt để DNA nhân đôi trong môi trường chỉ có ¹⁴N.')});
-    else if(p.mode==='bbt') L.push({t:T('Hai mạch DNA tách nhau; mỗi mạch làm khuôn tổng hợp mạch mới theo nguyên tắc bổ sung (A – T, G – X). Sau {n} lần: {m} phân tử, chỉ {o} phân tử còn giữ một mạch cũ.',{n:n,m:d.mol,o:d.oldMol})});
+    else if(p.mode==='bbt') L.push({t:T('Hai mạch DNA tách nhau; mỗi mạch làm khuôn tổng hợp mạch mới theo nguyên tắc bổ sung (A – T, G – C). Sau {n} lần: {m} phân tử, chỉ {o} phân tử còn giữ một mạch cũ.',{n:n,m:d.mol,o:d.oldMol})});
     else L.push({t:T('Giả thuyết bảo toàn: phân tử cũ giữ nguyên cả hai mạch, phân tử mới gồm hai mạch mới. Khi li tâm sẽ không bao giờ có vạch lai – trái với kết quả thí nghiệm của Meselson và Stahl.')});
     if(n>=1&&p.mode==='bbt') L.push({t:n===1?T('Sau 1 lần, cả 2 phân tử đều “lai” (một mạch ¹⁵N, một mạch ¹⁴N): ống li tâm chỉ có vạch giữa – bằng chứng cho tái bản bán bảo toàn.'):T('Từ lần thứ 2, xuất hiện vạch nhẹ và ngày càng đậm, vạch lai luôn chỉ gồm 2 phân tử.')});
-    if(!lv.thcs&&n>=1) L.push({t:T('Môi trường cung cấp N · (2ⁿ − 1) = {nt} nucleotide, trong đó A = T = {a}, G = X = {g}.',{nt:vn(d.nt,0),a:vn(d.A,0),g:vn(d.G,0)})});
+    if(!lv.thcs&&n>=1) L.push({t:T('Môi trường cung cấp N · (2ⁿ − 1) = {nt} nucleotide, trong đó A = T = {a}, G = C = {g}.',{nt:vn(d.nt,0),a:vn(d.A,0),g:vn(d.G,0)})});
     return L; },
   poe:[{q:'DNA chứa ¹⁵N nhân đôi một lần trong môi trường chỉ có ¹⁴N. Hai phân tử DNA con thế nào?',opts:[['lai','Cả hai đều lai (một mạch ¹⁵N, một mạch ¹⁴N)'],['tach','Một phân tử nặng, một phân tử nhẹ'],['nhe','Cả hai đều nhẹ']],ans:'lai',need:1,why:'Tái bản bán bảo toàn: mỗi phân tử con giữ một mạch của phân tử mẹ và một mạch mới tổng hợp.',mis:'Phân tử mẹ giữ nguyên, phân tử con hoàn toàn mới (giả thuyết bảo toàn).'}],
   apply:{t:'Kĩ thuật PCR nhân bản một đoạn DNA trong ống nghiệm: mỗi chu kì số đoạn DNA tăng gấp đôi.',table:{cols:['Số chu kì','Số bản sao từ 1 đoạn DNA'],rows:[10,20,30].map(k=>[k,vn(Math.pow(2,k),0)])},

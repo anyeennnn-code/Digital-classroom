@@ -343,7 +343,7 @@ Sổ thí nghiệm (cột tính, đồ thị, khớp đường, sao chép bảng
 
 ### 6.4. Còn phải làm thêm so với bản chốt
 
-- Hộp Kịch bản, hộp Báo cáo: đã bỏ ngày 27/12/2026 (An Yênnn yêu cầu, phiên bản 136). Các bước thực hiện và kết quả cần ghi nhận nằm trong thẻ Quy trình, có ở cả 131 bài dựng sẵn.
+- Hộp Kịch bản, hộp Báo cáo: đã bỏ ngày 27/12/2026 (An Yênnn yêu cầu, phiên bản 137). Các bước thực hiện và kết quả cần ghi nhận nằm trong thẻ Quy trình, có ở cả 131 bài dựng sẵn.
 - Đầu khung máy tính bên phải còn màu xanh dầu.
 - Sửa lỗi hiển thị đã thấy ở bản đang chạy: nhãn “10 Ω” dính hình điện trở; “141,76 g” bị cắt và dùng dấu chấm; số trong cột tính lệch chữ số; lọ thủy tinh trong kho không hiện hình (`lab_view.js` thiếu `id` khi vẽ hình nhỏ, bản vá đã có).
 - Đưa nội dung thiết bị đã duyệt vào mặt sau thẻ, theo mục 6.5.
@@ -491,7 +491,7 @@ Ràng buộc: tệp PDF và Word xuất ra phải giống bản trước khi đ�
 | Chạy, Bước, Đặt lại, tốc độ, giai đoạn, tem thời gian | Một thanh liền dưới sân khấu |
 | Bảng điều khiển | Cột phải, TP4, TP5, TP6; giữ dòng min · mặc định · max |
 | Số đo, đồ thị, ghi, quét, bảng, sao chép; thẻ mô hình, giải thích, giả thiết | TP15, TP16, nằm dưới sân khấu; đồ thị giữ `drawChart` |
-| Xem đồ thị, Xử lí số liệu | TP8, cạnh nút Sao chép bảng; giữ cờ `PHS_FLAGS` |
+| Xem đồ thị (Xem hình 3D ở mục Lăng trụ – chóp, Trụ – nón – cầu), Xử lí số liệu | TP8, cạnh nút Sao chép bảng; giữ cờ `PHS_FLAGS` |
 
 **Hai lỗi có sẵn trên hệ thống đang chạy, đã sửa ở bản chốt, phải đưa vào bản chính thức:**
 

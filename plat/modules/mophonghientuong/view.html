@@ -116,7 +116,7 @@ html.gdm #v-mo-phong .mp2-time .seg{flex:0 0 auto}
 html.gdm #v-mo-phong .mp2-clock{font-family:var(--f-body);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
 html.gdm #v-mo-phong .mp2-stamp{border-radius:999px;padding:5px 13px;color:var(--ink)}
 html.gdm #v-mo-phong .mp2-stages li{font-size:14px;padding:4px 13px;border:0;border-radius:999px;color:var(--ink)}
-html.gdm #v-mo-phong .mp2-stages li[aria-current]{background:#0B5CA8;font-weight:600}
+html.gdm #v-mo-phong .mp2-stages li[aria-current]{background:#0B5CA8;color:#fff;font-weight:600}
 html.gdm #v-mo-phong .mpb{font-size:13px;padding:4px 10px;border-radius:999px;font-weight:600}
 html.gdm #v-mo-phong .mp2-pred{border-radius:14px;padding:11px 14px}
 html.gdm #v-mo-phong .mp2-opt{gap:10px;min-height:32px;align-items:center} html.gdm #v-mo-phong .mp2-opt input{flex:none;width:20px;height:20px;accent-color:#0B5CA8}
@@ -126,4 +126,32 @@ html.gdm #v-mo-phong.mp-1 .mp2-grid,html.gdm #v-mo-phong.mp-1 .mp2[data-screen=o
 html.gdm #v-mo-phong.mp-1 .z1{order:1} html.gdm #v-mo-phong.mp-1 .z2{order:2} html.gdm #v-mo-phong.mp-1 .z3{order:3} html.gdm #v-mo-phong.mp-1 .z4{order:4} html.gdm #v-mo-phong.mp-1 .z7{order:5} html.gdm #v-mo-phong.mp-1 .z5{order:6} html.gdm #v-mo-phong.mp-1 .z6{order:7} html.gdm #v-mo-phong.mp-1 .z9{order:9}
 html.gdm #v-mo-phong.mp-1 .mp2-reps{margin-left:0} html.gdm #v-mo-phong.mp-1 .mp2-grid>*{align-self:stretch!important}
 @media(max-width:900px){ html.gdm #main>#v-mo-phong>.vhead>.gm-mid{flex:1 1 100%;order:3} html.gdm #main>#v-mo-phong>.vhead>.gm-mid[hidden]{display:none} html.gdm #main>#v-mo-phong>.vhead .mp2-scr{margin:0;width:100%} html.gdm #main>#v-mo-phong>.vhead .mp2-scr button{flex:1 1 auto;padding:0 8px} html.gdm #v-mo-phong .mp2-cv{height:270px} html.gdm #v-mo-phong .mp2-bar .seg{flex:1 1 auto} html.gdm #v-mo-phong .mp2-bar .seg button{flex:1 1 auto} }
+</style>
+<!-- Phiên bản 136: yêu cầu cần đạt theo dòng, hộp đặt tên, bài đã lưu, menu ⋯ trên điện thoại -->
+<style>
+#v-mo-phong .mp2-yc summary{cursor:pointer} #v-mo-phong .mp2-yc ul{margin:4px 0 0;padding-left:18px} #v-mo-phong .mp2-yc li{margin:1px 0}
+#v-mo-phong .mp2-main [hidden].chipb{display:none}
+.mp-dlg{width:min(440px,calc(100vw - 24px));margin:auto;padding:18px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink);font:400 15px/1.5 var(--f-body);box-shadow:0 26px 64px rgba(0,25,55,.4)}
+.mp-dlg::backdrop{background:rgba(4,30,58,.5)}
+.mp-dlg h3{margin:0 0 8px;font-size:18px;color:var(--title,var(--ink))} .mp-dlg p{margin:0 0 10px;overflow-wrap:anywhere}
+.mp-dlg label{display:flex;flex-direction:column;gap:5px;font-weight:600} .mp-dlg input{width:100%;font-size:16px}
+.mp-dlg-r{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+html.gdm #v-mo-phong .mp-menu{display:contents} html.gdm #main>#v-mo-phong .gc-tools .mp-more{display:none}
+html.gdm #v-mo-phong .mp-sv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%} html.gdm #v-mo-phong .gc-sv{flex-direction:column;align-items:flex-start}
+html.gdm #v-mo-phong .mp-sv .gc-s{min-width:0;max-width:100%;text-align:left} html.gdm #v-mo-phong .mp-sv .gc-s>span{display:flex;flex-direction:column;min-width:0} html.gdm #v-mo-phong .mp-sv small{font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+html.gdm #v-mo-phong .mp-sv .gc-s i{flex:none}
+@media(max-width:900px){
+html.gdm #main>#v-mo-phong:not(.mp-chon)>.vhead{flex-wrap:wrap;gap:6px 8px;padding-block:8px}
+html.gdm #main>#v-mo-phong:not(.mp-chon)>.vhead>.gc-tools{order:1;flex:0 0 auto;width:auto} html.gdm #main>#v-mo-phong:not(.mp-chon)>.vhead>.gm-x{order:2}
+html.gdm #main>#v-mo-phong .gc-tools .mp-more{display:inline-flex;font-size:20px;line-height:1;padding:0 14px} html.gdm #main>#v-mo-phong .gc-tools .mp-more[aria-expanded]{color:#fff!important;border-color:rgba(255,255,255,.5)}
+html.gdm #main>#v-mo-phong .mp-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:30;flex-direction:column;gap:6px;min-width:220px;padding:10px;border-radius:18px;background:#0B4A86;box-shadow:0 10px 26px rgba(0,20,45,.45)}
+html.gdm #main>#v-mo-phong .gc-tools.mo .mp-menu{display:flex} html.gdm #main>#v-mo-phong .gc-tools.mo .mp-menu .btn{justify-content:center}
+html.gdm #v-mo-phong .mp2-bar{gap:6px 8px;padding:5px 8px;border-radius:20px}
+html.gdm #v-mo-phong .mp2-reps{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px} html.gdm #v-mo-phong .mp2-reps>*{flex:none}
+html.gdm #v-mo-phong .chipb{padding:0 12px}
+html.gdm #main #v-mo-phong .z1{padding:7px 12px;margin-bottom:6px} html.gdm #v-mo-phong .z1 .mp2-q{font-size:15.5px;line-height:1.35}
+html.gdm #v-mo-phong .mp2-main{gap:6px}
+html.gdm #v-mo-phong .mp2-cv{height:230px}
+html.gdm #main>#v-mo-phong>.vhead .mp2-scr button{padding:0 5px;font-size:15px} html.gdm #main>#v-mo-phong>.vhead .mp2-scr b{margin-right:4px}
+}
 </style>

@@ -66,7 +66,7 @@ const BP = { beam: ['300', '8', '10', 'A – A (2 : 1)'], spring: ['24,8', 'Ø10
     document.querySelector('#stemLinks [data-sttna]').click(); await w(700); o.tna = [location.hash, BENCH.cur, document.querySelector('#bdTitle').textContent, document.querySelector('#bdWrap').parentNode.id];
     location.hash = 'stem'; await w(400); o.back = document.querySelector('#bdTitle').textContent; document.querySelector('#stemLinks [data-stmp]').click(); await w(700); o.mp = [location.hash, (document.querySelector('#mp2Title') || {}).textContent]; return o; });
   check('Bấm “Đo thử → Thí nghiệm ảo” mở đúng bài ở Thí nghiệm ảo; trở lại STEM vẫn giữ đề tài; “Nguyên lí → Mô phỏng” mở đúng mục',
-    r.tna[0] === '#thi-nghiem' && r.tna[1] === 'ly' && r.tna[2] === 'Cảm ứng điện từ: nam châm và cuộn dây' && r.tna[3] === 'tnaHost' && r.back === 'Tua-bin gió mini thắp đèn' && r.mp[0] === '#mo-phong' && /Faraday và Lenz/.test(r.mp[1]), JSON.stringify(r));
+    r.tna[0] === '#thi-nghiem' && r.tna[1] === 'ly' && r.tna[2] === 'Cảm ứng điện từ: nam châm và cuộn dây' && r.tna[3] === 'tnaHost' && r.back === 'Tua-bin gió mini thắp đèn' && r.mp[0] === '#mo-phong/ly.truong.cam-ung-dien-tu' && /Faraday và Lenz/.test(r.mp[1]), JSON.stringify(r));
 
   // ---- bản vẽ kĩ thuật ----
   await p.evaluate(() => { location.hash = 'stem'; }); await p.waitForTimeout(400);

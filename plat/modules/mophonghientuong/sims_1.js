@@ -4,6 +4,7 @@
    Mỗi mục có ca vàng tính tay trong tests/t_gd6.js. */
 (function(){
 if(!window.MPS2) return;
+const vn=MPS2.vn;
 const PI=Math.PI, D2R=PI/180, T=(s,v)=>I18N.t(s,v), sin=Math.sin, cos=Math.cos, sqrt=Math.sqrt;
 const ink=()=>css('--ink'), mut=()=>css('--muted'), acc=()=>css('--accent');
 const txt=(c,t,x,y,o)=>{ o=o||{}; c.fillStyle=o.c||ink(); c.font=(o.w||500)+' '+(o.s||12)+'px '+css('--f-body'); c.textAlign=o.a||'left'; c.textBaseline=o.b||'middle'; c.fillText(t,x,y); };

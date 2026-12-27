@@ -52,7 +52,7 @@ Object.assign(T,{
  perm:{n:'Hạt ngô ngâm thuốc nhuộm',kind:'equip',w:240,h:150,d:'Phôi hạt ngô sống và hạt ngô đã luộc được ngâm trong dung dịch xanh methylene rồi cắt đôi để quan sát.',p:{st:0},
   draw(c,o){ const st=permSt(o); [['sống',-60,'#F2D06B'],['đã luộc',60,'#2A4FA0']].forEach(q=>{ c.fillStyle='#F7E3A0'; c.strokeStyle=css('--ink'); c.lineWidth=1.3; c.beginPath(); c.ellipse(q[1],0,40,52,0,0,7); c.fill(); c.stroke(); if(st===1){ c.fillStyle='rgba(38,84,190,.45)'; c.beginPath(); c.ellipse(q[1],0,52,58,0,0,7); c.fill(); } if(st===3){ c.fillStyle=q[2]; c.beginPath(); c.ellipse(q[1],18,16,24,0,0,7); c.fill(); } if(!o.icon) txt(c,'Hạt '+q[0],q[1],72,{s:11}); }); }}
 });
-/* hạt ngô: 0 chưa nhuộm, 1 đang ngâm, 2 đã rửa, 3 đã cắt đôi; bài lưu trước phiên bản 136 không có st thì coi là đã cắt */
+/* hạt ngô: 0 chưa nhuộm, 1 đang ngâm, 2 đã rửa, 3 đã cắt đôi; bài lưu trước phiên bản 137 không có st thì coi là đã cắt */
 function permSt(o){ return o.icon||!o.p||o.p.st==null?3:o.p.st; }
 const PERM=[['soak','Ngâm vào xanh methylene','Đã ngâm hai hạt ngô (hạt sống và hạt đã luộc) trong dung dịch xanh methylene.'],['wash','Rửa sạch bằng nước','Đã rửa sạch thuốc nhuộm bám bên ngoài hai hạt.'],['cut','Cắt đôi hạt','Đã cắt đôi hai hạt: quan sát và so sánh màu của phôi.'],['new','Lấy hai hạt ngô mới','Đã lấy hai hạt ngô mới, chưa nhuộm.']];
 H.tb={actions(o,s){ return o.t==='perm'?[PERM[permSt(o)].slice(0,2)]:orig.actions?orig.actions.call(D,o,s)||[]:[]; },

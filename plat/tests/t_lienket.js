@@ -55,7 +55,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   // ===== 2. Mô phỏng Lý (chất khí) → ToánPad: thống kê hai biến có nhãn, Quay lại giữ các lần ghi =====
   await openItem(p, 'ly.nhiet.khi-ap-suat');
   r = await p.evaluate(() => { document.querySelector('#mp2TP').click(); return { h: location.hash, toast: (document.getElementById('toast') || {}).textContent }; });
-  check('Chưa đủ 3 lần ghi: báo “Cần ít nhất 3 lần ghi”, không chuyển trang', r.h === '#mo-phong' && /ít nhất 3/.test(r.toast), JSON.stringify(r));
+  check('Chưa đủ 3 lần ghi: báo “Cần ít nhất 3 lần ghi”, không chuyển trang', /^#mo-phong(\/|$)/.test(r.h) && /ít nhất 3/.test(r.toast), JSON.stringify(r));
   const n = await rec(p, 'V', [1, 1.5, 2, 3]);
   r = await p.evaluate(() => { const o = document.querySelector('#mpZ5 .mp2-out'); return { tp: !!(o && o.querySelector('#mp2TP')), cs: !!(o && o.querySelector('#mp2CS')), copy: !!(o && o.querySelector('.mp2-copy')), head: !!document.querySelector('.mp2-head #mp2TP, .mp2-head #mp2CS') }; });
   check('Nút Xem đồ thị, Xử lí số liệu nằm cạnh nút Sao chép bảng (vùng 5), không còn ở đầu mục', r.tp && r.cs && r.copy && !r.head, JSON.stringify(r));
@@ -64,7 +64,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   check('Chất khí, 4 lần ghi → ToánPad thống kê hai biến: 4 dòng, hồi quy nghịch đảo, dòng nhãn x: Thể tích (L) · y: Áp suất p (kPa)', n === 4 && r.st2 === 4 && r.reg.indexOf('inv') >= 0 && /Thể tích \(L\)/.test(r.lab) && /kPa/.test(r.lab), JSON.stringify(r));
   await p.click('#v-toan .phs-back'); await p.waitForTimeout(400);
   r = await p.evaluate(() => ({ h: location.hash, id: MPS2.cur, recs: MPS2.state.recs.length, back: !!document.querySelector('.phs-back') }));
-  check('Bấm Quay lại: về đúng mục Chất khí, còn đủ 4 lần ghi, nút Quay lại biến mất', r.h === '#mo-phong' && r.id === 'ly.nhiet.khi-ap-suat' && r.recs === 4 && !r.back, JSON.stringify(r));
+  check('Bấm Quay lại: về đúng mục Chất khí, còn đủ 4 lần ghi, nút Quay lại biến mất', /^#mo-phong(\/|$)/.test(r.h) && r.id === 'ly.nhiet.khi-ap-suat' && r.recs === 4 && !r.back, JSON.stringify(r));
 
   // ===== 3. Khung máy tính bên phải (1920×1080), Ohm, fx-580VN X =====
   await openItem(p, 'ly.dien.dinh-luat-ohm'); await rec(p, 'U', [2, 4, 6]);
@@ -73,7 +73,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   await p.click('#mp2CS'); let f = await sideFrame(p);
   r = await p.evaluate(() => { const s = document.getElementById('calcSide'), mt = document.querySelector('#mpTask'), main = document.getElementById('main'), cv = document.getElementById('mpCvA');
     return { side: !!s && getComputedStyle(s).display !== 'none', w: s && Math.round(s.getBoundingClientRect().width), h: location.hash, task: mt && !mt.hidden && mt.querySelectorAll('.ct-tbl tbody tr').length, stage: Math.round(cv.getBoundingClientRect().width), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }; });
-  check('1920×1080: máy hiện ở khung bên phải rộng 430–460 px, không chuyển trang, bảng nhiệm vụ 3 dòng ngay trong Mô phỏng', r.side && r.w >= 430 && r.w <= 460 && r.h === '#mo-phong' && r.task === 3, JSON.stringify(r));
+  check('1920×1080: máy hiện ở khung bên phải rộng 430–460 px, không chuyển trang, bảng nhiệm vụ 3 dòng ngay trong Mô phỏng', r.side && r.w >= 430 && r.w <= 460 && /^#mo-phong(\/|$)/.test(r.h) && r.task === 3, JSON.stringify(r));
   check('1920×1080 có khung: sân khấu Mô phỏng ≥ 500 px, không cuộn ngang', r.stage >= 500 && r.sw <= r.cw, JSON.stringify(r));
   r = await f.evaluate(() => { const k = document.querySelector('#keypad'), d = document.querySelector('.calculator,.device'); const a = d.getBoundingClientRect(); return { b: a.bottom <= innerHeight + 1, r: a.right <= innerWidth + 1 }; });
   check('Máy nằm trọn trong khung bên phải', r.b && r.r, JSON.stringify(r));
@@ -146,7 +146,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   check('fx-880BTG PLUS: nhập bằng phím của 880 → Kiểm tra ✓ cả 3 dòng', r.ok === 3, JSON.stringify(r));
   await p.click('#v-may-tinh .phs-back'); await p.waitForTimeout(400);
   r = await p.evaluate(() => ({ h: location.hash, id: MPS2.cur, recs: MPS2.state.recs.length }));
-  check('Quay lại từ Giả lập: về Mô phỏng Ohm, còn 3 lần ghi', r.h === '#mo-phong' && r.id === 'ly.dien.dinh-luat-ohm' && r.recs === 3, JSON.stringify(r));
+  check('Quay lại từ Giả lập: về Mô phỏng Ohm, còn 3 lần ghi', /^#mo-phong(\/|$)/.test(r.h) && r.id === 'ly.dien.dinh-luat-ohm' && r.recs === 3, JSON.stringify(r));
   await p.close();
 
   // ===== 6. Tắt cờ: không còn dấu vết =====
@@ -164,7 +164,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   p = await open({ lang: 'en', dark: true, vp: { width: 400, height: 860 } });
   await openItem(p, 'ly.dien.dinh-luat-ohm'); await rec(p, 'U', [2, 4, 6]);
   r = await p.evaluate(() => ({ tp: (document.querySelector('#mp2TP') || {}).textContent, cs: (document.querySelector('#mp2CS') || {}).textContent, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
-  check('English, tối, 400 px: nút dịch sang tiếng Anh, không cuộn ngang', /View graph/.test(r.tp) && /Process data/.test(r.cs) && r.sw <= r.cw, JSON.stringify(r));
+  check('English, tối, 400 px: nút dịch sang tiếng Anh, không cuộn ngang', r.tp === 'View graph' && r.cs === 'Process data' && r.sw <= r.cw, JSON.stringify(r));
   await p.click('#mp2CS'); await p.waitForTimeout(600);
   r = await p.evaluate(() => ({ h: location.hash, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, t: (document.querySelector('#emuTask h3') || {}).textContent }));
   check('400 px: nhiệm vụ máy tính chuyển trang, không cuộn ngang, tiêu đề tiếng Anh', r.h === '#may-tinh' && r.sw <= r.cw && /Process data/.test(r.t), JSON.stringify(r));
@@ -250,7 +250,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
     // Quay lại về đúng mục, tham số giữ nguyên
     if (kind === 'pyr3' || kind === 'sph') { await p.click('#v-toan .vhead .phs-back'); await p.waitForTimeout(400);
       const b = await p.evaluate(() => ({ h: location.hash, id: MPS2.cur, p: Object.assign({}, MPS2.state.p) }));
-      check('R5: Quay lại về đúng mục Mô phỏng, tham số giữ nguyên (' + prm.t + ')', b.h === '#mo-phong' && b.id === id && Object.keys(prm).every((k) => b.p[k] === prm[k]), JSON.stringify(b)); }
+      check('R5: Quay lại về đúng mục Mô phỏng, tham số giữ nguyên (' + prm.t + ')', /^#mo-phong\//.test(b.h) && b.id === id && Object.keys(prm).every((k) => b.p[k] === prm[k]), JSON.stringify(b)); }
   }
   await p.close();
   p = await open({ off: true }); await openItem(p, 'toan.hh.tru-non-cau');
