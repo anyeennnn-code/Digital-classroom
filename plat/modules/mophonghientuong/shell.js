@@ -93,7 +93,7 @@ function wire(){ const R=$('#mp2');
   $('#mp2Save').onclick=PHS.guard('mophonghientuong',save,'lưu cấu hình');
   const lk=$('#mp2Link'); if(lk) lk.onclick=PHS.guard('mophonghientuong',()=>S.sim.link.go(S.p),'mở sang phân hệ khác');
   const nm=$('#mp2NM'); if(nm) nm.onclick=PHS.guard('mophonghientuong',toNM,'chụp vào NoteMath');
-  ro=new ResizeObserver(()=>draw()); [$('#mpCvA'),$('#mpCvB')].forEach(c=>ro.observe(c.parentNode)); }
+  ro=new ResizeObserver(()=>{ draw(); const g=$('#mpGraph'); if(g&&g.clientWidth&&g.clientWidth!==gw) graph(); }); [$('#mpCvA'),$('#mpCvB'),$('#mpZ5c')].forEach(c=>ro.observe(c.id==='mpZ5c'?c:c.parentNode)); }
 /* L04: sang Dự đoán trước thì cất các lần ghi cũ để học sinh khảo sát lại từ đầu; về Khám phá tự do thì trả lại */
 function setMode(k){ if(!S||k===S.mode) return; stop();
   if(k==='pred'){ S.kept=S.recs; S.recs=[]; if(S.kept.length) toast(T('Đã cất {n} lần ghi. Trở về Khám phá tự do để xem lại.',{n:S.kept.length})); }
@@ -200,7 +200,10 @@ function z5(){ const sim=S.sim, el=$('#mpZ5c'), d=D(), lv=LV();
   const tp=$('#mp2TP'); if(tp) tp.onclick=PHS.guard('mophonghientuong',toTP,'mở trong ToánPad');
   const cs=$('#mp2CS'); if(cs) cs.onclick=PHS.guard('mophonghientuong',toCS,'xử lí trên máy tính');
   wireCopy(el,[head].concat(rows));
-  if(S.rep.graph&&sim.graph){ const g=$('#mpGraph'); if(g){ try{ const o=sim.graph(S.st,S.p,S.recs,lv); g.style.display=o?'':'none'; if(o) drawChart(g,Object.assign({vn:num},o)); }catch(e){ PHS.err('mophonghientuong',e,'đồ thị '+sim.id); } } } }
+  graph(); }
+/* đồ thị ở vùng 5; gw: bề rộng lúc vẽ – vùng đổi bề rộng (khung máy tính mở, đổi cỡ cửa sổ) thì vẽ lại để không bị kéo méo */
+let gw=0;
+function graph(){ const sim=S&&S.sim, g=$('#mpGraph'); if(!g||!sim.graph||!S.rep.graph) return; gw=g.clientWidth; try{ const o=sim.graph(S.st,S.p,S.recs,LV()); g.style.display=o?'':'none'; if(o) drawChart(g,Object.assign({vn:num},o)); }catch(e){ PHS.err('mophonghientuong',e,'đồ thị '+sim.id); } }
 function table(head,rows){ return '<div class="tbl"><table class="t"><thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(String(x))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'; }
 const copyBtn=()=>'<button type="button" class="btn mp2-copy" data-keep>'+esc(T('Sao chép bảng'))+'</button>';
 function wireCopy(el,rows){ const b=$('.mp2-copy',el); if(!b) return; b.onclick=()=>{ const s=rows.map(r=>r.map(x=>{ x=String(x); return LASO.test(x)?x.replace(/[\u202f ]/g,'').replace('−','-'):x; }).join('\t')).join('\n'); /* số dán vào Excel: không dấu cách nghìn, dấu trừ thường */ const ok=()=>toast(T('Đã sao chép bảng (cột cách nhau bằng tab).'));
@@ -286,7 +289,7 @@ function pairs(sim,round){ const a=sim.data; return S.recs.map(r=>[r[a.x],r[a.y]
 function tpMsgs(){ const sim=S.sim; if(sim.toanpad) return sim.toanpad(S.p,S.recs,LV());
   const a=sim.data, P=pairs(sim,false); if(P.length<NEEDN) return {need:NEEDN};
   const m=[], fn=a.fn&&a.fn(S.p); m.push({toanpad:'graphData',funcs:fn?[fn]:[],points:[P]});
-  m.push({toanpad:'stat',kind:'two',rows:P.map(r=>[r[0],r[1],1]),reg:dv(a.reg)||undefined,lab:{x:lab(sim,a.x),y:lab(sim,a.y)}}); return m; }
+  m.push({toanpad:'stat',kind:'two',rows:P.map(r=>[r[0],r[1],1]),reg:dv(a.reg)||undefined,lab:{x:lab(sim,a.x),y:lab(sim,a.y)},src:'phân hệ Mô phỏng'}); return m; }
 function csTask(){ const sim=S.sim, title=T(window.MOPHONG?MOPHONG.title(S.it):S.it.n); if(sim.casio){ const t=sim.casio(S.p,S.recs,LV()); if(t&&!t.need) t.title=t.title?T(t.title):title; return t; }
   const a=sim.data, P=pairs(sim,true); if(P.length<NEEDN) return {need:NEEDN};
   return {kind:'stat',title:title,cols:[lab(sim,a.x),lab(sim,a.y)],rows:P,reg:dv(a.creg)||TPREG[dv(a.reg)]||'linear',ask:dv(a.ask)?T(dv(a.ask)):''}; }

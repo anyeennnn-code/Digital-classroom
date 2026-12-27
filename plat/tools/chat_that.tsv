@@ -1,0 +1,1233 @@
+# tên	tên tiếng Việt	SMILES
+hydrogen		[H][H]
+fluorine		FF
+chlorine		ClCl
+bromine		BrBr
+iodine		II
+oxygen		O=O
+ozone		[O-][O+]=O
+ozone		O=[O+][O-]
+nitrogen	nitơ	N#N
+water	nước	O
+hydrogen peroxide		OO
+hydrogen fluoride		F
+hydrogen chloride		Cl
+hydrogen bromide		Br
+hydrogen iodide		I
+hydrogen sulfide		S
+hydrogen selenide		[SeH2]
+hydrogen disulfide		SS
+ammonia		N
+hydrazine		NN
+hydroxylamine		NO
+phosphine		P
+arsine		[AsH3]
+silane		[SiH4]
+disilane		[SiH3][SiH3]
+borane	borane (BH₃, thường ở dạng dimer B₂H₆)	B
+ammonium ion	ion ammonium	[NH4+]
+hydronium ion	ion hydronium	[OH3+]
+hydroxide ion	ion hydroxide	[OH-]
+phosphonium ion	ion phosphonium	[PH4+]
+amide ion	ion amide	[NH2-]
+carbonate ion	ion carbonate	[O-]C([O-])=O
+hydrogencarbonate ion	ion hydrogencarbonate	[O-]C(O)=O
+nitrate ion	ion nitrate	[O-][N+]([O-])=O
+nitrite ion	ion nitrite	[O-]N=O
+sulfate ion	ion sulfate	[O-]S([O-])(=O)=O
+hydrogensulfate ion	ion hydrogensulfate	[O-]S(O)(=O)=O
+sulfite ion	ion sulfite	[O-]S([O-])=O
+hydrogensulfite ion	ion hydrogensulfite	[O-]S(O)=O
+phosphate ion	ion phosphate	[O-]P([O-])([O-])=O
+hydrogenphosphate ion	ion hydrogenphosphate	[O-]P([O-])(O)=O
+dihydrogenphosphate ion	ion dihydrogenphosphate	[O-]P(O)(O)=O
+perchlorate ion	ion perchlorate	[O-]Cl(=O)(=O)=O
+chlorate ion	ion chlorate	[O-]Cl(=O)=O
+chlorite ion	ion chlorite	[O-]Cl=O
+hypochlorite ion	ion hypochlorite	[O-]Cl
+cyanide ion	ion cyanide	[C-]#N
+thiocyanate ion	ion thiocyanate	[S-]C#N
+dinitrogen monoxide		N#[N+][O-]
+cyanogen		N#CC#N
+acetate ion	ion acetate	CC(=O)[O-]
+formate ion	ion formate	C(=O)[O-]
+methylammonium ion	ion methylammonium	C[NH3+]
+tetramethylammonium ion	ion tetramethylammonium	C[N+](C)(C)C
+tetrahydroborate ion	ion tetrahydroborate	[BH4-]
+tetrafluoroborate ion	ion tetrafluoroborate	F[B-](F)(F)F
+hexafluorophosphate ion	ion hexafluorophosphate	F[P-](F)(F)(F)(F)F
+hydrogensulfide ion	ion hydrogensulfide	[SH-]
+carbon dioxide		O=C=O
+carbon monoxide		[C-]#[O+]
+carbon disulfide		S=C=S
+carbonyl sulfide		O=C=S
+hydrogen cyanide		C#N
+cyanic acid		OC#N
+isocyanic acid		N=C=O
+carbonic acid	carbonic acid (chỉ bền trong dung dịch loãng, dễ phân hủy thành CO₂ và H₂O)	OC(O)=O
+nitric acid		O[N+]([O-])=O
+nitrous acid	nitrous acid (kém bền)	ON=O
+dinitrogen pentoxide		O=[N+]([O-])O[N+]([O-])=O
+dinitrogen tetroxide		O=[N+]([O-])[N+]([O-])=O
+sulfur dioxide		O=S=O
+sulfur trioxide		O=S(=O)=O
+sulfurous acid	sulfurous acid (chỉ ở trong dung dịch, kém bền)	OS(=O)O
+sulfuric acid		OS(O)(=O)=O
+disulfuric acid	disulfuric acid (oleum)	OS(=O)(=O)OS(O)(=O)=O
+thiosulfuric acid	thiosulfuric acid (kém bền)	OS(O)(=O)=S
+phosphoric acid		OP(O)(O)=O
+phosphorous acid	phosphorous acid	OP(O)O
+phosphonic acid		O=P(O)O
+diphosphoric acid		OP(=O)(O)OP(O)(O)=O
+boric acid		OB(O)O
+orthosilicic acid		O[Si](O)(O)O
+hypochlorous acid		OCl
+chlorous acid		OCl=O
+chloric acid		OCl(=O)=O
+perchloric acid		OCl(=O)(=O)=O
+hypobromous acid		OBr
+bromic acid		OBr(=O)=O
+hypoiodous acid		OI
+iodic acid		OI(=O)=O
+boron trifluoride		FB(F)F
+boron trichloride		ClB(Cl)Cl
+boron tribromide		BrB(Br)Br
+beryllium chloride		Cl[Be]Cl
+beryllium fluoride		F[Be]F
+aluminium chloride	aluminium chloride	Cl[Al](Cl)Cl
+magnesium chloride		Cl[Mg]Cl
+silicon tetrafluoride		F[Si](F)(F)F
+silicon tetrachloride		Cl[Si](Cl)(Cl)Cl
+nitrogen trifluoride		FN(F)F
+nitrogen trichloride	nitrogen trichloride (dễ nổ)	ClN(Cl)Cl
+chloramine		NCl
+phosphorus trifluoride		FP(F)F
+phosphorus trichloride		ClP(Cl)Cl
+phosphorus tribromide		BrP(Br)Br
+phosphorus pentachloride		ClP(Cl)(Cl)(Cl)Cl
+phosphorus pentafluoride		FP(F)(F)(F)F
+phosphoryl chloride		ClP(Cl)(Cl)=O
+oxygen difluoride		FOF
+dichlorine monoxide		ClOCl
+chlorine monofluoride		FCl
+bromine monochloride		ClBr
+iodine monochloride		ClI
+iodine monobromide		BrI
+chlorine trifluoride		FCl(F)F
+bromine trifluoride		FBr(F)F
+bromine pentafluoride		FBr(F)(F)(F)F
+iodine pentafluoride		FI(F)(F)(F)F
+iodine heptafluoride		FI(F)(F)(F)(F)(F)F
+sulfur dichloride		ClSCl
+disulfur dichloride		ClSSCl
+sulfur tetrafluoride		FS(F)(F)F
+sulfur hexafluoride		FS(F)(F)(F)(F)F
+thionyl chloride		O=S(Cl)Cl
+sulfuryl chloride		O=S(=O)(Cl)Cl
+xenon difluoride		F[Xe]F
+xenon tetrafluoride		F[Xe](F)(F)F
+xenon hexafluoride		F[Xe](F)(F)(F)(F)F
+xenon trioxide		O=[Xe](=O)=O
+white phosphorus (P4)	phosphorus trắng (P₄)	P12P3P1P23
+octasulfur (S8)	lưu huỳnh (S₈)	S1SSSSSSS1
+krypton difluoride		F[Kr]F
+oxalic acid		O=C(O)C(O)=O
+urea		NC(N)=O
+thiourea		NC(N)=S
+phosgene		O=C(Cl)Cl
+acetone		CC(C)=O
+2,2,4-trimethylpentane	2,2,4-trimethylpentane (isooctane)	CC(C)CC(C)(C)C
+glycerol		OCC(O)CO
+ethylene glycol		OCCO
+glucose (ring form)	glucose, galactose, mannose… (mạch vòng 6 cạnh)	OCC1OC(O)C(O)C(O)C1O
+glucose (open chain)	glucose, galactose, mannose… (mạch hở)	OCC(O)C(O)C(O)C(O)C=O
+fructose (open chain)	fructose (mạch hở)	OCC(=O)C(O)C(O)C(O)CO
+fructose (furanose ring)	fructose (mạch vòng 5 cạnh)	OCC1OC(O)(CO)C(O)C1O
+fructose (pyranose ring)	fructose (mạch vòng 6 cạnh)	OCC1(O)OCC(O)C(O)C1O
+sucrose	saccharose	OCC1OC(OC2(CO)OC(CO)C(O)C2O)C(O)C(O)C1O
+maltose	maltose (hoặc cellobiose, lactose)	OCC1OC(OC2C(CO)OC(O)C(O)C2O)C(O)C(O)C1O
+ribose (ring form)	ribose (mạch vòng)	OCC1OC(O)C(O)C1O
+deoxyribose (ring form)	deoxyribose (mạch vòng)	OCC1OC(O)CC1O
+aspirin		CC(=O)Oc1ccccc1C(O)=O
+paracetamol		CC(=O)Nc1ccc(O)cc1
+ibuprofen		CC(C)Cc1ccc(cc1)C(C)C(O)=O
+caffeine		Cn1cnc2c1c(=O)n(C)c(=O)n2C
+nicotine		CN1CCCC1c1cccnc1
+ascorbic acid	ascorbic acid (vitamin C)	OCC(O)C1OC(=O)C(O)=C1O
+citric acid		OC(=O)CC(O)(CC(O)=O)C(O)=O
+tartaric acid		OC(C(O)C(O)=O)C(O)=O
+malic acid		OC(CC(O)=O)C(O)=O
+lactic acid		CC(O)C(O)=O
+DDT		Clc1ccc(cc1)C(c1ccc(Cl)cc1)C(Cl)(Cl)Cl
+1,2,3,4,5,6-hexachlorocyclohexane		ClC1C(Cl)C(Cl)C(Cl)C(Cl)C1Cl
+2,4,6-trinitrotoluene	2,4,6-trinitrotoluene (TNT)	Cc1c([N+]([O-])=O)cc([N+]([O-])=O)cc1[N+]([O-])=O
+picric acid		Oc1c([N+]([O-])=O)cc([N+]([O-])=O)cc1[N+]([O-])=O
+glyceryl trinitrate		O=[N+]([O-])OCC(O[N+]([O-])=O)CO[N+]([O-])=O
+ethylene oxide		C1OC1
+propylene oxide		CC1CO1
+isoprene		CC(=C)C=C
+propadiene	propadiene (allene)	C=C=C
+limonene		CC1=CCC(CC1)C(C)=C
+menthol		CC1CCC(C(C)C)C(O)C1
+camphor		CC1(C)C2CCC1(C)C(=O)C2
+vanillin		O=Cc1ccc(O)c(OC)c1
+cinnamaldehyde		O=CC=Cc1ccccc1
+arginine		NC(=N)NCCCC(N)C(O)=O
+cysteine		SCC(N)C(O)=O
+cystine		C(C(C(=O)O)N)SSCC(C(=O)O)N
+glycylglycine	glycylglycine (dipeptide Gly-Gly)	NCC(=O)NCC(O)=O
+alanylglycine	alanylglycine (dipeptide Ala-Gly)	CC(N)C(=O)NCC(O)=O
+glycylalanine	glycylalanine (dipeptide Gly-Ala)	NCC(=O)NC(C)C(O)=O
+alanylalanine	alanylalanine (dipeptide Ala-Ala)	CC(N)C(=O)NC(C)C(O)=O
+nitromethane		C[N+](=O)[O-]
+dimethyl sulfoxide		CS(C)=O
+dimethyl sulfide		CSC
+methanethiol		CS
+ethanethiol		CCS
+dimethyl disulfide		CSSC
+N,N-dimethylformamide		CN(C)C=O
+tetrahydrofuran		C1CCOC1
+1,4-dioxane		C1COCCO1
+furan		c1ccoc1
+thiophene		c1ccsc1
+pyrrole		c1cc[nH]c1
+pyridine		c1ccncc1
+imidazole		c1cnc[nH]1
+indole		c1ccc2[nH]ccc2c1
+quinoline		c1ccc2ncccc2c1
+adenine		Nc1ncnc2[nH]cnc12
+guanine		Nc1nc2[nH]cnc2c(=O)[nH]1
+cytosine		Nc1cc[nH]c(=O)n1
+thymine		Cc1c[nH]c(=O)[nH]c1=O
+uracil		O=c1cc[nH]c(=O)[nH]1
+tetrafluoroethylene		FC(F)=C(F)F
+acrylonitrile		C=CC#N
+hexane-1,6-diamine		NCCCCCCN
+adipic acid		OC(=O)CCCCC(O)=O
+6-aminohexanoic acid		NCCCCCC(O)=O
+caprolactam		O=C1CCCCCN1
+bisphenol A		Oc1ccc(cc1)C(C)(C)c1ccc(O)cc1
+1,4-benzoquinone		O=C1C=CC(=O)C=C1
+palmitic acid		CCCCCCCCCCCCCCCC(O)=O
+stearic acid		CCCCCCCCCCCCCCCCCC(O)=O
+oleic acid		CCCCCCCCC=CCCCCCCCC(O)=O
+linoleic acid		CCCCCC=CCC=CCCCCCCCC(O)=O
+lauric acid		CCCCCCCCCCCC(O)=O
+myristic acid		CCCCCCCCCCCCCC(O)=O
+tetramethylsilane		C[Si](C)(C)C
+tetraethyllead		CC[Pb](CC)(CC)CC
+methyl nitrate		CO[N+]([O-])=O
+dimethyl sulfate		COS(=O)(=O)OC
+sulfanilic acid		Nc1ccc(cc1)S(O)(=O)=O
+benzenesulfonic acid		OS(=O)(=O)c1ccccc1
+acetic anhydride		CC(=O)OC(C)=O
+acetyl chloride		CC(Cl)=O
+acetamide		NC(C)=O
+cyclopropane		C1CC1
+cubane		C12C3C4C1C5C2C3C45
+adamantane		C1C2CC3CC1CC(C2)C3
+phthalic acid		O=C(O)c1ccccc1C(O)=O
+terephthalic acid		OC(=O)c1ccc(cc1)C(O)=O
+salicylic acid		Oc1ccccc1C(O)=O
+methyl salicylate		COC(=O)c1ccccc1O
+benzyl alcohol		OCc1ccccc1
+2-naphthol		Oc1ccc2ccccc2c1
+1-naphthol		Oc1cccc2ccccc12
+propan-2-ol		CC(O)C
+isoamyl acetate		CC(C)CCOC(C)=O
+isoamyl alcohol		CC(C)CCO
+acetic acid		CC(O)=O
+formic acid		OC=O
+methanal	methanal (formaldehyde)	C=O
+ethanal	ethanal (acetaldehyde)	CC=O
+ethylene		C=C
+acetylene		C#C
+vinyl chloride		C=CCl
+aniline		Nc1ccccc1
+phenol		Oc1ccccc1
+hydrogen peroxide		OO
+methane		C
+ethane		CC
+propane		CCC
+butane		CCCC
+pentane		CCCCC
+hexane		CCCCCC
+heptane		CCCCCCC
+octane		CCCCCCCC
+nonane		CCCCCCCCC
+decane		CCCCCCCCCC
+undecane		CCCCCCCCCCC
+dodecane		CCCCCCCCCCCC
+tridecane		CCCCCCCCCCCCC
+tetradecane		CCCCCCCCCCCCCC
+pentadecane		CCCCCCCCCCCCCCC
+hexadecane		CCCCCCCCCCCCCCCC
+heptadecane		CCCCCCCCCCCCCCCCC
+octadecane		CCCCCCCCCCCCCCCCCC
+nonadecane		CCCCCCCCCCCCCCCCCCC
+icosane		CCCCCCCCCCCCCCCCCCCC
+2-methylpropane		CC(C)C
+2-methylbutane		CC(C)CC
+2,2-dimethylpropane		CC(C)(C)C
+2-methylpentane		CC(C)CCC
+3-methylpentane		CC(CC)CC
+2,2-dimethylbutane		CC(C)(CC)C
+2,3-dimethylbutane		CC(C)C(C)C
+2-methylhexane		CC(C)CCCC
+3-methylhexane		CC(CC)CCC
+2,2-dimethylpentane		CC(C)(CCC)C
+2,3-dimethylpentane		CC(C)C(CC)C
+2,4-dimethylpentane		CC(C)CC(C)C
+3,3-dimethylpentane		CC(CC)(CC)C
+3-ethylpentane		C(C)C(CC)CC
+2,2,3-trimethylbutane		CC(C)(C(C)C)C
+2-methylheptane		CC(C)CCCCC
+3-methylheptane		CC(CC)CCCC
+4-methylheptane		CC(CCC)CCC
+2,2-dimethylhexane		CC(C)(CCCC)C
+2,3-dimethylhexane		CC(C)C(CCC)C
+2,4-dimethylhexane		CC(C)CC(CC)C
+2,5-dimethylhexane		CC(C)CCC(C)C
+3,3-dimethylhexane		CC(CC)(CCC)C
+3,4-dimethylhexane		CC(CC)C(CC)C
+3-ethylhexane		C(C)C(CC)CCC
+3-ethyl-2-methylpentane		C(C)C(C(C)C)CC
+3-ethyl-3-methylpentane		C(C)C(CC)(CC)C
+2,2,3-trimethylpentane		CC(C)(C(CC)C)C
+2,3,3-trimethylpentane		CC(C)C(CC)(C)C
+2,3,4-trimethylpentane		CC(C)C(C(C)C)C
+2,2,3,3-tetramethylbutane		CC(C)(C(C)(C)C)C
+cyclobutane		C1CCC1
+cyclopentane		C1CCCC1
+cyclohexane		C1CCCCC1
+cycloheptane		C1CCCCCC1
+cyclooctane		C1CCCCCCC1
+methylcyclopropane		CC1CC1
+methylcyclobutane		CC1CCC1
+methylcyclopentane		CC1CCCC1
+methylcyclohexane		CC1CCCCC1
+ethylcyclohexane		C(C)C1CCCCC1
+1,2-dimethylcyclohexane		CC1C(CCCC1)C
+1,3-dimethylcyclohexane		CC1CC(CCC1)C
+1,4-dimethylcyclohexane		CC1CCC(CC1)C
+ethylcyclopentane		C(C)C1CCCC1
+1,2-dimethylcyclopropane		CC1C(C1)C
+1,1-dimethylcyclopropane		CC1(CC1)C
+ethylcyclopropane		C(C)C1CC1
+decahydronaphthalene		C1CCCC2CCCCC12
+cyclopropene		C1=CC1
+cyclobutene		C1=CCC1
+cyclopentene		C1=CCCC1
+cyclohexene		C1=CCCCC1
+cyclopentadiene		C1=CC=CC1
+cyclohexa-1,3-diene		C1=CC=CCC1
+cyclohexa-1,4-diene		C1=CCC=CC1
+1-methylcyclohexene		CC1=CCCCC1
+cyclooctatetraene		C1=CC=CC=CC=C1
+cyclooctene		C1=CCCCCCC1
+propene		C=CC
+but-1-ene		C=CCC
+but-2-ene		CC=CC
+2-methylpropene		CC(=C)C
+pent-1-ene		C=CCCC
+pent-2-ene		CC=CCC
+2-methylbut-1-ene		CC(=C)CC
+3-methylbut-1-ene		CC(C=C)C
+2-methylbut-2-ene		CC(C)=CC
+hex-1-ene		C=CCCCC
+hex-2-ene		CC=CCCC
+hex-3-ene		CCC=CCC
+2,3-dimethylbut-2-ene		CC(C)=C(C)C
+2-methylpent-1-ene		CC(=C)CCC
+2-methylpent-2-ene		CC(C)=CCC
+3-methylpent-1-ene		CC(C=C)CC
+3-methylpent-2-ene		CC(=CC)CC
+4-methylpent-1-ene		CC(CC=C)C
+4-methylpent-2-ene		CC(C=CC)C
+hept-1-ene		C=CCCCCC
+oct-1-ene		C=CCCCCCC
+non-1-ene		C=CCCCCCCC
+dec-1-ene		C=CCCCCCCCC
+buta-1,3-diene		C=CC=C
+buta-1,2-diene		C=C=CC
+penta-1,3-diene		C=CC=CC
+penta-1,4-diene		C=CCC=C
+hexa-1,5-diene		C=CCCC=C
+hexa-1,3,5-triene		C=CC=CC=C
+hexa-2,4-diene		CC=CC=CC
+2,3-dimethylbuta-1,3-diene		CC(=C)C(=C)C
+2-chlorobuta-1,3-diene		ClC(=C)C=C
+propyne		C#CC
+but-1-yne		C#CCC
+but-2-yne		CC#CC
+pent-1-yne		C#CCCC
+pent-2-yne		CC#CCC
+3-methylbut-1-yne		CC(C#C)C
+hex-1-yne		C#CCCCC
+hex-2-yne		CC#CCCC
+hex-3-yne		CCC#CCC
+but-1-en-3-yne		C=CC#C
+buta-1,3-diyne		C#CC#C
+hept-1-yne		C#CCCCCC
+oct-1-yne		C#CCCCCCC
+oct-4-yne		CCCC#CCCC
+benzene		C1=CC=CC=C1
+toluene		CC1=CC=CC=C1
+ethylbenzene		C(C)C1=CC=CC=C1
+1,2-dimethylbenzene		CC1=C(C=CC=C1)C
+1,3-dimethylbenzene		CC1=CC(=CC=C1)C
+1,4-dimethylbenzene		CC1=CC=C(C=C1)C
+propylbenzene		C(CC)C1=CC=CC=C1
+cumene		C1(=CC=CC=C1)C(C)C
+butylbenzene		C(CCC)C1=CC=CC=C1
+tert-butylbenzene		C(C)(C)(C)C1=CC=CC=C1
+1,2,3-trimethylbenzene		CC1=C(C(=CC=C1)C)C
+1,2,4-trimethylbenzene		CC1=C(C=C(C=C1)C)C
+1,3,5-trimethylbenzene		CC1=CC(=CC(=C1)C)C
+hexamethylbenzene		CC1=C(C(=C(C(=C1C)C)C)C)C
+1-ethyl-2-methylbenzene		C(C)C1=C(C=CC=C1)C
+1-ethyl-3-methylbenzene		C(C)C1=CC(=CC=C1)C
+1-ethyl-4-methylbenzene		C(C)C1=CC=C(C=C1)C
+styrene		C=CC1=CC=CC=C1
+phenylacetylene		C1(=CC=CC=C1)C#C
+naphthalene		C1=CC=CC2=CC=CC=C12
+anthracene		C1=CC=CC2=CC3=CC=CC=C3C=C12
+phenanthrene		C1=CC=CC=2C3=CC=CC=C3C=CC12
+pyrene		C1=CC=C2C=CC3=CC=CC4=CC=C1C2=C34
+biphenyl		C1(=CC=CC=C1)C1=CC=CC=C1
+diphenylmethane		C1(=CC=CC=C1)CC1=CC=CC=C1
+triphenylmethane		C1(=CC=CC=C1)C(C1=CC=CC=C1)C1=CC=CC=C1
+stilbene		C1(=CC=CC=C1)C=CC1=CC=CC=C1
+1-methylnaphthalene		CC1=CC=CC2=CC=CC=C12
+2-methylnaphthalene		CC1=CC2=CC=CC=C2C=C1
+1-methyl-4-(propan-2-yl)benzene		CC1=CC=C(C=C1)C(C)C
+azulene		C1=CC=C2C=CC=CC=C12
+fluorene		C1=CC=CC=2C3=CC=CC=C3CC12
+indene		C1C=CC2=CC=CC=C12
+α-methylstyrene		CC(=C)C1=CC=CC=C1
+fluoromethane		FC
+fluoroethane		FCC
+1-fluoropropane		FCCC
+2-fluoropropane		FC(C)C
+1-fluorobutane		FCCCC
+2-fluorobutane		FC(C)CC
+2-fluoro-2-methylpropane		FC(C)(C)C
+1-fluoro-2-methylpropane		FCC(C)C
+fluorobenzene		FC1=CC=CC=C1
+1-fluoropentane		FCCCCC
+1-fluorohexane		FCCCCCC
+fluorocyclohexane		FC1CCCCC1
+fluoroethene		FC=C
+3-fluoroprop-1-ene		FCC=C
+(fluoromethyl)benzene		FCC1=CC=CC=C1
+difluoromethane		FCF
+trifluoromethane		FC(F)F
+tetrafluoromethane		FC(F)(F)F
+1,2-difluoroethane		FCCF
+1,1-difluoroethane		FC(C)F
+1,2-difluoropropane		FCC(C)F
+1,3-difluoropropane		FCCCF
+1,2-difluorobenzene		FC1=C(C=CC=C1)F
+1,3-difluorobenzene		FC1=CC(=CC=C1)F
+1,4-difluorobenzene		FC1=CC=C(C=C1)F
+1,2-difluoroethene		FC=CF
+1,1-difluoroethene		FC(=C)F
+1-fluoro-2-methylbenzene		FC1=C(C=CC=C1)C
+1-fluoro-4-methylbenzene		FC1=CC=C(C=C1)C
+1-fluoro-3-methylbenzene		FC1=CC(=CC=C1)C
+4-fluorophenol		FC1=CC=C(C=C1)O
+2-fluorophenol		FC1=C(C=CC=C1)O
+4-fluoroaniline		FC1=CC=C(N)C=C1
+2-fluoroethanol		FCCO
+fluoroacetic acid		FCC(=O)O
+2,3-difluorobutane		FC(C)C(C)F
+1,2-difluorobutane		FCC(CC)F
+1,2-difluorocyclohexane		FC1C(CCCC1)F
+2,2-difluoropropane		FC(C)(C)F
+chloromethane		ClC
+chloroethane		ClCC
+1-chloropropane		ClCCC
+2-chloropropane		ClC(C)C
+1-chlorobutane		ClCCCC
+2-chlorobutane		ClC(C)CC
+2-chloro-2-methylpropane		ClC(C)(C)C
+1-chloro-2-methylpropane		ClCC(C)C
+chlorobenzene		ClC1=CC=CC=C1
+1-chloropentane		ClCCCCC
+1-chlorohexane		ClCCCCCC
+chlorocyclohexane		ClC1CCCCC1
+chloroethene		ClC=C
+3-chloroprop-1-ene		ClCC=C
+(chloromethyl)benzene		ClCC1=CC=CC=C1
+dichloromethane		ClCCl
+trichloromethane		ClC(Cl)Cl
+tetrachloromethane		ClC(Cl)(Cl)Cl
+1,2-dichloroethane		ClCCCl
+1,1-dichloroethane		ClC(C)Cl
+1,2-dichloropropane		ClCC(C)Cl
+1,3-dichloropropane		ClCCCCl
+1,2-dichlorobenzene		ClC1=C(C=CC=C1)Cl
+1,3-dichlorobenzene		ClC1=CC(=CC=C1)Cl
+1,4-dichlorobenzene		ClC1=CC=C(C=C1)Cl
+1,2-dichloroethene		ClC=CCl
+1,1-dichloroethene		ClC(=C)Cl
+1-chloro-2-methylbenzene		ClC1=C(C=CC=C1)C
+1-chloro-4-methylbenzene		ClC1=CC=C(C=C1)C
+1-chloro-3-methylbenzene		ClC1=CC(=CC=C1)C
+4-chlorophenol		ClC1=CC=C(C=C1)O
+2-chlorophenol		ClC1=C(C=CC=C1)O
+4-chloroaniline		ClC1=CC=C(N)C=C1
+2-chloroethanol		ClCCO
+chloroacetic acid		ClCC(=O)O
+2,3-dichlorobutane		ClC(C)C(C)Cl
+1,2-dichlorobutane		ClCC(CC)Cl
+1,2-dichlorocyclohexane		ClC1C(CCCC1)Cl
+2,2-dichloropropane		ClC(C)(C)Cl
+bromomethane		BrC
+bromoethane		BrCC
+1-bromopropane		BrCCC
+2-bromopropane		BrC(C)C
+1-bromobutane		BrCCCC
+2-bromobutane		BrC(C)CC
+2-bromo-2-methylpropane		BrC(C)(C)C
+1-bromo-2-methylpropane		BrCC(C)C
+bromobenzene		BrC1=CC=CC=C1
+1-bromopentane		BrCCCCC
+1-bromohexane		BrCCCCCC
+bromocyclohexane		BrC1CCCCC1
+bromoethene		BrC=C
+3-bromoprop-1-ene		BrCC=C
+(bromomethyl)benzene		BrCC1=CC=CC=C1
+dibromomethane		BrCBr
+tribromomethane		BrC(Br)Br
+tetrabromomethane		BrC(Br)(Br)Br
+1,2-dibromoethane		BrCCBr
+1,1-dibromoethane		BrC(C)Br
+1,2-dibromopropane		BrCC(C)Br
+1,3-dibromopropane		BrCCCBr
+1,2-dibromobenzene		BrC1=C(C=CC=C1)Br
+1,3-dibromobenzene		BrC1=CC(=CC=C1)Br
+1,4-dibromobenzene		BrC1=CC=C(C=C1)Br
+1,2-dibromoethene		BrC=CBr
+1,1-dibromoethene		BrC(=C)Br
+1-bromo-2-methylbenzene		BrC1=C(C=CC=C1)C
+1-bromo-4-methylbenzene		BrC1=CC=C(C=C1)C
+1-bromo-3-methylbenzene		BrC1=CC(=CC=C1)C
+4-bromophenol		BrC1=CC=C(C=C1)O
+2-bromophenol		BrC1=C(C=CC=C1)O
+4-bromoaniline		BrC1=CC=C(N)C=C1
+2-bromoethanol		BrCCO
+bromoacetic acid		BrCC(=O)O
+2,3-dibromobutane		BrC(C)C(C)Br
+1,2-dibromobutane		BrCC(CC)Br
+1,2-dibromocyclohexane		BrC1C(CCCC1)Br
+2,2-dibromopropane		BrC(C)(C)Br
+iodomethane		IC
+iodoethane		ICC
+1-iodopropane		ICCC
+2-iodopropane		IC(C)C
+1-iodobutane		ICCCC
+2-iodobutane		IC(C)CC
+2-iodo-2-methylpropane		IC(C)(C)C
+1-iodo-2-methylpropane		ICC(C)C
+iodobenzene		IC1=CC=CC=C1
+1-iodopentane		ICCCCC
+1-iodohexane		ICCCCCC
+iodocyclohexane		IC1CCCCC1
+iodoethene		IC=C
+3-iodoprop-1-ene		ICC=C
+(iodomethyl)benzene		ICC1=CC=CC=C1
+diiodomethane		ICI
+triiodomethane		IC(I)I
+tetraiodomethane		IC(I)(I)I
+1,2-diiodoethane		ICCI
+1,1-diiodoethane		IC(C)I
+1,2-diiodopropane		ICC(C)I
+1,3-diiodopropane		ICCCI
+1,2-diiodobenzene		IC1=C(C=CC=C1)I
+1,3-diiodobenzene		IC1=CC(=CC=C1)I
+1,4-diiodobenzene		IC1=CC=C(C=C1)I
+1,2-diiodoethene		IC=CI
+1,1-diiodoethene		IC(=C)I
+1-iodo-2-methylbenzene		IC1=C(C=CC=C1)C
+1-iodo-4-methylbenzene		IC1=CC=C(C=C1)C
+1-iodo-3-methylbenzene		IC1=CC(=CC=C1)C
+4-iodophenol		IC1=CC=C(C=C1)O
+2-iodophenol		IC1=C(C=CC=C1)O
+4-iodoaniline		IC1=CC=C(N)C=C1
+2-iodoethanol		ICCO
+iodoacetic acid		ICC(=O)O
+2,3-diiodobutane		IC(C)C(C)I
+1,2-diiodobutane		ICC(CC)I
+1,2-diiodocyclohexane		IC1C(CCCC1)I
+2,2-diiodopropane		IC(C)(C)I
+1,1,1-trichloroethane		ClC(C)(Cl)Cl
+1,1,2-trichloroethane		ClC(CCl)Cl
+1,1,2,2-tetrachloroethane		ClC(C(Cl)Cl)Cl
+1,1,2,2-tetrabromoethane		BrC(C(Br)Br)Br
+pentachloroethane		ClC(C(Cl)(Cl)Cl)Cl
+hexachloroethane		ClC(C(Cl)(Cl)Cl)(Cl)Cl
+trichloroethene		ClC=C(Cl)Cl
+tetrachloroethene		ClC(=C(Cl)Cl)Cl
+dichlorodifluoromethane		ClC(F)(F)Cl
+trichlorofluoromethane		ClC(F)(Cl)Cl
+chlorodifluoromethane		ClC(F)F
+chlorotrifluoromethane		ClC(F)(F)F
+1,1,1,2-tetrafluoroethane		FC(CF)(F)F
+2-bromo-2-chloro-1,1,1-trifluoroethane		BrC(C(F)(F)F)Cl
+hexachlorobenzene		ClC1=C(C(=C(C(=C1Cl)Cl)Cl)Cl)Cl
+1,2,4-trichlorobenzene		ClC1=C(C=C(C=C1)Cl)Cl
+bromochloromethane		BrCCl
+dichloroacetic acid		ClC(C(=O)O)Cl
+trichloroacetic acid		ClC(C(=O)O)(Cl)Cl
+trifluoroacetic acid		FC(C(=O)O)(F)F
+2,4,6-tribromophenol		BrC1=C(C(=CC(=C1)Br)Br)O
+2,4,6-tribromoaniline		BrC1=C(N)C(=CC(=C1)Br)Br
+2,4,6-trichlorophenol		ClC1=C(C(=CC(=C1)Cl)Cl)O
+pentachlorophenol		ClC1=C(C(=C(C(=C1O)Cl)Cl)Cl)Cl
+1,2,3-trichloropropane		ClCC(CCl)Cl
+2-chloropropanoic acid		ClC(C(=O)O)C
+3-chloropropanoic acid		ClCCC(=O)O
+2-chlorobutanoic acid		ClC(C(=O)O)CC
+trichloroacetaldehyde		ClC(C=O)(Cl)Cl
+hexafluoroethane		FC(C(F)(F)F)(F)F
+octafluoropropane		FC(C(C(F)(F)F)(F)F)(F)F
+1-bromo-2-chloroethane		BrCCCl
+bromotrichloromethane		BrC(Cl)(Cl)Cl
+2-chlorobut-2-ene		ClC(C)=CC
+1-chlorobut-2-ene		ClCC=CC
+1-chloroprop-1-ene		ClC=CC
+2-chloroprop-1-ene		ClC(=C)C
+1,4-dibromobut-2-ene		BrCC=CCBr
+3,4-dibromobut-1-ene		BrC(C=C)CBr
+2-bromo-2-methylbutane		BrC(C)(CC)C
+2-bromo-3-methylbutane		BrC(C)C(C)C
+2-chloro-2-methylbutane		ClC(C)(CC)C
+2-chloro-3-methylbutane		ClC(C)C(C)C
+1-chloro-3-methylbutane		ClCCC(C)C
+1-chloro-2-methylbutane		ClCC(CC)C
+2-chloropentane		ClC(C)CCC
+3-chloropentane		ClC(CC)CC
+2-bromopentane		BrC(C)CCC
+3-bromopentane		BrC(CC)CC
+methanol		CO
+ethanol		C(C)O
+propan-1-ol		C(CC)O
+butan-1-ol		C(CCC)O
+butan-2-ol		CC(CC)O
+2-methylpropan-1-ol		CC(CO)C
+2-methylpropan-2-ol		CC(C)(C)O
+pentan-1-ol		C(CCCC)O
+pentan-2-ol		CC(CCC)O
+pentan-3-ol		CCC(CC)O
+2-methylbutan-1-ol		CC(CO)CC
+2-methylbutan-2-ol		CC(C)(CC)O
+3-methylbutan-2-ol		CC(C(C)O)C
+2,2-dimethylpropan-1-ol		CC(CO)(C)C
+hexan-1-ol		C(CCCCC)O
+hexan-2-ol		CC(CCCC)O
+hexan-3-ol		CCC(CCC)O
+heptan-1-ol		C(CCCCCC)O
+octan-1-ol		C(CCCCCCC)O
+octan-2-ol		CC(CCCCCC)O
+nonan-1-ol		C(CCCCCCCC)O
+decan-1-ol		C(CCCCCCCCC)O
+dodecan-1-ol		C(CCCCCCCCCCC)O
+hexadecan-1-ol		C(CCCCCCCCCCCCCCC)O
+octadecan-1-ol		C(CCCCCCCCCCCCCCCCC)O
+cyclopentanol		C1(CCCC1)O
+cyclohexanol		C1(CCCCC1)O
+propane-1,2-diol		C(C(C)O)O
+propane-1,3-diol		C(CCO)O
+butane-1,2-diol		C(C(CC)O)O
+butane-1,3-diol		C(CC(C)O)O
+butane-1,4-diol		C(CCCO)O
+butane-2,3-diol		CC(C(C)O)O
+prop-2-en-1-ol		C(C=C)O
+but-3-en-1-ol		C(CC=C)O
+but-2-en-1-ol		C(C=CC)O
+prop-2-yn-1-ol		C(C#C)O
+butane-1,2,3,4-tetrol		C(C(C(CO)O)O)O
+hexane-1,2,3,4,5,6-hexol		C(C(C(C(C(CO)O)O)O)O)O
+pentane-1,2,3,4,5-pentol		C(C(C(C(CO)O)O)O)O
+2,2-bis(hydroxymethyl)propane-1,3-diol		OCC(CO)(CO)CO
+1-phenylethanol		C1(=CC=CC=C1)C(C)O
+2-phenylethanol		C1(=CC=CC=C1)CCO
+2-aminoethanol		NCCO
+2-methoxyethanol		COCCO
+2-ethoxyethanol		C(C)OCCO
+2-ethylhexan-1-ol		C(C)C(CO)CCCC
+2,3-dimethylbutane-2,3-diol		CC(C)(C(C)(O)C)O
+bis(2-hydroxyethyl) ether		OCCOCCO
+2-methylphenol		CC1=C(C=CC=C1)O
+3-methylphenol		CC=1C=C(C=CC1)O
+4-methylphenol		CC1=CC=C(C=C1)O
+benzene-1,2-diol		C=1(C(=CC=CC1)O)O
+benzene-1,3-diol		C1(=CC(=CC=C1)O)O
+benzene-1,4-diol		C1(=CC=C(C=C1)O)O
+benzene-1,2,3-triol		C1(=C(C(=CC=C1)O)O)O
+benzene-1,3,5-triol		C1(=CC(=CC(=C1)O)O)O
+2-nitrophenol		[N+](=O)([O-])C1=C(C=CC=C1)O
+3-nitrophenol		[N+](=O)([O-])C=1C=C(C=CC1)O
+4-nitrophenol		[N+](=O)([O-])C1=CC=C(C=C1)O
+2,4-dinitrophenol		[N+](=O)([O-])C1=C(C=CC(=C1)[N+](=O)[O-])O
+2-aminophenol		NC1=C(C=CC=C1)O
+4-aminophenol		NC1=CC=C(C=C1)O
+2-methoxyphenol		COC1=C(C=CC=C1)O
+4-methoxyphenol		COC1=CC=C(C=C1)O
+4-ethylphenol		C(C)C1=CC=C(C=C1)O
+thymol		C1=C(C)C=CC(C(C)C)=C1O
+dimethyl ether		COC
+diethyl ether		C(C)OCC
+ethyl methyl ether		COCC
+methyl propyl ether		C(CC)OC
+2-methoxypropane		COC(C)C
+dipropyl ether		C(CC)OCCC
+diisopropyl ether		C(C)(C)OC(C)C
+dibutyl ether		C(CCC)OCCCC
+2-methoxy-2-methylpropane		COC(C)(C)C
+2-ethoxy-2-methylpropane		C(C)OC(C)(C)C
+ethyl propyl ether		C(CC)OCC
+2-ethoxypropane		C(C)OC(C)C
+anisole		C1(=CC=CC=C1)OC
+ethoxybenzene		C(C)OC1=CC=CC=C1
+diphenyl ether		C1(=CC=CC=C1)OC1=CC=CC=C1
+divinyl ether		C(=C)OC=C
+methyl vinyl ether		C(=C)OC
+ethyl vinyl ether		C(=C)OCC
+1,2-dimethoxyethane		COCCOC
+dimethoxymethane		COCOC
+1,1-diethoxyethane		C(C)OC(C)OCC
+trimethoxymethane		COC(OC)OC
+oxetane		O1CCC1
+tetrahydropyran		O1CCCCC1
+1-methoxybutane		COCCCC
+2-methoxybutane		COC(C)CC
+propanal		C(CC)=O
+butanal		C(CCC)=O
+2-methylpropanal		CC(C=O)C
+pentanal		C(CCCC)=O
+3-methylbutanal		CC(CC=O)C
+2-methylbutanal		CC(C=O)CC
+2,2-dimethylpropanal		CC(C=O)(C)C
+hexanal		C(CCCCC)=O
+heptanal		C(CCCCCC)=O
+octanal		C(CCCCCCC)=O
+nonanal		C(CCCCCCCC)=O
+decanal		C(CCCCCCCCC)=O
+prop-2-enal		C(C=C)=O
+but-2-enal		C(C=CC)=O
+benzaldehyde		C(C1=CC=CC=C1)=O
+phenylacetaldehyde		C1(=CC=CC=C1)CC=O
+ethanedial		C(C=O)=O
+propanedial		C(CC=O)=O
+butanedial		C(CCC=O)=O
+pentanedial		C(CCCC=O)=O
+2-hydroxybenzaldehyde		OC1=C(C=O)C=CC=C1
+4-hydroxybenzaldehyde		OC1=CC=C(C=O)C=C1
+4-methylbenzaldehyde		CC1=CC=C(C=O)C=C1
+2-hydroxyacetaldehyde		OCC=O
+2,3-dihydroxypropanal		OC(C=O)CO
+furfural		C(C1=CC=CO1)=O
+butan-2-one		CC(CC)=O
+pentan-2-one		CC(CCC)=O
+pentan-3-one		CCC(CC)=O
+3-methylbutan-2-one		CC(C(C)=O)C
+hexan-2-one		CC(CCCC)=O
+hexan-3-one		CCC(CCC)=O
+4-methylpentan-2-one		CC(CC(C)=O)C
+3,3-dimethylbutan-2-one		CC(C(C)=O)(C)C
+cyclobutanone		C1(CCC1)=O
+cyclopentanone		C1(CCCC1)=O
+cyclohexanone		C1(CCCCC1)=O
+acetophenone		C(C)(=O)C1=CC=CC=C1
+benzophenone		C(C1=CC=CC=C1)(=O)C1=CC=CC=C1
+propiophenone		C(CC)(=O)C1=CC=CC=C1
+butane-2,3-dione		CC(C(C)=O)=O
+pentane-2,4-dione		CC(CC(C)=O)=O
+but-3-en-2-one		CC(C=C)=O
+1-hydroxypropan-2-one		OCC(C)=O
+1,3-dihydroxypropan-2-one		OCC(CO)=O
+4-methylpent-3-en-2-one		CC(=CC(C)=O)C
+heptan-2-one		CC(CCCCC)=O
+2-oxopropanal		O=C(C=O)C
+heptan-4-one		CCCC(CCC)=O
+octan-2-one		CC(CCCCCC)=O
+propanoic acid		C(CC)(=O)O
+butanoic acid		C(CCC)(=O)O
+2-methylpropanoic acid		CC(C(=O)O)C
+pentanoic acid		C(CCCC)(=O)O
+3-methylbutanoic acid		CC(CC(=O)O)C
+2-methylbutanoic acid		CC(C(=O)O)CC
+2,2-dimethylpropanoic acid		CC(C(=O)O)(C)C
+hexanoic acid		C(CCCCC)(=O)O
+heptanoic acid		C(CCCCCC)(=O)O
+octanoic acid		C(CCCCCCC)(=O)O
+nonanoic acid		C(CCCCCCCC)(=O)O
+decanoic acid		C(CCCCCCCCC)(=O)O
+prop-2-enoic acid		C(C=C)(=O)O
+2-methylprop-2-enoic acid		CC(C(=O)O)=C
+but-2-enoic acid		C(C=CC)(=O)O
+but-3-enoic acid		C(CC=C)(=O)O
+prop-2-ynoic acid		C(C#C)(=O)O
+propanedioic acid		C(CC(=O)O)(=O)O
+butanedioic acid		C(CCC(=O)O)(=O)O
+pentanedioic acid		C(CCCC(=O)O)(=O)O
+but-2-enedioic acid		C(C=CC(=O)O)(=O)O
+benzoic acid		C(C1=CC=CC=C1)(=O)O
+2-phenylacetic acid		C1(=CC=CC=C1)CC(=O)O
+3-phenylprop-2-enoic acid		C1(=CC=CC=C1)C=CC(=O)O
+3-phenylpropanoic acid		C1(=CC=CC=C1)CCC(=O)O
+2-methylbenzoic acid		CC1=C(C(=O)O)C=CC=C1
+3-methylbenzoic acid		CC=1C=C(C(=O)O)C=CC1
+4-methylbenzoic acid		CC1=CC=C(C(=O)O)C=C1
+4-hydroxybenzoic acid		OC1=CC=C(C(=O)O)C=C1
+3,4,5-trihydroxybenzoic acid		OC=1C=C(C(=O)O)C=C(C1O)O
+4-aminobenzoic acid		NC1=CC=C(C(=O)O)C=C1
+2-aminobenzoic acid		NC1=C(C(=O)O)C=CC=C1
+4-nitrobenzoic acid		[N+](=O)([O-])C1=CC=C(C(=O)O)C=C1
+3-nitrobenzoic acid		[N+](=O)([O-])C=1C=C(C(=O)O)C=CC1
+hydroxyacetic acid		OCC(=O)O
+2-oxopropanoic acid		O=C(C(=O)O)C
+3-hydroxypropanoic acid		OCCC(=O)O
+3-hydroxybutanoic acid		OC(CC(=O)O)C
+3-oxobutanoic acid		O=C(CC(=O)O)C
+cyclohexanecarboxylic acid		C1(CCCCC1)C(=O)O
+isophthalic acid		C(C1=CC(C(=O)O)=CC=C1)(=O)O
+hexa-2,4-dienoic acid		C(C=CC=CC)(=O)O
+oxoacetic acid		O=CC(=O)O
+4-oxopentanoic acid		O=C(CCC(=O)O)C
+heptadecanoic acid		C(CCCCCCCCCCCCCCCC)(=O)O
+ethaneperoxoic acid		C(C)(=O)OO
+2,3-dihydroxypropanoic acid		OC(C(=O)O)CO
+gluconic acid		O=C([C@H](O)[C@@H](O)[C@H](O)[C@H](O)CO)O
+docosanoic acid		C(CCCCCCCCCCCCCCCCCCCCC)(=O)O
+icosanoic acid		C(CCCCCCCCCCCCCCCCCCC)(=O)O
+4-chlorobenzoic acid		ClC1=CC=C(C(=O)O)C=C1
+2-chlorobenzoic acid		ClC1=C(C(=O)O)C=CC=C1
+methyl formate		C(=O)OC
+methyl acetate		C(C)(=O)OC
+methyl propanoate		C(CC)(=O)OC
+methyl butanoate		C(CCC)(=O)OC
+methyl benzoate		C(C1=CC=CC=C1)(=O)OC
+ethyl formate		C(=O)OCC
+ethyl acetate		C(C)(=O)OCC
+ethyl propanoate		C(CC)(=O)OCC
+ethyl butanoate		C(CCC)(=O)OCC
+ethyl benzoate		C(C1=CC=CC=C1)(=O)OCC
+propyl formate		C(=O)OCCC
+propyl acetate		C(C)(=O)OCCC
+propyl propanoate		C(CC)(=O)OCCC
+propyl butanoate		C(CCC)(=O)OCCC
+propyl benzoate		C(C1=CC=CC=C1)(=O)OCCC
+isopropyl formate		C(=O)OC(C)C
+isopropyl acetate		C(C)(=O)OC(C)C
+isopropyl propanoate		C(CC)(=O)OC(C)C
+isopropyl butanoate		C(CCC)(=O)OC(C)C
+isopropyl benzoate		C(C1=CC=CC=C1)(=O)OC(C)C
+butyl formate		C(=O)OCCCC
+butyl acetate		C(C)(=O)OCCCC
+butyl propanoate		C(CC)(=O)OCCCC
+butyl butanoate		C(CCC)(=O)OCCCC
+butyl benzoate		C(C1=CC=CC=C1)(=O)OCCCC
+isobutyl formate		C(=O)OCC(C)C
+isobutyl acetate		C(C)(=O)OCC(C)C
+isobutyl propanoate		C(CC)(=O)OCC(C)C
+isobutyl butanoate		C(CCC)(=O)OCC(C)C
+isobutyl benzoate		C(C1=CC=CC=C1)(=O)OCC(C)C
+sec-butyl formate		C(=O)OC(C)CC
+sec-butyl acetate		C(C)(=O)OC(C)CC
+sec-butyl propanoate		C(CC)(=O)OC(C)CC
+sec-butyl butanoate		C(CCC)(=O)OC(C)CC
+sec-butyl benzoate		C(C1=CC=CC=C1)(=O)OC(C)CC
+tert-butyl formate		C(=O)OC(C)(C)C
+tert-butyl acetate		C(C)(=O)OC(C)(C)C
+tert-butyl propanoate		C(CC)(=O)OC(C)(C)C
+tert-butyl butanoate		C(CCC)(=O)OC(C)(C)C
+tert-butyl benzoate		C(C1=CC=CC=C1)(=O)OC(C)(C)C
+pentyl formate		C(=O)OCCCCC
+pentyl acetate		C(C)(=O)OCCCCC
+pentyl propanoate		C(CC)(=O)OCCCCC
+pentyl butanoate		C(CCC)(=O)OCCCCC
+pentyl benzoate		C(C1=CC=CC=C1)(=O)OCCCCC
+phenyl formate		C(=O)OC1=CC=CC=C1
+phenyl acetate		C(C)(=O)OC1=CC=CC=C1
+phenyl propanoate		C(CC)(=O)OC1=CC=CC=C1
+phenyl butanoate		C(CCC)(=O)OC1=CC=CC=C1
+phenyl benzoate		C(C1=CC=CC=C1)(=O)OC1=CC=CC=C1
+benzyl formate		C(=O)OCC1=CC=CC=C1
+benzyl acetate		C(C)(=O)OCC1=CC=CC=C1
+benzyl propanoate		C(CC)(=O)OCC1=CC=CC=C1
+benzyl butanoate		C(CCC)(=O)OCC1=CC=CC=C1
+benzyl benzoate		C(C1=CC=CC=C1)(=O)OCC1=CC=CC=C1
+vinyl formate		C(=O)OC=C
+vinyl acetate		C(C)(=O)OC=C
+vinyl propanoate		C(CC)(=O)OC=C
+vinyl butanoate		C(CCC)(=O)OC=C
+vinyl benzoate		C(C1=CC=CC=C1)(=O)OC=C
+cyclohexyl formate		C(=O)OC1CCCCC1
+cyclohexyl acetate		C(C)(=O)OC1CCCCC1
+cyclohexyl propanoate		C(CC)(=O)OC1CCCCC1
+cyclohexyl butanoate		C(CCC)(=O)OC1CCCCC1
+cyclohexyl benzoate		C(C1=CC=CC=C1)(=O)OC1CCCCC1
+octyl formate		C(=O)OCCCCCCCC
+octyl acetate		C(C)(=O)OCCCCCCCC
+octyl propanoate		C(CC)(=O)OCCCCCCCC
+octyl butanoate		C(CCC)(=O)OCCCCCCCC
+octyl benzoate		C(C1=CC=CC=C1)(=O)OCCCCCCCC
+methyl 2-methylpropanoate		CC(C(=O)OC)C
+methyl pentanoate		C(CCCC)(=O)OC
+methyl 3-methylbutanoate		CC(CC(=O)OC)C
+methyl hexanoate		C(CCCCC)(=O)OC
+methyl prop-2-enoate		C(C=C)(=O)OC
+methyl 2-methylprop-2-enoate		CC(C(=O)OC)=C
+methyl salicylate		C(C=1C(O)=CC=CC1)(=O)OC
+methyl 2-hydroxypropanoate		OC(C(=O)OC)C
+methyl cyanoacrylate		C(#N)C(C(=O)OC)=C
+methyl 4-hydroxybenzoate		OC1=CC=C(C(=O)OC)C=C1
+methyl 2-methylbutanoate		CC(C(=O)OC)CC
+methyl cinnamate		C(C=CC1=CC=CC=C1)(=O)OC
+dimethyl carbonate		C(OC)(OC)=O
+dimethyl oxalate		C(C(=O)OC)(=O)OC
+dimethyl phthalate		C(C=1C(C(=O)OC)=CC=CC1)(=O)OC
+dimethyl propanedioate		C(CC(=O)OC)(=O)OC
+dimethyl butanedioate		C(CCC(=O)OC)(=O)OC
+dimethyl sulfate		S(=O)(=O)(OC)OC
+dimethyl terephthalate		C(C1=CC=C(C(=O)OC)C=C1)(=O)OC
+ethyl 2-methylpropanoate		CC(C(=O)OCC)C
+ethyl pentanoate		C(CCCC)(=O)OCC
+ethyl 3-methylbutanoate		CC(CC(=O)OCC)C
+ethyl hexanoate		C(CCCCC)(=O)OCC
+ethyl prop-2-enoate		C(C=C)(=O)OCC
+ethyl 2-methylprop-2-enoate		CC(C(=O)OCC)=C
+ethyl salicylate		C(C=1C(O)=CC=CC1)(=O)OCC
+ethyl 2-hydroxypropanoate		OC(C(=O)OCC)C
+ethyl cyanoacrylate		C(#N)C(C(=O)OCC)=C
+ethyl 4-hydroxybenzoate		OC1=CC=C(C(=O)OCC)C=C1
+ethyl 2-methylbutanoate		CC(C(=O)OCC)CC
+ethyl cinnamate		C(C=CC1=CC=CC=C1)(=O)OCC
+diethyl carbonate		C(OCC)(OCC)=O
+diethyl oxalate		C(C(=O)OCC)(=O)OCC
+diethyl phthalate		C(C=1C(C(=O)OCC)=CC=CC1)(=O)OCC
+diethyl propanedioate		C(CC(=O)OCC)(=O)OCC
+diethyl butanedioate		C(CCC(=O)OCC)(=O)OCC
+diethyl sulfate		S(=O)(=O)(OCC)OCC
+diethyl terephthalate		C(C1=CC=C(C(=O)OCC)C=C1)(=O)OCC
+propyl 2-methylpropanoate		CC(C(=O)OCCC)C
+propyl pentanoate		C(CCCC)(=O)OCCC
+propyl 3-methylbutanoate		CC(CC(=O)OCCC)C
+propyl hexanoate		C(CCCCC)(=O)OCCC
+propyl prop-2-enoate		C(C=C)(=O)OCCC
+propyl 2-methylprop-2-enoate		CC(C(=O)OCCC)=C
+propyl salicylate		C(C=1C(O)=CC=CC1)(=O)OCCC
+propyl 2-hydroxypropanoate		OC(C(=O)OCCC)C
+propyl cyanoacrylate		C(#N)C(C(=O)OCCC)=C
+propyl 4-hydroxybenzoate		OC1=CC=C(C(=O)OCCC)C=C1
+propyl 2-methylbutanoate		CC(C(=O)OCCC)CC
+propyl cinnamate		C(C=CC1=CC=CC=C1)(=O)OCCC
+dipropyl carbonate		C(OCCC)(OCCC)=O
+dipropyl oxalate		C(C(=O)OCCC)(=O)OCCC
+dipropyl phthalate		C(C=1C(C(=O)OCCC)=CC=CC1)(=O)OCCC
+dipropyl propanedioate		C(CC(=O)OCCC)(=O)OCCC
+dipropyl butanedioate		C(CCC(=O)OCCC)(=O)OCCC
+dipropyl sulfate		S(=O)(=O)(OCCC)OCCC
+dipropyl terephthalate		C(C1=CC=C(C(=O)OCCC)C=C1)(=O)OCCC
+butyl 2-methylpropanoate		CC(C(=O)OCCCC)C
+butyl pentanoate		C(CCCC)(=O)OCCCC
+butyl 3-methylbutanoate		CC(CC(=O)OCCCC)C
+butyl hexanoate		C(CCCCC)(=O)OCCCC
+butyl prop-2-enoate		C(C=C)(=O)OCCCC
+butyl 2-methylprop-2-enoate		CC(C(=O)OCCCC)=C
+butyl salicylate		C(C=1C(O)=CC=CC1)(=O)OCCCC
+butyl 2-hydroxypropanoate		OC(C(=O)OCCCC)C
+butyl cyanoacrylate		C(#N)C(C(=O)OCCCC)=C
+butyl 4-hydroxybenzoate		OC1=CC=C(C(=O)OCCCC)C=C1
+butyl 2-methylbutanoate		CC(C(=O)OCCCC)CC
+butyl cinnamate		C(C=CC1=CC=CC=C1)(=O)OCCCC
+dibutyl carbonate		C(OCCCC)(OCCCC)=O
+dibutyl oxalate		C(C(=O)OCCCC)(=O)OCCCC
+dibutyl phthalate		C(C=1C(C(=O)OCCCC)=CC=CC1)(=O)OCCCC
+dibutyl propanedioate		C(CC(=O)OCCCC)(=O)OCCCC
+dibutyl butanedioate		C(CCC(=O)OCCCC)(=O)OCCCC
+dibutyl sulfate		S(=O)(=O)(OCCCC)OCCCC
+dibutyl terephthalate		C(C1=CC=C(C(=O)OCCCC)C=C1)(=O)OCCCC
+ethane-1,2-diyl diacetate		C(C)(=O)OCCOC(C)=O
+allyl acetate		C(C)(=O)OCC=C
+phenyl salicylate		C(C=1C(O)=CC=CC1)(=O)OC1=CC=CC=C1
+γ-butyrolactone		C1(CCCO1)=O
+ε-caprolactone		C1(CCCCCO1)=O
+trimethyl phosphate		P(=O)(OC)(OC)OC
+triethyl phosphate		P(=O)(OCC)(OCC)OCC
+trimethyl borate		B(OC)(OC)OC
+ethyl acetoacetate		C(CC(=O)C)(=O)OCC
+monomethyl oxalate		C(C(=O)[O-])(=O)OC
+methylamine		CN
+ethylamine		C(C)N
+propylamine		C(CC)N
+propan-2-amine		CC(C)N
+butan-1-amine		C(CCC)N
+butan-2-amine		CC(CC)N
+2-methylpropan-1-amine		CC(CN)C
+2-methylpropan-2-amine		CC(C)(C)N
+pentan-1-amine		C(CCCC)N
+hexan-1-amine		C(CCCCC)N
+dimethylamine		CNC
+diethylamine		C(C)NCC
+N-methylethanamine		CNCC
+N-methylpropan-1-amine		CNCCC
+N-methylpropan-2-amine		CNC(C)C
+dipropylamine		C(CC)NCCC
+diisopropylamine		C(C)(C)NC(C)C
+trimethylamine		CN(C)C
+triethylamine		C(C)N(CC)CC
+N,N-dimethylethanamine		CN(CC)C
+N-ethyl-N-methylethanamine		C(C)N(CC)C
+ethane-1,2-diamine		C(CN)N
+propane-1,2-diamine		C(C(C)N)N
+propane-1,3-diamine		C(CCN)N
+butane-1,4-diamine		C(CCCN)N
+pentane-1,5-diamine		C(CCCCN)N
+cyclohexanamine		C1(CCCCC1)N
+N-methylaniline		CNC1=CC=CC=C1
+N,N-dimethylaniline		CN(C1=CC=CC=C1)C
+N-ethylaniline		C(C)NC1=CC=CC=C1
+N,N-diethylaniline		C(C)N(C1=CC=CC=C1)CC
+2-methylaniline		CC1=C(N)C=CC=C1
+3-methylaniline		CC=1C=C(N)C=CC1
+4-methylaniline		CC1=CC=C(N)C=C1
+benzylamine		C(C1=CC=CC=C1)N
+2-phenylethylamine		C1(=CC=CC=C1)CCN
+diphenylamine		C1(=CC=CC=C1)NC1=CC=CC=C1
+triphenylamine		C1(=CC=CC=C1)N(C1=CC=CC=C1)C1=CC=CC=C1
+benzene-1,2-diamine		C=1(C(=CC=CC1)N)N
+benzene-1,3-diamine		C1(=CC(=CC=C1)N)N
+benzene-1,4-diamine		C1(=CC=C(C=C1)N)N
+4-nitroaniline		[N+](=O)([O-])C1=CC=C(N)C=C1
+3-nitroaniline		[N+](=O)([O-])C=1C=C(N)C=CC1
+2-nitroaniline		[N+](=O)([O-])C1=C(N)C=CC=C1
+4-methoxyaniline		COC1=CC=C(N)C=C1
+piperidine		N1CCCCC1
+pyrrolidine		N1CCCC1
+piperazine		N1CCNCC1
+morpholine		N1CCOCC1
+aziridine		N1CC1
+allylamine		C(C=C)N
+1-naphthylamine		C1(=CC=CC2=CC=CC=C12)N
+2-naphthylamine		C1=C(C=CC2=CC=CC=C12)N
+phenylhydrazine		C1(=CC=CC=C1)NN
+methylhydrazine		CNN
+1,1-dimethylhydrazine		CN(N)C
+1,2-dimethylhydrazine		CNNC
+diethylenetriamine		NCCNCCN
+triethanolamine		N(CCO)(CCO)CCO
+diethanolamine		N(CCO)CCO
+N,N,N-triethylethanaminium		C(C)[N+](CC)(CC)CC
+anilinium		[NH3+]C1=CC=CC=C1
+dimethylammonium		C[NH2+]C
+trimethylammonium		C[NH+](C)C
+ethylammonium		C(C)[NH3+]
+choline		OCC[N+](C)(C)C
+acetylcholine		C(C)(=O)OCC[N+](C)(C)C
+dopamine		NCCC1=CC(O)=C(O)C=C1
+adrenaline		CNCC(O)C1=CC(O)=C(O)C=C1
+histamine		NCCC1=CNC=N1
+tryptamine		NCCC1=CNC2=CC=CC=C12
+glycine		NCC(=O)O
+alanine		N[C@@H](C)C(=O)O
+valine		N[C@@H](C(C)C)C(=O)O
+leucine		N[C@@H](CC(C)C)C(=O)O
+isoleucine		N[C@@H]([C@@H](C)CC)C(=O)O
+serine		N[C@@H](CO)C(=O)O
+threonine		N[C@@H]([C@H](O)C)C(=O)O
+methionine		N[C@@H](CCSC)C(=O)O
+phenylalanine		N[C@@H](CC1=CC=CC=C1)C(=O)O
+tyrosine		N[C@@H](CC1=CC=C(C=C1)O)C(=O)O
+tryptophan		N[C@@H](CC1=CNC2=CC=CC=C12)C(=O)O
+lysine		N[C@@H](CCCCN)C(=O)O
+histidine		N[C@@H](CC1=CNC=N1)C(=O)O
+proline		N1[C@@H](CCC1)C(=O)O
+aspartic acid		N[C@@H](CC(=O)O)C(=O)O
+glutamic acid		N[C@@H](CCC(=O)O)C(=O)O
+asparagine		N[C@@H](CC(N)=O)C(=O)O
+glutamine		N[C@@H](CCC(N)=O)C(=O)O
+3-aminopropanoic acid		NCCC(=O)O
+4-aminobutanoic acid		NCCCC(=O)O
+2-aminobutanoic acid		NC(C(=O)O)CC
+7-aminoheptanoic acid		NCCCCCCC(=O)O
+5-aminopentanoic acid		NCCCCC(=O)O
+N-methylglycine		CNCC(=O)O
+ornithine		N[C@@H](CCCN)C(=O)O
+creatine		O=C(O)CN(C)C(N)=N
+methyl 2-aminoacetate		NCC(=O)OC
+ethyl 2-aminoacetate		NCC(=O)OCC
+methyl 2-aminopropanoate		NC(C(=O)OC)C
+ammonioacetate		[NH3+]CC(=O)[O-]
+ethyl 2-aminopropanoate		NC(C(=O)OCC)C
+glycylglycylglycine		NCC(=O)NCC(=O)NCC(=O)O
+formamide		C(=O)N
+propanamide		C(CC)(=O)N
+butanamide		C(CCC)(=O)N
+benzamide		C(C1=CC=CC=C1)(=O)N
+acrylamide		C(C=C)(=O)N
+N-methylacetamide		CNC(C)=O
+N,N-dimethylacetamide		CN(C(C)=O)C
+N-methylformamide		CNC=O
+acetanilide		C(C)(=O)NC1=CC=CC=C1
+oxamide		NC(=O)C(=O)N
+ethyl carbamate		C(N)(OCC)=O
+biuret		NC(=O)NC(=O)N
+succinimide		C1(CCC(N1)=O)=O
+pyrrolidin-2-one		N1C(CCC1)=O
+1-methylpyrrolidin-2-one		CN1C(CCC1)=O
+semicarbazide		NNC(=O)N
+guanidine		NC(=N)N
+acetohydrazide		C(C)(=O)NN
+acetonitrile		C(C)#N
+propanenitrile		C(CC)#N
+butanenitrile		C(CCC)#N
+benzonitrile		C(C1=CC=CC=C1)#N
+malononitrile		C(CC#N)#N
+2-hydroxypropanenitrile		OC(C#N)C
+2-hydroxy-2-methylpropanenitrile		OC(C#N)(C)C
+hexanedinitrile		C(CCCCC#N)#N
+phenylacetonitrile		C1(=CC=CC=C1)CC#N
+methyl isocyanate		CN=C=O
+phenyl isocyanate		C1(=CC=CC=C1)N=C=O
+methyl isocyanide		C[N+]#[C-]
+allyl isothiocyanate		C(C=C)N=C=S
+methyl thiocyanate		CSC#N
+hydroxyacetonitrile		OCC#N
+nitroethane		[N+](=O)([O-])CC
+1-nitropropane		[N+](=O)([O-])CCC
+2-nitropropane		[N+](=O)([O-])C(C)C
+nitrobenzene		[N+](=O)([O-])C1=CC=CC=C1
+1,2-dinitrobenzene		[N+](=O)([O-])C1=C(C=CC=C1)[N+](=O)[O-]
+1,3-dinitrobenzene		[N+](=O)([O-])C1=CC(=CC=C1)[N+](=O)[O-]
+1,4-dinitrobenzene		[N+](=O)([O-])C1=CC=C(C=C1)[N+](=O)[O-]
+1,3,5-trinitrobenzene		[N+](=O)([O-])C1=CC(=CC(=C1)[N+](=O)[O-])[N+](=O)[O-]
+1-methyl-2-nitrobenzene		CC1=C(C=CC=C1)[N+](=O)[O-]
+1-methyl-3-nitrobenzene		CC1=CC(=CC=C1)[N+](=O)[O-]
+1-methyl-4-nitrobenzene		CC1=CC=C(C=C1)[N+](=O)[O-]
+1-methyl-2,4-dinitrobenzene		CC1=C(C=C(C=C1)[N+](=O)[O-])[N+](=O)[O-]
+nitrosobenzene		N(=O)C1=CC=CC=C1
+ethyl nitrate		[N+](=O)(OCC)[O-]
+ethyl nitrite		N(=O)OCC
+azobenzene		N(=NC1=CC=CC=C1)C1=CC=CC=C1
+diazomethane		[N+](=[N-])=C
+benzenediazonium		C1(=CC=CC=C1)[N+]#N
+acetone oxime		CC(C)=NO
+cyclohexanone oxime		C1(CCCCC1)=NO
+trichloronitromethane		ClC([N+](=O)[O-])(Cl)Cl
+tetranitromethane		[N+](=O)([O-])C([N+](=O)[O-])([N+](=O)[O-])[N+](=O)[O-]
+1-chloro-4-nitrobenzene		ClC1=CC=C(C=C1)[N+](=O)[O-]
+1-chloro-2-nitrobenzene		ClC1=C(C=CC=C1)[N+](=O)[O-]
+1-chloro-2,4-dinitrobenzene		ClC1=C(C=C(C=C1)[N+](=O)[O-])[N+](=O)[O-]
+N-nitrosodimethylamine		N(=O)N(C)C
+propane-1-thiol		C(CC)S
+propane-2-thiol		CC(C)S
+butane-1-thiol		C(CCC)S
+benzenethiol		C1(=CC=CC=C1)S
+diethyl sulfide		C(C)SCC
+diethyl disulfide		C(C)SSCC
+diphenyl sulfide		C1(=CC=CC=C1)SC1=CC=CC=C1
+dimethyl sulfone		CS(=O)(=O)C
+diallyl disulfide		C(C=C)SSCC=C
+diallyl sulfide		C(C=C)SCC=C
+methanesulfonic acid		CS(=O)(=O)O
+4-methylbenzenesulfonic acid		CC1=CC=C(C=C1)S(=O)(=O)O
+trifluoromethanesulfonic acid		FC(S(=O)(=O)O)(F)F
+benzenesulfonamide		C1(=CC=CC=C1)S(=O)(=O)N
+4-aminobenzenesulfonamide		NC1=CC=C(C=C1)S(=O)(=O)N
+saccharin		S1(=O)(=O)NC(=O)C2=CC=CC=C12
+ethyl hydrogen sulfate		S(=O)(=O)(OCC)O
+methyl hydrogen sulfate		S(=O)(=O)(OC)O
+dithiothreitol		SC[C@@H](O)[C@H](O)CS
+2-sulfanylethanol		SCCO
+thioacetic acid		C(C)(=S)O
+thioacetamide		C(C)(=S)N
+dodecyl hydrogen sulfate		S(=O)(=O)(OCCCCCCCCCCCC)O
+sulfolane		S1(=O)(=O)CCCC1
+methanesulfonyl chloride		CS(=O)(=O)Cl
+allicin		C=CCS(SCC=C)=O
+propanoyl chloride		C(CC)(=O)Cl
+butanoyl chloride		C(CCC)(=O)Cl
+benzoyl chloride		C(C1=CC=CC=C1)(=O)Cl
+oxalyl chloride		C(C(=O)Cl)(=O)Cl
+propanoic anhydride		C(CC)(=O)OC(CC)=O
+maleic anhydride		C1(\C=C/C(=O)O1)=O
+succinic anhydride		C1(CCC(=O)O1)=O
+phthalic anhydride		C1(C=2C(C(=O)O1)=CC=CC2)=O
+benzoic anhydride		C(C1=CC=CC=C1)(=O)OC(C1=CC=CC=C1)=O
+methyl chloroformate		ClC(=O)OC
+ethyl chloroformate		ClC(=O)OCC
+acetyl bromide		C(C)(=O)Br
+cumene hydroperoxide		[O-]O.C1(=CC=CC=C1)C(C)C
+tert-butyl hydroperoxide		C(C)(C)(C)OO
+methyl hydroperoxide		COO
+dibenzoyl peroxide		C(C1=CC=CC=C1)(=O)OOC(C1=CC=CC=C1)=O
+di-tert-butyl peroxide		C(C)(C)(C)OOC(C)(C)C
+triphenylphosphine		C1(=CC=CC=C1)P(C1=CC=CC=C1)C1=CC=CC=C1
+trimethylphosphine		CP(C)C
+methylphosphine		CP
+trimethylborane		CB(C)C
+triethylborane		C(C)B(CC)CC
+phenylboronic acid		C1(=CC=CC=C1)B(O)O
+chlorotrimethylsilane		Cl[Si](C)(C)C
+dichlorodimethylsilane		Cl[Si](C)(C)Cl
+trichloromethylsilane		Cl[Si](C)(Cl)Cl
+methylsilane		C[SiH3]
+hexamethyldisiloxane		C[Si](O[Si](C)(C)C)(C)C
+dimethylmercury		C[Hg]C
+pyrimidine		N1=CN=CC=C1
+pyrazine		N1=CC=NC=C1
+pyridazine		N1=NC=CC=C1
+purine		N1=CN=C2N=CNC2=C1
+pyrazole		N1N=CC=C1
+thiazole		S1C=NC=C1
+oxazole		O1C=NC=C1
+isoxazole		O1N=CC=C1
+1H-1,2,3-triazole		N1N=NC=C1
+1H-1,2,4-triazole		N1N=CN=C1
+1H-tetrazole		N1N=NN=C1
+1,3,5-triazine		N1=CN=CN=C1
+melamine		N1=C(N)N=C(N)N=C1N
+2-methylpyridine		CC1=NC=CC=C1
+3-methylpyridine		CC=1C=NC=CC1
+4-methylpyridine		CC1=CC=NC=C1
+isoquinoline		C1=NC=CC2=CC=CC=C12
+acridine		C1=CC=CC2=NC3=CC=CC=C3C=C12
+carbazole		C1=CC=CC=2C3=CC=CC=C3NC12
+benzofuran		O1C=CC2=C1C=CC=C2
+benzothiophene		S1C=CC2=C1C=CC=C2
+benzimidazole		N1=CNC2=C1C=CC=C2
+barbituric acid		N1C(=O)NC(=O)CC1=O
+uric acid		N1C(=O)NC=2NC(=O)NC2C1=O
+coumarin		O1C(=O)C=CC2=CC=CC=C12
+nicotinamide		C(C1=CN=CC=C1)(=O)N
+nicotinic acid		C(C1=CN=CC=C1)(=O)O
+xylitol		C([C@H](O)[C@@H](O)[C@H](O)CO)O
+sorbitol		OC[C@H](O)[C@@H](O)[C@H](O)[C@H](O)CO
+epichlorohydrin		C(Cl)C1CO1
+styrene oxide		C1C(C2=CC=CC=C2)O1
+cyclohexene oxide		C12C(CCCC1)O2
+anthraquinone		C1=CC=CC=2C(C3=CC=CC=C3C(C12)=O)=O
+1,4-naphthoquinone		C1(C=CC(C2=CC=CC=C12)=O)=O
+cholesterol		CC(C)CCC[C@@H](C)[C@H]1CC[C@H]2[C@@H]3CC=C4C[C@@H](O)CC[C@]4(C)[C@H]3CC[C@]12C
+geraniol		CC(C)=CCC\C(\C)=C\CO
+citral		CC(C)=CCCC(C)=CC=O
+linalool		C=CC(O)(C)CCC=C(C)C
+α-pinene		C12C(=CCC(C1(C)C)C2)C
+β-pinene		C12C(CCC(C1(C)C)C2)=C
+eugenol		C=1(C(O)=CC=C(CC=C)C1)OC
+adenosine		[C@@H]1([C@H](O)[C@H](O)[C@@H](CO)O1)N1C=NC=2C(N)=NC=NC12
+thymidine		[C@@H]1(C[C@H](O)[C@@H](CO)O1)N1C(=O)NC(=O)C(C)=C1
+cytidine		[C@@H]1([C@H](O)[C@H](O)[C@@H](CO)O1)N1C(=O)N=C(N)C=C1
+guanosine		[C@@H]1([C@H](O)[C@H](O)[C@@H](CO)O1)N1C=NC=2C(=O)NC(N)=NC12
+uridine		[C@@H]1([C@H](O)[C@H](O)[C@@H](CO)O1)N1C(=O)NC(=O)C=C1
+lactose		OC1[C@H](O)[C@@H](O)[C@H](O[C@H]2[C@H](O)[C@@H](O)[C@@H](O)[C@H](O2)CO)[C@H](O1)CO
+resorcinol		C1(O)=CC(O)=CC=C1
+theobromine		N1C(=O)N(C)C=2N=CN(C)C2C1=O
+theophylline		N1(C)C(=O)N(C)C=2N=CNC2C1=O
+resveratrol		C1(=CC(O)=CC(O)=C1)C=CC1=CC=C(O)C=C1
+quercetin		O1C(=C(O)C(=O)C=2C(O)=CC(O)=CC12)C1=CC(O)=C(O)C=C1
+squalene		CC(C)=CCC\C(\C)=C\CC\C(\C)=C\CC\C=C(/C)\CC\C=C(/C)\CCC=C(C)C

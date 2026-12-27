@@ -55,7 +55,10 @@ function compare(t,data){ t=norm(t); if(!t) return {ok:false,why:'format'}; if(!
   return {ok:ok, why:ok?null:(missing&&rows.filter(r=>!r.ok).length===missing?'missing':extra&&rows.every(r=>r.ok)?'extra':'rows'), rows:rows, missing:missing, extra:extra}; }
 
 /* ---- so hệ số học sinh đọc trên máy (gõ dấu phẩy hay dấu chấm đều được) với hệ số tính lại; đúng tới 3 chữ số có nghĩa ---- */
-const num=s=>{ if(typeof s==='number') return s; const v=parseFloat(String(s==null?'':s).trim().replace(/\s/g,'').replace(',','.').replace(/[−–]/g,'-')); return isFinite(v)?v:NaN; };
+/* nhận cả cách viết học sinh đọc trên màn hình máy: 2,22×10^-16, 2.22x10-16, 2,22×10⁻¹⁶; còn kí tự thừa thì không đoán */
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const num=s=>{ if(typeof s==='number') return s; let v=String(s==null?'':s).replace(/\s/g,'').replace(/[−–]/g,'-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g,m=>'^'+m.replace(/⁻/g,'-').replace(/⁺/g,'+').replace(/[^-+]/g,c=>SUP.indexOf(c))).replace(',','.');
+  v=v.replace(/^([-+]?)10\^/,'$11×10^').replace(/[×xX*·]10(?:\^\(?|(?=[-+]\d))([-+]?\d+)\)?$/,'e$1'); return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(v)?+v:NaN; };
 function checkCoef(t,inp){ t=norm(t); if(!t||t.kind!=='stat') return null; const want=regress(t.rows,t.reg); if(!want) return null;
   const keys=REGS[t.reg].coef, scale=Math.max.apply(null,keys.map(k=>Math.abs(want[k]||0)).concat([1e-12])), out={ok:true,items:[]};
   keys.forEach(k=>{ const g=num((inp||{})[k]), w=want[k], ok=fin(g)&&Math.abs(g-w)<=Math.max(0.005*Math.abs(w),1e-6*scale); out.items.push({k:k,got:g,want:w,ok:ok,empty:!fin(g)}); if(!ok) out.ok=false; }); return out; }
@@ -67,26 +70,40 @@ function numKeys(v){ if(!fin(v)) return []; let s=String(+(+v).toPrecision(10));
   for(const ch of m) out.push(ch==='.'?'dot':ch);
   if(e!=null){ out.push('times10'); if(e[0]==='-'){ out.push('negative'); e=e.slice(1); } else if(e[0]==='+') e=e.slice(1); for(const ch of e) out.push(ch); }
   return out; }
+/* biểu thức ghi trong nhiệm vụ bảng giá trị (chữ số, X, + − ( ) ² ³ ^) → dãy phím, giống nhau ở hai máy; kí tự lạ thì trả null (không tô phím) */
+function exprKeys(f){ const s=String(f||'').replace(/\s/g,''), out=[]; let i=0;
+  const D={',':'dot','.':'dot','+':'add','(':'open-paren',')':'close-paren'};
+  function one(){ const c=s[i++]; if(/[0-9]/.test(c)) out.push(c); else if(c==='X'||c==='x') out.push('input-x'); else if(D[c]) out.push(D[c]);
+    else if(c==='−'||c==='-') out.push(i===1||s[i-2]==='('||s[i-2]==='^'?'negative':'subtract'); else if(c==='²') out.push('square'); else if(c==='³') out.push('power','3','cursor-right');
+    else if(c==='^'){ out.push('power'); if(s[i]==='('){ i++; let k=1; while(i<s.length&&k){ if(s[i]==='(') k++; else if(s[i]===')'&&!--k){ i++; break; } if(!one()) return false; } if(k) return false; } else { if(/[−-]/.test(s[i])) { i++; out.push('negative'); } if(/[Xx]/.test(s[i]||'')) one(); else while(/[0-9]/.test(s[i]||'')) one(); } out.push('cursor-right'); }
+    else return false; return true; }
+  while(i<s.length) if(!one()) return null;
+  return out; }
 const SHOW=v=>String(+(+v).toPrecision(10)).replace('.',',').replace(/e\+?(-?)(\d+)/i,'×10^$1$2').replace(/-/g,'−');
 function keySteps(t,model){ t=norm(t); if(!t) return []; const is880=/880/.test(String(model||'')), S=[], eq=is880?'EXE':'=';
   /* lời hướng dẫn là khóa dịch có chỗ trống {…}; vars điền số liệu */
   if(t.kind==='table'){ S.push({text:is880?'Bấm HOME rồi 5 (Bảng giá trị).':'Bấm MENU rồi 8 (Bảng giá trị).', keys:is880?['menu','5']:['menu','8']});
-    S.push({text:'Nhập f(x) = {f} rồi bấm {eq}; nếu máy hỏi g(x) thì bấm {eq} để bỏ qua.', vars:{f:t.f,eq:eq}, keys:[]});
-    S.push({text:'Nhập Bắt đầu = {a}, Kết thúc = {b}, Bước = {s}, mỗi số bấm {eq}.', vars:{a:SHOW(t.start),b:SHOW(t.end),s:SHOW(t.step),eq:eq}, keys:[].concat(numKeys(t.start),['equals'],numKeys(t.end),['equals'],numKeys(t.step),['equals'])});
+    /* dãy phím của f(x) phải có đủ: bỏ qua bước này thì các số của Bắt đầu, Kết thúc rơi vào ô f(x). Không đổi được f(x) ra phím thì dừng tô ở đây. */
+    const fk=exprKeys(t.f), rg=[].concat(numKeys(t.start),['equals'],numKeys(t.end),['equals'],numKeys(t.step),['equals']), v={a:SHOW(t.start),b:SHOW(t.end),s:SHOW(t.step),eq:eq};
+    if(is880){ S.push({text:'Bấm TOOLS, 2 (Xđịnh f(x)/g(x)), rồi 1; bấm AC để xóa hàm số cũ, nhập f(x) = {f} rồi bấm {eq}.', vars:{f:t.f,eq:eq}, keys:fk?['optn','2','1','clear'].concat(fk,['equals']):['optn','2','1','clear']});
+      S.push({text:'Bấm TOOLS, 1 (Phạm vi bảng); nhập Bđầu = {a}, Kthúc = {b}, Bước = {s}, mỗi số bấm {eq}, rồi bấm {eq} lần nữa để lập bảng.', vars:v, keys:fk?['optn','1'].concat(rg,['equals']):[]});
+      return S; }
+    S.push({text:'Bấm AC để xóa hàm số cũ, nhập f(x) = {f} rồi bấm {eq}; máy hỏi g(x) thì bấm {eq} để bỏ qua.', vars:{f:t.f,eq:eq}, keys:fk?['clear'].concat(fk,['equals','equals']):['clear']});
+    S.push({text:'Nhập Bắt đầu = {a}, Kết thúc = {b}, Bước = {s}, mỗi số bấm {eq}, rồi bấm {eq} lần nữa để lập bảng.', vars:v, keys:fk?rg.concat(['equals']):[]});
     return S; }
   const R=REGS[t.reg], n=t.rows.length;
-  if(is880) S.push({text:R.two?(t.reg==='linear'?'Bấm HOME, 2 (Thống kê), rồi 2 (Tính tkê 2-biến).':'Bấm HOME, 2 (Thống kê), rồi 2 (Tính tkê 2-biến). Kiểu hồi quy {t} chọn lúc tính (TOOLS → Tính toán tkê).'):'Bấm HOME, 2 (Thống kê), rồi 1 (Tính tkê 1-biến).', vars:{t:R.l}, keys:['menu','2',R.two?'2':'1']});
+  if(is880) S.push({text:R.two?(t.reg==='linear'?'Bấm HOME, 2 (Thống kê), rồi 2 (Tính tkê 2-biến).':'Bấm HOME, 2 (Thống kê), rồi 2 (Tính tkê 2-biến). Kiểu hồi quy {t} chọn lúc xem kết quả.'):'Bấm HOME, 2 (Thống kê), rồi 1 (Tính tkê 1-biến).', vars:{t:R.l}, keys:['menu','2',R.two?'2':'1']});
   else S.push({text:R.page?'Bấm MENU, 6 (Thống kê), bấm ▼ sang trang 2 rồi {k} để chọn kiểu {t}.':'Bấm MENU, 6 (Thống kê), rồi {k} để chọn kiểu {t}.', vars:{k:R.key,t:R.l}, keys:['menu','6'].concat(R.page?['cursor-down']:[],[R.key])});
   const col=j=>{ const K=[]; t.rows.forEach(r=>{ K.push.apply(K,numKeys(r[j])); K.push('equals'); }); return K; };
   S.push({text:'Nhập cột {c}: gõ từng số rồi bấm {eq} ({n} số).', vars:{c:t.cols&&t.cols[0]?t.cols[0]:'x',eq:eq,n:n}, keys:col(0)});
   if(R.two){ const up=[]; for(let i=0;i<n;i++) up.push('cursor-up');
     S.push({text:'Bấm ▶ rồi bấm ▲ {n} lần để lên ô đầu của cột y.', vars:{n:n}, keys:['cursor-right'].concat(up)});
     S.push({text:'Nhập cột {c}: gõ từng số rồi bấm {eq} ({n} số).', vars:{c:t.cols&&t.cols[1]?t.cols[1]:'y',eq:eq,n:n}, keys:col(1)}); }
-  S.push({text:is880?'Bấm Kiểm tra số liệu. Số liệu khớp thì tính trên máy (TOOLS → Tính toán tkê) và gõ các số đọc được vào ô.':'Bấm Kiểm tra số liệu. Số liệu khớp thì tính trên máy (OPTN → Tính toán hồi quy hoặc Tính toán 1-biến) và gõ các số đọc được vào ô.', keys:[]});
+  S.push({text:is880?(R.two?'Bấm Kiểm tra số liệu. Số liệu khớp thì đưa con trỏ tới ô trống cuối bảng, bấm EXE, chọn Kết quả Hồi quy, chọn {t}, rồi gõ các số đọc được vào ô.':'Bấm Kiểm tra số liệu. Số liệu khớp thì đưa con trỏ tới ô trống cuối bảng, bấm EXE, chọn Kết quả 1-biến, rồi gõ các số đọc được vào ô.'):'Bấm Kiểm tra số liệu. Số liệu khớp thì tính trên máy (OPTN → Tính toán hồi quy hoặc Tính toán 1-biến) và gõ các số đọc được vào ô.', vars:{t:R.l}, keys:[]});
   return S; }
 function allKeys(t,model){ return keySteps(t,model).reduce((a,s)=>a.concat(s.keys||[]),[]); }
 
-root.CALC_TASK={REGS:REGS, norm:norm, regress:regress, compare:compare, checkCoef:checkCoef, numKeys:numKeys, keySteps:keySteps, allKeys:allKeys, show:SHOW, num:num};
+root.CALC_TASK={REGS:REGS, norm:norm, regress:regress, compare:compare, checkCoef:checkCoef, numKeys:numKeys, exprKeys:exprKeys, keySteps:keySteps, allKeys:allKeys, show:SHOW, num:num};
 })(typeof window!=='undefined'?window:globalThis);
 
 /* ===== Giao diện nhiệm vụ (chỉ chạy trong trang) =====
@@ -149,11 +166,19 @@ const sideOn=()=>!!(window.CALC_SIDE&&CALC_SIDE.usable());
 
 function toPage(){ if(!CUR) return; const box=el(); if(box&&CUR.where==='side'){ box.innerHTML=''; box.hidden=true; } if(window.CALC_SIDE) CALC_SIDE.close(true);
   CUR.where='page'; PHS.back.set(CUR.back||CUR.from,CUR.label); location.hash='may-tinh'; setTimeout(render,60); }
+/* khung máy vừa mở làm bố cục phân hệ đổi (máy chậm thì đổi nhiều lần): cuộn tới bảng nhiệm vụ, dưới thanh tiêu đề dính, và căn lại
+   tới khi vị trí đứng yên 0,5 giây; người học tự cuộn, bấm, gõ phím thì thôi ngay; tối đa 4 giây */
+function reveal(){ const me=CUR, t0=performance.now(), EV=['wheel','touchstart','pointerdown','keydown']; let last='', since=t0, off=false;
+  const stop=()=>{ off=true; EV.forEach(e=>removeEventListener(e,stop,true)); }; setTimeout(()=>{ if(!off) EV.forEach(e=>addEventListener(e,stop,{capture:true,passive:true})); },0);
+  (function step(){ const box=el(), now=performance.now(); if(off||CUR!==me||!box||now-t0>4000) return stop();
+    if(box.offsetParent){ const v=box.closest('.view'), h=v&&v.querySelector('.vhead'), c=h&&getComputedStyle(h), m=(c&&c.position==='sticky'?h.offsetHeight+(parseFloat(c.top)||0):0)+12, k=Math.round(box.getBoundingClientRect().top+scrollY)+'|'+m+'|'+innerWidth;
+      if(k!==last){ last=k; since=now; box.style.scrollMarginTop=m+'px'; box.scrollIntoView({block:'start',behavior:'instant'}); } else if(now-since>500) return stop(); }
+    setTimeout(step,60); })(); }
 /* mở nhiệm vụ */
 function task(t,o){ o=o||{}; const nt=CT.norm(t); if(!nt){ toast(T('Chưa có số liệu để đưa sang máy tính.')); return false; }
   if(CUR){ closeTask(); toast(T('Nhiệm vụ máy tính trước đã được thay bằng nhiệm vụ mới.')); }
   CUR={task:nt, from:o.from||'', back:o.back||'', label:o.label||nt.title||'', host:o.host||null, where:'page', res:null, coef:null};
-  if(o.host&&sideOn()){ CUR.where='side'; CALC_SIDE.open(); render(); return true; }
+  if(o.host&&sideOn()){ CUR.where='side'; CALC_SIDE.open(); render(); reveal(); return true; }
   PHS.back.set(CUR.back||CUR.from,CUR.label); location.hash='may-tinh'; setTimeout(render,60); return true; }
 /* rời phân hệ gọi khi đang ở khung bên phải: giữ nhiệm vụ; khung bên phải tự ẩn / hiện theo phân hệ (side.js) */
 window.CALC_TASKUI={ task:task, close:closeTask, check:check, keys:keys, render:render, get cur(){ return CUR; }, toPage:toPage };

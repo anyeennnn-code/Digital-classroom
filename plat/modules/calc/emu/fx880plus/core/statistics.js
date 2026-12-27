@@ -141,6 +141,7 @@ function statRegressionRows(typeId) {
 // intercept A và slope B; rồi `fromCoef(A,B)` suy ra a, b HIỂN THỊ (có kiểu
 // lấy a=exp(A), b=exp(B)); ước lượng dùng `yhat`/`xhat` với chính a, b đó.
 //   tx/ty:      biến đổi x, y trước khi khớp.
+//   exactTx:    như tx nhưng trên phân số, cho kiểu có 1/x hữu tỉ.
 //   fromCoef:   (A intercept, B slope) → [a, b] hiển thị.
 //   yhat/xhat:  ŷ(x) và x̂(y) — nghịch đảo đại số của header.
 //   header:     dòng tiêu đề màn hình Regression Calc.
@@ -192,7 +193,7 @@ const STAT_REGRESSION_MODELS = {
     xhat: (v, y) => Math.exp((Math.log(y) - Math.log(v.a)) / v.b)
   },
   inverse: {
-    header: 'y=a+b/x', tx: (x) => 1 / x, ty: IDENT, fromCoef: COEF_AB,
+    header: 'y=a+b/x', tx: (x) => 1 / x, exactTx: (x) => fracDiv({num:1n, den:1n}, x), ty: IDENT, fromCoef: COEF_AB,
     yhat: (v, x) => v.a + v.b / x,
     xhat: (v, y) => v.b / (y - v.a)
   },
@@ -537,7 +538,7 @@ function statLinearFit(Sxx, Sxy, Syy, meanX, meanY) {
 // null cả ba khi có điểm biến đổi ra không hữu hạn (ln(≤0), 1/0) hoặc mọi
 // tx(x) bằng nhau. a, b suy từ intercept/slope qua model.fromCoef (có kiểu
 // lấy exp), nên hai kiểu exp/power cho a=exp(A) chứ không phải A.
-function statTransformedRegression(rows, n, model) {
+function statTransformedRegression(rows, n, model, exact = false) {
   const tx = rows.map((row) => model.tx(row.x));
   const ty = rows.map((row) => model.ty(row.y));
   if (tx.some((v) => !Number.isFinite(v)) || ty.some((v) => !Number.isFinite(v))) {
@@ -552,12 +553,53 @@ function statTransformedRegression(rows, n, model) {
     Sty += row.f * (tx[i] - mtx) * (ty[i] - mty);
     Syy += row.f * (ty[i] - mty) * (ty[i] - mty);
   });
-  const fit = statLinearFit(Stt, Sty, Syy, mtx, mty);
+  // ln(x), ln(y) là số vô tỉ nên lấy giá trị số thực đã làm tròn rồi mới khớp.
+  const exactFit = exact ? statExactLinearFit(rows.map((row, i) => ({
+    x: model.exactTx ? model.exactTx(roundedNumberFraction(row.x)) : roundedNumberFraction(tx[i]),
+    y: roundedNumberFraction(ty[i]),
+    f: roundedNumberFraction(row.f)
+  }))) : null;
+  const fit = exactFit || statLinearFit(Stt, Sty, Syy, mtx, mty);
   if (fit.A === null) {
     return { a: null, b: null, r: null };
   }
   const [a, b] = model.fromCoef(fit.A, fit.B);
   return { a, b, r: fit.r };
+}
+
+// Đổi phân số rất dài sang số thực: bỏ bớt bit thấp ở cả tử và mẫu, vì
+// Number() của số nguyên quá 308 chữ số là Infinity. Tổng nhiều số 1/x dễ
+// vượt mức đó.
+function statFracToNumber({num, den}) {
+  const size = value => (value < 0n ? -value : value).toString(16).length * 4;
+  const drop = BigInt(Math.max(0, Math.min(size(num), size(den)) - 128));
+  return Number(num >> drop) / Number(den >> drop);
+}
+
+// Khớp đường thẳng TY = A + B·TX bằng phân số chính xác từ các tổng có trọng
+// số, cùng cách với nhánh `exact` của bậc 2. Tính bằng số thực thì y=0,1x với
+// x=1;2;3 ra a=5,55×10⁻¹⁷ thay vì 0, và ba điểm cùng y=0,1 ra r=0 thay vì để
+// trống. `points` là {x, y, f} dạng phân số, đã qua phép biến đổi của kiểu.
+// Trả null khi không đổi được sang số hữu hạn, để nơi gọi quay về số thực.
+function statExactLinearFit(points) {
+  const zero = {num:0n, den:1n};
+  const [n, sx, sy, sx2, sxy, sy2] = points.reduce((sums, {x, y, f}) => {
+    const fx = fracMul(f, x), fy = fracMul(f, y);
+    const terms = [f, fx, fy, fracMul(fx, x), fracMul(fx, y), fracMul(fy, y)];
+    return sums.map((sum, index) => fracAdd(sum, terms[index]));
+  }, Array(6).fill(zero));
+  // Cả ba đại lượng đều là n lần tổng độ lệch tương ứng.
+  const sxx = fracSub(fracMul(n, sx2), fracMul(sx, sx));
+  const cov = fracSub(fracMul(n, sxy), fracMul(sx, sy));
+  const syy = fracSub(fracMul(n, sy2), fracMul(sy, sy));
+  if (sxx.num <= 0n) return {A:null, B:null, r:null};
+  const slope = fracDiv(cov, sxx);
+  const A = statFracToNumber(fracDiv(fracSub(sy, fracMul(slope, sx)), n));
+  const B = statFracToNumber(slope);
+  // Mọi y bằng nhau: r là 0/0, máy để trống.
+  const r = syy.num > 0n
+    ? (cov.num < 0n ? -1 : 1) * Math.sqrt(statFracToNumber(fracDiv(fracMul(cov, cov), fracMul(sxx, syy)))) : null;
+  return [A, B, r ?? 0].every(Number.isFinite) ? {A, B, r} : null;
 }
 
 // Giải hệ 3×3 M·[x0,x1,x2] = V bằng khử Gauss có chọn trụ. Trả mảng nghiệm,
@@ -635,7 +677,7 @@ function statQuadraticRegression(rows, exact) {
 // Bảng rỗng → throw. Tổng tần suất = 0 → theo đúng khuôn một biến: giữ các
 // tổng, bỏ trống phần dẫn xuất (CHƯA bấm riêng ca này ở hai biến, suy từ
 // khuôn một biến đã xác nhận).
-function computeTwoVariable(data, typeId, exactQuadratic = false, plusModel = false) {
+function computeTwoVariable(data, typeId, exactRegression = false, plusModel = false) {
   if (data.length === 0) {
     throw new EngineError('Math ERROR');
   }
@@ -667,8 +709,8 @@ function computeTwoVariable(data, typeId, exactQuadratic = false, plusModel = fa
   // dữ liệu biến đổi (trả a,b,r). `reg` mang đúng các trường của kiểu, spread
   // vào kết quả — nên bậc 2 có `c`, các kiểu kia có `r`.
   const reg = model.quadratic
-    ? statQuadraticRegression(rows, exactQuadratic)
-    : (n <= 0 ? { a: null, b: null, r: null } : statTransformedRegression(rows, n, model));
+    ? statQuadraticRegression(rows, exactRegression)
+    : (n <= 0 ? { a: null, b: null, r: null } : statTransformedRegression(rows, n, model, exactRegression));
   // `_model` để statEstimate biết dùng công thức ước lượng nào cho x̂/ŷ.
   if (n <= 0) {
     return {

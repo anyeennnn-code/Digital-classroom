@@ -121,7 +121,7 @@ function loop(fn,mod){ let id=0, last=0, on=false, bad=0; const step=t=>{ if(!on
 /* ----- gửi lệnh sang ToánPad: module toanpad đăng ký window.TOANPAD; thiếu module đó thì chỉ báo, không lỗi ----- */
 function toToanPad(msg){ if(window.TOANPAD) window.TOANPAD.send(msg); else toast('Phân hệ ToánPad đang tạm dừng nên chưa gửi được.'); }
 /* toast nhỏ */
-function toast(t){ let el=$('#toast'); if(!el){ el=document.createElement('div'); el.id='toast'; el.setAttribute('role','status'); el.style.cssText='position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;z-index:50;box-shadow:var(--shadow);transition:opacity .25s;max-width:calc(100% - 32px)'; document.body.appendChild(el); } el.textContent=t; el.style.opacity='1'; clearTimeout(el._t); el._t=setTimeout(()=>{ el.style.opacity='0'; },2600); }
+function toast(t){ let el=$('#toast'); if(!el){ el=document.createElement('div'); el.id='toast'; el.setAttribute('role','status'); el.style.cssText='pointer-events:none;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;z-index:50;box-shadow:var(--shadow);transition:opacity .25s;max-width:calc(100% - 32px)'; document.body.appendChild(el); } el.textContent=t; el.style.opacity='1'; clearTimeout(el._t); el._t=setTimeout(()=>{ el.style.opacity='0'; },2600); }
 /* ----- Thanh cuộn ngang (hàng thẻ, hàng chủ đề…): khi không đủ chỗ hiện hết thì có thanh cuộn mỏng như thanh công cụ NoteMath,
    mép bên còn nội dung mờ dần, giữ chuột kéo qua trái / phải, lăn chuột dọc thì cuộn ngang, thẻ đang chọn luôn trong tầm nhìn.
    HSX.add('bộ chọn CSS') đăng ký; HSX.refresh() cập nhật (tự gọi khi đổi cỡ, bấm, đổi trang). CSS lớp .hsx đi kèm. ----- */
@@ -135,7 +135,7 @@ const HSX=(function(){ const sels=[]; let drag=null, noClick=0;
     if(r.left<e.left+28) el.scrollLeft-=e.left+28-r.left; else if(r.right>e.right-28) el.scrollLeft+=r.right-(e.right-28); }
   function refresh(){ all().forEach(el=>{ el.classList.add('hsx'); if(!el.__hsx&&window.ResizeObserver){ el.__hsx=new ResizeObserver(()=>{ upd(el); reveal(el); upd(el); }); el.__hsx.observe(el); } reveal(el); upd(el); }); }
   document.addEventListener('scroll',e=>{ const el=e.target&&e.target.nodeType===1?hit(e.target):null; if(el===e.target) upd(el); },true);
-  document.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse'||e.button!==0) return; const el=hit(e.target); if(!el||el.scrollWidth<=el.clientWidth+2) return; drag={el:el,x:e.clientX,sl:el.scrollLeft,id:e.pointerId,moved:false}; });
+  document.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse'||e.button!==0||(e.target.closest&&e.target.closest('input,select,textarea'))) return; /* thanh kéo, ô nhập tự dùng thao tác kéo */ const el=hit(e.target); if(!el||el.scrollWidth<=el.clientWidth+2) return; drag={el:el,x:e.clientX,sl:el.scrollLeft,id:e.pointerId,moved:false}; });
   document.addEventListener('pointermove',e=>{ if(!drag||e.pointerId!==drag.id) return; const dx=e.clientX-drag.x;
     if(!drag.moved&&Math.abs(dx)>5){ drag.moved=true; drag.el.classList.add('hsx-drag'); try{ drag.el.setPointerCapture(e.pointerId); }catch(_){} }
     if(drag.moved){ drag.el.scrollLeft=drag.sl-dx; e.preventDefault(); } });

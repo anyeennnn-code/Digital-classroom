@@ -1,5 +1,5 @@
 'use strict';
-// Vỏ ứng dụng: vừa viewport, cài đặt, trạng thái cache. Không truy cập Engine.
+// Vỏ ứng dụng: vừa viewport, cài đặt. Không truy cập Engine.
 (() => {
   const stage = document.getElementById('device-stage');
   const calculator = stage.querySelector('.calculator');
@@ -62,8 +62,6 @@
   fit();
 
   const menu = document.getElementById('app-menu');
-  const install = document.getElementById('install-dialog');
-  const feedback = document.getElementById('feedback-dialog');
   // Chỉ một modal trong suốt vòng Tiện ích → Cài đặt → Hướng dẫn.
   // Không đóng/mở nhiều top-layer trong cùng một tap (focus và vùng chạm iOS).
   const modal = document.getElementById('utility-dialog');
@@ -116,22 +114,21 @@
   fullscreen.addEventListener('click', async () => {
     const message = document.getElementById('fullscreen-status');
     message.hidden = true;
-    close();
     if (!document.fullscreenEnabled) {
-      openInstall();
-      document.getElementById('install-prompt-status').textContent = 'Trình duyệt này không cho trang web ẩn toàn bộ thanh công cụ. Hãy thêm vào Màn hình chính và mở từ biểu tượng 580VN X để dùng trọn màn hình khả dụng.';
+      message.textContent = 'Trình duyệt hoặc trang chứa máy tính không cho mở toàn màn hình.';
+      message.hidden = false;
       return;
     }
+    close();
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();
     } catch {
-      message.textContent = 'Trình duyệt chưa mở được toàn màn hình. Bạn vẫn có thể cài máy tính từ mục Thêm vào màn hình chính.';
+      message.textContent = 'Trình duyệt chưa mở được toàn màn hình.';
       message.hidden = false;
       open(menu);
     }
   });
-  document.getElementById('feedback-open').addEventListener('click', () => open(feedback));
   document.getElementById('keyboard-help-button').addEventListener('click', () => open(document.getElementById('keyboard-dialog')));
   for (const button of document.querySelectorAll('[data-close-dialog]')) button.addEventListener('click', close);
   document.getElementById('guide-button').addEventListener('click', () => open(document.getElementById('guide-dialog')));
@@ -219,145 +216,4 @@
   });
   zoom.addEventListener('input', zoomSize);
   new ResizeObserver(() => { if (modal.open && panel === zoomDialog) zoomSize(); }).observe(document.getElementById('zoom-viewport'));
-
-  let installPrompt, justInstalled = false;
-  const installed = () => justInstalled || window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  const installNow = document.getElementById('install-now');
-  const platformButtons = [...document.querySelectorAll('[data-install-platform]')];
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  let installPlatform = isIOS ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'desktop';
-  function showInstallPlatform(platform) {
-    installPlatform = platform;
-    for (const button of platformButtons) {
-      const selected = button.dataset.installPlatform === platform;
-      button.setAttribute('aria-pressed', String(selected));
-      document.getElementById('install-' + button.dataset.installPlatform).hidden = !selected;
-    }
-    syncInstall();
-  }
-  function syncInstall() {
-    installNow.hidden = Boolean(installed()) || installPlatform === 'ios';
-    installNow.textContent = installPrompt ? 'Cài ngay' : 'Cài ngay — xem cách cài';
-    document.getElementById('install-menu-label').textContent = installed() ? 'Hướng dẫn cài ứng dụng' : (isIOS ? 'Thêm vào màn hình chính' : 'Cài ngay');
-    document.getElementById('install-shortcut').textContent = isIOS ? 'Cài ứng dụng' : 'Cài ngay';
-    document.getElementById('install-complete').hidden = !installed();
-    document.getElementById('install-shortcut').hidden = Boolean(installed());
-  }
-  for (const button of platformButtons) button.addEventListener('click', () => showInstallPlatform(button.dataset.installPlatform));
-  function openInstall() {
-    showInstallPlatform(installPlatform);
-    document.getElementById('install-url').value = new URL('./', location.href).href;
-    document.getElementById('install-copy-status').textContent = '';
-    open(install);
-  }
-  document.getElementById('install-button').addEventListener('click', openInstall);
-  document.getElementById('guide-install-button').addEventListener('click', openInstall);
-  document.getElementById('install-shortcut').addEventListener('click', openInstall);
-  window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; syncInstall(); });
-  window.addEventListener('appinstalled', () => { justInstalled = true; installPrompt = null; syncInstall(); });
-  installNow.addEventListener('click', async () => {
-    if (installed()) return;
-    if (!installPrompt) {
-      document.getElementById('install-prompt-status').textContent = installPlatform === 'desktop'
-        ? 'Chrome: bấm biểu tượng cài đặt ở bên phải thanh địa chỉ, hoặc menu ⋮ → Truyền, lưu và chia sẻ → Cài đặt trang dưới dạng ứng dụng. Edge: menu ⋯ → Ứng dụng → Cài đặt trang này. Safari trên Mac: Tệp → Thêm vào Dock. Nếu đã cài trước đó, mở từ biểu tượng ứng dụng.'
-        : 'Chrome: mở menu ⋮ → Thêm vào màn hình chính → Cài đặt. Nếu đang ở trình duyệt trong Zalo/Facebook, hãy mở đường dẫn bằng Chrome trước.';
-      return;
-    }
-    const prompt = installPrompt;
-    installPrompt = null;
-    syncInstall();
-    installNow.disabled = true;
-    installNow.textContent = 'Đang chờ xác nhận…';
-    const message = document.getElementById('install-prompt-status');
-    message.textContent = 'Hãy xác nhận trong cửa sổ cài đặt của trình duyệt.';
-    try {
-      await prompt.prompt();
-      const choice = await prompt.userChoice;
-      message.textContent = choice.outcome === 'accepted' ? 'Đã gửi yêu cầu cài đặt. Hãy chờ biểu tượng 580VN X xuất hiện.' : 'Bạn có thể cài sau bằng menu trình duyệt theo hướng dẫn phía trên.';
-    } catch {
-      message.textContent = 'Chưa mở được cửa sổ cài đặt. Hãy dùng menu trình duyệt theo hướng dẫn phía trên.';
-    } finally { installNow.disabled = false; syncInstall(); }
-  });
-  document.getElementById('install-copy-link').addEventListener('click', async () => {
-    const input = document.getElementById('install-url');
-    const message = document.getElementById('install-copy-status');
-    try { await navigator.clipboard.writeText(input.value); message.textContent = 'Đã sao chép. Hãy dán vào thanh địa chỉ Safari hoặc Chrome.'; }
-    catch { input.focus(); input.select(); message.textContent = 'Hãy chọn Sao chép cho đường dẫn đang được chọn.'; }
-  });
-  showInstallPlatform(installPlatform);
-
-  const status = document.getElementById('offline-status');
-  document.getElementById('check-update-button').addEventListener('click', async () => {
-    const message = document.getElementById('update-status');
-    if (!navigator.onLine) { message.textContent = 'Đang ngoại tuyến. Hãy kết nối mạng để kiểm tra bản mới.'; return; }
-    if (!registration) { message.textContent = 'Trình duyệt chưa sẵn sàng kiểm tra cập nhật. Hãy mở lại trang khi có mạng.'; return; }
-    message.textContent = 'Đang kiểm tra phiên bản mới…';
-    try {
-      await registration.update();
-      if (registration.waiting) { update.hidden = false; message.textContent = 'Có bản mới. Bấm Cập nhật khi đã hoàn tất phép tính.'; }
-      else message.textContent = registration.installing ? 'Đang tải bản mới. Nút cập nhật sẽ hiện khi tải xong.' : 'Bạn đang dùng phiên bản mới nhất.';
-    } catch { message.textContent = 'Chưa kiểm tra được. Máy tính hiện tại vẫn dùng được; hãy thử lại khi mạng ổn định.'; }
-  });
-  const update = document.getElementById('update-button');
-  let ready = false, registration, reloadAfterUpdate = false;
-  function showStatus() {
-    status.dataset.error = String(!ready);
-    if (ready) status.textContent = navigator.onLine ? 'Sẵn sàng dùng ngoại tuyến.' : 'Đang dùng ngoại tuyến. Máy tính vẫn hoạt động; gửi góp ý cần mạng.';
-    else status.textContent = navigator.onLine ? 'Chưa sẵn sàng dùng ngoại tuyến. Hãy giữ kết nối và mở lại trang để tải đủ chương trình.' : 'Chưa lưu đủ chương trình ngoại tuyến. Cần kết nối mạng và mở lại trang.';
-    const installStatus = document.getElementById('install-offline-status');
-    installStatus.textContent = status.textContent;
-    installStatus.dataset.error = String(!ready);
-  }
-  window.addEventListener('online', showStatus);
-  window.addEventListener('offline', showStatus);
-  async function checkCache(worker) {
-    if (!worker) return;
-    const channel = new MessageChannel();
-    ready = await new Promise(resolve => {
-      const timer = setTimeout(() => resolve(false), 6000);
-      channel.port1.onmessage = event => { clearTimeout(timer); resolve(event.data?.ready === true); };
-      worker.postMessage({ type: 'CHECK_CACHE' }, [channel.port2]);
-    });
-    channel.port1.close();
-    showStatus();
-  }
-  if (!('serviceWorker' in navigator) || !window.isSecureContext) {
-    showStatus();
-    return;
-  }
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (reloadAfterUpdate) location.reload();
-  });
-  update.addEventListener('click', () => {
-    if (!registration?.waiting) return;
-    // Chỉ tải lại khi người dùng bấm; không tự làm mất phép tính đang nhập.
-    reloadAfterUpdate = true;
-    registration.waiting.postMessage({ type: 'ACTIVATE_UPDATE' });
-  });
-  function watchUpdate() {
-    if (registration.waiting && navigator.serviceWorker.controller) update.hidden = false;
-    registration.addEventListener('updatefound', () => {
-      const worker = registration.installing;
-      worker?.addEventListener('statechange', () => {
-        if (worker.state === 'installed' && registration.waiting && navigator.serviceWorker.controller) update.hidden = false;
-        if (worker.state === 'redundant' && !registration.active) { ready = false; showStatus(); }
-      });
-    });
-  }
-  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(async reg => {
-    registration = reg;
-    watchUpdate();
-    const active = await new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('offline cache timeout')), 20000);
-      navigator.serviceWorker.ready.then(value => { clearTimeout(timer); resolve(value); });
-    });
-    await checkCache(active.active);
-  }).catch(async () => {
-    try {
-      // Kiểm cache đang hoạt động cả khi kiểm tra phiên bản mới bị mất mạng.
-      registration = await navigator.serviceWorker.getRegistration();
-      if (registration?.active) { watchUpdate(); await checkCache(registration.active); return; }
-    } catch {}
-    ready = false; showStatus();
-  });
 })();

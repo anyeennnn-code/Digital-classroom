@@ -1,6 +1,7 @@
 /* Cấu trúc phân tử – bảng nguyên tố.
    Tên nguyên tố theo Chương trình môn Hóa học (TT32/2018, dòng 451–455): theo IUPAC, giữ 13 tên quen dùng trong tiếng Việt
    (vàng, bạc, đồng, chì, sắt, nhôm, kẽm, lưu huỳnh, thiếc, nitơ, natri, kali, thủy ngân).
+   Theo chương trình, tên tiếng Việt đi kèm thuật ngữ tiếng Anh: hàm ten() trả “nitơ (nitrogen)”.
    Cột: Z, kí hiệu, tên, khối lượng nguyên tử, màu CPK (Jmol), bán kính cộng hóa trị (Å, Cordero 2008), bán kính van der Waals (Å, Bondi / Alvarez),
    số electron hóa trị (nhóm A; kim loại chuyển tiếp ghi số electron ngoài cùng (n−1)d + ns), các hóa trị thường gặp. */
 (function(){
@@ -55,18 +56,20 @@ const ROWS=[
  [82,'Pb','chì',207.2,'#575961',1.46,2.02,4,[2,4]]
 ];
 const E={}, LIST=[];
+/* các nguyên tố còn lại lấy từ bảng tuần hoàn PT_BTH (bang_th.js): đủ 118 ô; thiếu bán kính cộng hóa trị (Z > 96) thì chỉ xem thông tin (nb) */
+const BTH=window.PT_BTH||[], co={}; ROWS.forEach(r=>{ co[r[0]]=1; });
+const VE={49:3,51:5,52:6,81:3,83:5,84:6,85:7,86:8,87:1,88:2}, VAL={49:[3],51:[3,5],52:[2,4,6],81:[1,3],83:[3],84:[2,4],85:[1],86:[0],87:[1],88:[2]};
+BTH.forEach(b=>{ if(co[b[0]]) return; const ox=b[6].filter(v=>v>0); ROWS.push([b[0],b[1],b[2],typeof b[3]==='number'?b[3]:+String(b[3]).replace(/\D/g,''),b[14],b[12]||1.6,b[13]||2.4,VE[b[0]]||Math.max(3,b[8]||3),VAL[b[0]]||(ox.length?ox:[2])]); });
+ROWS.sort((a,b)=>a[0]-b[0]);
 ROWS.forEach(r=>{ const o={Z:r[0],s:r[1],n:r[2],m:r[3],c:r[4],rc:r[5],rv:r[6],ve:r[7],val:r[8]};
-  o.tm=(o.Z>=21&&o.Z<=30)||(o.Z>=39&&o.Z<=48)||(o.Z>=72&&o.Z<=80);   // kim loại chuyển tiếp: không áp VSEPR, không tự thêm H
-  o.noble=[2,10,18,36,54].indexOf(o.Z)>=0;
-  o.metal=o.tm||[3,4,11,12,13,19,20,37,38,50,55,56,82].indexOf(o.Z)>=0;
+  o.tm=(o.Z>=21&&o.Z<=30)||(o.Z>=39&&o.Z<=48)||(o.Z>=57&&o.Z<=80)||(o.Z>=89&&o.Z<=112);   // kim loại chuyển tiếp: không áp VSEPR, không tự thêm H
+  o.noble=[2,10,18,36,54,86,118].indexOf(o.Z)>=0;
+  o.metal=o.tm||[3,4,11,12,13,19,20,31,37,38,49,50,55,56,81,82,83,84,87,88,113,114,115,116].indexOf(o.Z)>=0;
+  const b=BTH[o.Z-1]; if(b){ o.mt=b[3]; o.cfg=b[4]; o.en=b[5]; o.ox=b[6]; o.kd=b[7]; o.col=b[8]; o.per=b[9]; o.grp=b[10]; o.the=b[11]; o.nb=!b[12]; }
   E[o.s]=o; LIST.push(o); });
 const get=s=>E[s]||E.C;
-/* Nhóm A (1–2, 13–18) theo Z, dùng cho bảng tuần hoàn rút gọn */
-function pos(Z){ if(Z<=2) return Z===1?[1,1]:[18,1];
-  const per=Z<=10?2:Z<=18?3:Z<=36?4:Z<=54?5:6, start={2:3,3:11,4:19,5:37,6:55}[per], k=Z-start;
-  if(per<=3) return [k<2?k+1:k+10,per];
-  if(per===6){ const map={55:1,56:2,78:10,79:11,80:12,82:14}; return [map[Z]||0,6]; }
-  return [k+1,per]; }
+/* [cột, hàng] trong bảng tuần hoàn dạng 18 cột; họ lanthanide, actinide ở hàng 9, 10 (cột 4–17), La và Ac ở cột 3 */
+function pos(Z){ const b=BTH[Z-1]; if(!b) return null; if(!b[8]) return [Z-(b[9]===6?54:86),b[9]+3]; return [b[8],b[9]]; }
 /* bán kính ion (Å, Shannon 1976, số phối trí 6) – dùng cho tinh thể (đợt 4); khóa: kí hiệu + điện tích */
 const ION={'Na+':{el:'Na',q:1,r:1.02},'Cl-':{el:'Cl',q:-1,r:1.81}};
 /* số oxi hóa thường gặp của nguyên tử trung tâm trong phức chất (đợt 4) */

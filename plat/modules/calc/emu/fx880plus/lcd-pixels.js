@@ -1273,7 +1273,7 @@ function lcdDataGrid880(state, surface, view) {
     return settings.language === 'en' ? 'Enter Value' : 'Nhập Giá trị';
   }
   if (!data.draftNodes && !value && note) {
-    const sprite = {'f(x)/g(x)':assets.notes.bothUndefined, 'g(x)':assets.notes.gUndefined}[note];
+    const sprite = {'f(x)/g(x)':assets.notes.bothUndefined, 'f(x)':assets.notes.fUndefined, 'g(x)':assets.notes.gUndefined}[note];
     if (!sprite) return null;
     surface.sprite(sprite, 0, 48);
   } else {

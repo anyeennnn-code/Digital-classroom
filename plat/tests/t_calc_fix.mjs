@@ -52,7 +52,7 @@ test('Math ERROR – tìm đúng phép tính gây lỗi', () => {
   r = run((e) => { e.inputLogN(); e.inputDigit('1'); e.moveCursor('right'); e.inputDigit('8'); }); assert.equal(r.title, 'Cơ số logarit không hợp lệ');
   r = run((e) => { e.inputDigit('1'); e.inputDigit('0'); e.inputPower(); e.inputDigit('2'); e.inputDigit('0'); e.inputDigit('0'); }); assert.equal(r.title, 'Kết quả quá lớn');
   r = run((e) => { e.inputDigit('0'); e.inputPower(); e.inputNegative(); e.inputDigit('1'); }); assert.equal(r.title, '0 mũ số âm');
-  assert.deepEqual(r.keys, ['cursor-left', 'equals']);
+  assert.deepEqual(r.keys, ['cursor-left']); assert.equal(r.hand, true); // phiên bản 135 (L06): bước sửa do người học tự làm nên không tô = nữa
 });
 test('Math ERROR – không đọc được biểu thức (Ans): gợi ý theo biến nhớ', () => {
   const r = run((e) => { e.inputAns(); e.inputOperator('÷'); e.inputDigit('0'); });

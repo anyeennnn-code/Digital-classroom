@@ -57,10 +57,12 @@ function taskHost(box){ let h=document.getElementById('nbTask'); const out=box.c
 /* kiểu hồi quy: mặc định đường thẳng; cfg.reg = {tp:'inv'|'pow'|'exp'…, cs:'inverse'|'power'|'exp-e'…, ask} dùng khi trục đang chọn trùng trục mặc định của sổ */
 const RG={lin:'linear',inv:'inverse',pow:'power',exp:'exp-e',abexp:'exp-ab',quad:'quad',log:'log'};
 function regOf(d,cfg){ const R=cfg.reg; if(!R) return null; const ax=d.ax; return !ax||(ax.x===(cfg.x||ax.x)&&ax.y===(cfg.y||ax.y))?R:null; }
+/* nơi gửi, ToánPad ghi ở dòng nguồn số liệu của thẻ Thống kê */
+const SRC=v=>v==='stem'?'phân hệ Thí nghiệm STEM':'phân hệ Thí nghiệm ảo';
 function sendTP(s,A){ const T=I18N.t; if(A.P.length<2){ toast(T('Cần ít nhất 2 lần đo.')); return; }
   const from=typeof curView!=='undefined'&&curView?curView:'thi-nghiem'; PHS.back.set(from,A.title||label(s));
-  if(A.one) toToanPad({toanpad:'stat',kind:'one',rows:A.P.map(p=>[p[0],0,1])});
-  else { toToanPad({toanpad:'graphData',funcs:[],points:[A.P]}); toToanPad({toanpad:'stat',kind:'two',rows:A.P.map(p=>[p[0],p[1],1]),reg:A.reg&&A.reg.tp||'lin',lab:{x:A.lx,y:A.ly}}); } }
+  if(A.one) toToanPad({toanpad:'stat',kind:'one',rows:A.P.map(p=>[p[0],0,1]),src:SRC(from)});
+  else { toToanPad({toanpad:'graphData',funcs:[],points:[A.P]}); toToanPad({toanpad:'stat',kind:'two',rows:A.P.map(p=>[p[0],p[1],1]),reg:A.reg&&A.reg.tp||'lin',lab:{x:A.lx,y:A.ly},src:SRC(from)}); } }
 function sendCS(box,s,A){ const T=I18N.t; if(A.P.length<2){ toast(T('Cần ít nhất 2 lần đo.')); return; }
   const from=typeof curView!=='undefined'&&curView?curView:'thi-nghiem', ttl=A.title||label(s), R=A.reg, cs=R&&(R.cs||RG[R.tp])||'linear';
   const t=A.one?{kind:'stat',title:ttl,cols:[A.lx],rows:A.P.map(p=>[p[0]]),reg:'1var'}

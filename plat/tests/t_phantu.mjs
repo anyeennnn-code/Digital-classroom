@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const ctx = { window: {}, console };
 ctx.window = ctx; vm.createContext(ctx);
-for (const f of ['data.js', 'model.js', 'geom.js', 'lib_data.js', 'lib.js', 'crystal.js']) vm.runInContext(fs.readFileSync('modules/phantu/' + f, 'utf8'), ctx, { filename: f });
+for (const f of ['bang_th.js', 'data.js', 'model.js', 'chat_that.js', 'thuc_te.js', 'geom.js', 'lib_data.js', 'lib.js', 'crystal.js']) vm.runInContext(fs.readFileSync('modules/phantu/' + f, 'utf8'), ctx, { filename: f });
 const { PT_MODEL: M, PT_GEOM: G, PT_LIBDATA: L, PT_LIB: LIB, PT_DATA: D, PT_CRYSTAL: CR } = ctx;
 const lib = k => M.fromLib(L[k]);
 const near = (a, b, t, msg) => assert.ok(Math.abs(a - b) <= t, `${msg}: ${a} ≠ ${b} ± ${t}`);
@@ -189,7 +189,7 @@ test('đợt 3 – cis/trans: nhóm thế, lí do không có đồng phân hình
   const co = G.ctDetail(lib('methanal'), lib('methanal').bonds.findIndex((b) => b.o === 2)); assert.equal(co.cc, false, 'C=O không phải C=C');
 });
 
-test('Checkpoint B – mọi nguyên tử trung tâm và mọi C=C trong 53 phân tử thư viện', () => {
+test('Checkpoint B – mọi nguyên tử trung tâm và mọi C=C trong 55 phân tử thư viện', () => {
   let central = 0, cc = 0; const labels = {};
   for (const it of LIB.items) { const m = lib(it.k);
     m.atoms.forEach((a, i) => { const r = G.vseprInfo(m, i); const X = M.nb(m, i).length;

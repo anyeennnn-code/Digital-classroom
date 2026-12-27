@@ -40,6 +40,15 @@ const hyb=d=>d.tm||d.X<2&&d.E===0?'':(HYB[d.n]||'');
 const ANG={'2,0':[180],'3,0':[120],'2,1':[119,'< 120°'],'4,0':[109.5],'3,1':[107],'2,2':[104.5],'5,0':[90,'90° và 120°'],'4,1':[90,'≈ 90° và ≈ 120°'],
   '3,2':[90,'≈ 90°'],'2,3':[180],'6,0':[90],'5,1':[90,'≈ 90°'],'4,2':[90]};
 function refAngle(X,E){ const r=ANG[X+','+E]; return r?{v:r[0],t:r[1]||null}:null; }
+/* góc tham khảo theo từng chất (L11): chỉ ghi khi mọi nguyên tử quanh i giống nhau, không nối tiếp đi đâu và có số liệu – H₂O 104,5°, H₂S 92,1°…;
+   nguyên tử trung tâm không có cặp electron không liên kết thì đối xứng nên góc bằng góc lí tưởng. Chất khác: null (khung thông tin chỉ ghi góc lí tưởng, góc đo) */
+const REF={'O:HH':104.5,'S:HH':92.1,'Se:HH':90.6,'N:HHH':107,'P:HHH':93.5,'As:HHH':91.8,'O:FF':103.1,'O:ClCl':110.9,'S:ClCl':103,'N:FFF':102.3,'P:FFF':97.8,'P:ClClCl':100.3,'As:ClClCl':98.7,'S:OO':119,'O:OO':116.8};
+function refFor(m,i){ const a=m.atoms[i], d=domains(m,i); if(d.tm||d.X<2) return null; const n=M.nb(m,i), e0=m.atoms[n[0].j].el;
+  if(n.some(x=>m.atoms[x.j].el!==e0||M.nb(m,x.j).length!==1)) return null; if(!d.E) return refAngle(d.X,0);
+  const v=!(a.q||n.some(x=>m.atoms[x.j].q&&a.el!=='O'))&&REF[a.el+':'+e0.repeat(d.X)]; if(v) return {v:v,t:null}; return d.n===6&&d.E===2?refAngle(d.X,d.E):null; }
+/* góc dùng khi Làm đẹp cho nguyên tử có cặp electron không liên kết: theo nguyên tố và số H quanh nó */
+function tidyAngle(m,i,d){ const r=refFor(m,i); if(r) return r.v; const k=d.X+','+d.E, el=m.atoms[i].el, h=M.nb(m,i).filter(x=>m.atoms[x.j].el==='H').length;
+  if(k==='2,2') return el==='O'?[111.5,108.5,104.5][h]:[99,96.5,92.1][h]; if(k==='3,1') return el==='N'?(h===3?107:110):(h===3?93.5:99); return null; }
 /* Chế độ VSEPR (đợt 3, Việc 13): thông tin của nguyên tử i nếu là nguyên tử trung tâm.
    Hình học electron theo số miền n (kể cả cặp electron không liên kết); góc lí tưởng theo hình học electron; góc tham khảo theo SGK;
    góc đo: mọi góc X–A–X trên mô hình. Dạng 5, 6 miền (lai hóa sp³d, sp³d²) ngoài chuyên đề 10.1 → ext. */
@@ -52,7 +61,7 @@ function vseprInfo(m,i){ const a=m.atoms[i]; if(!a) return null; const e=D.get(a
   for(let p=0;p<n.length;p++) for(let q=p+1;q<n.length;q++) angs.push(angle(m,n[p],i,n[q]));
   const mn=Math.min.apply(null,angs), mx=Math.max.apply(null,angs), avg=angs.reduce((s,v)=>s+v,0)/angs.length;
   return {central:true,X:d.X,E:d.E,n:d.n,axe:d.axe,odd:!!d.odd,eGeom:EGEOM[d.n]||'',shape:shape(d.X,d.E),hyb:hyb(d),
-    ideal:IDEAL[d.n]||null,ref:refAngle(d.X,d.E),measured:{min:mn,max:mx,avg:avg,n:angs.length,list:angs},ext:d.n>=5,el:a.el,ve:e.ve}; }
+    ideal:IDEAL[d.n]||null,ref:refFor(m,i),measured:{min:mn,max:mx,avg:avg,n:angs.length,list:angs},ext:d.n>=5,el:a.el,ve:e.ve}; }
 
 /* ---------- căn mẫu hướng theo các liên kết đang có ---------- */
 function align(T,B,ref){ const k=B.length; if(!k) return {R:T.slice(),free:T.map(()=>true)};
@@ -148,26 +157,33 @@ const dihedral=(m,i,j,k,l)=>dihedralP(P(m.atoms[i]),P(m.atoms[j]),P(m.atoms[k]),
 function targetAngle(m,c,a,b,cur){ const d=domains(m,c);
   if(d.tm||d.n===5||d.n===6){ const set=d.tm?(d.X===4?(cur<140&&cur>100?[109.5]:[90,180]):[90,120,180]):(d.n===5?[90,120,180]:[90,180]);
     let best=set[0]; set.forEach(s=>{ if(Math.abs(s-cur)<Math.abs(best-cur)) best=s; }); return best; }
-  const r=refAngle(d.X,d.E); if(r) return r.v; return {2:180,3:120,4:109.5}[d.n]||109.5; }
+  const ta=tidyAngle(m,c,d); if(ta) return ta; const r=refAngle(d.X,d.E); if(r) return r.v; return {2:180,3:120,4:109.5}[d.n]||109.5; }
 function relax(m,opt){ opt=opt||{}; const N=m.atoms.length; if(N<2) return m; const it=opt.iters||300, fixed=new Set(opt.fixed||[]);
   const X=m.atoms.map(P);
   // tách nguyên tử trùng chỗ (tất định)
   for(let i=0;i<N;i++) for(let j=i+1;j<N;j++) if(len(sub(X[i],X[j]))<1e-3){ X[j]=add(X[j],[0.11*((j*7)%5-2),0.13*((j*3)%5-2),0.17]); }
   const near=new Set(), key=(i,j)=>i<j?i+'_'+j:j+'_'+i, S=[];
-  const Lb=m.bonds.map(b=>bondLen(m.atoms[b.a].el,m.atoms[b.b].el,b.d?1.15:b.o)*(b.d?1.12:1));
+  // liên kết cho nhận của phức giữ độ dài đang có (bảng độ dài của phức ở crystal.js), chỉ tính lại khi độ dài đó vô lí (L09)
+  const Lb=m.bonds.map(b=>{ const L=bondLen(m.atoms[b.a].el,m.atoms[b.b].el,b.d?1:b.o); if(!b.d) return L; const cur=len(sub(X[b.a],X[b.b])); return cur>L*0.75&&cur<L*1.35?cur:L; });
+  // vòng nhỏ (L08): trong vòng 3 cạnh góc do ba độ dài quyết định, vòng 4 cạnh góc 90°; góc ngoài vòng mở rộng hơn
+  const inSmall=(c,a,b)=>M.bondIndex(m,a,b)>=0?3:M.nb(m,a).some(x=>x.j!==c&&M.bondIndex(m,x.j,b)>=0)?4:0;
   m.bonds.forEach((b,k)=>{ S.push({i:b.a,j:b.b,L:Lb[k],w:1}); near.add(key(b.a,b.b)); });
   // hai nguyên tử đều giữ cố định (Tự thêm H chỉ đặt lại H) thì dùng khoảng cách thật, không dùng độ dài chuẩn
   const Lof=(i,j)=>{ if(fixed.has(i)&&fixed.has(j)) return len(sub(X[i],X[j])); const k=M.bondIndex(m,i,j); return k>=0?Lb[k]:1.5; };
   const angSpr=[];
   m.atoms.forEach((_,c)=>{ const n=M.nb(m,c).map(x=>x.j); for(let p=0;p<n.length;p++) for(let q=p+1;q<n.length;q++){ angSpr.push([n[p],c,n[q]]); near.add(key(n[p],n[q])); } });
+  const sml=m.atoms.map(()=>0); angSpr.forEach(s=>{ s.rg=inSmall(s[1],s[0],s[2]); if(s.rg&&(!sml[s[1]]||s.rg<sml[s[1]])) sml[s[1]]=s.rg; });
+  // đỉnh chung của nhiều vòng nhỏ (P₄, cubane): để độ dài và lực đẩy quyết định
+  angSpr.forEach(s=>{ const c=s[1], k=sml[c]; if(!k) return; const d=domains(m,c); if(s.rg===3) s.skip=true; else if(s.rg===4) s.fx=90;
+    else if(d.n===3&&d.X===3) s.fx=k===3?150:135; else { const hh=m.atoms[s[0]].el==='H'&&m.atoms[s[2]].el==='H', inR=angSpr.some(t=>t[1]===c&&t.rg&&(t[0]===s[0]||t[2]===s[0]||t[0]===s[2]||t[2]===s[2])); s.fx=k===3?(inR?118:115):(inR?116:109); } });
   const tors=[];
-  m.bonds.forEach(b=>{ if(b.o!==2) return; M.nb(m,b.a).filter(x=>x.j!==b.b).forEach(x=>M.nb(m,b.b).filter(y=>y.j!==b.a).forEach(y=>{ tors.push([x.j,b.a,b.b,y.j]); near.add(key(x.j,y.j)); })); });
+  m.bonds.forEach(b=>{ if(b.o!==2||sml[b.a]&&sml[b.b]) return; M.nb(m,b.a).filter(x=>x.j!==b.b).forEach(x=>M.nb(m,b.b).filter(y=>y.j!==b.a).forEach(y=>{ tors.push([x.j,b.a,b.b,y.j]); near.add(key(x.j,y.j)); })); });
   for(let t=0;t<it;t++){
     const F=X.map(()=>[0,0,0]);
     const spring=(i,j,L,w)=>{ const d=sub(X[i],X[j]), l=len(d)||1e-6, f=w*(l-L)/l; F[i]=sub(F[i],mul(d,f)); F[j]=add(F[j],mul(d,f)); };
     S.forEach(s=>spring(s.i,s.j,s.L,s.w));
-    if(t%10===0) angSpr.forEach(s=>{ s.th=targetAngle(m,s[1],s[0],s[2],angleV(sub(X[s[0]],X[s[1]]),sub(X[s[2]],X[s[1]]))); });
-    angSpr.forEach(s=>{ const a=Lof(s[0],s[1]), b=Lof(s[2],s[1]), th=(s.th||109.5)/DEG; let L=Math.sqrt(a*a+b*b-2*a*b*Math.cos(th));
+    if(t%10===0) angSpr.forEach(s=>{ s.th=s.fx||targetAngle(m,s[1],s[0],s[2],angleV(sub(X[s[0]],X[s[1]]),sub(X[s[2]],X[s[1]]))); });
+    angSpr.forEach(s=>{ if(s.skip) return; const a=Lof(s[0],s[1]), b=Lof(s[2],s[1]), th=(s.th||109.5)/DEG; let L=Math.sqrt(a*a+b*b-2*a*b*Math.cos(th));
       spring(s[0],s[2],L,0.6);
       // góc 180°: lò xo 1–3 gần như hết tác dụng khi gần thẳng hàng, nên kéo thẳng mỗi đầu về điểm đối xứng qua tâm
       if((s.th||0)>=179){ const C=X[s[1]]; [[s[0],s[2],a],[s[2],s[0],b]].forEach(([i,j,Li])=>{ const tg=add(C,mul(unit(sub(C,X[j])),Li)); F[i]=add(F[i],mul(sub(tg,X[i]),0.5)); }); } });
@@ -221,10 +237,19 @@ function ctDetail(m,k){ const b=m.bonds[k]; if(!b) return null; const A=m.atoms[
 /* các liên kết C=C ngoài vòng có đồng phân hình học: [{k, type}] – dùng để ghi nhãn cis / trans trên hình */
 function ctLabels(m){ const r=[]; m.bonds.forEach((b,k)=>{ if(b.o!==2||m.atoms[b.a].el!=='C'||m.atoms[b.b].el!=='C') return; const c=cisTrans(m,k); if(c.ok&&!c.ring) r.push({k:k,type:c.type}); }); return r; }
 
+/* đẩy hai mảnh chứa a và b ra xa nhau (L18, sau khi xóa liên kết a–b): mảnh nhỏ hơn dời theo hướng a → b tới khi hai nguyên tử gần nhất của hai mảnh cách nhau ≥ gap; còn nối bằng đường khác thì thôi */
+function separate(m,a,b,gap){ const reach=i=>{ const s=new Set([i]), st=[i]; while(st.length) M.nb(m,st.pop()).forEach(x=>{ if(!s.has(x.j)){ s.add(x.j); st.push(x.j); } }); return s; };
+  let A=reach(a), B=reach(b); if(A.has(b)) return false; let u=sub(P(m.atoms[b]),P(m.atoms[a])); u=len(u)>1e-6?unit(u):[1,0,0]; if(B.size>A.size){ const t=A; A=B; B=t; u=mul(u,-1); }
+  const dmin=()=>{ let d=1e9; A.forEach(i=>B.forEach(j=>{ d=Math.min(d,len(sub(P(m.atoms[i]),P(m.atoms[j])))); })); return d; };
+  for(let k=0;k<80&&dmin()<gap;k++) B.forEach(j=>setP(m.atoms[j],add(P(m.atoms[j]),mul(u,0.2)))); return true; }
+/* nguyên tử i còn chỗ để gắn thêm một liên kết đơn (có H thay được hoặc chưa hết hóa trị) – L17 */
+function hasRoom(m,i){ const a=m.atoms[i]; if(!a) return false; const n=M.nb(m,i), ops=M.valOptions(m,i); if(a.el==='H') return !n.length&&!!ops&&ops[0]>0;
+  if(n.some(x=>m.atoms[x.j].el==='H'&&M.nb(m,x.j).length===1)) return true; if(D.get(a.el).tm) return n.length<6; return !!ops&&ops.length>0&&M.used(m,i)<Math.max.apply(null,ops); }
+
 /* tâm hình học và bán kính bao */
 function bounds(m){ if(!m.atoms.length) return {c:[0,0,0],r:1}; const c=mul(m.atoms.reduce((s,a)=>add(s,P(a)),[0,0,0]),1/m.atoms.length);
   let r=0; m.atoms.forEach(a=>{ r=Math.max(r,len(sub(P(a),c))+D.get(a.el).rv*0.6); }); return {c:c,r:Math.max(r,1.2)}; }
 
-window.PT_GEOM={sub,add,mul,dot,cross,len,unit,rotAxis,perp,P,TEMPL,domains,shape,hyb,refAngle,vseprInfo,EGEOM,lonePairDirs,freeDir,bondLen,attach,addHydrogens,removeHydrogens,fixHydrogens,attachGroup,GROUPS,
+window.PT_GEOM={sub,add,mul,dot,cross,len,unit,rotAxis,perp,P,TEMPL,domains,shape,hyb,refAngle,refFor,separate,hasRoom,vseprInfo,EGEOM,lonePairDirs,freeDir,bondLen,attach,addHydrogens,removeHydrogens,fixHydrogens,attachGroup,GROUPS,
   dist,angle,dihedral,relax,cisTrans,flipCisTrans,inRing,bounds,sigmaPi,fragFormula,ctDetail,ctLabels};
 })();

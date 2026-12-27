@@ -79,6 +79,6 @@ const SOLK={hhcn:'box',lt3:'prism',chop4:'pyr',chop3:'pyr3',tru:'cyl',non:'cone'
 set('toan.hh.lang-tru-chop',{ toanpad:p=>[{toanpad:'solid',kind:SOLK[p.t],d:p.t==='hhcn'?{a:p.a,b:p.b,c:p.h}:{a:p.a,h:p.h}}] });
 set('toan.hh.tru-non-cau',{ toanpad:p=>[{toanpad:'solid',kind:SOLK[p.t],d:p.t==='cau'?{r:p.r}:{r:p.r,h:p.h}}] });
 const nums=s=>String(s).split(/[;\s]+/).map(x=>x.replace(',','.').replace('−','-')).filter(x=>x!=='').map(Number);
-set('toan.tk.ngoai-le',{ toanpad:p=>{ const a=nums(p.s); return a.length&&a.every(isFinite)?[{toanpad:'stat',kind:'one',rows:a.map(v=>[v,0,1])}]:null; },
+set('toan.tk.ngoai-le',{ toanpad:p=>{ const a=nums(p.s); return a.length&&a.every(isFinite)?[{toanpad:'stat',kind:'one',rows:a.map(v=>[v,0,1]),src:'phân hệ Mô phỏng'}]:null; },
   casio:p=>{ const a=nums(p.s); return a.length>=4&&a.every(isFinite)?{kind:'stat',title:'Giá trị ngoại lệ',cols:['x'],rows:a.map(v=>[v]),reg:'1var',ask:'So số trung bình và độ lệch chuẩn khi có và khi bỏ giá trị khác thường. Giá trị ngoại lệ ảnh hưởng tới số đặc trưng nào nhiều hơn?'}:null; } });
 })();

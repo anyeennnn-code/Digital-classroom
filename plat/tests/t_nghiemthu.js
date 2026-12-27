@@ -10,7 +10,7 @@ const MO = { // màn hình thứ hai trở đi của từng phân hệ
   'thi-nghiem': [['trong bài', (p) => p.click('#v-thi-nghiem .gc-cd')]],
   stem: [['trong bài', (p) => p.click('#v-stem .gc-cd')]],
   'mo-phong': [['trong mục', (p) => p.click('#v-mo-phong .gc-cd')]],
-  'phan-tu': [1, 2, 3].map((i) => ['chế độ ' + i, (p) => p.evaluate((i) => document.querySelectorAll('#ptMode button')[i].click(), i)]),
+  'phan-tu': [1, 2].map((i) => ['chế độ ' + i, (p) => p.evaluate((i) => document.querySelectorAll('#ptMode button')[i].click(), i)]),
   toan: ['graph', 'geo', 'solid', 'nl', 'seq', 'stat', 'fin'].map(tp),
   video: [['trong bài giảng', (p) => p.click('#v-video .gc-cd')]],
 };
@@ -29,7 +29,9 @@ async function tuongPhan(p, vung = '') {
       const cx = b.left + b.width / 2, cy = b.top + b.height / 2, tr = document.elementFromPoint(cx, cy); if (!tr || !(tr === e || e.contains(tr) || tr.contains(e))) continue;
       const m = mau(s.color); m[3] *= op; ra.push({ t: n.data.trim().slice(0, 40), q: (e.closest('[id]') ? '#' + e.closest('[id]').id + ' ' : '') + e.tagName.toLowerCase() + '.' + String(e.className).slice(0, 30), m, x: b.left, y: b.top, w: b.width, h: b.height, lon: +s.fontSize.slice(0, -2) >= 24 || (+s.fontSize.slice(0, -2) >= 18.66 && +s.fontWeight >= 700) }); }
     return ra; };
-  let L = await p.evaluate(lay, vung); for (const f of F) { const k = await (await f.frameElement()).boundingBox(); if (!k || k.width < 50) continue; const M = await f.evaluate(lay, vung); L = L.concat(M.map((o) => ({ ...o, x: o.x + k.x, y: o.y + k.y, q: 'ToánPad ' + o.q }))); }
+  // thông báo nổi cho bấm xuyên qua (phiên bản 133): khi đo thì tính nó là vật che, không thì đo cả chữ nằm dưới nó
+  const che = (v) => p.evaluate((v) => { const e = document.querySelector('#toast'); if (e) e.style.pointerEvents = v && +getComputedStyle(e).opacity > 0 ? 'auto' : 'none'; }, v);
+  await che(true); let L = await p.evaluate(lay, vung); await che(false); for (const f of F) { const k = await (await f.frameElement()).boundingBox(); if (!k || k.width < 50) continue; const M = await f.evaluate(lay, vung); L = L.concat(M.map((o) => ({ ...o, x: o.x + k.x, y: o.y + k.y, q: 'ToánPad ' + o.q }))); }
   const AN = '*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}'; for (const f of [p.mainFrame(), ...F]) await f.evaluate((c) => { const s = document.createElement('style'); s.id = '__an'; s.textContent = c; document.head.append(s); }, AN);
   const anh = (await p.screenshot()).toString('base64'); for (const f of [p.mainFrame(), ...F]) await f.evaluate(() => document.getElementById('__an').remove());
   return p.evaluate(async ([anh, L]) => { const im = new Image(); im.src = 'data:image/png;base64,' + anh; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);

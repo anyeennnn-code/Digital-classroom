@@ -29,7 +29,7 @@ const GROUPS=[
 ];
 /* [khóa tọa độ, nhóm, tên, (mở rộng)] */
 const ITEMS=[
- ['H2','lk','Hydrogen (H₂) – liên kết đơn'],['Cl2','lk','Chlorine (Cl₂)'],['O2','lk','Oxygen (O₂) – liên kết đôi'],['N2','lk','Nitơ (N₂) – liên kết ba'],
+ ['H2','lk','Hydrogen (H₂) – liên kết đơn'],['Cl2','lk','Chlorine (Cl₂)'],['O2','lk','Oxygen (O₂) – liên kết đôi'],['N2','lk','Nitơ (nitrogen, N₂) – liên kết ba'],
  ['HCl','lk','Hydrogen chloride'],['HCN','lk','Hydrogen cyanide'],['NH4+','lk','Ion ammonium – liên kết cho nhận'],
  ['BeCl2','vsepr','Beryllium chloride'],['CO2','vsepr','Carbon dioxide'],['BF3','vsepr','Boron trifluoride'],['SO2','vsepr','Sulfur dioxide'],
  ['CH4','vsepr','Methane'],['NH3','vsepr','Ammonia'],['H2O','vsepr','Nước'],['H2S','vsepr','Hydrogen sulfide'],['CO3','vsepr','Ion carbonate'],
@@ -41,12 +41,21 @@ const ITEMS=[
  ['methanol','ox','Methanol'],['glycerol','ox','Glycerol'],['phenol','ox','Phenol'],['methanal','ox','Methanal'],['ethanal','ox','Ethanal'],['acetone','ox','Acetone'],
  ['formic','ox','Formic acid'],['acetic','ox','Acetic acid'],
  ['etoac','n12','Ethyl acetate'],['glucose_open','n12','Glucose (mạch hở)'],['glucose_a','n12','α-Glucose (mạch vòng)'],['glucose_b','n12','β-Glucose (mạch vòng)'],
- ['fructose_open','n12','Fructose (mạch hở)'],['methylamine','n12','Methylamine'],['aniline','n12','Aniline'],['glycine','n12','Glycine']
+ ['fructose_open','n12','Fructose (mạch hở)'],['fructose_a','n12','α-Fructose (mạch vòng)'],['fructose_b','n12','β-Fructose (mạch vòng)'],['methylamine','n12','Methylamine'],['aniline','n12','Aniline'],['glycine','n12','Glycine']
 ];
 const items=ITEMS.map(r=>({k:r[0],g:r[1],n:r[2],ext:!!r[3]}));
 const byKey={}; items.forEach(it=>{ byKey[it.k]=it; });
 const group=id=>GROUPS.find(g=>g.id===id);
 /* công thức viết theo thói quen SGK khi khác cách xếp Hill */
 const FORM={HCN:'HCN'};
-window.PT_LIB={groups:GROUPS,items:items,byKey:byKey,group:group,form:FORM,data:k=>(window.PT_LIBDATA||{})[k]};
+/* từ khóa tìm thêm: công thức viết theo SGK, tên gọi cũ, tên thường dùng (ô tìm bỏ dấu, đổi chỉ số dưới thành số thường – L02) */
+const KEY={H2:'hiđro khí hiđro',Cl2:'clo khí clo',O2:'oxi khí oxi',N2:'nitrogen khí nitơ',HCl:'hiđro clorua axit clohiđric',HCN:'hiđro xianua axit xianhiđric','NH4+':'amoni',BeCl2:'beri clorua',CO2:'cacbon đioxit khí cacbonic',BF3:'bo triflorua',SO2:'lưu huỳnh đioxit khí sunfurơ',
+ CH4:'metan',NH3:'amoniac',H2O:'water',H2S:'hiđro sunfua',CO3:'cacbonat CO32-',PCl5:'photpho pentaclorua',SF6:'lưu huỳnh hexaflorua',XeF4:'xenon tetraflorua',C4H10_n:'n-butan CH3CH2CH2CH3',C4H10_i:'isobutan isobutane 2-metylpropan',
+ ethanol:'etanol ancol etylic rượu C2H5OH CH3CH2OH ethyl alcohol',dme:'đimetyl ete CH3OCH3',C2H6:'etan CH3CH3',C3H8:'propan',C2H4:'etilen eten ethene CH2=CH2',C2H2:'axetilen etin ethyne',but1en:'but-1-en',but2en_cis:'cis-but-2-en',but2en_trans:'trans-but-2-en',dce_cis:'cis-1,2-đicloeten',dce_trans:'trans-1,2-đicloeten',
+ vinyl_chloride:'vinyl clorua chloroethene cloeten CH2=CHCl',benzene:'benzen',toluene:'toluen methylbenzene C6H5CH3',styrene:'stiren vinylbenzene C6H5CH=CH2',cyclohexane:'xiclohexan',methanol:'metanol ancol metylic CH3OH',glycerol:'glixerol glyxerol C3H5(OH)3',phenol:'C6H5OH',methanal:'metanal anđehit fomic fomanđehit formaldehyde HCHO',
+ ethanal:'etanal anđehit axetic axetanđehit acetaldehyde CH3CHO',acetone:'axeton propanone propan-2-one CH3COCH3',formic:'axit fomic methanoic acid HCOOH',acetic:'axit axetic giấm ethanoic acid CH3COOH',etoac:'etyl axetat CH3COOC2H5',glucose_open:'glucozơ',glucose_a:'alpha-glucozơ glucopyranose',glucose_b:'beta-glucozơ glucopyranose',
+ fructose_open:'fructozơ',fructose_a:'alpha-fructozơ fructofuranose',fructose_b:'beta-fructozơ fructofuranose',methylamine:'metylamin CH3NH2',aniline:'anilin C6H5NH2',glycine:'glyxin glixin axit aminoaxetic H2NCH2COOH'};
+/* ion ammonium: bốn liên kết N–H như nhau nên mô hình không vẽ khác; nhãn N → H chỉ ra liên kết hình thành theo kiểu cho nhận (L15) */
+const NOTE={'NH4+':{bond:0,tag:'N → H',t:'Cách hình thành: nguyên tử N của NH₃ dùng cặp electron không liên kết để tạo liên kết cho nhận N → H với ion H⁺. Nhãn N → H chỉ ra liên kết đó. Sau khi hình thành, bốn liên kết N–H giống hệt nhau.'}};
+window.PT_LIB={key:KEY,note:NOTE,groups:GROUPS,items:items,byKey:byKey,group:group,form:FORM,data:k=>(window.PT_LIBDATA||{})[k]};
 })();

@@ -29,7 +29,7 @@ function create(cv,cb){
   V.redraw=()=>{ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; try{ draw(ctx,null); }catch(e){ if(window.PHS) PHS.err('phantu',e,'draw'); } }); };
   V.setMol=(m,keep)=>{ V.mol=m; V.selBond=-1; V.b=G.bounds(m); if(!keep){ V.R=DEF(); V.zoom=1; V.pan=[0,0]; } V.sel=V.sel.filter(i=>m&&i<m.atoms.length); V.redraw(); };
   V.refit=()=>{ if(V.mol) V.b=G.bounds(V.mol); V.redraw(); };
-  V.reset=()=>{ V.R=DEF(); V.zoom=1; V.pan=[0,0]; V.redraw(); };
+  V.reset=()=>{ V.R=(V.home||DEF()).map(r=>r.slice()); V.zoom=1; V.pan=[0,0]; V.redraw(); };
   V.rotate=(dx,dy)=>{ V.R=mm(mm(ry(dx),rx(dy)),V.R); V.redraw(); };
   V.view=()=>({R:V.R.map(r=>r.map(v=>Math.round(v*1e4)/1e4)),zoom:V.zoom});
   V.setView=o=>{ if(o&&Array.isArray(o.R)&&o.R.length===3) V.R=o.R.map(r=>r.slice(0,3).map(Number)); if(o&&o.zoom) V.zoom=+o.zoom||1; V.redraw(); };
@@ -56,7 +56,7 @@ function create(cv,cb){
     const L=[];
     // liên kết: hai nửa, mỗi nửa màu nguyên tử của nó
     if(st!=='sf') m.bonds.forEach((b,k)=>{ const A=m.atoms[b.a], B=m.atoms[b.b], pa=PJ[b.a], pb=PJ[b.b];
-      const o=b.d?1:(st==='stick'&&!V.sigmaPi?1:b.o);   // tô σ / π thì kiểu que cũng vẽ đủ vạch
+      const o=b.d?1:b.o;   // mọi kiểu đều vẽ đủ vạch của liên kết bội (L21)
       // hướng tách các vạch của liên kết bội: nằm trong mặt phẳng của liên kết và một nguyên tử bên cạnh
       let off=[0,0];
       if(o>1){ const nb=M.nb(m,b.a).find(x=>x.j!==b.b)||M.nb(m,b.b).find(x=>x.j!==b.a); const ax=sub([B.x,B.y,B.z],[A.x,A.y,A.z]);
@@ -73,7 +73,7 @@ function create(cv,cb){
     L.sort((x,y)=>x.z-y.z);
     const br=BR[st]*s;
     L.forEach(it=>{
-      if(it.t==='b'){ const col=D.get(it.el).c, n=it.o, wv=Math.max(1.5*dpr,br*2*it.p[3]*(n>1?(st==='stick'&&V.sigmaPi?0.4:0.62):1)), gap=wv*(n>1?1.15:0);   // kiểu que + σ / π: vạch nhỏ lại để các vạch không đè nhau
+      if(it.t==='b'){ const col=D.get(it.el).c, n=it.o, wv=Math.max(1.5*dpr,br*2*it.p[3]*(n>1?(st==='stick'?0.32:0.62):1)), gap=wv*(n>1?1.15:0);   // kiểu que + σ / π: vạch nhỏ lại để các vạch không đè nhau
         if(!out&&V.selBond===it.k){ c.lineCap='round'; c.strokeStyle=accent; c.globalAlpha=0.55; c.lineWidth=gap*(n-1)+wv+7*dpr; c.beginPath(); c.moveTo(it.p[0],it.p[1]); c.lineTo(it.q[0],it.q[1]); c.stroke(); c.globalAlpha=1; }
         // tô σ / π (Việc 14): vạch σ màu xanh nét liền, vạch π màu cam nét đứt; liên kết ba thì vạch giữa là σ
         const sIdx=n===3?1:0, SIG=dark?'#74C0FC':'#1C7ED6', PI=dark?'#FFA94D':'#E8590C';
@@ -92,9 +92,9 @@ function create(cv,cb){
         c.lineWidth=0.8*dpr; c.strokeStyle='rgba(0,0,0,.28)'; c.stroke();
         const halo=!out&&V.halo[it.i]; if(halo){ c.lineWidth=3*dpr; c.strokeStyle=halo; c.beginPath(); c.arc(p[0],p[1],r+3*dpr,0,Math.PI*2); c.stroke(); }
         if(!out&&V.sel.indexOf(it.i)>=0){ c.lineWidth=2.5*dpr; c.strokeStyle=accent; c.beginPath(); c.arc(p[0],p[1],r+4*dpr,0,Math.PI*2); c.stroke(); }
-        if(V.labels!=='none'&&r>5*dpr){ const tx=V.labels==='idx'?(a.el+(it.i+1)):a.el+(a.q?(Math.abs(a.q)>1?Math.abs(a.q):'')+(a.q>0?'+':'−'):'');
+        if(V.labels!=='none'){ const sm=r<9*dpr, tx=V.labels==='idx'?(a.el+(it.i+1)):a.el+(a.q?(Math.abs(a.q)>1?Math.abs(a.q):'')+(a.q>0?'+':'−'):'');
           c.font='600 '+Math.max(9*dpr,Math.min(16*dpr,r*0.75))+'px "Plus Jakarta Sans",system-ui,sans-serif'; c.textAlign='center'; c.textBaseline='middle';
-          c.fillStyle=lum(ec)>0.35?'#10162E':'#FFFFFF'; c.fillText(tx,p[0],p[1]+0.5*dpr); }
+          c.fillStyle=sm?ink:lum(ec)>0.35?'#10162E':'#FFFFFF'; if(sm) c.font='600 '+13*dpr+'px "Plus Jakarta Sans",system-ui,sans-serif'; c.fillText(tx,p[0]+(sm?r+6*dpr:0),p[1]+(sm?-r-6*dpr:0.5*dpr)); }
         // điện tích hình thức: vòng nhỏ ở góc trên phải (nhãn nguyên tố đã ghi điện tích thì thôi)
         if(a.q&&V.labels!=='el'&&!V.noQ){ const t=(Math.abs(a.q)>1?Math.abs(a.q):'')+(a.q>0?'+':'−'), rb=Math.max(7*dpr,Math.min(11*dpr,r*0.42)), bx=p[0]+r*0.72, by=p[1]-r*0.72;
           c.fillStyle=a.q>0?'#C92A2A':'#1864AB'; c.beginPath(); c.arc(bx,by,rb,0,Math.PI*2); c.fill(); c.lineWidth=1.2*dpr; c.strokeStyle='#FFFFFF'; c.stroke();
@@ -111,9 +111,9 @@ function create(cv,cb){
     (V.tags||[]).forEach(tg=>{ let x, y;
       if(tg.a!=null){ const p=PJ[tg.a]; if(!p) return; x=p[0]; y=p[1]-Math.max(2*dpr,RA[tg.a])-14*dpr; }
       else { const b=m.bonds[tg.k]; if(!b) return; const p=PJ[b.a], q=PJ[b.b]; if(!p||!q) return;
-      const mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2, dx=q[0]-p[0], dy=q[1]-p[1], l=Math.hypot(dx,dy)||1, nx=-dy/l, ny=dx/l, sg=ny>0?-1:1, off=18*dpr;
-      x=mx+nx*off*sg; y=my+ny*off*sg; } c.font='700 '+(12*dpr)+'px "Plus Jakarta Sans",system-ui,sans-serif'; const w=c.measureText(tg.t).width+12*dpr, h=19*dpr;
-      c.fillStyle=tg.c||accent; c.beginPath(); if(c.roundRect) c.roundRect(x-w/2,y-h/2,w,h,9*dpr); else c.rect(x-w/2,y-h/2,w,h); c.fill();
+      const mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2, dx=q[0]-p[0], dy=q[1]-p[1], l=Math.hypot(dx,dy)||1, nx=-dy/l, ny=dx/l, sg=ny>0?-1:1, off=(tg.o||30)*dpr;
+      x=mx+nx*off*sg; y=my+ny*off*sg; } c.font='700 '+(14*dpr)+'px "Plus Jakarta Sans",system-ui,sans-serif'; const w=c.measureText(tg.t).width+16*dpr, h=23*dpr;
+      c.fillStyle=tg.c||accent; c.beginPath(); if(c.roundRect) c.roundRect(x-w/2,y-h/2,w,h,11*dpr); else c.rect(x-w/2,y-h/2,w,h); c.fill();
       c.fillStyle='#FFFFFF'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(tg.t,x,y+0.5*dpr); });
     // số đo của các nguyên tử đang chọn
     if(!out&&V.sel.length>=2&&V.sel.length<=4){ const pts=V.sel.map(i=>PJ[i]); c.strokeStyle=accent; c.lineWidth=1.6*dpr; c.setLineDash([6*dpr,4*dpr]); c.beginPath(); pts.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.stroke(); c.setLineDash([]);
@@ -139,15 +139,16 @@ function create(cv,cb){
     return {atom:-1,bond:bb}; };
 
   /* ---------- thao tác: kéo xoay, chuột phải / Shift kéo dời, lăn / chụm phóng to ---------- */
-  const ptr=new Map(); let down=null, pinch=0;
+  const ptr=new Map(); let down=null, pinch=0, mid=null;
+  const moved=()=>{ if(cb.rotated) cb.rotated(); };   // góc nhìn, mức phóng to đổi: ui.js ghi nhớ
   const loc=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
   cv.addEventListener('pointerdown',e=>{ cv.focus({preventScroll:true}); try{ cv.setPointerCapture(e.pointerId); }catch(er){} const p=loc(e); ptr.set(e.pointerId,p);
-    if(ptr.size===2){ const [a,b]=[...ptr.values()]; pinch=Math.hypot(a[0]-b[0],a[1]-b[1]); down=null; V.drag=null; V.redraw(); return; }
+    if(ptr.size===2){ const [a,b]=[...ptr.values()]; pinch=Math.hypot(a[0]-b[0],a[1]-b[1]); mid=[(a[0]+b[0])/2,(a[1]+b[1])/2]; down=null; V.drag=null; V.redraw(); return; }
     const hit=V.pick(p[0],p[1]);
-    down={x:p[0],y:p[1],lx:p[0],ly:p[1],moved:false,pan:e.button===2||e.shiftKey,hit:hit};
-    if(V.editDrag&&hit.atom>=0) V.drag={from:hit.atom,x:p[0],y:p[1],on:false}; });
+    down={x:p[0],y:p[1],lx:p[0],ly:p[1],moved:false,pan:e.button===2||e.shiftKey,main:e.button===0,hit:hit};
+    if(V.editDrag&&hit.atom>=0&&e.button===0&&!e.shiftKey) V.drag={from:hit.atom,x:p[0],y:p[1],on:false}; });
   cv.addEventListener('pointermove',e=>{ const p=loc(e); if(ptr.has(e.pointerId)) ptr.set(e.pointerId,p);
-    if(ptr.size===2&&pinch){ const [a,b]=[...ptr.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]); V.zoom=Math.max(0.3,Math.min(6,V.zoom*d/pinch)); pinch=d; V.redraw(); return; }
+    if(ptr.size===2&&pinch){ const [a,b]=[...ptr.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]), g=[(a[0]+b[0])/2,(a[1]+b[1])/2]; V.zoom=Math.max(0.3,Math.min(6,V.zoom*d/(pinch||1))); pinch=d; if(mid) V.pan=[V.pan[0]+g[0]-mid[0],V.pan[1]+g[1]-mid[1]]; mid=g; V.redraw(); moved(); return; }   // hai ngón: chụm để phóng to, kéo để dời
     if(!down){ if(cb.hover) cb.hover(V.pick(p[0],p[1])); return; }
     const dx=p[0]-down.lx, dy=p[1]-down.ly; if(Math.hypot(p[0]-down.x,p[1]-down.y)>4) down.moved=true; down.lx=p[0]; down.ly=p[1];
     if(V.drag){ if(down.moved){ V.drag.on=true; V.drag.x=p[0]; V.drag.y=p[1]; V.redraw(); } return; }
@@ -155,13 +156,13 @@ function create(cv,cb){
     if(down.pan){ V.pan=[V.pan[0]+dx,V.pan[1]+dy]; V.redraw(); } else { V.rotate(dx*0.0105,dy*0.0105); if(cb.rotated) cb.rotated(); } });
   const up=e=>{ ptr.delete(e.pointerId); if(ptr.size<2) pinch=0; if(!down) return; const p=loc(e), d=down; down=null;
     if(V.drag){ const dr=V.drag; V.drag=null; if(dr.on){ const h=V.pick(p[0],p[1]); if(cb.bondDrag) cb.bondDrag(dr.from,h.atom,p); V.redraw(); return; } }
-    if(!d.moved&&cb.click) cb.click(d.hit,p,e); };
+    if(!d.moved&&d.main&&cb.click) cb.click(d.hit,p,e); };
   cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',e=>{ ptr.delete(e.pointerId); down=null; V.drag=null; pinch=0; });
   cv.addEventListener('contextmenu',e=>e.preventDefault());
-  cv.addEventListener('wheel',e=>{ e.preventDefault(); V.zoom=Math.max(0.3,Math.min(6,V.zoom*Math.exp(-e.deltaY*0.0015))); V.redraw(); },{passive:false});
+  cv.addEventListener('wheel',e=>{ e.preventDefault(); V.zoom=Math.max(0.3,Math.min(6,V.zoom*Math.exp(-e.deltaY*0.0015))); V.redraw(); moved(); },{passive:false});
   cv.addEventListener('keydown',e=>{ const k=e.key, a=0.12;
     if(k==='ArrowLeft') V.rotate(-a,0); else if(k==='ArrowRight') V.rotate(a,0); else if(k==='ArrowUp') V.rotate(0,-a); else if(k==='ArrowDown') V.rotate(0,a);
-    else if(k==='+'||k==='=') { V.zoom=Math.min(6,V.zoom*1.15); V.redraw(); } else if(k==='-'){ V.zoom=Math.max(0.3,V.zoom/1.15); V.redraw(); } else return; e.preventDefault(); });
+    else if(k==='+'||k==='=') { V.zoom=Math.min(6,V.zoom*1.15); V.redraw(); } else if(k==='-'){ V.zoom=Math.max(0.3,V.zoom/1.15); V.redraw(); } else return; e.preventDefault(); moved(); });
   /* tự xoay */
   let spinRaf=0, last=0; const spinStep=t=>{ if(!V.spin){ spinRaf=0; return; } const dt=last?Math.min(0.05,(t-last)/1000):0; last=t; V.R=mm(ry(dt*0.6),V.R); try{ draw(ctx,null); }catch(e){ V.spin=false; } spinRaf=requestAnimationFrame(spinStep); };
   V.setSpin=on=>{ V.spin=!!on; if(V.spin&&!spinRaf){ last=0; spinRaf=requestAnimationFrame(spinStep); } };

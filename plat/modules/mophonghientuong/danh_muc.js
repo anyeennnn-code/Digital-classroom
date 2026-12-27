@@ -57,7 +57,7 @@ function ten(){ const it=M.items.find(x=>x.id===MPS2.cur); if(!it) return; const
 const o0=MPS2.open; MPS2.open=function(it,cfg){ menu(false); MN2.innerHTML=''; MID.textContent=''; /* shell.js tìm nút theo id trong cả trang nên phải bỏ nút của mục trước */
   const r=o0(it,cfg); if(!r) return r; MID.append($('#mp2Scr')); ['mp2Link','mp2Save','mp2NM'].forEach(id=>{ const b=$('#'+id); if(b) MN2.append(b); }); $('#mp2Reps').insertAdjacentHTML('afterbegin','<span class="mp-hien">Hiển thị</span>'); new MutationObserver(vua).observe($('#mpZ3'),{childList:true}); hang(); chon(false); diaChi(); return r; };
 /* mục có nút sang Cấu trúc phân tử: thanh tiêu đề hẹp thì các nút xuống hàng thứ hai để tên mục không bị ép */
-function hang(){ V.classList.toggle('mp-2h',!!TL.querySelector('#mp2Link')&&V.clientWidth<1400); }
+function hang(){ V.classList.toggle('mp-2h',V.clientWidth<(TL.querySelector('#mp2Link')?1400:1060));  /* dưới 1060 px (khung máy tính đang mở) nút xuống hàng hai để tên bài còn chỗ */ }
 /* ---- sân khấu cao vừa phần còn lại của màn hình (210 – 640 px) ---- */
 let ft=0; function vua(){ cancelAnimationFrame(ft); ft=requestAnimationFrame(()=>{ const m=$('#mp2'), g=m&&m.querySelector('.mp2-grid'); if(!g) return; const A=[...m.querySelectorAll('.mp2-cv')].find(c=>c.offsetParent), z2=$('#mpZ2'), z3=$('#mpZ3');
   if(dang||!A||innerWidth<901||V.classList.contains('mp-1')){ ['--cv','--h2','--h3'].forEach(k=>g.style.removeProperty(k)); return; }

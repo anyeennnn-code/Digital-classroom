@@ -115,8 +115,8 @@ const OLD = { // dữ liệu của người dùng trước khi tách: bài đã 
     await vsOpen(); await p.selectOption('#v-mo-phong select[data-k="m"]', k); await p.waitForTimeout(150);
     await p.click('#mp2Link'); await p.waitForTimeout(700);
     got.push(await p.evaluate(() => { const st = PHANTU.state, m = PHANTU.mol(), c = st.sel[0]; return [curView, st.k, st.mode, c != null && PT_MODEL.nb(m, c).length >= 2, !!document.querySelector('#ptInfo .pt-vs dl')].join(); })); }
-  check('Mục VSEPR → nút “Mở trong Cấu trúc phân tử”: 7 phân tử mở đúng, chế độ VSEPR, tự chọn nguyên tử trung tâm, có bảng VSEPR',
-    got.every((g, i) => g === 'phan-tu,' + ['BeCl2', 'CO2', 'BF3', 'SO2', 'CH4', 'NH3', 'H2O'][i] + ',vsepr,true,true'), got.join(' | '));
+  check('Mục VSEPR → nút “Mở trong Cấu trúc phân tử”: 7 phân tử mở đúng, chế độ Xem với nút Hình học (gộp VSEPR vào Xem, phiên bản 133), tự chọn nguyên tử trung tâm, có bảng VSEPR',
+    got.every((g, i) => g === 'phan-tu,' + ['BeCl2', 'CO2', 'BF3', 'SO2', 'CH4', 'NH3', 'H2O'][i] + ',xem,true,true'), got.join(' | '));
   await vsOpen(); r = await p.evaluate(() => { const a = !!document.querySelector('#mp2Link'), cls = document.querySelector('#mp2Link').className; const it = MOPHONG.items.find((x) => x.id === 'hoa.nt.vsepr');
     const keep = window.PHANTU; delete window.PHANTU; MPS2.close(); MOPHONG.openItem(it); const b = !!document.querySelector('#mp2Link'); window.PHANTU = keep;
     MPS2.close(); MOPHONG.openItem(MOPHONG.items.find((x) => x.id === 'toan.ds.ham-bac-hai')); const c = !!document.querySelector('#mp2Link'); return [a, cls, b, c]; });

@@ -109,7 +109,11 @@ window.TPUI=TPUI;
   });
   /* ===== Đồ thị ===== */
   safe('graph',()=>{ const p=P('graph'), [L,R]=cols(p); const B=TPUI.bar(R,R.querySelector('.gbar'));
-    TPUI.menu(B.lead,{label:'Phân tích đồ thị',icon:'an',nodes:[TPUI.hideH2(G('Phân tích đồ thị'))],wide:true});
+    if(!GDM) TPUI.menu(B.lead,{label:'Phân tích đồ thị',icon:'an',nodes:[TPUI.hideH2(G('Phân tích đồ thị'))],wide:true});
+    else { /* trang thay cột trái: đồ thị không bị che khi phân tích (phiên bản 132) */
+      const sh=TPUI.sheet(L,{title:'Phân tích đồ thị',back:'Danh sách hàm số',nodes:[TPUI.hideH2(G('Phân tích đồ thị'))]}), b=document.createElement('button'); b.type='button'; b.className='tpb'; b.innerHTML=TPUI.IC.an+'<span class="tpl">Phân tích đồ thị</span>'; b.setAttribute('aria-expanded','false'); B.lead.appendChild(b);
+      const mk=()=>{ b.classList.toggle('on',sh.isOpen); b.setAttribute('aria-expanded',String(sh.isOpen)); }; new MutationObserver(mk).observe(sh.el,{attributes:true,attributeFilter:['hidden']});
+      b.addEventListener('click',()=>{ if(sh.isOpen) sh.close(); else { sh.open(); if(sh.el.getBoundingClientRect().top>innerHeight*0.7) sh.el.scrollIntoView({block:'start'}); } }); }
     TPUI.menu(B.bar,{label:'Hiển thị',title:'Hiển thị',icon:'cog',nodes:[G('Hiển thị')],right:true,caret:false,cls:'tpgear'});
   });
   /* ===== Hình học ===== */

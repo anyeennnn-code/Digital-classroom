@@ -1,6 +1,6 @@
 # Quy tắc cập nhật và mở phân hệ mới – BITEX EduHub
 
-Phiên bản quy tắc: 1 (08/12/2026). Áp dụng cho mọi người và mọi phiên Claude Code sửa mã trong repo này.
+Phiên bản quy tắc: 1.1 (27/12/2026). Áp dụng cho mọi người và mọi phiên Claude Code sửa mã trong repo này.
 
 Mức bắt buộc:
 
@@ -183,7 +183,7 @@ Mỗi thay đổi **PHẢI** được xếp vào một loại trước khi làm.
 ### 10.3. Cập nhật bản giả lập BITEX (loại F)
 1. Chạy `tools/emu_sync.py <model>` với `BITEX_EXPORT_ORIGINS` = địa chỉ trang **chính thức** (và bản chạy thử khi lên web). Quên biến này thì cổng xuất dữ liệu tắt.
 2. Đổi địa chỉ trang (đổi tên miền, đổi artifact) **PHẢI** đóng gói lại cả hai model.
-3. **PHẢI** chạy kiểm thử calc (`t_calc_*`, `t_lienket.js`) và ghi commit của BITEX vào `NGUON.json` và `CLAUDE.md`.
+3. **PHẢI** chạy kiểm thử calc (`t_calc_*`, `t_lienket.js`) và ghi commit của repo nguồn (từ 27/12/2026: `anyeennnn-code/580vnx`, `anyeennnn-code/880btgplus`) vào `NGUON.json` và `CLAUDE.md`.
 
 ## 11. Quy trình duyệt và phát hành
 
@@ -302,4 +302,5 @@ Quy tắc này do giáo viên phụ trách và BITEX duyệt. Sửa đổi **PH�
 
 | Phiên bản | Ngày | Nội dung |
 |---|---|---|
+| 1.1 | 27/12/2026 | Mục 10.3: ghi hai repo nguồn mới của bản giả lập (An Yênnn quyết định). |
 | 1 | 08/12/2026 | Bản đầu, soạn từ các quy ước trong `CLAUDE.md`, `plat/modules/README.md` và quy trình phát hành web đề xuất. |

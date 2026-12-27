@@ -30,6 +30,18 @@ Cập nhật ngày 01/12/2026, sau phiên bản 110 (tắt Phiếu học tập),
 
 Không còn cần làm vì đã tắt Phiếu học tập (phiên bản 110): 3.3 (phát đề cho lớp thật), 4.3 (đáp án trong dữ liệu phiếu), nộp bài qua `submissions` (`QUY-TRINH-AN-TOAN-BAO-CAO.md` mục 9).
 
+## Giả lập máy tính: việc còn lại sau phiên bản 135 (27/12/2026)
+
+Từ 27/12/2026 bản giả lập lấy từ `anyeennnn-code/580vnx`, `anyeennnn-code/880btgplus`; các việc 1.1, 1.3, 1.5 bên dưới thuộc repo cũ, chỉ để tra cứu.
+
+| Mã | Việc | Nơi sửa |
+|---|---|---|
+| L17, L25 | QR và mục Bắt đầu của 880 chưa có chức năng; chữ MENU, ON trên vỏ hồng của 580 khó đọc | Repo giả lập |
+| L19 | Điện thoại cầm ngang không thấy cả LCD và phím (phần cầm dọc đã sửa ở phiên bản 135; trang có dòng nhắc xoay dọc) | Repo giả lập |
+| L11 | Gửi phương trình và nghiệm của SOLVE sang ToánPad: cổng `exportData()` chỉ trả `unsupported` khi máy ở SOLVE (EduHub đã báo rõ lí do) | Repo giả lập, rồi `calc/link.js` |
+
+Phiên bản 135 đã sửa L01, L02, L03, L06, L09 – L15, L23 và phần cầm dọc của L19.
+
 ## 1. Đang chờ BITEX
 
 | # | Việc | Hiện trạng | Ưu tiên |
@@ -111,6 +123,7 @@ Mục tiêu: vẽ được các hình tính thể tích của Toán 12 (khối t
 | # | Việc | Hiện trạng | Ưu tiên |
 |---|---|---|---|
 | 8.1 | Đợt 1 – khung phân hệ, thư viện 53 phân tử, chế độ Xem, PNG, tệp, NoteMath | Xong (phiên bản 102, nhánh `phan-tu-3d`), chờ giáo viên duyệt | Cao |
+| 8.0 | Gộp chế độ Xem với VSEPR; vào Dựng thì khung trống, có nút Thêm từ danh sách | Xong (phiên bản 133) | — |
 | 8.2 | Màu, tên phân hệ | Xong: màu như Phiếu học tập (#E64980), tên “Cấu trúc phân tử”, thêm thanh chủ đề, bỏ dòng trích dẫn chương trình (giáo viên yêu cầu 25/11/2026) | — |
 | 8.3 | Đợt 2 – dựng, sửa phân tử | Xong (phiên bản 103, đã gộp và xuất bản 28/11/2026) | — |
 | 8.4 | Đợt 3 – chế độ VSEPR, σ / π, cis/trans, nút mở từ Mô phỏng | Xong (phiên bản 106, giáo viên duyệt 30/11/2026); bài “dự đoán – dựng – kiểm tra” giáo viên bỏ 30/11/2026 | Trung bình |
