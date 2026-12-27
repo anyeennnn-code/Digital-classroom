@@ -374,7 +374,10 @@ $('#st2Reg').addEventListener('change',e=>{ const k=e.target.dataset.rg; if(!k) 
 $('#stTabs').addEventListener('click',e=>{ const b=e.target.closest('[data-sv]'); if(b) stShow(b.dataset.sv); });
 INIT.stat=function(){ regBoxes(); setMode1('table'); setMode2('table'); stForm('#stdForm',DIST,'#stdSvg','dist'); stForm('#sttForm',TEST,'#sttSvg','test'); stForm('#stcForm',CI,'#stcSvg','ci'); };
 /* ----- nhận số liệu từ Giả lập máy tính (BITEX EduHub, lệnh {toanpad:'stat'}): kind 'one' (x, tần số) hoặc 'two' (x, y, tần số) và dạng hồi quy ----- */
-function statImport(d){
+/* dòng ghi nguồn số liệu ở đầu cột nhập: lúc mới mở là “Số liệu ví dụ…”, nhận số liệu thì ghi nơi gửi (lưu cùng thẻ, 16_luu.js) */
+let stSrc={one:'',two:''}; const ST_EG={one:(document.getElementById('st1Src')||{}).textContent,two:(document.getElementById('st2Src')||{}).textContent};
+function stSource(k,src){ const e=document.getElementById(k==='two'?'st2Src':'st1Src'); if(!e) return; stSrc[k]=src; e.textContent=src?'Số liệu nhận từ '+src+'.':ST_EG[k]; }
+function statImport(d){ stSource(d.kind==='two'?'two':'one',String(d.src||'phân hệ khác của trang').slice(0,60));
   const rep=r=>{ const k=Math.round(+r[2]); return isFinite(k)?Math.max(0,Math.min(5000,k)):1; };
   const rows=(d.rows||[]).filter(r=>r&&isFinite(r[0])&&r[0]!==null&&(d.kind!=='two'||(isFinite(r[1])&&r[1]!==null)));
   /* nhãn hai cột (Mô phỏng, Thí nghiệm ảo gửi {lab:{x,y}}): dòng chú thích trên bảng hai biến; nhập số liệu mới không có nhãn thì bỏ dòng cũ */
