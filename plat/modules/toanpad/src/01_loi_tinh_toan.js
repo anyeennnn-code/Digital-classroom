@@ -241,6 +241,8 @@ function inlineDefs(a,depth){
   return a;
 }
 /* ---------- Biên dịch nhanh sang hàm số thực ---------- */
+/* số mũ hữu tỉ viết bằng chữ số: 1/3, −2/3, 0,2 … (null nếu là biểu thức khác) */
+function litQ(a){ if(a.t==='n') return a.q; if(a.t==='neg'){ const q=litQ(a.e); return q&&qneg(q); } if(a.t==='b'&&a.op==='/'){ const p=litQ(a.l), q=litQ(a.r); return p&&q&&q.n!==0n?qdiv(p,q):null; } return null; }
 function compileF(ast,vars){
   const idx={}; vars.forEach((v,i)=>{ idx[v]=i; });
   function c(a,loc){
@@ -251,7 +253,7 @@ function compileF(ast,vars){
       case 'neg': { const f=c(a.e,loc); return X=>-f(X); }
       case 'b': { const l=c(a.l,loc), r=c(a.r,loc);
         if(a.op==='+') return X=>l(X)+r(X); if(a.op==='-') return X=>l(X)-r(X); if(a.op==='*') return X=>l(X)*r(X); if(a.op==='/') return X=>l(X)/r(X);
-        if(a.r.t==='n'&&!qint(a.r.q)&&a.r.q.d%2n===1n){ const pn=Number(a.r.q.n), qd=Number(a.r.q.d); return X=>{ const b=l(X); return b<0?Math.pow(-Math.pow(-b,1/qd),pn):Math.pow(b,pn/qd); }; }
+        const lq=litQ(a.r); if(lq&&!qint(lq)&&lq.d%2n===1n){ const pn=Number(lq.n), qd=Number(lq.d); /* căn bậc lẻ của số âm: (−8)^(1/3) = −2 */ return X=>{ const b=l(X); return b<0?Math.pow(-Math.pow(-b,1/qd),pn):Math.pow(b,pn/qd); }; }
         return X=>Math.pow(l(X),r(X)); }
       case 'c': { const d=defs.f[a.n];
         if(d){ if(a.a.length!==d.params.length) throw uerr('Hàm '+a.n+' cần '+d.params.length+' đối số.'); const ar=a.a.map(x=>c(x,loc)), l2={}; d.params.forEach((pn,i)=>{ l2[pn]=ar[i]; }); return c(d.body,l2); }
@@ -747,7 +749,7 @@ Object.assign(FNI,{
   min:a=>sortV(flat(a))[0], max:a=>{ const s=sortV(flat(a)); if(!s.length) throw uerr('Danh sách rỗng.'); return s[s.length-1]; },
   mean:a=>{ const l=needList(flat(a)); return allQ(l)?qdiv(qsum(l),qm(l.length)):fsum(l)/l.length; },
   median:a=>medianV(sortV(needList(flat(a)))),
-  mode:a=>{ const l=needList(flat(a)), c=new Map(); l.forEach(x=>{ const k=String(toF(x)); c.set(k,(c.get(k)||{v:x,n:0})); c.get(k).n++; }); const mx=Math.max.apply(null,Array.from(c.values()).map(z=>z.n)); const r=Array.from(c.values()).filter(z=>z.n===mx).map(z=>z.v); return r.length===1?r[0]:sortV(r); },
+  mode:a=>{ const l=needList(flat(a)), c=new Map(); l.forEach(x=>{ const k=String(toF(x)); c.set(k,(c.get(k)||{v:x,n:0})); c.get(k).n++; }); const mx=Math.max.apply(null,Array.from(c.values()).map(z=>z.n)); const r=Array.from(c.values()).filter(z=>z.n===mx).map(z=>z.v); if(r.length>1&&r.length===c.size) return []; /* mọi giá trị cùng tần số: không có mốt */ return r.length===1?r[0]:sortV(r); },
   variance:a=>varP(flat(a),false), svariance:a=>varP(flat(a),true),
   stdev:a=>sqrtV(varP(flat(a),false)), sstdev:a=>sqrtV(varP(flat(a),true)),
   range:a=>{ const s=sortV(needList(flat(a))); return vadd(s[s.length-1],s[0],true); },

@@ -237,6 +237,7 @@ function mover(s){ return '<mover><mi>'+s+'</mi><mo>^</mo></mover>'; }
 const MATHFN={sqrt:1,cbrt:1,root:1,exp:1,ln:1,log:1,log10:1,sin:1,cos:1,tan:1,cot:1,asin:1,acos:1,atan:1,acot:1,sinh:1,cosh:1,tanh:1,abs:1,factorial:1,ncr:1,npr:1,gcd:1,lcm:1};
 CMDLAB.gcd='ƯCLN'; CMDLAB.lcm='BCNN';
 function showValue(ast,v,title,force){
+  if(ast.t==='c'&&ast.n==='mode'&&!defs.f.mode&&isL(v)&&!v.length){ emit({title:'Mốt',lines:[txtLine('Không có mốt')],note:'Mọi giá trị có cùng tần số.'}); return; }
   const isEx=x=>isQ(x)||isS(x)||typeof x==='boolean'||(typeof x==='number'&&Number.isInteger(x))||(isL(x)&&x.every(isEx)), va=valAST(v), exact=isEx(v);
   const cmd=ast.t==='c'&&!defs.f[ast.n]&&!MATHFN[ast.n]&&!(ast.a.length===4&&(ast.n==='sum'||ast.n==='product'));
   const regs=cmd?REG.filter(r=>r.name.toLowerCase()===ast.n):[], reg=regs.find(r=>r.syn.replace(/\[.*?\]/g,'').split(',').length===ast.a.length)||regs[0]||null; let lines, note='';

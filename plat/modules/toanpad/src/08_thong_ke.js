@@ -51,7 +51,7 @@ function setMode2(m){
 function oneVar(xs){
   const n=xs.length, s=xs.slice().sort((a,b)=>a-b), sum=xs.reduce((a,b)=>a+b,0), sum2=xs.reduce((a,b)=>a+b*b,0), mean=sum/n, v=xs.reduce((a,b)=>a+(b-mean)*(b-mean),0)/n;
   const h=Math.floor(n/2), q1=n>1?median(s.slice(0,h)):s[0], q3=n>1?median(s.slice(n-h)):s[0], me=median(s), dq=q3-q1;
-  const cnt=new Map(); s.forEach(x=>cnt.set(x,(cnt.get(x)||0)+1)); const mf=Math.max.apply(null,Array.from(cnt.values())), modes=Array.from(cnt).filter(e=>e[1]===mf).map(e=>e[0]);
+  const cnt=new Map(); s.forEach(x=>cnt.set(x,(cnt.get(x)||0)+1)); const mf=Math.max.apply(null,Array.from(cnt.values())), mo=Array.from(cnt).filter(e=>e[1]===mf).map(e=>e[0]), modes=mo.length>1&&mo.length===cnt.size?[]:mo; /* mọi giá trị cùng tần số: không có mốt */
   const lo=q1-1.5*dq, hi=q3+1.5*dq, outl=s.filter(x=>x<lo-1e-12||x>hi+1e-12);
   return {n:n,s:s,sum:sum,sum2:sum2,mean:mean,v:v,sd:Math.sqrt(v),sv:n>1?v*n/(n-1):NaN,ssd:n>1?Math.sqrt(v*n/(n-1)):NaN,min:s[0],max:s[n-1],q1:q1,me:me,q3:q3,dq:dq,cnt:cnt,modes:modes,mf:mf,outl:outl,lo:lo,hi:hi};
 }
@@ -62,7 +62,7 @@ function stat1(){
   const items=[['Cỡ mẫu <i>n</i>',String(n)],['Số trung bình <i>x̄</i>',f3(o.mean)],['Tổng Σ<i>x</i>',fmt(o.sum,4)],['Tổng bình phương Σ<i>x</i>²',fmt(o.sum2,4)],
     ['Phương sai <i>s</i>² (chia <i>n</i>)',f3(o.v)],['Độ lệch chuẩn <i>s</i> = σ<sub><i>x</i></sub>',f3(o.sd)],['Phương sai hiệu chỉnh (chia <i>n</i> − 1)',f3(o.sv)],['Độ lệch chuẩn mẫu <i>s<sub>x</sub></i>',f3(o.ssd)],
     ['Giá trị nhỏ nhất',fmt(o.min,3)],['Tứ phân vị <i>Q</i><sub>1</sub>',f3(o.q1)],['Trung vị <i>M<sub>e</sub></i>',f3(o.me)],['Tứ phân vị <i>Q</i><sub>3</sub>',f3(o.q3)],['Giá trị lớn nhất',fmt(o.max,3)],
-    ['Khoảng biến thiên <i>R</i>',fmt(o.max-o.min,3)],['Khoảng tứ phân vị <i>Δ<sub>Q</sub></i>',f3(o.dq)],['Mốt <i>M<sub>o</sub></i>',o.modes.map(v=>fmt(v,3)).join(' ; ')],['Số mốt',String(o.modes.length)],['Tần số của mốt',String(o.mf)],
+    ['Khoảng biến thiên <i>R</i>',fmt(o.max-o.min,3)],['Khoảng tứ phân vị <i>Δ<sub>Q</sub></i>',f3(o.dq)],['Mốt <i>M<sub>o</sub></i>',o.modes.length?o.modes.map(v=>fmt(v,3)).join(' ; '):'không có mốt'],['Số mốt',String(o.modes.length)],['Tần số của mốt',o.modes.length?String(o.mf):'—'],
     ['Giá trị ngoại lai',o.outl.length?o.outl.map(v=>fmt(v,3)).join(' ; '):'không có']];
   $('#st1Out').innerHTML=items.map(i=>'<div><span>'+i[0]+'</span><b>'+i[1]+'</b></div>').join('');
   st1Chart(o);
