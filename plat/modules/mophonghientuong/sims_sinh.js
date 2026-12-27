@@ -1,7 +1,7 @@
 /* ===== Mô phỏng viết mới, đợt 1b – Sinh học (13 mục). Ca vàng: tests/t_gd6b.js. */
 (function(){
 if(!window.MPS2||!window.MPK) return;
-const K=MPK, T=K.T, PI=Math.PI, sin=Math.sin, cos=Math.cos, sqrt=Math.sqrt, abs=Math.abs, exp=Math.exp;
+const vn=MPS2.vn, K=MPK, T=K.T, PI=Math.PI, sin=Math.sin, cos=Math.cos, sqrt=Math.sqrt, abs=Math.abs, exp=Math.exp;
 const R=o=>MPS2.reg(o);
 
 /* 1. Sinh trưởng của quần thể vi khuẩn (nuôi cấy không liên tục) */
@@ -180,7 +180,7 @@ R({ id:'sinh.st.buom-bach-duong', time:'gen', rate:3, q:'Vì sao ở vùng công
       const N=30, r=K.rng(2+st.n), nd=Math.round(N*d.q/100); for(let i=0;i<N;i++){ const x=W*0.32+r()*W*0.36, y=10+r()*(H-20), blk=i<nd; c.fillStyle=blk?'#1B1D20':'#EDE7D9'; c.strokeStyle=blk?'#000':'#8A8270'; c.lineWidth=0.8; c.beginPath(); c.ellipse(x-6,y,7,4,-0.4,0,7); c.ellipse(x+6,y,7,4,0.4,0,7); c.fill(); c.stroke(); }
       K.txt(c,T('Thế hệ')+' '+d.n,12,16,{s:12,w:700}); K.txt(c,T('Bướm đen')+': '+vn(d.q,1)+' %',12,34,{s:12}); } },
   graph(st,p){ const pts=[]; for(let n=0;n<=p.nmax;n++) pts.push([n,moth(p,n)*100]); return {x0:0,x1:p.nmax,y0:0,y1:100,series:[{pts:pts,dash:true,w:1.4},{type:'dot',pts:pts.filter(q=>q[0]<=st.n),color:K.col(2)}],xlab:T('Thế hệ'),ylab:T('Bướm đen (%)')}; },
-  card:(p,d,lv,ctx)=>K.card(['q<sub>n+1</sub> = q · w<sub>đen</sub> / (q · w<sub>đen</sub> + p · w<sub>trắng</sub>)',esc(T('Kiểu hình dễ bị chim phát hiện có giá trị thích nghi thấp hơn'))]),
+  card:(p,d,lv,ctx)=>K.card(['q<sub>n+1</sub> = q · w<sub>'+esc(T('đen'))+'</sub> / (q · w<sub>'+esc(T('đen'))+'</sub> + p · w<sub>'+esc(T('trắng'))+'</sub>)',esc(T('Kiểu hình dễ bị chim phát hiện có giá trị thích nghi thấp hơn'))]),
   explain(st,p,d,lv,ctx){ return [{t:p.env==='onh'?T('Thân cây bị ám đen: bướm trắng dễ bị chim phát hiện và ăn, bướm đen sống sót và sinh sản nhiều hơn nên tỉ lệ bướm đen tăng.'):T('Thân cây sạch, sáng màu: bướm đen dễ bị phát hiện nên tỉ lệ bướm đen giảm.')},{t:T('Môi trường không tạo ra đột biến màu đen; chọn lọc tự nhiên chỉ giữ lại kiểu hình có sẵn phù hợp với môi trường.')}]; },
   poe:[{q:'Khi khói bụi công nghiệp giảm, thân cây sạch trở lại, tỉ lệ bướm đen sẽ thế nào?',opts:[['dn','Giảm dần'],['same','Giữ nguyên'],['up','Tiếp tục tăng']],ans:'dn',need:2,why:'Áp lực chọn lọc đảo chiều: bướm đen dễ bị chim ăn trên thân cây sáng màu.',mis:'Bướm “tự đổi màu” để thích nghi: đột biến xuất hiện ngẫu nhiên, chọn lọc chỉ sàng lọc.'}],
   limits:['Màu thân do một gene quy định, chỉ xét chọn lọc do chim ăn bướm','Quần thể lớn, không có di – nhập gene'] });
@@ -203,7 +203,7 @@ const GFR=125, TM=225;
 const ADHV={thap:{l:'Thấp (uống nhiều nước)',v:8},bt:{l:'Bình thường',v:1},cao:{l:'Cao (thiếu nước)',v:0.5}};
 function than(p){ const load=p.G*GFR/100, exc=Math.max(0,load-TM), reab=load-exc, urine=ADHV[p.adh].v+exc/40; return {load,reab,exc,urine}; }
 R({ id:'sinh.bt.don-vi-than', q:'Vì sao người bị tiểu đường có glucose trong nước tiểu, còn người bình thường thì không?',
-  params:[{k:'G',l:'Nồng độ glucose trong máu',u:'mg/dL',min:60,max:400,step:10,def:100,dec:0},{k:'adh',l:'Lượng hoocmôn ADH',opts:Object.keys(ADHV).map(k=>[k,ADHV[k].l]),def:'bt'}],
+  params:[{k:'G',l:'Nồng độ glucose trong máu',u:'mg/dL',min:60,max:400,step:10,def:100,dec:0},{k:'adh',l:'Lượng hormone ADH',opts:Object.keys(ADHV).map(k=>[k,ADHV[k].l]),def:'bt'}],
   qty:{load:{l:'Glucose lọc qua cầu thận',u:'mg/phút',dec:0},reab:{l:'Glucose được tái hấp thu',u:'mg/phút',dec:0},exc:{l:'Glucose thải theo nước tiểu',u:'mg/phút',dec:0},urine:{l:'Lượng nước tiểu',u:'mL/phút',dec:1}}, show:['load','reab','exc','urine'], rec:{cols:['G','load','exc']}, sweep:{k:'G',vals:[100,150,200,250,300,350],l:'Quét glucose máu 100 – 350 mg/dL'},
   model:{ init(){ return {}; }, derived(st,p){ return Object.assign({valid:true},than(p)); } },
   views:{ macro(c,W,H,st,p,d){ const cx=W*0.22, cy=H*0.3; c.strokeStyle='#E03131'; c.lineWidth=3; c.beginPath(); c.arc(cx,cy,26,0,7); c.stroke(); c.strokeStyle=K.ink(); c.lineWidth=2; c.beginPath(); c.arc(cx,cy,34,0.3,2*PI-0.3); c.stroke(); K.txt(c,T('Cầu thận'),cx,cy-46,{a:'center',s:10,c:K.mut()});
@@ -224,10 +224,10 @@ R({ id:'sinh.md.dap-ung-mien-dich', time:'cont', tscale:3, tunit:'ngày', q:'Vì
   params:[{k:'b',l:'Ngày tiêm nhắc (0: không tiêm nhắc)',min:0,max:60,step:5,def:30,dec:0},{k:'inf',l:'Nhiễm mầm bệnh ngày 90',opts:[[1,'Có'],[0,'Không']],def:1}],
   qty:{t:{l:'Ngày',dec:0},A:{l:'Lượng kháng thể (đơn vị tương đối)',dec:2},Amax1:{l:'Đỉnh đáp ứng sơ cấp',dec:2},Amax2:{l:'Đỉnh sau tiêm nhắc',dec:2}}, show:['t','A','Amax1','Amax2'], rec:{cols:['b','Amax1','Amax2']},
   model:{ init(){ return {t:0}; }, step(st,p,dt){ st.t=Math.min(120,st.t+dt); },
-    derived(st,p){ let m1=0, m2=0; for(let t=0;t<=120;t+=0.25){ const a=titer(p,t); if(p.b<=0||t<p.b) m1=Math.max(m1,a); else if(t<90) m2=Math.max(m2,a); } return {valid:true,t:st.t,A:titer(p,st.t),Amax1:m1,Amax2:p.b>0?m2:null}; }, done(st){ return st.t>=120; } },
+    derived(st,p){ let m1=0, m2=0; for(let t=0;t<=120;t+=0.25){ const a=titer(p,t); if(p.b<=0||t<p.b) m1=Math.max(m1,a); else if(t<90&&t<=st.t) m2=Math.max(m2,a); } const cho=p.b>0&&st.t<=p.b; /* N14: chưa tới ngày tiêm nhắc thì chưa có đỉnh thứ hai */ return {valid:true,t:st.t,A:titer(p,st.t),Amax1:m1,Amax2:p.b>0?(cho?'chưa tiêm nhắc':m2):null}; }, done(st){ return st.t>=120; } },
   views:{ macro(c,W,H,st,p,d){ const F=K.frame(c,W,H,{x0:0,x1:120,y0:0,y1:(p.b>0?16:6)},{m:34,xl:T('ngày'),yl:T('kháng thể')}); K.plot(c,F,t=>titer(p,t),0,st.t,{n:400}); const ev=[[0,'Tiêm mũi 1']].concat(p.b>0?[[p.b,'Tiêm nhắc']]:[],p.inf?[[90,'Nhiễm bệnh']]:[]); ev.forEach(e=>{ K.seg(c,F.X(e[0]),F.Y(0),F.X(e[0]),F.Y(p.b>0?15:5.5),K.col(2),1,[4,4]); K.txt(c,T(e[1]),F.X(e[0])+4,F.Y(p.b>0?15:5.5),{s:10,c:K.col(2)}); }); K.dot(c,F.X(st.t),F.Y(d.A),5,K.col(2)); } },
   card:(p,d,lv,ctx)=>K.card([esc(T('Sơ cấp: chậm (khoảng 1 – 2 tuần), lượng kháng thể ít'))+'; '+esc(T('thứ cấp: nhanh, mạnh nhờ tế bào nhớ')),esc(T('Vaccine chứa kháng nguyên đã làm yếu hoặc bất hoạt, kích thích tạo tế bào nhớ mà không gây bệnh'))]),
-  explain(st,p,d,lv,ctx){ return [{t:p.b>0?T('Lần tiêm nhắc gặp tế bào nhớ nên đáp ứng nhanh hơn và mạnh gấp khoảng {k} lần đáp ứng sơ cấp.',{k:vn(d.Amax2/d.Amax1,0)}):T('Không tiêm nhắc: chỉ có đáp ứng sơ cấp, lượng kháng thể thấp và giảm dần.')}].concat(p.inf?[{t:T('Khi nhiễm mầm bệnh ngày 90, tế bào nhớ giúp tạo kháng thể nhanh trước khi mầm bệnh kịp gây bệnh.')}]:[]); },
+  explain(st,p,d,lv,ctx){ return [{t:p.b>0&&st.t<=p.b?T('Sau mũi 1, lượng kháng thể tăng chậm rồi giảm (đáp ứng sơ cấp). Chạy tiếp qua ngày {n} để xem đáp ứng sau tiêm nhắc.',{n:p.b}):p.b>0&&st.t<p.b+7?T('Vừa tiêm nhắc: tế bào nhớ nhận ra kháng nguyên, lượng kháng thể đang tăng nhanh.'):p.b>0?T('Lần tiêm nhắc gặp tế bào nhớ nên đáp ứng nhanh hơn và mạnh gấp khoảng {k} lần đáp ứng sơ cấp.',{k:vn(d.Amax2/d.Amax1,0)}):T('Không tiêm nhắc: chỉ có đáp ứng sơ cấp, lượng kháng thể thấp và giảm dần.')}].concat(p.inf?[{t:T('Khi nhiễm mầm bệnh ngày 90, tế bào nhớ giúp tạo kháng thể nhanh trước khi mầm bệnh kịp gây bệnh.')}]:[]); },
   poe:[{q:'So với lần tiêm đầu, sau tiêm nhắc lượng kháng thể thế nào?',opts:[['same','Như lần đầu'],['more','Xuất hiện nhanh hơn và nhiều hơn'],['less','Ít hơn vì cơ thể đã quen']],ans:'more',need:2,why:'Tế bào B nhớ, T nhớ tạo đáp ứng thứ cấp nhanh và mạnh.',mis:'Kháng thể lần đầu còn tồn tại mãi nên không cần tiêm nhắc.'}],
   limits:['Đường cong kháng thể là mô hình định tính, đơn vị tương đối','Thời gian tiềm ẩn, đỉnh đáp ứng lấy giá trị điển hình'] });
 

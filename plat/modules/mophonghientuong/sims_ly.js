@@ -1,7 +1,7 @@
 /* ===== Mô phỏng viết mới, đợt 1b – Vật lí (10 mục). Hằng số theo SGK: e = 1,6·10⁻¹⁹ C, mₑ = 9,1·10⁻³¹ kg, k = 9·10⁹ N·m²/C². Ca vàng: tests/t_gd6b.js. */
 (function(){
 if(!window.MPS2||!window.MPK) return;
-const K=MPK, T=K.T, PI=Math.PI, D2R=PI/180, sin=Math.sin, cos=Math.cos, sqrt=Math.sqrt, abs=Math.abs;
+const vn=MPS2.vn, K=MPK, T=K.T, PI=Math.PI, D2R=PI/180, sin=Math.sin, cos=Math.cos, sqrt=Math.sqrt, abs=Math.abs;
 const R=o=>MPS2.reg(o);
 const E=(v,d)=>{ if(v===0) return '0'; const e=Math.floor(Math.log10(abs(v))), m=v/Math.pow(10,e); return vn(m,d==null?2:d)+'·10'+String(e).replace('-','⁻').replace(/\d/g,x=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[x]); };
 const QE=1.6e-19, ME=9.1e-31, KC=9e9, MU0=4*PI*1e-7, KB=1.38e-23;
@@ -107,7 +107,7 @@ R({ id:'ly.truong.electron-tu-truong', time:'cont', tscale:1e-8, q:'Electron bay
       for(let i=24;i<W;i+=36) for(let j=24;j<H;j+=36){ K.dot(c,i,j,1.6,K.mut()); c.strokeStyle=K.mut(); c.beginPath(); c.arc(i,j,5,0,7); c.stroke(); } K.txt(c,T('B⃗ hướng ra khỏi mặt phẳng hình'),12,12,{s:11,c:K.mut()});
       const R0=d.r*sc, ang=gocE(st.t,d.T); c.strokeStyle=K.col(5); c.lineWidth=1.6; c.setLineDash([5,4]); c.beginPath(); c.arc(cx,cy,R0,0,7); c.stroke(); c.setLineDash([]);
       const ex=cx+R0*cos(ang), ey=cy+R0*sin(ang); K.dot(c,ex,ey,6,K.col(5)); K.arrow(c,ex,ey,ex+34*sin(ang),ey-34*cos(ang),K.col(1),2); K.arrow(c,ex,ey,ex+(cx-ex)*0.35,ey+(cy-ey)*0.35,K.col(2),2); K.txt(c,'v⃗',ex+38*sin(ang),ey-38*cos(ang),{w:700,c:K.col(1)}); K.txt(c,'F⃗',ex+(cx-ex)*0.4,ey+(cy-ey)*0.4,{w:700,c:K.col(2)}); K.seg(c,cx,cy,cx+R0,cy,K.mut(),1); K.txt(c,'r = '+vn(d.r,2)+' cm',cx+R0/2,cy-10,{a:'center',s:11}); } },
-  card:(p,d,lv,ctx)=>K.card(['F = |e|vB (lực Lorentz) ⊥ v⃗','|e|vB = mv²/r ⇒ r = mv/(|e|B)','T = 2πm/(|e|B) = '+E(d.T)+' s']),
+  card:(p,d,lv,ctx)=>K.card(['F = |e|vB ('+esc(T('lực Lorentz'))+') ⊥ v⃗','|e|vB = mv²/r ⇒ r = mv/(|e|B)','T = 2πm/(|e|B) = '+E(d.T)+' s']),
   explain(st,p,d,lv,ctx){ return [{t:T('Lực Lorentz luôn vuông góc với vận tốc nên chỉ đổi hướng chuyển động, không đổi tốc độ: electron chuyển động tròn đều.')},{t:T('Chu kì T = 2πm/(|e|B) không phụ thuộc tốc độ: electron nhanh hơn đi vòng lớn hơn nhưng mất cùng thời gian.')}]; },
   poe:[{q:'Tăng tốc độ electron gấp đôi (giữ B) thì chu kì quay thay đổi thế nào?',opts:[['x2','Gấp đôi'],['half','Giảm một nửa'],['same','Không đổi']],ans:'same',need:2,why:'r tăng gấp đôi, quãng đường gấp đôi, tốc độ gấp đôi: thời gian một vòng không đổi.',mis:'Chạy nhanh hơn thì quay một vòng nhanh hơn.'}],
   limits:['Từ trường đều, vận tốc vuông góc với B','Bỏ qua bức xạ và hiệu ứng tương đối tính'] });

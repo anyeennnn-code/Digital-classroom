@@ -3,7 +3,7 @@
    Yêu cầu cần đạt, nhãn lớp lấy từ danh mục có sẵn (toan/yc.js, mophong/yc.js) qua shell. Ca vàng: tests/t_gd6b.js. */
 (function(){
 if(!window.MPS2||!window.MPK) return;
-const K=MPK, T=K.T, PI=Math.PI, D2R=PI/180, sin=Math.sin, cos=Math.cos, tan=Math.tan, sqrt=Math.sqrt, abs=Math.abs;
+const vn=MPS2.vn, K=MPK, T=K.T, PI=Math.PI, D2R=PI/180, sin=Math.sin, cos=Math.cos, tan=Math.tan, sqrt=Math.sqrt, abs=Math.abs;
 const R=o=>MPS2.reg(Object.assign({toan:true},o));
 const sub=(t,n)=>t; // giữ chỗ cho chỉ số trong câu
 const N=(v,d)=>vn(v,d==null?2:d);
@@ -54,7 +54,7 @@ EXP({ id:'toan.xs.rut-bi', q:'Rút lần lượt hai viên bi không hoàn lại
   key:o=>o.join(''), hit:(o,p)=>p.e==='rr'?o[0]==='r'&&o[1]==='r':p.e==='same'?o[0]===o[1]:p.e==='one'?o[0]!==o[1]:o[0]==='r'&&o[1]==='r',
   P:p=>biP(p,p.e),
   macro(c,W,H,st,p){ const n=p.r+p.b, o=st.last; c.strokeStyle=K.ink(); c.lineWidth=2; c.beginPath(); c.moveTo(W/2-90,40); c.lineTo(W/2-80,H-60); c.lineTo(W/2+80,H-60); c.lineTo(W/2+90,40); c.stroke();
-    for(let i=0;i<n;i++){ const x=W/2-60+(i%6)*24, y=H-80-Math.floor(i/6)*24; K.dot(c,x,y,10,i<p.r?'#D6336C':'#1C7ED6','#22262B'); }
+    for(let i=0;i<n-(o?2:0);i++){ const x=W/2-60+(i%6)*24, y=H-80-Math.floor(i/6)*24; K.dot(c,x,y,10,i<p.r-(o?o.filter(v=>v==='r').length:0)?'#D6336C':'#1C7ED6','#22262B'); }
     if(o){ K.txt(c,T('Lần rút'),W/2+110,40,{s:11,c:K.mut()}); o.forEach((v,i)=>{ K.dot(c,W/2+130+i*30,64,11,v==='r'?'#D6336C':'#1C7ED6','#22262B'); K.txt(c,String(i+1),W/2+130+i*30,86,{a:'center',s:10,c:K.mut()}); }); }
     K.txt(c,'n = '+st.n+'   k = '+st.k,12,16,{s:12,w:600,c:K.mut()}); },
   secondName:'Sơ đồ cây',
@@ -233,7 +233,7 @@ R({ id:'toan.hh.lang-tru-chop', q:'Thể tích hình chóp bằng bao nhiêu ph�
       else if(p.t==='lt3'){ const t=a*S3/2; for(let i=0;i<3;i++) poly([Q(i*a,t/2),Q(i*a+a,t/2),Q(i*a+a,t/2+h),Q(i*a,t/2+h)],K.col(1)); poly([Q(0,t/2),Q(a,t/2),Q(a/2,t/2-t/2)],K.col(3)); poly([Q(0,t/2+h),Q(a,t/2+h),Q(a/2,t/2+h+t/2)],K.col(3)); }
       else if(p.t==='chop4'){ const D=d.d, o=D; poly([Q(o,o),Q(o+a,o),Q(o+a,o+a),Q(o,o+a)],K.col(3)); poly([Q(o,o),Q(o+a,o),Q(o+a/2,0)],K.col(1)); poly([Q(o+a,o),Q(o+a,o+a),Q(o+a+D,o+a/2)],K.col(1)); poly([Q(o,o+a),Q(o+a,o+a),Q(o+a/2,o+a+D)],K.col(1)); poly([Q(o,o),Q(o,o+a),Q(0,o+a/2)],K.col(1)); }
       else { const D=d.d, y0=D; poly([Q(a,y0),Q(2*a,y0),Q(1.5*a,y0+a*S3/2)],K.col(3)); poly([Q(a,y0),Q(2*a,y0),Q(1.5*a,y0-D)],K.col(1)); const L=(A,Bq)=>{ const mx=(A[0]+Bq[0])/2, my=(A[1]+Bq[1])/2, dx=Bq[0]-A[0], dy=Bq[1]-A[1], l=Math.hypot(dx,dy); return [mx+dy/l*D,my-dx/l*D]; }; [[[2*a,y0],[1.5*a,y0+a*S3/2]],[[1.5*a,y0+a*S3/2],[a,y0]]].forEach(e=>{ poly([Q(e[0][0],e[0][1]),Q(e[1][0],e[1][1]),Q.apply(null,L(e[0],e[1]))],K.col(1)); }); } } },
-  card:(p,d,lv,ctx)=>K.card(p.t.startsWith('chop')?['V = ⅓ · S<sub>đáy</sub> · h = '+ctx.f('V',d.V),'S<sub>xq</sub> = ½ · '+esc(T('chu vi đáy'))+' · '+esc(T('trung đoạn'))+' = '+ctx.f('Sxq',d.Sxq)]:['V = S<sub>đáy</sub> · h = '+ctx.f('V',d.V),'S<sub>xq</sub> = '+esc(T('chu vi đáy'))+' · h = '+ctx.f('Sxq',d.Sxq)]),
+  card:(p,d,lv,ctx)=>K.card(p.t.startsWith('chop')?['V = ⅓ · S<sub>'+esc(T('đáy'))+'</sub> · h = '+ctx.f('V',d.V),'S<sub>xq</sub> = ½ · '+esc(T('chu vi đáy'))+' · '+esc(T('trung đoạn'))+' = '+ctx.f('Sxq',d.Sxq)]:['V = S<sub>'+esc(T('đáy'))+'</sub> · h = '+ctx.f('V',d.V),'S<sub>xq</sub> = '+esc(T('chu vi đáy'))+' · h = '+ctx.f('Sxq',d.Sxq)]),
   explain(st,p,d,lv,ctx){ const L=[{t:T('Diện tích toàn phần bằng tổng diện tích các mặt trên hình khai triển: {s}.',{s:ctx.f('Stp',d.Stp)})}]; if(p.t.startsWith('chop')){ const pr=d.Sd*p.h; L.push({t:T('Lăng trụ cùng đáy, cùng chiều cao có thể tích {v}; hình chóp chỉ bằng một phần ba.',{v:ctx.f('V',pr)})}); } return L; },
   poe:[{q:'Thể tích hình chóp tứ giác đều so với hình hộp cùng đáy, cùng chiều cao?',opts:[['12','Bằng một nửa'],['13','Bằng một phần ba'],['eq','Bằng nhau']],ans:'13',need:1,why:'V<sub>chóp</sub> = ⅓ S<sub>đáy</sub> h; hình hộp V = S<sub>đáy</sub> h.'.replace(/<[^>]+>/g,''),mis:'Hình chóp bằng một nửa hình hộp: thực tế cần ba hình chóp như vậy mới đầy hình hộp.'}],
   limits:['Hình đều: các cạnh đáy bằng nhau (trừ hình hộp chữ nhật)','Chân đường cao hình chóp đều trùng tâm đáy'] });
@@ -435,7 +435,7 @@ R({ id:'toan.ds.cap-so-nhan', q:'Cộng mãi các số hạng của một cấp 
     secondName:'Cắt hình vuông',
     second(c,W,H,st,p){ const s=Math.min(W,H)-40, x0=(W-s)/2, y0=20; c.strokeStyle=K.ink(); c.strokeRect(x0,y0,s,s); let x=x0, y=y0, w=s, h=s, ar=0.5; for(let k=0;k<Math.min(p.n,12);k++){ c.fillStyle=K.col(1+(k%4)); c.globalAlpha=0.55; if(k%2===0){ c.fillRect(x,y,w*ar,h); x+=w*ar; w*=1-ar; } else { c.fillRect(x,y,w,h*ar); y+=h*ar; h*=1-ar; } c.globalAlpha=1; } K.txt(c,T('½ + ¼ + ⅛ + … tiến tới cả hình vuông (S = 1)'),W/2,H-8,{a:'center',s:10,c:K.mut()}); } },
   card:(p,d,lv,ctx)=>K.card(['uₙ = u₁ · qⁿ⁻¹','Sₙ = u₁(1 − qⁿ) / (1 − q)','|q| < 1: S = u₁ / (1 − q)'+(d.S!=null?' = '+ctx.n('S',d.S):'')]),
-  explain(st,p,d,lv,ctx){ return [{t:abs(p.q)<1?T('|q| < 1 nên qⁿ → 0: các tổng Sₙ tiến dần tới S = {s} nhưng không vượt qua.',{s:ctx.n('S',d.S)}):T('|q| ≥ 1: các số hạng không nhỏ dần về 0 nên tổng không tiến tới một số hữu hạn.')}]; },
+  explain(st,p,d,lv,ctx){ const s={s:ctx.n('S',d.S)}; return [{t:p.u1===0?T('u₁ = 0 nên mọi số hạng và mọi tổng đều bằng 0.'):p.q===0?T('q = 0: từ số hạng thứ hai trở đi đều bằng 0 nên Sₙ = u₁ với mọi n.'):abs(p.q)<1?T(p.q<0?'−1 < q < 0: các số hạng đổi dấu liên tiếp nên Sₙ dao động quanh S = {s}, lúc lớn hơn, lúc nhỏ hơn, và ngày càng gần S.':p.u1>0?'0 < q < 1 nên qⁿ → 0: các tổng Sₙ tăng dần tới S = {s} nhưng không vượt qua.':'0 < q < 1 nên qⁿ → 0: các tổng Sₙ giảm dần tới S = {s} nhưng không xuống thấp hơn.',s):T('|q| ≥ 1: các số hạng không nhỏ dần về 0 nên tổng không tiến tới một số hữu hạn.')}]; },
   poe:[{q:'Tổng 1 + ½ + ¼ + ⅛ + … (vô hạn số hạng) bằng bao nhiêu?',opts:[['inf','Lớn vô cùng'],['2','2'],['15','1,5']],ans:'2',need:2,why:'S = u₁ / (1 − q) = 1 / (1 − ½) = 2.',mis:'Cộng vô hạn số dương thì tổng phải lớn vô cùng: các số hạng nhỏ dần đủ nhanh nên tổng hữu hạn.'}],
   limits:['Tổng lùi vô hạn chỉ xét khi |q| < 1'] });
 

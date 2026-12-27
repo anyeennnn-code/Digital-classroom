@@ -79,7 +79,7 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
     o.moth = [S.moth({ q0: 2, s: 30, env: 'onh' }, 10), S.moth({ q0: 2, s: 30, env: 'onh' }, 0), S.moth({ q0: 90, s: 30, env: 'sach' }, 10), S.moth({ q0: 50, s: 30, env: 'onh' }, 1)];
     o.pop = [S.popN({ m: 'log', N0: 20, r: 0.5, K: 1000 }, 10), S.popN({ m: 'exp', N0: 20, r: 0.5 }, 4), r('sinh.st.tang-truong-quan-the', { m: 'log', N0: 500, r: 0.5, K: 1000 }, -1).dN, S.popN({ m: 'log', N0: 20, r: 0.5, K: 1000 }, 200)];
     o.than = [S.than({ G: 100, adh: 'bt' }), S.than({ G: 300, adh: 'bt' }), S.than({ G: 180, adh: 'bt' }).exc, S.than({ G: 100, adh: 'cao' }).urine, S.than({ G: 100, adh: 'thap' }).urine];
-    const im = r('sinh.md.dap-ung-mien-dich', { b: 30, inf: 1 }), im0 = r('sinh.md.dap-ung-mien-dich', { b: 0, inf: 0 }); o.im = [im.Amax1, im.Amax2, im.Amax2 / im.Amax1, im0.Amax2, S.titer({ b: 30, inf: 0 }, 5)];
+    const im = r('sinh.md.dap-ung-mien-dich', { b: 30, inf: 1 }, 200000), im0 = r('sinh.md.dap-ung-mien-dich', { b: 0, inf: 0 }, 200000); o.im = [im.Amax1, im.Amax2, im.Amax2 / im.Amax1, im0.Amax2, S.titer({ b: 30, inf: 0 }, 5)];
     return o; });
   // ---- So với giá trị tính tay ----
   const g = G; const ok = (n, c, d) => check(n, !!c, d === undefined ? '' : JSON.stringify(d).slice(0, 300));
@@ -155,7 +155,7 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   const all = await p.evaluate(async () => { const w = (t) => new Promise((o) => setTimeout(o, t)); const out = []; const bad = [];
     for (const it of MOPHONG.items) { const okv = MPS2.has(it.id); if (!okv) { bad.push(it.id); continue; } MOPHONG.openItem(it); await w(40);
       const z = [1, 2, 3, 4, 5, 6, 7, 9].map((i) => !!document.querySelector('#mpZ' + i)); const st = MPS2.REG[it.id].time === 'none', z3h = document.querySelector('#mpZ3').hidden;
-      document.querySelector('#mp2Scr [data-k=exp]').click(); await w(20); document.querySelector('#mp2Scr [data-k=app]').click(); await w(20); document.querySelector('#mp2Scr [data-k=obs]').click(); await w(10);
+      document.querySelector('#mp2Scr [data-k=exp]').click(); await w(20); document.querySelector('#mp2Scr [data-k=app]')?.click(); await w(20); document.querySelector('#mp2Scr [data-k=obs]').click(); await w(10);
       out.push({ id: it.id, z: z.every(Boolean), st, z3h, card: !!document.querySelector('#mpZ6').innerHTML, lim: document.querySelectorAll('#mpZ9 li').length, q: document.querySelector('#mpZ1 .mp2-q').textContent.endsWith('?'), yc: !!document.querySelector('#mpZ1 .mp2-yc') }); }
     const lib = document.querySelectorAll('#v-mo-phong .mpb.conv').length + document.querySelectorAll('#v-mo-phong .mpb').length - document.querySelectorAll('#v-mo-phong .mpb.ext').length;
     return { out, bad, lib, n: MOPHONG.items.length }; });

@@ -21,10 +21,10 @@ Từ phiên bản 79, Mô phỏng và Thí nghiệm ảo không có đường sa
 
 ### Câu chuyện người dùng
 
-- Là học sinh lớp 10, tôi mở mô phỏng Chất khí, ghi 5 trạng thái, bấm **Mở trong ToánPad**. ToánPad mở thẻ Thống kê hai biến có 5 dòng p – V, dòng chú thích “x: V (L) · y: p (kPa)”, hồi quy nghịch đảo đã chọn. Tôi bấm **Quay lại: Chất khí** và về đúng mục, còn đủ 5 lần ghi.
-- Là học sinh lớp 11 dùng máy 1920×1080, tôi ở mục Định luật Ohm, bấm **Xử lí trên máy tính CASIO**. Máy fx-580VN X hiện ở khung bên phải, dòng đầu trong bảng của tôi được tô sáng. Bấm **Chỉ phím** thì các phím cần bấm sáng lần lượt. Nhập xong, bấm **Kiểm tra số liệu**: bảng hiện ✓ ở mỗi dòng đúng, ✗ ở dòng 3 tôi gõ nhầm. Sửa xong, tôi gõ a, b, r đọc trên máy, trang báo đúng và hỏi “b có ý nghĩa vật lí gì?”.
+- Là học sinh lớp 10, tôi mở mô phỏng Chất khí, ghi 5 trạng thái, bấm **Xem đồ thị**. ToánPad mở thẻ Thống kê hai biến có 5 dòng p – V, dòng chú thích “x: V (L) · y: p (kPa)”, hồi quy nghịch đảo đã chọn. Tôi bấm **Quay lại: Chất khí** và về đúng mục, còn đủ 5 lần ghi.
+- Là học sinh lớp 11 dùng máy 1920×1080, tôi ở mục Định luật Ohm, bấm **Xử lí số liệu**. Máy fx-580VN X hiện ở khung bên phải, dòng đầu trong bảng của tôi được tô sáng. Bấm **Chỉ phím** thì các phím cần bấm sáng lần lượt. Nhập xong, bấm **Kiểm tra số liệu**: bảng hiện ✓ ở mỗi dòng đúng, ✗ ở dòng 3 tôi gõ nhầm. Sửa xong, tôi gõ a, b, r đọc trên máy, trang báo đúng và hỏi “b có ý nghĩa vật lí gì?”.
 - Là học sinh dùng máy 1366×768 thu phóng 125 %, tôi bấm cùng nút đó. Trang chuyển sang Giả lập máy tính, bảng số liệu nằm ngay cạnh máy, có nút **Quay lại: Định luật Ohm**.
-- Là học sinh ở Thí nghiệm ảo, tôi đo Hooke 6 lần và bấm **Mở trong ToánPad** trong sổ thí nghiệm. ToánPad nhận đúng 6 lần đo của tôi theo trục đang chọn trong sổ, không có đường lí thuyết.
+- Là học sinh ở Thí nghiệm ảo, tôi đo Hooke 6 lần và bấm **Xem đồ thị** trong sổ thí nghiệm. ToánPad nhận đúng 6 lần đo của tôi theo trục đang chọn trong sổ, không có đường lí thuyết.
 - Là giáo viên, tôi muốn tắt cả các liên kết này. Đặt `PHS_FLAGS` thì trên trang không còn nút, chữ hay tin nhắn nào về ToánPad, máy tính.
 
 ## Yêu cầu chức năng
@@ -64,7 +64,7 @@ Từ phiên bản 79, Mô phỏng và Thí nghiệm ảo không có đường sa
   - `recs`: `S.recs` (số thô, không phải chuỗi đã định dạng);
   - `lv`: mức lớp.
   - Trả về `{need:n}` khi chưa đủ số lần ghi.
-- **Nút:** `.btn.go#mp2TP` “Mở trong ToánPad”, đặt cạnh `#mp2NM`, vẽ cùng chỗ với `#mp2Link`. Nút chỉ hiện khi đủ bốn điều kiện:
+- **Nút:** `.btn.go#mp2TP` “Xem đồ thị”, đặt cạnh `#mp2NM`, vẽ cùng chỗ với `#mp2Link`. Nút chỉ hiện khi đủ bốn điều kiện:
   - `FL().mophong_toanpad`;
   - có `window.TOANPAD`;
   - mục có `toanpad`;
@@ -195,7 +195,7 @@ Từ phiên bản 79, Mô phỏng và Thí nghiệm ảo không có đường sa
 ### F7. Mô phỏng → Giả lập (`shell.js`, `sims_*.js`)
 
 - **Hợp đồng:** `casio(p, recs, lv) → task | {need:n} | null`.
-- **Nút:** `.btn.go#mp2CS` “Xử lí trên máy tính CASIO”. Điều kiện hiện như F3, thay cờ `mophong_casio` và `window.CALC_EMU`.
+- **Nút:** `.btn.go#mp2CS` “Xử lí số liệu”. Điều kiện hiện như F3, thay cờ `mophong_casio` và `window.CALC_EMU`.
 - **Mục áp dụng:**
   - Lý / Hóa / Sinh: cùng bảng ở F3. Đổi khóa hồi quy sang tên của máy: `lin→linear`, `inv→inverse`, `pow→power`, `exp→exp-e`, `quad→quad`. Mục Quang hợp không có nút máy tính (không có dạng hồi quy phù hợp).
   - Toán hàm số, tài chính: `kind:'table'`.
@@ -206,11 +206,11 @@ Từ phiên bản 79, Mô phỏng và Thí nghiệm ảo không có đường sa
 ### F8. Thí nghiệm ảo (`labcore/notebook.js`)
 
 - **Nút:** chỗ giữ chỗ ở dòng 53 thành hai nút `data-keep` (vẫn dùng được sau khi Kết thúc):
-  - `[data-nb-tp]` “Mở trong ToánPad”, theo cờ `thinghiem_toanpad`:
+  - `[data-nb-tp]` “Xem đồ thị”, theo cờ `thinghiem_toanpad`:
     - lấy `NOTEBOOK.rows(s,key,cfg)`, trục `ax.x`, `ax.y`;
     - gửi `stat kind:'two', reg:'lin'`, `lab` từ nhãn và đơn vị cột;
     - sổ chỉ có một cột số thì gửi `kind:'one'`.
-  - `[data-nb-cs]` “Xử lí trên máy tính CASIO”, theo cờ `thinghiem_casio`: nhiệm vụ `stat`, `reg:'linear'`, `host` là bảng của sổ.
+  - `[data-nb-cs]` “Xử lí số liệu”, theo cờ `thinghiem_casio`: nhiệm vụ `stat`, `reg:'linear'`, `host` là bảng của sổ.
 - **Điều kiện hiện:**
   - ít nhất 2 dòng;
   - mức khác `k6`;
