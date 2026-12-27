@@ -148,13 +148,13 @@ document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target&&e.target.
 const sideOn=()=>!!(window.CALC_SIDE&&CALC_SIDE.usable());
 
 function toPage(){ if(!CUR) return; const box=el(); if(box&&CUR.where==='side'){ box.innerHTML=''; box.hidden=true; } if(window.CALC_SIDE) CALC_SIDE.close(true);
-  CUR.where='page'; PHS.back.set(CUR.from,CUR.label); location.hash='may-tinh'; setTimeout(render,60); }
+  CUR.where='page'; PHS.back.set(CUR.back||CUR.from,CUR.label); location.hash='may-tinh'; setTimeout(render,60); }
 /* mở nhiệm vụ */
 function task(t,o){ o=o||{}; const nt=CT.norm(t); if(!nt){ toast(T('Chưa có số liệu để đưa sang máy tính.')); return false; }
   if(CUR){ closeTask(); toast(T('Nhiệm vụ máy tính trước đã được thay bằng nhiệm vụ mới.')); }
-  CUR={task:nt, from:o.from||'', label:o.label||nt.title||'', host:o.host||null, where:'page', res:null, coef:null};
+  CUR={task:nt, from:o.from||'', back:o.back||'', label:o.label||nt.title||'', host:o.host||null, where:'page', res:null, coef:null};
   if(o.host&&sideOn()){ CUR.where='side'; CALC_SIDE.open(); render(); return true; }
-  PHS.back.set(CUR.from,CUR.label); location.hash='may-tinh'; setTimeout(render,60); return true; }
+  PHS.back.set(CUR.back||CUR.from,CUR.label); location.hash='may-tinh'; setTimeout(render,60); return true; }
 /* rời phân hệ gọi khi đang ở khung bên phải: giữ nhiệm vụ; khung bên phải tự ẩn / hiện theo phân hệ (side.js) */
 window.CALC_TASKUI={ task:task, close:closeTask, check:check, keys:keys, render:render, get cur(){ return CUR; }, toPage:toPage };
 })();

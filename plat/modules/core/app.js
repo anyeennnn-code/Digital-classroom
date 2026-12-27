@@ -26,7 +26,7 @@ const PHS_FLAGS=window.PHS_FLAGS=Object.assign({mophong_casio:true,mophong_toanp
 const TPSRC='toanpad.html'+(PHS_FLAGS.giao_dien_moi?'#gdm':'');
 const VIEWS=['notemath','soan-de','mo-phong','phan-tu','thi-nghiem','stem','toan','video','may-tinh','phieu'], ONSHOW={}, ONHIDE={};
 let curView='';
-function route(){ let h=(location.hash||'').slice(1); if(VIEWS.indexOf(h)<0||!$('#v-'+h)) h=VIEWS[0];
+function route(){ let h=(location.hash||'').slice(1).split('/')[0]; /* phần sau dấu / do phân hệ tự đọc, vd. #mo-phong/<id mục> */ if(VIEWS.indexOf(h)<0||!$('#v-'+h)) h=VIEWS[0];
   if(h===curView) return; if(curView&&ONHIDE[curView]) try{ ONHIDE[curView](); }catch(e){ PHS.err(curView,e,'rời phân hệ'); }
   curView=h; VIEWS.forEach(v=>{ const el=$('#v-'+v); if(el) el.hidden=v!==h; });
   $$('#side a').forEach(a=>{ if(a.dataset.v===h) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
@@ -41,7 +41,7 @@ const BACK_TO=['toan','may-tinh'];
 PHS.back=(function(){ let cur=store.get('back',null);
   return { set(hash,label){ cur={hash:String(hash),label:String(label||'')}; store.set('back',cur); if(curView&&BACK_TO.indexOf(curView)>=0) backBtn(curView); },
     get:()=>cur, clear(){ cur=null; store.set('back',null); $$('.vhead .phs-back').forEach(b=>b.remove()); } }; })();
-function backBtn(view){ $$('.vhead .phs-back').forEach(b=>b.remove()); const b=PHS.back.get(); if(BACK_TO.indexOf(view)<0||!b||b.hash===view) return;
+function backBtn(view){ $$('.vhead .phs-back').forEach(b=>b.remove()); const b=PHS.back.get(); if(BACK_TO.indexOf(view)<0||!b||b.hash.split('/')[0]===view) return;
   const hd=$('#v-'+view+' .vhead'); if(!hd) return; const T=s=>window.I18N?I18N.t(s):s;
   const btn=document.createElement('button'); btn.type='button'; btn.className='btn phs-back'; btn.textContent='← '+T('Quay lại')+': '+T(b.label);
   btn.title=T('Quay lại bài đang làm'); btn.onclick=()=>{ const to=b.hash; PHS.back.clear(); location.hash=to; }; hd.appendChild(btn); }
@@ -86,16 +86,16 @@ function nice(raw){ const p=Math.pow(10,Math.floor(Math.log10(raw))), m=raw/p; r
 /* drawChart: series = [{pts:[[x,y]], color, type:'line'|'dot'|'bar', w, dash}] */
 /* giao diện mới, English: chữ vẽ trên canvas qua bộ dịch (chữ không có bản dịch thì giữ nguyên) */
 function dichCv(c){ if(!PHS_FLAGS.giao_dien_moi||c.__dich||!window.I18N) return c; c.__dich=true; const P=CanvasRenderingContext2D.prototype; ['fillText','strokeText','measureText'].forEach(k=>{ c[k]=function(s){ const a=[].slice.call(arguments); if(I18N.lang()==='en') a[0]=I18N.t(String(s)); return P[k].apply(c,a); }; }); return c; }
-function drawChart(cv,o){ const f=fitCanvas(cv), c=f.c, W=f.W, H=f.H, ink=css('--ink'), mut=css('--muted'), ln=css('--line');
+function drawChart(cv,o){ const f=fitCanvas(cv), c=f.c, W=f.W, H=f.H, ink=css('--ink'), mut=css('--muted'), ln=css('--line'), so=o.vn||vn; /* o.vn: cách viết số riêng của phân hệ */
   c.clearRect(0,0,W,H); const L=o.ylab?62:46, R=12, T=12, B=o.xlab&&!o.cats?50:34; let {x0,x1,y0,y1}=o;
   if(y0===undefined||y1===undefined){ let lo=1e300, hi=-1e300; o.series.forEach(s=>s.pts.forEach(p=>{ if(isFinite(p[1])){ lo=Math.min(lo,p[1]); hi=Math.max(hi,p[1]); } })); if(lo>hi){ lo=0; hi=1; } if(o.zero!==false){ lo=Math.min(lo,0); } if(hi-lo<1e-9){ hi+=1; lo-=o.zero===false?1:0; } const pad=(hi-lo)*(o.legend?0.16:0.08); y0=y0===undefined?lo-(o.zero!==false&&lo===0?0:pad):y0; y1=y1===undefined?hi+pad:y1; }
   const X=x=>L+(x-x0)/(x1-x0)*(W-L-R), Y=y=>H-B-(y-y0)/(y1-y0)*(H-T-B);
   c.font='12px '+css('--f-body'); c.lineWidth=1; c.strokeStyle=ln; c.fillStyle=mut;
   const sy=nice((y1-y0)/5), sx=o.xstep||nice((x1-x0)/Math.max(3,Math.floor((W-L)/70)));
   c.textAlign='right'; c.textBaseline='middle';
-  for(let v=Math.ceil(y0/sy)*sy; v<=y1+1e-9; v+=sy){ const yy=Math.round(Y(v))+.5; c.beginPath(); c.moveTo(L,yy); c.lineTo(W-R,yy); c.stroke(); c.fillText(vn(+v.toPrecision(10),4),L-6,yy); }
+  for(let v=Math.ceil(y0/sy)*sy; v<=y1+1e-9; v+=sy){ const yy=Math.round(Y(v))+.5; c.beginPath(); c.moveTo(L,yy); c.lineTo(W-R,yy); c.stroke(); c.fillText(so(+v.toPrecision(10),4),L-6,yy); }
   c.textAlign='center'; c.textBaseline='top';
-  if(!o.cats) for(let v=Math.ceil(x0/sx)*sx; v<=x1+1e-9; v+=sx){ const xx=X(v); c.fillText(vn(+v.toPrecision(10),4),xx,H-B+6); }
+  if(!o.cats) for(let v=Math.ceil(x0/sx)*sx; v<=x1+1e-9; v+=sx){ const xx=X(v); c.fillText(so(+v.toPrecision(10),4),xx,H-B+6); }
   else o.cats.forEach((t,i)=>c.fillText(t,X(i),H-B+6));
   c.strokeStyle=ink; c.lineWidth=1.3; c.beginPath(); c.moveTo(L,T); c.lineTo(L,H-B); c.lineTo(W-R,H-B); c.stroke();
   c.font='500 12.5px '+css('--f-body'); c.fillStyle=ink;
@@ -111,7 +111,7 @@ function drawChart(cv,o){ const f=fitCanvas(cv), c=f.c, W=f.W, H=f.H, ink=css('-
   (o.marks||[]).forEach(m=>{ c.fillStyle=m.color||ink; c.beginPath(); c.arc(X(m.x),Y(m.y),4.5,0,7); c.fill(); if(m.t){ c.font='12px '+css('--f-body'); c.textAlign='left'; c.textBaseline='bottom'; c.fillText(m.t,X(m.x)+7,Y(m.y)-4); } });
   (o.vlines||[]).forEach(m=>{ c.strokeStyle=m.color||mut; c.setLineDash([4,4]); c.lineWidth=1.2; c.beginPath(); c.moveTo(X(m.x),T); c.lineTo(X(m.x),H-B); c.stroke(); c.setLineDash([]); if(m.t){ c.fillStyle=m.color||mut; c.textAlign='left'; c.textBaseline='top'; c.fillText(m.t,X(m.x)+5,T+2); } });
   c.restore();
-  if(o.legend){ c.font='12px '+css('--f-body'); const tw=o.legend.reduce((a,g)=>a+c.measureText(g[0]).width+38,0); let lx=Math.max(L+60,W-R-tw); c.textAlign='left'; c.textBaseline='middle'; o.legend.forEach(g=>{ c.fillStyle=g[1]; c.fillRect(lx,T+5,14,3); c.fillStyle=ink; c.fillText(g[0],lx+19,T+6); lx+=c.measureText(g[0]).width+38; }); }
+  if(o.legend){ c.font='12px '+css('--f-body'); const tw=o.legend.reduce((a,g)=>a+c.measureText(g[0]).width+38,0); let lx=Math.max(tw>W-R-L-60?L+6:L+60,W-R-tw); c.textAlign='left'; c.textBaseline='middle'; o.legend.forEach(g=>{ c.fillStyle=g[1]; c.fillRect(lx,T+5,14,3); c.fillStyle=ink; c.fillText(g[0],lx+19,T+6); lx+=c.measureText(g[0]).width+38; }); }
   return {X:X,Y:Y}; }
 /* vòng lặp hoạt hình chỉ chạy khi phân hệ đang mở; lỗi trong một khung hình được ghi lại, lỗi 3 lần liền thì dừng riêng vòng lặp đó */
 function loop(fn,mod){ let id=0, last=0, on=false, bad=0; const step=t=>{ if(!on) return; const dt=last?Math.min(0.05,(t-last)/1000):0; last=t;

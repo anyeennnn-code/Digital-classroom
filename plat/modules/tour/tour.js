@@ -27,7 +27,10 @@ const STEPS={
     ['html.gdm #v-mo-phong #mp2Scr','Ba bước học','Quan sát hiện tượng, xem giải thích rồi vận dụng vào tình huống mới.'],
     ['#mpSubj','Chọn môn','KHTN (lớp 6–9), Vật lí, Hóa học, Sinh học hoặc Toán.'],
     ['#v-mo-phong #mp2Lib || #v-mo-phong #bdLib','Danh sách mô phỏng','Mỗi mục là một hiện tượng: bấm để mở, đổi từng đại lượng rồi quan sát.'],
-    ['#v-mo-phong #mpZ2 || #v-mo-phong #bdMain:not([hidden]) #bdCv || #v-mo-phong #simHost','Vùng mô phỏng','Hiện tượng diễn ra ở đây; số liệu và nhận xét ở khung bên cạnh.']],
+    ['#v-mo-phong #mpZ2 || #v-mo-phong #bdMain:not([hidden]) #bdCv || #v-mo-phong #simHost','Vùng mô phỏng','Hiện tượng diễn ra ở đây. Bấm Chạy hoặc phím cách để chạy, dừng.'],
+    ['#v-mo-phong #mpZ4','Bảng điều khiển','Đổi từng đại lượng, mỗi lần một đại lượng, rồi xem hiện tượng thay đổi thế nào.'],
+    ['#v-mo-phong #mpRec','Ghi trạng thái','Mỗi lần bấm thêm một hàng vào bảng. Có số liệu rồi thì vẽ đồ thị hoặc xử lí trên máy tính.'],
+    ['#v-mo-phong #mp2Mode','Dự đoán trước','Chọn dự đoán, khảo sát rồi kiểm tra xem dự đoán có đúng không.']],
   'phan-tu':[
     ['html.gdm #v-phan-tu .pt-cd || #ptTopics','Chủ đề','Chọn chủ đề bài học: liên kết hóa học, VSEPR, đồng phân, hydrocarbon…'],
     ['#v-phan-tu .pt-lib','Thư viện theo bài','Phân tử xếp theo bài học của chương trình Hóa học 2018; bấm để mở.'],
@@ -129,7 +132,8 @@ function start(v,force,tries){ v=v||curView; const list=stepsOf(v); if(!list) re
   const by=framed(list); if(Object.keys(by).length&&!(tries<0)){ // hỏi vị trí các vùng trong khung trước (khung chưa nạp xong thì thử lại, tối đa ~8 giây)
     refresh(list).then(ok=>{ if(curView!==v) return; const any=ok.some(Boolean)&&Object.keys(RECT).some(k=>RECT[k]);
       if(!any&&(tries||0)<16){ setTimeout(()=>start(v,force,(tries||0)+1),500); return; } start(v,force,-1); }); return true; }
-  if(!force&&seen()[v]) return false; stop(false); ui(); cur={v:v,list:list,i:0,el:null}; go(0,1); return !!cur; }
+  if(!force&&seen()[v]) return false; stop(false); const thay=list.filter(st=>find(st[0])); if(!thay.length){ markSeen(v); return false; } /* L14: chỉ đếm các bước chỉ được vào một vùng đang hiện */
+  ui(); cur={v:v,list:thay,i:0,el:null}; go(0,1); return !!cur; }
 function stop(done){ if(cur&&done) markSeen(cur.v); cur=null; if(box){ box.hidden=true; ring.hidden=true; } }
 function auto(){ if(navigator.webdriver){ try{ if(localStorage.getItem('phs.tour.test')!=='1') return; }catch(e){ return; } }
   const v=curView; setTimeout(()=>{ if(curView===v&&!cur) start(v,false); },700); }

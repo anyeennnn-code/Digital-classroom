@@ -80,7 +80,7 @@ const T=[
  ['tc','Bảy cây cầu Königsberg, vẽ một nét','konigsberg'],
  ['tc','Đường đi ngắn nhất (Dijkstra)','dijkstra']];
 T.forEach(r=>add('toan',r[0],'tpl',r[1],r[2],r[3]));
-add('toan','xs','sim','prob','xac-suat-thuc-nghiem');
+add('toan','xs','sim','prob','xac-suat-thuc-nghiem',{lop:'Toán 6, 8, 9'});
 add('toan','xs','sim','pi','uoc-luong-pi',{lop:'Toán 8, 9',fit:'mo_rong'});
 // Đợt 2 của giai đoạn 6 (phiên bản 97): mô phỏng lõi viết mới theo chương trình, xoắn ốc THCS – THPT (đặc tả mục 4.2). t:'new' = không có bài trên bàn cũ.
 const NEW=[

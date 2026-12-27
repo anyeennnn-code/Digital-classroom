@@ -43,7 +43,7 @@ const NEW = ['ly.nhiet.dan-nhiet', 'ly.nhiet.doi-luu', 'ly.nhiet.buc-xa', 'hoa.n
   const all = await p.evaluate(async (ids) => { const w = (t) => new Promise((o) => setTimeout(o, t)); const out = [];
     for (const id of ids) { MOPHONG.openItem(MOPHONG.items.find((x) => x.id === id)); await w(60);
       const z = [1, 2, 3, 4, 5, 6, 7, 9].every((i) => !!document.querySelector('#mpZ' + i)); document.querySelector('#mp2Scr [data-k=exp]').click(); await w(30);
-      const card = document.querySelector('#mpZ6').textContent.length > 10; document.querySelector('#mp2Scr [data-k=app]').click(); await w(30); const app = !!document.querySelector('#mpZ7 input[name=mpApp]') && !!document.querySelector('#mpZ5 table');
+      const card = document.querySelector('#mpZ6').textContent.length > 10; document.querySelector('#mp2Scr [data-k=app]')?.click(); await w(30); const app = !!document.querySelector('#mpZ7 input[name=mpApp]') && !!document.querySelector('#mpZ5 table');
       document.querySelector('#mp2Scr [data-k=obs]').click(); await w(20);
       out.push({ id, z, card, app, q: document.querySelector('#mpZ1 .mp2-q').textContent.trim().endsWith('?'), ex: document.querySelectorAll('#mpZ7 p').length, lim: document.querySelectorAll('#mpZ9 li').length, poe: (MPS2.REG[id].poe || []).length }); }
     return out; }, NEW);

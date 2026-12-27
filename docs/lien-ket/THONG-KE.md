@@ -36,7 +36,7 @@ Giáo viên chọn nhóm A, C và E1, E2, E3 trong danh sách đề xuất (01/1
 
 ## Phiên bản 111 (01/12/2026)
 
-Đếm bằng cách mở từng mục trên bản dựng (Chromium). Mô phỏng: mục có nút “Mở trong ToánPad” / “Xử lí trên máy tính CASIO”. Thí nghiệm ảo: bài có sổ thí nghiệm (NOTEBOOK) ở mức khác KHTN 6 – nút hiện khi có ít nhất 2 lần đo.
+Đếm bằng cách mở từng mục trên bản dựng (Chromium). Mô phỏng: mục có nút “Xem đồ thị” / “Xử lí số liệu”. Thí nghiệm ảo: bài có sổ thí nghiệm (NOTEBOOK) ở mức khác KHTN 6 – nút hiện khi có ít nhất 2 lần đo.
 
 ## Mô phỏng (91 mục)
 

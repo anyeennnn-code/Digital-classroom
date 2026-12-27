@@ -2,7 +2,7 @@
    Bảng số đo có cột “Lần đo”; các cột đo do dụng cụ ghi (MEAS); cột tính do học sinh tự gõ công thức theo tên cột (ví dụ U/I);
    đồ thị đồng bộ với bảng, học sinh tự chọn trục và vùng khớp đường thẳng; hệ thống không tính sẵn cột kết luận.
    Dòng tổng hợp theo cấp học (MEAS.level): KHTN 6 không có; KHTN 7–9 trung bình; Vật lí 10–12 trung bình ± Δ; Hóa học, Sinh học độ lặp lại.
-   Nút Sao chép bảng (chữ cách nhau bằng tab). Phiên bản 111 (docs/lien-ket/SPEC.md F8): nút “Mở trong ToánPad” (cờ thinghiem_toanpad) và “Xử lí trên máy tính CASIO” (cờ thinghiem_casio)
+   Nút Sao chép bảng (chữ cách nhau bằng tab). Phiên bản 111 (docs/lien-ket/SPEC.md F8): nút “Xem đồ thị” (cờ thinghiem_toanpad) và “Xử lí số liệu” (cờ thinghiem_casio)
    chỉ gửi số đo học sinh đã ghi theo trục đang chọn, không có đường lí thuyết; không có ở mức KHTN 6, cần ít nhất 2 lần đo.
    Dùng: NOTEBOOK.html(s, key, cfg) trong panel, NOTEBOOK.bind(el, s, key, cfg) sau khi gán innerHTML, NOTEBOOK.add(s, key, {cột: số}) khi ghi số đo.
    cfg = { cols:[{k:'U', l:'U', u:'V', dec:2, err:0.05}], level:'k6'|'k79'|'thpt'|'lap', x:'I', y:'U' (trục mặc định), hint, example,
@@ -43,8 +43,8 @@ function fit(pts){ const n=pts.length; if(n<2) return null; let sx=0,sy=0,sxx=0,
 /* ---- phiên bản 111: sang ToánPad, Giả lập máy tính ---- */
 const FLG=k=>!!(window.PHS_FLAGS&&PHS_FLAGS[k]);
 function links(V,lv){ if(lv==='k6'||V.length<2) return ''; const T=I18N.t; let h='';
-  if(FLG('thinghiem_toanpad')&&window.TOANPAD) h+='<span data-keep><button type="button" class="btn sm go" data-nb-tp>'+esc(T('Mở trong ToánPad'))+'</button></span>';
-  if(FLG('thinghiem_casio')&&window.CALC_EMU) h+='<span data-keep><button type="button" class="btn sm go" data-nb-cs>'+esc(T('Xử lí trên máy tính CASIO'))+'</button></span>';
+  if(FLG('thinghiem_toanpad')&&window.TOANPAD) h+='<span data-keep><button type="button" class="btn sm go" data-nb-tp>'+esc(T('Xem đồ thị'))+'</button></span>';
+  if(FLG('thinghiem_casio')&&window.CALC_EMU) h+='<span data-keep><button type="button" class="btn sm go" data-nb-cs>'+esc(T('Xử lí số liệu'))+'</button></span>';
   return h; }
 function axisData(d,cfg,round){ const C=colsOf(d,cfg), V=d.rows.map(r=>rowVals(d,cfg,r)), ax=d.ax||{x:cfg.x||C[0].k,y:cfg.y||(C[1]||C[0]).k}, cx=C.find(c=>c.k===ax.x)||C[0], cy=C.find(c=>c.k===ax.y)||C[1]||C[0];
   const r=(v,c)=>round?+(+v).toFixed(c.dec):v;

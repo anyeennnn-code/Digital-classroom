@@ -6,6 +6,7 @@
    Khóa hồi quy ToánPad (REGS của 08_thong_ke.js): lin, quad, log, exp, abexp, pow, inv. Biểu thức ToánPad viết dấu nhân, dấu chấm thập phân. */
 (function(){
 if(!window.MPS2) return;
+const vn=MPS2.vn;
 const R=MPS2.REG, set=(id,o)=>{ if(R[id]) Object.assign(R[id],o); };
 const n=v=>String(+(+v).toPrecision(12));                 /* số trong biểu thức ToánPad */
 const sg=v=>(v<0?'-':'+')+n(Math.abs(v));                 /* hạng tử kèm dấu */

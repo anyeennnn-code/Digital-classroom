@@ -200,8 +200,8 @@ Vĩ mô, vi mô, kí hiệu, đồ thị. Mỗi cấp bật/tắt riêng và m�
 
 Liên kết bật lại ngày 01/12/2026 theo [docs/lien-ket/SPEC.md](../lien-ket/SPEC.md) (F3, F7). Trước đó (phiên bản 79–109) hai liên kết này tạm ẩn.
 
-- **Nút "Mở trong ToánPad"** (`#mp2TP`, cờ `PHS_FLAGS.mophong_toanpad`): mục Toán gửi đồ thị theo tham số đang chọn; mục Lý / Hóa / Sinh có bảng ghi gửi thống kê hai biến (số thô, kiểu hồi quy, nhãn cột) và các điểm. Cần ít nhất 3 lần ghi. Chuyển sang ToánPad, có nút Quay lại giữ nguyên mục, tham số, các lần ghi.
-- **Nút "Xử lí trên máy tính CASIO"** (`#mp2CS`, cờ `PHS_FLAGS.mophong_casio`): học sinh tự nhập số liệu (đúng số đã làm tròn trong bảng) vào chế độ Thống kê hoặc Bảng giá trị. Trang chỉ phím (`bitex:'highlight'`), đọc lại máy (`bitex:'export'`) để đánh ✓ / ✗ từng dòng, rồi kiểm a, b, r học sinh gõ và hỏi về ý nghĩa. Màn ≥ 1280 px: máy ở khung bên phải; màn hẹp: chuyển trang.
+- **Nút "Xem đồ thị"** (`#mp2TP`, cờ `PHS_FLAGS.mophong_toanpad`): mục Toán gửi đồ thị theo tham số đang chọn; mục Lý / Hóa / Sinh có bảng ghi gửi thống kê hai biến (số thô, kiểu hồi quy, nhãn cột) và các điểm. Cần ít nhất 3 lần ghi. Chuyển sang ToánPad, có nút Quay lại giữ nguyên mục, tham số, các lần ghi.
+- **Nút "Xử lí số liệu"** (`#mp2CS`, cờ `PHS_FLAGS.mophong_casio`): học sinh tự nhập số liệu (đúng số đã làm tròn trong bảng) vào chế độ Thống kê hoặc Bảng giá trị. Trang chỉ phím (`bitex:'highlight'`), đọc lại máy (`bitex:'export'`) để đánh ✓ / ✗ từng dòng, rồi kiểm a, b, r học sinh gõ và hỏi về ý nghĩa. Màn ≥ 1280 px: máy ở khung bên phải; màn hẹp: chuyển trang.
 - Không có nút ở mức THCS chỉ định tính. Tắt cờ thì không có nút, chữ, khung, tin nhắn nào.
 - Vẫn giữ nút **"Sao chép bảng"** và dòng "Số liệu từ mô hình, không có sai số đo".
 - Các trường của hợp đồng: `data:{x, y, reg, fn?, ask, creg?}` (Lý / Hóa / Sinh) hoặc `toanpad(p, recs, lv)`, `casio(p, recs, lv)` (Toán), gắn ở `lien_ket.js`.

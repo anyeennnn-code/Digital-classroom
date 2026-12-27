@@ -74,7 +74,7 @@ function tnaOk(l){ return !!(l&&document.getElementById('v-thi-nghiem')&&BENCH.d
 function mpItem(id){ return id&&window.MOPHONG&&MOPHONG.items?MOPHONG.items.find(x=>x.id===id)||null:null; }
 function goTNA(l){ store.set('bench.subj',l[0]); location.hash='thi-nghiem';
   setTimeout(()=>{ try{ const b=document.querySelector('#bdSubj [data-k="'+l[0]+'"]'); if(BENCH.cur!==l[0]&&b) b.click(); BENCH.openMP(l[0],'tpl',l[1]); }catch(e){ PHS.err('stem',e,'mở bài Thí nghiệm ảo'); } },180); }
-function goMP(id){ const it=mpItem(id); if(!it) return; location.hash='mo-phong'; setTimeout(()=>{ try{ MOPHONG.openItem(mpItem(id)); }catch(e){ PHS.err('stem',e,'mở mục Mô phỏng'); } },180); }
+function goMP(id){ const it=mpItem(id); if(!it) return; try{ MOPHONG.open(id); }catch(e){ PHS.err('stem',e,'mở mục Mô phỏng'); } }
 
 /* ---- nhãn trong thư viện bài ---- */
 BENCH.hook('libDecor',(box,cur)=>{ if(cur!=='stem') return; const T=BENCH.def('stem').templates;
