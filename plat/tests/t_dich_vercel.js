@@ -11,7 +11,14 @@ const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css
   check('Đủ tệp: index.html, toanpad.html, rieng-tu.html và mọi tệp trong kem.json', ['index.html', 'toanpad.html', 'rieng-tu.html', ...kem].every((f) => fs.existsSync(path.join(D, f))));
   check('Bộ vẽ công thức tự lưu trữ có trong bản web (mathjax/tex-svg-full.js)', fs.existsSync(path.join(D, 'mathjax', 'tex-svg-full.js')));
   check('Bộ đọc PDF tự lưu trữ có trong bản web (pdfjs/pdf.min.mjs, worker)', fs.existsSync(path.join(D, 'pdfjs', 'pdf.min.mjs')) && fs.existsSync(path.join(D, 'pdfjs', 'pdf.worker.min.mjs')) && kem.includes('pdfjs/pdf.min.mjs'));
-  const metas = ['fx580vnx', 'fx880plus'].map((m) => (fs.readFileSync(path.join(D, 'emu', m, 'index.html'), 'utf8').match(/bitex-export-origins"\s+content="([^"]*)"/) || [])[1]);
+  // phiên bản 137: địa chỉ bản giả lập đổi theo nội dung, để trình duyệt không dùng lại tệp emu/ đã giữ (24 giờ) của bản trước
+  const emuDir = (m) => fs.readdirSync(path.join(D, 'emu')).filter((x) => new RegExp('^' + m + '-[0-9a-f]{10}$').test(x));
+  const trang = fs.readFileSync(path.join(D, 'index.html'), 'utf8');
+  check('Mỗi bản giả lập nằm ở một thư mục theo mã nội dung và trang trỏ đúng thư mục đó', fs.readdirSync(path.join(D, 'emu')).length === 2
+    && ['fx580vnx', 'fx880plus'].every((m) => emuDir(m).length === 1 && trang.includes(`src:'emu/${emuDir(m)[0]}/index.html'`)), fs.readdirSync(path.join(D, 'emu')).join());
+  const ma = (m) => { const h = require('crypto').createHash('sha256'); JSON.parse(fs.readFileSync('dist/kem.json', 'utf8')).filter((r) => r.startsWith(`emu/${m}/`)).sort().forEach((r) => { h.update(r + '\0'); h.update(fs.readFileSync('dist/' + r)); h.update('\0'); }); return h.digest('hex').slice(0, 10); };
+  check('Mã thư mục là mã băm của mọi tệp bản giả lập (đổi một tệp là đổi địa chỉ)', ['fx580vnx', 'fx880plus'].every((m) => emuDir(m)[0] === m + '-' + ma(m)));
+  const metas = ['fx580vnx', 'fx880plus'].map((m) => (fs.readFileSync(path.join(D, 'emu', emuDir(m)[0], 'index.html'), 'utf8').match(/bitex-export-origins"\s+content="([^"]*)"/) || [])[1]);
   check('Bản giả lập BITEX mở cổng cho origin bản web (cả hai model)', metas.every((m) => m === 'https://thu.vercel.app'), JSON.stringify(metas));
   check('Bản claude.ai (dist/) giữ origin claude.ai', /claudeusercontent\.com/.test(fs.readFileSync('dist/emu/fx580vnx/index.html', 'utf8')));
   const vj = JSON.parse(fs.readFileSync('../vercel.json', 'utf8'));
