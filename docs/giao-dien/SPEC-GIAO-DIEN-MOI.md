@@ -252,7 +252,7 @@ Trong từng phân hệ vẫn là thanh dọc như mục 5; thanh ngang chỉ c�
 | HM-04 | Tính toán | **ToánPad** | Đồ thị, hình học, Oxyz, thống kê và tài chính.<br>*8 nhóm công cụ Toán* | Tính toán, vẽ đồ thị và dựng hình để khám phá, kiểm tra lại kết quả. | • Đồ thị hàm số, hình học phẳng, trục số, dãy số<br>• Hình không gian, tọa độ Oxyz, khối tròn xoay<br>• Thống kê, hồi quy và toán tài chính<br>• Chuyển hình sang NoteMath và Soạn đề |
 | HM-05 | Tính toán | **Giả lập máy tính** | Thao tác phím quen thuộc và đầy đủ các tính năng.<br>*fx-580VN X, fx-880BTG PLUS* | Hướng dẫn và luyện kĩ năng sử dụng máy tính cầm tay ngay trên màn hình. | • Hai mẫu máy fx-580VN X và fx-880BTG PLUS<br>• Giải thích nguyên nhân lỗi, chỉ phím cần bấm<br>• Chuyển bảng số liệu, phương trình sang ToánPad |
 | HM-06 | Thí nghiệm | **Thí nghiệm ảo** | Thực hành Vật lí, Hóa học, Sinh học với dụng cụ đo.<br>*131 bài thí nghiệm* | Chuẩn bị trước buổi thực hành, hoặc thực hiện thí nghiệm khi chưa đủ điều kiện thiết bị. | • Dụng cụ có giới hạn đo, độ chia nhỏ nhất và sai số<br>• Sổ thí nghiệm, đồ thị và báo cáo<br>• Cảnh báo khi thao tác không an toàn<br>• Tự thiết kế thí nghiệm trên bàn trống |
-| HM-07 | Thí nghiệm | **Thí nghiệm STEM** | Thiết kế, chạy thử và cải tiến sản phẩm.<br>*52 đề tài THCS, THPT* | Trải nghiệm quy trình thiết kế kĩ thuật và đánh giá sản phẩm theo tiêu chí Đạt, Chưa đạt. | • Đề tài riêng cho THCS và THPT<br>• Thiết bị theo Thông tư 86/2026/TT-BGDĐT<br>• Bản vẽ kĩ thuật của sản phẩm<br>• Kế hoạch bài dạy tải về dạng Word |
+| HM-07 | Thí nghiệm | **Thí nghiệm STEM** | Thiết kế, chạy thử và cải tiến sản phẩm.<br>*52 đề tài THCS, THPT* | Trải nghiệm quy trình thiết kế kĩ thuật và đánh giá sản phẩm theo tiêu chí Đạt, Chưa đạt. | • Đề tài riêng cho THCS và THPT<br>• Chỉnh thông số và xem kết quả ngay<br>• Tự lắp thí nghiệm mới từ kho thiết bị<br>• Bản vẽ kĩ thuật của sản phẩm |
 | HM-08 | Mô phỏng | **Mô phỏng** | Khảo sát hiện tượng Toán, Lí, Hóa, Sinh.<br>*91 mô phỏng* | Quan sát hiện tượng khó thấy trong lớp học và rút ra mối liên hệ giữa các đại lượng. | • Thay đổi tham số, hình và đồ thị cập nhật ngay<br>• Dự đoán trước, quan sát và đối chiếu sau<br>• Ghi, quét tham số và sao chép bảng số liệu<br>• Giải thích riêng theo từng mức lớp |
 | HM-09 | Mô phỏng | **Cấu trúc phân tử** | Quan sát, dựng và đo phân tử trong không gian 3D.<br>*55 phân tử* | Liên hệ công thức hóa học với liên kết và hình dạng không gian của phân tử. | • Đo độ dài liên kết và góc liên kết<br>• Dựng phân tử, kiểm tra hóa trị<br>• VSEPR, lai hóa, đồng phân cis – trans<br>• Tinh thể NaCl, kim loại và phức chất |
 
@@ -388,6 +388,8 @@ Những chỗ này đổi số liệu nên phải sửa kèm kiểm thử của 
 ![Bài STEM](ban-chot/anh/12-stem.webp)
 
 Dùng chung bàn, kho, thẻ 3D với Thí nghiệm ảo; không khóa lắp ráp. 52 bài (THCS 24, THPT 28), 66 thiết bị, 4 nhóm bàn, 3 dự án mẫu.
+
+> **Từ phiên bản 135 (27/12/2026):** An Yênnn quyết định bỏ Danh mục thiết bị TT86 và Dự án mẫu, nút Tự thiết kế đổi thành **Tự lắp thí nghiệm**, kho xếp theo công dụng; xem `docs/stem/KE-HOACH.md`. Các chỗ nói về hai mục này bên dưới chỉ để tra cứu.
 
 ### 7.1. Màn hình đầu
 

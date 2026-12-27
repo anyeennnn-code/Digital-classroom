@@ -9,14 +9,6 @@ async def main():
         await pg.route('**/*',lambda r: r.continue_() if r.request.url.startswith('file') else r.abort())
         await pg.goto('file://'+D+'/w_cu.html'); await pg.wait_for_timeout(500)
         go=lambda h: pg.evaluate(f"location.hash='{h}'")
-        # STEM
-        await go('stem'); await pg.wait_for_timeout(500); await pg.click('#stemTab [data-k=proj]'); await pg.wait_for_timeout(300)
-        for k in ['box','rocket','fruit']:
-            await pg.click(f'#stemPick [data-pj={k}]'); await pg.wait_for_timeout(300)
-            root=f'#stemBody>[data-pb={k}]'
-            await pg.click(root+' [data-sample]'); await pg.click(root+' [data-st="0"]'); await pg.wait_for_timeout(300)
-            print('STEM',k,(await pg.inner_text(root+' .kv')).replace('\n',' '),'|',await pg.inner_text(root+' [data-tbn]'))
-            await pg.screenshot(path=f's_stem_{k}.png',full_page=True)
         # VIDEO
         await go('video'); await pg.wait_for_timeout(400)
         for i in range(3):

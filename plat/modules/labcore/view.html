@@ -304,6 +304,9 @@ html.gdm #main>.dm.dm2 .bwrap>.bcatbox{grid-column:1;grid-row:4;position:static;
 html.gdm #main>.dm.dm2 .bitems{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))!important}
 }
 @media(max-width:900px){
+/* iPad cầm dọc: một cột, bàn ở trên (trước đây bàn lọt vào cột 240 px) */
+html.gdm #main>.dm .bwrap{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+html.gdm #main>.dm .bwrap>*{grid-column:1;grid-row:auto}
 html.gdm .dm .lf-mode .btn{flex:1}
 html.gdm .dm .bcatbox{max-height:52vh}
 html.gdm .dm .bwrap>#bdMain{order:1}

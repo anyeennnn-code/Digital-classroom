@@ -33,7 +33,7 @@ I18N.add({
  'Lựa chọn':'Option',
  'Không có mục phù hợp. Hãy xóa bớt bộ lọc hoặc đổi từ khóa.':'No matches. Clear some filters or change the search words.'
 });
-I18N.add({'bài':'experiments','bài phù hợp':'matching experiments','mục phù hợp':'matching items','đề tài phù hợp':'matching projects','phân tử phù hợp':'matching molecules'});
+I18N.add({'bài':'experiments','bài phù hợp':'matching experiments','mục phù hợp':'matching items','thí nghiệm phù hợp':'matching experiments','phân tử phù hợp':'matching molecules'});
 /* nhãn của ô chọn “tên: giá trị”: chỉ đổi khi dịch được cả hai vế */
 I18N.addP([[/^([^:]{2,60}): ?([^:]{0,60})$/,(m,tr)=>{ const a=tr(m[1]), b=tr(m[2]); const ok=(x,y)=>x!==y||!/[À-ÖØ-öø-ỹ]/.test(y); return (a!==m[1]||b!==m[2])&&ok(a,m[1])&&ok(b,m[2])?(a+': '+b).trim():null; }]]);
 I18N.addP([[/^Lớp (\d+)$/,'Grade $1'],[/^((?:KHTN|Vật lí|Hóa học|Sinh học|Toán) \d+), (.+)$/,'$1, $2']]);

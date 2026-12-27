@@ -91,7 +91,7 @@ const BP = { beam: ['300', '8', '10', 'A – A (2 : 1)'], spring: ['24,8', 'Ø10
   await p.keyboard.press('Escape'); await p.waitForTimeout(100);
   check('Esc đóng hộp thoại bản vẽ', !(await p.$('.bpdlg')));
   r = await p.evaluate(() => ({ proj: !!document.querySelector('#stemTab [data-k="proj"]'), cat: !!document.querySelector('#stemTab [data-k="cat"]'), done: !!(document.querySelector('#bdDone') && !document.querySelector('#bdDone').hidden), err: (PHS.errors('labcore') || []).concat(PHS.errors('stem') || []).map((e) => e.where + ': ' + e.msg) }));
-  check('STEM giữ Dự án mẫu, Danh mục TT86; không có nút “Kết thúc và xem đáp án” của Thí nghiệm ảo; sổ lỗi PHS trống', r.proj && r.cat && !r.done && !r.err.length, JSON.stringify(r));
+  check('STEM đã bỏ Dự án mẫu, Danh mục TT86 (phiên bản 135); không có nút “Kết thúc và xem đáp án” của Thí nghiệm ảo; sổ lỗi PHS trống', !r.proj && !r.cat && !r.done && !r.err.length, JSON.stringify(r));
   check('Không có lỗi JavaScript (1 366 px)', errs.length === 0, errs.slice(0, 3).join(' | '));
   await p.close();
 
