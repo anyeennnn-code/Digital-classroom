@@ -61,6 +61,14 @@ function sqTerms(q,N){
   else { out[s0+1]=v[1]; for(let n=s0;n+2<=N;n++) out[n+2]=f(n,out[n],out[n+1]); }
   return {out:out,s0:s0};
 }
+/* giới hạn của dãy khi n → +∞, chỉ kết luận khi có căn cứ: aₙ₊₁ = a·aₙ + b với |a| < 1 thì b/(1 − a); dãy tường minh so hai dãy con chẵn, lẻ */
+function sqLimit(q,s0,v0){ const an=q.nm+'n'; try{ const ast=parse(String(q.e),{keep:[an,q.nm+'n1','n','u']});
+    if(q.t==='exp'){ const f0=compileF(ast,['n']), f=n=>{ const y=Number(f0([n])); return y===y?y:NaN; }, T=[10,20,40,80,160,320,640,1280], A=limSeq(T.map(f)), B=limSeq(T.map(t=>f(t+1)));
+      if(A.inf&&B.inf===A.inf) return {inf:A.inf}; if(A.v!==undefined&&B.v!==undefined&&Math.abs(A.v-B.v)<1e-6*Math.max(1,Math.abs(A.v))) return {v:A.v}; return null; }
+    if(q.t[1]==='1'&&!hasVar(ast,'n')){ const l=linOf(substAST(ast,{u:Nv(an)}),an), a=l?numOf(l.a):NaN, b=l?numOf(l.b):NaN; if(!isFinite(a)||!isFinite(b)) return null;
+      if(Math.abs(a)<1) return {v:b/(1-a)}; const c=a===1?NaN:b/(1-a); if(a===1) return b===0?{v:v0}:{inf:b>0?1:-1}; if(Math.abs(v0-c)<1e-12*Math.max(1,Math.abs(c))) return {v:v0}; return a>1?{inf:v0>c?1:-1}:{none:true}; }
+  }catch(e){} return null; }
+const sqLimT=v=>{ const w=Math.abs(v)<1e-9?0:v, k=qfromFloat(w,1000); return k&&Math.abs(qnum(k)-w)<1e-9*Math.max(1,Math.abs(w))?(k.d===1n||k.d===2n||k.d===4n||k.d===5n||k.d===10n?fmt(w,4):plainA(Nn(k))+' ≈ '+fmt(w,4)):'≈ '+fmt(w,4); };
 function sqKindOf(q,vals,ns,sums){
   const v=vals.filter(isFinite); if(v.length<2) return '<span><b>'+q.nm+'</b>: chưa đủ số hạng để nhận dạng.</span>';
   const df=[], rt=[]; for(let i=1;i<vals.length;i++){ df.push(vals[i]-vals[i-1]); rt.push(vals[i-1]!==0?vals[i]/vals[i-1]:NaN); }
@@ -71,14 +79,19 @@ function sqKindOf(q,vals,ns,sums){
   if(same(rt)) L.push('<b>cấp số nhân</b>, công bội <i>q</i> = '+fmt(rt[0],5));
   if(q.t[1]==='2'&&String(q.e).replace(/\s/g,'').match(new RegExp('^('+q.nm+'n1\\+'+q.nm+'n|'+q.nm+'n\\+'+q.nm+'n1)$'))) L.push('<b>dãy kiểu Fibonacci</b> (mỗi số hạng bằng tổng hai số hạng đứng trước)');
   const inc=df.every(d=>d>0), dec=df.every(d=>d<0); L.push(inc?'dãy tăng':dec?'dãy giảm':'dãy không đơn điệu');
-  L.push('bị chặn trong ['+fmt(Math.min.apply(null,v),4)+' ; '+fmt(Math.max.apply(null,v),4)+']');
+  L.push('các số hạng đang xét nằm trong ['+fmt(Math.min.apply(null,v),4)+' ; '+fmt(Math.max.apply(null,v),4)+']');
   const n=vals.length, d1=Math.abs(vals[n-1]-vals[n-2]), d2=n>2?Math.abs(vals[n-2]-vals[n-3]):Infinity;
-  if(n>=6&&isFinite(d1)&&d1<1e-3*(1+Math.abs(vals[n-1]))&&d1<=d2) L.push('có vẻ dần tới ≈ '+fmt(vals[n-1],4));
+  const lm=vals.every(isFinite)?sqLimit(q,ns[0],vals[0]):null;
+  if(lm&&lm.v!==undefined) L.push('khi <i>n</i> → +∞, dãy dần tới '+sqLimT(lm.v)); else if(lm&&lm.inf) L.push('khi <i>n</i> → +∞, dãy dần tới '+(lm.inf>0?'+∞, không bị chặn trên':'−∞, không bị chặn dưới')); else if(lm&&lm.none) L.push('dãy không có giới hạn');
+  else if(n>=6&&isFinite(d1)&&d1<1e-3*(1+Math.abs(vals[n-1]))&&d1<=d2) L.push('có vẻ dần tới ≈ '+fmt(vals[n-1],4)+' (theo các số hạng đang xét)');
   return '<span><b>'+nm+'</b> (<i>n</i> = '+ns[0]+' … '+ns[ns.length-1]+'): '+L.join(' ; ')+' ;  tổng các số hạng = '+fmt(sums[sums.length-1],5)+'</span>';
 }
 function seqCalc(){
   const err=$('#sqErr'); err.hidden=true;
+  const w0=String($('#sqN0').value).trim(), w1=String($('#sqN1').value).trim();
   let n0=Math.max(0,Math.min(500,parseInt($('#sqN0').value,10)||0)), n1=Math.max(0,Math.min(500,parseInt($('#sqN1').value,10)||0)); if(n1<n0){ const t=n0; n0=n1; n1=t; } if(n1-n0>300) n1=n0+300;
+  { let p=$('#sqLim'); if(!p){ p=document.createElement('p'); p.id='sqLim'; p.className='hint'; p.setAttribute('role','status'); p.style.color='var(--warn)'; $('#sqN0').closest('.row').insertAdjacentElement('afterend',p); }
+    const off=w0!==''&&w1!==''&&(+w0!==n0||+w1!==n1); if(off) $('#sqN0').value=n0, $('#sqN1').value=n1; { p.hidden=!off; p.textContent=off?'Bảng hiện n từ '+n0+' đến '+n1+': n là số tự nhiên từ 0 đến 500, mỗi lần hiện nhiều nhất 301 số hạng.':''; } }
   const dig=+$('#sqDig').value||4, wantS=$('#sqSum').checked, wantD=$('#sqDf').checked, wantQ=$('#sqQt').checked;
   const R=[];
   for(const q of sq.list){ try{ const r=sqTerms(q,n1), ns=[], vals=[], sums=[]; let S=0; for(let n=Math.max(n0,r.s0);n<=n1;n++){ ns.push(n); const v=r.out[n]; vals.push(v); S+=v; sums.push(S); } R.push({q:q,ns:ns,vals:vals,sums:sums,out:r.out}); }
@@ -110,7 +123,7 @@ function sqDraw(){
   on.forEach((r,k)=>{ const c=CCOL[SQN.indexOf(r.q.nm)], x=F.W-F.R-110, y=F.T+14+k*18; h+='<circle cx="'+x+'" cy="'+(y-4)+'" r="4" fill="'+c+'"/>'+cText(x+10,y,(what==='s'?'Σ ':'')+r.q.nm+'(n)','cl','start'); });
   $('#sqSvg').innerHTML=h;
 }
-const SQEX=[['Mẫu ClassPad',[{t:'r1a0',e:'0.5an+1',i:['1']}]],['Cấp số cộng',[{t:'exp',e:'3n-1'}]],['Cấp số nhân',[{t:'r1a1',e:'2an',i:['3']}]],['Fibonacci',[{t:'r2a1',e:'an1+an',i:['1','1']}]],['aₙ = 1/n',[{t:'exp',e:'1/n'}]],['Đan dấu',[{t:'exp',e:'(-1)^n*n'}]],['So sánh hai dãy',[{t:'r1a0',e:'2an',i:['2']},{t:'r1a0',e:'n+3bn',i:['2']}]]];
+const SQEX=[['Truy hồi tuyến tính cấp một',[{t:'r1a0',e:'0.5an+1',i:['1']}]],['Cấp số cộng',[{t:'exp',e:'3n-1'}]],['Cấp số nhân',[{t:'r1a1',e:'2an',i:['3']}]],['Fibonacci',[{t:'r2a1',e:'an1+an',i:['1','1']}]],['aₙ = 1/n',[{t:'exp',e:'1/n'}]],['Đan dấu',[{t:'exp',e:'(-1)^n*n'}]],['So sánh hai dãy',[{t:'r1a0',e:'2an',i:['2']},{t:'r1a0',e:'n+3bn',i:['2']}]]];
 SQEX.forEach(x=>{
   const b=document.createElement('button'); b.className='btn key'; b.textContent=x[0];
   b.addEventListener('click',()=>{ sq.list=x[1].map((q,k)=>({nm:SQN[k],t:q.t,e:q.e,i:(q.i||['1']).concat(['1']).slice(0,2),on:true,st:'connect'})); if(x[1].some(q=>q.t.slice(-1)==='0')&&+$('#sqN0').value>0) $('#sqN0').value=0; else if(x[1].every(q=>q.t.slice(-1)!=='0')&&+$('#sqN0').value===0) $('#sqN0').value=1; sqCards(); seqCalc(); });
@@ -119,4 +132,5 @@ SQEX.forEach(x=>{
 $('#sqAdd').addEventListener('click',()=>{ if(sq.list.length>=3) return; const nm=SQN.find(n=>!sq.list.some(q=>q.nm===n)); sq.list.push({nm:nm,t:'exp',e:'n^2',i:['1','1'],on:true,st:'connect'}); sqCards(); seqCalc(); });
 ['#sqN0','#sqN1','#sqDig','#sqSum','#sqDf','#sqQt'].forEach(s=>$(s).addEventListener('change',seqCalc));
 ['#sqWhat','#sqAxes','#sqNums','#sqGrid','#sqLabs','#sqAuto','#sqX0','#sqX1','#sqY0','#sqY1'].forEach(s=>$(s).addEventListener('change',sqDraw));
+['#sqN0','#sqN1'].forEach(s=>$(s).addEventListener('input',()=>{ clearTimeout(sq.t); sq.t=setTimeout(()=>{ if(document.activeElement===$(s)&&!/^\d+$/.test($(s).value)) return; seqCalc(); },600); }));
 INIT.seq=function(){ $('#sqN0').value=0; $('#sqN1').value=10; sqCards(); seqCalc(); };

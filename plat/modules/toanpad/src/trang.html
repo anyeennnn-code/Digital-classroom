@@ -403,7 +403,7 @@ button.btn.gtl{display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4
 #geoBar .btn.key{display:inline-flex;align-items:center;justify-content:center}
 #geoList .ttl{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:8px 0 2px}
 #geoList .ttl:first-child{margin-top:0}
-.gobj{display:flex;align-items:center;gap:9px;padding:5px 8px;border-radius:8px;border:1px solid transparent;cursor:pointer}
+.gobj{flex:none;display:flex;align-items:center;gap:9px;padding:5px 8px;border-radius:8px;border:1px solid transparent;cursor:pointer}
 .gobj:hover{background:var(--accent-soft)}
 .gobj.on{border-color:var(--accent);background:var(--accent-soft)}
 .gobj.off .t{opacity:.5}
@@ -750,11 +750,24 @@ html.tpui .btn.primary{background:var(--accent);border-color:var(--accent);color
 @media(max-width:1060px){:is(html.gdm,#gd1) .tabs>#tpSendNM:not(.bao){position:sticky;right:0;width:44px;min-width:44px;padding:0!important;font-size:0!important;box-shadow:0 0 0 14px #0B4680}
 :is(html.gdm,#gd1) .tabs>#tpSendNM:not(.bao)::before{content:"";display:block;width:22px;height:22px;margin:auto;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h9l4 4v5M6 3v18h6M14 18h7M18 15l3 3-3 3'/%3E%3C/svg%3E") center/contain no-repeat}
 :is(html.gdm,#gd1) .tabs>#tpSendNM.bao{position:sticky;right:0}
-:is(html.gdm,#gd1).tpui .tpbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}:is(html.gdm,#gd1).tpui .tpbar>*,:is(html.gdm,#gd1).tpui .tpbar .tplead{flex:none;flex-wrap:nowrap}
 :is(html.gdm,#gd1).tpui .tpbar.tpleft>.tpwide{flex:1 1 auto}
-:is(html.gdm,#gd1).tpui .tpbar:not(.tpleft)>.tpgear{position:sticky;right:0;z-index:2;margin-left:auto;background:var(--surface);box-shadow:-10px 0 10px var(--panel)}
-:is(html.gdm,#gd1).tpui .tplead .tpb:not(.tpwide):not(.tplib) .tpl{display:none}:is(html.gdm,#gd1).tpui .tplead .tpb{padding:0 10px}:is(html.gdm,#gd1).tpui .tpbar:not(.tpleft)>.tpgear .tpl{display:none}
+:is(html.gdm,#gd1) .tabs>#tpSendNM:not(.bao){margin-left:18px!important}
 }
+/* thanh công cụ của vùng hình: thiếu chỗ thì thêm lớp .gon (15_giao_dien_moi.js) – biểu tượng có chữ nhỏ bên dưới, cuộn trong thanh, nút Hiển thị luôn thấy */
+:is(html.gdm,#gd1).tpui .tpbar:not(.tpleft){flex-wrap:nowrap;min-width:0;max-width:100%;box-sizing:border-box;overflow-x:auto;scrollbar-width:none}
+:is(html.gdm,#gd1).tpui .tpbar:not(.tpleft)>*,:is(html.gdm,#gd1).tpui .tpbar:not(.tpleft) .tplead{flex:none;flex-wrap:nowrap}
+:is(html.gdm,#gd1).tpui .tpbar.gon{flex-wrap:nowrap;justify-content:flex-start}:is(html.gdm,#gd1).tpui .tpbar.gon .tplead{flex-wrap:nowrap}
+:is(html.gdm,#gd1).tpui .tpbar.gon .tplead .tpb:not(.tpwide):not(.tplib),:is(html.gdm,#gd1).tpui .tpbar.gon>.tpgear{flex-direction:column;justify-content:center;gap:2px;height:46px;min-height:46px;padding:3px 7px;border-radius:14px}
+:is(html.gdm,#gd1).tpui .tpbar.gon .tplead .tpb:not(.tpwide):not(.tplib)>svg:first-child,:is(html.gdm,#gd1).tpui .tpbar.gon>.tpgear>svg:first-child{display:block!important;width:18px;height:18px}
+:is(html.gdm,#gd1).tpui .tpbar.gon .tplead .tpb:not(.tpwide):not(.tplib) .tpl,:is(html.gdm,#gd1).tpui .tpbar.gon>.tpgear .tpl{display:block;font-size:11.5px;line-height:1.2;font-weight:500}
+:is(html.gdm,#gd1).tpui .tpbar.gon .tpcar{display:none}
+:is(html.gdm,#gd1).tpui .tpbar:not(.tpleft)>.tpgear{position:sticky;right:0;z-index:2}
+:is(html.gdm,#gd1).tpui .tpbar.gon>.tpgear{margin-left:auto;background:var(--surface);box-shadow:-8px 0 8px var(--panel),14px 0 0 6px var(--panel)}
+/* nút × xóa: vùng chạm 44 px trên màn cảm ứng, từ 30 px trên máy tính */
+:is(html.gdm,#gd1) button.x{min-width:30px;min-height:30px}
+@media(pointer:coarse){:is(html.gdm,#gd1) button.x{min-width:44px;min-height:44px}}
+.tpreset{margin-top:10px}
+:is(html.gdm,#gd1) #pane-graph .tpsheet #anTabs{border-radius:22px}
 @media(max-width:820px){
 .tpfloat{position:static;width:max-content;max-width:100%;margin:8px auto;box-shadow:none}
 }
@@ -1117,7 +1130,7 @@ html.tpui .btn.primary{background:var(--accent);border-color:var(--accent);color
           <input type="text" id="nlIq" class="grow" value="(x-1)/(x+2)<=0" autocomplete="off" spellcheck="false" aria-label="Bất phương trình">
           <button class="btn primary" id="nlIqAdd">Giải và biểu diễn</button>
         </div>
-        <p class="hint">Dùng &lt;, &gt;, &lt;=, &gt;=. Tập nghiệm được tìm bằng phương pháp số trong đoạn [−50 ; 50].</p>
+        <p class="hint">Dùng &lt;, &gt;, &lt;=, &gt;=, !=. Nhận cả 1 &lt; x &lt; 3 và hệ x &gt;= 1; x &lt; 5.</p>
         <span class="err" id="nlErr" hidden></span>
       </div>
       <div class="group">

@@ -40,7 +40,7 @@ const D = path.resolve('dist');
 
     // ===== Dãy số =====
     await page.click('.tab[data-tab=seq]'); await page.waitForTimeout(300);
-    await page.click('#sqEx button:has-text("Mẫu ClassPad")'); await page.waitForTimeout(80);
+    await page.click('#sqEx button:has-text("Truy hồi tuyến tính cấp một")'); await page.waitForTimeout(80);
     const col = async (c) => page.locator('#sqTbl tbody tr').evaluateAll((rows, c) => rows.map((r) => r.children[c]?.textContent), c);
     check('Dãy số: a(n+1) = 0,5a(n) + 1, a₀ = 1 → 1; 1,5; 1,75; 1,875; 1,9375 (như tài liệu)', (await col(1)).slice(0, 5).join('|') === '1|1,5|1,75|1,875|1,9375', (await col(1)).slice(0, 5).join('|'));
     check('Dãy số: nhận dạng dần tới 2', (await txt('#sqKind')).includes('dần tới') && (await txt('#sqKind')).includes('2'));

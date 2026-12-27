@@ -74,7 +74,7 @@ const TABS = ['tinh-toan', 'do-thi', 'hinh-hoc', 'hinh-khong-gian', 'truc-so', '
     await p.click('#solidBar .tpb:has-text("Khối, mặt cong")'); await p.waitForTimeout(100);
     check('Menu Khối, mặt cong có 8 mục (Hình mẫu là nút riêng)', (await p.locator('.tpit:visible').count()) === 8);
     await p.click('.tpit[data-tpi="0"]'); await p.waitForTimeout(150);
-    check('Khối tròn xoay mở thành trang thay cột trái (có Quay lại)', (await vis(p, '#rvGo')) && (await vis(p, '.tpsheet .tpback')) && !(await vis(p, '#solidCmd')));
+    check('Khối tròn xoay mở thành trang thay cột trái (có Quay lại)', (await vis(p, '#rvGo')) && (await vis(p, '#pane-solid .tpsheet .tpback')) && !(await vis(p, '#solidCmd')));
     await p.fill('#rvF', 'sqrt(x)'); await p.fill('#rvA', '0'); await p.fill('#rvB', '4'); await p.click('#rvGo'); await p.waitForTimeout(200);
     check('Dựng khối từ trang: hình có lưới mặt cong', (await p.locator('#solidSvg polygon.umesh').count()) > 20);
     await p.click('.tpsheet:not([hidden]) .tpback'); await p.waitForTimeout(100);
@@ -107,7 +107,9 @@ const TABS = ['tinh-toan', 'do-thi', 'hinh-hoc', 'hinh-khong-gian', 'truc-so', '
     check('Nút bánh răng có chữ và viền màu nhấn', /Cài đặt/.test(await p.textContent('#pane-cas .tpgear')) && await p.$eval('#pane-cas .tpgear', (b) => getComputedStyle(b).borderTopWidth !== '0px'));
     await p.goto('file://' + D + '/toanpad.html#do-thi'); await p.reload(); await p.waitForTimeout(400);
     await p.click('#pane-graph .tpb:has-text("Phân tích đồ thị")'); await p.waitForTimeout(100);
-    check('Đồ thị: Phân tích đồ thị trong khung xổ xuống', await vis(p, '.tpdd #anCtl'));
+    // giao diện mới (từ phiên bản 132): trang thay cột trái để không che đồ thị; giao diện cũ: khung xổ xuống như trước
+    if (process.env.MOI) check('Đồ thị: Phân tích đồ thị là trang thay cột trái, có Quay lại', (await vis(p, '#pane-graph .tpsheet #anCtl')) && (await vis(p, '#pane-graph .tpsheet .tpback')) && !(await vis(p, '#fAdd')));
+    else check('Đồ thị: Phân tích đồ thị trong khung xổ xuống', await vis(p, '.tpdd #anCtl'));
     await p.goto('file://' + D + '/toanpad.html#day-so'); await p.reload(); await p.waitForTimeout(400);
     check('Dãy số: Bảng số hạng nằm dưới đồ thị', await p.evaluate(() => document.getElementById('sqTbl').closest('#pane-seq > *') === document.querySelector('#pane-seq').children[1]));
     await p.click('#pane-seq .tpb:has-text("Ví dụ")'); await p.waitForTimeout(100);
