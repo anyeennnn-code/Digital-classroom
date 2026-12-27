@@ -66,7 +66,7 @@ netDraw3=function(){
   /* tên mặt ở giữa, tên đỉnh phía ngoài */
   if(so.kind!=='cyl'&&so.kind!=='cone') { let k=0; m.F.forEach(f=>{ const p=polys[k++]; if(!p||!p.p) return; const Q=p.p.map(T), c=Q.reduce((s,q)=>[s[0]+q[0]/Q.length,s[1]+q[1]/Q.length],[0,0]), n=(()=>{ const a=f.map(v=>m.names[v]||''); if(a.some(z=>!z)) return ''; const i=a.indexOf(a.slice().sort()[0]), L=a.length, A=a.map((_,k)=>a[(i+k)%L]), B=a.map((_,k)=>a[(i-k+L)%L]); return ((A[1].length-B[1].length||(A[1]<B[1]?-1:1))<0?A:B).join(''); })(), w=Math.max(...Q.map(q=>q[0]))-Math.min(...Q.map(q=>q[0])); if(n&&w>n.length*9+18) h+=tx('nk',[c[0],c[1]+5],n,ink3); }); }
   const seen=[]; labels.forEach(l=>{ const q=T(l.p); if(seen.some(s=>Math.hypot(s[0]-q[0],s[1]-q[1])<4)) return; seen.push(q); let vx=0, vy=0; polys.forEach(p=>{ if(!p.p) return; const Q=p.p.map(T), i=Q.findIndex(z=>near(z,q)); if(i<0) return; [Q[(i+1)%Q.length],Q[(i+Q.length-1)%Q.length]].forEach(z=>{ const d=Math.hypot(z[0]-q[0],z[1]-q[1])||1; vx-=(z[0]-q[0])/d; vy-=(z[1]-q[1])/d; }); }); const d=Math.hypot(vx,vy); if(d<0.3){ vx=0.7; vy=-0.7; } else { vx/=d; vy/=d; } h+='<circle cx="'+cf1(q[0])+'" cy="'+cf1(q[1])+'" r="2.6" style="fill:var(--ink)"/>'+tx('nl',[q[0]+vx*15,q[1]+vy*15+6],l.t); });
-  svg.innerHTML=h; info.innerHTML='Diện tích hình khai triển (diện tích toàn phần) = <b>'+(so.kind==='cyl'||so.kind==='cone'?fePi(area):fe(area))+'</b>. '+esc(note);
+  svg.innerHTML=h; info.innerHTML=noEq3('Diện tích hình khai triển (diện tích toàn phần) = <b>'+(so.kind==='cone'?conStp3(so.d.r,Math.hypot(so.d.r,so.d.h)):so.kind==='cyl'?fePi(area):fe(area))+'</b>. ')+esc(note);
 };
 if(typeof ResizeObserver!=='undefined'){ let w0=0; new ResizeObserver(e=>{ const w=Math.round(e[0].contentRect.width); if(w>80&&Math.abs(w-w0)>4){ w0=w; requestAnimationFrame(netDraw3); } }).observe($('#solidNetBox')); }
 (function(){ const $1=s=>document.querySelector(s), R=document.documentElement;
@@ -97,6 +97,9 @@ if(typeof ResizeObserver!=='undefined'){ let w0=0; new ResizeObserver(e=>{ const
   /* ----- hình khối bên trái, hình khai triển bên phải ----- */
   { const nb=$1('#solidNetBox'), dl=nb.nextElementSibling, w=document.createElement('div'), a=document.createElement('div'), b=document.createElement('div'), hd=document.createElement('div'); w.className='solidpair'; b.className='net'; S3.before(w); w.append(a,b); a.append(S3); hd.className='neth'; hd.innerHTML='<h2>Hình khai triển</h2>'; b.append(hd,nb,$1('#solidNetInfo'));
     const upd=()=>w.classList.toggle('mo',!nb.hidden); upd(); new MutationObserver(upd).observe(nb,{attributes:true,attributeFilter:['hidden']}); }
+  /* ----- thanh công cụ không đủ chỗ (màn hẹp, tiếng Anh dài hơn, khung cạnh NoteMath): nút nhóm thành biểu tượng có chữ nhỏ bên dưới, phần thừa cuộn trong thanh ----- */
+  if(window.TPUI&&!TPUI.expand) document.querySelectorAll('.tpbar:not(.tpleft)').forEach(b=>{ let w=0,t=0; const fit=()=>{ if(!b.clientWidth) return; b.classList.remove('gon'); if(b.scrollWidth>b.clientWidth+1) b.classList.add('gon'); };
+    new ResizeObserver(()=>{ const n=b.clientWidth; if(n===w) return; w=n; fit(); }).observe(b); new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(fit,60); }).observe(b,{subtree:true,characterData:true,childList:true}); });
   /* ----- Tài chính: kết quả, biểu đồ, bảng ở cột phải ----- */
   const F=$1('#pane-fin>.group'); if(F){ const c=document.createElement('div'); c.className='panel tpfin'; c.innerHTML='<h2>Kết quả</h2>'; c.append($1('#finErr'),$1('#finOut')); F.insertBefore(c,F.firstChild); }
 })();

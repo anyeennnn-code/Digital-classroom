@@ -26,6 +26,7 @@
         "tests/t_toanpad_ui.js",
         "tests/t_ve3d.js",
         "tests/t_toanpad_moi.js",
+        "tests/t_toanpad_loi.js",
         "tests/t_baomat.js"
     ],
     "toanpad": {
@@ -33,6 +34,7 @@
         "nguon": [
             "src/01_loi_tinh_toan.js",
             "src/02_the_tinh_toan.js",
+            "src/02b_giai.js",
             "src/03_do_thi.js",
             "src/04_hinh_hoc.js",
             "src/05_hinh_khong_gian.js",
@@ -47,6 +49,7 @@
             "src/13_de.js",
             "src/14_bo_cuc.js",
             "src/15_giao_dien_moi.js",
+            "src/16_luu.js",
             "src/09_khoi_dong.js"
         ]
     }

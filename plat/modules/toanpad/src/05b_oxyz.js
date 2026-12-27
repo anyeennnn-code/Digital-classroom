@@ -13,10 +13,11 @@ const vec3s=v=>'('+v.map(frac3).join(' ; ')+')';
 /* đưa vectơ (hoặc bộ hệ số) về số nguyên nhỏ nhất nếu được */
 function intVec3(v){ let den=1; for(const x of v){ let ok=false; for(let q=1;q<=60;q++){ if(Math.abs(x*q-Math.round(x*q))<1e-9){ den=den*q/gcdI(den,q); ok=true; break; } } if(!ok) return null; } const w=v.map(x=>Math.round(x*den)); const g=w.reduce((a,b)=>gcdI(a,b),0)||1; return w.map(x=>x/g); }
 function niceDir3(u){ const m=Math.max(...u.map(Math.abs)); if(!m) return u; const w=intVec3(u.map(x=>x/m))||intVec3(u); let r=w||u.map(x=>x/m); if(r.find(x=>Math.abs(x)>1e-12)<0) r=r.map(x=>-x); return r; }
-const planeEq3=(n,a)=>{ const d=-V3.dot(n,a), c=intVec3(n.concat([d]))||(()=>{ const m=Math.max(...n.map(Math.abs)); return n.concat([d]).map(x=>x/m); })(); return eqStr(c.slice(0,3),c[3]); };
+const planeEq3=(n,a)=>{ const d=-V3.dot(n,a), c=intVec3(n.concat([d]))||(()=>{ const m=Math.max(...n.map(Math.abs)), v=n.concat([d]).map(x=>x/m); /* tọa độ hữu tỉ: hệ số nguyên tối giản nhỏ nhất */
+  for(let k=1;k<=5000;k++) if(v.every(x=>Math.abs(x*k-Math.round(x*k))<1e-8*k)) return v.map(x=>Math.round(x*k)); return v; })(); return eqStr(c.slice(0,3),c[3]); };
 function lineEq3(a,u){ const w=niceDir3(u), sg=(x,y)=>Math.abs(y)<1e-12?'':(y<0?' − ':(Math.abs(x)<1e-12?'':' + '))+(Math.abs(Math.abs(y)-1)<1e-12?'':frac3(Math.abs(y)))+'<i>t</i>';
   const par=['x','y','z'].map((c,i)=>'<i>'+c+'</i> = '+(Math.abs(a[i])<1e-12&&Math.abs(w[i])>1e-12?(w[i]<0?'−':'')+(Math.abs(Math.abs(w[i])-1)<1e-12?'':frac3(Math.abs(w[i])))+'<i>t</i>':frac3(a[i])+sg(a[i],w[i]))).join(', ');
-  const can=w.every(x=>Math.abs(x)>1e-12)?' ; chính tắc: '+['x','y','z'].map((c,i)=>'('+(Math.abs(a[i])<1e-12?'<i>'+c+'</i>':'<i>'+c+'</i> '+(a[i]<0?'+ ':'− ')+frac3(Math.abs(a[i])))+')/'+(w[i]<0?'('+frac3(w[i])+')':frac3(w[i]))).join(' = '):'';
+  const can=w.every(x=>Math.abs(x)>1e-12)?' ; chính tắc: '+['x','y','z'].map((c,i)=>(Math.abs(a[i])<1e-12?'<i>'+c+'</i>':'(<i>'+c+'</i> '+(a[i]<0?'+ ':'− ')+frac3(Math.abs(a[i]))+')')+'/'+(w[i]<0?'('+frac3(w[i])+')':frac3(w[i]))).join(' = '):'';
   return par+can; }
 function sphEq3(c,r){ const sg=v=>v<0?' + '+frac3(-v):' − '+frac3(v), t=(x,v)=>Math.abs(v)<1e-12?'<i>'+x+'</i>²':'(<i>'+x+'</i>'+sg(v)+')²'; return t('x',c[0])+' + '+t('y',c[1])+' + '+t('z',c[2])+' = '+(exactForm(r*r)||frac3(r*r)); }
 
@@ -320,7 +321,7 @@ const SC3=[
   [['LangTru','Prism'],'LangTru(ABC, A′)','Lăng trụ có đáy ABC… và đỉnh trên A′ (ứng với A); LangTru(ABC, h): lăng trụ đứng chiều cao h.',a=>{ need3(a.length===2&&ptList3(a[0])&&a[0].ids.length>=3,'Cú pháp: LangTru(ABC, A′) hoặc LangTru(ABC, h).'); if(a[1].num!=null) return prism3(a[0].ids,{k:a[1].num}); need3(isPt3(a[1]),'Đối số thứ hai là đỉnh trên hoặc chiều cao.'); return prism3(a[0].ids,{id:a[1].ids[0]}); }],
   [['ViTriTuongDoi','Relation'],'ViTriTuongDoi(d, (P))','Vị trí tương đối của hai đối tượng: điểm, đường thẳng, mặt phẳng, mặt cầu.',a=>{ need3(a.length===2,'Cú pháp: ViTriTuongDoi(X, Y).'); return addMeasure('rel',[spec3(a[0])].flat(),[spec3(a[1])].flat()); }],
   [['Tam','Center'],'Tam((S))','Tâm của mặt cầu hoặc đường tròn.',(a,n)=>{ need3(a.length===1&&a[0].o,'Cú pháp: Tam((S)).'); return addGx3('cen',[a[0].o],null,n); }],
-  [['KhaiTrien','Net'],'KhaiTrien()','Bật, tắt hình khai triển của khối ban đầu.',()=>{ const c=$('#solidNetChk'); c.checked=!c.checked; netDraw3(); return ''; }]
+  [['KhaiTrien','Net'],'KhaiTrien()','Bật, tắt hình khai triển của khối ban đầu.',()=>{ const c=$('#solidNetChk'); c.checked=!c.checked; netDraw3(); so.pick=null; so.msg=c.checked?'Đã bật hình khai triển.':'Đã tắt hình khai triển.'; return ''; }]
 ];
 const OBJCMD3=['DuongVuongGoc','DuongSongSong','MatPhangVuongGoc','MatPhangSongSong','MatPhangTrungTruc','TiepDien','GiaoTuyen','Vecto','TichCoHuong','VectoPhapTuyen','MatCauDuongKinh','DuongTron','HinhTru','HinhNon','MatPhang','DuongThang','MatCau','ThietDien'];
 SC3.forEach(c=>SC.push(c));
@@ -385,7 +386,7 @@ function netDraw3(){
   const T=q=>[ox+q[0]*sc,oy-q[1]*sc]; let h='<rect class="cbg" x="0" y="0" width="640" height="460"/>'+cText(320,22,'Hình khai triển: '+def.t,'ct');
   polys.forEach(p=>{ if(p.p) h+='<polygon class="'+(p.b?'nfb':'nf')+'" points="'+p.p.map(T).map(q=>cf1(q[0])+','+cf1(q[1])).join(' ')+'"/>'; else { const c=T(p.c); h+='<circle class="nfb" cx="'+cf1(c[0])+'" cy="'+cf1(c[1])+'" r="'+cf1(p.r*sc)+'"/>'; } });
   const seen=[]; labels.forEach(l=>{ const q=T(l.p); if(seen.some(s=>Math.hypot(s[0]-q[0],s[1]-q[1])<4)) return; seen.push(q); h+='<text class="nl" x="'+cf1(q[0]+4)+'" y="'+cf1(q[1]-4)+'">'+esc(l.t)+'</text>'; });
-  svg.innerHTML=h; info.innerHTML='Diện tích hình khai triển (diện tích toàn phần) = <b>'+(so.kind==='cyl'||so.kind==='cone'?fePi(area):fe(area))+'</b>. '+esc(note);
+  svg.innerHTML=h; info.innerHTML=noEq3('Diện tích hình khai triển (diện tích toàn phần) = <b>'+(so.kind==='cone'?conStp3(so.d.r,Math.hypot(so.d.r,so.d.h)):so.kind==='cyl'?fePi(area):fe(area))+'</b>. ')+esc(note);
 }
 $('#solidNetChk').addEventListener('change',()=>netDraw3());
 

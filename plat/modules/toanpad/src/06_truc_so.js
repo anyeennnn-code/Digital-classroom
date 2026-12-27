@@ -2,22 +2,31 @@
    Điểm đặc, điểm rỗng, khoảng, đoạn, nửa khoảng, tia; giải bất phương trình rồi biểu diễn tập nghiệm.
    Kéo điểm, đầu mút hoặc cả đoạn; chọn, xóa nhiều; bắt điểm vào vạch chia; thang thập phân hoặc theo π; khoảng hiển thị; lăn chuột để phóng to. */
 let nl={a:-7,b:7,items:[],n:0,pi:false,snap:false,sel:new Set(),step:1};
-function val(t){ try{ const v=toF(ev(parse(String(t)),{})); return isFinite(v)?v:NaN; }catch(e){ return NaN; } }
+function val(t){ try{ const v=toF(ev(parse(decS(String(t))),{})); return isFinite(v)?v:NaN; }catch(e){ return NaN; } }
 const vnNum=v=>String(+v.toPrecision(6)).replace('.',',').replace('-','−');
 const gcdI=(a,b)=>{ a=Math.abs(a); b=Math.abs(b); while(b){ const t=a%b; a=b; b=t; } return a; };
 /* viết một số dưới dạng bội của π (−3π/2, π/4…) nếu được */
 function piStr(v){ const k=v/Math.PI; for(let d=1;d<=12;d++){ let n=Math.round(k*d); if(Math.abs(k*d-n)<1e-9){ if(!n) return '0'; let q=d; const g=gcdI(n,q); n/=g; q/=g; return (n<0?'−':'')+(Math.abs(n)===1?'':Math.abs(n))+'π'+(q>1?'/'+q:''); } } return null; }
 const nlFmt=v=>(nl.pi&&piStr(v))||fmt(v,3);
+/* chữ của đầu mút, điểm: dạng đúng (√2, −7/2) khi có, sau khi kéo chuột thì là số thập phân */
+const nlT=(v,t)=>nl.pi&&piStr(v)?piStr(v):t||nlFmt(v);
+function nlExact(s,v){ try{ let a=simp(parse(decS(String(s)))); if(/^-?[\d.,\s]+$/.test(String(s).trim())) return null; const q=srdOf(a); if(q) a=srdAST(q)||a; const t=plainA(a); return t.length<=14&&t!==nlFmt(v)?t:null; }catch(e){ return null; } }
+const astT=(a,v)=>{ if(!a) return null; try{ const t=plainA(a); return t.length<=14&&t!==nlFmt(v)&&!/≈/.test(t)?t:null; }catch(e){ return null; } };
+/* kết quả solveIneq → mục trên trục: họ tuần hoàn thành các khoảng cụ thể trong [−50; 50], nhãn ghi theo k */
+function nlItemOf(src,r){ const e=expandPer(r), it={kind:'iq',src:src,pts:e.pts.map(p=>({x:p.x,open:!!p.open,t:astT(p.ast,p.x)})),ivs:e.ivs.map(z=>({lo:z.lo,hi:z.hi,loC:z.loC,hiC:z.hiC,loT:astT(z.loA,z.lo),hiT:astT(z.hiA,z.hi)}))};
+  if(r.per){ const P=plainA(r.per), k=/^\d/.test(P)||/^π/.test(P)?'k'+P:'k·('+P+')', w=a=>isZero(a)?k:plainA(a)+' + '+k; it.fam=r.ivs.map(z=>(z.loC?'[':'(')+w(z.loA)+' ; '+w(z.hiA)+(z.hiC?']':')')).concat(r.pts.length?['{'+r.pts.map(p=>w(p.ast)).join(' ; ')+'}']:[]).join(' ∪ ')+' (k ∈ ℤ)'; if(!r.ivs.length&&!r.pts.length) it.fam=''; }
+  return it; }
 function setStr(it){
-  const parts=it.ivs.map(v=>(isFinite(v.lo)&&v.loC?'[':'(')+(isFinite(v.lo)?nlFmt(v.lo):'−∞')+' ; '+(isFinite(v.hi)?nlFmt(v.hi):'+∞')+(isFinite(v.hi)&&v.hiC?']':')'));
-  if(it.pts.length&&it.ivs.length) parts.push('{'+it.pts.map(p=>nlFmt(p.x)).join(' ; ')+'}');
+  { const n=it.ivs.length; if(n>1&&!it.pts.length&&!isFinite(it.ivs[0].lo)&&!isFinite(it.ivs[n-1].hi)&&it.ivs.every((v,i)=>!v.loC&&!v.hiC&&(!i||v.lo===it.ivs[i-1].hi))) return 'ℝ \\ {'+it.ivs.slice(1).map(v=>nlT(v.lo,v.loT)).join(' ; ')+'}'; }
+  const parts=it.ivs.map(v=>(isFinite(v.lo)&&v.loC?'[':'(')+(isFinite(v.lo)?nlT(v.lo,v.loT):'−∞')+' ; '+(isFinite(v.hi)?nlT(v.hi,v.hiT):'+∞')+(isFinite(v.hi)&&v.hiC?']':')'));
+  if(it.pts.length&&it.ivs.length) parts.push('{'+it.pts.map(p=>nlT(p.x,p.t)).join(' ; ')+'}');
   if(it.ivs.length===1&&!isFinite(it.ivs[0].lo)&&!isFinite(it.ivs[0].hi)) return 'ℝ';
   return parts.join(' ∪ ')||(it.pts.length?'':'∅');
 }
 function nlLabel(it){
-  if(it.kind==='pt'){ const p=it.pts[0], ex=it.expr&&!it.moved?it.expr:'', v=nlFmt(p.x); return 'Điểm '+(p.open?'rỗng':'đặc')+' x = '+(ex&&ex!==v?ex+' ≈ '+fmt(p.x,3):v); }
-  if(it.kind==='iq'&&!it.moved){ const s=setStr(it)||('{'+it.pts.map(p=>nlFmt(p.x)).join(' ; ')+'}'); return pretty(it.src)+'  ⟺  S = '+s; }
-  return setStr(it)||'∅';
+  if(it.kind==='pt'){ const p=it.pts[0], ex=it.moved?'':p.t||'', v=nlFmt(p.x); return 'Điểm '+(p.open?'rỗng':'đặc')+' x = '+(ex&&ex!==v?ex+' ≈ '+fmt(p.x,3):v); }
+  if(it.kind==='iq'&&!it.moved){ const s=it.fam||setStr(it)||('{'+it.pts.map(p=>nlT(p.x,p.t)).join(' ; ')+'}'); return pretty(it.src)+'  ⟺  S = '+s; }
+  return setStr(it)||(it.pts.length?'{'+it.pts.map(p=>nlT(p.x,p.t)).join(' ; ')+'}':'∅');
 }
 function nlAdd(it){ it.color=COL[nl.n++%4]; nl.items.push(it); nlList(); nlDraw(); }
 
@@ -50,7 +59,7 @@ function nlDraw(){
     h+='<line class="tk'+(zero?' mj':'')+'" x1="'+x+'" y1="'+(y0-(zero?7:5))+'" x2="'+x+'" y2="'+(y0+(zero?7:5))+'"/><text class="tl" x="'+x+'" y="'+(y0+22)+'" text-anchor="middle">'+(nl.pi?piStr(t)||fmt(t,3):fmt(t,6))+'</text>'; }
   nl.items.forEach((it,k)=>{
     const y=y0-30-k*30, c=it.color, sel=nl.sel.has(it)?' nsel':'';
-    const end=(v,closed,w)=>{ if(v<a||v>b) return ''; const x=X(v); hit+='<circle class="nhit" data-k="'+k+'" data-w="'+w+'" cx="'+x+'" cy="'+y+'" r="13"/>'; return '<line class="drop" x1="'+x+'" y1="'+y+'" x2="'+x+'" y2="'+y0+'"/><circle class="'+(closed?'':'hole')+sel+'" cx="'+x+'" cy="'+y+'" r="5.5" stroke="'+c+'" stroke-width="2.5" '+(closed?'fill="'+c+'"':'')+'/><text class="il" x="'+x+'" y="'+(y-11)+'" text-anchor="middle">'+esc(nlFmt(v))+'</text>'; };
+    const end=(v,closed,w,t)=>{ if(v<a||v>b) return ''; const x=X(v); hit+='<circle class="nhit" data-k="'+k+'" data-w="'+w+'" cx="'+x+'" cy="'+y+'" r="13"/>'; return '<line class="drop" x1="'+x+'" y1="'+y+'" x2="'+x+'" y2="'+y0+'"/><circle class="'+(closed?'':'hole')+sel+'" cx="'+x+'" cy="'+y+'" r="5.5" stroke="'+c+'" stroke-width="2.5" '+(closed?'fill="'+c+'"':'')+'/><text class="il" x="'+x+'" y="'+(y-11)+'" text-anchor="middle">'+esc(nlT(v,t))+'</text>'; };
     it.ivs.forEach((v,j)=>{
       const lo=Math.max(v.lo,a), hi=Math.min(v.hi,b); if(lo>hi) return;
       const x1=isFinite(v.lo)&&v.lo>=a?X(v.lo):8, x2=isFinite(v.hi)&&v.hi<=b?X(v.hi):W-8;
@@ -58,23 +67,26 @@ function nlDraw(){
       hit+='<line class="bhit" data-k="'+k+'" data-w="iv'+j+'" x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'"/>';
       if(!(isFinite(v.lo)&&v.lo>=a)) h+='<path d="M16 '+(y-5)+' L8 '+y+' L16 '+(y+5)+'" stroke="'+c+'" stroke-width="2.5" fill="none"/>';
       if(!(isFinite(v.hi)&&v.hi<=b)) h+='<path d="M'+(W-16)+' '+(y-5)+' L'+(W-8)+' '+y+' L'+(W-16)+' '+(y+5)+'" stroke="'+c+'" stroke-width="2.5" fill="none"/>';
-      if(isFinite(v.lo)) h+=end(v.lo,v.loC,'lo'+j); if(isFinite(v.hi)) h+=end(v.hi,v.hiC,'hi'+j);
+      if(isFinite(v.lo)) h+=end(v.lo,v.loC,'lo'+j,v.loT); if(isFinite(v.hi)) h+=end(v.hi,v.hiC,'hi'+j,v.hiT);
     });
-    it.pts.forEach((p,j)=>{ h+=end(p.x,!p.open,'p'+j); });
+    it.pts.forEach((p,j)=>{ h+=end(p.x,!p.open,'p'+j,p.t); });
   });
   svg.innerHTML=h+hit;
   $('#nlA').value=vnNum(nl.a); $('#nlB').value=vnNum(nl.b);
 }
 function nlErr(m){ const e=$('#nlErr'); e.textContent=m||''; e.hidden=!m; }
-$('#nlPtAdd').addEventListener('click',()=>{ const s=$('#nlPt').value.trim(), v=val(s); if(!isFinite(v)){ nlErr('Không đọc được giá trị điểm.'); return; } nlErr(''); const open=$('#nlPtK').value==='o'; nlAdd({kind:'pt',expr:s,pts:[{x:v,open:open}],ivs:[]}); });
+$('#nlPtAdd').addEventListener('click',()=>{ const s=$('#nlPt').value.trim(), v=val(s); if(!isFinite(v)){ nlErr('Không đọc được giá trị điểm.'); return; } nlErr(''); const open=$('#nlPtK').value==='o'; nlAdd({kind:'pt',expr:s,pts:[{x:v,open:open,t:nlExact(s,v)}],ivs:[]}); });
 $('#nlIvAdd').addEventListener('click',()=>{
   const ls=$('#nlLo').value.trim(), hs=$('#nlHi').value.trim(), lo=ls?val(ls):-Infinity, hi=hs?val(hs):Infinity;
-  if(isNaN(lo)||isNaN(hi)||!(lo<hi)){ nlErr('Mút trái phải nhỏ hơn mút phải.'); return; } nlErr('');
-  nlAdd({kind:'iv',pts:[],ivs:[{lo:lo,hi:hi,loC:$('#nlLoK').value==='c',hiC:$('#nlHiK').value==='c'}]});
+  const lc=$('#nlLoK').value==='c', hc=$('#nlHiK').value==='c';
+  if(isNaN(lo)||isNaN(hi)){ nlErr('Không đọc được giá trị đầu mút.'); return; }
+  if(lo===hi&&lc&&hc){ nlErr(''); nlAdd({kind:'iv',pts:[{x:lo,open:false,t:nlExact(ls,lo)}],ivs:[]}); return; } // đoạn [2; 2] là tập {2}
+  if(!(lo<hi)){ nlErr(lo===hi?'Hai mút bằng nhau thì phải lấy cả hai mút: [a ; a].':'Mút trái phải nhỏ hơn mút phải.'); return; } nlErr('');
+  nlAdd({kind:'iv',pts:[],ivs:[{lo:lo,hi:hi,loC:lc,hiC:hc,loT:ls?nlExact(ls,lo):null,hiT:hs?nlExact(hs,hi):null}]});
 });
 $('#nlIqAdd').addEventListener('click',()=>{
-  try{ const src=$('#nlIq').value.trim(), r=solveIneq(src); nlErr(''); nlAdd({kind:'iq',src:src,pts:r.pts,ivs:r.ivs}); }
-  catch(e){ nlErr(/Cần có|biến x|quá nhiều|Chưa nhập/.test(e.message)?e.message:'Không đọc được bất phương trình.'); }
+  try{ const src=$('#nlIq').value.trim(), r=solveIneq(src); nlErr(''); nlAdd(nlItemOf(src,r)); }
+  catch(e){ nlErr(e&&e.user&&e.message?e.message:'Không đọc được bất phương trình.'); }
 });
 function nlZoom(f,cx){ const c=cx==null?(nl.a+nl.b)/2:cx, lo=c-(c-nl.a)*f, hi=c+(nl.b-c)*f; if(hi-lo<0.02||hi-lo>2e6) return; nl.a=lo; nl.b=hi; nlDraw(); }
 function nlFit(){ const v=[]; nl.items.forEach(it=>{ it.pts.forEach(p=>v.push(p.x)); it.ivs.forEach(q=>{ if(isFinite(q.lo)) v.push(q.lo); if(isFinite(q.hi)) v.push(q.hi); }); });
@@ -103,7 +115,7 @@ $('#nlSnap').addEventListener('change',e=>{ nl.snap=e.target.checked; });
       if(w.startsWith('lo')){ const x=snapV(q.lo+dv); if(x<v.hi) v.lo=x; }
       else if(w.startsWith('hi')){ const x=snapV(q.hi+dv); if(x>v.lo) v.hi=x; }
       else { const base=q.lo!=null?q.lo:q.hi, sh=snapV(base+dv)-base; if(q.lo!=null) v.lo=q.lo+sh; if(q.hi!=null) v.hi=q.hi+sh; } }
-    it.moved=true; nlDraw(); });
+    it.moved=true; it.pts.forEach(p=>{ p.t=null; }); it.ivs.forEach(v=>{ v.loT=v.hiT=null; }); nlDraw(); });
   const up=e=>{ if(!d) return; const k=d.k, mv=d.moved; d=null;
     if(mv){ nlList(); return; }
     if(k===undefined){ if(nl.sel.size){ nl.sel.clear(); nlList(); nlDraw(); } return; }
@@ -115,7 +127,7 @@ $('#nlSnap').addEventListener('change',e=>{ nl.snap=e.target.checked; });
   window.addEventListener('resize',()=>{ if(inited.nl) nlDraw(); });
 })();
 INIT.nl=function(){
-  nlAdd({kind:'pt',expr:'sqrt(2)',pts:[{x:Math.SQRT2,open:false}],ivs:[]});
+  nlAdd({kind:'pt',expr:'sqrt(2)',pts:[{x:Math.SQRT2,open:false,t:'√2'}],ivs:[]});
   nlAdd({kind:'iv',pts:[],ivs:[{lo:-3,hi:1,loC:true,hiC:false}]});
-  try{ const r=solveIneq('x^2-x-6>=0'); nlAdd({kind:'iq',src:'x^2-x-6>=0',pts:r.pts,ivs:r.ivs}); }catch(e){ console.error(e); nlList(); nlDraw(); }
+  try{ const r=solveIneq('x^2-x-6>=0'); nlAdd(nlItemOf('x^2-x-6>=0',r)); }catch(e){ console.error(e); nlList(); nlDraw(); }
 };
