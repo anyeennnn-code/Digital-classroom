@@ -154,7 +154,7 @@ Màu nội dung **giữ nguyên**: 6 màu dãy số liệu `--c1…--c6`, màu n
 | Sinh học | `sinh/ve_sinh.js` và hàm vẽ trong `b_bio*.js` | 35 bài |
 | STEM | `stem/ve_stem.js` | 52 bài; bộ thu nhận dữ liệu, cảm biến, bộ nguồn, dao động kí, bo mạch, mô-đun IoT, xe robot, sa bàn chỉ thêm khối và bóng |
 | Mô phỏng | `mophonghientuong/ve_mp.js` | 91 mục, sân khấu chính; khung vi mô bên cạnh giữ cách vẽ cũ |
-| Cấu trúc phân tử | `phantu/render.js`, `data.js`, `tinhthe.js` | 53 phân tử, 9 mẫu tinh thể – phức chất |
+| Cấu trúc phân tử | `phantu/render.js`, `data.js`, `tinhthe.js` | 55 phân tử, 9 mẫu tinh thể – phức chất |
 
 Chưa vẽ lại: dụng cụ trong kho không thuộc bài soạn sẵn nào (la bàn, điện tích, ống dây, cầu chì…). Làm nốt ở đợt 2 để khi tự lắp không lẫn hai kiểu vẽ.
 
@@ -254,7 +254,7 @@ Trong từng phân hệ vẫn là thanh dọc như mục 5; thanh ngang chỉ c�
 | HM-06 | Thí nghiệm | **Thí nghiệm ảo** | Thực hành Vật lí, Hóa học, Sinh học với dụng cụ đo.<br>*131 bài thí nghiệm* | Chuẩn bị trước buổi thực hành, hoặc thực hiện thí nghiệm khi chưa đủ điều kiện thiết bị. | • Dụng cụ có giới hạn đo, độ chia nhỏ nhất và sai số<br>• Sổ thí nghiệm, đồ thị và báo cáo<br>• Cảnh báo khi thao tác không an toàn<br>• Tự thiết kế thí nghiệm trên bàn trống |
 | HM-07 | Thí nghiệm | **Thí nghiệm STEM** | Thiết kế, chạy thử và cải tiến sản phẩm.<br>*52 đề tài THCS, THPT* | Trải nghiệm quy trình thiết kế kĩ thuật và đánh giá sản phẩm theo tiêu chí Đạt, Chưa đạt. | • Đề tài riêng cho THCS và THPT<br>• Thiết bị theo Thông tư 86/2026/TT-BGDĐT<br>• Bản vẽ kĩ thuật của sản phẩm<br>• Kế hoạch bài dạy tải về dạng Word |
 | HM-08 | Mô phỏng | **Mô phỏng** | Khảo sát hiện tượng Toán, Lí, Hóa, Sinh.<br>*91 mô phỏng* | Quan sát hiện tượng khó thấy trong lớp học và rút ra mối liên hệ giữa các đại lượng. | • Thay đổi tham số, hình và đồ thị cập nhật ngay<br>• Dự đoán trước, quan sát và đối chiếu sau<br>• Ghi, quét tham số và sao chép bảng số liệu<br>• Giải thích riêng theo từng mức lớp |
-| HM-09 | Mô phỏng | **Cấu trúc phân tử** | Quan sát, dựng và đo phân tử trong không gian 3D.<br>*53 phân tử* | Liên hệ công thức hóa học với liên kết và hình dạng không gian của phân tử. | • Đo độ dài liên kết và góc liên kết<br>• Dựng phân tử, kiểm tra hóa trị<br>• VSEPR, lai hóa, đồng phân cis – trans<br>• Tinh thể NaCl, kim loại và phức chất |
+| HM-09 | Mô phỏng | **Cấu trúc phân tử** | Quan sát, dựng và đo phân tử trong không gian 3D.<br>*55 phân tử* | Liên hệ công thức hóa học với liên kết và hình dạng không gian của phân tử. | • Đo độ dài liên kết và góc liên kết<br>• Dựng phân tử, kiểm tra hóa trị<br>• VSEPR, lai hóa, đồng phân cis – trans<br>• Tinh thể NaCl, kim loại và phức chất |
 
 - Mặt trước: hình 4 : 3, tên, mô tả, dòng nhấn mạnh; bấm vào thẻ thì mở phân hệ. Nút **Thông tin** màu cam (#FFA040 – #FB8500, chữ #2A1500) ở góc phải bên dưới.
 - Mặt sau: nền xanh đậm, nút Mở phân hệ và Quay lại. Mỗi lúc chỉ một thẻ lật; Esc lật về; mặt đang khuất không nhận con trỏ bàn phím.

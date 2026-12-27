@@ -189,7 +189,7 @@ test('đợt 3 – cis/trans: nhóm thế, lí do không có đồng phân hình
   const co = G.ctDetail(lib('methanal'), lib('methanal').bonds.findIndex((b) => b.o === 2)); assert.equal(co.cc, false, 'C=O không phải C=C');
 });
 
-test('Checkpoint B – mọi nguyên tử trung tâm và mọi C=C trong 53 phân tử thư viện', () => {
+test('Checkpoint B – mọi nguyên tử trung tâm và mọi C=C trong 55 phân tử thư viện', () => {
   let central = 0, cc = 0; const labels = {};
   for (const it of LIB.items) { const m = lib(it.k);
     m.atoms.forEach((a, i) => { const r = G.vseprInfo(m, i); const X = M.nb(m, i).length;

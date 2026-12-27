@@ -377,7 +377,7 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
   check('chế độ Xem: nhãn cis/trans tắt mặc định; bấm nút thì hiện “trans”, sang Dựng vẫn hiện (chung lựa chọn), tắt lại thì hết', ct7.n === 0 && ct7.pr === 'false' && ct8.tags === 'trans' && ct8.pr === 'true' && ct9 === 1 && ct10 === 0, JSON.stringify([ct7, ct8, ct9, ct10]));
   const cpB = await p.evaluate(() => { let bad = []; for (const it of PT_LIB.items) { PHANTU.openKey(it.k); const m = PHANTU.mol();
       m.atoms.forEach((a, i) => { const r = PT_GEOM.vseprInfo(m, i); if (PT_MODEL.nb(m, i).length >= 2 && r.why !== 'tm' && !(r.central && r.shape && r.hyb)) bad.push(it.k + ':' + i); }); } return bad; });
-  check('Checkpoint B: mọi nguyên tử trung tâm trong 53 phân tử có AXₙEₘ, hình học, lai hóa', cpB.length === 0, cpB.join());
+  check('Checkpoint B: mọi nguyên tử trung tâm trong 55 phân tử có AXₙEₘ, hình học, lai hóa', cpB.length === 0, cpB.join());
   // 8k. Đợt 4 – Việc 21–22: chế độ Tinh thể – phức chất, ô mạng NaCl, nhân ô, bấm ion → 6 ion trái dấu, Đếm ion
   await p.evaluate(() => { PHANTU.openKey('H2O'); }); await p.click('#ptMode [data-k="xem"]');
   await p.click('#ptMode [data-k="tinhthe"]'); await p.waitForTimeout(200);
