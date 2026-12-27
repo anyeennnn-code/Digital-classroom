@@ -233,17 +233,22 @@ const VIEWS = ['notemath', 'soan-de', 'mo-phong', 'phan-tu', 'thi-nghiem', 'stem
       const a = L(rgb(getComputedStyle(f).color)), b2 = L(rgb(bg)); return { col: getComputedStyle(f).color, bg, ratio: +((Math.max(a, b2) + 0.05) / (Math.min(a, b2) + 0.05)).toFixed(2) }; });
     check('Menu điện thoại (' + th + '): chữ Góp ý tương phản ≥ 4,5 : 1', c.ratio >= 4.5, JSON.stringify(c)); await q.close(); }
 
-  // Q2 (mục 8.2): nút góp ý riêng của bản giả lập BITEX bị ẩn ở cả hai model, các tiện ích khác vẫn hiện
+  // Q2 (mục 8.2): bản giả lập không có nút góp ý riêng, góp ý dồn về nút chung; các tiện ích khác vẫn hiện.
+  // Từ 27/12/2026 hai repo 580vnx, 880btgplus đã bỏ hẳn biểu mẫu góp ý nên kiểm “không còn” (trước đây kiểm “bị ẩn”).
+  // Lớp CSS dự phòng phsNoFb của gopy.js vẫn phải ẩn được nút nếu bản sau có lại: thử bằng nút giả chèn vào khung.
   { const q = await open({ hash: 'may-tinh', wait: 600 });
-    const emuFb = async (model, sel, other) => { if (model) await q.evaluate((m) => window.CALC_EMU.select(m), model);
-      await q.waitForFunction((s) => { const f = document.getElementById('emuFrame'); const d = f && f.contentDocument; return d && d.readyState === 'complete' && d.querySelector(s); }, sel, { timeout: 15000 });
+    const emuFb = async (model, sel) => { if (model) await q.evaluate((m) => window.CALC_EMU.select(m), model);
+      await q.waitForFunction((m) => { const f = document.getElementById('emuFrame'); const d = f && f.contentDocument; return d && f.src.includes('/' + m + '/') && d.readyState === 'complete' && d.querySelector('#keylog-button'); }, model || 'fx580vnx', { timeout: 15000 });
       await q.waitForTimeout(300);
-      return q.evaluate(([s, o]) => { const d = document.getElementById('emuFrame').contentDocument, el = d.querySelector(s), ot = d.querySelector(o);
-        return { has: !!el, hidden: !!el && d.defaultView.getComputedStyle(el).display === 'none', other: !!ot && d.defaultView.getComputedStyle(ot).display !== 'none', style: !!d.getElementById('phsNoFb') }; }, [sel, other]); };
-    const a = await emuFb(null, '#feedback-open', '#keylog-button');
-    check('Q2: fx-580VN X – nút “Gửi góp ý và ảnh” của BITEX bị ẩn, Nhật ký phím vẫn hiện', a.has && a.hidden && a.other && a.style, JSON.stringify(a));
-    const c = await emuFb('fx880plus', '[data-panel="feedback-panel"]', '#keylog-button');
-    check('Q2: fx-880BTG PLUS – mục “Gửi góp ý và ảnh” trong Tiện ích bị ẩn, Nhật ký phím vẫn hiện', c.has && c.hidden && c.other && c.style, JSON.stringify(c));
+      return q.evaluate((s) => { const d = document.getElementById('emuFrame').contentDocument, w = d.defaultView, ot = d.querySelector('#keylog-button');
+        const has = !!d.querySelector('#feedback-open,[data-panel="feedback-panel"],#feedback-dialog,#feedback-panel') || /góp ý/i.test(d.body.textContent);
+        const t = d.createElement('button'); if (s[0] === '#') t.id = s.slice(1); else t.dataset.panel = 'feedback-panel'; ot.after(t);
+        const hidden = w.getComputedStyle(t).display === 'none'; t.remove();
+        return { has, hidden, other: w.getComputedStyle(ot).display !== 'none' }; }, sel); };
+    const a = await emuFb(null, '#feedback-open');
+    check('Q2: fx-580VN X – không có góp ý riêng (nút giả cũng bị ẩn), Nhật ký phím vẫn hiện', !a.has && a.hidden && a.other, JSON.stringify(a));
+    const c = await emuFb('fx880plus', '[data-panel="feedback-panel"]');
+    check('Q2: fx-880BTG PLUS – không có góp ý riêng (nút giả cũng bị ẩn), Nhật ký phím vẫn hiện', !c.has && c.hidden && c.other, JSON.stringify(c));
     await q.evaluate(() => window.CALC_EMU.select('fx580vnx')); await q.close(); }
 
   // TC-U20: trang không có module gopy (dựng --only video) → không có nút, hộp

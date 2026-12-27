@@ -3,24 +3,26 @@
 
   python3 tools/emu_sync.py fx580vnx|fx880plus [đường dẫn repo đã clone]
 
-Không có đường dẫn thì clone (nông) repo ghi trong MODELS vào thư mục tạm.
-Bản giả lập được đóng gói bằng build-release.js của chính repo đó (cần Node.js), rồi
+Không có đường dẫn thì clone (nông) repo ghi trong MODELS vào thư mục tạm (repo riêng tư, máy phải có quyền đọc).
+Từ 27/12/2026 nguồn là hai repo anyeennnn-code/580vnx và anyeennnn-code/880btgplus (An Yênnn quyết định), thay cho
+hai repo của bitexedu.
+fx580vnx: mã ở thư mục emulator/, đóng gói bằng release-web.js của chính repo đó (cần Node.js) để giữ đúng nhãn phiên bản, rồi
 chép vào modules/calc/emu/<model>/ — bỏ sw.js, _headers, robots.txt, release.json vì
 trang chạy trong claude.ai, không dùng service worker và tệp cấu hình máy chủ.
 Commit nguồn ghi ở modules/calc/emu/<model>/NGUON.json.
 
-Cổng xuất dữ liệu (bridge.js của BITEX) mặc định tắt; chỉ trả lời trang có origin được khai báo lúc đóng gói:
-  BITEX_EXPORT_ORIGINS='https://<origin của trang Phòng Học Số>' python3 tools/emu_sync.py fx580vnx
-(build-release.js của BITEX đọc biến này; danh sách được ghi vào NGUON.json, mục exportOrigins).
+Cổng xuất dữ liệu (bridge.js) mặc định tắt; chỉ trả lời trang có origin được khai báo lúc đóng gói:
+  BITEX_EXPORT_ORIGINS='https://<origin của trang>' python3 tools/emu_sync.py fx580vnx
+(build-release.js của repo đọc biến này; danh sách được ghi vào NGUON.json, mục exportOrigins).
 
-fx880plus (repo bitexedu/emulator880PLUS) không có bước đóng gói: chép thẳng thư mục web/ của repo
+fx880plus (repo anyeennnn-code/880btgplus) không cần bước đóng gói: chép thẳng thư mục web/ của repo
 và điền BITEX_EXPORT_ORIGINS vào thẻ <meta name="bitex-export-origins"> của index.html.
 """
 import json, os, shutil, subprocess, sys, tempfile
 
-MODELS = {'fx580vnx': 'https://github.com/bitexedu/emulator580',
-          'fx880plus': 'https://github.com/bitexedu/emulator880PLUS'}
-# Cách lấy tệp: 'release' = node build-release.js; 'web' = chép thư mục web/ rồi điền origin vào thẻ meta.
+MODELS = {'fx580vnx': 'https://github.com/anyeennnn-code/580vnx',
+          'fx880plus': 'https://github.com/anyeennnn-code/880btgplus'}
+# Cách lấy tệp: 'release' = node release-web.js trong thư mục emulator/ (nhãn phiên bản lấy từ release-qa.json); 'web' = chép thư mục web/ rồi điền origin vào thẻ meta.
 PACK = {'fx580vnx': 'release', 'fx880plus': 'web'}
 SKIP = {'sw.js', '_headers', 'robots.txt', 'release.json', 'feedback-success.html'}
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -40,7 +42,7 @@ def main():
         out = os.path.join(src, 'web')
     else:
         out = os.path.join(tmp, 'out')
-        subprocess.run(['node', 'build-release.js', out], cwd=src, check=True)
+        subprocess.run(['node', 'release-web.js', out], cwd=os.path.join(src, 'emulator'), check=True)
     dst = os.path.join(HERE, '..', 'modules', 'calc', 'emu', model)
     if os.path.isdir(dst):
         shutil.rmtree(dst)

@@ -155,7 +155,7 @@ function initializeKeylog880(calculator) {
     if (!calculator.history.length) return;
     try {
       await navigator.clipboard.writeText(report().keys.map(({label})=>'['+label+']').join(' '));
-      showStatus('Đã chép ký hiệu. Có thể dán vào tài liệu hoặc phiếu góp ý.');
+      showStatus('Đã chép ký hiệu. Có thể dán vào tài liệu.');
     } catch (_) {
       showStatus('Trình duyệt không cho sao chép. Hãy tải PNG hoặc JSON.');
     }
@@ -176,7 +176,7 @@ function initializeKeylog880(calculator) {
       canvas.toBlob(blob=> {
         if (!blob) { showStatus(failure); return; }
         save(blob,snapshot.exportedAt,'png');
-        showStatus('Đã tạo ảnh PNG để gửi kèm phiếu góp ý.');
+        showStatus('Đã tạo ảnh PNG.');
       },'image/png');
     } catch (_) { showStatus(failure); }
   });
@@ -184,7 +184,7 @@ function initializeKeylog880(calculator) {
     if (!calculator.history.length) return;
     const snapshot=report();
     save(new Blob([JSON.stringify(snapshot,null,2)+'\n'],{type:'application/json'}),snapshot.exportedAt,'json');
-    showStatus('Đã tạo tệp JSON để gửi kèm phiếu góp ý.');
+    showStatus('Đã tạo tệp JSON.');
   });
   return {record() {
     total++;

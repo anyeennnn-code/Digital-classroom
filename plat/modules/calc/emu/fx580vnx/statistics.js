@@ -159,14 +159,14 @@ const IDENT = (v) => v;
 const COEF_AB = (A, B) => [A, B];
 // Một nghiệm của cx²+bx+(a−y)=0, sign = +1 (x̂₁) hoặc −1 (x̂₂).
 function statQuadRoot(v, y, sign) {
-  const disc = v.b * v.b - 4 * v.c * (v.a - y);
-  return (-v.b + sign * Math.sqrt(disc)) / (2 * v.c);
+  const disc = statCleanSum(v.b * v.b, -4 * v.c * statCleanSum(v.a, -y));
+  return statCleanSum(-v.b, sign * Math.sqrt(disc)) / (2 * v.c);
 }
 const STAT_REGRESSION_MODELS = {
   linear: {
     header: 'y=a+bx', tx: IDENT, ty: IDENT, fromCoef: COEF_AB,
-    yhat: (v, x) => v.a + v.b * x,
-    xhat: (v, y) => (y - v.a) / v.b
+    yhat: (v, x) => statCleanSum(v.a, v.b * x),
+    xhat: (v, y) => statCleanSum(y, -v.a) / v.b
   },
   log: {
     header: 'y=a+b·ln(x)', tx: Math.log, ty: IDENT, fromCoef: COEF_AB,
@@ -201,7 +201,7 @@ const STAT_REGRESSION_MODELS = {
   // hai nghiệm x̂₁ (+√) và x̂₂ (−√) — ĐÃ XÁC NHẬN 2026-08-28.
   quad: {
     header: 'y=a+bx+cx²', quadratic: true,
-    yhat: (v, x) => v.a + v.b * x + v.c * x * x,
+    yhat: (v, x) => statCleanSum(v.a, v.b * x, v.c * x * x),
     xhat1: (v, y) => statQuadRoot(v, y, 1),
     xhat2: (v, y) => statQuadRoot(v, y, -1)
   }
@@ -435,23 +435,26 @@ function statOrderValues(rows, coord) {
   };
 }
 
-// Tổng có trọng số f và các mômen của MỘT cột (x hoặc y). Phương sai tính
-// bằng tổng bình phương ĐỘ LỆCH, không dùng Σx²/n − x̄²: công thức kia trừ hai
-// số gần bằng nhau nên mất chính xác nặng khi số liệu lớn mà phân tán ít.
+// Tổng có trọng số f và các mômen của MỘT cột (x hoặc y).
+// [GE] Tính bằng phân số chính xác nên không mất chữ số khi số liệu lớn mà phân
+// tán ít, và ba giá trị cùng bằng 0.1 cho phương sai đúng 0.
 // Mẫu số n−1 dùng TỔNG TẦN SUẤT thật, kể cả khi nó là số lẻ — ĐÃ XÁC NHẬN
 // 2026-08-26: bảng (1,f0.5)(2,f1) có n=1.5 và s²x=0.6666666667.
-function statMoments(rows, n, key) {
-  let sum = 0;
-  rows.forEach((row) => { sum += row.f * row[key]; });
-  const mean = sum / n;
-  let sumSq = 0;
-  rows.forEach((row) => { sumSq += row.f * (row[key] - mean) * (row[key] - mean); });
-  const popVar = sumSq / n;
-  const sampVar = n > 1 ? sumSq / (n - 1) : null;
+function statMoments(rows, key) {
+  const n = statExactSum(rows.map((row) => [row.f]));
+  const sum = statExactSum(rows.map((row) => [row.f, row[key]]));
+  const sumSq = statExactSum(rows.map((row) => [row.f, row[key], row[key]]));
+  const used = rows.filter((row) => row.f > 0).map((row) => row[key]);
+  const low = Math.min(...used), high = Math.max(...used);
+  // Các giá trị chỉ lệch nhau ở vụn (0.3 và 0.1+0.2) thì coi là bằng nhau.
+  const dev2 = high - low <= STAT_NOISE * Math.max(Math.abs(low), Math.abs(high))
+    ? { num: 0n, den: 1n }
+    : fracSub(sumSq, fracDiv(fracMul(sum, sum), n));
+  const popVar = statFracNumber(fracDiv(dev2, n));
+  const freedom = fracSub(n, { num: 1n, den: 1n });
+  const sampVar = freedom.num > 0n ? statFracNumber(fracDiv(dev2, freedom)) : null;
   return {
-    sum,
-    mean,
-    dev2: sumSq,
+    mean: statFracNumber(fracDiv(sum, n)),
     popVar,
     popSd: Math.sqrt(popVar),
     sampVar,
@@ -463,6 +466,17 @@ function statMoments(rows, n, key) {
 // chỗ gọi và cho test một biến).
 function statNormalizeRows(data) {
   return data.map((row) => (typeof row === 'number' ? { x: row, y: 0, f: 1 } : row));
+}
+
+// [GE] Các tổng Σ của danh sách kết quả: 'xxy' là Σ f·x·x·y, '' là Σf. Cộng chính
+// xác để 0.1+0.2−0.3 ra 0; vụn từ số liệu cụt chữ số (1÷3) cũng về 0.
+function statRawSums(rows, spec) {
+  return Object.fromEntries(Object.entries(spec).map(([name, keys]) => {
+    const products = rows.map((row) => [row.f, ...Array.from(keys, (key) => row[key])]);
+    const sum = statFracNumber(statExactSum(products));
+    const largest = Math.max(...products.map((factors) => Math.abs(factors.reduce((p, v) => p * v, 1))));
+    return [name, Math.abs(sum) <= STAT_NOISE * largest ? 0 : sum];
+  }));
 }
 
 // Toàn bộ giá trị thống kê MỘT BIẾN của một bảng số liệu { x, f }.
@@ -483,14 +497,7 @@ function computeStatistics(data) {
     throw new EngineError('Math ERROR');
   }
   const rows = statNormalizeRows(data);
-  let n = 0;
-  let sumX = 0;
-  let sumX2 = 0;
-  rows.forEach((row) => {
-    n += row.f;
-    sumX += row.f * row.x;
-    sumX2 += row.f * row.x * row.x;
-  });
+  const { n, sumX, sumX2 } = statRawSums(rows, { n: '', sumX: 'x', sumX2: 'xx' });
   const order = statOrderValues(rows, 'x');
   if (n <= 0) {
     return {
@@ -499,7 +506,7 @@ function computeStatistics(data) {
       minX: order.min, maxX: order.max, q1: order.q1, med: order.med, q3: order.q3
     };
   }
-  const mx = statMoments(rows, n, 'x');
+  const mx = statMoments(rows, 'x');
   return {
     n,
     sumX,
@@ -517,42 +524,100 @@ function computeStatistics(data) {
   };
 }
 
-// Khớp đường thẳng từ các tổng độ lệch. Trả { A, B, r }:
+// [GE] Hai số triệt tiêu nhau tới dưới mức này (so với chính chúng) thì phần còn
+// lại chỉ là sai số dấu phẩy động, coi là 0. Máy giữ 15 chữ số nên không mất gì.
+const STAT_NOISE = 4e-15;
+
+function statCleanSum(...terms) {
+  const sum = terms.reduce((total, term) => total + term, 0);
+  return Math.abs(sum) <= STAT_NOISE * Math.max(...terms.map(Math.abs)) ? 0 : sum;
+}
+
+// [GE] Số thập phân thành nguyên × 10^mũ, không rút gọn (rút gọn từng bước làm bảng dài chậm).
+function statDecimal(value) {
+  const [coefficient, exponent = '0'] = String(value).split('e');
+  const [whole, decimals = ''] = coefficient.split('.');
+  return { digits: BigInt(whole + decimals), exponent: Number(exponent) - decimals.length };
+}
+
+// [GE] Σ của tích các số trong từng dòng, tính chính xác, trả về phân số.
+function statExactSum(products) {
+  const terms = products.map((factors) => factors.map(statDecimal).reduce((p, v) => (
+    { digits: p.digits * v.digits, exponent: p.exponent + v.exponent })));
+  const lowest = Math.min(0, ...terms.map((term) => term.exponent));
+  const total = terms.reduce((sum, term) => sum + term.digits * 10n ** BigInt(term.exponent - lowest), 0n);
+  return fracReduce({ num: total, den: 10n ** BigInt(-lowest) });
+}
+
+// [GE] Phân số BigInt → số thực qua 25 chữ số có nghĩa. Không dùng fracToNumber:
+// tử/mẫu của tổng bình phương có thể vượt 1e308 và ra NaN.
+function statFracNumber(f) {
+  const shift = 25 - (String(bigAbs(f.num)).length - String(f.den).length);
+  const digits = shift >= 0
+    ? f.num * 10n ** BigInt(shift) / f.den
+    : f.num / (f.den * 10n ** BigInt(-shift));
+  return Number(digits + 'e' + -shift);
+}
+
+// Khớp đường thẳng ty = A + B·tx có trọng số f. Trả { A, B, r }:
 //   B = Sxy/Sxx (slope), A = ȳ − B·x̄ (intercept), r = Sxy/√(Sxx·Syy).
+// [GE] Các tổng tính bằng phân số chính xác. Tính bằng số thực thì trung bình đã
+// lệch vụn, làm b=0 hiện thành 3.469446952×10⁻¹⁷ và ba x cùng bằng 0.1 không bị
+// nhận ra là trùng nhau.
 // Sxx = 0 (mọi x bằng nhau, kể cả n=1) → KHÔNG khớp được: trả cả ba null để
 // Regression Calc báo Math ERROR — ĐÃ XÁC NHẬN 2026-08-27 (n=1 và cùng x lỗi).
 // Syy = 0 (mọi y bằng nhau) → A, B vẫn có (B=0) nhưng r là 0/0: máy để r BỎ
 // TRỐNG chứ KHÔNG báo lỗi — ĐÃ XÁC NHẬN 2026-08-27 ((1,5)(3,5): a=5,b=0,r trống).
-function statLinearFit(Sxx, Sxy, Syy, meanX, meanY) {
-  if (!(Sxx > 0)) {
-    return { A: null, B: null, r: null };
+function statLinearFit(rows, tx, ty) {
+  const zero = { num: 0n, den: 1n };
+  let n = zero, Sx = zero, Sy = zero, Sx2 = zero, Sxy = zero, Sy2 = zero;
+  rows.forEach((row, i) => {
+    const f = roundedNumberFraction(row.f);
+    const x = roundedNumberFraction(tx[i]);
+    const y = roundedNumberFraction(ty[i]);
+    const fx = fracMul(f, x), fy = fracMul(f, y);
+    n = fracAdd(n, f);
+    Sx = fracAdd(Sx, fx);
+    Sy = fracAdd(Sy, fy);
+    Sx2 = fracAdd(Sx2, fracMul(fx, x));
+    Sxy = fracAdd(Sxy, fracMul(fx, y));
+    Sy2 = fracAdd(Sy2, fracMul(fy, y));
+  });
+  // n·Σ − Σ·Σ: tổng độ lệch nhân n, cùng hệ số ở cả ba nên triệt tiêu trong B và r.
+  const dxx = fracSub(fracMul(n, Sx2), fracMul(Sx, Sx));
+  const dxy = fracSub(fracMul(n, Sxy), fracMul(Sx, Sy));
+  const dyy = fracSub(fracMul(n, Sy2), fracMul(Sy, Sy));
+  if (fracIsZero(dxx)) return { A: null, B: null, r: null };
+
+  let r = null, slope = zero;
+  if (!fracIsZero(dyy)) {
+    const r2 = fracDiv(fracMul(dxy, dxy), fracMul(dxx, dyy));
+    r = Math.sqrt(statFracNumber(r2)) * (dxy.num < 0n ? -1 : 1);
+    // Dữ liệu nhập từ 1÷3… vốn đã cụt chữ số: tương quan cỡ này là vụn, không phải thật.
+    if (Math.abs(r) <= STAT_NOISE) r = 0;
+    else slope = fracDiv(dxy, dxx);
   }
-  const B = Sxy / Sxx;
-  const A = meanY - B * meanX;
-  const r = Syy > 0 ? Sxy / Math.sqrt(Sxx * Syy) : null;
-  return { A, B, r };
+  const meanY = fracDiv(Sy, n);
+  const intercept = fracSub(meanY, fracMul(slope, fracDiv(Sx, n)));
+  const A = statFracNumber(intercept);
+  return {
+    A: Math.abs(A) <= STAT_NOISE * Math.abs(statFracNumber(meanY)) ? 0 : A,
+    B: statFracNumber(slope),
+    r
+  };
 }
 
 // Hồi quy trên dữ liệu ĐÃ BIẾN ĐỔI theo `model`. Trả { a, b, r } hiển thị —
 // null cả ba khi có điểm biến đổi ra không hữu hạn (ln(≤0), 1/0) hoặc mọi
 // tx(x) bằng nhau. a, b suy từ intercept/slope qua model.fromCoef (có kiểu
 // lấy exp), nên hai kiểu exp/power cho a=exp(A) chứ không phải A.
-function statTransformedRegression(rows, n, model) {
+function statTransformedRegression(rows, model) {
   const tx = rows.map((row) => model.tx(row.x));
   const ty = rows.map((row) => model.ty(row.y));
   if (tx.some((v) => !Number.isFinite(v)) || ty.some((v) => !Number.isFinite(v))) {
     return { a: null, b: null, r: null };
   }
-  let sumTx = 0, sumTy = 0;
-  rows.forEach((row, i) => { sumTx += row.f * tx[i]; sumTy += row.f * ty[i]; });
-  const mtx = sumTx / n, mty = sumTy / n;
-  let Stt = 0, Sty = 0, Syy = 0;
-  rows.forEach((row, i) => {
-    Stt += row.f * (tx[i] - mtx) * (tx[i] - mtx);
-    Sty += row.f * (tx[i] - mtx) * (ty[i] - mty);
-    Syy += row.f * (ty[i] - mty) * (ty[i] - mty);
-  });
-  const fit = statLinearFit(Stt, Sty, Syy, mtx, mty);
+  const fit = statLinearFit(rows, tx, ty);
   if (fit.A === null) {
     return { a: null, b: null, r: null };
   }
@@ -560,28 +625,21 @@ function statTransformedRegression(rows, n, model) {
   return { a, b, r: fit.r };
 }
 
-// Giải hệ 3×3 M·[x0,x1,x2] = V bằng khử Gauss có chọn trụ. Trả mảng nghiệm,
-// hoặc null nếu ma trận suy biến.
+// Giải hệ 3×3 M·[x0,x1,x2] = V bằng khử Gauss trên phân số chính xác. Trả mảng
+// nghiệm (phân số), hoặc null nếu ma trận suy biến.
 function statSolve3x3(M, V) {
-  const a = [
-    [M[0][0], M[0][1], M[0][2], V[0]],
-    [M[1][0], M[1][1], M[1][2], V[1]],
-    [M[2][0], M[2][1], M[2][2], V[2]]
-  ];
+  const a = M.map((row, i) => [...row, V[i]]);
   for (let col = 0; col < 3; col++) {
-    let piv = col;
-    for (let r = col + 1; r < 3; r++) {
-      if (Math.abs(a[r][col]) > Math.abs(a[piv][col])) piv = r;
-    }
-    if (a[piv][col] === 0) return null;
-    if (piv !== col) { const t = a[piv]; a[piv] = a[col]; a[col] = t; }
+    const piv = a.findIndex((row, r) => r >= col && !fracIsZero(row[col]));
+    if (piv < 0) return null;
+    [a[piv], a[col]] = [a[col], a[piv]];
     for (let r = 0; r < 3; r++) {
       if (r === col) continue;
-      const factor = a[r][col] / a[col][col];
-      for (let k = col; k < 4; k++) a[r][k] -= factor * a[col][k];
+      const factor = fracDiv(a[r][col], a[col][col]);
+      for (let k = col; k < 4; k++) a[r][k] = fracSub(a[r][k], fracMul(factor, a[col][k]));
     }
   }
-  return [a[0][3] / a[0][0], a[1][3] / a[1][1], a[2][3] / a[2][2]];
+  return a.map((row, i) => fracDiv(row[3], row[i]));
 }
 
 // Hồi quy BẬC 2 y=a+bx+cx²: giải hệ chuẩn tắc 3×3 từ các tổng có trọng số f.
@@ -594,20 +652,23 @@ function statQuadraticRegression(rows) {
   if (distinctX.size < 3) {
     return { a: null, b: null, c: null };
   }
-  let n = 0, Sx = 0, Sx2 = 0, Sx3 = 0, Sx4 = 0, Sy = 0, Sxy = 0, Sx2y = 0;
-  used.forEach((row) => {
-    const x = row.x, y = row.y, f = row.f, x2 = x * x;
-    n += f; Sx += f * x; Sx2 += f * x2; Sx3 += f * x2 * x; Sx4 += f * x2 * x2;
-    Sy += f * y; Sxy += f * x * y; Sx2y += f * x2 * y;
-  });
+  const sum = (keys) => statExactSum(used.map((row) => [row.f, ...Array.from(keys, (key) => row[key])]));
+  const n = sum(''), Sx = sum('x'), Sx2 = sum('xx'), Sx3 = sum('xxx'), Sx4 = sum('xxxx');
   const sol = statSolve3x3(
     [[n, Sx, Sx2], [Sx, Sx2, Sx3], [Sx2, Sx3, Sx4]],
-    [Sy, Sxy, Sx2y]
+    [sum('y'), sum('xy'), sum('xxy')]
   );
   if (sol === null) {
     return { a: null, b: null, c: null };
   }
-  return { a: sol[0], b: sol[1], c: sol[2] };
+  // Hệ số mà phần đóng góp lớn nhất vào y vẫn chỉ cỡ vụn thì là 0 (số liệu 1÷3…).
+  const maxX = Math.max(...used.map((row) => Math.abs(row.x)));
+  const maxY = Math.max(...used.map((row) => Math.abs(row.y)));
+  const [a, b, c] = sol.map((coefficient, power) => {
+    const value = statFracNumber(coefficient);
+    return Math.abs(value) * Math.pow(maxX, power) <= STAT_NOISE * maxY ? 0 : value;
+  });
+  return { a, b, c };
 }
 
 // Toàn bộ giá trị thống kê HAI BIẾN + hồi quy của bảng { x, y, f }.
@@ -622,25 +683,13 @@ function computeTwoVariable(data, typeId) {
   }
   const rows = statNormalizeRows(data);
   const model = statRegressionModel(typeId);
-  let n = 0;
-  let sumX = 0, sumX2 = 0, sumX3 = 0, sumX4 = 0;
-  let sumY = 0, sumY2 = 0, sumXY = 0, sumX2Y = 0;
-  rows.forEach((row) => {
-    const x = row.x, y = row.y, f = row.f;
-    const x2 = x * x;
-    n += f;
-    sumX += f * x;
-    sumX2 += f * x2;
-    sumX3 += f * x2 * x;
-    sumX4 += f * x2 * x2;
-    sumY += f * y;
-    sumY2 += f * y * y;
-    sumXY += f * x * y;
-    sumX2Y += f * x2 * y;
+  const sums = statRawSums(rows, {
+    n: '', sumX: 'x', sumX2: 'xx', sumX3: 'xxx', sumX4: 'xxxx',
+    sumY: 'y', sumY2: 'yy', sumXY: 'xy', sumX2Y: 'xxy'
   });
+  const n = sums.n;
   const orderX = statOrderValues(rows, 'x');
   const orderY = statOrderValues(rows, 'y');
-  const sums = { n, sumX, sumX2, sumX3, sumX4, sumY, sumY2, sumXY, sumX2Y };
   const minmax = {
     minX: orderX.min, maxX: orderX.max, minY: orderY.min, maxY: orderY.max
   };
@@ -649,7 +698,7 @@ function computeTwoVariable(data, typeId) {
   // vào kết quả — nên bậc 2 có `c`, các kiểu kia có `r`.
   const reg = model.quadratic
     ? statQuadraticRegression(rows)
-    : (n <= 0 ? { a: null, b: null, r: null } : statTransformedRegression(rows, n, model));
+    : (n <= 0 ? { a: null, b: null, r: null } : statTransformedRegression(rows, model));
   // `_model` để statEstimate biết dùng công thức ước lượng nào cho x̂/ŷ.
   if (n <= 0) {
     return {
@@ -659,8 +708,8 @@ function computeTwoVariable(data, typeId) {
       ...reg
     };
   }
-  const mx = statMoments(rows, n, 'x');
-  const my = statMoments(rows, n, 'y');
+  const mx = statMoments(rows, 'x');
+  const my = statMoments(rows, 'y');
   return {
     ...sums,
     ...minmax,

@@ -110,4 +110,3 @@ CalculatorTouch.bindKeys(document, keypad, window);
 render();
 
 initializeMobile880();
-initializeOffline880();
