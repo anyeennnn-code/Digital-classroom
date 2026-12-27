@@ -33,7 +33,7 @@ function bind(canvas,h){ cv=canvas; H=h||{};
     const h=C.termAt(p[0],p[1]); if((h&&(!hover||h[0]!==hover[0]||h[1]!==hover[1]))||(!h&&hover)){ hover=h; draw(); } cv.style.cursor=h?'crosshair':C.itemAt(p[0],p[1])?'move':'default'; });
   cv.addEventListener('pointerup',e=>{ const s=C.S(), p=lpos(e);
     if(wiring){ const tm=C.termAt(p[0],p[1]); if(tm&&!(tm[0]===wiring.from[0]&&tm[1]===wiring.from[1])) C.connect(wiring.from,tm); else if(!tm) toast('Kéo dây từ một cực tới cực của thiết bị khác.'); wiring=null; hover=null; C.change(); return; }
-    if(drag){ const o=drag.o, moved=drag.moved; drag=null; if(moved){ C.run('placed',s,o); if(window.ART) ART.click(); C.change(); } else if(!C.isDone()){ if(C.run('tap',s,o,p[0]-o.x,p[1]-o.y)) C.change(); } } });
+    if(drag){ const o=drag.o, moved=drag.moved; drag=null; if(moved){ C.run('placed',s,o); C.FL(s,{k:'move',t:o.t,id:o.id}); if(window.ART) ART.click(); C.change(); } else if(!C.isDone()){ if(C.run('tap',s,o,p[0]-o.x,p[1]-o.y)){ C.FL(s,{k:'act',id:o.id,t:o.t,a:'tap',l:'Bấm vào '+lc(C.T(o.t).n)}); C.change(); } } } });
   cv.addEventListener('dblclick',e=>{ const p=lpos(e), o=C.itemAt(p[0],p[1]); if(o&&C.def(C.cur).dbl){ C.run('dbl',C.S(),o); C.change(); } });
   if(typeof ResizeObserver!=='undefined') new ResizeObserver(()=>draw()).observe(cv); }
 /* hình nhỏ của thiết bị cho kho dụng cụ, bóng kéo thả */

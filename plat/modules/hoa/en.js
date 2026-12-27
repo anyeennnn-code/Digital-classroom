@@ -477,3 +477,6 @@ I18N.add({
 });
 I18N.add({'Cân và cho vào bình định mức':'Weigh and transfer to the volumetric flask','Cân và cho vào cốc':'Weigh and transfer to the beaker','Đong và cho vào bình định mức':'Measure and transfer to the volumetric flask'});
 I18N.addP([[/^Tính lượng chất tan cần dùng \((.+), M = (\d+) g\/mol\):$/,'Calculate the amount of solute needed ($1, M = $2 g/mol):'],[/^Thêm nước cất đến vạch (\d+) mL, lắc đều:$/,'Add distilled water to the $1 mL mark and mix:'],[/^Sơ đồ pin: (.+)\. Electron đi từ anode sang cathode ở mạch ngoài\.( Hai điện cực giống nhau nên không có suất điện động\.)?$/,m=>'Cell diagram: '+m[1]+'. Electrons flow from the anode to the cathode in the outer circuit.'+(m[2]?' The two electrodes are identical, so there is no e.m.f.':'')]]);
+/* nhãn nút đổi theo trạng thái, trước đây chưa có bản dịch */
+I18N.add({'Thắp đèn':'Light the burner','Tắt đèn':'Turn off the burner'});
+I18N.add({'Xuất hiện kết tủa trắng: ion Mg²⁺ kết tủa dưới dạng MgCO₃.':'White precipitate: Mg²⁺ ions precipitate as MgCO₃.'});

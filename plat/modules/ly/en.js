@@ -864,3 +864,4 @@ I18N.add({
 });
 I18N.addP([[/^ở (.+): i = (.+)\.$/,'at $1: i = $2.']]);
 I18N.add({'KHTN 9 (STEM), Hóa học 12':'Science 9 (STEM), Chemistry 12'});
+I18N.add({'Cần ít nhất một dụng cụ đo hiệu điện thế hoặc cường độ dòng điện đã nối vào mạch.':'Connect at least one voltage or current meter to the circuit.'});

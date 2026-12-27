@@ -129,8 +129,8 @@
 .bside .kv b{font-family:var(--f-body);font-size:22px;font-weight:650;letter-spacing:-.02em}
 .bside .card h3::before{display:none}
 
-/* ===== Giai đoạn 4: thanh Quy trình, sự cố an toàn, báo cáo, kịch bản ===== */
-#v-stem #bdFlow,#v-mo-phong #bdFlow,#v-stem #bdReport,#v-mo-phong #bdReport,#v-stem #bdScen,#v-mo-phong #bdScen{display:none!important}
+/* ===== Giai đoạn 4: thanh Quy trình, sự cố an toàn ===== */
+#v-stem #bdFlow,#v-mo-phong #bdFlow{display:none!important}
 #bdMain{position:relative}
 .lflow{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .lflow[hidden]{display:none}
@@ -145,9 +145,13 @@
 .lf-tick{cursor:pointer;background:var(--surface);border:1.5px dashed var(--accent);color:var(--accent)}
 .lf-steps li.ok i{background:var(--good);color:#fff}
 .lf-steps li.bad{border-color:var(--bad)} .lf-steps li.bad i{background:var(--bad);color:#fff}
-.lf-steps li.now{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)} .lf-steps li.now i{background:var(--accent);color:#fff}
+.lf-steps li.now{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)} .lf-steps li.now i{background:var(--accent);color:var(--accent-ink)}
 .lf-plan{display:flex;flex-direction:column;gap:4px;font-size:13px} .lf-plan textarea{width:100%;resize:vertical}
 .lf-note{margin:0;font-size:12.5px}
+.lf-h{margin:2px 0 0;font-size:14px;font-weight:700;color:var(--title,var(--ink))}
+.lf-steps li .lf-n{font-weight:700;color:var(--accent);white-space:nowrap}
+.lf-kq{border-left:4px solid var(--good);background:var(--surface);border-radius:8px;padding:8px 12px}
+.lf-kq ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:1.45} .lf-kq li+li{margin-top:4px}
 .lf-gate{border:2px solid var(--accent);border-radius:8px;padding:8px 10px;background:var(--surface)} .lf-gate p{margin:4px 0 8px}
 .lf-ans{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13.5px} .lf-ans input{width:130px}
 .lf-vio{margin:0;padding-left:18px;color:var(--bad);font-size:13px} .lf-vio small{color:var(--muted)}
@@ -156,20 +160,8 @@
 .lrep-scrim{position:fixed;inset:0;z-index:60;background:rgba(10,18,32,.45);display:grid;place-items:center;padding:16px}
 .lrep{background:var(--surface);color:var(--ink);border-radius:12px;width:min(820px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
 .lrep-h{display:flex;align-items:center;justify-content:space-between;gap:8px} .lrep-h b{font-size:17px}
-.lrep-note{margin:0;padding:8px 10px;border-radius:8px;background:var(--accent-soft);color:var(--ink)}
-.lrep-f{display:flex;flex-wrap:wrap;gap:10px} .lrep-f label{display:flex;flex-direction:column;gap:3px;font-size:13px;flex:1 1 180px}
-.lrep-t{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:600} .lrep-t textarea{font-weight:400;width:100%;resize:vertical}
-.lrep-ck table{width:100%} .lrep-ck td.good{color:var(--good)} .lrep-ck td.bad{color:var(--bad)}
-.lrep-pv summary{cursor:pointer;font-weight:600} .lrep-doc{overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:6px;background:#fff}
 .lrep-b{justify-content:flex-end}
-.lks section{border-top:1px solid var(--line);padding-top:8px} .lks h4{margin:0 0 6px;font-size:14px}
-.lks-form{display:flex;flex-direction:column;gap:8px} .lks-form>label,.lks-gate label,.lks-ans label{display:flex;flex-direction:column;gap:3px;font-size:13px}
-.lks-form textarea,.lks-form input:not([type=checkbox]),.lks-form select{width:100%}
-.lks-form fieldset{border:1px solid var(--line);border-radius:8px;padding:6px 10px} .lks-form legend{font-size:13px;font-weight:600;padding:0 4px}
-.lks-allow{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:2px 10px;max-height:170px;overflow:auto;font-size:12.5px} .lks-allow label,.lks-row{display:flex!important;flex-direction:row!important;align-items:center;gap:6px}
-.lks-gate{display:grid;grid-template-columns:90px 1fr 1fr 110px;gap:6px;margin-bottom:6px} .lks-ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px}
-.lks-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px} .lks-list li{border:1px solid var(--line);border-radius:8px;padding:6px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px} .lks-list li span{color:var(--muted);font-size:12.5px} .lks-list .row{margin-left:auto}
-@media (max-width:640px){ .lks-gate{grid-template-columns:1fr 1fr} .lf-mode{margin-left:0} }
+@media (max-width:640px){ .lf-mode{margin-left:0} }
 .ptn-q{display:flex;flex-direction:column;gap:6px;font-size:13px}.ptn-q label{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.ptn-r span{flex:1 1 220px}.ptn-q b.good{color:var(--good)}.ptn-q b.bad{color:var(--bad)}.ptn-est label{font-size:13px}.ptn-est input{width:110px}
 /* giai đoạn 5: dòng thông số trong kho dụng cụ, ô Cận cảnh */
 .bitem .bspec{display:block;font-size:10.5px;line-height:1.25;color:var(--muted);font-weight:400;margin-top:1px}
@@ -192,7 +184,7 @@ html.gdm .lrep .btn{border-radius:999px;min-height:40px;padding:0 16px;font-size
 html.gdm .lrep .btn.pri{background:linear-gradient(#1C74C8,#0B5CA8);border-color:#0B5CA8;color:#fff;font-weight:600;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 4px 12px var(--sh)}
 html.gdm #main>.dm .gc-tools #bdDone.pri{background:#fff;color:#06335F}
 /* danh mục */
-html.gdm #main>.dm.dm-chon #bdWrap,html.gdm #main>.dm.dm-chon #bdScen,html.gdm #main>.dm.dm-chon #bdReport,html.gdm #main>.dm.dm-chon #bdDone,html.gdm #main>.dm.dm-chon #tnaHost,html.gdm #main>.dm #bdBench,html.gdm #main>.dm #bdSubj{display:none!important}
+html.gdm #main>.dm.dm-chon #bdWrap,html.gdm #main>.dm.dm-chon #bdDone,html.gdm #main>.dm.dm-chon #tnaHost,html.gdm #main>.dm #bdBench,html.gdm #main>.dm #bdSubj{display:none!important}
 /* bàn thí nghiệm */
 html.gdm #main>.dm .bwrap{gap:10px}
 html.gdm #main>.dm #bdYC{grid-column:1/-1;gap:5px;padding:9px 16px 11px;border:1.5px solid #E3A72B;border-radius:20px;background:linear-gradient(100deg,#FFF6D8,#FFE59B);color:#33240A;font-size:16px;box-shadow:inset 0 2px 0 #fff,0 8px 22px var(--sh)}
@@ -255,6 +247,9 @@ html.gdm .dm .lf-steps li{border-radius:999px;font-size:15px;padding:5px 14px 5p
 html.gdm .dm .lf-steps li i,html.gdm .dm .lf-tick{width:28px;height:28px;font-size:14px}
 html.gdm .dm .lf-steps li.now{background:var(--accent-soft);font-weight:600}
 html.gdm .dm .lf-steps li.ok i{background:#15803D}
+html.gdm .dm .lf-steps li.bad i{background:#B42318}
+html.gdm .dm .lf-h{font-size:16px;font-weight:600;margin:6px 0 0}
+html.gdm .dm .lf-kq{border-radius:14px;border-left-color:#15803D;padding:10px 14px} html.gdm .dm .lf-kq ul{font-size:15px}
 html.gdm .dm .lf-note{font-size:14px}
 html.gdm .dm .lf-gate{border-radius:16px}
 html.gdm .dm .lf-alarm{border-radius:18px;font-size:16px;background:#B42318;padding:12px 18px}
@@ -312,6 +307,8 @@ html.gdm .dm .bwrap>.bcatbox{order:3!important}
 html.gdm .dm .bwrap>#bdYC{order:0}
 html.gdm .dm .bitems{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+/* điện thoại: Quy trình (kho dụng cụ) nằm ngay dưới bàn, trước khung số liệu, để mở bài là thấy cần làm gì */
+@media(max-width:760px){ html.gdm .dm.dm-qt .bwrap>.bcatbox{order:1!important} html.gdm .dm.dm-qt .bwrap>#bdMain{order:0} html.gdm .dm.dm-qt .bwrap>#bdYC{order:-1} html.gdm .dm .bcatbox.flow{max-height:none} }
 /* tự lắp */
 html.gdm .dm #dmPk .gx-c svg{background:rgba(0,0,0,.22)}
 html.gdm .dm #dmPk .gx-s.gx-c{background:var(--c);border-color:#fff}
@@ -328,7 +325,7 @@ html.gdm .dm #dmEmpty{display:none;flex-direction:column;align-items:center;just
 html.gdm .dm #dmEmpty b{font-size:20px;font-weight:600}
 html.gdm .dm #dmEmpty>*{background:var(--raise);padding:2px 12px;border-radius:8px}
 html.gdm #main>.dm.dm-trong #dmEmpty{display:flex}
-html.gdm #main>.dm.dm-trong #bdCv,html.gdm #main>.dm.dm-trong .btool,html.gdm #main>.dm.dm-trong .bhelp,html.gdm #main>.dm.dm-trong .bside,html.gdm #main>.dm.dm-trong #bdYC,html.gdm #main>.dm.dm-trong #bdLeft,html.gdm #main>.dm.dm-trong #bdQ,html.gdm #main>.dm.dm-trong #bdScen,html.gdm #main>.dm.dm-trong #bdReport,html.gdm #main>.dm.dm-trong #bdDone{display:none!important}
+html.gdm #main>.dm.dm-trong #bdCv,html.gdm #main>.dm.dm-trong .btool,html.gdm #main>.dm.dm-trong .bhelp,html.gdm #main>.dm.dm-trong .bside,html.gdm #main>.dm.dm-trong #bdYC,html.gdm #main>.dm.dm-trong #bdLeft,html.gdm #main>.dm.dm-trong #bdQ,html.gdm #main>.dm.dm-trong #bdDone{display:none!important}
 @media(min-width:901px){
 html.gdm #main>.dm.dm-trong .bwrap>#bdMain{grid-column:2/-1!important}
 html.gdm #main>.dm.dm-trong.dm2 .bwrap>#bdMain{grid-column:1/-1!important}
@@ -415,21 +412,6 @@ html.gdm .lrep:has(>.lrep-h){padding-top:0}
 html.gdm .lrep>.lrep-h{position:sticky;top:0;z-index:3;margin:0 -18px;padding:12px 18px;background:var(--surface);border-bottom:1px solid var(--line)}
 html.gdm .lrep>.lrep-h b{font-size:20px;font-weight:600}
 html.gdm .lrep>.lrep-h .btn[data-x]{background:var(--do);border-color:#BE1B1B;color:#fff;font-weight:600}
-html.gdm .lks section{border-top:0;padding:0 0 6px} html.gdm .lks section+section{border-top:1px solid var(--line);padding-top:14px}
-html.gdm .lks h4{font-size:17px;font-weight:600;margin:0 0 10px}
-html.gdm .lks-form{gap:14px}
-html.gdm .lks-form>label,html.gdm .lks-gate label,html.gdm .lks-ans label{font-size:15px;font-weight:500;gap:6px}
-html.gdm .lks-form fieldset{border:0;border-radius:18px;background:var(--panel);padding:12px 14px 14px;margin:0;min-width:0}
-html.gdm .lks-form legend{float:left;width:100%;font-size:15px;font-weight:600;padding:0;margin:0 0 10px} html.gdm .lks-form legend+*{clear:both}
-html.gdm .lks-form .gx-b,html.gdm .lks-form input:not([type=checkbox]){min-height:44px;height:44px;width:100%;box-sizing:border-box}
-html.gdm .lks-form textarea{line-height:1.5}
-html.gdm .lks-allow{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 14px;max-height:240px;font-size:15px}
-html.gdm .lks-allow label{gap:10px!important;align-items:center!important;min-height:44px;line-height:1.3;font-weight:400}
-html.gdm .lks-allow input[type=checkbox]{flex:none;width:22px;height:22px;margin:0;accent-color:#0B5CA8}
-html.gdm .lks-form .lks-row{gap:12px!important;align-items:center!important;min-height:44px}
-html.gdm .lks-gate{grid-template-columns:110px minmax(0,1fr) minmax(0,1fr) 110px;gap:10px;align-items:end;margin-bottom:12px}
-html.gdm .lks-ans{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px} html.gdm .lks-ans .lks-row{grid-column:1/-1}
-@media (max-width:640px){ html.gdm .lks-gate,html.gdm .lks-ans{grid-template-columns:repeat(2,minmax(0,1fr))} html.gdm .lks-allow{grid-template-columns:1fr} html.gdm .lks-form .row{display:grid} }
 </style>
 <!-- Bàn thí nghiệm dùng chung (lõi labcore): nằm ở đây khi không phân hệ nào gắn; Thí nghiệm ảo gắn vào #tnaHost, STEM vào #stemShop, Mô phỏng (bài cũ) vào #mpHost -->
 <div id="labHome" hidden>

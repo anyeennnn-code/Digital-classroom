@@ -102,7 +102,7 @@ function color(o){ const c=o.c, v=c.__vol||0; if(v<=0.01) return null; const p=p
   if(c.KMnO4>0&&isWet(o)) return ['#8E2C9A',.8,'tím'];
   if(best) return [best.col,Math.min(.8,.25+bw*1.5),best.cn||{'#3D8BD9':'xanh lam','#C9892B':'vàng nâu','#A9CF8F':'lục nhạt','#3FA7A0':'xanh lục','#B5651D':'vàng nâu'}[best.col]||'có màu'];
   return ['rgba(170,205,235,1)',.35,'không màu']; }
-function heated(s,o){ const a=(window.V3?o.rot||0:0)*Math.PI/180, h=T[o.t].h/2, ex=o.x-Math.sin(a)*h, ey=o.y+Math.cos(a)*h+Math.abs(Math.sin(a))*17; /* đáy dụng cụ, kể cả khi đặt nghiêng */ return s.items.some(l=>l.t==='lamp'&&l.p.lit&&l.bench===o.bench&&Math.abs(l.x-ex)<50&&(l.y-35)-ey<70&&(l.y-35)-ey>-30); }
+function heated(s,o){ const a=(window.V3?o.rot||0:0)*Math.PI/180, h=T[o.t].h/2, ex=o.x-Math.sin(a)*h, ey=o.y+Math.cos(a)*h+Math.abs(Math.sin(a))*17; /* đáy dụng cụ, kể cả khi đặt nghiêng */ return s.items.some(l=>l.t==='lamp'&&l.p.lit&&l.bench===o.bench&&Math.abs(l.x-ex)<50&&(l.y-35)-ey<=75&&(l.y-35)-ey>-30); }
 function react(s,o,heat){ const c=o.c, fx=s.x.fx[o.id]||(s.x.fx[o.id]={}); let any=false, guard=0;
   for(let again=true;again&&guard<40;guard++){ again=false;
     for(const rx of RX){ const [r,p,g,obs,eq,opt]=rx, op=opt||{}; if(op.heat&&!heat) continue; if(op.w&&!isWet(o)) continue; if(op.dry&&isWet(o)) continue;
