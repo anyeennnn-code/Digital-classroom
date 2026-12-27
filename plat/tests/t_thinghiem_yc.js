@@ -75,8 +75,8 @@ const check = (name, pass, detail = '') => { results.push(pass); console.log(`${
   check('Định luật Hooke: có bài riêng ở bàn Cơ học', await p.evaluate(() => BENCH.S().bench === 'co' && BENCH.S().items.some((x) => x.t === 'hooke')));
   await p.evaluate(() => document.querySelector('#bdSubj [data-k=hoa]').click()); await open('hoa', 'Nước cứng');
   check('Hóa – Nước cứng: có thuốc thử nước cứng tạm thời, vĩnh cửu, xà phòng', await p.evaluate(() => ['hardT', 'hardP', 'soap'].every((k) => BENCH.def('hoa').T[k])));
-  await open('hoa', 'amoniac');
-  check('Hóa – Tính chất của amoniac: mở được, có dung dịch NH₃', await p.evaluate(() => BENCH.S().items.some((o) => o.c && o.c.NH3)));
+  await open('hoa', 'ammonia');
+  check('Hóa – Tính chất của ammonia: mở được, có dung dịch NH₃', await p.evaluate(() => BENCH.S().items.some((o) => o.c && o.c.NH3)));
   // ===== 3 bài bổ sung (phiên bản 38) =====
   const out = () => p.evaluate(() => document.getElementById('bdOut').innerText);
   await open('hoa', 'Pha chế dung dịch theo nồng độ');

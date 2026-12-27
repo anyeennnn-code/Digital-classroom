@@ -23,7 +23,7 @@ H.insertAdjacentHTML('beforeend',nut('thoat','Thoát','<path d="M14 4h5v16h-5M4 
 const B=k=>$q(H,'[data-dm='+k+']'), keu=GD.GL.bind(TL);
 /* ---- danh sách bài ---- */
 const I=[]; OR.forEach(m=>(C.def(m).templates||[]).forEach(t=>{ const y=C.ycOf(m,t[0])||{}, lop=String(y.c||'').split(';').map(x=>x.split(' – ')[0].trim()).filter(Boolean).sort((a,b)=>(+(a.match(/\d+/)||[99])[0])-(+(b.match(/\d+/)||[99])[0])).join(', '), g=[...new Set((lop.match(/\d+/g)||[]).map(Number))].sort((a,b)=>a-b);
-  if(C.isMP(m,{k:'tpl',n:t[0]})) return; I.push({m:m,n:t[0],y:y,f:{m:m,g:g,t:m+'.'+(t[2]||'')},tags:[[M[m][0],M[m][1]],[lop]]}); }));
+  if(C.isMP(m,{k:'tpl',n:t[0]})) return; I.push({m:m,n:t[0],cu:C.tenGoc(t[0]),y:y,f:{m:m,g:g,t:m+'.'+(t[2]||'')},tags:[[M[m][0],M[m][1]],[lop]]}); }));
 function chu(){ I.forEach(x=>{ const t=(x.y.y||[])[0]||x.y.m||''; if(en()){ x.yb=''; x.yc=I18N.t(t); } else { const p=U.tachYC(t); x.yb=p[0]; x.yc=p[1]; } }); } chu();
 const L=THE.luoi({id:o.v,host:$(o.host),items:I,unit:'bài',ql:'Tìm bài',qp:o.vd,
   fl:[{k:'m',l:'Môn',all:'Tất cả các môn',opts:()=>OR.map(m=>({v:m,l:M[m][0],c:M[m][1]})),on:S=>{ if(S.t.split('.')[0]!==S.m) S.t=''; }},

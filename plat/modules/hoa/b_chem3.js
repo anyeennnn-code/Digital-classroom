@@ -37,6 +37,6 @@ const A=(s,t,x,y,p)=>BENCH.addItem(s,t,x,y,p);
 const vessel=(s,t,x,y,c)=>{ const o=A(s,t,x,y); o.p.mult=1; Object.assign(o.c,c); return o; };
 D.templates.push(
  ['Nước cứng và cách làm mềm nước cứng',s=>{ s.bench='pu'; vessel(s,'beaker',250,390,{__vol:20,CaHCO32:0.4,MgHCO32:0.1}); vessel(s,'beaker',470,390,{__vol:20,CaHCO32:0.4,MgHCO32:0.1}); vessel(s,'beaker',690,390,{__vol:20,CaCl2:0.4,MgSO4:0.1}); A(s,'lamp',470,540); },'pu'],
- ['Tính chất của amoniac',s=>{ s.bench='pu'; A(s,'rack',260,470); vessel(s,'tube',220,360,{__vol:3,NH4Cl:2}); vessel(s,'tube',300,360,{__vol:3,NH3:2}); vessel(s,'beaker',560,390,{__vol:10,NH3:4}); A(s,'lamp',220,540); },'pu']
+ ['Tính chất của ammonia',s=>{ s.bench='pu'; A(s,'rack',260,470); vessel(s,'tube',220,360,{__vol:3,NH4Cl:2}); vessel(s,'tube',300,360,{__vol:3,NH3:2}); vessel(s,'beaker',560,390,{__vol:10,NH3:4}); A(s,'lamp',220,540); },'pu']
 );
 })();

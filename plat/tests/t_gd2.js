@@ -65,7 +65,7 @@ const URL = 'file://' + path.resolve('dist/index.html');
   check('2.4 Enzyme: không báo “tinh bột đã bị thủy phân” trước khi nhỏ lugol', !/thủy phân gần hết/.test(r), r.slice(0, 300));
 
   // ---- 2.8 thứ tự, lượng ----
-  await open('hoa', 'Nhận biết axit, bazơ bằng chất chỉ thị'); await p.waitForTimeout(300);
+  await open('hoa', 'Nhận biết acid, base bằng chất chỉ thị'); await p.waitForTimeout(300);
   r = await p.evaluate(() => { const s = BENCH.S(), o = s.items.find((x) => x.t === 'tube'), d = BENCH.def('hoa'); s.sel = o.id; d.act(s, o, 'mg'); BENCH.change(true);
     const acts = d.actions(o).map((a) => a[1]); d.drop(s, 'pp', o); d.drop(s, 'pp', o); d.act(s, o, 'm1'); d.drop(s, 'NaOH', o); return { acts, log: s.log.map((l) => l.m).filter((m) => /^Lần /.test(m)).reverse() }; });
   check('2.8 Hóa học: chọn lượng mỗi lần (1 giọt / lượng chuẩn / ×5); nhật kí ghi đúng thứ tự “Lần 1, 2, 3” và lượng', r.acts.includes('Mỗi lần 1 giọt ✓') && /^Lần 1: .*1 giọt, 0,05 mL/.test(r.log[0]) && /^Lần 2: .*1 giọt/.test(r.log[1]) && /^Lần 3: thêm .*NaOH.* mL/.test(r.log[2]), JSON.stringify(r));

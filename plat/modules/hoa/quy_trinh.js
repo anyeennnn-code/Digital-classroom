@@ -1,7 +1,7 @@
 /* ===== Quy trình của các bài Hóa học dựng sẵn: cách thực hiện và kết quả cần ghi nhận (LABFLOW.quyTrinh, cách viết ghi ở labcore/flow.js) =====
    Chữ trong { } là tên nút, thông số, hóa chất trên trang (kiểm thử t_quytrinh.js kiểm tra có thật). Không nêu trước hiện tượng, đáp án. */
 if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
-# Kẽm tác dụng với axit, thử khí bằng que đóm
+# Kẽm tác dụng với acid, thử khí bằng que đóm
 - Đeo kính bảo hộ || Put on safety goggles || ppe
 - Mở thẻ Hóa chất, thả {Viên kẽm} vào ống nghiệm đang chứa dung dịch HCl || Open the Chemicals tab and drop {Viên kẽm} into the test tube holding HCl solution || d:Zn
 - Quan sát viên kẽm và dung dịch trong khoảng 10 giây || Watch the zinc and the solution for about 10 seconds
@@ -11,7 +11,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 = Hiện tượng ở viên kẽm và trong dung dịch || What happens to the zinc and in the solution
 = Hiện tượng khi đưa que đóm đang cháy tới miệng ống, tên khí thoát ra || What happens to the burning splint, and the name of the gas
 = Kim loại nào tác dụng với dung dịch HCl, kim loại nào không || Which metals react with HCl solution and which do not
-# Nhận biết axit, bazơ bằng chất chỉ thị
+# Nhận biết acid, base bằng chất chỉ thị
 - Đeo kính bảo hộ || Put on safety goggles || ppe
 - Ba ống nghiệm chứa lần lượt HCl, NaOH, NaCl: thả {Quỳ tím} vào từng ống || The three tubes hold HCl, NaOH and NaCl: drop {Quỳ tím} into each || d:quy*3
 - Ghi màu quỳ tím ở từng ống || Note the litmus colour in each tube
@@ -30,6 +30,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 = Trạng thái, màu của chất tạo thành khi cho NaOH vào CuSO₄ || State and colour of the product when NaOH is added to CuSO₄
 = Màu của chất rắn sau khi đun nóng || Colour of the solid after heating
 # Đinh sắt trong dung dịch CuSO₄
+- Đeo kính bảo hộ || Put on safety goggles || ppe
 - Ghi màu ban đầu của dung dịch CuSO₄ và của đinh sắt || Note the initial colours of the CuSO₄ solution and the iron nail
 - Thả {Đinh sắt} vào cốc đựng dung dịch CuSO₄ || Drop {Đinh sắt} into the beaker of CuSO₄ solution || d:Fe
 - Quan sát bề mặt đinh sắt và màu dung dịch || Observe the surface of the nail and the colour of the solution
@@ -38,7 +39,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 = Màu của lớp chất rắn bám trên đinh sắt || Colour of the solid deposited on the nail
 = Màu của dung dịch trước và sau phản ứng || Colour of the solution before and after the reaction
 = Số mol các chất còn lại (mmol): đọc ở khung kết quả || Amounts of substance remaining (mmol): read in the results panel
-# Nhiệt phân thuốc tím (điều chế oxi)
+# Nhiệt phân thuốc tím (điều chế oxygen)
 - Đeo kính bảo hộ || Put on safety goggles || ppe
 - Quan sát bộ dụng cụ: ống nghiệm chứa KMnO₄ rắn đặt hơi chúc miệng xuống, bộ thu khí bằng cách đẩy nước || Look at the apparatus: a tube of solid KMnO₄ tilted slightly mouth-down and a water-displacement gas collector
 - Bấm vào đèn cồn, chọn {Thắp đèn} để đun ống nghiệm || Select the burner and choose {Thắp đèn} to heat the tube || lit
@@ -68,7 +69,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 # Tính háo nước của H₂SO₄ đặc với đường
 - Đeo kính bảo hộ || Put on safety goggles || ppe
 - Ghi màu, trạng thái của đường trong cốc || Note the colour and state of the sugar in the beaker
-- Thả {H₂SO₄ đặc} vào cốc đựng đường || Add {H₂SO₄ đặc} to the beaker of sugar || d:H2SO4d
+- Rót từ từ {H₂SO₄ đặc} vào cốc đựng đường || Slowly pour {H₂SO₄ đặc} into the beaker of sugar || d:H2SO4d
 - Quan sát màu, thể tích của chất rắn và khí thoát ra || Observe the colour and volume of the solid and any gas released
 - Giải thích hiện tượng, nêu quy tắc an toàn khi dùng H₂SO₄ đặc || Explain what happens and state the safety rules for concentrated H₂SO₄
 = Màu của đường thay đổi theo thời gian || How the colour of the sugar changes with time
@@ -91,6 +92,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 = Màu của phenolphthalein trong dung dịch thu được || Phenolphthalein colour in the resulting solutions
 = Thứ tự hoạt động hóa học của ba kim loại || Order of reactivity of the three metals
 # Nhận biết ion kim loại qua màu ngọn lửa
+- Đeo kính bảo hộ || Put on safety goggles || ppe
 - Quan sát màu ngọn lửa ở bốn đèn đốt muối LiCl, NaCl, KCl, BaCl₂ || Observe the flame colours of the four burners with LiCl, NaCl, KCl and BaCl₂
 - Bấm vào một đèn, đổi {Dung dịch muối trên dây} sang CaCl₂, SrCl₂, CuCl₂ và quan sát || Select a burner, change {Dung dịch muối trên dây} to CaCl₂, SrCl₂ and CuCl₂, and observe || p:flame.salt
 - Lập bảng: ion kim loại – màu ngọn lửa || Make a table of metal ion against flame colour
@@ -110,7 +112,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 - Giải thích vai trò của phèn chua trong xử lí nước || Explain the role of alum in water treatment
 = Độ trong của nước ở cốc có phèn và cốc đối chứng || Clarity of the water with alum and in the control
 = Chất lắng ở đáy cốc: có hay không, màu gì || Sediment at the bottom: present or not, and its colour
-# Etilen, axetilen làm mất màu nước brom và thuốc tím
+# Ethylene, acetylene làm mất màu nước bromine và thuốc tím
 - Đeo kính bảo hộ || Put on safety goggles || ppe
 - Bốn ống nghiệm chứa lần lượt nước bromine, thuốc tím, nước bromine với hexane, thuốc thử Tollens: ghi màu ban đầu || The four tubes hold bromine water, permanganate, bromine water with hexane, and Tollens' reagent: note the initial colours
 - Sục {Khí ethylene (sục vào)} vào ống nước bromine và ống thuốc tím || Bubble {Khí ethylene (sục vào)} into the bromine water and permanganate tubes || d:C2H4*2
@@ -121,7 +123,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 = Màu nước bromine và thuốc tím trước và sau khi sục ethylene, acetylene || Colour of bromine water and permanganate before and after ethylene and acetylene
 = Hexane có làm mất màu nước bromine ở nhiệt độ thường hay không || Whether hexane decolourises bromine water at room temperature
 = Hiện tượng khi sục acetylene vào thuốc thử Tollens || What happens when acetylene is bubbled into Tollens' reagent
-# Glixerol tác dụng với Cu(OH)₂
+# Glycerol tác dụng với Cu(OH)₂
 - Đeo kính bảo hộ || Put on safety goggles || ppe
 - Hai ống nghiệm đều chứa Cu(OH)₂: ghi màu, trạng thái ban đầu || Both tubes hold Cu(OH)₂: note its initial colour and state
 - Nhỏ {Glycerol} vào ống thứ nhất || Add {Glycerol} to the first tube || d:Gly
@@ -129,7 +131,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 - So sánh hai ống, giải thích dựa vào số nhóm OH của hai alcohol || Compare the tubes and explain using the number of OH groups in each alcohol
 = Kết tủa Cu(OH)₂ còn hay tan ở từng ống || Whether the Cu(OH)₂ precipitate remains or dissolves in each tube
 = Màu của dung dịch thu được với glycerol và với ethanol || Colour of the solution with glycerol and with ethanol
-# Phản ứng tráng bạc của anđehit, glucozơ
+# Phản ứng tráng bạc của aldehyde, glucose
 - Đeo kính bảo hộ || Put on safety goggles || ppe
 - Hai ống nghiệm đều chứa thuốc thử Tollens: nhỏ {Dung dịch acetaldehyde} vào ống thứ nhất || Both tubes hold Tollens' reagent: add {Dung dịch acetaldehyde} to the first || d:CH3CHO
 - Nhỏ {Dung dịch glucose} vào ống thứ hai || Add {Dung dịch glucose} to the second || d:Glu
@@ -138,7 +140,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 - Quan sát thành trong của hai ống nghiệm || Observe the inner walls of both tubes
 = Hiện tượng trên thành ống nghiệm chứa acetaldehyde và ống chứa glucose || What appears on the walls of the acetaldehyde and glucose tubes
 = Nhóm chức gây ra phản ứng tráng bạc || Functional group responsible for the silver mirror test
-# Phản ứng iodoform của axeton
+# Phản ứng iodoform của acetone
 - Đeo kính bảo hộ || Put on safety goggles || ppe
 - Ống nghiệm đã có acetone và dung dịch NaOH: ghi màu ban đầu || The tube already holds acetone and NaOH solution: note its initial colour
 - Nhỏ {Dung dịch iodine} vào ống nghiệm || Add {Dung dịch iodine} to the tube || d:I2
@@ -146,15 +148,16 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 - Nêu dạng nhóm chức mà phản ứng này nhận biết || State which type of group this reaction identifies
 = Màu, trạng thái của chất tạo thành || Colour and state of the product
 = Nhóm nguyên tử trong phân tử acetone gây ra phản ứng || Group of atoms in acetone responsible for the reaction
-# Điều chế etyl axetat
+# Điều chế ethyl acetate
 - Đeo kính bảo hộ || Put on safety goggles || ppe
 - Ống nghiệm đã có acetic acid và ethanol: thả {H₂SO₄ đặc} vào || The tube already holds acetic acid and ethanol: add {H₂SO₄ đặc} || d:H2SO4d
 - Bấm vào đèn cồn, chọn {Thắp đèn} để đun nóng hỗn hợp || Select the burner and choose {Thắp đèn} to heat the mixture || lit
-- Quan sát sự tách lớp và mùi của sản phẩm (đọc ở nhật kí thí nghiệm) || Observe the layers and the smell of the product (see the experiment log)
-- Viết phương trình hóa học, nêu vai trò của H₂SO₄ đặc || Write the equation and state the role of concentrated H₂SO₄
+- Đọc mùi của sản phẩm ở nhật kí thí nghiệm || Read the smell of the product in the experiment log
+- Tắt đèn, để nguội, thả {Dung dịch NaCl bão hòa} vào ống nghiệm và quan sát sự tách lớp || Turn off the burner, let it cool, add {Dung dịch NaCl bão hòa} to the tube and observe the layers || d:NaClbh
+- Viết phương trình hóa học, nêu vai trò của H₂SO₄ đặc và của NaCl bão hòa || Write the equation and state the roles of concentrated H₂SO₄ and saturated NaCl
 = Số lớp chất lỏng sau phản ứng và vị trí của lớp sản phẩm || Number of liquid layers after the reaction and position of the product layer
 = Mùi của sản phẩm || Smell of the product
-# Phenol tác dụng với nước brom và NaOH
+# Phenol tác dụng với nước bromine và NaOH
 - Đeo kính bảo hộ || Put on safety goggles || ppe
 - Hai ống nghiệm đều chứa dung dịch phenol: ghi trạng thái ban đầu || Both tubes hold phenol solution: note its initial state
 - Nhỏ {Nước bromine} vào ống thứ nhất || Add {Nước bromine} to the first tube || d:Br2w
@@ -171,7 +174,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 - Viết phương trình hóa học, nêu vai trò của NaCl bão hòa || Write the equation and state the role of saturated NaCl
 = Số lớp chất lỏng trước và sau khi đun || Number of liquid layers before and after heating
 = Hiện tượng khi thêm dung dịch NaCl bão hòa || What happens when saturated NaCl solution is added
-# Glucozơ và saccarozơ với Cu(OH)₂
+# Glucose và saccharose với Cu(OH)₂
 - Đeo kính bảo hộ || Put on safety goggles || ppe
 - Hai ống nghiệm đều chứa Cu(OH)₂: nhỏ {Dung dịch glucose} vào ống thứ nhất || Both tubes hold Cu(OH)₂: add {Dung dịch glucose} to the first || d:Glu
 - Nhỏ {Dung dịch saccharose} vào ống thứ hai || Add {Dung dịch saccharose} to the second || d:Sac
@@ -188,7 +191,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 = Màu ở ống có NaOH và CuSO₄ (phản ứng biuret) || Colour in the tube with NaOH and CuSO₄ (biuret test)
 = Hiện tượng ở ống có HNO₃ đặc || What happens in the tube with concentrated HNO₃
 = Trạng thái của lòng trắng trứng sau khi đun nóng || State of the egg white after heating
-# Tính bazơ của metylamin, phản ứng của anilin
+# Tính base của methylamine, phản ứng của aniline
 - Đeo kính bảo hộ || Put on safety goggles || ppe
 - Ống thứ nhất chứa methylamine, ống thứ hai chứa aniline: thả {Quỳ tím} vào cả hai || The first tube holds methylamine, the second aniline: drop {Quỳ tím} into both || d:quy*2
 - So sánh màu quỳ tím ở hai ống || Compare the litmus colour in both tubes
@@ -199,6 +202,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 = Hiện tượng khi nhỏ nước bromine vào aniline || What happens when bromine water is added to aniline
 = Hiện tượng khi nhỏ FeCl₃ vào methylamine || What happens when FeCl₃ is added to methylamine
 # Chưng cất rượu 40°
+- Đeo kính bảo hộ || Put on safety goggles || ppe
 - Quan sát bộ chưng cất: bình cầu, nhiệt kế, ống sinh hàn, ống hứng || Look at the apparatus: flask, thermometer, condenser and receiver
 - Bấm {Bật đèn đun}, theo dõi nhiệt độ hơi ở cổ bình || Press {Bật đèn đun} and watch the vapour temperature at the neck || b:dsOn
 - Khi có chất lỏng ngưng tụ, đọc nhiệt độ và thể tích đã hứng || When liquid condenses, read the temperature and the volume collected
@@ -207,7 +211,8 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 = Nhiệt độ hơi khi chất lỏng bắt đầu ngưng tụ và khi kết thúc (°C) || Vapour temperature when condensation starts and at the end (°C)
 = Thể tích chất lỏng hứng được (mL) || Volume of distillate (mL)
 = Hàm lượng ethanol trong phần cất (%) so với hỗn hợp đầu || Ethanol content of the distillate (%) compared with the starting mixture
-# Chiết iot bằng hexan
+# Chiết iodine bằng hexane
+- Đeo kính bảo hộ || Put on safety goggles || ppe
 - Phễu bên trái chứa nước iodine và hexane: ghi màu của từng lớp || The left funnel holds iodine water and hexane: note the colour of each layer
 - Bấm {Lắc đều} để trộn hai lớp || Press {Lắc đều} to mix the layers || l:Lắc đều
 - Bấm {Để yên}, chờ tách lớp, ghi màu của lớp trên và lớp dưới || Press {Để yên}, wait for the layers to separate and note the colours of the upper and lower layers || l:Để yên
@@ -231,7 +236,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 = Thể tích dung dịch NaOH đã dùng ở mỗi lần V (mL): số chỉ burette || Volume of NaOH used each time V (mL): burette reading
 = Thể tích trung bình của ít nhất 3 lần (mL) || Average volume of at least 3 titrations (mL)
 = Nồng độ dung dịch HCl (M) tính được || Calculated concentration of the HCl solution (M)
-# Chuẩn độ axit yếu CH₃COOH
+# Chuẩn độ acid yếu CH₃COOH (mở rộng)
 - Đeo kính bảo hộ || Put on safety goggles || ppe
 - Bấm vào burette, chọn {Tráng burette bằng dung dịch chuẩn} rồi {Nạp dung dịch, đuổi bọt khí, chỉnh vạch 0} || Select the burette, choose {Tráng burette bằng dung dịch chuẩn}, then {Nạp dung dịch, đuổi bọt khí, chỉnh vạch 0} || a:rinse&a:fill
 - Đọc pH ban đầu, bấm {+1 mL} từng lần và ghi pH sau mỗi lần || Read the initial pH, press {+1 mL} repeatedly and note the pH each time || V
@@ -258,6 +263,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 = Giá trị pH của từng mẫu: số chỉ máy đo pH || pH of each sample: pH meter reading
 = Môi trường của từng mẫu: acid, gần trung tính hay base || Whether each sample is acidic, nearly neutral or basic
 # Yếu tố ảnh hưởng đến tốc độ phản ứng
+- Đeo kính bảo hộ || Put on safety goggles || ppe
 - Bấm {Bắt đầu đo} với đá vôi dạng cục, HCl 1 M, 25 °C; theo dõi thể tích khí || Press {Bắt đầu đo} with lump calcium carbonate, 1 M HCl, 25 °C; watch the gas volume || b:rtGo
 - Khi thể tích khí gần như không tăng nữa, bấm {Lưu đường cong} || When the gas volume has almost stopped rising, press {Lưu đường cong} || b:rtSave
 - Bấm vào bình phản ứng, chỉ đổi {Nồng độ dung dịch}, giữ 25 °C và đá vôi dạng cục; đo và lưu đường cong mới || Select the reactor, change only {Nồng độ dung dịch}, keeping 25 °C and lump calcium carbonate; measure and save a new curve || p:rateapp.C&b:rtSave*2
@@ -267,6 +273,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 = Tốc độ trung bình trong 20 s đầu (mL/s) của mỗi lần đo || Average rate over the first 20 s (mL/s) for each run
 = Yếu tố làm tốc độ phản ứng tăng; thể tích khí cuối cùng có đổi hay không || Factors that increase the rate; whether the final gas volume changes
 # Chất xúc tác MnO₂ phân hủy H₂O₂
+- Đeo kính bảo hộ || Put on safety goggles || ppe
 - Bấm {Bắt đầu đo} khi chưa có xúc tác, theo dõi thể tích khí trong khoảng 1 phút || Press {Bắt đầu đo} without catalyst and watch the gas volume for about 1 minute || b:rtGo
 - Bấm {Lưu đường cong} || Press {Lưu đường cong} || b:rtSave
 - Bấm vào bình phản ứng, bật {Thêm xúc tác MnO₂}, đo lại và lưu đường cong || Select the reactor, turn on {Thêm xúc tác MnO₂}, measure again and save the curve || p:rateapp.cat&b:rtSave*2
@@ -283,6 +290,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 = Độ biến thiên nhiệt độ Δt (°C) và nhiệt lượng Q (J) tính được || Temperature change Δt (°C) and calculated heat Q (J)
 = Quá trình nào tỏa nhiệt, quá trình nào thu nhiệt || Which processes are exothermic and which are endothermic
 # Pin điện hóa Zn – Cu
+- Đeo kính bảo hộ || Put on safety goggles || ppe
 - Quan sát hai điện cực, cầu muối và chiều dịch chuyển của electron ở mạch ngoài || Observe both electrodes, the salt bridge and the direction of electron flow in the external circuit
 - Đọc sức điện động của pin Zn – Cu || Read the EMF of the Zn–Cu cell
 - Bấm vào pin, tắt {Có cầu muối} và quan sát, sau đó bật lại || Select the cell, turn off {Có cầu muối} and observe, then turn it back on || p:gcell.bridge
@@ -300,6 +308,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 = Trạng thái của đèn LED: sáng hay tắt || State of the LED: on or off
 = Hiệu điện thế (V) với từng cặp điện cực || Voltage (V) for each electrode pair
 # Điện phân dung dịch CuSO₄ và NaCl
+- Đeo kính bảo hộ || Put on safety goggles || ppe
 - Bấm {Bật nguồn} để điện phân dung dịch CuSO₄ với điện cực than chì || Press {Bật nguồn} to electrolyse CuSO₄ solution with graphite electrodes || b:elOn
 - Quan sát hai điện cực và màu dung dịch; đọc thời gian, khối lượng Cu, thể tích khí || Observe both electrodes and the solution colour; read the time, mass of Cu and gas volume
 - Bấm vào bình điện phân, đổi {Cường độ dòng điện} và so sánh lượng chất tạo thành || Select the cell, change {Cường độ dòng điện} and compare the amounts formed || p:elec.I
@@ -324,7 +333,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 = Hiện tượng khi đun nước cứng tạm thời và khi thêm Na₂CO₃ || What happens on heating temporary hard water and on adding Na₂CO₃
 = Lượng bọt, váng xà phòng ở từng cốc || Amount of lather and scum in each beaker
 = Cách làm mềm phù hợp với từng loại nước cứng || Suitable softening method for each type of hard water
-# Tính chất của amoniac
+# Tính chất của ammonia
 - Đeo kính bảo hộ || Put on safety goggles || ppe
 - Ống nghiệm trên đèn cồn chứa NH₄Cl: nhỏ {Dung dịch NaOH 1M} và đun nóng || The tube over the burner holds NH₄Cl: add {Dung dịch NaOH 1M} and heat || d:NaOH
 - Đưa {Giấy quỳ tím ẩm} tới miệng ống nghiệm || Bring {Giấy quỳ tím ẩm} to the mouth of the tube || d:litmus
@@ -335,6 +344,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 = Màu của phenolphthalein trong dung dịch NH₃ || Phenolphthalein colour in NH₃ solution
 = Hiện tượng khi nhỏ AlCl₃ vào dung dịch NH₃ || What happens when AlCl₃ is added to NH₃ solution
 # Pha chế dung dịch theo nồng độ
+- Đeo kính bảo hộ || Put on safety goggles || ppe
 - Đọc yêu cầu pha chế, tính lượng chất tan cần dùng, nhập kết quả rồi bấm {Kiểm tra} || Read the task, calculate the amount of solute, enter it and press {Kiểm tra} || b:ddChk
 - Nhập lượng cần cân, bấm {Cân và cho vào cốc} || Enter the amount to weigh and press {Cân và cho vào cốc} || b:ddPut
 - Nhập lượng nước, bấm {Thêm nước, khuấy tan} || Enter the amount of water and press {Thêm nước, khuấy tan} || b:ddAdd
@@ -344,6 +354,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 = Lượng nước đã thêm (g hoặc mL) || Amount of water added (g or mL)
 = Nồng độ thu được (% hoặc M) và độ lệch so với nồng độ cần pha || Concentration obtained (% or M) and its difference from the target
 # Tính chất của vật liệu polymer
+- Đeo kính bảo hộ || Put on safety goggles || ppe
 - Với mẫu màng PE, bấm lần lượt {Hơ nóng} và {Đốt}, đọc hiện tượng || With the PE film, press {Hơ nóng} then {Đốt} and read the result || l:Hơ nóng&l:Đốt
 - Bấm {Ngâm acetone}, {Đun với dung dịch NaOH}, {Kéo giãn} || Press {Ngâm acetone}, {Đun với dung dịch NaOH} and {Kéo giãn} || l:Ngâm acetone&l:Đun với dung dịch NaOH&l:Kéo giãn
 - Bấm vào mẫu, đổi {Mẫu vật liệu} và làm lại; thử ít nhất 3 mẫu || Select the sample, change {Mẫu vật liệu} and repeat; test at least 3 samples || p:poly.mat&l:Hơ nóng*3

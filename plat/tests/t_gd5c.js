@@ -18,7 +18,7 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
   let r;
 
   // ---- Hóa học ----
-  await open(p, 'hoa', 'Tính chất của amoniac'); await p.waitForTimeout(300);
+  await open(p, 'hoa', 'Tính chất của ammonia'); await p.waitForTimeout(300);
   const H2 = ['beaker', 'tube', 'flask', 'rflask', 'lamp', 'rack', 'holder', 'funnel', 'hood', 'HCl', 'NaOH', 'KMnO4', 'CuSO4', 'Zn', 'Cl2w', 'EtOH'];
   r = await p.evaluate((H2) => { const T = BENCH.def('hoa').T, cv = document.createElement('canvas'); cv.width = 500; cv.height = 400; const c = cv.getContext('2d'), bad = []; H2.forEach((k) => { if (!T[k]) { bad.push(k + ': không có'); return; } try { c.save(); c.translate(250, 200); T[k].draw(c, { id: 'x' + k, t: k, p: JSON.parse(JSON.stringify(T[k].p || {})), c: { __vol: 5, AgCl: 1 }, rot: 0, icon: true }, null); c.restore(); } catch (e) { bad.push(k + ': ' + e.message); c.restore(); } }); return bad; }, H2);
   check('Vẽ 16 thiết bị, hóa chất Hóa học (cả bình cầu, kẹp gỗ, phễu lọc, tủ hút) không lỗi', r.length === 0, JSON.stringify(r));
@@ -59,9 +59,9 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
   check('25 thiết bị Hóa, Sinh vẽ dưới 16 ms', r < 16, r.toFixed(1) + ' ms');
 
   // tối, English, 400 px
-  const pd = await mk('dark'); await open(pd, 'hoa', 'Tính chất của amoniac'); await pd.waitForTimeout(300);
+  const pd = await mk('dark'); await open(pd, 'hoa', 'Tính chất của ammonia'); await pd.waitForTimeout(300);
   check('Giao diện tối: bàn Hóa mở được, không lỗi', true);
-  const pe = await mk(null, 1440, 'en'); await open(pe, 'hoa', 'Tính chất của amoniac'); await pe.waitForTimeout(300); r = (await KHO(pe)).chu;
+  const pe = await mk(null, 1440, 'en'); await open(pe, 'hoa', 'Tính chất của ammonia'); await pe.waitForTimeout(300); r = (await KHO(pe)).chu;
   check('English: tên bình cầu, phễu lọc, tủ hút, cảnh báo GHS đã dịch', /round-bottom flask/.test(r) && /Fume hood/.test(r) && /filter funnel/.test(r) && /Corrosive/.test(r), r.slice(0, 500));
   const pm = await mk(null, 400); await open(pm, 'sinh', 'Đo huyết áp và nhịp tim'); await pm.waitForTimeout(300);
   check('400 px: bàn Sinh không cuộn ngang', await pm.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));

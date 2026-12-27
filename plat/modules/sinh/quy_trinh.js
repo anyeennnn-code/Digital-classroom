@@ -22,7 +22,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('sinh',`
 - Bấm {+10 phút} hoặc {Chạy đồng hồ (1 giây = 1 phút)} để enzyme tác dụng || Press {+10 phút} or {Chạy đồng hồ (1 giây = 1 phút)} to let the enzyme act || b:bioP10,b:bioRun
 - Nhỏ {Dung dịch lugol (iodine)} vào từng ống || Add {Dung dịch lugol (iodine)} to each tube || d:lugol*3
 - Quan sát màu ở từng ống, so sánh lượng tinh bột còn lại || Observe the colour in each tube and compare the starch remaining
-- Bấm vào nồi cách thủy, đổi {Nhiệt độ} sang 20 °C hoặc 60 °C rồi làm lại || Select a water bath, change {Nhiệt độ} to 20 °C or 60 °C and repeat || p:bath.temp
+- Bấm vào nồi cách thủy, đổi {Nhiệt độ} sang 20 °C hoặc 60 °C; dùng ống nghiệm mới (bấm vào ống cũ, chọn {Rửa sạch}, rồi cho lại {Hồ tinh bột 1 %} và {Dịch amylase (nước bọt pha loãng)}) và làm lại || Select a water bath and change {Nhiệt độ} to 20 °C or 60 °C; use a fresh tube (select the old tube, choose {Rửa sạch}, then add {Hồ tinh bột 1 %} and {Dịch amylase (nước bọt pha loãng)} again) and repeat || p:bath.temp&a:empty&d:starch&d:amylase
 = Màu của từng ống khi thử bằng lugol || Colour of each tube with iodine solution
 = Phần trăm tinh bột đã bị thủy phân (%) theo thời gian (phút) ở mỗi nhiệt độ || Percentage of starch hydrolysed (%) against time (min) at each temperature
 = Nhiệt độ mà amylase hoạt động mạnh nhất || Temperature at which amylase is most active

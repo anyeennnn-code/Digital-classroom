@@ -73,7 +73,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('ly',`
 = Hiệu điện thế U hai đầu đèn (V): số chỉ vôn kế || Voltage U across the bulb (V): voltmeter reading
 = Cường độ dòng điện I qua đèn (A hoặc mA): số chỉ ampe kế || Current I through the bulb (A or mA): ammeter reading
 = Dạng của đường đặc trưng I – U: đường thẳng hay đường cong || Shape of the I–U characteristic: straight or curved
-# Đường đặc trưng I – U của điốt
+# Đường đặc trưng I – U của diode
 - Đọc số chỉ ampe kế, vôn kế khi diode mắc thuận, bấm {Ghi số đo} || With the diode forward biased, read the ammeter and voltmeter, press {Ghi số đo} || r>=1
 - Bấm vào nguồn, tăng dần {Hiệu điện thế} từ 0 V tới khoảng 6 V, chia nhỏ khoảng đo khi dòng điện bắt đầu tăng nhanh; muốn đo cao hơn thì đổi {Thang đo} của ampe kế, vôn kế trước || Select the supply and raise its {Hiệu điện thế} from 0 V to about 6 V, using smaller steps once the current starts to rise quickly; to go higher, change the {Thang đo} of the ammeter and voltmeter first || p:dcsrc.E
 - Ghi số đo ở ít nhất 6 giá trị hiệu điện thế || Record readings for at least 6 voltages || r>=6
@@ -92,7 +92,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('ly',`
 = Điện trở tính được (kΩ) và chiều thay đổi của nó khi nhiệt độ, độ rọi tăng || Calculated resistance (kΩ) and how it changes as temperature and light level increase
 # Mạch RLC nối tiếp, cộng hưởng
 - Đọc số chỉ ampe kế ở tần số 50 Hz, quan sát hai đường trên dao động kí || Read the ammeter at 50 Hz and look at both traces on the oscilloscope
-- Bấm vào nguồn xoay chiều, đổi {Tần số}, đọc số chỉ ampe kế ở ít nhất 6 tần số || Select the AC source, change {Tần số} and read the ammeter at 6 or more frequencies || p:acsrc.f
+- Bấm vào nguồn xoay chiều, đổi {Tần số}, đọc số chỉ ampe kế ở ít nhất 6 tần số, lấy các tần số sát nhau hơn ở quanh 50 Hz || Select the AC source, change {Tần số} and read the ammeter at 6 or more frequencies, closer together around 50 Hz || p:acsrc.f
 - Bấm {Quét tần số 10 Hz – 3 kHz} để vẽ đường I theo f || Press {Quét tần số 10 Hz – 3 kHz} to plot I against f || b:xcSweep
 - Bấm vào tụ điện hoặc cuộn cảm, đổi {Điện dung} hoặc {Độ tự cảm} rồi quét lại || Select the capacitor or inductor, change {Điện dung} or {Độ tự cảm} and sweep again || p:cap.C,p:ind.L
 = Tần số f của nguồn (Hz) và cường độ dòng điện hiệu dụng I (A): số chỉ ampe kế || Source frequency f (Hz) and RMS current I (A): ammeter reading
@@ -113,7 +113,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('ly',`
 - Vẽ lại dạng điện áp vào và điện áp ra trong hai chu kì || Sketch the input and output waveforms for two periods
 = Dạng điện áp ra so với điện áp vào: phần nào của mỗi chu kì còn lại || Output waveform compared with the input: which part of each period remains
 = Điện áp trung bình hai đầu điện trở tải (V): số chỉ vôn kế một chiều || Average voltage across the load (V): DC voltmeter reading
-# Chỉnh lưu cả chu kì bằng cầu điốt
+# Chỉnh lưu cả chu kì bằng cầu diode
 - Quan sát trên dao động kí: kênh 1 nối với điện trở tải (điện áp ra), kênh 2 nối với hai cực nguồn xoay chiều (điện áp vào) || Watch the oscilloscope: channel 1 is across the load resistor (output voltage), channel 2 is across the AC source (input voltage)
 - Bấm vào nguồn xoay chiều, đổi {Tần số} hoặc {Điện áp hiệu dụng} rồi quan sát lại || Select the AC source, change {Tần số} or {Điện áp hiệu dụng} and observe again || p:acsrc.f,p:acsrc.U
 - Vẽ lại dạng điện áp vào và điện áp ra trong hai chu kì || Sketch the input and output waveforms for two periods
