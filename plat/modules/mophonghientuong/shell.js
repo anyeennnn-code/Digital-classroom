@@ -153,18 +153,18 @@ function z5(){ const sim=S.sim, el=$('#mpZ5c'), d=D(), lv=LV();
   h+='<div class="mp2-rec"><button type="button" class="btn" id="mpRec"'+(locked()?' disabled':'')+'>'+esc(T('Ghi trạng thái'))+'</button>'+(sim.sweep?'<button type="button" class="btn" id="mpSweep"'+(locked()?' disabled':'')+'>'+esc(T(sim.sweep.l||'Quét tham số'))+'</button>':'')+'<button type="button" class="btn" id="mpClr"'+(S.recs.length?'':' disabled')+'>'+esc(T('Xóa bảng'))+'</button></div>';
   if(S.rep.graph){ if(sim.graphExt) h+='<p class="mp2-gext"><span class="mpb ext">'+esc(T('Mở rộng'))+'</span> '+esc(T(sim.graphExt))+'</p>'; h+='<canvas class="mp2-graph" id="mpGraph" aria-label="'+esc(T('Đồ thị'))+'"></canvas>'; }
   const cols=sim.rec.cols, head=['#'].concat(cols.map(k=>ql(sim,k))), rows=S.recs.map((r,i)=>[i+1].concat(cols.map(k=>fnum(sim,k,r[k]))));
-  /* phiên bản 111: nút Mở trong ToánPad, Xử lí trên máy tính CASIO nằm cạnh nút Sao chép bảng (giáo viên yêu cầu 01/12/2026);
+  /* phiên bản 111: nút Xem đồ thị, Xử lí số liệu nằm cạnh nút Sao chép bảng (giáo viên yêu cầu 01/12/2026);
      mục Toán vẽ hàm số không cần lần ghi nên vẫn có nút khi bảng còn trống */
   if(S.recs.length) h+=table(head,rows);
-  const outBtns=(hasTP(sim)?'<button type="button" class="btn go" id="mp2TP">'+esc(T('Mở trong ToánPad'))+'</button>':'')+(hasCS(sim)?'<button type="button" class="btn go" id="mp2CS">'+esc(T('Xử lí trên máy tính CASIO'))+'</button>':'');
+  const outBtns=(hasTP(sim)?'<button type="button" class="btn go" id="mp2TP">'+esc(T('Xem đồ thị'))+'</button>':'')+(hasCS(sim)?'<button type="button" class="btn go" id="mp2CS">'+esc(T('Xử lí số liệu'))+'</button>':'');
   if(S.recs.length||outBtns) h+='<div class="mp2-out">'+(S.recs.length?copyBtn():'')+outBtns+'</div>';
   h+='<p class="mp2-note">'+esc(T('Số liệu từ mô hình, không có sai số đo.'))+'</p>';
   el.innerHTML=h;
   const rb=$('#mpRec'); if(rb) rb.onclick=()=>{ record(); };
   const sw=$('#mpSweep'); if(sw) sw.onclick=()=>{ sweep(); };
   const cb=$('#mpClr'); if(cb) cb.onclick=()=>{ S.recs=[]; S.revealed=false; renderAll(); };
-  const tp=$('#mp2TP'); if(tp) tp.onclick=PHS.guard('mophonghientuong',toTP,'mở trong ToánPad');
-  const cs=$('#mp2CS'); if(cs) cs.onclick=PHS.guard('mophonghientuong',toCS,'xử lí trên máy tính');
+  const tp=$('#mp2TP'); if(tp) tp.onclick=PHS.guard('mophonghientuong',toTP,'xem đồ thị');
+  const cs=$('#mp2CS'); if(cs) cs.onclick=PHS.guard('mophonghientuong',toCS,'xử lí số liệu');
   wireCopy(el,[head].concat(rows));
   graph(); }
 /* đồ thị ở vùng 5; gw: bề rộng lúc vẽ – vùng đổi bề rộng (khung máy tính mở, đổi cỡ cửa sổ) thì vẽ lại để không bị kéo méo */

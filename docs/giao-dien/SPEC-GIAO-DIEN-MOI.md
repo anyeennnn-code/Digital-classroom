@@ -339,7 +339,7 @@ Trạng thái khóa lưu trong bài: `s.x['khoa_<bàn>']`, `s.x['tu_<bàn>']`. B
 
 ### 6.3. Tính năng phải còn đủ
 
-Sổ thí nghiệm (cột tính, đồ thị, khớp đường, sao chép bảng), Đọc cận cảnh và thị sai, Quy trình hai chế độ, kính bảo hộ, sự cố an toàn, ẩn số tự chấm, Dừng / Tiếp tục, Kết thúc và mở khóa, Lưu và mở lại, Chụp vào NoteMath, Mở trong ToánPad, Xử lí trên máy tính CASIO, thay cầu chì, làm quen dụng cụ, đồng hồ đa năng, tiếng Anh.
+Sổ thí nghiệm (cột tính, đồ thị, khớp đường, sao chép bảng), Đọc cận cảnh và thị sai, Quy trình hai chế độ, kính bảo hộ, sự cố an toàn, ẩn số tự chấm, Dừng / Tiếp tục, Kết thúc và mở khóa, Lưu và mở lại, Chụp vào NoteMath, Xem đồ thị, Xử lí số liệu, thay cầu chì, làm quen dụng cụ, đồng hồ đa năng, tiếng Anh.
 
 ### 6.4. Còn phải làm thêm so với bản chốt
 
@@ -491,7 +491,7 @@ Ràng buộc: tệp PDF và Word xuất ra phải giống bản trước khi đ�
 | Chạy, Bước, Đặt lại, tốc độ, giai đoạn, tem thời gian | Một thanh liền dưới sân khấu |
 | Bảng điều khiển | Cột phải, TP4, TP5, TP6; giữ dòng min · mặc định · max |
 | Số đo, đồ thị, ghi, quét, bảng, sao chép; thẻ mô hình, giải thích, giả thiết | TP15, TP16, nằm dưới sân khấu; đồ thị giữ `drawChart` |
-| Mở trong ToánPad, Xử lí trên máy tính CASIO | TP8, cạnh nút Sao chép bảng; giữ cờ `PHS_FLAGS` |
+| Xem đồ thị, Xử lí số liệu | TP8, cạnh nút Sao chép bảng; giữ cờ `PHS_FLAGS` |
 
 **Hai lỗi có sẵn trên hệ thống đang chạy, đã sửa ở bản chốt, phải đưa vào bản chính thức:**
 

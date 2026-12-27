@@ -122,7 +122,7 @@ function el(){ return CUR?(CUR.where==='side'?CUR.host:document.getElementById('
 function head(t){ return t.kind==='stat'?[T('#')].concat(t.cols.slice(0,t.two?2:1).map(T)):[T('x'),T('f(x)')]; }
 function render(){ const box=el(); if(!box||!CUR) return; const t=CUR.task, r=CUR.res, st=CT.keySteps(t,model());
   box.hidden=false; box.classList.add('ct-box'); wrapCls(CUR.where==='page');
-  let h='<div class="ct-h"><h3>'+esc(T('Xử lí trên máy tính'))+': '+esc(T(t.title||''))+'</h3><button type="button" class="btn sm" data-ct="close">'+esc(T('Đóng nhiệm vụ'))+'</button></div>';
+  let h='<div class="ct-h"><h3>'+esc(T('Xử lí số liệu'))+': '+esc(T(t.title||''))+'</h3><button type="button" class="btn sm" data-ct="close">'+esc(T('Đóng nhiệm vụ'))+'</button></div>';
   if(t.kind==='stat') h+='<p class="ct-sub">'+esc(T('Nhập {n} dòng vào chế độ Thống kê, kiểu {t}.',{n:t.rows.length,t:CT.REGS[t.reg].l}))+(t.trimmed?' '+esc(T('Máy chỉ chứa được {m} dòng nên chỉ lấy {m} dòng đầu.',{m:t.rows.length})):'')+'</p>';
   else h+='<p class="ct-sub">'+esc(T('Lập bảng giá trị của f(x) = {f} trên máy.',{f:t.f}))+'</p>';
   h+='<ol class="ct-steps">'+st.map(s=>'<li>'+esc(T(s.text,s.vars))+'</li>').join('')+'</ol>';
