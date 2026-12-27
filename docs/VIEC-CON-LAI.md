@@ -29,16 +29,17 @@ Cập nhật ngày 01/12/2026, sau phiên bản 110 (tắt Phiếu học tập),
 
 Không còn cần làm vì đã tắt Phiếu học tập (phiên bản 110): 3.3 (phát đề cho lớp thật), 4.3 (đáp án trong dữ liệu phiếu), nộp bài qua `submissions` (`QUY-TRINH-AN-TOAN-BAO-CAO.md` mục 9).
 
-## Giả lập máy tính: việc còn lại sau phiên bản 134 (27/12/2026)
+## Giả lập máy tính: việc còn lại sau phiên bản 135 (27/12/2026)
 
 Từ 27/12/2026 bản giả lập lấy từ `anyeennnn-code/580vnx`, `anyeennnn-code/880btgplus`; các việc 1.1, 1.3, 1.5 bên dưới thuộc repo cũ, chỉ để tra cứu.
 
 | Mã | Việc | Nơi sửa |
 |---|---|---|
-| L01, L02, L03, L06 | Mức Cao: hướng dẫn phím hồi quy trên 880; Chỉ phím bỏ bước nhập f(x); khung máy bên phải làm hỏng bố cục Mô phỏng; phím sáng của Cách sửa lỗi thao tác không sửa được lỗi | EduHub: `calc/task.js`, `calc/fix.js`, `mophonghientuong` |
-| L09 – L15, L23 | Kiểm tra hệ số không nhận ×10^; gửi đạo hàm chưa làm tròn; gửi sau SOLVE / CALC; ghi chú “Số liệu ví dụ” ở ToánPad; tên lỗi 880; giải thích σ = 0; bản English của phần sửa lỗi; lời hướng dẫn chỉ sai ô Model | EduHub: `calc/`, `toanpad` |
 | L17, L25 | QR và mục Bắt đầu của 880 chưa có chức năng; chữ MENU, ON trên vỏ hồng của 580 khó đọc | Repo giả lập |
-| L19 | Điện thoại: phím nhỏ, màn ngang không thấy cả LCD và phím | EduHub và repo giả lập |
+| L19 | Điện thoại cầm ngang không thấy cả LCD và phím (phần cầm dọc đã sửa ở phiên bản 135; trang có dòng nhắc xoay dọc) | Repo giả lập |
+| L11 | Gửi phương trình và nghiệm của SOLVE sang ToánPad: cổng `exportData()` chỉ trả `unsupported` khi máy ở SOLVE (EduHub đã báo rõ lí do) | Repo giả lập, rồi `calc/link.js` |
+
+Phiên bản 135 đã sửa L01, L02, L03, L06, L09 – L15, L23 và phần cầm dọc của L19.
 
 ## 1. Đang chờ BITEX
 

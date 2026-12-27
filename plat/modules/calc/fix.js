@@ -2,10 +2,12 @@
    Hàm thuần, không đụng DOM (kiểm thử bằng Node: tests/t_calc_fix.mjs). Đọc dữ liệu cổng xuất của bản giả lập
    (bridge.js; khi máy đang báo lỗi data.error = {message, source, text, expr, tree, at}, xem docs/may-tinh/CONG-XUAT-DU-LIEU.md)
    và trả lời giải thích:
-     EMU_FIX.explain(data) → { ok:true, error:'Math ERROR', title, cause:[câu…], steps:[{text, keys:[…]}], keys:[…] }
-                           | { ok:false, why:'noerror' | 'format' }
+     EMU_FIX.explain(data, {t, lcd}) → { ok:true, error:'Math ERROR', title, cause:[câu…], steps:[{text, keys:[…]}], keys:[…], hand }
+                                     | { ok:false, why:'noerror' | 'format' }
+     t: hàm dịch câu (I18N.t); lcd: ngôn ngữ đang hiện trên máy fx-880BTG PLUS ('vi' | 'en', mặc định 'vi') để gọi đúng tên lỗi, tên ô.
    keys là tên phím của bản giả lập (data-action / data-digit / data-shift-action) để tô sáng lần lượt (lệnh highlight).
-   Chỉ tô những phím chắc chắn đúng thứ tự; bước cần di chuyển con trỏ tùy biểu thức thì chỉ tô phím đầu tiên. */
+   Chỉ tô những phím chắc chắn đúng thứ tự và DỪNG ở bước đầu tiên người học phải tự làm (đưa con trỏ, chọn số để sửa): các bước sau đó không có
+   phím sáng, hand = true. Không tô = khi chưa sửa gì, vì bấm theo thì máy tính lại biểu thức cũ và báo lại đúng lỗi đó. */
 (function(){
 const fin=v=>typeof v==='number'&&isFinite(v);
 /* số kiểu Việt Nam: tối đa 10 chữ số có nghĩa, dấu phẩy thập phân, dấu trừ “−” */
@@ -94,7 +96,9 @@ function prevOf(tree,path){ const idx=path[path.length-1], list=path.length===1?
 const GOTO={ text:'Bấm ◀ (hoặc ▶) để quay lại biểu thức. Máy giữ nguyên biểu thức, không cần gõ lại.', keys:['cursor-left'] };
 const EQ={ text:'Sửa xong, bấm = để tính lại.', keys:['equals'] };
 const AC={ text:'Bấm AC để tắt thông báo lỗi và quay lại màn hình nhập (máy giữ các số đã nhập).', keys:['clear'] };
-function done(error,title,cause,steps){ const keys=[]; steps.forEach(s=>{ if(s.keys) keys.push(...s.keys); }); return { ok:true, error, title, cause, steps, keys }; }
+/* phím sáng tới bước tự làm đầu tiên thì dừng; part: trong bước có phím nhưng còn phần phải tự làm */
+function lit(steps){ const keys=[]; let hand=false; const out=steps.map(s=>{ if(hand||!s.keys){ hand=true; return { text:s.text }; } keys.push(...s.keys); if(s.part) hand=true; return { text:s.text, keys:s.keys }; }); return { steps:out, keys, hand }; }
+function done(error,title,cause,steps){ return Object.assign({ ok:true, error, title, cause, raw:steps }, lit(steps)); }
 
 function syntax(E){
   const tree=E.tree||[], expr=E.text?'“'+E.text.replace(/-/g,'−')+'”':'biểu thức';
@@ -137,6 +141,14 @@ const MATH={
   acosh:i=>['cosh⁻¹ chỉ nhận giá trị ≥ 1, nhưng giá trị là '+i.arg+'.'], atanh:i=>['tanh⁻¹ chỉ nhận giá trị trong khoảng (−1 ; 1), nhưng giá trị là '+i.arg+'.'],
   overflow:i=>['Kết quả hoặc một bước tính trung gian quá lớn (từ 10¹⁰⁰ trở lên): “'+i.part+'”. Máy chỉ tính được số có giá trị tuyệt đối nhỏ hơn 10¹⁰⁰.','Có thể đã nhập thừa chữ số 0, sai số mũ hoặc dùng giai thừa quá lớn.']
 };
+/* số 0 ở mẫu nằm ngay cuối biểu thức (… ÷ 0 hoặc phân số có mẫu 0): số lần bấm DEL để xóa nó, không phải thì 0 */
+function zeroEnd(tree){ const zero=L=>L.length&&L.every(n=>!n.t&&!n.neg&&(n.c==='0'||n.c==='.'))?L.length:0, last=tree[tree.length-1];
+  if(last&&last.t==='frac') return zero(last.den||[]);
+  let i=tree.length; while(i>0&&!tree[i-1].t&&/^[0-9.]$/.test(tree[i-1].c)) i--; const p=tree[i-1]; return p&&!p.t&&p.c==='÷'?zero(tree.slice(i)):0; }
+/* ứng dụng Phân phối: cổng không cho biết đang ở loại nào, nên nêu điều kiện của từng loại */
+function dist(E){ return done(E.message,'Tham số của phân phối chưa hợp lệ',['Phân phối chuẩn: độ lệch chuẩn σ phải lớn hơn 0; cận dưới không được lớn hơn cận trên.',
+    'Tính ngược phân phối chuẩn: diện tích (xác suất) phải lớn hơn 0 và nhỏ hơn 1.','Phân phối nhị thức: N là số tự nhiên, p từ 0 đến 1. Phân phối Poisson: λ không âm.'],
+  [AC,{text:'Dùng ▲ ▼ chọn ô có số chưa hợp lệ (ví dụ σ = 0), nhập lại số đúng.'},{text:'Bấm = để tính lại.'}]); }
 function math(E,data){
   const expr=E.text?'“'+E.text.replace(/-/g,'−')+'”':'biểu thức';
   /* mode có màn hình riêng */
@@ -145,13 +157,13 @@ function math(E,data){
       return done(E.message,'Hệ số bậc cao nhất bằng 0',['Hệ số a (của x có số mũ cao nhất) đang bằng 0, nên đây không còn là '+(data.mode==='equation'?'phương trình':'bất phương trình')+' bậc '+(data.degree||'')+'.'],
         [AC,{text:'Nhập lại hệ số a khác 0, hoặc chọn lại kiểu có bậc thấp hơn (MENU, chọn lại mode).'},{text:'Bấm = qua các ô để giải lại.',keys:['equals']}]);
     if(data.mode==='equation') return done(E.message,'Không giải được với các hệ số đã nhập',['Máy báo Math ERROR khi giải '+(data.group==='simul'?'hệ phương trình':'phương trình')+'. Thường do hệ số nhập quá lớn hoặc có ô nhập biểu thức không tính được.'],[AC,{text:'Kiểm tra lại từng hệ số (◀ ▶ ▲ ▼ để chọn ô), nhập lại số đúng.'},{text:'Bấm = qua các ô để giải lại.',keys:['equals']}]);
-    if(data.mode==='table') return done(E.message,'Bảng giá trị không tính được',['Máy báo Math ERROR khi lập bảng giá trị: giá trị Start, End hoặc Step nhập vào không tính được, hoặc vượt quá phạm vi máy.'],[AC,{text:'Bấm = để qua phần nhập f(x), kiểm tra Start, End, Step rồi bấm = lần nữa.',keys:['equals']}]);
+    if(data.mode==='table') return done(E.message,'Bảng giá trị không tính được',['Máy báo Math ERROR khi lập bảng giá trị: giá trị Start, End hoặc Step nhập vào không tính được, hoặc vượt quá phạm vi máy.'],[AC,{text:'Bấm = để qua phần nhập f(x), kiểm tra Start, End, Step rồi bấm = lần nữa.',keys:['equals'],part:1}]);
     return done(E.message,'Phép tính vượt miền xác định',['Máy báo Math ERROR: có phép chia cho 0, giá trị ngoài miền xác định của hàm số, hoặc kết quả quá lớn (≥ 10¹⁰⁰).'],[AC,{text:'Kiểm tra lại số liệu đã nhập rồi tính lại.'}]); }
   const f=E.expr?findMath(E.expr,data.angleUnit,data.mode==='complex'):null;
   if(f&&MATH[f.kind]){
     const cause=MATH[f.kind](f); if(f.kind==='tan90'||f.kind==='arcRange') cause.push('Máy đang ở đơn vị góc '+(UNIT[data.angleUnit]||data.angleUnit)+'. Nếu góc trong bài tính theo đơn vị khác, đổi đơn vị trong SETUP (SHIFT, MENU).');
     return done(E.message,{div0:'Chia cho 0',sqrtNeg:'Căn bậc hai của số âm',logArg:'Logarit của số không dương',logBase:'Cơ số logarit không hợp lệ',arcRange:'Giá trị ngoài miền của sin⁻¹, cos⁻¹',tan90:'tan của góc 90° + k·180°',zero0:'0 mũ 0',zeroNeg:'0 mũ số âm',negPow:'Lũy thừa số âm với số mũ không nguyên',rootEven:'Căn bậc chẵn của số âm',rootZero:'Căn bậc 0',acosh:'Giá trị ngoài miền của cosh⁻¹',atanh:'Giá trị ngoài miền của tanh⁻¹',overflow:'Kết quả quá lớn'}[f.kind],
-      cause,[GOTO,{text:'Dùng ◀ ▶ đưa con trỏ tới phần “'+f.part+'”, sửa số hoặc phép tính cho đúng miền xác định (DEL để xóa, gõ để chèn).'},EQ]); }
+      cause,f.kind==='div0'&&zeroEnd(E.tree)?[GOTO,{text:'Bấm DEL để xóa số 0 ở mẫu số.',keys:Array(zeroEnd(E.tree)).fill('delete')},{text:'Nhập số khác 0 vào chỗ vừa xóa, rồi bấm = để tính lại.'}]:[GOTO,{text:'Dùng ◀ ▶ đưa con trỏ tới phần “'+f.part+'”, sửa số hoặc phép tính cho đúng miền xác định (DEL để xóa, gõ để chèn).'},EQ]); }
   const txt=E.text||'', c=[];
   if(/!/.test(txt)) c.push('Giai thừa n! chỉ tính được với n là số tự nhiên từ 0 đến 69.');
   if(/Ans|PreAns|[A-FMxyz]/.test(txt.replace(/[a-z]+\(/g,''))) c.push('Biểu thức có Ans hoặc biến nhớ (A, B, …, M, x, y): giá trị đang lưu trong đó có thể làm phép tính chia cho 0 hoặc vượt miền xác định. Kiểm tra giá trị biến (SHIFT, RCL).');
@@ -175,7 +187,7 @@ function other(E,data){
     [back,{text:'Đổi cận tích phân để tránh điểm gián đoạn, hoặc tách thành nhiều đoạn nhỏ; với đạo hàm, chọn điểm khác điểm gãy.'}]);
   if(m==='Range ERROR'){ const st=data.step, cnt=fin(data.start)&&fin(data.end)&&fin(st)&&st?Math.floor(Math.abs((data.end-data.start)/st)+1e-9)+1:null, mx=data.g?30:45;
     return done(m,'Khoảng giá trị của bảng không hợp lệ',[st===0?'Bước nhảy Step đang bằng 0, máy không lập được bảng.':'Bảng có quá nhiều dòng'+(cnt?': từ Start = '+num(data.start)+' đến End = '+num(data.end)+' với Step = '+num(st)+' cần '+cnt+' dòng':'')+', trong khi máy chỉ lập tối đa '+mx+' dòng'+(data.g?' khi có cả f(x) và g(x)':'')+'.'],
-      [AC,{text:'Bấm = để qua phần nhập hàm số, nhập lại Start, End, Step sao cho (End − Start) ÷ Step + 1 ≤ '+mx+(st===0?' và Step khác 0':'')+', rồi bấm = để lập bảng.',keys:['equals']}]); }
+      [AC,{text:'Bấm = để qua phần nhập hàm số, nhập lại Start, End, Step sao cho (End − Start) ÷ Step + 1 ≤ '+mx+(st===0?' và Step khác 0':'')+', rồi bấm = để lập bảng.',keys:['equals'],part:1}]); }
   if(m==='Variable ERROR') return done(m,'Phương trình không có biến để giải',['SOLVE cần phương trình có ít nhất một biến (x, y, A, B, …). Biểu thức '+expr+' không có biến nào.'],
     [{text:'Bấm AC để thoát.',keys:['clear']},{text:'Nhập lại phương trình có biến (bấm ALPHA rồi phím biến, hoặc phím x), rồi bấm SHIFT, SOLVE.'}]);
   return done(m,'Máy báo lỗi',['Máy báo '+m+' khi tính '+expr+'.'],[back,{text:'Kiểm tra lại thao tác và số liệu đã nhập.'}]);
@@ -187,23 +199,31 @@ const P880=[[/◀/g,'←'],[/▶/g,'→'],[/▲/g,'↑'],[/▼/g,'↓'],[/([Bb]�
   [/\(SHIFT, RCL\)/g,'(VARIABLE)'],[/bấm ALPHA rồi phím biến, hoặc phím x/g,'bấm VARIABLE rồi chọn biến, hoặc phím x'],
   [/Bấm SHIFT, SOLVE lần nữa/g,'Chạy lại Solver (TOOLS trong ứng dụng Ptrình)'],[/rồi bấm SHIFT, SOLVE/g,'rồi chạy Solver (TOOLS trong ứng dụng Ptrình)'],
   [/OPTN, Định nghĩa ma trận/g,'TOOLS, Định nghĩa ma trận'],[/(mode Số phức)/g,'ứng dụng Số phức'],[/MENU\b/g,'HOME']];
-const tr880=t=>P880.reduce((a,[re,to])=>a.replace(re,to),String(t));
-function adapt880(r,d){
-  if(!r||!r.ok) return r;
-  const steps=r.steps.map(st=>{
+/* cùng quy tắc cho câu đã dịch sang tiếng Anh */
+const P880EN=[[/([Pp]ress) =/g,'$1 EXE'],[/the • key/g,'the . key'],[/MENU → Complex/g,'HOME → Complex'],[/MENU, choose the mode again/g,'HOME, choose the app again'],[/SETUP \(SHIFT, MENU\)/g,'SETTINGS'],
+  [/press ALPHA then a variable key, or the x key/g,'press VARIABLE and choose a variable, or press the x key'],[/Press SHIFT, SOLVE again/g,'Run Solver again (TOOLS in the Equation app)'],[/then press SHIFT, SOLVE/g,'then run Solver (TOOLS in the Equation app)'],
+  [/OPTN, Define Matrix/g,'TOOLS, Define Matrix']];
+/* tên lỗi, tên ô đúng như chữ đang hiện trên máy 880 tiếng Việt (web/lcd-pixels.js, calculator.js của bản giả lập) */
+const LCDVI=[[/Math ERROR/g,'Lỗi phép tính'],[/Syntax ERROR/g,'Lỗi cú pháp'],[/Stack ERROR/g,'Lỗi nhóm phtính'],[/Time Out/g,'Hết thời gian'],[/Memory ERROR/g,'Lỗi bộ nhớ'],[/Dimension ERROR/g,'Lỗi kích thước'],
+  [/Range ERROR/g,'Lỗi phạm vi'],[/Argument ERROR/g,'Lỗi đối số'],[/Cannot Solve/g,'Không giải được'],[/\bStart\b/g,'Bđầu'],[/\bEnd\b/g,'Kthúc'],[/\bStep\b/g,'Bước']];
+const sub=(L,s)=>L.reduce((a,[re,to])=>a.replace(re,to),String(s));
+function adapt880(r,d,t,vi){
+  const w=s=>{ const x=sub(P880,sub(P880EN,t(s))); return vi?sub(LCDVI,x):x; }, own=(s,keys,part)=>({ text:vi?sub(LCDVI,t(s)):t(s), keys, part });
+  const steps=r.raw.map(st=>{
     /* Bảng giá trị của 880: khoảng Start, End, Step đặt trong TOOLS (Phạm vi bảng), không qua phần nhập hàm số */
     if(d.mode==='table'&&st.keys&&st.keys[0]==='equals'&&/Start|f\(x\)/.test(st.text))
-      return { text:r.error==='Range ERROR'?'Mở TOOLS, chọn Phạm vi bảng, nhập lại Start, End, Step sao cho số dòng không vượt giới hạn'+(d.g?' (30 dòng khi có cả f(x) và g(x))':' (45 dòng)')+(d.step===0?', Step khác 0':'')+', rồi bấm EXE để lập bảng.':'Mở TOOLS, chọn Phạm vi bảng, kiểm tra Start, End, Step rồi bấm EXE để lập bảng.', keys:['optn'] };
+      return own(r.error==='Range ERROR'?'Mở TOOLS, chọn Phạm vi bảng, nhập lại Start, End, Step sao cho số dòng không vượt giới hạn'+(d.g?' (30 dòng khi có cả f(x) và g(x))':' (45 dòng)')+(d.step===0?', Step khác 0':'')+', rồi bấm EXE để lập bảng.':'Mở TOOLS, chọn Phạm vi bảng, kiểm tra Start, End, Step rồi bấm EXE để lập bảng.',['optn'],1);
     /* 880 không dùng ← → để rời màn hình lỗi: EXE (hoặc Quay lại, OK, AC) tắt thông báo, đưa về biểu thức, con trỏ đặt ở chỗ lỗi */
-    if(st===GOTO) return { text:'Bấm EXE (hoặc Quay lại) để tắt thông báo lỗi và quay lại biểu thức. Máy giữ nguyên biểu thức, không cần gõ lại.', keys:['equals'] };
-    if(st.keys&&st.keys[0]==='cursor-left'&&/con trỏ tới ngay trước dấu \(−\)/.test(st.text)) return { text:'Bấm EXE (hoặc Quay lại): máy tắt thông báo lỗi và đưa con trỏ tới ngay trước dấu (−) đặt sai.', keys:['equals'] };
-    return Object.assign({},st,{text:tr880(st.text)}); });
-  const keys=[]; steps.forEach(st=>{ if(st.keys) keys.push(...st.keys); });
-  return Object.assign({},r,{ title:tr880(r.title), cause:r.cause.map(tr880), steps, keys }); }
-function explain(d){
+    if(st===GOTO) return own('Bấm EXE (hoặc Quay lại) để tắt thông báo lỗi và quay lại biểu thức. Máy giữ nguyên biểu thức, không cần gõ lại.',['equals']);
+    if(st.keys&&st.keys[0]==='cursor-left'&&/con trỏ tới ngay trước dấu \(−\)/.test(st.text)) return own('Bấm EXE (hoặc Quay lại): máy tắt thông báo lỗi và đưa con trỏ tới ngay trước dấu (−) đặt sai.',['equals']);
+    return Object.assign({},st,{ text:w(st.text) }); });
+  return Object.assign({ ok:true, error:vi?sub(LCDVI,r.error):r.error, title:w(r.title), cause:r.cause.map(w) }, lit(steps)); }
+function explain(d,o){
   if(!d||typeof d!=='object'||d.v!==1) return { ok:false, why:'format' };
   const E=d.error; if(!E||!E.message) return { ok:false, why:'noerror' };
-  const r=E.message==='Syntax ERROR'?syntax(E):E.message==='Math ERROR'?math(E,d):other(E,d);
-  return /880/.test(d.model||'')?adapt880(r,d):r; }
+  const t=o&&o.t||(s=>s), m=E.message;
+  const r=(d.app==='distribution'||d.mode==='distribution')&&/^(Math|Argument) ERROR$/.test(m)?dist(E):m==='Syntax ERROR'?syntax(E):m==='Math ERROR'?math(E,d):other(E,d);
+  if(/880/.test(d.model||'')) return adapt880(r,d,t,!(o&&o.lcd==='en'));
+  return Object.assign({ ok:true, error:r.error, title:t(r.title), cause:r.cause.map(x=>t(x)) }, lit(r.raw.map(st=>Object.assign({},st,{ text:t(st.text) })))); }
 window.EMU_FIX={ explain:explain, findMath:findMath };
 })();
