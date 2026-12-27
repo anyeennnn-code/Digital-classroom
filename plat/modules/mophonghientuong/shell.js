@@ -190,7 +190,7 @@ function z5(){ const sim=S.sim, el=$('#mpZ5c'), d=D(), lv=LV();
   /* phiên bản 111: nút Xem đồ thị (mở ToánPad), Xử lí số liệu (mở máy tính CASIO) nằm cạnh nút Sao chép bảng (giáo viên yêu cầu 01/12/2026);
      mục Toán vẽ hàm số không cần lần ghi nên vẫn có nút khi bảng còn trống */
   if(S.recs.length) h+=table(head,rows);
-  const outBtns=(hasTP(sim)?'<button type="button" class="btn go" id="mp2TP">'+esc(T('Xem đồ thị'))+'</button>':'')+(hasCS(sim)?'<button type="button" class="btn go" id="mp2CS">'+esc(T('Xử lí số liệu'))+'</button>':'');
+  const outBtns=(hasTP(sim)?'<button type="button" class="btn go" id="mp2TP">'+esc(T(sim.tpNut||'Xem đồ thị'))+'</button>':'')+(hasCS(sim)?'<button type="button" class="btn go" id="mp2CS">'+esc(T('Xử lí số liệu'))+'</button>':'');
   if(S.recs.length||outBtns) h+='<div class="mp2-out">'+(S.recs.length?copyBtn():'')+outBtns+'</div>';
   h+='<p class="mp2-note">'+esc(T('Số liệu từ mô hình, không có sai số đo.'))+'</p>';
   patch(el,h);

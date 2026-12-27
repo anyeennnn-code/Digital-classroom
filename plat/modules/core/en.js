@@ -24,7 +24,7 @@ I18N.add({
 
 I18N.add({'Cài đặt':'Settings','Ngôn ngữ, giao diện sáng hoặc tối':'Language, light or dark theme','Hướng dẫn':'Guide'});
 /* Phiên bản 111: liên kết sang ToánPad, Giả lập máy tính (dùng chung cho Mô phỏng, Thí nghiệm ảo) */
-I18N.add({'Quay lại':'Back','Quay lại bài đang làm':'Back to the task in progress','Xem đồ thị':'View graph','Xử lí số liệu':'Process data',
+I18N.add({'Quay lại':'Back','Quay lại bài đang làm':'Back to the task in progress','Xem đồ thị':'View graph','Xem hình 3D':'View 3D figure','Xử lí số liệu':'Process data',
   'Cần ít nhất {n} lần ghi.':'At least {n} records are needed.','Chưa có số liệu để gửi.':'There is no data to send yet.','Chưa có số liệu để đưa sang máy tính.':'There is no data to take to the calculator yet.','Cần ít nhất 2 lần đo.':'At least 2 measurements are needed.'});
 I18N.add({ 'phút':'min', 'giờ':'h', 'năm':'years', 'ngày':'days', 'giây':'s', '/năm':'/year', '/ngày':'/day', '/giờ':'/h', 'mg/phút':'mg/min', 'mL/phút':'mL/min', 'lần':'times', 'thế hệ':'generations', 'tháng':'months', 'tuần':'weeks' });
 /* Câu ghép từ nhiều phần đã có bản dịch (mô tả – thông số, môn · chương trình, số đo có số liệu): dịch từng phần (I18N.addP, phiên bản 115). */

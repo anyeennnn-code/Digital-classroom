@@ -491,7 +491,7 @@ Ràng buộc: tệp PDF và Word xuất ra phải giống bản trước khi đ�
 | Chạy, Bước, Đặt lại, tốc độ, giai đoạn, tem thời gian | Một thanh liền dưới sân khấu |
 | Bảng điều khiển | Cột phải, TP4, TP5, TP6; giữ dòng min · mặc định · max |
 | Số đo, đồ thị, ghi, quét, bảng, sao chép; thẻ mô hình, giải thích, giả thiết | TP15, TP16, nằm dưới sân khấu; đồ thị giữ `drawChart` |
-| Xem đồ thị, Xử lí số liệu | TP8, cạnh nút Sao chép bảng; giữ cờ `PHS_FLAGS` |
+| Xem đồ thị (Xem hình 3D ở mục Lăng trụ – chóp, Trụ – nón – cầu), Xử lí số liệu | TP8, cạnh nút Sao chép bảng; giữ cờ `PHS_FLAGS` |
 
 **Hai lỗi có sẵn trên hệ thống đang chạy, đã sửa ở bản chốt, phải đưa vào bản chính thức:**
 

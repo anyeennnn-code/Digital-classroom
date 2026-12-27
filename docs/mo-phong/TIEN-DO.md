@@ -125,7 +125,8 @@ Sửa thêm: đồ thị của “Quang hợp” và “Trao đổi nước” g
 ## Phiên bản 136 (27/12/2026): sửa 38 lỗi của đợt kiểm tra
 
 - Mỗi lỗi có mục tái hiện trong `plat/tests/t_mophong_loi.js` (mã L01 – L17: thao tác; N01 – N21: nội dung, hình).
-- **Màn Vận dụng:** 32 mục có tình huống (`apply`). 59 mục chưa có thì ẩn nút 3; khai báo `apply` là nút tự hiện. Thứ tự bổ sung chờ An Yênnn chọn.
+- **Màn Vận dụng:** 32 mục có tình huống (`apply`). 59 mục chưa có thì ẩn nút 3; khai báo `apply` là nút tự hiện. An Yênnn sẽ chỉnh sau (27/12/2026).
 - **Mức Giảm phân:** thêm Sinh học 12 cho khớp nhãn thẻ (`DOI-CHIEU-12-LOI.md`); nội dung như mức Sinh học 10.
 - **Xác suất thực nghiệm:** nhãn thẻ sửa thành Toán 6, 8, 9 cho khớp mức trong bài.
 - Tham số, giá trị số viết bằng `MPS2.vn` (tách nhóm ba chữ số từ 10 000, dấu thập phân theo ngôn ngữ), không dùng `vn` chung.
+- An Yênnn duyệt 27/12/2026: cất rồi trả lại bảng ở Dự đoán trước; mức lớp của Giảm phân, Xác suất thực nghiệm; cách viết “nichrome”; nút sang ToánPad của Lăng trụ – chóp, Trụ – nón – cầu ghi **Xem hình 3D** (`tpNut` trong `lien_ket.js`).
