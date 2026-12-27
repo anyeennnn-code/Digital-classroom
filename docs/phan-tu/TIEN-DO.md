@@ -2,7 +2,7 @@
 
 Spec đợt 2–4: [`spec/capability-map.md`](spec/capability-map.md). Kế hoạch thực hiện: [`tasks/plan.md`](tasks/plan.md), danh sách việc: [`tasks/todo.md`](tasks/todo.md).
 
-## Phiên bản 133 (27/12/2026, trên nhánh, chưa phát hành)
+## Phiên bản 133 (27/12/2026, phát hành trên bản web)
 
 - Sửa 33 lỗi L01 – L33 của bảng kiểm tra; mỗi mã có mục tái hiện trong `plat/tests/t_phantu_sua.js`.
 - Bảng tuần hoàn đủ 118 nguyên tố, có nguyên tử khối, nhóm, chu kì, cấu hình electron, độ âm điện, số oxi hóa.

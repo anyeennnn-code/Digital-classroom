@@ -110,7 +110,7 @@ Mục tiêu: vẽ được các hình tính thể tích của Toán 12 (khối t
 | # | Việc | Hiện trạng | Ưu tiên |
 |---|---|---|---|
 | 8.1 | Đợt 1 – khung phân hệ, thư viện 53 phân tử, chế độ Xem, PNG, tệp, NoteMath | Xong (phiên bản 102, nhánh `phan-tu-3d`), chờ giáo viên duyệt | Cao |
-| 8.0 | Gộp chế độ Xem với VSEPR; vào Dựng thì khung trống, có nút Thêm từ danh sách | Xong (phiên bản 133, trên nhánh, chưa phát hành) | — |
+| 8.0 | Gộp chế độ Xem với VSEPR; vào Dựng thì khung trống, có nút Thêm từ danh sách | Xong (phiên bản 133) | — |
 | 8.2 | Màu, tên phân hệ | Xong: màu như Phiếu học tập (#E64980), tên “Cấu trúc phân tử”, thêm thanh chủ đề, bỏ dòng trích dẫn chương trình (giáo viên yêu cầu 25/11/2026) | — |
 | 8.3 | Đợt 2 – dựng, sửa phân tử | Xong (phiên bản 103, đã gộp và xuất bản 28/11/2026) | — |
 | 8.4 | Đợt 3 – chế độ VSEPR, σ / π, cis/trans, nút mở từ Mô phỏng | Xong (phiên bản 106, giáo viên duyệt 30/11/2026); bài “dự đoán – dựng – kiểm tra” giáo viên bỏ 30/11/2026 | Trung bình |
