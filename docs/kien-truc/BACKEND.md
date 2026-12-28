@@ -22,7 +22,7 @@ Nguồn: mã trong repo, và đối chiếu chỉ đọc với hệ thống đan
 | Edge Function `feedback` (Deno, bản triển khai 3) | Nhận và kiểm phiếu góp ý | `supabase/functions/feedback/` |
 | PostgreSQL 17, Singapore (gói Free, đang dùng 11 MB) | Lưu góp ý, bộ đếm hạn mức, danh sách video | `supabase/migrations/` |
 | PostgREST (có sẵn trong Supabase) | Cho trình duyệt đọc bảng `videos` | Quyền đặt trong migration |
-| pg_cron | Dọn dữ liệu cũ lúc 02:17 giờ Việt Nam; 19 lần chạy đều thành công | `20261209000001_gop_y.sql` |
+| pg_cron | Dọn dữ liệu cũ lúc 02:17 giờ Việt Nam; 19 lần chạy đều thành công | `20261209085425_gop_y.sql` |
 
 ### 2.2. API
 
@@ -97,16 +97,16 @@ Tất cả là đề xuất, **chưa áp dụng**, trừ mục ghi “Đã làm�
 
 ### Nhóm 1 – Xong trước khi mở cho người dùng thật
 
-Mục 2 đã làm. Mục 3, 6 nên làm ngay vì ảnh hưởng tới mọi lần cập nhật sau. Mục 1, 4, 5 làm trước ngày mở.
+Mục 2, 3, 6 đã làm ngày 28/12/2026. Mục 1, 4, 5 làm trước ngày mở.
 
 | # | Vấn đề | Căn cứ | Cách sửa | Công sức |
 |---|---|---|---|---|
 | 1 | Không có lịch sao lưu CSDL | Repo không có công cụ hay quy trình sao lưu; dự án ở gói Free | Hiện chưa cần vì chỉ có dữ liệu thử. Trước ngày mở: đặt lịch xuất `feedback`, `videos` mỗi tuần bằng `pg_dump`, lưu nơi riêng tư ngoài Supabase; thử khôi phục một lần | Nhỏ |
 | 2 | **Đã làm 28/12/2026.** Triển khai lại hàm có thể làm hỏng Góp ý | Hàm đang tắt kiểm JWT, nhưng trước đó repo không có `supabase/config.toml`. Mặc định của Supabase là **bật**, khi đó mọi phiếu bị từ chối | Đã thêm `supabase/config.toml` (mục 3.1) | Nhỏ |
-| 3 | Số hiệu migration trong repo khác trên CSDL | Repo: `20261209000001`, `20261209000002`, `20261222000001`. CSDL: `20261209085425`, `20261209085515`, `20261223025730` | Đổi tên ba tệp theo CSDL, sửa các chỗ nhắc tên tệp. Không sửa thì `supabase db push` coi ba tệp là chưa chạy | Nhỏ |
+| 3 | **Đã làm 28/12/2026.** Số hiệu migration trong repo khác trên CSDL | Trước khi sửa, repo: `20261209000001`, `20261209000002`, `20261222000001`. CSDL: `20261209085425`, `20261209085515`, `20261223025730` | Đã đổi tên ba tệp theo CSDL (nội dung trùng khớp, giữ nguyên) và sửa các chỗ nhắc tên. Trước đó `supabase db push` coi ba tệp là chưa chạy | Nhỏ |
 | 4 | Lượt bị từ chối vẫn để lại dòng rác trong `feedback_rate` | Đã thử trên PostgreSQL tạm: 2 000 lượt bị từ chối để lại 2 000 dòng. Người gọi đổi mã thiết bị liên tục thì hạn mức chung không chặn được phần này (dòng bị dọn sau 2 ngày) | Chỉ tạo dòng khi phiếu được nhận, như mục 3.2 | Nhỏ |
 | 5 | Không ai được báo khi góp ý lỗi hoặc đầy hạn mức | Hàm chỉ ghi `global_80`, `global_full` vào nhật ký | Thêm `GET /api/health`; dùng dịch vụ gọi thử định kỳ và gửi email khi lỗi | Vừa |
-| 6 | Góp ý ghi sai phiên bản | Trang đang chạy bản 139 nhưng cấu hình gửi đi là `138-web` | Sửa `plat/dich/vercel.json`; thêm bước kiểm số phiên bản khi dựng | Nhỏ |
+| 6 | **Đã làm 28/12/2026**, có tác dụng khi gộp vào `main`. Góp ý ghi sai phiên bản | Trang đang chạy bản 139 nhưng cấu hình gửi đi là `138-web` | Số phiên bản nay chỉ ghi ở `plat/dich/congty.json`, bản web tự lấy và thêm đuôi `-web` | Nhỏ |
 
 Gói Free còn tự tạm dừng dự án khi ít hoạt động trong 7 ngày ([tài liệu Supabase](https://supabase.com/docs/guides/platform/free-project-pausing)). Lượt gọi thử định kỳ ở mục 5 có truy vấn CSDL nên cũng tạo hoạt động; nếu trang dùng chính thức lâu dài trên Supabase thì nên lên gói trả phí.
 
@@ -200,7 +200,7 @@ An Yênnn chốt ngày 28/12/2026: Admin quản lý nội dung và góp ý; Staf
 
 | Bước | Việc | Xong khi |
 |---|---|---|
-| 1 | Mục 2 (đã làm), 3, 6 | Triển khai lại hàm mà Góp ý vẫn chạy; phiếu ghi đúng phiên bản |
+| 1 | Mục 2, 3, 6 (đã làm; còn gộp vào `main`) | Triển khai lại hàm mà Góp ý vẫn chạy; phiếu ghi đúng phiên bản |
 | 2 | Mục 4, 10, 11 | Lượt bị từ chối không thêm dòng |
 | 3 | Mục 7, 8 | Bản lỗi không gộp được vào `main`; trang không còn gọi thẳng Supabase |
 | 4 | IT trả lời đặc tả mục 9.9; dựng Cloudflare, Nginx (cách A) | `kiem_tra.sh` báo đạt mọi mục |
@@ -211,7 +211,7 @@ Nếu mở cho người dùng trước khi có máy chủ công ty thì làm bư
 
 ## 6. Việc cần An Yênnn hoặc IT quyết định
 
-1. Có làm bước 1 ngay không.
+1. Có làm tiếp bước 2 không.
 2. Mở cho người dùng trên Vercel – Supabase trước, hay chờ máy chủ công ty. Nên chọn trước khi mở, vì đổi tên miền khi đã có người dùng thì họ không thấy bài cũ.
 3. Tên miền chính thức; công ty có dùng Cloudflare không.
 4. Ai viết dịch vụ nội dung: IT, hay viết trong repo này để IT duyệt.

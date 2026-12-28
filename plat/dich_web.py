@@ -22,6 +22,8 @@ CONGTY = DICH == 'congty'
 SRC, OUT = 'dist', 'dist_' + DICH
 
 cfg = json.load(open('dich/%s.json' % DICH, encoding='utf-8'))
+# Số phiên bản chỉ ghi ở dich/congty.json; bản web thêm đuôi -web (góp ý gửi kèm số này).
+if not CONGTY: cfg['version'] = json.load(open('dich/congty.json', encoding='utf-8'))['version'] + '-web'
 if not os.path.isfile(os.path.join(SRC, 'index.html')): sys.exit('Chưa có dist/index.html: chạy python3 build.py trước.')
 
 origins = list(cfg.get('origins', []))
