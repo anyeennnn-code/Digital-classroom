@@ -4,16 +4,16 @@ Theo đặc tả [SPEC-TACH-LOP.md](SPEC-TACH-LOP.md). Số trong ngoặc là m�
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 15:40 ngày 28/12/2026. Đã xong **3 / 62 việc**.
+Cập nhật 15:53 ngày 28/12/2026. Đã xong **4 / 63 việc**.
 
-- 🟨 **AI đang làm:** chưa có việc nào
-- **Chờ An Yênnn:** **0.4** Duyệt đặc tả và năm điểm Q1 – Q5 (2); **0.5** Duyệt bảng Excel đối chiếu 91 mô phỏng với chương trình
-- **AI làm được tiếp ngay:** **0.6** Đọc lại 9 câu yêu cầu cần đạt bị chen chữ trong tệp PDF (bài 67, 75, 82, 84, 89)
+- 🟨 **AI đang làm:** **0.6** Đọc lại 9 câu yêu cầu cần đạt bị chen chữ trong tệp PDF (bài 67, 75, 82, 84, 89); **0.12** Cập nhật bảng Excel đối chiếu theo 132 bài sau khi tách
+- **Chờ An Yênnn:** không có
+- **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
 - 🟥 **Kẹt:** không có
 
 | Đợt | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
 |---|---|--:|--:|--:|--:|--:|---|
-| 0 | Duyệt đặc tả, sửa theo chương trình | 7 | 0 | 3 | 1 | 0 | 🟩🟩🟩🟦⬜⬜⬜⬜⬜⬜⬜ |
+| 0 | Duyệt đặc tả, sửa theo chương trình | 6 | 2 | 4 | 0 | 0 | 🟩🟩🟩🟩🟨🟨⬜⬜⬜⬜⬜⬜ |
 | 1 | Khung tách bài và ba chủ đề mẫu | 9 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
 | 2 | Mười lăm bài Vật lí, Hóa học, Sinh học | 17 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
 | 3 | Mendel, Bướm bạch dương và mười hai bài Toán | 16 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
@@ -38,14 +38,15 @@ Cập nhật 15:40 ngày 28/12/2026. Đã xong **3 / 62 việc**.
 | 🟩 | 0.1 | Soạn đặc tả tách mô phỏng theo lớp | Có tệp SPEC-TACH-LOP.md, đủ 73 bài | AI |  | 28/12/2026 |
 | 🟩 | 0.2 | Cập nhật đặc tả: không có nút mở bài cùng chủ đề ở lớp khác (6, 9) | Đặc tả không còn nút hay dòng dẫn này | AI | 0.1 | 28/12/2026. Theo yêu cầu của An Yênnn |
 | 🟩 | 0.3 | Lập bảng việc | Có bảng việc và trang xem | AI | 0.1 | 28/12/2026 |
-| ⬜ | 0.4 | Duyệt đặc tả và năm điểm Q1 – Q5 (2) | An Yênnn trả lời | An Yênnn | 0.2 |  |
-| ⬜ | 0.5 | Duyệt bảng Excel đối chiếu 91 mô phỏng với chương trình | An Yênnn trả lời | An Yênnn |  | Bảng đã gửi |
-| 🟦 | 0.6 | Đọc lại 9 câu yêu cầu cần đạt bị chen chữ trong tệp PDF (bài 67, 75, 82, 84, 89) | Từng câu khớp với trang PDF | AI | 0.1 | Bổ sung: so tự động không khớp trọn các câu này |
+| 🟩 | 0.4 | Duyệt đặc tả và năm điểm Q1 – Q5 (2) | An Yênnn trả lời | An Yênnn | 0.2 | 28/12/2026. An Yênnn duyệt Q1 – Q5 theo cột Đề xuất |
+| ⬜ | 0.5 | Duyệt bảng Excel đối chiếu mô phỏng với chương trình | An Yênnn trả lời | An Yênnn | 0.12 | |
+| 🟨 | 0.6 | Đọc lại 9 câu yêu cầu cần đạt bị chen chữ trong tệp PDF (bài 67, 75, 82, 84, 89) | Từng câu khớp với trang PDF | AI | 0.1 | Bổ sung: so tự động không khớp trọn các câu này |
 | ⬜ | 0.7 | Sửa 7 bài sai lớp hoặc sai yêu cầu cần đạt | Khớp tệp chương trình trong References | AI | 0.5 |  |
 | ⬜ | 0.8 | Sửa 28 bài có ý ngoài chương trình | Khớp tệp chương trình trong References | AI | 0.5 |  |
 | ⬜ | 0.9 | Chép nguyên văn yêu cầu cần đạt cho 40 bài đúng ý nhưng chưa đúng câu | So tự động khớp với tệp chương trình | AI | 0.5 |  |
 | ⬜ | 0.10 | Sửa 14 lỗi nội dung và thuật ngữ | Không còn lỗi nào trong bảng Excel | AI | 0.5 |  |
 | ⬜ | 0.11 | Kiểm thử đợt 0 | Các bộ kiểm thử Mô phỏng đạt | AI | 0.7, 0.8, 0.9, 0.10 |  |
+| 🟨 | 0.12 | Cập nhật bảng Excel đối chiếu theo 132 bài sau khi tách | Đủ 132 dòng, mỗi dòng một lớp, câu chương trình khớp References | AI | 0.4 | Bổ sung theo yêu cầu của An Yênnn 28/12/2026 |
 
 ## Đợt 1. Khung tách bài và ba chủ đề mẫu
 
