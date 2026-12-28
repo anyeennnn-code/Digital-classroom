@@ -1,10 +1,16 @@
 # Spec: Kiến thức, yêu cầu cần đạt, phần Mở rộng và các lỗi còn lại của Thí nghiệm STEM
 
-Ngày soạn: 28/12/2026. Trạng thái: **phần đầu An Yênnn duyệt ngày 28/12/2026; phần lỗi bổ sung chờ chốt C5 – C9; chưa thực hiện**. Tiến độ: [ROADMAP.md](ROADMAP.md).
+Ngày soạn: 28/12/2026. Trạng thái: **phần đầu An Yênnn duyệt ngày 28/12/2026; C5 – C7 và các mức chấm đã chốt; C8 – C12 chờ chốt; chưa thực hiện**. Tiến độ: [ROADMAP.md](ROADMAP.md).
 
 Bổ sung 28/12/2026 theo yêu cầu của An Yênnn: mỗi bài có mục **Kiến thức** liệt kê đủ các môn được dùng, không tách môn chính và môn liên quan (mục 4.1, Phụ lục 1 và 2).
 
-Bổ sung lần 2, 28/12/2026: An Yênnn yêu cầu đưa hết các lỗi chưa sửa vào spec (mục 4.6 – 4.8). Năm điểm C5 – C9 ở mục 2 **chờ An Yênnn chốt**.
+Bổ sung lần 2, 28/12/2026: An Yênnn yêu cầu đưa hết các lỗi chưa sửa vào spec (mục 4.6 – 4.8).
+
+Bổ sung lần 3, 28/12/2026, theo hai tệp Excel An Yênnn gửi lại:
+
+- Tệp nội dung đợt 2: An Yênnn đã duyệt 44/52 câu Mục đích, 136/153 gợi ý và cả 11 mức chấm. 8 câu Mục đích và 17 gợi ý ghi “Sửa” là bản nháp do AI ghi, còn chờ duyệt.
+- Tệp tỉ lệ ngoài chương trình: có thêm đánh giá 52 bài theo ba tiêu chí (trục cốt lõi, an toàn, phù hợp lứa tuổi). Phần này cũng là bản nháp do AI ghi, cột Duyệt còn trống.
+- Nội dung đã duyệt thì ghi vào spec như đã chốt. Bản nháp thì em kiểm tra lại, đưa vào spec dưới dạng đề xuất và xếp vào C8 – C12.
 
 Nhánh làm việc đang có đợt 1 và đợt 2 của Thí nghiệm STEM, chưa phát hành.
 
@@ -12,7 +18,7 @@ Nhánh làm việc đang có đợt 1 và đợt 2 của Thí nghiệm STEM, ch�
 
 Thí nghiệm STEM kết hợp nhiều môn. Giáo viên mở một bài là biết ngay: bài dùng kiến thức gì, thuộc môn, lớp nào; đáp ứng yêu cầu cần đạt nào của chương trình; phần nào là mở rộng, không bắt buộc.
 
-Căn cứ là kết quả đối chiếu 52 bài với 7 chương trình môn học trong thư mục References. Trong 265 ý kiến thức, 173 ý có trong chương trình, 69 ý là mở rộng, 23 ý không chương trình nào có. Không bài nào nằm ngoài chương trình 100 %.
+Căn cứ là kết quả đối chiếu 52 bài với 7 chương trình môn học trong thư mục References. Trong 265 ý kiến thức, 173 ý có trong chương trình, 70 ý là mở rộng, 22 ý không chương trình nào có. Không bài nào nằm ngoài chương trình 100 %.
 
 ## 2. Các điểm An Yênnn đã chọn
 
@@ -25,27 +31,46 @@ An Yênnn đã chọn **phương án đề xuất** ở cả 4 điểm (28/12/20
 | C3 | Giữ hay bỏ hai bài cắt laser (21 và 52)? | Giữ, ghi rõ cắt laser là phần mở rộng. Thông tư 86/2026 có máy cắt laser trong danh mục thiết bị STEM, nên trường có thể có máy. | Bỏ hai bài, giống cách An Yênnn đã bỏ 11 bài ở Thí nghiệm ảo. Khi đó còn 50 bài. |
 | C4 | Có hiện tỉ lệ % ngoài chương trình trên trang không? | Không. Tỉ lệ chỉ là ước lượng để duyệt nội dung; trên trang ghi tên các ý mở rộng. | Hiện tỉ lệ cạnh nhãn môn – lớp. |
 
-Năm điểm dưới đây thuộc phần bổ sung lần 2, **chưa chốt**. Mức nào không có trong chương trình thì trang ghi rõ là mức quy ước của bài.
+**Đã chốt thêm ngày 28/12/2026** (trang “Cần quyết định” của tệp Excel). Mức nào không có trong chương trình thì trang ghi rõ là mức quy ước của bài.
+
+| Số | Bài | Đã chốt |
+|---|---|---|
+| C5 | 7. Bình sinh thái kín (L05) | Đạt khi CO₂ tăng trong 12 giờ tối không quá 1 000 ppm (bình từ khoảng 5,8 L). Ghi rõ đây là mức quy ước, không phải ngưỡng an toàn cho sinh vật. |
+| C6 | 43. Hộp cách âm THPT (L07) | Giữ mức bên ngoài không quá 50 dB. Đổi “giảm 30 dB” thành “giảm 35 dB” ở tên bài, mục đích. Tên cũ vẫn mở được bài đã lưu. |
+| C7 | 41. Tua-bin gió THPT (L08) | Cp = P cơ / P gió; thêm dòng “Hiệu suất máy phát 60 %” và P điện = 0,6 · Cp · P gió. Giữ mức đạt 0,30. |
+| – | 1. Hộp giữ nhiệt THCS | Dùng mức “sau 3 giờ”. Câu ghi 4 giờ được thay khi làm mục 4.2. |
+| – | 27, 28, 30. Robot dò line | Đạt khi đi hết một vòng và lệch không quá 5 cm. |
+| – | 29. Robot dừng trước vật cản | Đạt khi tự dừng, không va chạm. |
+| – | 11. Chọn vải làm khẩu trang | Đạt khi khe hở dưới 5 µm. |
+| – | 15. Mạch phân tần | Đạt khi tần số cắt trong khoảng 2 000 – 4 000 Hz. |
+| – | 25. Đèn báo LED 9 V | Đạt khi dòng điện từ 5 đến 20 mA. |
+| – | 52. Mộng ghép mica | Khe hở từ 0 đến 0,1 mm. Khe hở âm thì kết luận chính cũng là Chưa đạt. |
+| – | 17, 18, 19, 47, 48, 49 | Tải hoặc độ dốc thấp hơn đề bài thì ghi “Chưa đúng điều kiện đề bài”, không ghi Đạt hay Chưa đạt. |
+| – | 27 – 30. Robot | Giữ thời gian đáp ứng 0,15 giây; ghi rõ là giá trị giả định của mô hình. |
+| – | 35. Trạm quan trắc không khí | Giữ ngưỡng 50 µg/m³. |
+
+**Còn chờ An Yênnn chốt**
 
 | Số | Câu hỏi | Phương án đề xuất | Phương án khác |
 |---|---|---|---|
-| C5 | Bài 7, Bình sinh thái kín (L05): khi nào thì Đạt? | CO₂ tăng trong 12 giờ tối không quá 1 000 ppm. Bình từ khoảng 5,8 L thì đạt. Đây là mức quy ước, không phải ngưỡng an toàn cho sinh vật. | An Yênnn cho mức khác. |
-| C6 | Bài 43, Hộp cách âm (L07): sửa tên bài hay sửa mức chấm? | Đổi “giảm 30 dB” thành “giảm 35 dB” ở tên bài và mục đích. Giữ mức bên ngoài không quá 50 dB. Tên cũ vẫn mở được bài đã lưu. | Giữ tên bài, đổi mức bên ngoài thành 55 dB. Khi đó phần nâng cao trùng với tiêu chí chung. |
-| C7 | Bài 41, Tua-bin gió (L08): ghi hệ số Cp theo công suất nào? | Cp = P cơ / P gió; thêm dòng “Hiệu suất máy phát 60 %” và P điện = 0,6 · Cp · P gió. Giữ mức đạt 0,30. | Tính Cp theo công suất điện và hạ mức đạt. |
-| C8 | Bài 4 và 42, Nam châm điện (L12): nguồn tự ngắt ở dòng nào? | 6 A. Bài 42 bắt đầu ở 5,45 A nên vẫn chạy được. Đây là mức quy ước. | Lấy theo biến áp nguồn thật của trường. |
-| C9 | Bài 32, Vườn rau tưới tự động: máy bơm đóng ngắt tối đa mấy lần mỗi ngày? | 10 lần. Khoảng trễ 0 cho 60 lần, khoảng trễ 2 % hoặc 5 % cho 2 lần, nên mức này tách rõ hai trường hợp. | Mức khác trong khoảng 3 – 59. |
+| C8 | Bài 4 và 42, Nam châm điện (L12): nguồn tự ngắt ở dòng nào? | 6 A, ghi là mức quy ước. Bài 42 bắt đầu ở 5,45 A nên vẫn chạy được. | An Yênnn cho thông số biến áp nguồn thật của trường, em làm theo. |
+| C9 | Bài 32, Vườn rau tưới tự động: máy bơm đóng ngắt tối đa mấy lần mỗi ngày? | 10 lần, ghi là mức quy ước. Khoảng trễ 0 cho 60 lần, 2 % hoặc 5 % cho 2 lần. | Mức khác trong khoảng 3 – 59. |
+| C10 | Có dùng 8 câu Mục đích, 17 gợi ý sửa và 4 gợi ý mới ở mục 4.9 không? | Dùng theo mục 4.9. Em đã sửa 2 chỗ: cỡ con muỗi và công suất ở gợi ý 69. | An Yênnn sửa từng câu. |
+| C11 | Có thêm ô “An toàn khi làm thật” không? | Có, cho 47 bài; 5 bài không có rủi ro đáng kể thì không hiện. Nội dung ở Phụ lục 3. | Chỉ hiện ở 8 bài cần giáo viên làm hoặc giám sát. |
+| C12 | Có thu gọn phần khó ở thêm 11 bài THCS không? | Có, theo mục 4.4b. Các công thức này đang hiện ngay trong kết quả ở cấp THCS. | Giữ 5 bài đã duyệt ở C2. |
 
 ## 3. Phạm vi
 
 | Làm trong đợt này | Không làm trong đợt này |
 |---|---|
-| Thêm mục Kiến thức, ghi đủ các môn của 52 bài. | Sửa câu Mục đích, 153 gợi ý (trừ chỗ bị ảnh hưởng bởi mục 4.7), các mức chấm đang chờ duyệt ở tệp Excel trước. |
-| Thay yêu cầu cần đạt bằng câu nguyên văn của chương trình. | Các mức chấm khác của đợt 2 (robot, khẩu trang, mạch phân tần, đèn LED, mica, tải tối thiểu): vẫn chờ duyệt ở tệp Excel. |
+| Thêm mục Kiến thức, ghi đủ các môn của 52 bài. | Sửa 44 câu Mục đích và 136 gợi ý đã duyệt, trừ gợi ý có số thay đổi do mục 4.7. |
+| Thay yêu cầu cần đạt bằng câu nguyên văn của chương trình. | Bỏ bài. Hai tệp Excel không đề xuất bỏ bài nào. |
 | Thêm dòng Mở rộng vào khung Yêu cầu cần đạt. | Đợt 3: Tự lắp thí nghiệm, Hoàn tác. Riêng quản lí bài đã lưu chuyển vào đợt này (L20). |
 | Thu gọn phần khó ở 5 bài THCS. | Đổi tên bài, đổi công thức mô phỏng, trừ các chỗ ghi ở mục 4.6 và 4.7. |
 | Bản tiếng Anh cho phần chữ mới của đợt này. | Thêm bài mới ngoài 52 bài. |
 | Sửa 16 lỗi còn lại của đợt kiểm tra 26/12/2026 (mục 4.6 – 4.8). | |
-| Sửa 8 điểm nội dung phát hiện sau đó (mục 4.7, 4.8). | |
+| Sửa các điểm nội dung phát hiện sau đó (mục 4.7). | |
+| Sửa câu Mục đích, gợi ý (4.9), thêm ô An toàn (4.10), thu gọn thêm 11 bài (4.4b), nếu An Yênnn chốt C10 – C12. | |
 | Gộp thay đổi mới của nhánh chính vào nhánh STEM. | Phát hành lên trang chính. Việc này cần An Yênnn đồng ý riêng. |
 
 ## 4. Yêu cầu chi tiết
@@ -101,6 +126,26 @@ Sau khi thu gọn, phần ngoài chương trình trong nội dung chính còn: b
 
 *Hình 2. Bài 19, Cầu que kem chịu tải. Trái: hiện nay. Phải: bản minh họa, Phần mở rộng đang mở.*
 
+### 4.4b. Thu gọn thêm 11 bài THCS (chờ chốt C12)
+
+Cùng cách làm với mục 4.4. Em đã mở từng bài để xác nhận phần khó đang hiện trên trang.
+
+| Bài | Giữ ở phần chính | Chuyển vào Phần mở rộng |
+|---|---|---|
+| 1. Hộp giữ nhiệt cho cơm trưa | Nhiệt độ sau 1 giờ, 3 giờ; thời gian còn trên 60 °C. | Hệ số truyền nhiệt UA (W/K). |
+| 2. Pin mặt trời chạy quạt mini | Công suất, góc nghiêng tốt nhất. | Điểm làm việc U – I, bức xạ tới tấm pin. |
+| 4. Cần cẩu nam châm điện | Dòng điện, số kẹp giấy, công suất tỏa nhiệt. | Cảm ứng từ (mT). |
+| 6. Bộ lọc nước sinh hoạt | Giữ các số đo; thêm một câu giải thích NTU và một câu giải thích µS/cm. | Không chuyển. |
+| 8. Xe tự chế lăn trên máng nghiêng | Thời gian, vận tốc cuối máng, phần năng lượng hao phí. | Gia tốc, công thức a = g(sin α − μ·cos α). |
+| 9. Cân lò xo tự chế | Độ giãn mỗi 100 g, tải tối đa, bảng số liệu. | Độ cứng k, công thức k = G·d⁴/(8·D³·n). |
+| 12. Máy chiếu ảnh từ điện thoại | Khoảng cách ảnh; “ảnh lớn gấp 5 lần, ngược chiều”. | Số phóng đại k, công thức 1/f = 1/d + 1/d′. |
+| 17. Xe mô hình leo dốc | Tốc độ, công suất, “động cơ dùng 26 % sức kéo tối đa”. | Bảng mômen (N·m). |
+| 18. Tời nâng hàng mini | Tốc độ nâng, công suất, phần sức kéo động cơ đã dùng. | Bảng mômen (N·m). |
+| 21. Cắt laser vỏ hộp gỗ | “Máy cắt mất 0,15 mm vật liệu mỗi đường cắt”. | Từ “kerf”, cách bù đường cắt. |
+| 22. Khoan lỗ lắp động cơ trên tấm mica | Tốc độ khuyến nghị, tốc độ đang đặt. | Công thức n = 1000·v/(π·D). |
+
+Hai bài THPT 30 và 49 cũng được đánh giá là cần đơn giản hóa, nhưng em giữ nguyên cách hiện, vì công thức là nội dung của bài và đã ghi ở dòng Mở rộng.
+
 ### 4.5. Bài đã lưu, giao diện cũ, tiếng Anh
 
 - Bài đã lưu mở được như trước. Bài lưu có Kp hoặc ngưỡng tin cậy khác giá trị gốc thì giữ giá trị đó và Phần mở rộng mở sẵn.
@@ -129,30 +174,92 @@ Lỗi nào nhánh chính đã sửa thì sau khi gộp chỉ kiểm tra lại, k
 
 | Mã | Bài | Lỗi hiện nay | Yêu cầu sau khi sửa |
 |---|---|---|---|
-| L05 | 7 | Thiết kế nào cũng Đạt. | Chấm theo C5; hiện mức CO₂ tăng trong đêm. |
+| L05 | 7 | Thiết kế nào cũng Đạt. | Chấm theo C5; hiện mức CO₂ tăng trong 12 giờ tối. |
 | L07 | 43 | Tên bài ghi 30 dB, phải giảm 35 dB mới đạt. | Theo C6. |
 | L08 | 41 | Cp hiện ra khác công thức ghi bên dưới. | Theo C7; Cp hiện ra bằng đúng công thức. |
 | L12 | 4, 42 | Nguồn không ngắt khi quá dòng. | Theo C8; ghi mức ngắt trên thẻ thiết bị; ngắt thì ghi rõ lí do và cách khắc phục. |
 | N1 | 11 | Bảng hạt ghi “Muỗi (khoảng 1000 µm)”, nên kết luận lưới 1 200 µm không chặn được muỗi. | Ghi “Muỗi (dài vài mm)”; kết luận lưới chặn được muỗi. |
-| N2 | 23 | Công suất có ích ghi 1,67 W. | Tính bằng lực cản × tốc độ bàn trượt: 4,64 N × 0,3 m/s = 1,39 W. |
+| N2 | 23 | Công suất có ích ghi 5,57 W vì tính cả phần mất do ma sát ở vít me. | Tính bằng lực cản × tốc độ bàn trượt: 30 N × 55,7 mm/s = 1,67 W ở thông số ban đầu. |
 | N3 | 32 | Máy bơm đóng ngắt 60 lần mà vẫn Đạt. | Thêm tiêu chí số lần đóng ngắt theo C9. |
 | N4 | 36, 37 | Tăng ngưỡng tin cậy mà độ chính xác không tăng (chạy 150 lần: 93,3 % và 93,5 %). | Ảnh nhận sai có độ tin cậy thấp hơn ảnh nhận đúng. Tăng ngưỡng thì độ chính xác tăng và số ảnh chưa chắc cũng tăng. |
 | N5 | 38 | Phương trình ghi y = −0,0002x + 55,18, hệ số góc chỉ còn 1 chữ số. | Hệ số hiện 3 chữ số có nghĩa. |
-| N6 | 15 | Chưa nói rõ mạch RC trên trang khác bộ phân tần thật. | Thêm câu: “Mạch RC ở đây để hiểu nguyên lí lọc. Bộ phân tần của loa thường dùng cuộn cảm và tụ điện.” |
-| N7 | 11 | Khi có hai mẫu vải, trang hiện hai kết luận mà không ghi tên mẫu. | Một kết luận, ghi tên mẫu nào đạt. |
+| N6 | 15 | Chưa nói rõ mạch RC trên trang khác bộ phân tần thật. | Thêm câu: “Mạch RC ở đây để hiểu nguyên lí lọc. Bộ phân tần của loa thường dùng cuộn cảm và tụ điện.” Đã duyệt. |
+| N7 | 11 | Khi có hai mẫu vải, trang hiện hai kết luận mà không ghi tên mẫu. | Một kết luận, ghi tên mẫu nào đạt. Thêm câu: “Đây là phép thử chặn cơ học; khẩu trang y tế còn giữ hạt nhờ lớp lọc tích điện.” Đã duyệt. |
+| N9 | 52 | Khe hở −0,2 mm, không lắp được mà kết luận chính vẫn ghi Đạt. | Khe hở âm thì kết luận chính là Chưa đạt. Đã duyệt. |
+| N10 | 17, 18, 19, 47, 48, 49 | Tải hoặc độ dốc thấp hơn đề bài thì ghi “Chưa đạt tiêu chí”. | Ghi “Chưa đúng điều kiện đề bài” và nêu mức cần đặt. Đã duyệt. |
+| N11 | 27 – 30 | Trang chưa nói 0,15 giây là số giả định và 5 cm là mức quy ước. | Thêm một dòng ghi chú ở kết quả. Đã duyệt. |
 
 - Sửa xong thì chạy lại các gợi ý “Thử thay đổi” của những bài trên. Câu nào không còn đúng thì sửa theo số mới và báo An Yênnn.
 - Bài 36 đổi theo N4 nên kết luận có thể khác trước. So kết luận với bản cũ phải làm xong trước khi sửa N4.
 
 ### 4.8. Việc còn chờ thông tin
 
-Các việc này không chặn phát hành. Có thông tin thì làm.
+Việc này không chặn phát hành. Có thông tin thì làm.
 
 | Mã | Việc | Cần |
 |---|---|---|
-| L19 | Dịch tiếng Anh câu Mục đích, gợi ý và kết quả sau khi chạy của 52 bài. | An Yênnn duyệt nội dung trong tệp Excel trước. |
 | L24 | Bài 6: trang dẫn QCVN 01-1:2018/BYT, bản này đã được thay thế. Đổi tên quy chuẩn, đối chiếu lại ngưỡng độ đục và pH. | Văn bản gốc của quy chuẩn mới. |
-| N8 | Bài 35: ngưỡng bụi PM2,5 đang ghi 50 µg/m³, có thể đã đổi thành 45 từ 01/01/2026. Đổi thì còi kêu 16,2 giờ mỗi ngày. | Văn bản gốc của quy chuẩn không khí hiện hành. |
+
+Hai việc trước đây nằm ở mục này nay đã có hướng:
+
+- **N8**, ngưỡng bụi PM2,5 của bài 35: An Yênnn chọn giữ 50 µg/m³ nên không phải sửa. Trang không ghi đây là mức của quy chuẩn, vì em chưa xem được văn bản gốc của QCVN 05:2023/BTNMT; kết quả tra cứu cho thấy có thể quy định 45 µg/m³ từ 01/01/2026.
+- **L19**, dịch tiếng Anh câu Mục đích, gợi ý và kết quả sau khi chạy: nội dung đã duyệt phần lớn, nên chuyển vào Bước 6, làm sau khi chốt C10.
+
+### 4.9. Câu Mục đích và gợi ý (chờ chốt C10)
+
+44 câu Mục đích và 136 gợi ý đã duyệt giữ nguyên như trên trang. Các câu dưới đây lấy từ bản nháp trong tệp Excel, em đã kiểm tra số liệu.
+
+**8 câu Mục đích**
+
+| Bài | Câu đề xuất |
+|---|---|
+| 7. Bình sinh thái kín | Tìm thể tích bình để trong 12 giờ tối lượng CO₂ tăng không quá 1 000 ppm; hiểu quan hệ giữa quang hợp và hô hấp. |
+| 11. Chọn vải làm khẩu trang | So sánh khe hở giữa các sợi của nhiều loại vải để chọn lớp chặn được giọt bắn từ 5 µm; hiểu đây là chặn cơ học, khẩu trang y tế còn giữ hạt nhờ lớp lọc tích điện. |
+| 14. Máy quang phổ mini từ đĩa CD | Tìm bộ phận tách màu và khoảng cách màn để thấy rõ quang phổ; phân biệt quang phổ liên tục của đèn sợi đốt với quang phổ vạch của đèn huỳnh quang. |
+| 20. In 3D giá đỡ điện thoại | Chọn độ dày lớp và mật độ điền đầy để in xong giá đỡ trong không quá 4 giờ; hiểu in mịn và in đặc tốn thêm thời gian, nhựa. |
+| 25. Đèn báo LED dùng pin 9 V | Tính và chọn điện trở chuẩn để dòng điện qua đèn báo từ 5 đến 20 mA; hiểu dòng điện càng lớn thì pin càng mau hết. |
+| 35. Trạm quan trắc không khí | Theo dõi bụi mịn PM2,5 trong ngày và chọn mức cảnh báo để không bỏ sót lúc bụi cao mà còi không kêu suốt ngày; biết lúc nào trong ngày không khí bụi nhất. |
+| 43. Hộp cách âm: định luật khối lượng, giảm 30 dB | Tìm vỏ hộp giảm được 35 dB; hiểu định luật khối lượng: vỏ nặng gấp đôi thì giảm thêm khoảng 6 dB. |
+| 45. Máng nghiêng: gia tốc và hệ số cản lăn | Đo gia tốc của xe trên máng và tính hệ số cản lăn μ; tìm cách để xe đạt gia tốc từ 1 m/s² và mất không quá 20 % năng lượng do ma sát. |
+
+**17 gợi ý**
+
+| Gợi ý | Bài | Đề xuất |
+|---|---|---|
+| 10 | 4 | Giữ câu. Bảng so sánh thêm dòng Công suất tỏa nhiệt: 10,6 → 2,6 W. |
+| 11 | 4 | Giữ câu. Bảng so sánh thêm dòng Công suất tỏa nhiệt: 10,6 → 5,6 W. |
+| 18 | 6 | “Giữ cát 25 cm và than 15 cm, đổi nguồn thành nước lợ. Nước đã trong nhưng có hết mặn không?” Kết luận ghi rõ chưa đạt vì nước còn mặn. |
+| 20 | 7 | “Tăng thể tích bình từ 3 lên 10 L. Trong 12 giờ tối CO₂ tăng bao nhiêu, bình đã đạt chưa?” Số liệu: 1 920 → 576 ppm, Chưa đạt → Đạt. |
+| 33 | 11 | Giữ câu. Bảng hạt sửa theo N1. Tệp Excel đề xuất ghi 3 – 6 mm; em ghi “dài vài mm” vì chưa có tài liệu dẫn. |
+| 67 | 23 | Giữ câu. Công suất có ích theo N2: 1,67 → 0,56 W. |
+| 68 | 23 | Giữ câu. Công suất có ích theo N2: 1,67 → 0,65 W. |
+| 69 | 23 | Giữ câu. Công suất có ích theo N2: 1,67 → 1,39 W. Tệp Excel ghi 1,40 W do làm tròn sớm. |
+| 95 | 32 | Giữ câu. Kết luận đổi thành Chưa đạt theo C9. |
+| 102 | 35 | “Hạ ngưỡng cảnh báo từ 50 xuống 25 µg/m³ rồi chạy. Còi bật mấy lần, kêu tổng cộng bao nhiêu giờ? Vì sao đặt ngưỡng quá thấp cũng không tốt?” Bảng so sánh thêm dòng Thời gian còi kêu. |
+| 107 | 37 | “Tăng tốc độ băng chuyền từ 60 lên 120 vật mỗi phút rồi chạy thử. Camera cần bao nhiêu khung/giây, có còn kịp không?” Bảng so sánh thêm số khung hình cần mỗi giây: 3 → 6. Thanh trượt tốc độ nới từ 120 lên 180 vật mỗi phút để thấy trường hợp không kịp. |
+| 109 | 37 | Giữ câu. Chạy lại lấy số mới sau khi sửa N4. |
+| 117 | 40 | “Đặt góc nghiêng 35°, giảm diện tích tấm pin từ 100 xuống 50 cm². Sạc đầy mất bao lâu?” Bảng so sánh thêm dòng Thời gian sạc: khoảng 5,0 → 9,7 giờ. |
+| 121 | 42 | Giữ câu. Bảng so sánh thêm dòng Công suất tỏa nhiệt: 65,5 → 20,6 W. |
+| 126 | 43 | “Vẫn MDF, tăng từ 9 lên 18 mm. Khối lượng vỏ gấp đôi thì giảm thêm bao nhiêu dB? Lót thêm mút tiêu âm thì đạt chưa?” Số liệu: 23,6 → 29,6 → 35,6 dB. |
+| 128 | 44 | “Vẫn 5 cm đá vôi, giảm than từ 10 xuống 8 cm. Nước chảy nhanh hơn bao nhiêu, còn đủ trong không?” Bảng so sánh thêm dòng Lưu lượng: 5,2 → 5,3 L/giờ. |
+| 153 | 52 | Giữ câu. Kết luận chính là Chưa đạt theo N9. |
+
+**4 gợi ý mới**, số liệu em đã chạy mô phỏng:
+
+| Bài | Câu | Kết quả |
+|---|---|---|
+| 14 | “Đổi đèn huỳnh quang thành đèn sợi đốt. Quang phổ khác nhau thế nào?” | Độ rộng 3,9 → 6,9 cm. |
+| 34 | “Tắt quạt, chỉ mở cửa sổ khi CO₂ trên 800 ppm rồi chạy. Chỉ mở cửa sổ đã đủ chưa?” | Thời gian đạt mức: 11 → 23 %, vẫn Chưa đạt. |
+| 35 | “Đổi ngưỡng cảnh báo thành 60 µg/m³ rồi chạy. Còi có kêu vào đúng hai lúc bụi cao nhất trong ngày không?” | Còi bật 2 lần, kêu 5,6 giờ. |
+| 38 | “Đổi trục hoành thành nhiệt độ, trục tung thành độ ẩm đất rồi chạy. Hệ số r nói lên điều gì, có chắc nhiệt độ là nguyên nhân không?” | r = −0,519. |
+
+### 4.10. Ô An toàn khi làm thật (chờ chốt C11)
+
+- Bài trên trang là mô phỏng, nhưng học sinh có thể làm sản phẩm thật theo bài. Ô này nhắc việc cần làm khi đó.
+- Đặt ở cột phải, dưới khung Thử thay đổi, tối đa ba câu ngắn. Nội dung 47 bài ở Phụ lục 3.
+- 8 bài có nhãn “Giáo viên làm hoặc giám sát”: 16, 21, 22, 24, 33, 40, 51, 52.
+- 5 bài không có rủi ro đáng kể (8, 13, 26, 38, 45) thì không hiện ô này.
+- Có cả khi tắt giao diện mới và có bản tiếng Anh.
 
 ## 5. Cách thực hiện
 
@@ -160,13 +267,13 @@ Các việc này không chặn phát hành. Có thông tin thì làm.
 |---|---|---|
 | 1 | Gộp nhánh chính vào nhánh STEM. Hiện có 6 tệp xung đột. Nhánh chính đã tới phiên bản 139 nên hai đợt STEM (đang ghi 135, 136) phải đánh số lại. | Dựng được trang; mọi thay đổi mới của nhánh chính còn đủ. |
 | 2 | Đưa mục Kiến thức, yêu cầu cần đạt, dòng Mở rộng của 52 bài vào trang. | Đủ 52 bài, khớp Phụ lục. |
-| 3 | Thu gọn phần khó ở 5 bài THCS. | Kết luận Đạt / Chưa đạt của 52 bài giống trước khi sửa. |
+| 3 | Thu gọn phần khó ở 5 bài THCS; thêm 11 bài ở mục 4.4b nếu chốt C12. | Kết luận Đạt / Chưa đạt của 52 bài giống trước khi sửa. |
 | 4 | So kết luận với bản trước, rồi sửa 10 lỗi giao diện (mục 4.6). | Từng lỗi thử lại không còn. |
-| 5 | Sửa 11 lỗi nội dung và cách chấm (mục 4.7). Bốn lỗi mã L và N3 làm sau khi chốt C5 – C9. | Số trên trang khớp phép tính; gợi ý liên quan còn đúng. |
+| 5 | Sửa 14 lỗi nội dung và cách chấm (mục 4.7). L12 và N3 làm sau khi chốt C8, C9. Sau đó sửa câu Mục đích, gợi ý (4.9) và thêm ô An toàn (4.10). | Số trên trang khớp phép tính; gợi ý liên quan còn đúng. |
 | 6 | Dịch tiếng Anh phần chữ mới. | Không còn chữ tiếng Việt trong các phần này. |
 | 7 | Kiểm thử theo mục 6, sửa lỗi nếu có. | Đạt các tiêu chí ở mục 6. |
 | 8 | Gửi ảnh chụp để An Yênnn xem. | An Yênnn đồng ý thì mới phát hành. |
-| 9 | Ba việc chờ thông tin (mục 4.8). | Làm khi có thông tin, không chặn phát hành. |
+| 9 | Việc chờ thông tin (mục 4.8). | Làm khi có thông tin, không chặn phát hành. |
 
 ## 6. Tiêu chí nghiệm thu
 
@@ -176,8 +283,9 @@ Các việc này không chặn phát hành. Có thông tin thì làm.
 - Không bài THCS nào ghi lớp 10 – 12.
 - 5 bài ở mục 4.4 không còn thuật ngữ khó ở phần chính; mở Phần mở rộng thì thấy đủ số liệu cũ.
 - Kết luận Đạt / Chưa đạt của 52 bài và 153 gợi ý không đổi so với trước, trừ các bài ở mục 4.7. Mỗi chỗ đổi được liệt kê kèm lí do.
-- 10 lỗi ở mục 4.6 và 11 lỗi ở mục 4.7 đều có bước kiểm thử: hỏng trên bản cũ, đạt trên bản mới.
+- 10 lỗi ở mục 4.6 và 14 lỗi ở mục 4.7 đều có bước kiểm thử: hỏng trên bản cũ, đạt trên bản mới.
 - Xóa, đổi tên bài đã lưu không ảnh hưởng bài khác; không bài nào mất mà không báo.
+- Các gợi ý ở mục 4.9 có số liệu khớp kết quả chạy lại trên trang.
 - Bài đã lưu ở bản trước mở được.
 - Các bộ kiểm thử của Thí nghiệm STEM, Thí nghiệm ảo, Mô phỏng đạt như trước khi sửa. Mục nào hỏng từ trước thì báo riêng.
 
@@ -194,6 +302,7 @@ Các việc này không chặn phát hành. Có thông tin thì làm.
 
 - L20, L40, L44, L45 sửa ở `plat/modules/labcore/` nên ảnh hưởng Thí nghiệm ảo; L35, L43 ở `plat/modules/giao_dien/the.js`, dùng chung cho mọi danh mục; L46 ở `plat/modules/tour/tour.js`. Sửa xong phải chạy kiểm thử của Thí nghiệm ảo, Mô phỏng và Hướng dẫn.
 - L39 dùng `PHS.back` có sẵn. L40 thêm nguồn `stem` vào `APP_NAMES` của `nm_media`.
+- Hai tệp chương trình Công nghệ, Tin học đã có trong `References/` của nhánh chính; sau khi gộp nhánh thì công cụ đối chiếu đọc được cả 7 chương trình.
 - L07 đổi tên bài phải thêm tên cũ vào danh sách tên thay thế, vì bài đã lưu và liên kết tìm theo tên.
 
 - `plat/modules/stem/yc.js`: thêm `k` (danh sách môn – lớp và kiến thức), `x` (danh sách ý mở rộng) cạnh `y`; `c` tự ghép từ `k`.
@@ -219,7 +328,7 @@ Tỉ lệ ở cột đầu là phần kiến thức ngoài chương trình, ch�
 | 7. Bình sinh thái kín (THCS, 20 %) | KHTN 8 – Hệ sinh thái; KHTN 7 – Quang hợp, hô hấp | KHTN 7, 8 – hệ sinh thái, cân bằng tự nhiên, quang hợp, hô hấp tế bào<br>Công nghệ 8 – thiết kế sản phẩm<br>Toán 7 – đọc biểu đồ đoạn thẳng | 1. Phát biểu được khái niệm hệ sinh thái. (KHTN 8)<br>2. Viết được phương trình quang hợp (dạng chữ). (KHTN 7)<br>3. Mô tả được một cách tổng quát quá trình hô hấp ở tế bào (ở thực vật và động vật): … (KHTN 7) | Lượng CO₂ tính bằng ppm mỗi giờ. |
 | 8. Xe tự chế lăn trên máng nghiêng (THCS, 33 %) | KHTN 7 – Tốc độ, đồ thị quãng đường – thời gian | KHTN 6, 7 – đo tốc độ, đồ thị quãng đường – thời gian, ma sát cản trở chuyển động, năng lượng hao phí<br>Công nghệ 8 – thiết kế sản phẩm<br>Toán 9 – tỉ số lượng giác của góc nghiêng | 1. Mô tả được sơ lược cách đo tốc độ bằng đồng hồ bấm giây và cổng quang điện trong dụng cụ thực hành ở nhà trường; … (KHTN 7)<br>2. Vẽ được đồ thị quãng đường – thời gian cho chuyển động thẳng. (KHTN 7)<br>3. Nêu được tác dụng cản trở và tác dụng thúc đẩy chuyển động của lực ma sát. (KHTN 6) | Gia tốc; hệ số cản lăn, công thức a = g(sin α − μ·cos α). |
 | 9. Cân lò xo tự chế (THCS, 50 %) | KHTN 6 – Lực, biến dạng lò xo | KHTN 6 – độ giãn tỉ lệ với khối lượng vật treo<br>Công nghệ 8 – thiết kế, chế tạo cân<br>Toán 7 – đại lượng tỉ lệ thuận | 1. Thực hiện thí nghiệm chứng minh được độ giãn của lò xo treo thẳng đứng tỉ lệ với khối lượng của vật treo. (KHTN 6)<br>2. Thiết kế được một sản phẩm đơn giản theo gợi ý, hướng dẫn. (Công nghệ 8) | Độ cứng k, giới hạn đàn hồi; công thức k = G·d⁴/(8·D³·n). |
-| 10. Đèn LED cho mô hình ngôi nhà (THCS, 20 %) | KHTN 8 – Mạch điện; Công nghệ 8 | KHTN 8, 9 – mắc mạch điện đơn giản, tính dòng điện theo định luật Ohm, mắc nối tiếp, song song, công suất trên điện trở<br>Công nghệ 8 – thiết kế sản phẩm | 1. Mắc được mạch điện đơn giản với: pin, công tắc, dây nối, bóng đèn. (KHTN 8)<br>2. Thực hiện thí nghiệm để xây dựng được định luật Ohm: cường độ dòng điện đi qua một đoạn dây dẫn tỉ lệ thuận với hiệu điện thế giữa hai đầu đoạn dây và tỉ lệ nghịch với điện trở của nó. (KHTN 9)<br>3. Thực hiện thí nghiệm để rút ra được: Trong đoạn mạch điện mắc nối tiếp, cường độ dòng điện là như nhau cho mọi điểm; … (KHTN 9) | Sụt áp trên LED. |
+| 10. Đèn LED cho mô hình ngôi nhà (THCS, 20 %) | KHTN 8 – Mạch điện; Công nghệ 8 | KHTN 8, 9 – mắc mạch điện đơn giản, tính dòng điện theo định luật Ohm, mắc nối tiếp, song song, công suất trên điện trở<br>Công nghệ 8 – thiết kế sản phẩm | 1. Mắc được mạch điện đơn giản với: pin, công tắc, dây nối, bóng đèn. (KHTN 8)<br>2. Thực hiện thí nghiệm để xây dựng được định luật Ohm: cường độ dòng điện đi qua một đoạn dây dẫn tỉ lệ thuận với hiệu điện thế giữa hai đầu đoạn dây và tỉ lệ nghịch với điện trở của nó. (KHTN 9)<br>3. Thực hiện thí nghiệm để rút ra được: Trong đoạn mạch điện mắc nối tiếp, cường độ dòng điện là như nhau cho mọi điểm; trong đoạn mạch điện mắc song song, tổng cường độ dòng điện trong các nhánh bằng cường độ dòng điện chạy trong mạch chính. (KHTN 9) | Sụt áp trên LED. |
 | 11. Chọn vải làm khẩu trang (THCS, 20 %) | KHTN 6 – Vật liệu; Sinh học (STEM) | KHTN 6, 8 – so sánh tính chất vật liệu, quan sát bằng kính hiển vi, bảo vệ hệ hô hấp<br>Công nghệ 6 – các loại vải | 1. Thu thập dữ liệu, phân tích, thảo luận, so sánh để rút ra được kết luận về tính chất của một số vật liệu, nhiên liệu, nguyên liệu, lương thực – thực phẩm. (KHTN 6)<br>2. Biết cách sử dụng kính lúp và kính hiển vi quang học. (KHTN 6)<br>3. Nhận biết được vai trò, sự đa dạng của trang phục trong cuộc sống; các loại vải thông dụng được dùng để may trang phục. (Công nghệ 6) | Chặn hạt theo kích thước khe hở (µm). |
 | 12. Máy chiếu ảnh từ điện thoại (THCS, 25 %) | KHTN 9 – Thấu kính | KHTN 9 – ảnh qua thấu kính, sơ đồ tỉ lệ, tiêu cự<br>Công nghệ 8 – thiết kế sản phẩm<br>Toán 8 – tam giác đồng dạng | 1. Vẽ được ảnh qua thấu kính.<br>2. Vẽ được sơ đồ tỉ lệ để giải các bài tập đơn giản về thấu kính hội tụ.<br>3. Đo được tiêu cự của thấu kính hội tụ bằng dụng cụ thực hành. | Công thức thấu kính, số phóng đại k. |
 | 13. Kiểm tra dung sai chi tiết in 3D (THPT, 40 %) | Công nghệ 10 – Vẽ kĩ thuật, dung sai, đo lường | Công nghệ 10, 11 – kích thước trên bản vẽ chi tiết, In 3D vật thể đơn giản (chuyên đề)<br>Vật lí 10 – sai số khi đo<br>Toán 10 – số gần đúng, sai số | 1. Lập và đọc được bản vẽ chi tiết đơn giản, đọc được bản vẽ lắp của vật thể đơn giản. (Công nghệ 10)<br>2. Lập trình, kết nối và in được vật thể đơn giản bằng máy in 3D. (Chuyên đề Công nghệ 11)<br>3. Thảo luận để nêu được: Một số loại sai số đơn giản hay gặp khi đo các đại lượng vật lí và cách khắc phục chúng. (Vật lí 10) | Dung sai; bù co ngót của nhựa. |
@@ -235,12 +344,12 @@ Tỉ lệ ở cột đầu là phần kiến thức ngoài chương trình, ch�
 | 23. Bàn trượt vít me cho máy vẽ (THPT, 40 %) | Công nghệ 11 – Cơ khí, truyền động | Công nghệ 8 – biến chuyển động quay thành tịnh tiến<br>Vật lí 10 – công suất theo lực và vận tốc, moment lực | 1. Trình bày được nội dung cơ bản của truyền và biến đổi chuyển động; cấu tạo, nguyên lí làm việc của một số cơ cấu truyền và biến đổi chuyển động. (Công nghệ 8)<br>2. Vận dụng được mối liên hệ công suất (hay tốc độ thực hiện công) với tích của lực và vận tốc trong một số tình huống thực tế. (Vật lí 10)<br>3. Phát biểu và vận dụng được quy tắc moment cho một số trường hợp đơn giản trong thực tế. (Vật lí 10) | Truyền động vít me, bước ren; mômen của động cơ. |
 | 24. Phay CNC biển tên lớp học (THPT, 25 %) | Công nghệ 11 – Gia công CNC | Công nghệ 11 – quy trình gia công trên máy CNC (chuyên đề), quy trình công nghệ gia công, vật liệu cơ khí<br>Vật lí 10 – tốc độ quay | 1. Tóm tắt được quy trình gia công với máy CNC tại một cơ sở sản xuất, giáo dục tại địa phương. (Chuyên đề Công nghệ 11)<br>2. Lập được quy trình công nghệ gia công một chi tiết đơn giản. (Công nghệ 11)<br>3. Mô tả được công dụng, tính chất của một số vật liệu cơ khí thông dụng, vật liệu mới. (Công nghệ 11) | Chế độ cắt: tốc độ trục chính, lượng chạy dao. |
 | 25. Đèn báo LED dùng pin 9 V (THPT, 20 %) | Vật lí 11 – Dòng điện, mạch điện; Công nghệ 12 – Điện tử | Vật lí 11 – định luật Ohm, công suất trên điện trở, LED (chuyên đề)<br>Công nghệ 12 – chọn linh kiện, đọc trị số điện trở | 1. Phát biểu được định luật Ohm cho vật dẫn kim loại. (Vật lí 11)<br>2. Tính được năng lượng điện và công suất tiêu thụ năng lượng điện của đoạn mạch. (Vật lí 11)<br>3. Nhận biết, đọc số liệu kĩ thuật, lựa chọn, kiểm tra được một số linh kiện điện tử phổ biến. (Công nghệ 12) | Thời gian dùng pin theo mAh. |
-| 26. Bảng kê chi phí sản phẩm (THPT, 20 %) | Công nghệ 10 – Thiết kế kĩ thuật; Toán thực hành | Công nghệ 8, 10 – các yếu tố ảnh hưởng tới thiết kế, tỉ số truyền<br>Tin học 10 – lập bảng tính chi phí (chuyên đề)<br>Vật lí 10 – công suất<br>Toán 6 – tính toán với số thập phân | 1. Phân tích được các yếu tố ảnh hưởng trong quá trình thiết kế kĩ thuật. (Công nghệ 10)<br>2. Tháo lắp và tính toán được tỉ số truyền của một số bộ truyền và biến đổi chuyển động. (Công nghệ 8)<br>3. Đọc hiểu được một số công thức cơ bản trong bảng tính điện tử. (Chuyên đề Tin học 10) | Mômen của động cơ. |
+| 26. Bảng kê chi phí sản phẩm (THPT, 20 %) | Công nghệ 10 – Thiết kế kĩ thuật; Toán thực hành | Công nghệ 8, 10 – các yếu tố ảnh hưởng tới thiết kế, tỉ số truyền<br>Tin học 9, 10 – quản lí chi phí bằng bảng tính (lớp 9: chủ đề lựa chọn; lớp 10: chuyên đề)<br>Vật lí 10 – công suất<br>Toán 6 – tính toán với số thập phân | 1. Phân tích được các yếu tố ảnh hưởng trong quá trình thiết kế kĩ thuật. (Công nghệ 10)<br>2. Tháo lắp và tính toán được tỉ số truyền của một số bộ truyền và biến đổi chuyển động. (Công nghệ 8)<br>3. Đọc hiểu được một số công thức cơ bản trong bảng tính điện tử. (Chuyên đề Tin học 10) | Mômen của động cơ. |
 | 27. Robot dò line hai mắt (bật – tắt) (THCS, 40 %) | Tin học 8, 9; Công nghệ 9 – Robot giáo dục | Tin học 8 – rẽ nhánh và lặp<br>Công nghệ 9 – tín hiệu vào – Bộ điều khiển – Tín hiệu ra (mô đun tự chọn)<br>KHTN 7 – tốc độ | 1. Thể hiện được cấu trúc tuần tự, rẽ nhánh và lặp ở chương trình trong môi trường lập trình trực quan. (Tin học 8)<br>2. Mô tả được ba thành phần cơ bản của một hệ thống điều khiển (Tín hiệu vào – Bộ điều khiển – Tín hiệu ra). (Công nghệ 9, mô đun tự chọn)<br>3. Nêu được ý nghĩa vật lí của tốc độ, xác định được tốc độ qua quãng đường vật đi được trong khoảng thời gian tương ứng, … (KHTN 7) | Robot giáo dục; dò đường, độ lệch khỏi vạch. |
-| 28. Robot dò line ba mắt (tỉ lệ P) (THPT, 40 %) | Tin học 11 – Lập trình điều khiển; Công nghệ 11 – Robot | Tin học 10 – lập trình điều khiển robot (chuyên đề), các bộ phận của robot, cảm biến (chuyên đề), cấu trúc điều khiển<br>Vật lí 10 – tốc độ<br>Công nghệ 12 – mạch điều khiển | 1. Viết và thực hiện được chương trình điều khiển robot … một vài thao tác đơn giản … (Chuyên đề Tin học 10)<br>2. Trình bày được sơ lược về phân loại, vai trò và cơ chế hoạt động của những bộ phận chính của robot giáo dục … (Chuyên đề Tin học 10)<br>3. Viết và thực hiện được một vài chương trình có sử dụng: hằng, biến, các cấu trúc điều khiển, … (Tin học 10) | Ước lượng độ lệch từ nhiều mắt dò; điều khiển tỉ lệ, hệ số Kp. |
+| 28. Robot dò line ba mắt (tỉ lệ P) (THPT, 40 %) | Tin học 11 – Lập trình điều khiển; Công nghệ 11 – Robot | Tin học 10 – lập trình điều khiển robot (chuyên đề), các bộ phận của robot, cảm biến (chuyên đề), cấu trúc điều khiển<br>Vật lí 10 – tốc độ<br>Công nghệ 12 – mạch điều khiển | 1. Viết và thực hiện được chương trình điều khiển robot làm một vài thao tác đơn giản như cử động cánh tay, di chuyển tiến lùi, … (Chuyên đề Tin học 10)<br>2. Trình bày được sơ lược về phân loại, vai trò và cơ chế hoạt động của những bộ phận chính của robot giáo dục như: pin (pin đũa, pin cúc,...), động cơ (động cơ DC, động cơ servo hoặc động cơ bước), bảng mạch, cảm biến, đèn LED, loa, còi, dây cáp, bánh xe, thiết bị điều khiển từ xa,... (Chuyên đề Tin học 10)<br>3. Viết và thực hiện được một vài chương trình có sử dụng: hằng, biến, các cấu trúc điều khiển, … (Tin học 10) | Ước lượng độ lệch từ nhiều mắt dò; điều khiển tỉ lệ, hệ số Kp. |
 | 29. Robot dừng trước vật cản (THCS, 40 %) | Tin học 8, 9; Công nghệ 9 – Robot giáo dục, cảm biến | Tin học 8 – rẽ nhánh và lặp<br>Công nghệ 9 – cảm biến siêu âm (mô đun tự chọn)<br>KHTN 7 – tốc độ và an toàn | 1. Thể hiện được cấu trúc tuần tự, rẽ nhánh và lặp ở chương trình trong môi trường lập trình trực quan. (Tin học 8)<br>2. Nhận biết được một số loại cảm biến thông dụng: cảm biến nhiệt độ, cảm biến độ ẩm, cảm biến ánh sáng, cảm biến siêu âm. (Công nghệ 9, mô đun tự chọn)<br>3. Dựa vào tranh ảnh (hoặc học liệu điện tử) thảo luận để nêu được ảnh hưởng của tốc độ trong an toàn giao thông. (KHTN 7) | Robot giáo dục; điều khiển tỉ lệ Kp. |
-| 30. Robot dò line PID tốc độ cao (THPT, 40 %) | Tin học 11, 12; Công nghệ 11 – Điều khiển tự động | Tin học 10 – lập trình điều khiển robot (chuyên đề), các bộ phận của robot, cảm biến (chuyên đề), cấu trúc điều khiển<br>Vật lí 10 – tốc độ<br>Công nghệ 12 – mạch điều khiển | 1. Viết và thực hiện được chương trình điều khiển robot … một vài thao tác đơn giản … (Chuyên đề Tin học 10)<br>2. Trình bày được sơ lược về phân loại, vai trò và cơ chế hoạt động của những bộ phận chính của robot giáo dục … (Chuyên đề Tin học 10)<br>3. Viết và thực hiện được một vài chương trình có sử dụng: hằng, biến, các cấu trúc điều khiển, … (Tin học 10) | Thành phần tỉ lệ Kp; thành phần vi phân Kd. |
-| 31. Tay gắp hai khâu (THPT, 20 %) | Công nghệ 11 – Robot | Tin học 10 – động cơ servo của robot (chuyên đề)<br>Vật lí 10 – moment lực ở khớp vai<br>Toán 10 – Định lí côsin<br>Công nghệ 10 – thiết kế sản phẩm | 1. Trình bày được sơ lược về phân loại, vai trò và cơ chế hoạt động của những bộ phận chính của robot giáo dục … (Chuyên đề Tin học 10)<br>2. Phát biểu và vận dụng được quy tắc moment cho một số trường hợp đơn giản trong thực tế. (Vật lí 10)<br>3. Giải thích được các hệ thức lượng cơ bản trong tam giác: định lí côsin, định lí sin, công thức tính diện tích tam giác. (Toán 10) | Động học ngược: tính góc khớp từ vị trí vật. |
+| 30. Robot dò line PID tốc độ cao (THPT, 40 %) | Tin học 11, 12; Công nghệ 11 – Điều khiển tự động | Tin học 10 – lập trình điều khiển robot (chuyên đề), các bộ phận của robot, cảm biến (chuyên đề), cấu trúc điều khiển<br>Vật lí 10 – tốc độ<br>Công nghệ 12 – mạch điều khiển | 1. Viết và thực hiện được chương trình điều khiển robot làm một vài thao tác đơn giản như cử động cánh tay, di chuyển tiến lùi, … (Chuyên đề Tin học 10)<br>2. Trình bày được sơ lược về phân loại, vai trò và cơ chế hoạt động của những bộ phận chính của robot giáo dục như: pin (pin đũa, pin cúc,...), động cơ (động cơ DC, động cơ servo hoặc động cơ bước), bảng mạch, cảm biến, đèn LED, loa, còi, dây cáp, bánh xe, thiết bị điều khiển từ xa,... (Chuyên đề Tin học 10)<br>3. Viết và thực hiện được một vài chương trình có sử dụng: hằng, biến, các cấu trúc điều khiển, … (Tin học 10) | Thành phần tỉ lệ Kp; thành phần vi phân Kd. |
+| 31. Tay gắp hai khâu (THPT, 20 %) | Công nghệ 11 – Robot | Tin học 10 – động cơ servo của robot (chuyên đề)<br>Vật lí 10 – moment lực ở khớp vai<br>Toán 10 – Định lí côsin<br>Công nghệ 10 – thiết kế sản phẩm | 1. Trình bày được sơ lược về phân loại, vai trò và cơ chế hoạt động của những bộ phận chính của robot giáo dục như: pin (pin đũa, pin cúc,...), động cơ (động cơ DC, động cơ servo hoặc động cơ bước), bảng mạch, cảm biến, đèn LED, loa, còi, dây cáp, bánh xe, thiết bị điều khiển từ xa,... (Chuyên đề Tin học 10)<br>2. Phát biểu và vận dụng được quy tắc moment cho một số trường hợp đơn giản trong thực tế. (Vật lí 10)<br>3. Giải thích được các hệ thức lượng cơ bản trong tam giác: định lí côsin, định lí sin, công thức tính diện tích tam giác. (Toán 10) | Động học ngược: tính góc khớp từ vị trí vật. |
 | 32. Vườn rau tưới tự động (THCS, 33 %) | Công nghệ 7 – Trồng trọt; Tin học 9 – Ứng dụng IoT | Công nghệ 7, 8, 9 – mạch tưới tự động (mô đun tự chọn), mô đun cảm biến độ ẩm, chăm sóc cây trồng<br>Tin học 8 – luật “Nếu … thì …”<br>KHTN 7 – tưới nước hợp lí cho cây<br>Toán 7 – đọc biểu đồ đoạn thẳng | 1. Thiết kế được mạch điện ứng dụng công nghệ tưới tiêu tự động trong trồng trọt. (Công nghệ 9, mô đun tự chọn)<br>2. Lắp ráp được các mạch điện điều khiển đơn giản có sử dụng một mô đun cảm biến: mô đun cảm biến ánh sáng, mô đun cảm biến nhiệt độ và mô đun cảm biến độ ẩm. (Công nghệ 8)<br>3. Thực hiện được một số công việc trong quy trình trồng và chăm sóc một loại cây trồng phổ biến. (Công nghệ 7) | Khoảng trễ đóng ngắt; nền tảng IoT. |
 | 33. Nhà thông minh: đèn tự bật, báo khí gas (THCS, 20 %) | Công nghệ 6 – Ngôi nhà thông minh; Tin học | Công nghệ 6, 9 – ngôi nhà thông minh, báo rò khí gas (mô đun tự chọn), chiếu sáng tự động (mô đun tự chọn)<br>Tin học 8 – luật “Nếu … thì …”<br>KHTN 6 – sử dụng nhiên liệu an toàn | 1. Mô tả, nhận diện được những đặc điểm của ngôi nhà thông minh. (Công nghệ 6)<br>2. Thiết kế được mạch điện báo rò khí gas, báo cháy, báo trộm. (Công nghệ 9, mô đun tự chọn)<br>3. Thiết kế được một hệ thống điều khiển chiếu sáng tự động cho ngôi nhà. (Công nghệ 9, mô đun tự chọn) | Nền tảng IoT. |
 | 34. Phòng học: thông gió theo CO₂ (THCS, 33 %) | KHTN 7, 8 – Hô hấp, không khí; Công nghệ | Công nghệ 8 – mạch điều khiển dùng cảm biến<br>KHTN 7, 8 – hô hấp thải CO₂, không khí và hệ hô hấp<br>Tin học 8 – luật “Nếu … thì …”<br>Toán 7 – đọc biểu đồ đoạn thẳng | 1. Lắp ráp được các mạch điện điều khiển đơn giản có sử dụng một mô đun cảm biến: mô đun cảm biến ánh sáng, mô đun cảm biến nhiệt độ và mô đun cảm biến độ ẩm. (Công nghệ 8)<br>2. Mô tả được một cách tổng quát quá trình hô hấp ở tế bào (ở thực vật và động vật): … (KHTN 7)<br>3. Trình bày được vai trò của việc chống ô nhiễm không khí liên quan đến các bệnh về hô hấp. (KHTN 8) | Mức CO₂ 1 000 ppm; nền tảng IoT. |
@@ -265,7 +374,7 @@ Tỉ lệ ở cột đầu là phần kiến thức ngoài chương trình, ch�
 
 ## Phụ lục 2. Căn cứ của các môn bổ sung
 
-Các môn trong bảng này do Claude bổ sung khi rà lại, chưa có trong tệp Excel trước. Căn cứ ghi số dòng (tệp chữ) hoặc số trang (tệp PDF) trong thư mục References. Tỉ lệ ngoài chương trình không tính lại theo phần bổ sung.
+Các môn trong bảng này do Claude bổ sung khi rà lại, chưa có trong tệp Excel trước. Căn cứ ghi số dòng (tệp chữ) hoặc số trang (tệp PDF) trong thư mục References. Dòng Tin học 9 lấy theo góp ý trong tệp Excel. Tỉ lệ ngoài chương trình không tính lại theo phần bổ sung.
 
 | Môn – lớp | Kiến thức | Dùng ở bài | Câu trong chương trình |
 |---|---|---|---|
@@ -280,6 +389,7 @@ Các môn trong bảng này do Claude bổ sung khi rà lại, chưa có trong t
 | KHTN 6 | sử dụng nhiên liệu an toàn | 33 | Nêu được cách sử dụng một số nguyên liệu, nhiên liệu, vật liệu an toàn, hiệu quả và bảo đảm sự phát triển bền vững. (dòng 286) |
 | KHTN 7 | tưới nước hợp lí cho cây | 32 | Ví dụ giải thích việc tưới nước và bón phân hợp lí cho cây. (dòng 443) |
 | Sinh học 11 | tưới tiêu hợp lí | 38 | Giải thích được sự cân bằng nước và việc tưới tiêu hợp lí. (dòng 485) |
+| Tin học 9 | quản lí chi phí bằng bảng tính | 26 | Thực hiện được dự án sử dụng bảng tính điện tử góp phần giải quyết một bài toán liên quan đến quản lí tài chính, dân số,... Ví dụ: quản lí chi tiêu của gia đình, quản lí thu chi quỹ lớp. (trang 38) |
 | Toán 6 | tính toán với số thập phân | 26 | Thực hiện được các phép tính cộng, trừ, nhân, chia với số thập phân. (dòng 534) |
 | Toán 6 | tỉ số phần trăm | 36, 37 | Tính được tỉ số và tỉ số phần trăm của hai đại lượng. (dòng 534) |
 | Toán 7 | đọc biểu đồ đoạn thẳng | 1, 7, 32, 34 | Đọc và mô tả thành thạo các dữ liệu ở dạng biểu đồ thống kê. (dòng 607) |
@@ -291,6 +401,60 @@ Các môn trong bảng này do Claude bổ sung khi rà lại, chưa có trong t
 | Toán 10 | số trung bình của mẫu số liệu | 35, 38 | Tính được số đặc trưng đo xu thế trung tâm cho mẫu số liệu không ghép nhóm. (dòng 744) |
 | Toán 10 | giá trị lượng giác của góc nghiêng | 40, 45, 47 | Tính được giá trị lượng giác (đúng hoặc gần đúng) của một góc từ 0° đến 180° bằng máy tính cầm tay. (dòng 730) |
 | Toán 11 | phép tính lôgarit | 15, 43 | Tính được giá trị (đúng hoặc gần đúng) của lôgarit bằng cách sử dụng máy tính cầm tay. (dòng 794) |
-| Toán 11 | hàm số mũ | 39 | Nhận biết được hàm số mũ và hàm số lôgarit. (dòng 795) |
+| Toán 11 | hàm số mũ | 39 | Giải quyết được một số vấn đề có liên quan đến môn học khác hoặc có liên quan đến thực tiễn gắn với hàm số mũ và hàm số lôgarit. (dòng 795) |
 | Vật lí 10 | tốc độ quay | 24, 51 | Vận dụng được khái niệm tốc độ góc. (dòng 161) |
 | Vật lí 10 | tốc độ | 28, 30 | Lập luận để rút ra được công thức tính tốc độ trung bình, định nghĩa được tốc độ theo một phương. (dòng 135) |
+
+## Phụ lục 3. Nội dung ô An toàn khi làm thật (chờ chốt C11)
+
+Lấy từ bản nháp trong tệp Excel, em viết gọn lại để hiện trên trang. Giáo viên cần xem lại trước khi dùng.
+
+| Bài | Mức | Nội dung |
+|---|---|---|
+| 1. Hộp giữ nhiệt cho cơm trưa | Cần lưu ý | Nước nóng có thể gây bỏng: giáo viên rót nước, hộp đặt trên khay. |
+| 2. Pin mặt trời chạy quạt mini | Cần lưu ý | Không nhìn thẳng vào Mặt Trời; đèn chiếu nóng, không chạm tay. |
+| 3. Tua-bin gió mini thắp đèn | Cần lưu ý | Cánh quạt đang quay: không đưa tay vào, đeo kính khi thử. |
+| 4. Cần cẩu nam châm điện | Cần lưu ý | Cuộn dây nóng: dùng nguồn điện áp thấp, đóng điện từng lúc ngắn. |
+| 5. Hộp cách âm cho máy bơm bể cá | Cần lưu ý | Máy bơm dùng điện lưới gần nước: ổ cắm để nơi khô, không mở máy. Hộp kín dễ nóng, không chạy lâu. |
+| 6. Bộ lọc nước sinh hoạt | Cần lưu ý | Nước sau khi lọc không dùng để uống. |
+| 7. Bình sinh thái kín | Cần lưu ý | Nếu dùng động vật nhỏ thì theo dõi và thả ra kịp thời, không để thiếu khí. |
+| 9. Cân lò xo tự chế | Rủi ro thấp | Không treo quá tải: lò xo có thể bật. |
+| 10. Đèn LED cho mô hình ngôi nhà | Cần lưu ý | Không nối tắt hai cực pin; luôn có điện trở nối tiếp với LED. |
+| 11. Chọn vải làm khẩu trang | Rủi ro thấp | Sản phẩm không thay khẩu trang y tế. |
+| 12. Máy chiếu ảnh từ điện thoại | Cần lưu ý | Không hứng ánh nắng qua thấu kính: có thể gây cháy, hại mắt. |
+| 14. Máy quang phổ mini từ đĩa CD | Cần lưu ý | Không nhìn thẳng vào Mặt Trời hoặc tia laser qua máy quang phổ. |
+| 15. Mạch phân tần cho loa hai đường tiếng | Cần lưu ý | Dùng tín hiệu điện áp thấp, mở âm lượng nhỏ. |
+| 16. Tủ ấp trứng điều khiển tự động | Giáo viên làm hoặc giám sát | Có bộ phận đốt nóng chạy lâu: dùng nguồn điện áp thấp, có ngắt khi quá nhiệt, không để chạy khi không có người. Thử bằng tủ không có trứng. |
+| 17. Xe mô hình leo dốc | Cần lưu ý | Không đưa tay vào bánh răng đang quay. |
+| 18. Tời nâng hàng mini | Cần lưu ý | Không đứng hoặc đưa tay dưới vật đang nâng. |
+| 19. Cầu que kem chịu tải | Cần lưu ý | Khi thử tải: đeo kính, đặt khay hứng quả nặng, không để tay chân bên dưới. |
+| 20. In 3D giá đỡ điện thoại | Cần lưu ý | Đầu in và bàn in nóng: giáo viên vận hành máy, phòng thoáng khí. |
+| 21. Cắt laser vỏ hộp gỗ | Giáo viên làm hoặc giám sát | Giáo viên hoặc người được tập huấn đứng máy; học sinh chỉ thiết kế. Bật hút khói, che chắn tia laser, không rời máy khi đang cắt. |
+| 22. Khoan lỗ lắp động cơ trên tấm mica | Giáo viên làm hoặc giám sát | Giáo viên đứng cạnh khi khoan. Kẹp chặt phôi, đeo kính, buộc gọn tóc, không đeo găng tay. |
+| 23. Bàn trượt vít me cho máy vẽ | Cần lưu ý | Không đưa tay vào giữa bàn trượt và gối đỡ. |
+| 24. Phay CNC biển tên lớp học | Giáo viên làm hoặc giám sát | Người được tập huấn đứng máy. Đeo kính, che chắn phoi, chạy thử chương trình trước khi cắt. |
+| 25. Đèn báo LED dùng pin 9 V | Cần lưu ý | Không nối tắt hai cực pin. |
+| 27. Robot dò line hai mắt (bật – tắt) | Cần lưu ý | Tháo pin khi sửa mạch; chạy robot trên sàn hoặc bàn có gờ. |
+| 28. Robot dò line ba mắt (tỉ lệ P) | Cần lưu ý | Tháo pin khi sửa mạch; chạy robot trên sàn hoặc bàn có gờ. |
+| 29. Robot dừng trước vật cản | Cần lưu ý | Tháo pin khi sửa mạch; chừa khoảng trống phía trước xe. |
+| 30. Robot dò line PID tốc độ cao | Cần lưu ý | Robot chạy nhanh: có hàng rào quanh sa bàn; tháo pin khi sửa mạch. |
+| 31. Tay gắp hai khâu | Cần lưu ý | Khớp servo có thể kẹp tay: ngắt điện trước khi chỉnh. |
+| 32. Vườn rau tưới tự động | Cần lưu ý | Điện gần nước: dùng bơm điện áp thấp, để mạch trong hộp kín. |
+| 33. Nhà thông minh: đèn tự bật, báo khí gas | Giáo viên làm hoặc giám sát | Không xả khí gas thật để thử. Thử bằng mô phỏng, hoặc giáo viên thử theo hướng dẫn của nhà sản xuất cảm biến. |
+| 34. Phòng học: thông gió theo CO₂ | Cần lưu ý | Mô hình dùng quạt điện áp thấp; học sinh không đấu điện lưới. |
+| 35. Trạm quan trắc không khí | Rủi ro thấp | Không đốt vật liệu để tạo bụi khi thử. |
+| 36. Phân loại rác bằng camera AI | Cần lưu ý | Dùng rác sạch, đeo găng. Không dùng camera để nhận diện học sinh. |
+| 37. Camera AI tại biên trên băng chuyền | Cần lưu ý | Không đưa tay vào băng chuyền đang chạy; không quay khuôn mặt học sinh. |
+| 39. Hộp giữ nhiệt: hệ số truyền nhiệt, giữ ấm 5 giờ | Cần lưu ý | Nước trên 60 °C gây bỏng: dùng găng, khay, rót chậm. |
+| 40. Pin mặt trời: góc nghiêng tối ưu, sạc pin dự phòng | Giáo viên làm hoặc giám sát | Sạc pin: dùng mạch sạc có bảo vệ, đúng loại pin, không để sạc khi không có người. Không nhìn thẳng vào Mặt Trời. |
+| 41. Tua-bin gió: tối ưu hệ số công suất Cp | Cần lưu ý | Cánh quạt đang quay: có lưới chắn, đeo kính khi thử. |
+| 42. Nam châm điện: từ trường ống dây, công suất tỏa nhiệt | Cần lưu ý | Cuộn dây rất nóng khi dòng lớn: có giới hạn dòng, đóng điện từng lúc ngắn. |
+| 43. Hộp cách âm: định luật khối lượng, giảm 30 dB | Cần lưu ý | Nguồn âm 85 dB: chạy ngắn, giữ khoảng cách hoặc bịt tai. Hộp kín dễ nóng. |
+| 44. Bộ lọc nước nhiễm phèn: độ trong và lưu lượng | Cần lưu ý | Đeo găng khi dùng nước phèn; nước sau khi lọc không dùng để uống. |
+| 46. Lực kế lò xo 1 kg theo định luật Hooke | Rủi ro thấp | Không kéo quá giới hạn đàn hồi: lò xo có thể bật. |
+| 47. Xe leo dốc 20°: chọn tỉ số truyền và công suất | Cần lưu ý | Không đưa tay vào bộ truyền đang quay. |
+| 48. Tời nâng 2 kg: công suất và hiệu suất | Cần lưu ý | Không đứng hoặc đưa tay dưới vật 2 kg đang nâng. |
+| 49. Dầm gỗ chịu tải: ứng suất, độ võng, khối lượng | Cần lưu ý | Thử tải 10 kg: đeo kính, giày kín, có gối đỡ phòng dầm gãy. |
+| 50. In 3D bánh răng chịu lực: độ bền và thời gian in | Cần lưu ý | Đầu in và bàn in nóng: có người theo dõi, phòng thoáng khí. |
+| 51. Khoan nhôm, thép: chọn tốc độ cắt | Giáo viên làm hoặc giám sát | Giáo viên giám sát. Kẹp chặt phôi, đeo kính, buộc gọn tóc, không đeo găng tay. Cẩn thận phoi sắc và nóng. |
+| 52. Cắt laser mộng ghép mica: bù bề rộng đường cắt | Giáo viên làm hoặc giám sát | Người được tập huấn đứng máy. Bật hút khói, che chắn tia laser, không rời máy. Không cắt nhựa PVC. |
