@@ -152,7 +152,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   // ===== 6. Tắt cờ: không còn dấu vết =====
   p = await open({ off: true });
   await openItem(p, 'ly.dien.dinh-luat-ohm'); await rec(p, 'U', [2, 4, 6]); await openItem(p, 'toan.ds.ham-bac-hai');
-  r = await p.evaluate(() => ({ b: document.querySelectorAll('#mp2TP,#mp2CS,[data-nb-tp],[data-nb-cs],#calcSide:not([hidden])').length, txt: /ToánPad|CASIO|Giả lập máy tính/.test(document.querySelector('#v-mo-phong .mp2').innerText) }));
+  r = await p.evaluate(() => ({ b: document.querySelectorAll('#mp2TP,#mp2CS,[data-nb-tp],[data-nb-cs],#calcSide:not([hidden])').length, txt: /ToánPad|CASIO|Xem đồ thị|Xử lí số liệu|Giả lập máy tính/.test(document.querySelector('#v-mo-phong .mp2').innerText) }));
   await p.evaluate(() => { location.hash = 'thi-nghiem'; }); await p.waitForTimeout(300);
   await p.evaluate(() => { const i = BENCH.def('ly').templates.findIndex((t) => /Hooke/.test(t[0])); BENCH.loadTpl(i); const s = BENCH.S(); const k = Object.keys(s.x).find((x) => /^nb_co_hk/.test(x)) || 'nb_co_hk'; [[1, 0.012], [2, 0.025]].forEach((v) => NOTEBOOK.add(s, k.slice(3), { m: v[0] * 0.05, dl: v[1] })); BENCH.change(); }); await p.waitForTimeout(300);
   const r3 = await p.evaluate(() => ({ nb: document.querySelectorAll('[data-nb-tp],[data-nb-cs]').length, bitex: window.__bitex, tp: window.__tpMsg }));
@@ -167,7 +167,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   check('English, tối, 400 px: nút dịch sang tiếng Anh, không cuộn ngang', r.tp === 'View graph' && r.cs === 'Process data' && r.sw <= r.cw, JSON.stringify(r));
   await p.click('#mp2CS'); await p.waitForTimeout(600);
   r = await p.evaluate(() => ({ h: location.hash, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, t: (document.querySelector('#emuTask h3') || {}).textContent }));
-  check('400 px: nhiệm vụ máy tính chuyển trang, không cuộn ngang, tiêu đề tiếng Anh', r.h === '#may-tinh' && r.sw <= r.cw && /calculator/i.test(r.t), JSON.stringify(r));
+  check('400 px: nhiệm vụ máy tính chuyển trang, không cuộn ngang, tiêu đề tiếng Anh', r.h === '#may-tinh' && r.sw <= r.cw && /Process data/.test(r.t), JSON.stringify(r));
   await p.close();
 
   // ===== 8. Phiên bản 112: nhóm A (có hồi quy), nhóm C (chỉ ToánPad), bảng đếm phóng xạ, lực kế giữ thanh =====
@@ -236,6 +236,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   for (const [id, prm, kind, dims] of R5) {
     await openItem(p, id);
     const V = await p.evaluate(([id, prm]) => { Object.assign(MPS2.state.p, prm); return MPS2.run(id, MPS2.state.p).d.V; }, [id, prm]);
+    if (kind === 'box' || kind === 'cyl') { const n = (await p.textContent('#mp2TP')).trim(); check('Mục hình khối: nút ghi “Xem hình 3D”, không ghi “Xem đồ thị”', n === 'Xem hình 3D', n); }
     await p.click('#mp2TP'); const f = await tpSolid(); if (!f) { check('R5: mở ToánPad cho ' + kind, false, 'không thấy khung ToánPad'); continue; }
     await f.waitForTimeout(300);
     const g = await f.evaluate(() => { const D = {}; document.querySelectorAll('#solidDims input').forEach((i) => { D[i.previousElementSibling ? i.previousElementSibling.textContent.trim() : i.id] = +String(i.value).replace(',', '.'); }); return { kind: document.querySelector('#solidKind').value, dims: Object.values(D), res: ([...document.querySelectorAll('#solidRes span')].map((x) => x.textContent).find((t) => /hể tích/.test(t)) || ''), tab: !document.querySelector('#pane-solid').hidden }; });

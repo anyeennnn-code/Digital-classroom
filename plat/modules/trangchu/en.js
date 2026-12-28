@@ -79,7 +79,7 @@ I18N.add({
  'Hai máy tính fx-580VN X và fx-880BTG PLUS đặt cạnh nhau.':'Two calculators, fx-580VN X and fx-880BTG PLUS, side by side.',
  'Chuẩn bị trước buổi thực hành, hoặc thực hiện thí nghiệm khi chưa đủ điều kiện thiết bị.':'Prepare before a practical, or run the experiment when equipment is not available.',
  'Dụng cụ có giới hạn đo, độ chia nhỏ nhất và sai số':'Instruments with a range, smallest division and uncertainty',
- 'Sổ thí nghiệm, đồ thị và báo cáo':'Lab notebook, graphs and report',
+ 'Sổ thí nghiệm, đồ thị và các bước thực hiện':'Lab notebook, graphs and step-by-step guide',
  'Cảnh báo khi thao tác không an toàn':'Warnings for unsafe actions',
  'Tự thiết kế thí nghiệm trên bàn trống':'Design your own experiment on an empty bench',
  'Bàn thí nghiệm có mạch hai bóng đèn mắc song song, nguồn điện, công tắc và ampe kế.':'Lab bench with a circuit of two lamps in parallel, a power supply, a switch and an ammeter.',

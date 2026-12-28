@@ -6,7 +6,7 @@
 (function(){
 if(!window.LABFLOW||!window.CHEM) return;
 const D=BENCH.def('hoa'), T=D.T, C=window.CHEM, H=D.H||{};
-const HAZ=['HCl','H2SO4','HNO3','H2SO4d','NaOH','KOH','Na','AgNO3','KMnO4','CaO'];
+const HAZ=['HCl','H2SO4','HNO3','HNO3d','H2SO4d','NaOH','KOH','Na','AgNO3','KMnO4','CaO'];
 const splash=(o,k)=>{ if(!o||!o.c) return; Object.keys(o.c).forEach(x=>{ if(typeof o.c[x]==='number') o.c[x]*=k; }); };
 /* ống nghiệm: thêm nút cao su và hướng miệng ống (để có thao tác đúng / sai khi đun) */
 ['tube','flask'].forEach(k=>{ const tp=T[k]; if(!tp) return; tp.p=Object.assign({cork:false},tp.p||{}); if(k==='tube') tp.p.aim='out';

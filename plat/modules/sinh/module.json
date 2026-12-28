@@ -14,13 +14,14 @@
         "ve_sinh.js",
         "yc.js",
         "muc_dich.js", "thong_so.js", "en_kho.js",
-        "en.js"
+        "en.js", "quy_trinh.js"
     ],
     "deps": [
         "core",
         "labcore"
     ],
     "tests": [
+        "tests/t_quytrinh.js",
         "tests/t_subj.py sinh",
         "tests/t_biodyn.py", "tests/t_thinghiem_moi.js", "tests/t_thietbi.js", "tests/t_solieu.js"
     ]

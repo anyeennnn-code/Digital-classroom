@@ -33,6 +33,11 @@ function run(m){ const d=DEF[cur], f=d&&d[m]; if(typeof f!=='function') return; 
 function acc(t,o,s){ const tp=T(o.t); if(!tp||!tp.accepts) return false; try{ return tp.accepts(t,o,s); }catch(e){ fault(cur,'accepts',e); return false; } }
 function fresh(k){ const d=DEF[k]; return {subj:k,bench:d.benches?d.benches[0][0]:'',items:[],wires:[],sel:null,selW:null,log:[],time:0,x:{}}; }
 function T(t){ return DEF[cur].T[t]; }
+/* bài đổi tên ngày 27/12/2026 (danh pháp Chương trình 2018): tên cũ → tên mới. Bài đã lưu, hình chụp NoteMath và liên kết giữ tên cũ vẫn mở được */
+const TEN_CU={ly:{"Đường đặc trưng I – U của điốt": "Đường đặc trưng I – U của diode", "Chỉnh lưu cả chu kì bằng cầu điốt": "Chỉnh lưu cả chu kì bằng cầu diode"},hoa:{"Kẽm tác dụng với axit, thử khí bằng que đóm": "Kẽm tác dụng với acid, thử khí bằng que đóm", "Nhận biết axit, bazơ bằng chất chỉ thị": "Nhận biết acid, base bằng chất chỉ thị", "Nhiệt phân thuốc tím (điều chế oxi)": "Nhiệt phân thuốc tím (điều chế oxygen)", "Etilen, axetilen làm mất màu nước brom và thuốc tím": "Ethylene, acetylene làm mất màu nước bromine và thuốc tím", "Glixerol tác dụng với Cu(OH)₂": "Glycerol tác dụng với Cu(OH)₂", "Phản ứng tráng bạc của anđehit, glucozơ": "Phản ứng tráng bạc của aldehyde, glucose", "Phản ứng iodoform của axeton": "Phản ứng iodoform của acetone", "Điều chế etyl axetat": "Điều chế ethyl acetate", "Phenol tác dụng với nước brom và NaOH": "Phenol tác dụng với nước bromine và NaOH", "Glucozơ và saccarozơ với Cu(OH)₂": "Glucose và saccharose với Cu(OH)₂", "Tính bazơ của metylamin, phản ứng của anilin": "Tính base của methylamine, phản ứng của aniline", "Chiết iot bằng hexan": "Chiết iodine bằng hexane", "Chuẩn độ axit yếu CH₃COOH": "Chuẩn độ acid yếu CH₃COOH (mở rộng)", "Tính chất của amoniac": "Tính chất của ammonia"}};
+const tenMoi=(k,n)=>(TEN_CU[k]&&TEN_CU[k][n])||n;
+const TEN_GOC={}; Object.values(TEN_CU).forEach(m=>Object.keys(m).forEach(a=>{ TEN_GOC[m[a]]=a; }));
+function doiTen(k,x){ Object.keys(x||{}).forEach(i=>{ if(/^(tpl|title)_/.test(i)) x[i]=tenMoi(k,x[i]); }); return x; }
 const tkey=s=>'title_'+(DEF[cur].benches?s.bench:'');
 /* ---- hình học trên bàn (tọa độ logic 1000 × 600) ---- */
 function bbox(o){ const tp=T(o.t), r=o.rot%180!==0; const w=r?tp.h:tp.w, h=r?tp.w:tp.h; return {x0:o.x-w/2,y0:o.y-h/2,x1:o.x+w/2,y1:o.y+h/2}; }
@@ -75,7 +80,7 @@ function change(noSave){ const s=S(); run('fix',s); run('sim',s); emit('change',
 function save(){ const s=S(); store.set(SK+cur,{bench:s.bench,items:s.items,wires:s.wires,x:s.x}); }
 /* ---- chọn môn, bàn, mẫu, bài đã lưu ---- */
 /* bài đã lưu có thể chứa thiết bị mà môn không còn (hoặc phần đó đang lỗi): bỏ đi để không làm hỏng cả bàn */
-function known(k,s){ const TT=DEF[k].T||{}; s.items=s.items.filter(o=>o&&TT[o.t]); if(DEF[k].fix) try{ DEF[k].fix(s); }catch(e){} return s; } /* D.fix(s): đưa thông số của bài đã lưu về khoảng hiện nay */
+function known(k,s){ doiTen(k,s.x); const TT=DEF[k].T||{}; s.items=s.items.filter(o=>o&&TT[o.t]); if(DEF[k].fix) try{ DEF[k].fix(s); }catch(e){} return s; } /* D.fix(s): đưa thông số của bài đã lưu về khoảng hiện nay */
 /* đặt môn đang dùng; lần đầu nạp trạng thái đã lưu hoặc mẫu đầu tiên; trả về bàn hợp lệ của môn */
 function select(k){ cur=k; HALT=false; if(!ST[k]){ ST[k]=fresh(k); const sv=store.get(SK+k,null);
     try{ if(sv&&Array.isArray(sv.items)){ Object.assign(ST[k],{bench:sv.bench||ST[k].bench,items:sv.items,wires:sv.wires||[],x:sv.x||{}}); } else { const t0=(DEF[k].templates||[]).find(t=>keep({k:'tpl',n:t[0]})); if(t0){ if(t0[2]) ST[k].bench=t0[2]; t0[1](ST[k]); ST[k].x['title_'+(t0[2]||'')]=t0[0]; } } known(k,ST[k]); if(DEF[k].init) DEF[k].init(ST[k]); }
@@ -91,7 +96,7 @@ function clearBench(){ HALT=false; const s=S(); s.items=s.items.filter(o=>o.benc
 const savedList=()=>store.get(SAVED,[]);
 function saveAs(nm){ const s=S(), all=savedList(); all.unshift({n:nm,subj:cur,at:Date.now(),d:{bench:s.bench,items:s.items,wires:s.wires,x:s.x}}); store.set(SAVED,all.slice(0,40)); s.x[tkey(s)]=nm; }
 /* mở bài đã lưu thứ i (dựng trạng thái của môn trong bài); trả về bài, lớp trên gọi select(môn) để hiện */
-function loadSaved(i){ const it=savedList()[+i]; if(!it) return null; const s=fresh(it.subj); Object.assign(s,JSON.parse(JSON.stringify(it.d))); known(it.subj,s); ST[it.subj]=s; s.x['title_'+(DEF[it.subj].benches?s.bench:'')]=it.n; run('init',s); return it; }
+function loadSaved(i){ const it=savedList()[+i]; if(!it) return null; const s=fresh(it.subj); Object.assign(s,JSON.parse(JSON.stringify(it.d))); known(it.subj,s); ST[it.subj]=s; s.x['title_'+(DEF[it.subj].benches?s.bench:'')]=tenMoi(it.subj,it.n); run('init',s); return it; }
 const title=()=>{ const s=S(); return s?s.x[tkey(s)]||null:null; };
 /* ---- thư viện bài: mẫu lắp trên bàn + mô phỏng hoàn chỉnh (module mophong) ---- */
 const SIMB={pend:'song',proj:'co',titr:'td',bal:'pu',mend:'dt',pop:'st',prob:'xs',pi:'xs'};
@@ -110,7 +115,7 @@ function addRaw(s,t,x,y,p){ const tp=DEF[s.subj].T[t]; const o={id:uid(),t:t,x:x
 function wireRaw(s,a,ka,b,kb){ s.wires.push({id:uid(),a:[a.id,ka],b:[b.id,kb],bench:s.bench}); }
 return { LW:LW, LH:LH, on:on, reg:(k,d)=>{ DEF[k]=d; }, def:k=>DEF[k], get cur(){ return cur; }, S:S, get ST(){ return ST; }, T:T, tkey:tkey, title:title,
   mp:m=>{ MPS=m||null; }, isMP:isMP, keep:keep, yc:(k,m)=>{ YC[k]=Object.assign(YC[k]||{},m); }, ycOf:(k,t)=>(YC[k]||{})[t]||null,
-  isDone:isDone, canFinish:canFinish, finKey:finKey, setDone:setDone, locked:locked, FL:FL, PRE:PRE, run:run, fault:fault,
+  tenMoi:tenMoi, tenGoc:n=>TEN_GOC[n]||n, isDone:isDone, canFinish:canFinish, finKey:finKey, setDone:setDone, locked:locked, FL:FL, PRE:PRE, run:run, fault:fault,
   bbox:bbox, itemAt:itemAt, terms:terms, termAt:termAt, byId:byId, wirePts:wirePts, wireCol:wireCol, wireAt:wireAt,
   addItem:addItem, drop:drop, connect:connect, move:move, rotate:rotate, del:del, act:act, setProp:setProp, note:note, change:change, save:save,
   select:select, setBench:setBench, applyTpl:applyTpl, clearBench:clearBench, savedList:savedList, saveAs:saveAs, loadSaved:loadSaved,

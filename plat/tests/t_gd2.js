@@ -14,9 +14,9 @@ const URL = 'file://' + path.resolve('dist/index.html');
   const out = () => p.evaluate(() => document.getElementById('bdOut').innerText);
 
   // ---- chuẩn độ ----
-  check('2.5 Bài chính “Chuẩn độ dung dịch NaOH bằng dung dịch HCl” đứng đầu bàn Chuẩn độ, pH; bài cũ thành (mở rộng); YCCĐ theo CT Hóa học 11',
+  check('2.5 Bài chính “Chuẩn độ dung dịch NaOH bằng dung dịch HCl” đứng đầu bàn Chuẩn độ, pH; không còn bài mở rộng (bỏ ngày 28/12/2026); YCCĐ theo CT Hóa học 11',
     await p.evaluate(() => { const T = BENCH.def('hoa').templates.filter((t) => t[2] === 'td').map((t) => t[0]); const y = BENCH.ycOf('hoa', 'Chuẩn độ dung dịch NaOH bằng dung dịch HCl');
-      return T[0] === 'Chuẩn độ dung dịch NaOH bằng dung dịch HCl' && T.includes('Chuẩn độ dung dịch HCl bằng NaOH (mở rộng)') && /Chuẩn độ dung dịch base mạnh \(sodium hydroxide\) bằng acid mạnh \(hydrochloric acid\)/.test(y.y.join(' ')); }));
+      return T[0] === 'Chuẩn độ dung dịch NaOH bằng dung dịch HCl' && !T.some((n) => /mở rộng/.test(n)) && /Chuẩn độ dung dịch base mạnh \(sodium hydroxide\) bằng acid mạnh \(hydrochloric acid\)/.test(y.y.join(' ')); }));
   await open('hoa', 'Chuẩn độ dung dịch NaOH bằng dung dịch HCl'); await p.waitForTimeout(300);
   let r = await p.evaluate(() => { const s = BENCH.S(), b = s.items.find((o) => o.t === 'burette'), f = s.items.find((o) => o.t === 'tflask'); return { tit: b.p.tit, an: f.p.an, ind: f.p.ind, col: document.getElementById('tiC').textContent }; });
   check('2.5 Bình tam giác chứa NaOH (nồng độ chưa biết, phenolphtalein: hồng), buret chứa HCl', r.tit === 'HCl' && r.an === 'NaOH' && r.ind === 'pp' && r.col === 'hồng', JSON.stringify(r));
@@ -65,7 +65,7 @@ const URL = 'file://' + path.resolve('dist/index.html');
   check('2.4 Enzyme: không báo “tinh bột đã bị thủy phân” trước khi nhỏ lugol', !/thủy phân gần hết/.test(r), r.slice(0, 300));
 
   // ---- 2.8 thứ tự, lượng ----
-  await open('hoa', 'Nhận biết axit, bazơ bằng chất chỉ thị'); await p.waitForTimeout(300);
+  await open('hoa', 'Nhận biết acid, base bằng chất chỉ thị'); await p.waitForTimeout(300);
   r = await p.evaluate(() => { const s = BENCH.S(), o = s.items.find((x) => x.t === 'tube'), d = BENCH.def('hoa'); s.sel = o.id; d.act(s, o, 'mg'); BENCH.change(true);
     const acts = d.actions(o).map((a) => a[1]); d.drop(s, 'pp', o); d.drop(s, 'pp', o); d.act(s, o, 'm1'); d.drop(s, 'NaOH', o); return { acts, log: s.log.map((l) => l.m).filter((m) => /^Lần /.test(m)).reverse() }; });
   check('2.8 Hóa học: chọn lượng mỗi lần (1 giọt / lượng chuẩn / ×5); nhật kí ghi đúng thứ tự “Lần 1, 2, 3” và lượng', r.acts.includes('Mỗi lần 1 giọt ✓') && /^Lần 1: .*1 giọt, 0,05 mL/.test(r.log[0]) && /^Lần 2: .*1 giọt/.test(r.log[1]) && /^Lần 3: thêm .*NaOH.* mL/.test(r.log[2]), JSON.stringify(r));

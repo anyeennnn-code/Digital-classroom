@@ -57,7 +57,7 @@ Ký hiệu: **Có** – đã có từ trước; **Mới** – bổ sung lần n�
 | Tốc độ phản ứng, chất xúc tác, enthalpy (Hóa 10) | 3 bài ở bàn Tốc độ, cân bằng, nhiệt | Có |
 | Halogen, phân biệt ion halogenua (Hóa 10) | 2 bài | Có |
 | Cân bằng hóa học, chuẩn độ acid – base (Hóa 11) | Cân bằng NO₂ ⇌ N₂O₄; 3 bài chuẩn độ | Có |
-| Nitrogen, ammonia, muối ammonium (Hóa 11) | Tính chất của amoniac | Mới |
+| Nitrogen, ammonia, muối ammonium (Hóa 11) | Tính chất của ammonia | Mới |
 | Hydrocarbon, alcohol, phenol, aldehyde, ester (Hóa 11, 12) | 7 bài ở bàn Hữu cơ | Có |
 | Lipid, carbohydrate, amine, protein (Hóa 12) | 4 bài | Có |
 | Pin điện, điện phân, ăn mòn (Hóa 12) | 4 bài ở bàn Pin điện, điện phân | Có |

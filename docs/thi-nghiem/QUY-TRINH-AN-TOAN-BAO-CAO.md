@@ -67,7 +67,9 @@ Các bài đo đều có 5 bước:
   - khối lượng riêng: 5 %.
 - Kết quả tự chấm ghi Đạt / Chưa đạt, % lệch và dung sai.
 
-## 5. Báo cáo thí nghiệm (mục 4.5)
+## 5. Báo cáo thí nghiệm (mục 4.5) – đã bỏ
+
+**Đã bỏ ở phiên bản 138 (27/12/2026, An Yênnn yêu cầu)**, thay bằng mục 10. Mã lưu ở `plat/_luu_tru/thi_nghiem_bao_cao_kich_ban/`. Chữ đã viết trong bài lưu (`rp_<bàn>`) vẫn giữ. Đoạn dưới mô tả cách làm cũ.
 
 - Nút **Báo cáo** trên thanh tiêu đề bàn mở hộp báo cáo gồm 11 mục:
   1. Mục đích (lấy từ mục tiêu của bài)
@@ -85,7 +87,9 @@ Các bài đo đều có 5 bước:
 - Phần học sinh viết lưu trong bài (`s.x['rp_<bàn>']`). Tên học sinh và lớp lưu ở `store 'lab.student'`, `'lab.class'`.
 - Hộp báo cáo nhắc: “Bài lưu trên trình duyệt này. Xóa dữ liệu trình duyệt sẽ mất bài; hãy tải báo cáo về hoặc chụp vào NoteMath.”
 
-## 6. Kịch bản thí nghiệm của giáo viên – CĐ Hóa 10.3 (mục 4.6)
+## 6. Kịch bản thí nghiệm của giáo viên – CĐ Hóa 10.3 (mục 4.6) – đã bỏ
+
+**Đã bỏ nút ở phiên bản 138 (27/12/2026, An Yênnn yêu cầu).** Bài đã lưu có kịch bản (`kb_<bàn>`) vẫn mở và chạy như trước. Đoạn dưới mô tả cách làm cũ.
 
 Nút **Kịch bản** chỉ hiện ở môn Hóa học. Căn cứ: CT Hóa học, tr. 20.
 
@@ -110,27 +114,37 @@ Nút **Trình diễn** ẩn thanh phân hệ, thư viện, khung Thuộc tính, 
 
 ## 8. Mã nguồn và kiểm thử
 
-- `thinghiem/flow.js` (`window.LABFLOW`): nhật kí, bước, luật an toàn, câu hỏi chặn mốc, tự chấm, thanh Quy trình, trình diễn.
-- `thinghiem/report.js` (`window.LABREPORT`): báo cáo.
-- `thinghiem/scenario.js` (`window.LABSCEN`): kịch bản.
+- `labcore/flow.js` (`window.LABFLOW`): nhật kí, bước, luật an toàn, câu hỏi chặn mốc, tự chấm, thanh Quy trình.
+- `ly/quy_trinh.js`, `hoa/quy_trinh.js`, `sinh/quy_trinh.js`: các bước và kết quả cần ghi của 131 bài (mục 10).
 - `hoa/an_toan.js`: luật Hóa, nút tráng / nạp buret, quy trình chuẩn độ.
 - `ly/an_toan.js`: luật điện, quy trình rơi tự do, khối lượng riêng.
 - `ly/b_phys7.js`: bàn Phòng thực hành (`window.PTN`).
 - Móc trong `builder.js`: `FL` ghi nhật kí, `PRE` chạy luật an toàn; `locked()` tính cả câu hỏi chặn mốc; danh mục lọc theo kịch bản; `s.x['tpl_<bàn>']` giữ tên bài mẫu khi bài được lưu với tên khác.
 
-Kiểm thử: `tests/t_gd4.js` (45). Nghiệm thu theo kế hoạch:
-
-1. Mở kịch bản chuẩn độ từ tệp.
-2. Cố ý bỏ bước “Tráng buret”.
-3. Câu hỏi chặn mốc khóa bàn.
-4. Kết thúc; tự chấm “Chưa đạt” vì số liệu lệch.
-5. Báo cáo đánh dấu “Sai thứ tự” đúng bước đó.
-6. Chụp vào NoteMath và tải .html được.
-7. Tải lại trang vẫn giữ bài.
-8. Không có lời gọi `db`.
+Kiểm thử: `tests/t_gd4.js` (luật an toàn, ẩn số, tự chấm, bài đã lưu có kịch bản), `tests/t_quytrinh.js` (131 bài).
 
 ## 9. Chưa làm
 
 - **Luật an toàn cho Sinh học** (kính hiển vi, mẫu sinh vật): chưa có.
-- **Bước chuẩn**: mới có ở bài chuẩn độ NaOH bằng HCl, rơi tự do, khối lượng riêng, 6 bài Phòng thực hành. Các bài khác chỉ có nhật kí, vi phạm an toàn, báo cáo.
 - **Giai đoạn mở rộng** (mục 13 của kế hoạch, chờ duyệt): nộp bài qua `submissions`, đồng bộ bài lên máy chủ, giao bài có hạn nộp.
+
+## 10. Các bước thực hiện và kết quả cần ghi của 131 bài (phiên bản 138)
+
+An Yênnn yêu cầu ngày 27/12/2026: mở bài có sẵn phải thấy ngay cần làm những bước gì và ghi nhận kết quả nào.
+
+- Thẻ **Quy trình** có hai phần: **Cách thực hiện** và **Kết quả cần ghi nhận** (đại lượng, đơn vị, đọc ở dụng cụ nào hoặc hiện tượng cần mô tả). Phần này không ghi giá trị đáp án, vì đáp án chỉ hiện sau khi kết thúc.
+- Trang tự đánh dấu bước khi nhận ra thao tác tương ứng; bước cần ghi nhiều lần có số đếm, ví dụ 1/5. Bước quan sát, tính toán do học sinh tự đánh dấu.
+- Trên điện thoại, khung Quy trình nằm ngay dưới bàn.
+
+Cách viết trong `quy_trinh.js` của từng môn (`LABFLOW.quyTrinh(môn, chữ)`):
+
+| Dòng | Ý nghĩa |
+|---|---|
+| `# Tên bài` | Tên đúng như danh mục |
+| `- bước \|\| English \|\| điều kiện` | Một bước; bỏ trống điều kiện thì học sinh tự đánh dấu |
+| `= kết quả \|\| English` | Một kết quả cần ghi |
+| `{nhãn}` | Tên nút, thông số hoặc hóa chất trên bàn; trang tự dịch và đặt trong ngoặc kép |
+
+Điều kiện: `b:` id nút, `l:` nhãn nút, `a:` thao tác của thiết bị, `p:thiết bị.thông số`, `d:` hóa chất, `m:` dời thiết bị, `r>=n` số dòng trong sổ, `w` nối dây, `lit` đèn đang cháy, `V` đã nhỏ từ burette, `ppe` đã đeo kính; thêm `*n` khi cần đủ n lần, `&` là và, `,` là hoặc.
+
+Thêm bài mẫu mới thì phải thêm mục cùng tên vào `quy_trinh.js`; `t_quytrinh.js` báo thiếu.

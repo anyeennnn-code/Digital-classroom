@@ -11,6 +11,8 @@ RX.push(
  rx({CaHCO32:1},{CaCO3:1},{CO2:1},'Đun sôi: xuất hiện kết tủa trắng (cặn), có bọt khí thoát ra; ion Ca²⁺ bị loại khỏi nước, độ cứng tạm thời mất đi.','Ca(HCO₃)₂ →(t°) CaCO₃↓ + CO₂↑ + H₂O',{heat:1}),
  rx({MgHCO32:1},{MgCO3:1},{CO2:1},'Đun sôi: xuất hiện kết tủa trắng, có bọt khí.','Mg(HCO₃)₂ →(t°) MgCO₃↓ + CO₂↑ + H₂O',{heat:1}),
  rx({CaHCO32:1,Na2CO3:1},{CaCO3:1,NaHCO3:2},null,'Xuất hiện kết tủa trắng: ion Ca²⁺ kết tủa dưới dạng CaCO₃, nước trở nên mềm.','Ca(HCO₃)₂ + Na₂CO₃ → CaCO₃↓ + 2NaHCO₃'),
+ rx({MgHCO32:1,Na2CO3:1},{MgCO3:1,NaHCO3:2},null,'Xuất hiện kết tủa trắng: ion Mg²⁺ kết tủa dưới dạng MgCO₃.','Mg(HCO₃)₂ + Na₂CO₃ → MgCO₃↓ + 2NaHCO₃'),
+ rx({MgSO4:1,Na2CO3:1},{MgCO3:1,Na2SO4:1},null,'Xuất hiện kết tủa trắng: ion Mg²⁺ kết tủa dưới dạng MgCO₃.','MgSO₄ + Na₂CO₃ → MgCO₃↓ + Na₂SO₄'),
  rx({CaHCO32:1,CaOH2:1},{CaCO3:2},null,'Xuất hiện kết tủa trắng: dùng lượng nước vôi vừa đủ làm mềm nước cứng tạm thời.','Ca(HCO₃)₂ + Ca(OH)₂ → 2CaCO₃↓ + 2H₂O'),
  rx({Soap:2,CaHCO32:1},{scum:1,NaHCO3:2},null,'Xuất hiện váng trắng, xà phòng ít bọt: nước cứng làm giảm tác dụng giặt rửa của xà phòng.','2C₁₇H₃₅COONa + Ca(HCO₃)₂ → (C₁₇H₃₅COO)₂Ca↓ + 2NaHCO₃'),
  rx({Soap:2,CaCl2:1},{scum:1,NaCl:2},null,'Xuất hiện váng trắng, xà phòng ít bọt (nước cứng vĩnh cửu chứa Ca²⁺, Cl⁻).','2C₁₇H₃₅COONa + CaCl₂ → (C₁₇H₃₅COO)₂Ca↓ + 2NaCl'),
@@ -35,6 +37,6 @@ const A=(s,t,x,y,p)=>BENCH.addItem(s,t,x,y,p);
 const vessel=(s,t,x,y,c)=>{ const o=A(s,t,x,y); o.p.mult=1; Object.assign(o.c,c); return o; };
 D.templates.push(
  ['Nước cứng và cách làm mềm nước cứng',s=>{ s.bench='pu'; vessel(s,'beaker',250,390,{__vol:20,CaHCO32:0.4,MgHCO32:0.1}); vessel(s,'beaker',470,390,{__vol:20,CaHCO32:0.4,MgHCO32:0.1}); vessel(s,'beaker',690,390,{__vol:20,CaCl2:0.4,MgSO4:0.1}); A(s,'lamp',470,540); },'pu'],
- ['Tính chất của amoniac',s=>{ s.bench='pu'; A(s,'rack',260,470); vessel(s,'tube',220,360,{__vol:3,NH4Cl:2}); vessel(s,'tube',300,360,{__vol:3,NH3:2}); vessel(s,'beaker',560,390,{__vol:10,NH3:4}); A(s,'lamp',220,540); },'pu']
+ ['Tính chất của ammonia',s=>{ s.bench='pu'; A(s,'rack',260,470); vessel(s,'tube',220,360,{__vol:3,NH4Cl:2}); vessel(s,'tube',300,360,{__vol:3,NH3:2}); vessel(s,'beaker',560,390,{__vol:10,NH3:4}); A(s,'lamp',220,540); },'pu']
 );
 })();

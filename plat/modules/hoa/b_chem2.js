@@ -19,7 +19,7 @@ Object.assign(SP,{
  CH3CHO:{f:'CH₃CHO',st:'aq',M:44}, Cu2O:{f:'Cu₂O',st:'s',M:144,col:'#B5422A',ppt:1}, Ace:{f:'CH₃COCH₃',st:'aq',M:58}, CHI3:{f:'CHI₃',st:'s',M:394,col:'#F0D24A',ppt:1},
  AcOEt:{f:'CH₃COOC₂H₅',st:'aq',M:88}, AcO2Mg:{f:'(CH₃COO)₂Mg',st:'aq',M:142},
  Phenol:{f:'C₆H₅OH',st:'aq',M:94,ph:5.5,col:'#EDEDE6',cn:'vẩn đục'}, PhONa:{f:'C₆H₅ONa',st:'aq',M:116}, TBP:{f:'C₆H₂Br₃OH',st:'s',M:331,col:'#F6F6F0',ppt:1},
- fat:{f:'chất béo',st:'aq',M:884,col:'#F2E3A0',cn:'vàng nhạt, tách lớp'}, soap:{f:'xà phòng',st:'aq',M:306},
+ fat:{f:'chất béo',st:'aq',M:884,col:'#F2E3A0',cn:'vàng nhạt, tách lớp'}, soap:{f:'xà phòng',st:'aq',M:306}, soapS:{f:'xà phòng (lớp rắn nổi)',st:'s',M:306,col:'#F6EFD8'}, HNO3d:{f:'HNO₃ đặc',st:'aq',M:63},
  Glu:{f:'C₆H₁₂O₆',st:'aq',M:180}, Sac:{f:'C₁₂H₂₂O₁₁',st:'aq',M:342}, CuGlu:{f:'phức đồng(II) với glucose',st:'aq',M:0,col:'#2050B8',cn:'xanh lam'}, CuSac:{f:'phức đồng(II) với saccharose',st:'aq',M:0,col:'#2050B8',cn:'xanh lam'},
  cell:{f:'cellulose',st:'s',M:0,col:'#FBFBF6'}, Svay:{f:'[Cu(NH₃)₄](OH)₂',st:'aq',M:0,col:'#1F3FA8',cn:'xanh lam thẫm'}, celSv:{f:'cellulose tan',st:'aq',M:0},
  MeNH2:{f:'CH₃NH₂',st:'aq',M:31,ph:11.8}, MeNH3Cl:{f:'CH₃NH₃Cl',st:'aq',M:67.5}, CuMe:{f:'phức copper(II) methylamine',st:'aq',M:0,col:'#1F3FA8',cn:'xanh lam thẫm'},
@@ -31,7 +31,8 @@ const rx=(r,p,g,obs,eq,o)=>[r,p,g,obs,eq,o];
 /* phản ứng ưu tiên chạy trước (đặt đầu danh sách) */
 RX.unshift(
  rx({EtOH:2,Na:2},{EtONa:2},{H2:1},'Mẩu natri tan dần, sủi bọt khí êm hơn so với khi cho vào nước.','2C₂H₅OH + 2Na → 2C₂H₅ONa + H₂↑'),
- rx({egg:1,HNO3:1},{xp:1},null,'Xuất hiện kết tủa màu vàng (phản ứng màu của protein với HNO₃).','protein + HNO₃ → sản phẩm màu vàng'),
+ rx({egg:1,HNO3d:1},{xp:1},null,'Xuất hiện kết tủa màu vàng (phản ứng màu của protein với HNO₃ đặc).','protein + HNO₃ (đặc) → sản phẩm màu vàng'),
+ rx({HNO3d:1,NaOH:1},{NaNO3:1},null,'Phản ứng trung hòa, dung dịch nóng lên.','HNO₃ + NaOH → NaNO₃ + H₂O'), rx({HNO3d:2,Na2CO3:1},{NaNO3:2},{CO2:1},'Sủi bọt khí không màu.','Na₂CO₃ + 2HNO₃ → 2NaNO₃ + H₂O + CO₂↑'),
  rx({Fe:1,S:1},{FeS:1},null,'Hỗn hợp nóng đỏ rực, tạo chất rắn màu đen: lưu huỳnh thể hiện tính oxi hóa.','Fe + S →(t°) FeS',{heat:1,dry:1}),
  rx({AcOH:1,EtOH:1,H2SO4d:1e-4},{AcOEt:1,H2SO4d:1e-4},null,'Có lớp chất lỏng nhẹ nổi trên mặt, mùi thơm của ethyl acetate.','CH₃COOH + C₂H₅OH ⇌(H₂SO₄ đặc, t°) CH₃COOC₂H₅ + H₂O',{heat:1}),
  rx({starch:1,H2SO4:1e-4},{Glu:2,H2SO4:1e-4},null,'Tinh bột bị thủy phân thành glucose khi đun nóng với acid loãng.','(C₆H₁₀O₅)ₙ + nH₂O →(H⁺, t°) nC₆H₁₂O₆',{heat:1})
@@ -67,7 +68,8 @@ RX.push(
  rx({AcOH:2,Mg:1},{AcO2Mg:1},{H2:1},'Magnesium tan dần, sủi bọt khí: acetic acid thể hiện tính acid.','2CH₃COOH + Mg → (CH₃COO)₂Mg + H₂↑'),
  rx({Phenol:1,Br2:3},{TBP:1},null,'Nước bromine mất màu, xuất hiện kết tủa trắng 2,4,6-tribromphenol.','C₆H₅OH + 3Br₂ → C₆H₂Br₃OH↓ + 3HBr'),
  rx({Phenol:1,NaOH:1},{PhONa:1},null,'Dung dịch phenol vẩn đục trở nên trong suốt: phenol có tính acid yếu.','C₆H₅OH + NaOH → C₆H₅ONa + H₂O'),
- rx({fat:1,NaOH:3},{soap:3,Gly:1},null,'Hỗn hợp dần đồng nhất; để nguội, thêm NaCl bão hòa thấy lớp xà phòng nổi lên (phản ứng xà phòng hóa).','(RCOO)₃C₃H₅ + 3NaOH →(t°) 3RCOONa + C₃H₅(OH)₃',{heat:1}),
+ rx({soap:1},{soapS:1},null,'Lớp xà phòng rắn, màu trắng ngà tách ra và nổi lên trên.','RCOONa (tan) →(NaCl bão hòa) RCOONa (rắn, nổi lên)',{w:1,if:o=>(o.c.NaCl||0)>=(o.c.__vol||1)}), /* tách xà phòng bằng muối: mô hình lấy ngưỡng NaCl trong cốc 1 mol/L */
+ rx({fat:1,NaOH:3},{soap:3,Gly:1},null,'Lớp dầu tan dần, hỗn hợp trở nên đồng nhất (phản ứng xà phòng hóa).','(RCOO)₃C₃H₅ + 3NaOH →(t°) 3RCOONa + C₃H₅(OH)₃',{heat:1}),
  rx({Glu:2,CuOH2:1},{CuGlu:1},null,'Kết tủa tan, dung dịch có màu xanh lam: glucose có nhiều nhóm OH kề nhau.','2C₆H₁₂O₆ + Cu(OH)₂ → (C₆H₁₁O₆)₂Cu + 2H₂O'),
  rx({Glu:1,Tol:2},{Ag:2},null,'Có lớp bạc sáng bám trên thành ống nghiệm: glucose có nhóm –CHO.','C₆H₁₂O₆ + 2[Ag(NH₃)₂]OH →(t°) muối ammonium gluconate + 2Ag↓',{heat:1}),
  rx({Glu:1,Br2:1},{},null,'Nước bromine mất màu: glucose bị oxi hóa.','C₆H₁₂O₆ + Br₂ + H₂O → C₆H₁₂O₇ + 2HBr'),
@@ -82,13 +84,14 @@ RX.push(
  rx({egg:1,CuSO4:0.5},{coag:1},null,'Lòng trắng trứng đông tụ khi gặp muối kim loại nặng.','protein →(Cu²⁺) protein đông tụ'),
  rx({egg:1},{coag:1},null,'Lòng trắng trứng đông tụ thành khối trắng khi đun nóng.','protein →(t°) protein đông tụ',{heat:1})
 );
-NORX.push([['AgNO3','NaF'],'Không có kết tủa: AgF tan tốt trong nước.'],[['Br2','NaCl'],'Không phản ứng: bromine không đẩy được chlorine ra khỏi muối.'],[['I2','NaBr'],'Không phản ứng: iodine không đẩy được bromine.'],
+NORX.push([['AcOEt','NaCl'],'Lớp ethyl acetate tách ra rõ hơn và nổi lên trên: ester ít tan trong dung dịch NaCl bão hòa và nhẹ hơn dung dịch này.',o=>(o.c.NaCl||0)>=.8*(o.c.__vol||1)],[['egg','HNO3'],'Chưa thấy màu vàng: phản ứng màu của protein cần HNO₃ đặc.'],[['soap','NaCl'],'Xà phòng chưa tách ra: nồng độ NaCl còn thấp, cần dùng dung dịch NaCl bão hòa.'],[['AgNO3','NaF'],'Không có kết tủa: AgF tan tốt trong nước.'],[['Br2','NaCl'],'Không phản ứng: bromine không đẩy được chlorine ra khỏi muối.'],[['I2','NaBr'],'Không phản ứng: iodine không đẩy được bromine.'],
  [['Hex','KMnO4d'],'Thuốc tím không mất màu: hexane không phản ứng với KMnO₄.'],[['Hex','Br2'],'Ở nhiệt độ thường nước bromine không mất màu: cần chiếu sáng hoặc đun nóng.'],[['Sac','Tol'],'Không có kết tủa bạc: saccharose không có nhóm –CHO.']);
 /* ---------- hóa chất trong danh mục ---------- */
 Object.assign(T,{
  NaF:R('NaF','Dung dịch NaF 0,5M','Muối florua.',{NaF:1},2), NaBr:R('NaBr','Dung dịch NaBr 0,5M','Muối bromua.',{NaBr:1},2), NaI:R('NaI','Dung dịch NaI 0,5M','Muối iotua.',{NaI:1},2),
  Cl2w:R('Cl₂','Nước chlorine','Dung dịch Cl₂ trong nước, màu vàng lục nhạt, có tính tẩy màu. Thao tác trong tủ hút.',{Cl2:0.5},2,{col:'#D8E87A'}), Br2w:R('Br₂','Nước bromine','Dung dịch Br₂ loãng màu vàng cam.',{Br2:0.3},2,{col:'#E07B1A'}),
  Sp:R('S','Bột lưu huỳnh','Chất rắn màu vàng.',{S:3},0), H2SO4d:R('H₂SO₄đ','H₂SO₄ đặc','Sulfuric acid đặc 98 %: háo nước, oxi hóa mạnh, gây bỏng nặng.',{H2SO4d:3},1),
+ HNO3d:R('HNO₃đ','Dung dịch HNO₃ đặc','Nitric acid đặc: ăn mòn, oxi hóa mạnh, làm vàng da.',{HNO3d:3},1), NaClbh:R('NaCl bh','Dung dịch NaCl bão hòa','Dung dịch muối ăn bão hòa, khoảng 5,4 mol/L ở 25 °C.',{NaCl:10.8},2),
  Sug:R('đường','Đường saccharose (rắn)','Đường kính trắng.',{Sug:2},0), NH3:R('NH₃','Dung dịch NH₃ 1M','Dung dịch ammonia.',{NH3:2},2), KSCN:R('KSCN','Dung dịch KSCN','Thuốc thử nhận biết ion Fe³⁺.',{KSCN:0.5},1),
  Li:R('Li','Mẩu lithium','Kim loại kiềm nhẹ nhất.',{Li:2},0), Kk:R('K','Mẩu kali','Kim loại kiềm hoạt động rất mạnh.',{K:2},0),
  mud:R('nước đục','Nước đục (phù sa)','Nước có các hạt đất sét lơ lửng.',{mud:2},10,{col:'#B8A07A'}), alum:R('phèn','Dung dịch phèn chua','KAl(SO₄)₂·12H₂O, dùng làm trong nước.',{alum:1},1),
@@ -108,8 +111,8 @@ const vessels=['beaker','tube','flask'];
 D.cats.push({n:'Thử màu ngọn lửa',bench:'pu',items:['flame']},
  {n:'Dụng cụ chứa',bench:'hc',items:vessels.slice()},{n:'Đun, tách và tinh chế',bench:'hc',items:['lamp','rack','distill','sepf']},
  {n:'Hydrocarbon',bench:'hc',items:['Hex','C2H4','C2H2','Br2w','KMnO4d']},{n:'Alcohol, phenol, aldehyde, acid',bench:'hc',items:['EtOH','Gly','Phenol','CH3CHO','Ace','AcOH','H2SO4d','Tol']},
- {n:'Ester, chất béo, carbohydrate',bench:'hc',items:['fat','Glu','Sac','starch','I2','cotton','Svay']},{n:'Amine, protein',bench:'hc',items:['MeNH2','Anil','egg']},
- {n:'Thuốc thử chung',bench:'hc',items:['NaOH','CuSO4','HCl','HNO3','FeCl3','Na','Mg','Na2CO3','NaCl','quy','pp','water']},{n:'Dụng cụ thử khí',bench:'hc',items:['splint','litmus']},
+ {n:'Ester, chất béo, carbohydrate',bench:'hc',items:['fat','NaClbh','Glu','Sac','starch','I2','cotton','Svay']},{n:'Amine, protein',bench:'hc',items:['MeNH2','Anil','egg','HNO3d']},
+ {n:'Thuốc thử chung',bench:'hc',items:['NaOH','CuSO4','HCl','HNO3','FeCl3','Na','Mg','Na2CO3','NaCl','quy','pp','water']},{n:'Dụng cụ thử khí',bench:'hc',items:['splint','ember','litmus']},
  {n:'Chuẩn độ',bench:'td',items:['burette','tflask','phmeter']},{n:'Đo pH',bench:'td',items:['phcup']},
  {n:'Tốc độ phản ứng',bench:'ts',items:['rateapp']},{n:'Cân bằng hóa học',bench:'ts',items:['eqtube']},{n:'Năng lượng hóa học',bench:'ts',items:['calor2']},
  {n:'Pin điện',bench:'dh',items:['gcell','fruit']},{n:'Điện phân, ăn mòn',bench:'dh',items:['elec','corr']},
@@ -245,7 +248,7 @@ function eqCalc(o){ const Tk=o.p.T+273.15; if(o.p.sys==='NO2'){ const K=170*Math
   const p=8.88+0.013*(o.p.T-25); return {p:p,col:p<8.2?'rgba(240,240,240,.6)':'rgba(224,33,138,'+Math.min(.8,0.1+(p-8.2)*0.55)+')'}; }
 const CPROC={neut:{dH:-57.3,n:0.025,m:50,lbl:'H⁺ + OH⁻ → H₂O'},nh4no3:{dH:25.7,n:5/80,m:55,lbl:'NH₄NO₃(s) → NH₄⁺(aq) + NO₃⁻(aq)'},naoh:{dH:-44.5,n:0.05,m:52,lbl:'NaOH(s) → Na⁺(aq) + OH⁻(aq)'},cao:{dH:-65.2,n:0.05,m:52.8,lbl:'CaO(s) + H₂O(l) → Ca(OH)₂'}};
 H.ts={own:true,tip:'Chọn bình phản ứng rồi đổi nồng độ, nhiệt độ, dạng chất rắn hoặc chất xúc tác; bấm Bắt đầu và lưu đường cong để so sánh.',
- tick(s,dt){ s.time=(s.time||0)+dt; let ch=false; const ra=one(s,'ts','rateapp'), q=s.x.rt_ts; if(ra&&q&&q.on){ q.t+=dt*4; q.V=q.Vm*(1-Math.exp(-q.k*q.t)); if(!q.pts.length||q.t-q.pts[q.pts.length-1][0]>=2) q.pts.push([q.t,q.V]); if(q.t>300||q.V>q.Vm-0.2){ q.on=false; BENCH.change(true); } ch=true; }
+ tick(s,dt){ s.time=(s.time||0)+dt; let ch=false; const ra=one(s,'ts','rateapp'), q=s.x.rt_ts; if(ra&&q&&q.on){ q.t+=dt*4; q.V=q.Vm*(1-Math.exp(-q.k*q.t)); if(!q.pts.length||q.t-q.pts[q.pts.length-1][0]>=2) { q.pts.push([q.t,q.V]); if(q.pts.length===3) BENCH.change(true); /* đủ điểm thì mở nút Lưu đường cong ngay, không đợi hết phản ứng */ } if(q.t>300||q.V>q.Vm-0.2){ q.on=false; BENCH.change(true); } ch=true; }
    const cl=one(s,'ts','calor2'), cq=s.x.cal_ts; if(cl&&cq&&cq.on){ cq.t+=dt*3; const P=CPROC[cq.proc], dT=-P.dH*1000*P.n/(P.m*4.18); cq.T=25+dT*(1-Math.exp(-cq.t/6))*Math.exp(-cq.t/900); if(!cq.pts.length||cq.t-cq.pts[cq.pts.length-1][0]>=1) cq.pts.push([cq.t,cq.T]); cq.ext=dT>0?Math.max(cq.ext,cq.T):Math.min(cq.ext,cq.T); if(cq.t>120) cq.on=false; ch=true; } return ch||!!(ra&&q&&q.on); },
  panel(s,el,light){ const ra=one(s,'ts','rateapp'), eqs=its(s,'ts','eqtube'), cl=one(s,'ts','calor2');
   if(light){ const q=s.x.rt_ts; if(q&&$('#rtV',el)){ $('#rtV',el).textContent=vn(q.V,1)+' mL'; $('#rtT',el).textContent=vn(q.t,0)+' s'; } const cq=s.x.cal_ts; if(cq&&$('#clT',el)) $('#clT',el).textContent=vn(cq.T,2)+' °C'; if((s._rk=(s._rk||0)+1)%8===0){ const a=$('#rtCh',el); if(a) rtChart(s,a); const b=$('#clCh',el); if(b) clChart(s,b); } return; }
@@ -365,21 +368,19 @@ D.templates.push(
  ['Nhận biết ion kim loại qua màu ngọn lửa',s=>{ s.bench='pu'; A(s,'flame',230,330,{salt:'LiCl'}); A(s,'flame',430,330,{salt:'NaCl'}); A(s,'flame',630,330,{salt:'KCl'}); A(s,'flame',830,330,{salt:'BaCl2'}); },'pu'],
  ['Lưu huỳnh tác dụng với sắt khi đun nóng',s=>{ s.bench='pu'; const t=tube(s,500,330,{Fe:2,S:2}); A(s,'lamp',500,520).p.lit=false; },'pu'],
  ['Xử lí nước đục bằng phèn chua',s=>{ s.bench='pu'; const b=A(s,'beaker',380,390); b.c.__vol=40; b.c.mud=8; const b2=A(s,'beaker',620,390); b2.c.__vol=40; b2.c.mud=8; },'pu'],
- ['Etilen, axetilen làm mất màu nước brom và thuốc tím',s=>{ s.bench='hc'; A(s,'rack',500,470); tube(s,400,360,{__vol:2,Br2:0.3}); tube(s,470,360,{__vol:2,KMnO4d:0.1}); tube(s,540,360,{__vol:2,Br2:0.3,Hex:2}); tube(s,610,360,{__vol:2,Tol:0.5}); },'hc'],
- ['Glixerol tác dụng với Cu(OH)₂',s=>{ s.bench='hc'; A(s,'rack',500,470); tube(s,440,360,{__vol:4,CuOH2:1,Na2SO4:1,NaOH:1}); tube(s,560,360,{__vol:4,CuOH2:1,Na2SO4:1,NaOH:1}); },'hc'],
- ['Phản ứng tráng bạc của anđehit, glucozơ',s=>{ s.bench='hc'; tube(s,420,330,{__vol:2,Tol:0.5}); tube(s,560,330,{__vol:2,Tol:0.5}); A(s,'lamp',420,520).p.lit=false; },'hc'],
- ['Phản ứng iodoform của axeton',s=>{ s.bench='hc'; tube(s,480,340,{__vol:4,Ace:2,NaOH:4}); },'hc'],
- ['Điều chế etyl axetat',s=>{ s.bench='hc'; tube(s,500,330,{__vol:4,AcOH:2,EtOH:2}); A(s,'lamp',500,520).p.lit=false; },'hc'],
- ['Phenol tác dụng với nước brom và NaOH',s=>{ s.bench='hc'; A(s,'rack',500,470); tube(s,440,360,{__vol:2,Phenol:0.5}); tube(s,560,360,{__vol:2,Phenol:0.5}); },'hc'],
+ ['Ethylene, acetylene làm mất màu nước bromine và thuốc tím',s=>{ s.bench='hc'; A(s,'rack',500,470); tube(s,400,360,{__vol:2,Br2:0.3}); tube(s,470,360,{__vol:2,KMnO4d:0.1}); tube(s,540,360,{__vol:2,Br2:0.3,Hex:2}); tube(s,610,360,{__vol:2,Tol:0.5}); },'hc'],
+ ['Glycerol tác dụng với Cu(OH)₂',s=>{ s.bench='hc'; A(s,'rack',500,470); tube(s,440,360,{__vol:4,CuOH2:1,Na2SO4:1,NaOH:1}); tube(s,560,360,{__vol:4,CuOH2:1,Na2SO4:1,NaOH:1}); },'hc'],
+ ['Phản ứng tráng bạc của aldehyde, glucose',s=>{ s.bench='hc'; tube(s,420,330,{__vol:2,Tol:0.5}); tube(s,560,330,{__vol:2,Tol:0.5}); A(s,'lamp',420,520).p.lit=false; },'hc'],
+ ['Phản ứng iodoform của acetone',s=>{ s.bench='hc'; tube(s,480,340,{__vol:4,Ace:2,NaOH:4}); },'hc'],
+ ['Điều chế ethyl acetate',s=>{ s.bench='hc'; tube(s,500,330,{__vol:4,AcOH:2,EtOH:2}); A(s,'lamp',500,520).p.lit=false; },'hc'],
+ ['Phenol tác dụng với nước bromine và NaOH',s=>{ s.bench='hc'; A(s,'rack',500,470); tube(s,440,360,{__vol:2,Phenol:0.5}); tube(s,560,360,{__vol:2,Phenol:0.5}); },'hc'],
  ['Xà phòng hóa chất béo',s=>{ s.bench='hc'; const b=A(s,'beaker',500,390); b.c.__vol=6; b.c.fat=1; b.c.NaOH=6; A(s,'lamp',500,525).p.lit=false; },'hc'],
- ['Glucozơ và saccarozơ với Cu(OH)₂',s=>{ s.bench='hc'; A(s,'rack',500,470); tube(s,440,360,{__vol:4,CuOH2:1,Na2SO4:1,NaOH:1}); tube(s,560,360,{__vol:4,CuOH2:1,Na2SO4:1,NaOH:1}); },'hc'],
+ ['Glucose và saccharose với Cu(OH)₂',s=>{ s.bench='hc'; A(s,'rack',500,470); tube(s,440,360,{__vol:4,CuOH2:1,Na2SO4:1,NaOH:1}); tube(s,560,360,{__vol:4,CuOH2:1,Na2SO4:1,NaOH:1}); },'hc'],
  ['Protein: phản ứng biuret, đông tụ, màu với HNO₃',s=>{ s.bench='hc'; A(s,'rack',500,470); [0,1,2].forEach(i=>tube(s,420+i*80,360,{__vol:2,egg:1})); A(s,'lamp',800,520).p.lit=false; },'hc'],
- ['Tính bazơ của metylamin, phản ứng của anilin',s=>{ s.bench='hc'; A(s,'rack',500,470); tube(s,440,360,{__vol:2,MeNH2:2}); tube(s,560,360,{__vol:2,Anil:0.5}); },'hc'],
+ ['Tính base của methylamine, phản ứng của aniline',s=>{ s.bench='hc'; A(s,'rack',500,470); tube(s,440,360,{__vol:2,MeNH2:2}); tube(s,560,360,{__vol:2,Anil:0.5}); },'hc'],
  ['Chưng cất rượu 40°',s=>{ s.bench='hc'; A(s,'distill',480,300,{mix:'eth'}); },'hc'],
- ['Chiết iot bằng hexan',s=>{ s.bench='hc'; A(s,'sepf',350,290,{sys:'iod'}); A(s,'sepf',650,290,{sys:'oil'}); },'hc'],
+ ['Chiết iodine bằng hexane',s=>{ s.bench='hc'; A(s,'sepf',350,290,{sys:'iod'}); A(s,'sepf',650,290,{sys:'oil'}); },'hc'],
  ['Chuẩn độ dung dịch NaOH bằng dung dịch HCl',s=>{ s.bench='td'; A(s,'burette',420,250,{tit:'HCl',C:0.1}); A(s,'tflask',420,470,{an:'NaOH',Ca:'x',Va:10,ind:'pp'}); A(s,'phmeter',560,420); },'td'],
- ['Chuẩn độ dung dịch HCl bằng NaOH (mở rộng)',s=>{ s.bench='td'; A(s,'burette',420,250,{tit:'NaOH',C:0.1}); A(s,'tflask',420,470,{an:'HCl',Ca:'x',Va:10,ind:'pp'}); A(s,'phmeter',560,420); },'td'],
- ['Chuẩn độ axit yếu CH₃COOH',s=>{ s.bench='td'; A(s,'burette',420,250,{tit:'NaOH',C:0.1}); A(s,'tflask',420,470,{an:'AcOH',Ca:'0.1',Va:10,ind:'pp'}); A(s,'phmeter',560,420); },'td'],
  ['Xác định hàm lượng Fe²⁺ bằng thuốc tím',s=>{ s.bench='td'; A(s,'burette',420,250,{tit:'KMnO4',C:0.02}); A(s,'tflask',420,470,{an:'Fe2',Ca:'x',Va:10,ind:'none'}); },'td'],
  ['Đo pH các dung dịch trong đời sống',s=>{ s.bench='td'; ['dd','chanh','giam','sua','cat','bien','xp','voi'].forEach((k,i)=>A(s,'phcup',120+i*110,430,{sm:k})); A(s,'phmeter',500,220); },'td'],
  ['Yếu tố ảnh hưởng đến tốc độ phản ứng',s=>{ s.bench='ts'; A(s,'rateapp',480,300,{sys:'caco3',C:1,T:25,form:'cuc'}); },'ts'],

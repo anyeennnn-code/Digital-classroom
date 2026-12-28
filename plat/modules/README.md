@@ -9,7 +9,7 @@ Mỗi thư mục con là một module độc lập: có mã, giao diện, khai b
 | 10 | `core` | Lõi nền tảng | — | — |
 | 20 | `tinhtoan` | Lõi tính toán (ToánPad) | — | core |
 | 25 | `labcore` | Lõi bàn thí nghiệm (`BENCH`, `MEAS`, `NOTEBOOK`, `LABFLOW`, `ART`…) | — | core |
-| 30 | `thinghiem` | Phân hệ Thí nghiệm ảo (chọn môn, kịch bản Hóa) | thi-nghiem | core, labcore |
+| 30 | `thinghiem` | Phân hệ Thí nghiệm ảo (chọn môn, danh mục bài) | thi-nghiem | core, labcore |
 | 40 | `mophong` | Mô phỏng hoàn chỉnh (`LAB`) | thi-nghiem | core |
 | 50–53 | `ly` `hoa` `sinh` `toan` | Bàn thí nghiệm từng môn | thi-nghiem | core, labcore |
 | 60 | `stem` | Thí nghiệm STEM | stem | core, labcore |

@@ -31,7 +31,7 @@ Mục lục: 1 Phạm vi · 2 Quyết định đã chốt · 3 Nền tảng (mà
 
 1. Mô hình tính toán, số liệu, câu chữ yêu cầu cần đạt (YCCĐ). Chữ mô tả thiết bị đổi theo bản duyệt ở mục 6.5; khoảng chỉnh của mô phỏng chỉ đổi khi An Yênnn quyết định. Ngoại lệ: hai lỗi có sẵn phải sửa ở mục 8.3, và cách đọc dấu phẩy thập phân của ToánPad ở mục 8.5.
 2. Khóa dữ liệu, định dạng tệp (`phs.*`, IndexedDB, `.nmath`, `.phsde`, tệp phân tử, kịch bản `.json`).
-3. Nội dung xuất ra: trang đề PDF / Word (Times New Roman), PDF của NoteMath, KHBD Word, báo cáo thí nghiệm. Hình ToánPad tải về và đưa vào đề vẫn là kiểu SGK, chỉ khác cỡ khối và chỗ đặt tên điểm.
+3. Nội dung xuất ra: trang đề PDF / Word (Times New Roman), PDF của NoteMath, KHBD Word. Hình ToánPad tải về và đưa vào đề vẫn là kiểu SGK, chỉ khác cỡ khối và chỗ đặt tên điểm.
 4. Bên trong bản giả lập của BITEX (`calc/emu/…`) – không sửa tay.
 5. Tên các phân hệ và địa chỉ `#…`. Thứ tự trên thanh phân hệ xếp lại theo bốn nhóm của Trang chủ.
 6. Phiếu học tập và nút Phát cho học sinh vẫn tắt.
@@ -251,14 +251,14 @@ Trong từng phân hệ vẫn là thanh dọc như mục 5; thanh ngang chỉ c�
 | HM-03 | Giảng dạy | **Video, bài mẫu** | Bài giảng hình động, trình bày từng bước.<br>*Dừng và xem lại từng bước* | Làm rõ trình tự lập luận của một bài toán qua từng bước hình động. | • Mỗi bước có hình vẽ và lời giải tương ứng<br>• Điều chỉnh tốc độ phát, chuyển bước trước và sau<br>• Thư viện video phân theo môn học |
 | HM-04 | Tính toán | **ToánPad** | Đồ thị, hình học, Oxyz, thống kê và tài chính.<br>*8 nhóm công cụ Toán* | Tính toán, vẽ đồ thị và dựng hình để khám phá, kiểm tra lại kết quả. | • Đồ thị hàm số, hình học phẳng, trục số, dãy số<br>• Hình không gian, tọa độ Oxyz, khối tròn xoay<br>• Thống kê, hồi quy và toán tài chính<br>• Chuyển hình sang NoteMath và Soạn đề |
 | HM-05 | Tính toán | **Giả lập máy tính** | Thao tác phím quen thuộc và đầy đủ các tính năng.<br>*fx-580VN X, fx-880BTG PLUS* | Hướng dẫn và luyện kĩ năng sử dụng máy tính cầm tay ngay trên màn hình. | • Hai mẫu máy fx-580VN X và fx-880BTG PLUS<br>• Giải thích nguyên nhân lỗi, chỉ phím cần bấm<br>• Chuyển bảng số liệu, phương trình sang ToánPad |
-| HM-06 | Thí nghiệm | **Thí nghiệm ảo** | Thực hành Vật lí, Hóa học, Sinh học với dụng cụ đo.<br>*131 bài thí nghiệm* | Chuẩn bị trước buổi thực hành, hoặc thực hiện thí nghiệm khi chưa đủ điều kiện thiết bị. | • Dụng cụ có giới hạn đo, độ chia nhỏ nhất và sai số<br>• Sổ thí nghiệm, đồ thị và báo cáo<br>• Cảnh báo khi thao tác không an toàn<br>• Tự thiết kế thí nghiệm trên bàn trống |
+| HM-06 | Thí nghiệm | **Thí nghiệm ảo** | Thực hành Vật lí, Hóa học, Sinh học với dụng cụ đo.<br>*120 bài thí nghiệm* | Chuẩn bị trước buổi thực hành, hoặc thực hiện thí nghiệm khi chưa đủ điều kiện thiết bị. | • Dụng cụ có giới hạn đo, độ chia nhỏ nhất và sai số<br>• Sổ thí nghiệm, đồ thị và các bước thực hiện<br>• Cảnh báo khi thao tác không an toàn<br>• Tự thiết kế thí nghiệm trên bàn trống |
 | HM-07 | Thí nghiệm | **Thí nghiệm STEM** | Thiết kế, chạy thử và cải tiến sản phẩm.<br>*52 đề tài THCS, THPT* | Trải nghiệm quy trình thiết kế kĩ thuật và đánh giá sản phẩm theo tiêu chí Đạt, Chưa đạt. | • Đề tài riêng cho THCS và THPT<br>• Thiết bị theo Thông tư 86/2026/TT-BGDĐT<br>• Bản vẽ kĩ thuật của sản phẩm<br>• Kế hoạch bài dạy tải về dạng Word |
 | HM-08 | Mô phỏng | **Mô phỏng** | Khảo sát hiện tượng Toán, Lí, Hóa, Sinh.<br>*91 mô phỏng* | Quan sát hiện tượng khó thấy trong lớp học và rút ra mối liên hệ giữa các đại lượng. | • Thay đổi tham số, hình và đồ thị cập nhật ngay<br>• Dự đoán trước, quan sát và đối chiếu sau<br>• Ghi, quét tham số và sao chép bảng số liệu<br>• Giải thích riêng theo từng mức lớp |
 | HM-09 | Mô phỏng | **Cấu trúc phân tử** | Quan sát, dựng và đo phân tử trong không gian 3D.<br>*55 phân tử* | Liên hệ công thức hóa học với liên kết và hình dạng không gian của phân tử. | • Đo độ dài liên kết và góc liên kết<br>• Dựng phân tử, kiểm tra hóa trị<br>• VSEPR, lai hóa, đồng phân cis – trans<br>• Tinh thể NaCl, kim loại và phức chất |
 
 - Mặt trước: hình 4 : 3, tên, mô tả, dòng nhấn mạnh; bấm vào thẻ thì mở phân hệ. Nút **Thông tin** màu cam (#FFA040 – #FB8500, chữ #2A1500) ở góc phải bên dưới.
 - Mặt sau: nền xanh đậm, nút Mở phân hệ và Quay lại. Mỗi lúc chỉ một thẻ lật; Esc lật về; mặt đang khuất không nhận con trỏ bàn phím.
-- Các số 131, 52, 91, 53 đếm từ dữ liệu, không gõ tay.
+- Các số 120, 52, 91, 55 đếm từ dữ liệu, không gõ tay (Thí nghiệm ảo: 131 bài đến ngày 28/12/2026, bỏ 11 bài ngoài yêu cầu cần đạt).
 
 ### 5b.4. Phần mở đầu
 
@@ -333,17 +333,17 @@ An Yênnn yêu cầu lấy **hình thật của phân hệ**, thay bộ HM-01 đ
 | Dời thiết bị đã nối dây | Không | Có | Có |
 | Thêm, xóa thiết bị; nối, tháo dây | Không | Có | Có |
 | Làm lại từ đầu / Về bài gốc | Có (bấm hai lần) | Có (bấm hai lần) | Không áp dụng |
-| Đo, ghi sổ, báo cáo, kết thúc | Có | Có | Có |
+| Đo, ghi sổ, kết thúc | Có | Có | Có |
 
 Trạng thái khóa lưu trong bài: `s.x['khoa_<bàn>']`, `s.x['tu_<bàn>']`. Bài đã lưu trước đây không có hai khóa này: nếu tên trùng bài mẫu thì là bài dựng sẵn, còn lại là tự lắp. Không cần chuyển đổi dữ liệu.
 
 ### 6.3. Tính năng phải còn đủ
 
-Sổ thí nghiệm (cột tính, đồ thị, khớp đường, sao chép bảng), Đọc cận cảnh và thị sai, Quy trình hai chế độ, kính bảo hộ, sự cố an toàn, ẩn số tự chấm, Dừng / Tiếp tục, Kịch bản (Hóa học), Báo cáo, Kết thúc và mở khóa, Lưu và mở lại, Chụp vào NoteMath, Xem đồ thị, Xử lí số liệu, thay cầu chì, làm quen dụng cụ, đồng hồ đa năng, tiếng Anh.
+Sổ thí nghiệm (cột tính, đồ thị, khớp đường, sao chép bảng), Đọc cận cảnh và thị sai, Quy trình hai chế độ, kính bảo hộ, sự cố an toàn, ẩn số tự chấm, Dừng / Tiếp tục, Kết thúc và mở khóa, Lưu và mở lại, Chụp vào NoteMath, Xem đồ thị, Xử lí số liệu, thay cầu chì, làm quen dụng cụ, đồng hồ đa năng, tiếng Anh.
 
 ### 6.4. Còn phải làm thêm so với bản chốt
 
-- Hộp Kịch bản: ô chọn, ô nhập, ô đánh dấu lệch cỡ nhau; làm lại theo TP4, TP7, TP14.
+- Hộp Kịch bản, hộp Báo cáo: đã bỏ ngày 27/12/2026 (An Yênnn yêu cầu, phiên bản 138). Các bước thực hiện và kết quả cần ghi nhận nằm trong thẻ Quy trình, có ở cả 131 bài dựng sẵn.
 - Đầu khung máy tính bên phải còn màu xanh dầu.
 - Sửa lỗi hiển thị đã thấy ở bản đang chạy: nhãn “10 Ω” dính hình điện trở; “141,76 g” bị cắt và dùng dấu chấm; số trong cột tính lệch chữ số; lọ thủy tinh trong kho không hiện hình (`lab_view.js` thiếu `id` khi vẽ hình nhỏ, bản vá đã có).
 - Đưa nội dung thiết bị đã duyệt vào mặt sau thẻ, theo mục 6.5.
@@ -405,7 +405,7 @@ Thanh tiêu đề có hàng thẻ ba mục: **Xưởng thiết kế** · **Danh 
 
 - Thanh 4 bước: Chọn đề tài → Thiết kế → Chế tạo và chạy thử → Đánh giá, cải tiến.
 - Cột trái chỉ có **Thiết bị**, không hiện mục Hóa chất vì STEM không có hóa chất nào.
-- Quy trình, Kịch bản, Báo cáo, Kết thúc và xem đáp án hiện chỉ có ở Thí nghiệm ảo (mã đang loại STEM ra). Đợt này **không thêm** cho STEM vì đó là tính năng mới, cần nội dung riêng cho 52 bài.
+- Quy trình, Kết thúc và xem đáp án hiện chỉ có ở Thí nghiệm ảo (mã đang loại STEM ra). Đợt này **không thêm** cho STEM vì đó là tính năng mới, cần nội dung riêng cho 52 bài.
 - Thanh tiêu đề có “Tự thiết kế” và Thoát. Mở bài là thêm, xóa, nối thiết bị được ngay, không có nút “Lắp thêm thiết bị”. Lưu, Chụp vào NoteMath ở thanh trên bàn; không có nút “Xóa bàn” (Q24).
 - Muốn về bài gốc: Thoát rồi mở lại bài từ danh mục. Bấm “Tự thiết kế” thì được bàn trống.
 - Cột phải: thông số thiết bị, Thu nhận dữ liệu (Bắt đầu ghi, Dừng, Tốc độ), số liệu, **Đạt / Chưa đạt**, **Yêu cầu nâng cao (THPT)**.
@@ -649,7 +649,7 @@ Mỗi đợt có bản xem trước để An Yênnn duyệt rồi mới sang đ�
 | `t_khoa.js` | 131 bài Thí nghiệm ảo ở trạng thái khóa: chạy được, không thêm / xóa / nối được. 52 bài STEM: thêm được, mở lại ra bài gốc. Hai phân hệ không có nút “Xóa bàn” |
 | `t_nghiemthu.js` | Điều kiện 2 – 6 của mục 11.1 trên mọi phân hệ; máy cuộn chậm |
 | `t_dulieu.js` | Dữ liệu lưu ở bản cũ mở ở giao diện mới và ngược lại |
-| `t_xuat_khongdoi.js` | PDF, Word, PNG, SVG, KHBD, báo cáo trước và sau đổi giao diện giống nhau |
+| `t_xuat_khongdoi.js` | PDF, Word, PNG, SVG, KHBD trước và sau đổi giao diện giống nhau |
 
 ### 11.3. Kết quả trên bản xem trước (25/12/2026)
 

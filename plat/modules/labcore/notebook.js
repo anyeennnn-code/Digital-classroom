@@ -72,8 +72,8 @@ function toTP(s,key,cfg){ const d=st(s,key), A=axisData(d,cfg,false); A.reg=regO
 function toCS(box,s,key,cfg){ const d=st(s,key), A=axisData(d,cfg,true); A.reg=regOf(d,cfg); sendCS(box,s,A); }
 /* bảng riêng của một bàn (không phải sổ): link.html(số dòng, mức) đặt nút; link.bind(box, s, get) – get(round) trả {P, lx, ly, one?, reg?, title?} */
 const link={html:(n,lv)=>links({length:n},lv), bind(box,s,get){ if(!box) return;
-  const tb=box.querySelector('[data-nb-tp]'); if(tb) tb.onclick=PHS.guard('labcore',()=>sendTP(s,get(false)),'mở trong ToánPad');
-  const cb=box.querySelector('[data-nb-cs]'); if(cb) cb.onclick=PHS.guard('labcore',()=>sendCS(box,s,get(true)),'xử lí trên máy tính'); }};
+  const tb=box.querySelector('[data-nb-tp]'); if(tb) tb.onclick=PHS.guard('labcore',()=>sendTP(s,get(false)),'xem đồ thị');
+  const cb=box.querySelector('[data-nb-cs]'); if(cb) cb.onclick=PHS.guard('labcore',()=>sendCS(box,s,get(true)),'xử lí số liệu'); }};
 /* ---- giao diện ---- */
 function html(s,key,cfg){ const d=st(s,key), C=colsOf(d,cfg), V=d.rows.map(r=>rowVals(d,cfg,r)), lv=cfg.level||'k79', T=I18N.t;
   let h='<div class="nb" data-nb="'+esc(key)+'"><h3>'+esc(T('Sổ thí nghiệm'))+'</h3>';
@@ -113,8 +113,8 @@ function bind(el,s,key,cfg){ const box=el.querySelector('.nb[data-nb="'+(window.
     const done=()=>toast(T('Đã sao chép bảng (dán vào Excel, Word hoặc NoteMath).'));
     const fb=()=>{ const ta=document.createElement('textarea'); ta.value=txt; ta.style.cssText='position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); done(); }catch(e){ toast(T('Không sao chép được. Hãy chọn bảng rồi bấm Ctrl+C.')); } ta.remove(); };
     try{ navigator.clipboard.writeText(txt).then(done,fb); }catch(e){ fb(); } window.__nbCopied=txt; };
-  const tb=box.querySelector('[data-nb-tp]'); if(tb) tb.onclick=PHS.guard('labcore',()=>toTP(s,key,cfg),'mở trong ToánPad');
-  const cb2=box.querySelector('[data-nb-cs]'); if(cb2) cb2.onclick=PHS.guard('labcore',()=>toCS(box,s,key,cfg),'xử lí trên máy tính');
+  const tb=box.querySelector('[data-nb-tp]'); if(tb) tb.onclick=PHS.guard('labcore',()=>toTP(s,key,cfg),'xem đồ thị');
+  const cb2=box.querySelector('[data-nb-cs]'); if(cb2) cb2.onclick=PHS.guard('labcore',()=>toCS(box,s,key,cfg),'xử lí số liệu');
   const cv=box.querySelector('[data-nb-ch]'); if(!cv) return; const C=colsOf(d,cfg), V=d.rows.map(r=>rowVals(d,cfg,r));
   const xs=box.querySelector('[data-nb-x]'), ys=box.querySelector('[data-nb-y]'), fo=box.querySelector('[data-nb-fit]'), fa=box.querySelector('[data-nb-fa]'), fb2=box.querySelector('[data-nb-fb]');
   const upd=()=>{ d.ax={x:xs.value,y:ys.value}; d.fit={on:fo.checked,a:Math.max(1,+fa.value||1),b:Math.max(1,+fb2.value||V.length)}; draw(); };

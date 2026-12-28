@@ -170,16 +170,11 @@ D.cats.push({n:'Enzyme tiêu hóa',bench:'th',items:['digest']},{n:'Nước ti�
 const A=(s,t,x,y,p)=>BENCH.addItem(s,t,x,y,p);
 D.templates.push(
  ['Vai trò của enzyme amylase trong nước bọt',s=>{ s.bench='th'; [['opt'],['boil'],['ph'],['water']].forEach((c,i)=>A(s,'digest',200+i*200,300,{enz:'amy',cond:c[0]})); },'th'],
- ['Tiêu hóa protein bằng pepsin ở dạ dày',s=>{ s.bench='th'; [['opt'],['ph'],['boil']].forEach((c,i)=>A(s,'digest',280+i*220,300,{enz:'pep',cond:c[0]})); },'th'],
- ['Tiêu hóa lipid: vai trò của lipase và muối mật',s=>{ s.bench='th'; [['opt'],['nobile'],['water']].forEach((c,i)=>A(s,'digest',280+i*220,300,{enz:'lip',cond:c[0]})); },'th'],
  ['Phân tích nước tiểu bằng que thử',s=>{ s.bench='bt'; A(s,'urine',200,300,{who:'nor'}); A(s,'urine',500,300,{who:'dm'}); A(s,'urine',800,300,{who:'gn'}); },'bt'],
  ['Lọc máu và tái hấp thu ở đơn vị thận',s=>{ s.bench='bt'; A(s,'nephron',480,300,{glu:250,adh:'nor'}); },'bt'],
- ['Xác định nhóm máu ABO, Rh',s=>{ s.bench='md'; A(s,'abo',265,170,{b:'A+'}); A(s,'abo',735,170,{b:'O−'}); A(s,'abo',265,430,{b:'AB+'}); A(s,'abo',735,430,{b:'B+'}); },'md'],
  ['Đáp ứng miễn dịch, tiêm vaccine và tiêm nhắc',s=>{ s.bench='md'; A(s,'immune',480,300,{vac:'yes',boost:28,inf:'yes'}); },'md'],
  ['Nuôi cấy mô: tỉ lệ auxin/cytokinin',s=>{ s.bench='nc'; ['aux','eq','cyt','none'].forEach((k,i)=>A(s,'tissue',160+i*230,300,{ex:'tob',horm:k,ster:true})); },'nc'],
- ['Vô trùng trong nuôi cấy mô',s=>{ s.bench='nc'; A(s,'tissue',350,300,{ex:'pot',horm:'cyt',ster:true}); A(s,'tissue',650,300,{ex:'pot',horm:'cyt',ster:false}); },'nc'],
- ['Nhân bản DNA bằng PCR và điện di kiểm tra',s=>{ s.bench='pcr'; A(s,'pcr',300,300,{cyc:30,ta:58,mix:'full'}); A(s,'gel',700,300,{len:500}); },'pcr'],
- ['Ảnh hưởng của nhiệt độ gắn mồi trong PCR',s=>{ s.bench='pcr'; A(s,'pcr',300,300,{cyc:30,ta:45,mix:'full'}); A(s,'gel',700,300,{len:500}); },'pcr']);
+ ['Vô trùng trong nuôi cấy mô',s=>{ s.bench='nc'; A(s,'tissue',350,300,{ex:'pot',horm:'cyt',ster:true}); A(s,'tissue',650,300,{ex:'pot',horm:'cyt',ster:false}); },'nc']);
 /* ----- vẽ sát thực tế (V3) ----- */
 if(window.V3){ const V=V3, A=ART, tx=V.txt, dz=(k,f)=>{ T[k].draw=f; T[k].ownShadow=true; };
 dz('digest',(c,o,s)=>{ const q=s&&s.x.dg_th&&s.x.dg_th[o.id], left=s?dgLeft(s,o):1, e=o.p.enz; let col=e==='amy'?'#F1ECDA':e==='pep'?'rgba(232,238,240,.75)':'#FBF1CC'; if(q&&q.test==='iot') col=left>.3?'#2B2D7A':'#C9892B'; if(q&&q.test==='ben') col=left<.7?'#C0502A':'#3D8BD9'; if(q&&q.test==='phe') col=left>.5&&dgPH(o)>7?'#E58FB8':'#F6F1E4'; const b=o.icon?118:V.gy(o,448,118); V.ground(c,0,b+4,62); V.wood(c,-56,b-12,112,14,3); [-50,38].forEach(x=>V.wood(c,x,18,12,b-28,2)); V.cyl(c,{t:-102,b:b-13,a:22,r:22,tube:true,k:.2,liq:col,lv:-26,over:c=>{ if(e==='pep'){ const r=6+17*left; V.box(c,-r/2,b-40-r,r,r,2,V.lin(c,0,b-40-r,0,b-40,[[0,'#FFFFFF'],[1,'#D9D2BE']])); c.strokeStyle='#A89E84'; c.lineWidth=1.2; c.stroke(); } if(e==='lip'&&left>.2){ c.fillStyle='#E8B93A'; c.fillRect(-24,-26,48,15*left+3); V.el(c,0,-26,22,4.4); c.fillStyle='rgba(255,255,255,.5)'; c.fill(); } }}); V.wood(c,-56,14,112,11,3); if(!o.icon){ tx(c,ENZ[e][0].split(' ')[0],0,b+20,{s:14.5}); if(q) tx(c,vn(Math.round(q.t),0)+' phút',0,-122,{s:14}); } });

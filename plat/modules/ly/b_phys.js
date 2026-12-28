@@ -130,8 +130,6 @@ const D={n:'Vật lý',benches:[['dien','Mạch điện'],['quang','Quang học'
     const W=BENCH.wire; W(s,src,1,sw,0); W(s,sw,1,b1,1); W(s,sw,1,b2,1); W(s,b1,0,am,0); W(s,b2,0,am,0); W(s,am,1,src,0); },'dien'],
   ['Biến trở điều chỉnh độ sáng đèn',s=>{ s.bench='dien'; const A=BENCH.addItem, src=A(s,'dcsrc',500,480,{E:9}), rh=A(s,'rheo',320,160,{Rmax:20,pos:0.3}), b=A(s,'bulb',680,160), vm=A(s,'voltmeter',680,320); vm.rot=180;
     const W=BENCH.wire; W(s,src,1,b,1); W(s,b,0,rh,1); W(s,rh,0,src,0); W(s,vm,0,b,1); W(s,vm,1,b,0); },'dien'],
-  ['Đèn LED và điện trở bảo vệ',s=>{ s.bench='dien'; const A=BENCH.addItem, src=A(s,'battery9',260,450), r=A(s,'resistor',300,180,{R:470}), l=A(s,'led',560,180), am=A(s,'ammeter',760,300); am.rot=90;
-    const W=BENCH.wire; W(s,src,1,r,0); W(s,r,1,l,0); W(s,l,1,am,0); W(s,am,1,src,0); },'dien'],
   ['Thấu kính hội tụ tạo ảnh thật',s=>{ s.bench='quang'; const A=BENCH.addItem; A(s,'obj',120,AX,{h:3}); A(s,'lensC',420,AX,{f:10}); A(s,'screen',760,AX); },'quang'],
   ['Thấu kính phân kì tạo ảnh ảo',s=>{ s.bench='quang'; const A=BENCH.addItem; A(s,'obj',250,AX,{h:4}); A(s,'lensD',500,AX,{f:12}); },'quang']]
 };

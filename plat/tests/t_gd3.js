@@ -34,7 +34,7 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
   check('Cùng mã máy, cùng bài: đo lại từ đầu ra đúng chuỗi số cũ', JSON.stringify(r.reads) === JSON.stringify(r.again), JSON.stringify(r.again));
   check('Vượt GHĐ: kim chạm đầu thang; quá 2 lần GHĐ: hỏng (đứt cầu chì) và đọc “Hỏng” tới khi sửa; màn số báo OL', r.over.over && r.over.v === 0.6 && r.dmg.damaged && r.damaged && r.after.damaged && r.after.text === 'Hỏng' && r.OL === 'OL', JSON.stringify([r.over, r.dmg, r.after, r.OL]));
   check('Chế độ Làm quen dụng cụ: tắt nhiễu, các lần đọc giống nhau (vẫn làm tròn theo ĐCNN)', new Set(r.qv).size === 1 && Math.abs(r.qv[0] - 3.1) < 0.11, JSON.stringify(r.qv));
-  r = await p.evaluate(() => ({ k6: MEAS.level('ly', 'Đo khối lượng riêng bằng cân và bình chia độ'), boyle: MEAS.level('ly', 'Định luật Boyle (nhiệt độ không đổi)'), hoa: MEAS.level('hoa', 'Chuẩn độ dung dịch NaOH bằng dung dịch HCl'), sinh: MEAS.level('sinh', 'Đo dung tích sống') }));
+  r = await p.evaluate(() => ({ k6: MEAS.level('ly', 'Đo khối lượng riêng bằng cân và bình chia độ'), boyle: MEAS.level('ly', 'Định luật Boyle (nhiệt độ không đổi)'), hoa: MEAS.level('hoa', 'Chuẩn độ dung dịch NaOH bằng dung dịch HCl'), sinh: MEAS.level('sinh', 'Đo huyết áp và nhịp tim') }));
   check('Mức theo cấp học: Vật lí THPT → trung bình ± Δ; Hóa học, Sinh học → độ lặp lại; KHTN → trung bình (không Δ)', r.boyle === 'thpt' && r.hoa === 'lap' && r.sinh === 'lap' && ['k79', 'k6'].includes(r.k6), JSON.stringify(r));
 
   // ---- mạch điện ----

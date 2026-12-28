@@ -8,5 +8,5 @@ function BENCHIFY(subj,first,firstName){
   const nt=D.noTarget; D.noTarget=function(t){ const s=BENCH.S(), h=s&&H[s.bench]; if(h&&h.noTarget) return h.noTarget(t); return nt?nt(t):'Hãy thả vào một dụng cụ chứa trên bàn.'; };
   const base=D.tip; Object.defineProperty(D,'tip',{get(){ const s=BENCH.S(), h=s&&H[s.bench]; return (h&&h.tip)||base; },configurable:true});
   const oi=D.init; orig.init=oi; D.init=function(s){ s.items.forEach(o=>{ if(!o.bench) o.bench=first; }); (s.wires||[]).forEach(w=>{ if(!w.bench) w.bench=first; }); if(!D.benches.some(b=>b[0]===s.bench)) s.bench=first; if(oi) oi.call(D,s); Object.keys(H).forEach(k=>{ if(H[k].init) H[k].init(s); }); };
-  D.clearBench=(s,b)=>{ const keys=D.benches.map(x=>x[0]); Object.keys(s.x).forEach(k=>{ const m=k.match(/_([a-z]+)$/); if(b===first?!(m&&keys.indexOf(m[1])>=0):k.endsWith('_'+b)) delete s.x[k]; }); if(H[b]&&H[b].clear) H[b].clear(s); };
+  D.clearBench=(s,b)=>{ const keys=D.benches.map(x=>x[0]); Object.keys(s.x).forEach(k=>{ const m=k.match(/_([a-z]+)$/); if(b===first?!(m&&m[1]!==first&&keys.indexOf(m[1])>=0):k.endsWith('_'+b)) delete s.x[k]; }); if(H[b]&&H[b].clear) H[b].clear(s); };
   return {D:D,H:H,orig:orig}; }

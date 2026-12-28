@@ -352,36 +352,36 @@ I18N.add({
 "Đang cháy": "Burning",
 "Điện cực bên phải": "Right electrode",
 "Điện cực bên trái": "Left electrode",
-"Chiết iot bằng hexan": "Extracting iodine with hexane",
-"Chuẩn độ axit yếu CH₃COOH": "Titrating the weak acid CH₃COOH",
+"Chiết iodine bằng hexane": "Extracting iodine with hexane",
+"Chuẩn độ acid yếu CH₃COOH (mở rộng)": "Titrating the weak acid CH₃COOH (extension)",
 "Chuẩn độ dung dịch HCl bằng NaOH (mở rộng)": "Titrating HCl with NaOH (extension)",
 "Chuẩn độ dung dịch NaOH bằng dung dịch HCl": "Titrating NaOH solution with HCl solution",
 "Chưng cất rượu 40°": "Distilling 40 % alcohol",
 "Chất xúc tác MnO₂ phân hủy H₂O₂": "MnO₂ catalyses the decomposition of H₂O₂",
 "Cân bằng 2NO₂ ⇌ N₂O₄ và thủy phân CH₃COONa": "The 2NO₂ ⇌ N₂O₄ equilibrium and hydrolysis of CH₃COONa",
 "Cấu hình electron 20 nguyên tố đầu": "Electron configurations of the first 20 elements",
-"Etilen, axetilen làm mất màu nước brom và thuốc tím": "Ethylene and acetylene decolourise bromine water and permanganate",
-"Glixerol tác dụng với Cu(OH)₂": "Glycerol with Cu(OH)₂",
-"Glucozơ và saccarozơ với Cu(OH)₂": "Glucose and sucrose with Cu(OH)₂",
+"Ethylene, acetylene làm mất màu nước bromine và thuốc tím": "Ethylene and acetylene decolourise bromine water and permanganate",
+"Glycerol tác dụng với Cu(OH)₂": "Glycerol with Cu(OH)₂",
+"Glucose và saccharose với Cu(OH)₂": "Glucose and sucrose with Cu(OH)₂",
 "Hình học phân tử theo VSEPR": "Molecular geometry by VSEPR",
 "Kim loại kiềm tác dụng với nước": "Alkali metals with water",
-"Kẽm tác dụng với axit, thử khí bằng que đóm": "Zinc with acid; testing the gas with a splint",
+"Kẽm tác dụng với acid, thử khí bằng que đóm": "Zinc with acid; testing the gas with a splint",
 "Kết tủa Cu(OH)₂ rồi đun nóng": "Precipitating Cu(OH)₂ and then heating it",
 "Lưu huỳnh tác dụng với sắt khi đun nóng": "Sulfur and iron on heating",
 "Nhiệt của phản ứng trung hòa, sự hòa tan": "Heat of neutralisation and of dissolving",
-"Nhiệt phân thuốc tím (điều chế oxi)": "Heating potassium permanganate (making oxygen)",
-"Nhận biết axit, bazơ bằng chất chỉ thị": "Identifying acids and bases with indicators",
+"Nhiệt phân thuốc tím (điều chế oxygen)": "Heating potassium permanganate (making oxygen)",
+"Nhận biết acid, base bằng chất chỉ thị": "Identifying acids and bases with indicators",
 "Nhận biết ion kim loại qua màu ngọn lửa": "Identifying metal ions by flame colour",
-"Phenol tác dụng với nước brom và NaOH": "Phenol with bromine water and NaOH",
+"Phenol tác dụng với nước bromine và NaOH": "Phenol with bromine water and NaOH",
 "Phân biệt ion F⁻, Cl⁻, Br⁻, I⁻ bằng AgNO₃": "Distinguishing F⁻, Cl⁻, Br⁻, I⁻ ions with AgNO₃",
-"Phản ứng iodoform của axeton": "The iodoform reaction of acetone",
-"Phản ứng tráng bạc của anđehit, glucozơ": "The silver mirror test for aldehydes and glucose",
+"Phản ứng iodoform của acetone": "The iodoform reaction of acetone",
+"Phản ứng tráng bạc của aldehyde, glucose": "The silver mirror test for aldehydes and glucose",
 "Phức chất của Cu²⁺ với NH₃; nhận biết Fe³⁺": "The Cu²⁺–NH₃ complex; testing for Fe³⁺",
 "Pin chanh thắp sáng đèn LED": "A lemon battery lights an LED",
 "Pin điện hóa Zn – Cu": "The Zn – Cu electrochemical cell",
 "Protein: phản ứng biuret, đông tụ, màu với HNO₃": "Proteins: biuret test, coagulation, colour with HNO₃",
 "Tinh thể ion NaCl": "The NaCl ionic crystal",
-"Tính bazơ của metylamin, phản ứng của anilin": "Basicity of methylamine; reactions of aniline",
+"Tính base của methylamine, phản ứng của aniline": "Basicity of methylamine; reactions of aniline",
 "Tính háo nước của H₂SO₄ đặc với đường": "Dehydration of sugar by concentrated H₂SO₄",
 "Tính oxi hóa của các halogen": "Oxidising power of the halogens",
 "Xu hướng biến đổi trong bảng tuần hoàn": "Trends in the periodic table",
@@ -391,12 +391,12 @@ I18N.add({
 "Yếu tố ảnh hưởng đến tốc độ phản ứng": "Factors affecting reaction rate",
 "Ăn mòn điện hóa và bảo vệ sắt": "Electrochemical corrosion and protecting iron",
 "Đinh sắt trong dung dịch CuSO₄": "An iron nail in CuSO₄ solution",
-"Điều chế etyl axetat": "Preparing ethyl acetate",
+"Điều chế ethyl acetate": "Preparing ethyl acetate",
 "Điện phân dung dịch CuSO₄ và NaCl": "Electrolysis of CuSO₄ and NaCl solutions",
 "Đo pH các dung dịch trong đời sống": "Measuring the pH of everyday solutions"
 });
 /* Nước cứng, amoniac (bổ sung 10/11/2026) */
-I18N.add({'Nước cứng và cách làm mềm nước cứng':'Hard water and water softening','Tính chất của amoniac':'Properties of ammonia','Nước cứng':'Hard water','Nước cứng tạm thời':'Temporary hard water','Nước cứng vĩnh cửu':'Permanent hard water','Dung dịch xà phòng':'Soap solution','Dung dịch AlCl₃ 0,5M':'0.5 M AlCl₃ solution'});
+I18N.add({'Nước cứng và cách làm mềm nước cứng':'Hard water and water softening','Tính chất của ammonia':'Properties of ammonia','Nước cứng':'Hard water','Nước cứng tạm thời':'Temporary hard water','Nước cứng vĩnh cửu':'Permanent hard water','Dung dịch xà phòng':'Soap solution','Dung dịch AlCl₃ 0,5M':'0.5 M AlCl₃ solution'});
 /* Pha chế dung dịch, polymer (bổ sung, phiên bản 38) */
 I18N.add({'Pha chế dung dịch theo nồng độ':'Preparing a solution of given concentration','Tính chất của vật liệu polymer':'Properties of polymer materials','Dung dịch, nồng độ':'Solutions, concentration','Polymer, vật liệu':'Polymers, materials','Pha chế dung dịch':'Preparing solutions','Vật liệu polymer':'Polymer materials',
 'Cân điện tử, cốc, bình định mức và chất tan':'Electronic balance, beaker, volumetric flask and solute','Tính lượng chất tan cần dùng, cân (hoặc đong dung dịch đặc), cho vào cốc hay bình định mức rồi thêm nước cất đến khối lượng hoặc vạch cần pha.':'Calculate the amount of solute, weigh it (or measure the stock solution), put it in a beaker or volumetric flask, then add distilled water up to the required mass or mark.',
@@ -477,3 +477,43 @@ I18N.add({
 });
 I18N.add({'Cân và cho vào bình định mức':'Weigh and transfer to the volumetric flask','Cân và cho vào cốc':'Weigh and transfer to the beaker','Đong và cho vào bình định mức':'Measure and transfer to the volumetric flask'});
 I18N.addP([[/^Tính lượng chất tan cần dùng \((.+), M = (\d+) g\/mol\):$/,'Calculate the amount of solute needed ($1, M = $2 g/mol):'],[/^Thêm nước cất đến vạch (\d+) mL, lắc đều:$/,'Add distilled water to the $1 mL mark and mix:'],[/^Sơ đồ pin: (.+)\. Electron đi từ anode sang cathode ở mạch ngoài\.( Hai điện cực giống nhau nên không có suất điện động\.)?$/,m=>'Cell diagram: '+m[1]+'. Electrons flow from the anode to the cathode in the outer circuit.'+(m[2]?' The two electrodes are identical, so there is no e.m.f.':'')]]);
+/* nhãn nút đổi theo trạng thái, trước đây chưa có bản dịch */
+I18N.add({'Thắp đèn':'Light the burner','Tắt đèn':'Turn off the burner'});
+I18N.add({'Xuất hiện kết tủa trắng: ion Mg²⁺ kết tủa dưới dạng MgCO₃.':'White precipitate: Mg²⁺ ions precipitate as MgCO₃.'});
+/* Bảng kiểm tra quy trình 27/12/2026 */
+I18N.add({'Que đóm còn tàn đỏ':'Glowing splint','Que đóm vừa tắt lửa, đầu que còn đỏ. Đưa vào dụng cụ chứa khí để thử khí oxygen.':'A splint just blown out, still glowing. Put it into the gas to test for oxygen.',
+'Que đóm chỉ còn tàn đỏ, không bùng cháy: chưa có khí oxygen.':'The splint only glows and does not relight: no oxygen yet.','Que đóm bùng cháy trở lại: khí thu được là O₂, khí duy trì sự cháy.':'The splint relights: the gas is O₂, which supports burning.','Que đóm không bùng cháy: khí này không phải O₂.':'The splint does not relight: this gas is not O₂.',
+'Dung dịch HNO₃ đặc':'Concentrated HNO₃','Nitric acid đặc: ăn mòn, oxi hóa mạnh, làm vàng da.':'Concentrated nitric acid: corrosive, strongly oxidising, stains skin yellow.','Dung dịch NaCl bão hòa':'Saturated NaCl solution','Dung dịch muối ăn bão hòa, khoảng 5,4 mol/L ở 25 °C.':'Saturated table-salt solution, about 5.4 mol/L at 25 °C.',
+'Xuất hiện kết tủa màu vàng (phản ứng màu của protein với HNO₃ đặc).':'A yellow precipitate forms (colour reaction of protein with concentrated HNO₃).','protein + HNO₃ (đặc) → sản phẩm màu vàng':'protein + HNO₃ (conc.) → yellow product','Chưa thấy màu vàng: phản ứng màu của protein cần HNO₃ đặc.':'No yellow colour: this protein test needs concentrated HNO₃.',
+'Lớp dầu tan dần, hỗn hợp trở nên đồng nhất (phản ứng xà phòng hóa).':'The oil layer gradually disappears and the mixture becomes uniform (saponification).','Lớp xà phòng rắn, màu trắng ngà tách ra và nổi lên trên.':'A solid, ivory-white layer of soap separates and floats to the top.','RCOONa (tan) →(NaCl bão hòa) RCOONa (rắn, nổi lên)':'RCOONa (dissolved) →(saturated NaCl) RCOONa (solid, floats)','Xà phòng chưa tách ra: nồng độ NaCl còn thấp, cần dùng dung dịch NaCl bão hòa.':'The soap has not separated: the NaCl concentration is too low; use saturated NaCl solution.','xà phòng (lớp rắn nổi)':'soap (floating solid layer)','HNO₃ đặc':'conc. HNO₃','Phản ứng trung hòa, dung dịch nóng lên.':'Neutralisation; the solution warms up.',
+'Rút ống dẫn khí khỏi nước':'Take the delivery tube out of the water','Đặt lại ống dẫn khí vào nước':'Put the delivery tube back in the water','Đã rút ống dẫn khí khỏi nước: có thể tắt đèn cồn mà nước không bị hút ngược vào ống nghiệm nóng.':'The delivery tube is out of the water: the burner can be put out without water being sucked back into the hot test tube.','Đã đặt lại ống dẫn khí vào nước.':'The delivery tube is back in the water.',
+'Oxygen, không khí':'Oxygen and air','Trải nghiệm, thực hành hóa học vô cơ':'Inorganic chemistry practical work'});
+I18N.add({'Lớp ethyl acetate tách ra rõ hơn và nổi lên trên: ester ít tan trong dung dịch NaCl bão hòa và nhẹ hơn dung dịch này.':'The ethyl acetate layer separates more clearly and floats on top: the ester is only slightly soluble in saturated NaCl solution and less dense than it.'});
+/* yêu cầu cần đạt theo văn bản chương trình (28/12/2026) */
+I18N.add({
+"KHTN 8 – Muối; Hóa học 12 – Kim loại chuyển tiếp": "Science 8 – Salts; Chemistry 12 – Transition metals",
+"Tiến hành được thí nghiệm muối phản ứng với kim loại, với acid, với base, với muối; nêu và giải thích được hiện tượng xảy ra trong thí nghiệm (viết phương trình hoá học) và rút ra kết luận về tính chất hoá học của muối.": "Carry out experiments on salts reacting with metals, acids, bases and other salts; state and explain the observations (write chemical equations) and draw conclusions about the chemical properties of salts.",
+"Thông qua mô tả thí nghiệm (hoặc quan sát qua video), nêu được mức độ phản ứng tăng dần từ lithium, sodium, potassium khi chúng phản ứng với nước, chlorine và oxygen.": "From descriptions of experiments (or videos), state that reactivity increases from lithium to sodium to potassium when they react with water, chlorine and oxygen.",
+"Hóa học 12 (chuyên đề) – Trải nghiệm, thực hành hóa học vô cơ": "Chemistry 12 (elective topic) – Hands-on inorganic chemistry",
+"Thực hiện được thí nghiệm xử lí làm giảm độ đục và màu của mẫu nước sinh hoạt.": "Carry out an experiment to reduce the turbidity and colour of a sample of domestic water.",
+"Trình bày được các vật liệu và hoá chất thông dụng có thể được sử dụng như than trong xử lí nước (hoặc than hoạt tính); cát, đá, sỏi; các loại phèn, PAC (poly aluminium chloride),...": "Describe common materials and chemicals that can be used in water treatment: charcoal (or activated carbon); sand, gravel, stones; alums, PAC (poly aluminium chloride)…",
+"Nêu được khái niệm nước cứng, phân loại nước cứng.": "State the concept of hard water and classify hard water.",
+"Trình bày được tác hại của nước cứng.": "Describe the harmful effects of hard water.",
+"Đề xuất được cơ sở các phương pháp làm mềm nước cứng.": "Propose the basis of methods for softening hard water.",
+"Dựa vào đặc điểm cấu tạo của phân tử ammonia, giải thích được tính chất vật lí (tính tan), tính chất hoá học (tính base, tính khử).": "From the structure of the ammonia molecule, explain its physical properties (solubility) and chemical properties (basicity, reducing ability).",
+"Thực hiện được (hoặc quan sát video) thí nghiệm nhận biết được ion ammonium trong phân đạm chứa ion ammonium.": "Carry out (or watch a video of) an experiment to identify the ammonium ion in ammonium fertilisers.",
+"Hóa học 11 – Carboxylic acid; Hóa học 12 – Ester": "Chemistry 11 – Carboxylic acids; Chemistry 12 – Esters",
+"Thực hiện được thí nghiệm về phản ứng của acetic acid (hoặc citric acid) với quỳ tím, sodium carbonate (hoặc calcium carbonate), magnesium; điều chế ethyl acetate (hoặc quan sát qua video thí nghiệm). (Hóa học 11)": "Carry out experiments on acetic acid (or citric acid) with litmus, sodium carbonate (or calcium carbonate) and magnesium; prepare ethyl acetate (or watch a video of the experiment). (Chemistry 11)",
+"Trình bày được phương pháp điều chế ester và ứng dụng của một số ester. (Hóa học 12)": "Describe how esters are prepared and the uses of some esters. (Chemistry 12)",
+"Thực hiện được (hoặc quan sát video) thí nghiệm về phản ứng xà phòng hoá chất béo.": "Carry out (or watch a video of) an experiment on the saponification of fats.",
+"Nêu được khái niệm, đặc điểm về cấu tạo và tính chất chất giặt rửa của xà phòng và chất giặt rửa tự nhiên, tổng hợp.": "State the concept, structural features and cleaning properties of soap and of natural and synthetic detergents.",
+"Hóa học 12 – Kim loại chuyển tiếp": "Chemistry 12 – Transition metals",
+"Trình bày được khái niệm phản ứng toả nhiệt, thu nhiệt.": "Explain the concepts of exothermic and endothermic reactions.",
+"Nêu được khái niệm và đưa ra được ví dụ minh hoạ về phản ứng toả nhiệt, thu nhiệt. (KHTN 8)": "State the concepts of exothermic and endothermic reactions and give examples. (Science 8)",
+"Nêu được cấu tạo, nguyên tắc hoạt động của pin Galvani.": "State the structure and working principle of a galvanic cell.",
+"Tính được sức điện động của pin điện hoá tạo bởi hai cặp oxi hoá – khử.": "Calculate the electromotive force of an electrochemical cell made from two redox couples.",
+"Lắp ráp được pin đơn giản (Pin đơn giản: 2 thanh kim loại khác nhau cắm vào quả chanh, lọ nước muối...) và đo được sức điện động của pin.": "Assemble a simple cell (two different metal strips in a lemon or a jar of salt water…) and measure its electromotive force.",
+"Hóa học 12 – Polymer; KHTN 9 – Polymer": "Chemistry 12 – Polymers; Science 9 – Polymers",
+"Nêu được đặc điểm về tính chất vật lí (trạng thái, nhiệt độ nóng chảy, tính chất cơ học) và tính chất hoá học của một số polymer. (Hóa học 12)": "State the physical properties (state, melting point, mechanical properties) and chemical properties of some polymers. (Chemistry 12)",
+"Nêu được khái niệm chất dẻo, tơ, cao su, vật liệu composite và cách sử dụng, bảo quản một số vật dụng làm bằng chất dẻo, tơ, cao su trong gia đình an toàn, hiệu quả. (KHTN 9)": "State the concepts of plastics, fibres, rubber and composites, and how to use and store household items made of plastics, fibres and rubber safely and effectively. (Science 9)"
+});

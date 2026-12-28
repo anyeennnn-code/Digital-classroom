@@ -197,8 +197,8 @@ function z5(){ const sim=S.sim, el=$('#mpZ5c'), d=D(), lv=LV();
   const rb=$('#mpRec'); if(rb) rb.onclick=()=>{ record(); };
   const sw=$('#mpSweep'); if(sw) sw.onclick=()=>{ sweep(); };
   const cb=$('#mpClr'); if(cb) cb.onclick=()=>{ S.recs=[]; S.revealed=false; renderAll(); };
-  const tp=$('#mp2TP'); if(tp) tp.onclick=PHS.guard('mophonghientuong',toTP,'mở trong ToánPad');
-  const cs=$('#mp2CS'); if(cs) cs.onclick=PHS.guard('mophonghientuong',toCS,'xử lí trên máy tính');
+  const tp=$('#mp2TP'); if(tp) tp.onclick=PHS.guard('mophonghientuong',toTP,'xem đồ thị');
+  const cs=$('#mp2CS'); if(cs) cs.onclick=PHS.guard('mophonghientuong',toCS,'xử lí số liệu');
   wireCopy(el,[head].concat(rows));
   graph(); }
 /* đồ thị ở vùng 5; gw: bề rộng lúc vẽ – vùng đổi bề rộng (khung máy tính mở, đổi cỡ cửa sổ) thì vẽ lại để không bị kéo méo */
