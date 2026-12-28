@@ -32,7 +32,8 @@ Không còn cần làm vì đã tắt Phiếu học tập (phiên bản 110): 3.
 
 ## Thí nghiệm ảo: việc còn lại sau phiên bản 138 (27/12/2026)
 
-- Đã sửa 21 lỗi của bảng kiểm tra quy trình (27/12/2026). Trang “Góp ý thêm” cũng đã làm; còn chờ giáo viên xác nhận với văn bản chương trình: nhãn “(chuyên đề)” của Mạch RLC, tên chuyên đề của hai bài PCR (Sinh học 12).
+- Đã sửa 21 lỗi của bảng kiểm tra quy trình (27/12/2026). Trang “Góp ý thêm” cũng đã làm; ba nhãn còn chờ đã sửa ngày 28/12/2026 theo văn bản chương trình (`References/`): Mạch RLC thuộc Chuyên đề 12.1 Dòng điện xoay chiều, hai bài PCR thuộc Chuyên đề 12.1 Sinh học phân tử.
+- Đối chiếu nhãn và yêu cầu cần đạt của 131 bài với `References/` (28/12/2026): 81 bài khớp, 50 bài có đề xuất sửa trong bảng Excel gửi An Yênnn, chờ duyệt rồi mới sửa `yc.js`. Chưa đối chiếu STEM, Mô phỏng, Cấu trúc phân tử.
 - Chờ An Yênnn quyết định nút “Kết thúc và xem đáp án”: giữ, bỏ hẳn, hay chỉ giữ ở bài có đáp án.
 - Lỗi của đợt kiểm tra 26/12/2026 chưa sửa. Mức Cao: L01 máy tính bảng để dọc (768 – 834 px) bàn chỉ còn khoảng 214 px và nằm cuối trang; L02 bấm lại thẻ của bài đang làm thì mất số đo; L03 phím Delete xóa thiết bị khi bàn đang bị che; L04 chỉ giữ 40 bài lưu gần nhất mà không báo; L07 “Mở lại” từ NoteMath ghi sai môn. L16 – L18, L24 thuộc Kịch bản, Báo cáo nên không còn.
 

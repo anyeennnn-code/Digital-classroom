@@ -31,7 +31,7 @@ BENCH.yc('stem',{
   'Đo được kích thước chi tiết bằng dụng cụ đo; đánh giá được sai số so với bản vẽ.',''),
  'Máy quang phổ mini từ đĩa CD':E('Vật lí 11 – Giao thoa, nhiễu xạ ánh sáng','Quan sát quang phổ của các nguồn sáng qua cách tử đĩa CD.',
   'Giải thích được sự tạo thành quang phổ bằng cách tử; phân biệt quang phổ liên tục và quang phổ vạch.',''),
- 'Mạch phân tần cho loa hai đường tiếng':E('Vật lí 12 – Dòng điện xoay chiều; Công nghệ điện tử','Đo biên độ dòng qua loa trầm, loa bổng theo tần số.',
+ 'Mạch phân tần cho loa hai đường tiếng':E('Vật lí 12 – Dòng điện xoay chiều (chuyên đề); Công nghệ điện tử','Đo biên độ dòng qua loa trầm, loa bổng theo tần số.',
   'Giải thích được trở kháng của cuộn cảm, tụ điện phụ thuộc tần số; ứng dụng trong mạch lọc.',''),
  'Tủ ấp trứng điều khiển tự động':E('Công nghệ 10, 11 – Hệ thống điều khiển; Sinh học','Ghi nhiệt độ, độ ẩm trong tủ theo thời gian với điều khiển bật – tắt và điều khiển tỉ lệ.',
   'Mô tả được hệ thống điều khiển tự động có phản hồi (cảm biến – bộ điều khiển – cơ cấu chấp hành).',''),

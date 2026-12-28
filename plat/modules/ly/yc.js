@@ -23,7 +23,7 @@ BENCH.yc('ly',{
  'Điện trở nhiệt và quang trở trong mạch':E('Vật lí 11 – Điện trở; KHTN 9 – Điện','Đo điện trở (cường độ dòng điện) của nhiệt điện trở khi thay đổi nhiệt độ và của quang điện trở khi thay đổi độ sáng.',
   'Nêu được điện trở của nhiệt điện trở thay đổi theo nhiệt độ, của quang điện trở thay đổi theo cường độ ánh sáng.','Nêu được ứng dụng của các cảm biến này trong mạch điều khiển.'),
  /* ---- Xoay chiều ---- */
- 'Mạch RLC nối tiếp, cộng hưởng':E('Vật lí 12 – Dòng điện xoay chiều','Đo cường độ dòng điện hiệu dụng khi quét tần số; quan sát hiện tượng cộng hưởng điện.',
+ 'Mạch RLC nối tiếp, cộng hưởng':E('Vật lí 12 – Dòng điện xoay chiều (chuyên đề)','Đo cường độ dòng điện hiệu dụng khi quét tần số; quan sát hiện tượng cộng hưởng điện.',
   'Nêu được đặc điểm của mạch điện xoay chiều có R, L, C nối tiếp; cường độ dòng điện cực đại khi xảy ra cộng hưởng (ω²LC = 1).','Thảo luận được ứng dụng và tác hại của cộng hưởng.'),
  'Máy biến áp':E('Vật lí 12 – Dòng điện xoay chiều (chuyên đề); KHTN 9 – Điện từ','Đo hiệu điện thế ở cuộn sơ cấp, thứ cấp với các số vòng dây khác nhau.',
   'Thực hiện thí nghiệm rút ra được hệ thức U₁/U₂ = N₁/N₂ của máy biến áp.','Nêu được vai trò của máy biến áp trong truyền tải điện năng đi xa.'),

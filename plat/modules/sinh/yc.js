@@ -100,9 +100,9 @@ BENCH.yc('sinh',{
  'Vô trùng trong nuôi cấy mô':E('Sinh học 10 – Công nghệ tế bào','Quan sát tỉ lệ mẫu bị nhiễm khi thực hiện và không thực hiện các bước vô trùng.',
   'Nêu được yêu cầu vô trùng trong nuôi cấy mô tế bào.',''),
  /* ---- PCR, điện di ---- */
- 'Nhân bản DNA bằng PCR và điện di kiểm tra':E('Sinh học 12 (chuyên đề) – Công nghệ DNA','Quan sát băng DNA trên gel điện di so với thang chuẩn sau các chu kì PCR.',
+ 'Nhân bản DNA bằng PCR và điện di kiểm tra':E('Sinh học 12 (chuyên đề) – Sinh học phân tử','Quan sát băng DNA trên gel điện di so với thang chuẩn sau các chu kì PCR.',
   'Trình bày được nguyên lí của kĩ thuật PCR và điện di; nêu được ứng dụng trong y học, pháp y.',''),
- 'Ảnh hưởng của nhiệt độ gắn mồi trong PCR':E('Sinh học 12 (chuyên đề) – Công nghệ DNA','Quan sát băng sản phẩm đặc hiệu, không đặc hiệu ở các nhiệt độ gắn mồi khác nhau.',
+ 'Ảnh hưởng của nhiệt độ gắn mồi trong PCR':E('Sinh học 12 (chuyên đề) – Sinh học phân tử','Quan sát băng sản phẩm đặc hiệu, không đặc hiệu ở các nhiệt độ gắn mồi khác nhau.',
   'Phân tích được ảnh hưởng của điều kiện phản ứng đến kết quả PCR.',''),
  /* ---- Bổ sung: khí khổng ---- */
  'Quan sát khí khổng':E('Sinh học 11 – Trao đổi nước và khoáng ở thực vật; KHTN 7 – Trao đổi nước ở thực vật','Quan sát khí khổng ở biểu bì mặt trên, mặt dưới lá dưới kính hiển vi; đếm số khí khổng trong vi trường, tính mật độ khí khổng; quan sát khí khổng mở, đóng ở các điều kiện khác nhau.',
