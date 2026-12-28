@@ -1,7 +1,7 @@
 # Đối chiếu tính năng: NoteMath, Thí nghiệm ảo, Thí nghiệm STEM, ToánPad
 
 Rà soát ngày 06/11/2026 (phiên bản 28), cập nhật sau phiên bản 31. Căn cứ:
-- các yêu cầu đã giao trong quá trình làm (ghi ở `CLAUDE.md`);
+- các yêu cầu đã giao trong quá trình làm (ghi ở `docs/LICH-SU-PHIEN-BAN.md`);
 - 51 mục của tài liệu NoteRenderer (`modules/notemath/LO_TRINH.md`);
 - bản rà soát ToánPad so với GeoGebra (05/11/2026);
 - kết quả kiểm thử của phiên bản 28.

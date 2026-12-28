@@ -83,7 +83,7 @@ Phiên bản 135 đã sửa L01, L02, L03, L06, L09 – L15, L23 và phần cầ
 | 4.6 | Tải Word kiểu MathType (phiên bản 130) mới đọc lại bằng công cụ độc lập và LibreOffice: cần mở trên Microsoft Word có cài MathType, nhấn đúp vài công thức | Cao |
 | 4.7 | Gõ tiếng Việt trên trang đề (lỗi L01) mới giả lập bộ gõ trong Chromium: cần thử trên máy thật (macOS, iPad, điện thoại Android, bộ gõ Windows) | Cao |
 | 4.8 | Soạn đề: dán từ Word chưa lấy được Equation và ảnh nằm trong đoạn; chưa kéo chuột chọn được nhiều đoạn (chỉ Ctrl+A hai lần); `\underbrace`, `\mathcal` chưa có dạng MathType | Trung bình |
-| 4.6 | Số mục kiểm thử ghi trong CLAUDE.md lệch thực tế vài chỗ (vd. `t_video.js` ghi 21, chạy ra 18, đều đạt) | Thấp |
+| 4.6 | Số mục kiểm thử ghi trong `docs/LICH-SU-PHIEN-BAN.md` lệch thực tế vài chỗ (vd. `t_video.js` ghi 21, chạy ra 18, đều đạt) | Thấp |
 
 ## 5. Tính năng còn thiếu một phần
 

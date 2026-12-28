@@ -226,7 +226,9 @@ Hiện chưa có người dùng nên chưa điểm nào gây thiệt hại thậ
 
 | Cần biết | Tệp |
 |---|---|
-| Lệnh dựng, kiểm thử, lịch sử | `CLAUDE.md` |
+| Quy tắc làm việc, lệnh thường dùng | `CLAUDE.md` |
+| Danh sách kiểm thử đầy đủ | `docs/KIEM-THU.md` |
+| Lịch sử phiên bản | `docs/LICH-SU-PHIEN-BAN.md` |
 | Quy tắc cập nhật, phát hành | `docs/QUY-TAC-CAP-NHAT.md` |
 | Kế hoạch Vercel – Supabase | `docs/trien-khai-web/KE-HOACH.md` |
 | Phương án máy chủ công ty | `docs/web/PHUONG-AN-WEB.md` |
