@@ -30,6 +30,8 @@ Môn – lớp, yêu cầu cần đạt và phần Mở rộng: [spec đã duy�
 
 ## Danh sách lỗi của đợt kiểm tra 26/12/2026
 
+Các lỗi chưa sửa trong bảng này đã đưa vào [spec](SPEC-MON-LOP-MO-RONG.md) mục 4.6 – 4.8 (28/12/2026).
+
 L05 cần An Yênnn chốt ngưỡng: công thức hiện tại cho lượng CO₂ thay đổi mỗi ngày là 720/V ppm (V tính bằng L), luôn dưới ngưỡng 1 500 ppm nên thiết kế nào cũng Đạt.
 
 | Mã | Mức | Nơi | Lỗi | Đề xuất | Tình trạng |

@@ -1,8 +1,12 @@
-# Spec: Kiến thức, yêu cầu cần đạt và phần Mở rộng của Thí nghiệm STEM
+# Spec: Kiến thức, yêu cầu cần đạt, phần Mở rộng và các lỗi còn lại của Thí nghiệm STEM
 
-Ngày soạn: 28/12/2026. Trạng thái: **An Yênnn duyệt ngày 28/12/2026, chưa thực hiện**. Tiến độ: [ROADMAP.md](ROADMAP.md).
+Ngày soạn: 28/12/2026. Trạng thái: **phần đầu An Yênnn duyệt ngày 28/12/2026; phần lỗi bổ sung chờ chốt C5 – C9; chưa thực hiện**. Tiến độ: [ROADMAP.md](ROADMAP.md).
 
-Bổ sung 28/12/2026 theo yêu cầu của An Yênnn: mỗi bài có mục **Kiến thức** liệt kê đủ các môn được dùng, không tách môn chính và môn liên quan (mục 4.1, Phụ lục 1 và 2). Nhánh làm việc đang có đợt 1 và đợt 2 của Thí nghiệm STEM, chưa phát hành.
+Bổ sung 28/12/2026 theo yêu cầu của An Yênnn: mỗi bài có mục **Kiến thức** liệt kê đủ các môn được dùng, không tách môn chính và môn liên quan (mục 4.1, Phụ lục 1 và 2).
+
+Bổ sung lần 2, 28/12/2026: An Yênnn yêu cầu đưa hết các lỗi chưa sửa vào spec (mục 4.6 – 4.8). Năm điểm C5 – C9 ở mục 2 **chờ An Yênnn chốt**.
+
+Nhánh làm việc đang có đợt 1 và đợt 2 của Thí nghiệm STEM, chưa phát hành.
 
 ## 1. Mục tiêu
 
@@ -21,15 +25,27 @@ An Yênnn đã chọn **phương án đề xuất** ở cả 4 điểm (28/12/20
 | C3 | Giữ hay bỏ hai bài cắt laser (21 và 52)? | Giữ, ghi rõ cắt laser là phần mở rộng. Thông tư 86/2026 có máy cắt laser trong danh mục thiết bị STEM, nên trường có thể có máy. | Bỏ hai bài, giống cách An Yênnn đã bỏ 11 bài ở Thí nghiệm ảo. Khi đó còn 50 bài. |
 | C4 | Có hiện tỉ lệ % ngoài chương trình trên trang không? | Không. Tỉ lệ chỉ là ước lượng để duyệt nội dung; trên trang ghi tên các ý mở rộng. | Hiện tỉ lệ cạnh nhãn môn – lớp. |
 
+Năm điểm dưới đây thuộc phần bổ sung lần 2, **chưa chốt**. Mức nào không có trong chương trình thì trang ghi rõ là mức quy ước của bài.
+
+| Số | Câu hỏi | Phương án đề xuất | Phương án khác |
+|---|---|---|---|
+| C5 | Bài 7, Bình sinh thái kín (L05): khi nào thì Đạt? | CO₂ tăng trong 12 giờ tối không quá 1 000 ppm. Bình từ khoảng 5,8 L thì đạt. Đây là mức quy ước, không phải ngưỡng an toàn cho sinh vật. | An Yênnn cho mức khác. |
+| C6 | Bài 43, Hộp cách âm (L07): sửa tên bài hay sửa mức chấm? | Đổi “giảm 30 dB” thành “giảm 35 dB” ở tên bài và mục đích. Giữ mức bên ngoài không quá 50 dB. Tên cũ vẫn mở được bài đã lưu. | Giữ tên bài, đổi mức bên ngoài thành 55 dB. Khi đó phần nâng cao trùng với tiêu chí chung. |
+| C7 | Bài 41, Tua-bin gió (L08): ghi hệ số Cp theo công suất nào? | Cp = P cơ / P gió; thêm dòng “Hiệu suất máy phát 60 %” và P điện = 0,6 · Cp · P gió. Giữ mức đạt 0,30. | Tính Cp theo công suất điện và hạ mức đạt. |
+| C8 | Bài 4 và 42, Nam châm điện (L12): nguồn tự ngắt ở dòng nào? | 6 A. Bài 42 bắt đầu ở 5,45 A nên vẫn chạy được. Đây là mức quy ước. | Lấy theo biến áp nguồn thật của trường. |
+| C9 | Bài 32, Vườn rau tưới tự động: máy bơm đóng ngắt tối đa mấy lần mỗi ngày? | 10 lần. Khoảng trễ 0 cho 60 lần, khoảng trễ 2 % hoặc 5 % cho 2 lần, nên mức này tách rõ hai trường hợp. | Mức khác trong khoảng 3 – 59. |
+
 ## 3. Phạm vi
 
 | Làm trong đợt này | Không làm trong đợt này |
 |---|---|
-| Thêm mục Kiến thức, ghi đủ các môn của 52 bài. | Sửa câu Mục đích, 153 gợi ý, các mức chấm đang chờ duyệt ở tệp Excel trước. |
-| Thay yêu cầu cần đạt bằng câu nguyên văn của chương trình. | Lỗi L05, L07, L08, L12 và các lỗi khác chưa sửa. |
-| Thêm dòng Mở rộng vào khung Yêu cầu cần đạt. | Đợt 3: Tự lắp thí nghiệm, Hoàn tác, quản lí bài đã lưu. |
-| Thu gọn phần khó ở 5 bài THCS. | Đổi tên bài, thêm bài mới, đổi công thức mô phỏng. |
-| Bản tiếng Anh cho phần chữ mới của đợt này. | Bản tiếng Anh cho câu Mục đích và gợi ý, chờ duyệt nội dung. |
+| Thêm mục Kiến thức, ghi đủ các môn của 52 bài. | Sửa câu Mục đích, 153 gợi ý (trừ chỗ bị ảnh hưởng bởi mục 4.7), các mức chấm đang chờ duyệt ở tệp Excel trước. |
+| Thay yêu cầu cần đạt bằng câu nguyên văn của chương trình. | Các mức chấm khác của đợt 2 (robot, khẩu trang, mạch phân tần, đèn LED, mica, tải tối thiểu): vẫn chờ duyệt ở tệp Excel. |
+| Thêm dòng Mở rộng vào khung Yêu cầu cần đạt. | Đợt 3: Tự lắp thí nghiệm, Hoàn tác. Riêng quản lí bài đã lưu chuyển vào đợt này (L20). |
+| Thu gọn phần khó ở 5 bài THCS. | Đổi tên bài, đổi công thức mô phỏng, trừ các chỗ ghi ở mục 4.6 và 4.7. |
+| Bản tiếng Anh cho phần chữ mới của đợt này. | Thêm bài mới ngoài 52 bài. |
+| Sửa 16 lỗi còn lại của đợt kiểm tra 26/12/2026 (mục 4.6 – 4.8). | |
+| Sửa 8 điểm nội dung phát hiện sau đó (mục 4.7, 4.8). | |
 | Gộp thay đổi mới của nhánh chính vào nhánh STEM. | Phát hành lên trang chính. Việc này cần An Yênnn đồng ý riêng. |
 
 ## 4. Yêu cầu chi tiết
@@ -92,6 +108,52 @@ Sau khi thu gọn, phần ngoài chương trình trong nội dung chính còn: b
 - Bản tiếng Anh dịch đủ mục Kiến thức, yêu cầu cần đạt, dòng Mở rộng và chữ mới của 5 bài.
 - Hiển thị đúng ở nền sáng, nền tối và từ 390 đến 1 920 px, không cuộn ngang.
 
+### 4.6. Lỗi giao diện và thao tác
+
+Lỗi nào nhánh chính đã sửa thì sau khi gộp chỉ kiểm tra lại, không sửa lần nữa.
+
+| Mã | Lỗi hiện nay | Yêu cầu sau khi sửa |
+|---|---|---|
+| L18 | Màn hình nền tảng IoT và phân tích dữ liệu vẽ trên bàn hiện số cố định (28,4 °C; 64 %; 612 ppm). Đồ thị không có tên trục. | Màn hình hiện số của lần chạy hiện tại; chưa chạy thì hiện “--”. Đồ thị có tên trục và đơn vị. |
+| L20 | Bài đã lưu không xóa, không đổi tên được. Lưu bài thứ 41 thì bài cũ nhất mất mà không báo. | Có nút Xóa (hỏi lại trước khi xóa), Đổi tên, ngày lưu. Trùng tên thì hỏi ghi đè hay lưu bài mới. Đủ 40 bài thì báo và để giáo viên chọn bài cần xóa, không tự bỏ. Dùng chung cho Thí nghiệm ảo. |
+| L35 | Đổi bộ lọc khi đang cuộn thì hàng thẻ đầu bị che. | Đổi bộ lọc thì danh sách về đầu, hàng thẻ đầu thấy trọn. |
+| L36 | Thoát bài thì danh mục về đầu trang (thử lại: đang ở 1 500 px, về 0). | Về đúng chỗ đang xem; bàn phím đứng ở thẻ vừa mở. |
+| L39 | Từ bài STEM sang Mô phỏng, Thí nghiệm ảo, ToánPad thì không có nút quay lại. | Có nút “Quay lại: tên bài”, bấm thì về đúng bài với thông số đang chỉnh. |
+| L40 | Chụp hình bài STEM vào NoteMath thì báo “Đã chèn hình từ Thí nghiệm ảo”. | Báo “Thí nghiệm STEM”. Nút mở lại từ NoteMath về đúng bài STEM; hình đã chụp trước đây vẫn mở được. |
+| L43 | Gõ “tua bin” không tìm ra “Tua-bin”. | “tua bin”, “tua-bin”, “tuabin” cho cùng kết quả. |
+| L44 | Lời hướng dẫn ở khung Thiết bị đang chọn bị cắt bằng dấu “…”. | Hiện đủ câu. |
+| L45 | Trên điện thoại vẫn ghi “Kéo thiết bị ở cột trái”. Phần ba mục đầu trang bị cắt không còn, vì các mục đó đã bỏ ở đợt 1. | Ghi “Kéo thiết bị từ kho vào bàn”. |
+| L46 | Số bước của Hướng dẫn nhanh bị nhảy: 1/6, 4/6, 5/6, 6/6. | Chỉ đếm bước có trên màn hình: 1/4, 2/4, 3/4, 4/4. |
+
+### 4.7. Lỗi nội dung và cách chấm
+
+| Mã | Bài | Lỗi hiện nay | Yêu cầu sau khi sửa |
+|---|---|---|---|
+| L05 | 7 | Thiết kế nào cũng Đạt. | Chấm theo C5; hiện mức CO₂ tăng trong đêm. |
+| L07 | 43 | Tên bài ghi 30 dB, phải giảm 35 dB mới đạt. | Theo C6. |
+| L08 | 41 | Cp hiện ra khác công thức ghi bên dưới. | Theo C7; Cp hiện ra bằng đúng công thức. |
+| L12 | 4, 42 | Nguồn không ngắt khi quá dòng. | Theo C8; ghi mức ngắt trên thẻ thiết bị; ngắt thì ghi rõ lí do và cách khắc phục. |
+| N1 | 11 | Bảng hạt ghi “Muỗi (khoảng 1000 µm)”, nên kết luận lưới 1 200 µm không chặn được muỗi. | Ghi “Muỗi (dài vài mm)”; kết luận lưới chặn được muỗi. |
+| N2 | 23 | Công suất có ích ghi 1,67 W. | Tính bằng lực cản × tốc độ bàn trượt: 4,64 N × 0,3 m/s = 1,39 W. |
+| N3 | 32 | Máy bơm đóng ngắt 60 lần mà vẫn Đạt. | Thêm tiêu chí số lần đóng ngắt theo C9. |
+| N4 | 36, 37 | Tăng ngưỡng tin cậy mà độ chính xác không tăng (chạy 150 lần: 93,3 % và 93,5 %). | Ảnh nhận sai có độ tin cậy thấp hơn ảnh nhận đúng. Tăng ngưỡng thì độ chính xác tăng và số ảnh chưa chắc cũng tăng. |
+| N5 | 38 | Phương trình ghi y = −0,0002x + 55,18, hệ số góc chỉ còn 1 chữ số. | Hệ số hiện 3 chữ số có nghĩa. |
+| N6 | 15 | Chưa nói rõ mạch RC trên trang khác bộ phân tần thật. | Thêm câu: “Mạch RC ở đây để hiểu nguyên lí lọc. Bộ phân tần của loa thường dùng cuộn cảm và tụ điện.” |
+| N7 | 11 | Khi có hai mẫu vải, trang hiện hai kết luận mà không ghi tên mẫu. | Một kết luận, ghi tên mẫu nào đạt. |
+
+- Sửa xong thì chạy lại các gợi ý “Thử thay đổi” của những bài trên. Câu nào không còn đúng thì sửa theo số mới và báo An Yênnn.
+- Bài 36 đổi theo N4 nên kết luận có thể khác trước. So kết luận với bản cũ phải làm xong trước khi sửa N4.
+
+### 4.8. Việc còn chờ thông tin
+
+Các việc này không chặn phát hành. Có thông tin thì làm.
+
+| Mã | Việc | Cần |
+|---|---|---|
+| L19 | Dịch tiếng Anh câu Mục đích, gợi ý và kết quả sau khi chạy của 52 bài. | An Yênnn duyệt nội dung trong tệp Excel trước. |
+| L24 | Bài 6: trang dẫn QCVN 01-1:2018/BYT, bản này đã được thay thế. Đổi tên quy chuẩn, đối chiếu lại ngưỡng độ đục và pH. | Văn bản gốc của quy chuẩn mới. |
+| N8 | Bài 35: ngưỡng bụi PM2,5 đang ghi 50 µg/m³, có thể đã đổi thành 45 từ 01/01/2026. Đổi thì còi kêu 16,2 giờ mỗi ngày. | Văn bản gốc của quy chuẩn không khí hiện hành. |
+
 ## 5. Cách thực hiện
 
 | Bước | Việc | Xong khi |
@@ -99,9 +161,12 @@ Sau khi thu gọn, phần ngoài chương trình trong nội dung chính còn: b
 | 1 | Gộp nhánh chính vào nhánh STEM. Hiện có 6 tệp xung đột. Nhánh chính đã tới phiên bản 139 nên hai đợt STEM (đang ghi 135, 136) phải đánh số lại. | Dựng được trang; mọi thay đổi mới của nhánh chính còn đủ. |
 | 2 | Đưa mục Kiến thức, yêu cầu cần đạt, dòng Mở rộng của 52 bài vào trang. | Đủ 52 bài, khớp Phụ lục. |
 | 3 | Thu gọn phần khó ở 5 bài THCS. | Kết luận Đạt / Chưa đạt của 52 bài giống trước khi sửa. |
-| 4 | Dịch tiếng Anh phần chữ mới. | Không còn chữ tiếng Việt trong các phần này. |
-| 5 | Kiểm thử theo mục 6, sửa lỗi nếu có. | Đạt các tiêu chí ở mục 6. |
-| 6 | Gửi ảnh chụp để An Yênnn xem. | An Yênnn đồng ý thì mới phát hành. |
+| 4 | So kết luận với bản trước, rồi sửa 10 lỗi giao diện (mục 4.6). | Từng lỗi thử lại không còn. |
+| 5 | Sửa 11 lỗi nội dung và cách chấm (mục 4.7). Bốn lỗi mã L và N3 làm sau khi chốt C5 – C9. | Số trên trang khớp phép tính; gợi ý liên quan còn đúng. |
+| 6 | Dịch tiếng Anh phần chữ mới. | Không còn chữ tiếng Việt trong các phần này. |
+| 7 | Kiểm thử theo mục 6, sửa lỗi nếu có. | Đạt các tiêu chí ở mục 6. |
+| 8 | Gửi ảnh chụp để An Yênnn xem. | An Yênnn đồng ý thì mới phát hành. |
+| 9 | Ba việc chờ thông tin (mục 4.8). | Làm khi có thông tin, không chặn phát hành. |
 
 ## 6. Tiêu chí nghiệm thu
 
@@ -110,7 +175,9 @@ Sau khi thu gọn, phần ngoài chương trình trong nội dung chính còn: b
 - Mọi câu yêu cầu cần đạt khớp nguyên văn với tệp trong thư mục References; có công cụ kiểm tra tự động.
 - Không bài THCS nào ghi lớp 10 – 12.
 - 5 bài ở mục 4.4 không còn thuật ngữ khó ở phần chính; mở Phần mở rộng thì thấy đủ số liệu cũ.
-- Kết luận Đạt / Chưa đạt của 52 bài và 153 gợi ý không đổi so với trước.
+- Kết luận Đạt / Chưa đạt của 52 bài và 153 gợi ý không đổi so với trước, trừ các bài ở mục 4.7. Mỗi chỗ đổi được liệt kê kèm lí do.
+- 10 lỗi ở mục 4.6 và 11 lỗi ở mục 4.7 đều có bước kiểm thử: hỏng trên bản cũ, đạt trên bản mới.
+- Xóa, đổi tên bài đã lưu không ảnh hưởng bài khác; không bài nào mất mà không báo.
 - Bài đã lưu ở bản trước mở được.
 - Các bộ kiểm thử của Thí nghiệm STEM, Thí nghiệm ảo, Mô phỏng đạt như trước khi sửa. Mục nào hỏng từ trước thì báo riêng.
 
@@ -124,6 +191,10 @@ Sau khi thu gọn, phần ngoài chương trình trong nội dung chính còn: b
 | Cần quay lại bản cũ. | Mỗi bước là một lần lưu riêng trên nhánh; trang chính không đổi cho tới khi phát hành. |
 
 ## 8. Ghi chú kĩ thuật
+
+- L20, L40, L44, L45 sửa ở `plat/modules/labcore/` nên ảnh hưởng Thí nghiệm ảo; L35, L43 ở `plat/modules/giao_dien/the.js`, dùng chung cho mọi danh mục; L46 ở `plat/modules/tour/tour.js`. Sửa xong phải chạy kiểm thử của Thí nghiệm ảo, Mô phỏng và Hướng dẫn.
+- L39 dùng `PHS.back` có sẵn. L40 thêm nguồn `stem` vào `APP_NAMES` của `nm_media`.
+- L07 đổi tên bài phải thêm tên cũ vào danh sách tên thay thế, vì bài đã lưu và liên kết tìm theo tên.
 
 - `plat/modules/stem/yc.js`: thêm `k` (danh sách môn – lớp và kiến thức), `x` (danh sách ý mở rộng) cạnh `y`; `c` tự ghép từ `k`.
 - `plat/modules/labcore/lab_shell.js`, hàm `ycShow`: hiện mục Kiến thức và dòng Mở rộng khi bài có các trường này. Bài không có thì hiện như cũ.
