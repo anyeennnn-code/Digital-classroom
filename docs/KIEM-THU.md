@@ -28,6 +28,7 @@ node tests/t_danhmuc.js [mục]     # cần --moi. Danh mục 120 bài: ảnh, Y
 node tests/t_khoa.js [mục]        # cần --moi. Bài dựng sẵn khóa lắp ráp, Lắp thêm, Về bài gốc, bài lưu cũ, 120 bài và kho thẻ hai mặt không tràn chữ
 node tests/t_tulap.js [mục]       # cần --moi. Tự lắp thí nghiệm: chọn môn – chủ đề, kho, giữ bàn, tải lại, bàn phím, điện thoại
 node tests/t_solieu.js [mục]      # cần --moi. Số liệu M1 – M14, bài đã lưu vượt giới hạn, màn số, sổ thẳng cột
+node tests/t_yc_ct.js            # cần --moi. Thí nghiệm ảo: từng câu yêu cầu cần đạt khớp nguyên văn References, khung trình bày như Mô phỏng, English, 390 px; STEM giữ khung cũ
 node tests/t_quytrinh.js [mục]   # cần --moi. Quy trình 120 bài: đủ bước, kết quả cần ghi, nhãn nút có thật trên bàn, bấm theo thì bước tự nhận, bài đã lưu có kịch bản / báo cáo cũ, English, 390 – 1920 px (mục ly hoa sinh mo kichbancu bo en co)
 node tests/t_thietbi.js [mục]     # cần --moi. Nội dung thiết bị khớp bảng duyệt (mục đích, con số thông số, tên), không còn thuật ngữ cũ, đủ tiếng Anh
 node tests/t_mophong_moi.js [mục] # cần --moi. Mô phỏng giao diện mới: 91 thẻ, bộ lọc, mục đã lưu, 91 mục chạy ở 3 cỡ màn hình và luôn thấy nút Chạy, hai lỗi hình cũ đã sửa, English, 390 – 1920 px, tắt cờ; mục toc (tốc độ vẽ) chạy một mình

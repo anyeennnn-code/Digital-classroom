@@ -22,9 +22,13 @@ const TL=document.createElement('div'); TL.className='gc-tools'; TL.innerHTML=nu
 H.insertAdjacentHTML('beforeend',nut('thoat','Thoát','<path d="M14 4h5v16h-5M4 12h11M11 8l4 4-4 4"/>','gm-x')); /* Thoát đứng riêng để luôn ở góc phải */
 const B=k=>$q(H,'[data-dm='+k+']'), keu=GD.GL.bind(TL);
 /* ---- danh sách bài ---- */
+/* từ khóa thêm cho ô tìm: tên thường gọi không có trong câu yêu cầu cần đạt nguyên văn */
+const TIM={'Xác định hàm lượng Fe²⁺ bằng thuốc tím':'chuẩn độ'};
 const I=[]; OR.forEach(m=>(C.def(m).templates||[]).forEach(t=>{ const y=C.ycOf(m,t[0])||{}, lop=String(y.c||'').split(';').map(x=>x.split(' – ')[0].trim()).filter(Boolean).sort((a,b)=>(+(a.match(/\d+/)||[99])[0])-(+(b.match(/\d+/)||[99])[0])).join(', '), g=[...new Set((lop.match(/\d+/g)||[]).map(Number))].sort((a,b)=>a-b);
-  if(C.isMP(m,{k:'tpl',n:t[0]})) return; I.push({m:m,n:t[0],cu:C.tenGoc(t[0]),y:y,f:{m:m,g:g,t:m+'.'+(t[2]||'')},tags:[[M[m][0],M[m][1]],[lop]]}); }));
-function chu(){ I.forEach(x=>{ const t=(x.y.y||[])[0]||x.y.m||''; if(en()){ x.yb=''; x.yc=I18N.t(t); } else { const p=U.tachYC(t); x.yb=p[0]; x.yc=p[1]; } }); } chu();
+  if(C.isMP(m,{k:'tpl',n:t[0]})) return; I.push({m:m,n:t[0],cu:C.tenGoc(t[0])+' '+(TIM[t[0]]||''),y:y,f:{m:m,g:g,t:m+'.'+(t[2]||'')},tags:[[M[m][0],M[m][1]],[lop]]}); }));
+/* thẻ bài chỉ có ba dòng: bỏ phần ghi lớp ở cuối câu và lời mở đầu “Thảo luận để thiết kế phương án…, thực hiện phương án,” chung của nhiều bài; khung trong bài vẫn ghi đủ nguyên văn */
+const DAU=/^Thảo luận để thiết kế phương án.{0,40}?thực hiện phương án, (.)/, gon=t=>t.replace(/\s*\((?:KHTN \d+|(?:Vật lí|Hóa học|Sinh học) \d+|Chuyên đề [\d.]+)\)\.?$/,'');
+function chu(){ I.forEach(x=>{ let t=gon((x.y.y||[])[0]||x.y.m||''); if(en()){ x.yb=''; x.yc=I18N.t(t).replace(/^Discuss, design or choose a plan and carry it out to (.)/,(m,c)=>c.toUpperCase()); } else if(DAU.test(t)){ t=t.replace(DAU,(m,c)=>c.toUpperCase()); const p=U.tachYC(t); x.yb=p[0]; x.yc=p[1]; } else { const p=U.tachYC(t); x.yb=p[0]; x.yc=p[1]; } }); } chu();
 const L=THE.luoi({id:o.v,host:$(o.host),items:I,unit:'bài',ql:'Tìm bài',qp:o.vd,
   fl:[{k:'m',l:'Môn',all:'Tất cả các môn',opts:()=>OR.map(m=>({v:m,l:M[m][0],c:M[m][1]})),on:S=>{ if(S.t.split('.')[0]!==S.m) S.t=''; }},
       {k:'g',l:'Lớp',all:'Tất cả các lớp',opts:()=>[6,7,8,9,10,11,12].map(g=>({v:g,l:'Lớp '+g}))},

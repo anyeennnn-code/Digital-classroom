@@ -376,6 +376,17 @@ html.gdm .dm #bdYC .byc-m .byc-k{flex:none}
 @media(max-width:900px){
 html.gdm .dm #bdYC .byc-m{flex-wrap:wrap}
 }
+/* Thí nghiệm ảo: khung yêu cầu cần đạt trình bày như Mô phỏng (An Yênnn, 28/12/2026) */
+html.gdm #main>.dm #bdYC.byc-nv{display:block;padding:10px 16px;font-size:15px;line-height:1.45;border-color:var(--yc-l);background:var(--yc);color:var(--yc-ink)}
+html.gdm #main>.dm #bdYC.byc-nv[hidden]{display:none}
+html.gdm .dm #bdYC .byc-q{margin:0 0 2px;font-size:17px;font-weight:600;line-height:1.4}
+html.gdm .dm #bdYC.byc-nv summary{display:list-item;list-style:disclosure-closed inside;cursor:pointer;color:var(--accent)}
+html.gdm .dm #bdYC.byc-nv [open]>summary{list-style-type:disclosure-open}
+html.gdm .dm #bdYC.byc-nv summary::before{content:none}
+html.gdm .dm #bdYC.byc-nv summary b,html.gdm .dm #bdYC.byc-nv li b{color:var(--yc-b);font-weight:700}
+html.gdm .dm #bdYC.byc-nv ul{display:block;list-style:disc;margin:4px 0 0;padding-left:18px}
+html.gdm .dm #bdYC.byc-nv li{margin:1px 0;padding:0}
+html.gdm .dm #bdYC.byc-nv li::before{content:none}
 /* điều khiển */
 html.gdm .dm .gk-i:focus-visible,html.gdm .dm .gp-s:focus-visible{outline:3px solid #F5B301;outline-offset:2px}
 html.gdm .dm #bdProps .row:has(>select){display:flex;flex-direction:column;align-items:stretch;gap:5px;margin-top:9px}

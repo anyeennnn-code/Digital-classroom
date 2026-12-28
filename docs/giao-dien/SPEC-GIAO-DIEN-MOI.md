@@ -174,7 +174,7 @@ Mỗi thành phần chỉ viết một lần, mọi phân hệ gọi lại.
 | TP8 | Nút | Thường (nền trắng, viền xanh), chính (`.pri`), đưa sang phân hệ khác (`.go`, cùng màu nút chính), đỏ, tắt (viền nét đứt) | `view.html` |
 | TP9 | Thẻ nội dung | Ảnh 16 : 9 chụp từ bài, tên 18 px, khung vàng 3 dòng (YCCĐ; STEM ghi Mục tiêu), tag môn + lớp ở chân | `.gc-cd`, `gdm.js` `catalogue()` |
 | TP10 | Thanh bước | Bước xong màu xanh lá, bước đang làm tô đặc | `.bsteps` |
-| TP11 | Khung YCCĐ | Mục tiêu, YCCĐ đánh số, thu gọn được, nhớ trạng thái | `#bdYC` |
+| TP11 | Khung YCCĐ | STEM: Mục tiêu, YCCĐ đánh số. Thí nghiệm ảo (An Yênnn, 28/12/2026) trình bày như Mô phỏng: dòng đầu Mục tiêu in đậm, dưới là “Yêu cầu cần đạt · lớp – chủ đề”, mỗi câu nguyên văn trong ngoặc kép một gạch đầu dòng, bài nhiều lớp có nhãn lớp đứng đầu câu. Thu gọn được, nhớ trạng thái | `#bdYC`, `.byc-nv` |
 | TP12 | Hàng thẻ (tab) | Viên thuốc trong dải `--panel`, cuộn ngang bằng `HSX` | `#bdLeft` |
 | TP13 | Thẻ thiết bị 3D | Mặt trước hình có bề dày, nghiêng theo chuột; mặt sau thông tin | `KHO`, `.gk` |
 | TP14 | Hộp thoại | Bo 24 px, nền đặc, nút Đóng ở góc phải; Esc đóng; con trỏ bàn phím không ra ngoài hộp | `.lrep` |

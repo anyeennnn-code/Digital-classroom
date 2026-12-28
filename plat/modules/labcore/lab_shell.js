@@ -69,8 +69,15 @@ function exitSim(){ if(!simK) return; simK=null; store.set('bench.simk.'+C.cur,n
 /* tách cụm động từ của câu yêu cầu cần đạt (“Thực hiện thí nghiệm, đo được”) để in đậm trong giao diện mới */
 function tachYC(x){ const m=/^(.{2,60}?\sđược(?: rằng)?:?)(?=\s)/.exec(x)||/^(Thực (?:hiện|hành)(?: thí nghiệm)?|Vận dụng)(?=\s)/.exec(x); return m?[m[1],x.slice(m[1].length).trim()]:['',x]; }
 const verb=x=>{ const m=window.GD&&GD.on&&I18N.lang()!=='en'?tachYC(x):['',x]; return (m[0]?'<b>'+esc(m[0])+'</b> ':'')+esc(m[1]); };
+/* Thí nghiệm ảo, giao diện mới: dòng đầu là Mục tiêu in đậm, dưới là yêu cầu cần đạt nguyên văn trong ngoặc kép như khung của Mô phỏng; “(KHTN 8)” ở cuối câu thành nhãn lớp đứng đầu câu */
+const LOP=/\s*\((KHTN \d+|(?:Vật lí|Hóa học|Sinh học) \d+|Chuyên đề [\d.]+)\)\.?$/;
+function ycNV(el,e,op){ const T=I18N.t, li=x=>{ const m=LOP.exec(x), t=String(T(m?x.slice(0,m.index):x)).replace(/([^.])\.$/,'$1').replace(/“/g,'‘').replace(/”/g,'’'); return '<li>'+(m?'<b>'+esc(T(m[1]))+'</b> ':'')+'“'+esc(t)+'”.</li>'; };
+  el.hidden=false; el.classList.add('byc-nv'); el.innerHTML='<p class="byc-q" data-noi18n>'+esc(T('Mục tiêu'))+': '+esc(T(e.m))+'</p>'
+   +'<details class="byc-d" data-noi18n'+(op?' open':'')+'><summary><b>'+esc(T('Yêu cầu cần đạt'))+'</b> · '+esc(T(e.c))+'</summary><ul>'+(e.y||[]).filter(Boolean).map(li).join('')+'</ul></details>';
+  el.querySelector('details').addEventListener('toggle',ev=>store.set('bench.ycopen',ev.target.open)); }
 function ycShow(el,e){ if(!el) return; if(!e){ el.hidden=true; el.innerHTML=''; return; } const op=store.get('bench.ycopen',true);
-  el.hidden=false; el.innerHTML='<div class="byc-m"><span class="byc-k">'+esc(I18N.t('Mục tiêu'))+'</span><span>'+esc(e.m)+'</span></div>'
+  if(window.GD&&GD.on&&C.cur!=='stem'&&el.id==='bdYC'){ ycNV(el,e,op); return; }
+  el.classList.remove('byc-nv'); el.hidden=false; el.innerHTML='<div class="byc-m"><span class="byc-k">'+esc(I18N.t('Mục tiêu'))+'</span><span>'+esc(e.m)+'</span></div>'
    +'<details class="byc-d"'+(op?' open':'')+'><summary><span class="byc-k">'+esc(I18N.t('Yêu cầu cần đạt'))+'</span><span class="byc-c">'+esc(e.c)+' · '+esc(I18N.t('Chương trình GDPT 2018'))+'</span></summary><ul>'+(e.y||[]).filter(Boolean).map(x=>'<li>'+verb(x)+'</li>').join('')+'</ul></details>';
   el.querySelector('details').addEventListener('toggle',ev=>store.set('bench.ycopen',ev.target.open)); }
 /* ---- Dừng / Tiếp tục: hiện khi bàn đang có quá trình chạy theo thời gian; bàn nào đã có nút Dừng riêng thì không hiện thêm ---- */

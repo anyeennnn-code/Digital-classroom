@@ -6,6 +6,7 @@
     "view": "thi-nghiem",
     "html": "view.html",
     "files": [
+        "en_yc.js",
         "labtabs.js",
         "danh_muc.js"
     ],
@@ -23,6 +24,6 @@
         "tests/t_thinghiem_yc.js",
         "tests/t_gd3.js",
         "tests/t_gd4.js",
-        "tests/t_gd7.js", "tests/t_danhmuc.js", "tests/t_khoa.js", "tests/t_tulap.js", "tests/t_quytrinh.js"
+        "tests/t_gd7.js", "tests/t_danhmuc.js", "tests/t_khoa.js", "tests/t_tulap.js", "tests/t_quytrinh.js", "tests/t_yc_ct.js"
     ]
 }
