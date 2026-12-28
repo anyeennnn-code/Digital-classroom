@@ -1,6 +1,6 @@
 # Đặc tả: tách mô phỏng theo từng lớp
 
-Phân hệ Mô phỏng, BITEX EduHub. Bản để An Yênnn duyệt, ngày 28/12/2026. Soạn trên phiên bản 139. Chưa sửa gì trên trang.
+Phân hệ Mô phỏng, BITEX EduHub. Bản để An Yênnn duyệt, ngày 28/12/2026. Soạn trên phiên bản 139. Chưa sửa gì trên trang. Tiến độ từng việc: tệp ROADMAP.md cùng thư mục.
 
 ## 1. Tóm tắt
 
@@ -612,8 +612,8 @@ Khối lượng: 14 bài dùng lại nguyên nội dung hiện có, 15 bài ch�
 - Mỗi thẻ ghi một nhãn lớp, ví dụ “KHTN 6”, “Toán 8”, “Chuyên đề Toán 12.3”. Lọc theo lớp nào chỉ ra bài của lớp đó; bài chuyên đề hiện ở lớp của chuyên đề.
 - Trong một chủ đề, thẻ xếp theo lớp tăng dần.
 - Ảnh thẻ chụp lại cho 73 bài, mỗi ảnh lấy đúng những gì bài đó hiện ra.
-- Trong bài, chỗ ô chọn “Mức” đổi thành nhãn lớp. Thêm dòng “Cùng chủ đề ở lớp khác: …” để mở bài anh em, ví dụ từ bài KHTN 6 sang bài Vật lí 12.
-- Bài chỉ mô tả định tính bỏ câu “Chọn mức THPT để xem số liệu”, thay bằng liên kết sang bài lớp trên.
+- Trong bài bỏ ô chọn “Mức”, vì mỗi bài chỉ còn một lớp. Không thêm nút hay dòng nào để mở bài cùng chủ đề ở lớp khác (An Yênnn quyết định 28/12/2026).
+- Bài chỉ mô tả định tính bỏ câu “Chọn mức THPT để xem số liệu”, không thay bằng nút hay liên kết nào.
 - Tìm kiếm: tên cũ và từ khóa cũ vẫn ra đủ các bài mới. Ví dụ gõ “tái bản DNA theo nguyên tắc bán bảo toàn” ra cả bài KHTN 9 và Sinh học 12.
 
 ## 7. Bài đã lưu và liên kết cũ
@@ -642,7 +642,7 @@ Dữ liệu trên máy người dùng không bị ghi lại: trang chỉ chọn 
 
 - Danh mục đủ 132 thẻ, số thẻ theo môn và theo lớp đúng hai bảng ở mục 1; không trùng tên; mọi thẻ có ảnh.
 - 132 bài mở và chạy ở ba cỡ màn hình, nút Chạy luôn thấy, sổ lỗi trống.
-- Không bài nào còn ô chọn Mức. 73 bài có đúng tên, câu hỏi, yêu cầu cần đạt, câu dự đoán như mục 5 (kiểm tự động theo bảng).
+- Không bài nào còn ô chọn Mức, không có nút hay dòng dẫn sang bài cùng chủ đề ở lớp khác. 73 bài có đúng tên, câu hỏi, yêu cầu cần đạt, câu dự đoán như mục 5 (kiểm tự động theo bảng).
 - Đáp án của câu dự đoán có số được máy tính lại bằng chính mô hình của bài.
 - Bài lớp dưới không hiện thuật ngữ nằm trong danh sách cấm của bài đó, cả chữ vẽ trên hình.
 - Bài đã lưu, địa chỉ, hình NoteMath và liên kết STEM tạo trước khi tách mở đúng theo mục 7, bật và tắt cờ.
@@ -662,7 +662,7 @@ Dữ liệu trên máy người dùng không bị ghi lại: trang chỉ chọn 
 
 | Rủi ro | Cách giảm |
 |---|---|
-| Các bài cùng chủ đề trông giống nhau, người dùng khó chọn | Tên bài nêu đúng trọng tâm của lớp, nhãn lớp rõ trên thẻ, có dòng “Cùng chủ đề ở lớp khác” |
+| Các bài cùng chủ đề trông giống nhau, người dùng khó chọn | Tên bài nêu đúng trọng tâm của lớp, nhãn lớp rõ trên thẻ; bộ lọc Lớp chỉ ra bài của lớp đang chọn |
 | Danh mục dài hơn (132 thẻ) | Trang nhớ môn, lớp đã chọn lần trước như hiện nay; thêm môn KHTN |
 | Sửa trùng tệp yêu cầu cần đạt mà Thí nghiệm ảo đang dùng chung | Câu của Mô phỏng để ở tệp riêng, không sửa chung tệp; lấy main mới nhất trước mỗi đợt |
 | Nội dung mới sai kiến thức | Đáp án có số được tính lại bằng mô hình; An Yênnn duyệt mục 5 |
