@@ -65,7 +65,7 @@ const F = 96485;
   // ---- chuẩn độ: đường cong pH là mở rộng ----
   r = await p.evaluate(async () => { const w = (t) => new Promise((o) => setTimeout(o, t)); MOPHONG.openItem(MOPHONG.items.find((x) => x.id === 'hoa.td.chuan-do-ph')); await w(80);
     return { ext: (document.querySelector('#mpZ5 .mp2-gext') || {}).textContent || '', lim: document.querySelector('#mpZ9').textContent }; });
-  check('Chuẩn độ – pH: phía trên đồ thị có nhãn “Mở rộng” và lời ghi đường cong không có trong chương trình Hóa học 11; giả thiết nêu đính chính #11', /^Mở rộng/.test(r.ext) && /Hóa học 11/.test(r.ext) && /đính chính #11/.test(r.lim), JSON.stringify(r));
+  check('Chuẩn độ – pH: phía trên đồ thị có nhãn “Mở rộng” và lời ghi đường cong không có trong chương trình Hóa học 11; giả thiết không còn ghi chú nội bộ', /^Mở rộng/.test(r.ext) && /Hóa học 11/.test(r.ext) && /nội dung mở rộng/.test(r.lim) && !/đính chính/.test(r.lim), JSON.stringify(r));
   check('Không có lỗi JavaScript (1 366 px)', errs.length === 0, errs.slice(0, 3).join(' | '));
   await p.close();
   // ---- English, tối, 400 px ----

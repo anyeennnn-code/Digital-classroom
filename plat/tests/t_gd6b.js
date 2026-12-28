@@ -63,7 +63,7 @@ const near = (a, b, t) => a != null && Math.abs(a - b) <= t;
     o.vs = ['CH4', 'NH3', 'H2O', 'CO2', 'BF3', 'SO2'].map((m) => r('hoa.nt.vsepr', { m }, -1).ang);
     o.rho = ['NaCl', 'KCl', 'MgO'].map(H.rho); o.cry = [r('hoa.nt.tinh-the-nacl', {}, -1).n, r('hoa.nt.tinh-the-nacl', {}, -1).cn];
     o.bth = [r('hoa.nt.bang-tuan-hoan', { pr: 'r', Z: 11 }).v, r('hoa.nt.bang-tuan-hoan', { pr: 'en', Z: 9 }).v, r('hoa.nt.bang-tuan-hoan', { pr: 'ie', Z: 2 }).v, r('hoa.nt.bang-tuan-hoan', { pr: 'en', Z: 10 }).v, r('hoa.nt.bang-tuan-hoan', { pr: 'ie', Z: 19 }).v, r('hoa.nt.bang-tuan-hoan', { pr: 'r', Z: 19 }).per];
-    const tp = { Ca: 0.1, Va: 20, Cb: 0.1 }; o.ph = [H.phOf(tp, 0), H.phOf(tp, 10), H.phOf(tp, 20), H.phOf(tp, 25), r('hoa.td.chuan-do-ph', { Cb: 0.2 }, -1).Veq, H.phOf(tp, 19.98), H.phOf(tp, 20.02)];
+    const tp = { Ca: 0.1, Va: 20, Cb: 0.1 }; o.ph = [H.phOf(tp, 0), H.phOf(tp, 10), H.phOf(tp, 20), H.phOf(tp, 25), r('hoa.td.chuan-do-ph', { ch: 'ba', Cb: 0.2 }, -1).Veq, H.phOf(tp, 19.98), H.phOf(tp, 20.02)];
     o.bal = Object.keys(H.EQS).map((k) => { const e = H.EQS[k], at = H.balance(e, e.ans); return Object.keys(at).every((x) => at[x][0] === at[x][1]); });
     o.bal2 = [r('hoa.cc.can-bang-phuong-trinh', { e: 'ch4', c1: 1, c2: 1, c3: 1, c4: 1 }).bal, r('hoa.cc.can-bang-phuong-trinh', { e: 'ch4', c1: 1, c2: 2, c3: 1, c4: 2 }).bal, r('hoa.cc.can-bang-phuong-trinh', { e: 'ch4', c1: 2, c2: 4, c3: 2, c4: 4 }).min, r('hoa.cc.can-bang-phuong-trinh', { e: 'h2o', c1: 2, c2: 1, c3: 2 }).bal, r('hoa.cc.can-bang-phuong-trinh', { e: 'h2o', c1: 2, c2: 1, c3: 2 }).ok];
     // ---- Sinh học ----

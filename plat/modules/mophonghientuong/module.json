@@ -6,6 +6,7 @@
     "view": "mo-phong",
     "html": "view.html",
     "files": [
+        "yc_ct.js",
         "catalog.js",
         "shell.js",
         "kit.js",
@@ -22,7 +23,8 @@
         "lien_ket.js",
         "mp.js",
         "danh_muc.js",
-        "en.js"
+        "en.js",
+        "en_yc.js"
     ],
     "kem": [
         "anh-mo-phong"
@@ -34,6 +36,7 @@
         "tests/t_mophong.js",
         "tests/t_mophong_moi.js",
         "tests/t_mophong_loi.js",
+        "tests/t_mophong_ct.js",
         "tests/t_gd6.js",
         "tests/t_gd6b.js",
         "tests/t_gd6c.js",

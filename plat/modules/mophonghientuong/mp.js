@@ -50,17 +50,20 @@ function convertOld(){ if(store.get('mophong.v2conv',0)) return null; const rep=
 const CONV=convertOld();
 
 /* ---- nhãn lớp: lấy ở yêu cầu cần đạt của bài (phần trước “ – ”), mục đã sửa nhãn theo chương trình thì dùng nhãn trong danh mục ---- */
-function ycOf(it){ if(it.t==='new') return it.yc||null; return it.t==='sim'?(window.LAB_YC||{})[it.n]:HASB?BK.ycOf(it.s,it.n):null; }
+function ycOf(it){ const c=window.MP_YC&&MP_YC[it.id]; /* câu nguyên văn của chương trình, tệp riêng yc_ct.js; yc.js của các môn dùng chung với Thí nghiệm ảo nên không sửa ở đó */
+  if(c) return {c:c.c, k:c.k, gan:c.gan, y:c.k.map(x=>(x[0]?x[0]+': ':'')+x[1])};
+  if(it.t==='new') return it.yc||null; return it.t==='sim'?(window.LAB_YC||{})[it.n]:HASB?BK.ycOf(it.s,it.n):null; }
 function lop(it){ if(it.lop) return it.lop; const y=ycOf(it); return y&&y.c?String(y.c).split(' – ')[0]:SN[it.s]; }
 function grades(it){ return (lop(it).match(/\b(1[0-2]|[6-9])\b/g)||[]).map(Number); }
-function nameOf(it){ if(it.t!=='sim') return it.n; const x=window.LAB&&window.LAB.SIMS.find(z=>z.k===it.n); return x?x.n:it.n; }
+function nameOf(it){ if(it.ten) return it.ten; if(it.t!=='sim') return it.n; const x=window.LAB&&window.LAB.SIMS.find(z=>z.k===it.n); return x?x.n:it.n; }
+function tenCu(it){ const x=it.t==='sim'&&window.LAB&&window.LAB.SIMS.find(z=>z.k===it.n); return x?x.n:it.n; } /* tên trước khi đổi: hình chụp cũ, tìm kiếm */
 function avail(it){ return !!(window.MPS2&&MPS2.has(it.id)); }
 function inF(it,f){ return f==='khtn'?SCI.indexOf(it.s)>=0&&grades(it).some(g=>g<=9):it.s===f; }
 const F=()=>{ const f=store.get('mophong.subj','ly'); return SUBJ.some(x=>x[0]===f)?f:'ly'; };
 
 /* ---- cột trái: danh mục theo môn đang chọn, nhóm theo chủ đề (KHTN nhóm theo môn), bài đã lưu ở đầu ---- */
 function render(box,q,info){ const f=F(), T=I18N.t;
-  const match=it=>!q||nameOf(it).toLowerCase().indexOf(q)>=0||T(nameOf(it)).toLowerCase().indexOf(q)>=0||lop(it).toLowerCase().indexOf(q)>=0;
+  const match=it=>!q||tenCu(it).toLowerCase().indexOf(q)>=0||nameOf(it).toLowerCase().indexOf(q)>=0||T(nameOf(it)).toLowerCase().indexOf(q)>=0||lop(it).toLowerCase().indexOf(q)>=0;
   const L=ITEMS.filter(it=>inF(it,f)&&avail(it)&&match(it));
   const V2=it=>!!(window.MPS2&&MPS2.has(it.id)); const act=it=>info.v2?info.v2===it.id:(info.cur===it.s&&(it.t==='sim'?info.simK===it.n:!info.simK&&info.title===it.n));
   const btn=it=>{ const y=ycOf(it); return '<button type="button" class="litem k-sim" data-lk="mp" data-s="'+it.s+'" data-t="'+it.t+'" data-n="'+esc(it.n)+'" data-id="'+it.id+'"'+(V2(it)?' data-v2="1"':'')+' aria-current="'+act(it)+'"'+(y&&y.m?' title="'+esc(y.m)+'"':'')+'>'+esc(nameOf(it))
@@ -108,7 +111,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
 
 /* ---- bí danh: hình chụp NoteMath cũ (Thí nghiệm ảo) và mới (Mô phỏng) mở lại đúng mục ---- */
 function find(src){ if(src&&src.id){ const hit=ITEMS.find(it=>it.id===src.id); if(hit) return hit; } if(!src||!src.title) return null; const ti=String(src.title).trim();
-  return ITEMS.find(it=>(!src.subj||src.subj===it.s)&&(it.t==='sim'?!!src.sim||src.app==='mophong':!src.sim)&&[it.n,nameOf(it),I18N.t(nameOf(it))].concat(it.aliases||[]).indexOf(ti)>=0)||null; }
+  return ITEMS.find(it=>(!src.subj||src.subj===it.s)&&(it.t==='sim'?!!src.sim||src.app==='mophong':!src.sim)&&[it.n,nameOf(it),I18N.t(nameOf(it)),tenCu(it)].concat(it.aliases||[]).indexOf(ti)>=0)||null; }
 function reopen(src){ const it=find(src); if(!it) return false; toi(it,src.cfg); return true; }
-window.MOPHONG={ycOf:ycOf, items:ITEMS, find:find, reopen:reopen, open:id=>{ const it=ITEMS.find(x=>x.id===id); if(!it) return false; toi(it); return true; }, choMo:choMo, idDC:idDC, lop:lop, grades:grades, migrateSaves:migrateSaves, convertOld:convertOld, convertOne:convertOne, renderLib:render, title:nameOf, openItem:openItem, baoChuyen:baoChuyen};
+window.MOPHONG={ycOf:ycOf, items:ITEMS, find:find, reopen:reopen, open:id=>{ const it=ITEMS.find(x=>x.id===id); if(!it) return false; toi(it); return true; }, choMo:choMo, idDC:idDC, lop:lop, grades:grades, migrateSaves:migrateSaves, convertOld:convertOld, convertOne:convertOne, renderLib:render, title:nameOf, tenCu:tenCu, openItem:openItem, baoChuyen:baoChuyen};
 })();

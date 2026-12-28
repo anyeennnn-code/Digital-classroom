@@ -294,7 +294,7 @@ R({ id:'sinh.tdc.trao-doi-nuoc', time:'cont', tscale:0.5, tunit:'giờ',
   levels:[{k:'K7',l:'KHTN 7',thcs:true},{k:'S11',l:'Sinh học 11'}],
   params:[{k:'L',l:'Cường độ ánh sáng',u:'µmol/(m²·s)',min:0,max:1500,step:50,def:800,dec:0},{k:'rh',l:'Độ ẩm không khí',u:'%',min:30,max:100,step:5,def:60,dec:0},{k:'Tc',l:'Nhiệt độ không khí',u:'°C',min:10,max:40,step:1,def:28,dec:0},
     {k:'gio',l:'Gió',opts:Object.keys(WIND).map(k=>[+k,WIND[k].l]),def:0},{k:'dat',l:'Độ ẩm của đất',opts:Object.keys(SOIL).map(k=>[k,SOIL[k].l]),def:'am'}],
-  qty:{vpd:{l:'Độ thiếu hụt hơi nước của không khí',u:'kPa',dec:2},op:{l:'Độ mở khí khổng',u:'%',dec:0},E:{l:'Cường độ thoát hơi nước',u:'mmol/(m²·s)',dec:2},W:{l:'Lượng nước thoát mỗi giờ',u:'g/m² lá',dec:0},Wt:{l:'Tổng lượng nước đã thoát',u:'g/m² lá',dec:0}},
+  qty:{vpd:{l:'Độ thiếu hụt hơi nước của không khí (mở rộng)',u:'kPa',dec:2},op:{l:'Độ mở khí khổng',u:'%',dec:0},E:{l:'Cường độ thoát hơi nước',u:'mmol/(m²·s)',dec:2},W:{l:'Lượng nước thoát mỗi giờ',u:'g/m² lá',dec:0},Wt:{l:'Tổng lượng nước đã thoát',u:'g/m² lá',dec:0}},
   show:['op','E','W','Wt'], rec:{cols:['L','rh','Tc','op','E']}, sweep:{k:'rh',vals:[40,50,60,70,80,90],l:'Quét độ ẩm không khí 40 – 90 %'},
   keepState(st){ },
   model:{ init(){ return {t:0,Wt:0}; }, step(st,p,dt){ st.t+=dt; st.Wt+=KM3.tx(p.L,p.rh,p.Tc,p.gio,p.dat).W*dt; },
@@ -319,7 +319,7 @@ R({ id:'sinh.tdc.trao-doi-nuoc', time:'cont', tscale:0.5, tunit:'giờ',
     if(!th) L.push({t:T('Thoát hơi nước ở lá tạo lực hút kéo cột nước lên (động lực chính); áp suất rễ đẩy nước từ dưới lên; lực liên kết giữa các phân tử nước và với thành mạch gỗ giữ cho cột nước liên tục.')});
     L.push({t:p.L===0?T('Trong tối khí khổng đóng, cây thoát hơi nước rất ít (chủ yếu qua lớp cutin).'):p.dat==='kho'?T('Đất khô: cây thiếu nước, tế bào hạt đậu mất nước nên khí khổng đóng bớt để giữ nước; cây thoát hơi nước ít và có thể héo.'):T('Có ánh sáng, khí khổng mở {o}: nước thoát ra {w} mỗi giờ.',{o:ctx.f('op',d.op),w:ctx.f('W',d.W)})});
     if(p.L>0&&p.dat!=='kho'){ if(p.rh>=85) L.push({t:T('Không khí ẩm: chênh lệch hơi nước giữa lá và không khí nhỏ nên thoát hơi nước chậm.')}); else if(p.Tc>=32) L.push({t:T('Trời nóng, không khí khô: thoát hơi nước mạnh – vì vậy cần tưới đủ nước cho cây vào mùa nắng.')}); if(+p.gio>0) L.push({t:T('Gió mang hơi nước ra khỏi bề mặt lá nên thoát hơi nước nhanh hơn.')}); }
-    if(d.gut) L.push({t:T('Ban đêm, đất ẩm, không khí bão hòa hơi nước: khí khổng đóng nhưng áp suất rễ vẫn đẩy nước lên, nước ứ thành giọt ở mép lá (hiện tượng ứ giọt) – bằng chứng của lực đẩy của rễ.')});
+    if(d.gut) L.push({ext:1,t:T('Ban đêm, đất ẩm, không khí bão hòa hơi nước: khí khổng đóng nhưng áp suất rễ vẫn đẩy nước lên, nước ứ thành giọt ở mép lá (hiện tượng ứ giọt) – bằng chứng của lực đẩy của rễ.')});
     return L; },
   poe:[{q:'Cùng một cây, khi độ ẩm không khí tăng từ 50 % lên 90 % (các điều kiện khác giữ nguyên) thì thoát hơi nước thế nào?',opts:[['giam','Giảm mạnh'],['tang','Tăng'],['same','Không đổi']],ans:'giam',need:2,why:'Không khí càng ẩm thì chênh lệch nồng độ hơi nước giữa trong lá và không khí càng nhỏ nên hơi nước thoát ra càng chậm.',mis:'Không khí ẩm làm lá ướt nên cây thoát nhiều nước hơn.'}],
   apply:{t:'Lượng nước một lá thoát ra mỗi giờ (g/m² lá) ở 28 °C, đất ẩm, lặng gió (mô hình).',table:{cols:['Thời điểm','Ánh sáng','Độ ẩm (%)','Nước thoát (g/m²·giờ)'],rows:[['Sáng sớm',200,85],['Trưa',1500,50],['Chiều',600,65],['Đêm',0,90]].map(r=>[r[0],r[1],r[2],vn(KM3.tx(r[1],r[2],28,0,'am').W,0)])},

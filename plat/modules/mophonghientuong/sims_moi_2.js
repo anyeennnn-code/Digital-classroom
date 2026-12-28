@@ -51,7 +51,7 @@ R({ id:'sinh.tb.tham-thau', time:'cont', tscale:0.5,
   explain(st,p,d,lv,ctx){ const L=[], C=CELL[p.cell];
     L.push({t:d.kind==='dang'?T('Môi trường đẳng trương: nồng độ chất tan hai bên màng bằng nhau, nước vào và ra như nhau nên tế bào giữ nguyên hình dạng.'):d.kind==='uu'?T('Môi trường ưu trương (nồng độ chất tan ngoài cao hơn trong tế bào): nước thẩm thấu ra khỏi tế bào nên tế bào mất nước, co lại.'):T('Môi trường nhược trương (nồng độ chất tan ngoài thấp hơn): nước thẩm thấu vào tế bào nên tế bào trương lên.')});
     if(p.cell==='hc') L.push({t:d.lys?T('Hồng cầu không có thành tế bào: nước vào quá nhiều làm màng căng tới mức vỡ (tan máu). Vì vậy không được truyền nước cất vào máu.'):d.kind==='uu'?T('Hồng cầu mất nước, nhăn nheo lại.'):T('Dung dịch NaCl 0,9 % (nước muối sinh lí) đẳng trương với máu nên dùng để truyền dịch, rửa vết thương.')});
-    else L.push({t:d.plas?T('Tế bào thực vật mất nước: khối nguyên sinh chất co lại, tách khỏi thành tế bào (co nguyên sinh). Cho lại vào nước cất thì tế bào hút nước trở lại (phản co nguyên sinh). Rau ngâm nước muối mặn bị héo vì thế.'):T('Tế bào thực vật có thành xenlulôzơ vững chắc nên trong nước cất chỉ trương lên, không bị vỡ – nhờ vậy cây đứng vững, lá tươi.')});
+    else L.push({t:d.plas?T('Tế bào thực vật mất nước: khối nguyên sinh chất co lại, tách khỏi thành tế bào (co nguyên sinh). Cho lại vào nước cất thì tế bào hút nước trở lại (phản co nguyên sinh). Rau ngâm nước muối mặn bị héo vì thế.'):T('Tế bào thực vật có thành cellulose vững chắc nên trong nước cất chỉ trương lên, không bị vỡ – nhờ vậy cây đứng vững, lá tươi.')});
     L.push({t:T('Màng cho nước đi qua nhưng ngăn ion Na⁺, Cl⁻: nước luôn thẩm thấu từ nơi ít chất tan sang nơi nhiều chất tan.')});
     return L; },
   poe:[{q:'Cho hồng cầu vào nước cất. Sau một lúc hồng cầu sẽ thế nào?',opts:[['vo','Trương lên rồi vỡ'],['nhan','Nhăn lại'],['same','Không đổi']],ans:'vo',need:1,why:'Nước cất nhược trương so với hồng cầu nên nước đi vào tế bào; hồng cầu không có thành tế bào nên trương lên tới khi vỡ.',mis:'Nước cất không có chất tan nên không tác động gì tới tế bào.'}],
@@ -87,7 +87,7 @@ const npM=stageModel(NPD);
 R({ id:'sinh.tb.nguyen-phan', time:'stage', stages:NPS, tscale:1,
   q:'Từ một tế bào, nguyên phân tạo ra hai tế bào con có bộ nhiễm sắc thể giống hệt tế bào mẹ bằng cách nào?',
   levels:[{k:'K9',l:'KHTN 9',thcs:true},{k:'S10',l:'Sinh học 10'}],
-  params:[{k:'loai',l:'Loài',opts:Object.keys(LOAI).map(k=>[k,LOAI[k].l]),def:'ruoi',reset:true},{k:'col',l:'Xử lí colchicine (phá hủy thoi phân bào)',opts:[['0','Không'],['1','Có']],def:'0',reset:true}],
+  params:[{k:'loai',l:'Loài',opts:Object.keys(LOAI).map(k=>[k,LOAI[k].l]),def:'ruoi',reset:true},{k:'col',l:'Xử lí colchicine, phá hủy thoi phân bào (mở rộng)',opts:[['0','Không'],['1','Có']],def:'0',reset:true}],
   qty:{nst:{l:'Số NST (trong một nhân)',dec:0},tt:{l:'Trạng thái NST'},cro:{l:'Số chromatid',dec:0},td:{l:'Số tâm động',dec:0},cells:{l:'Số tế bào',dec:0},dna:{l:'Hàm lượng DNA trong nhân (đơn vị C)',dec:0}},
   show:['nst','tt','cro','td','cells'], rec:{cols:['nst','cro','td','cells'],row(st,p,d){ return {}; }},
   model:Object.assign({},npM,{ derived(st,p){ const q=KM2.np(LOAI[p.loai].n2,st.stage,st.ph,p.col==='1'); return Object.assign({valid:true,tt:q.kep?'Kép':'Đơn',stg:NPS[st.stage]},q); } }),
@@ -211,12 +211,12 @@ R({ id:'sinh.tdc.quang-hop', time:'cont', tscale:1, tunit:'phút',
   q:'Cành rong đuôi chó trong ống nghiệm nhả bọt khí. Làm thế nào để cây nhả nhiều bọt khí hơn?',
   levels:[{k:'K7',l:'KHTN 7',thcs:true},{k:'S11',l:'Sinh học 11'}],
   params:[{k:'I',l:'Cường độ ánh sáng',u:'µmol/(m²·s)',min:0,max:1500,step:50,def:600,dec:0},{k:'C',l:'Nồng độ CO₂',u:'%',min:0.01,max:0.12,step:0.01,def:0.04,dec:2},{k:'Tc',l:'Nhiệt độ',u:'°C',min:5,max:45,step:1,def:25,dec:0}],
-  qty:{I:{l:'Cường độ ánh sáng',u:'µmol/(m²·s)',dec:0},C:{l:'Nồng độ CO₂',u:'%',dec:2},Tc:{l:'Nhiệt độ',u:'°C',dec:0},Pn:{l:'Cường độ quang hợp thực',u:'µmol O₂/(m²·s)',dec:1},bub:{l:'Số bọt khí mỗi phút',dec:0},Ic:{l:'Điểm bù ánh sáng',u:'µmol/(m²·s)',dec:0},nb:{l:'Tổng số bọt khí đã đếm',dec:0}},
+  qty:{I:{l:'Cường độ ánh sáng',u:'µmol/(m²·s)',dec:0},C:{l:'Nồng độ CO₂',u:'%',dec:2},Tc:{l:'Nhiệt độ',u:'°C',dec:0},Pn:{l:'Cường độ quang hợp thực',u:'µmol O₂/(m²·s)',dec:1},bub:{l:'Số bọt khí mỗi phút',dec:0},Ic:{l:'Điểm bù ánh sáng (mở rộng)',u:'µmol/(m²·s)',dec:0},nb:{l:'Tổng số bọt khí đã đếm',dec:0}},
   show:['Pn','bub','Ic','nb'], rec:{cols:['I','C','Tc','Pn','bub']}, sweep:{k:'I',vals:[0,100,200,400,600,800,1200,1500],l:'Quét cường độ ánh sáng 0 – 1 500'},
   keepState(st){ st.nb=0; st.t=0; },
   model:{ init(){ return {t:0,nb:0}; }, step(st,p,dt){ st.t+=dt; st.nb+=KM2.bub(KM2.qh(p.I,p.C,p.Tc).Pn)*dt; },
     derived(st,p){ const q=KM2.qh(p.I,p.C,p.Tc); const lim=q.Pn<=0?'ho':[['I',q.sI],['C',q.sC],['T',q.sT]].sort((a,b)=>a[1]-b[1])[0][0]; return {valid:true,Pn:q.Pn,bub:KM2.bub(q.Pn),Ic:q.Ic,nb:Math.floor(st.nb),lim:lim,q:q}; } },
-  views:{ secondName:'Yếu tố giới hạn',
+  views:{ secondName:'Yếu tố giới hạn (mở rộng)',
     macro(c,W,H,st,p,d,ctx){ const lx=40, ly=H/2-10, tx=W*0.55, top=30, th=H-70, lt=p.I/1500;
       c.fillStyle='rgba(255,212,59,'+(0.08+0.5*lt)+')'; c.beginPath(); c.moveTo(lx+20,ly-14); c.lineTo(tx-30,top); c.lineTo(tx-30,top+th); c.lineTo(lx+20,ly+14); c.fill();
       c.fillStyle=K.ink(); K.rr(c,lx-18,ly-18,30,36,6); c.fill(); K.dot(c,lx+16,ly,12,lt>0?'rgba(255,212,59,'+(0.4+0.6*lt)+')':'#868E96',K.ink());
@@ -227,14 +227,14 @@ R({ id:'sinh.tdc.quang-hop', time:'cont', tscale:1, tunit:'phút',
       K.txt(c,ctx.lv.thcs?T(d.bub>30?'Nhiều bọt khí':d.bub>5?'Ít bọt khí':'Gần như không có bọt khí'):T('{n} bọt khí mỗi phút',{n:vn(d.bub,0)}),W-12,16,{a:'right',s:13,w:700,c:K.col(3)});
       K.txt(c,ctx.f('Tc',p.Tc)+' · CO₂ '+ctx.f('C',p.C),W-12,36,{a:'right',s:11,c:K.mut()}); },
     second(c,W,H,st,p,d){ const q=d.q; K.bars(c,W,H,[q.sI*100,q.sC*100,q.sT*100],[T('Ánh sáng'),T('CO₂'),T('Nhiệt độ')],{max:100,cols:[d.lim==='I'?K.col(2):K.col(1),d.lim==='C'?K.col(2):K.col(1),d.lim==='T'?K.col(2):K.col(1)],fmt:v=>vn(v,0)+' %',title:T('Cột đỏ: yếu tố giới hạn')}); } },
-  card:(p,d,lv,ctx)=>K.card(['6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ ('+esc(T('ánh sáng, diệp lục'))+')',esc(T('Quang hợp thực = quang hợp toàn phần − hô hấp')),esc(T('Điểm bù ánh sáng: quang hợp bằng hô hấp'))+' = '+ctx.f('Ic',d.Ic)]),
+  card:(p,d,lv,ctx)=>K.card(['6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ ('+esc(T('ánh sáng, diệp lục'))+')',esc(T('Quang hợp thực = quang hợp toàn phần − hô hấp')),esc(T('Điểm bù ánh sáng: quang hợp bằng hô hấp'))+' = '+ctx.f('Ic',d.Ic)+K.mr()]),
   graph(st,p,recs){ const cur=[]; for(let I=0;I<=1500;I+=25) cur.push([I,KM2.qh(I,p.C,p.Tc).Pn]); const pts=recs.filter(r=>r.I!=null&&r.Pn!=null).map(r=>[r.I,r.Pn]);
     return {x0:0,x1:1500,y0:-6,y1:32,series:[{pts:cur,w:2},{pts:pts,type:'dot',r:4,color:K.col(2)}],xlab:T('Cường độ ánh sáng (µmol/(m²·s))'),ylab:T('Quang hợp thực'),marks:[{x:p.I,y:KM2.qh(p.I,p.C,p.Tc).Pn,t:T('hiện tại'),color:K.col(3)}]}; },
   explain(st,p,d,lv,ctx){ const L=[], q=d.q;
-    if(q.Pn<=0) L.push({t:p.I===0?T('Không có ánh sáng: cây không quang hợp, chỉ hô hấp (lấy O₂, thải CO₂) nên không có bọt khí.'):T('Ánh sáng yếu, dưới điểm bù ánh sáng ({c}): lượng O₂ quang hợp tạo ra chưa đủ cho hô hấp nên không thải O₂ ra ngoài.',{c:ctx.f('Ic',d.Ic)})});
+    if(q.Pn<=0) L.push({ext:p.I!==0,t:p.I===0?T('Không có ánh sáng: cây không quang hợp, chỉ hô hấp (lấy O₂, thải CO₂) nên không có bọt khí.'):T('Ánh sáng yếu, dưới điểm bù ánh sáng ({c}): lượng O₂ quang hợp tạo ra chưa đủ cho hô hấp nên không thải O₂ ra ngoài.',{c:ctx.f('Ic',d.Ic)})});
     else L.push({t:T('Bọt khí là khí O₂ do quang hợp tạo ra. Quang hợp thực {P}, khoảng {b} bọt khí mỗi phút.',{P:ctx.f('Pn',d.Pn),b:vn(d.bub,0)})});
-    if(d.lim==='I') L.push({t:T('Yếu tố giới hạn lúc này là ánh sáng: tăng cường độ ánh sáng (đưa đèn lại gần) thì quang hợp tăng.')});
-    if(d.lim==='C') L.push({t:T('Ánh sáng đã khá mạnh; yếu tố giới hạn lúc này là nồng độ CO₂: tăng ánh sáng thêm hầu như không tăng quang hợp, phải tăng CO₂ (ví dụ thêm NaHCO₃ vào nước).')});
+    if(d.lim==='I') L.push({ext:1,t:T('Yếu tố giới hạn lúc này là ánh sáng: tăng cường độ ánh sáng (đưa đèn lại gần) thì quang hợp tăng.')});
+    if(d.lim==='C') L.push({ext:1,t:T('Ánh sáng đã khá mạnh; yếu tố giới hạn lúc này là nồng độ CO₂: tăng ánh sáng thêm hầu như không tăng quang hợp, phải tăng CO₂ (ví dụ thêm NaHCO₃ vào nước).')});
     if(d.lim==='T') L.push({t:p.Tc>30?T('Nhiệt độ {t} quá cao: enzyme quang hợp hoạt động kém, hô hấp lại tăng nên quang hợp thực giảm.',{t:ctx.f('Tc',p.Tc)}):T('Nhiệt độ {t} thấp: enzyme hoạt động chậm nên quang hợp bị hạn chế; nhiệt độ thích hợp khoảng 25 – 35 °C.',{t:ctx.f('Tc',p.Tc)})});
     return L; },
   poe:[{q:'Đưa đèn lại gần dần để tăng cường độ ánh sáng mãi. Số bọt khí mỗi phút sẽ',opts:[['up','Tăng mãi'],['sat','Tăng rồi gần như không tăng nữa'],['down','Giảm']],ans:'sat',need:3,why:'Khi ánh sáng đã đủ mạnh, quang hợp bị giới hạn bởi nồng độ CO₂ và nhiệt độ nên gần như không tăng nữa (điểm bão hòa ánh sáng).',mis:'Càng nhiều ánh sáng cây càng quang hợp mạnh không giới hạn.'}],
@@ -248,16 +248,16 @@ R({ id:'sinh.tdc.quang-hop', time:'cont', tscale:1, tunit:'phút',
 KM2.dna=(N,A,n)=>{ const m=Math.pow(2,n), f=m-1; return {mol:m,nt:N*f,A:Math.round(N*A/100*f),G:Math.round(N*(50-A)/100*f),newStr:2*m-2,oldMol:n===0?1:2}; };
 /* tỉ lệ phân tử nặng (¹⁵N¹⁵N), lai, nhẹ (¹⁴N¹⁴N) sau n lần nhân đôi trong môi trường ¹⁴N */
 KM2.bands=(mode,n)=>{ const m=Math.pow(2,n); if(n===0) return [1,0,0]; if(mode==='bbt') return [0,2/m,(m-2)/m]; return [1/m,0,(m-1)/m]; };
-R({ id:'sinh.dt.tai-ban-dna', time:'gen', rate:0.8,
+R({ id:'sinh.dt.tai-ban-dna', graphExt:'Tên gọi “bán bảo toàn” và thí nghiệm li tâm với ¹⁵N không có trong yêu cầu cần đạt.', time:'gen', rate:0.8,
   q:'Từ một phân tử DNA, tế bào tạo ra hai phân tử DNA giống hệt nhau như thế nào?',
   levels:[{k:'K9',l:'KHTN 9',thcs:true},{k:'S12',l:'Sinh học 12'}],
-  params:[{k:'mode',l:'Cách tái bản',opts:[['bbt','Bán bảo toàn (thực tế)'],['bt','Bảo toàn (giả thuyết để so sánh)']],def:'bbt',reset:true},{k:'kmax',l:'Số lần nhân đôi',min:1,max:5,step:1,def:3,dec:0,reset:true},
+  params:[{k:'mode',l:'Cách tái bản (mở rộng)',opts:[['bbt','Bán bảo toàn (thực tế)'],['bt','Bảo toàn (giả thuyết để so sánh)']],def:'bbt',reset:true},{k:'kmax',l:'Số lần nhân đôi',min:1,max:5,step:1,def:3,dec:0,reset:true},
     {k:'N',l:'Số nucleotide của gene',min:1200,max:6000,step:300,def:3000,dec:0,reset:true},{k:'A',l:'Tỉ lệ nucleotide loại A',u:'%',min:10,max:40,step:1,def:20,dec:0,reset:true}],
   qty:{n:{l:'Số lần đã nhân đôi',dec:0},mol:{l:'Số phân tử DNA',dec:0},oldMol:{l:'Số phân tử còn chứa mạch cũ',dec:0},newStr:{l:'Số mạch mới tổng hợp',dec:0},nt:{l:'Nucleotide môi trường cung cấp',dec:0},A:{l:'Nucleotide loại A cung cấp',dec:0},G:{l:'Nucleotide loại G cung cấp',dec:0}},
   show:['n','mol','oldMol','newStr','nt','A','G'], rec:{cols:['n','mol','oldMol','nt']},
   model:{ init(){ return {n:0}; }, step(st,p){ if(st.n<p.kmax) st.n++; }, done(st,p){ return st.n>=p.kmax; },
     derived(st,p){ const q=KM2.dna(p.N,p.A,st.n); return Object.assign({valid:true,n:st.n,bd:KM2.bands(p.mode,st.n)},q); } },
-  views:{ secondName:'Li tâm phân biệt DNA nặng, lai, nhẹ',
+  views:{ secondName:'Li tâm phân biệt DNA nặng, lai, nhẹ (mở rộng)',
     macro(c,W,H,st,p,d,ctx){ const m=d.mol, cols=m<=4?m:m<=8?4:8, rows=Math.ceil(m/cols), cw=(W-30)/cols, rh=Math.min(56,(H-50)/rows), L=Math.min(cw*0.8,110), OLD='#C92A2A', NEW='#1C7ED6';
       const strands=[]; // mỗi phân tử: [mạch 1, mạch 2] (true = mạch cũ ¹⁵N)
       if(p.mode==='bbt'){ for(let i=0;i<m;i++) strands.push([i===0&&st.n>0?true:st.n===0,i===m-1&&st.n>0?true:st.n===0]); if(st.n>0){ strands[0]=[true,false]; strands[m-1]=[false,true]; } }
@@ -268,13 +268,13 @@ R({ id:'sinh.dt.tai-ban-dna', time:'gen', rate:0.8,
     second(c,W,H,st,p,d){ const n=st.n, cw=Math.min(70,(W-30)/(n+1)); for(let g=0;g<=n;g++){ const b=KM2.bands(p.mode,g), x=20+g*cw+cw/2, top=30, h=H-70; c.strokeStyle=K.ink(); c.lineWidth=1.5; c.beginPath(); c.moveTo(x-12,top); c.lineTo(x-12,top+h-10); c.quadraticCurveTo(x,top+h+6,x+12,top+h-10); c.lineTo(x+12,top); c.stroke();
         [[0,0.78],[1,0.6],[2,0.42]].forEach(q=>{ const v=b[q[0]]; if(v>0){ c.fillStyle='rgba(28,126,214,'+(0.25+0.75*v)+')'; c.fillRect(x-11,top+h*q[1]-3,22,6); } }); K.txt(c,T('Lần {g}',{g:g}),x,top+h+18,{a:'center',s:10}); }
       wtxt(c,T('Vạch dưới: nặng · giữa: lai · trên: nhẹ'),12,14,W-24,{s:10,c:K.mut()}); } },
-  card:(p,d,lv,ctx)=>K.card([esc(T('Nguyên tắc bổ sung: A liên kết T, G liên kết C'))+' · '+esc(T('Nguyên tắc bán bảo toàn: mỗi DNA con có một mạch cũ, một mạch mới')),esc(T('Sau k lần nhân đôi'))+': 2<sup>k</sup> '+esc(T('phân tử'))+'; '+esc(T('nucleotide cung cấp'))+' = N · (2<sup>k</sup> − 1)']),
+  card:(p,d,lv,ctx)=>K.card([esc(T('Nguyên tắc bổ sung: A liên kết T, G liên kết C'))+' · '+esc(T('Nguyên tắc bán bảo toàn: mỗi DNA con có một mạch cũ, một mạch mới'))+K.mr(),esc(T('Sau k lần nhân đôi'))+': 2<sup>k</sup> '+esc(T('phân tử'))+'; '+esc(T('nucleotide cung cấp'))+' = N · (2<sup>k</sup> − 1)']),
   graph(st,p){ const pts=[[],[],[]]; for(let g=0;g<=Math.max(st.n,1);g++){ const b=KM2.bands(p.mode,g); b.forEach((v,i)=>pts[i].push([g,v*100])); } return {x0:0,x1:Math.max(st.n,1),y0:0,y1:100,series:[{pts:pts[0],color:'#C92A2A'},{pts:pts[1],color:K.col(5)},{pts:pts[2],color:'#1C7ED6'}],xlab:T('Số lần nhân đôi'),ylab:T('Tỉ lệ phân tử (%)'),legend:[[T('Nặng ¹⁵N¹⁵N'),'#C92A2A'],[T('Lai ¹⁵N¹⁴N'),K.col(5)],[T('Nhẹ ¹⁴N¹⁴N'),'#1C7ED6']]}; },
   explain(st,p,d,lv,ctx){ const L=[], n=st.n;
-    if(n===0) L.push({t:T('Phân tử DNA ban đầu có cả hai mạch chứa ¹⁵N (đỏ). Bấm Thêm một lượt để DNA nhân đôi trong môi trường chỉ có ¹⁴N.')});
+    if(n===0) L.push({ext:1,t:T('Phân tử DNA ban đầu có cả hai mạch chứa ¹⁵N (đỏ). Bấm Thêm một lượt để DNA nhân đôi trong môi trường chỉ có ¹⁴N.')});
     else if(p.mode==='bbt') L.push({t:T('Hai mạch DNA tách nhau; mỗi mạch làm khuôn tổng hợp mạch mới theo nguyên tắc bổ sung (A – T, G – C). Sau {n} lần: {m} phân tử, chỉ {o} phân tử còn giữ một mạch cũ.',{n:n,m:d.mol,o:d.oldMol})});
     else L.push({t:T('Giả thuyết bảo toàn: phân tử cũ giữ nguyên cả hai mạch, phân tử mới gồm hai mạch mới. Khi li tâm sẽ không bao giờ có vạch lai – trái với kết quả thí nghiệm của Meselson và Stahl.')});
-    if(n>=1&&p.mode==='bbt') L.push({t:n===1?T('Sau 1 lần, cả 2 phân tử đều “lai” (một mạch ¹⁵N, một mạch ¹⁴N): ống li tâm chỉ có vạch giữa – bằng chứng cho tái bản bán bảo toàn.'):T('Từ lần thứ 2, xuất hiện vạch nhẹ và ngày càng đậm, vạch lai luôn chỉ gồm 2 phân tử.')});
+    if(n>=1&&p.mode==='bbt') L.push({ext:1,t:n===1?T('Sau 1 lần, cả 2 phân tử đều “lai” (một mạch ¹⁵N, một mạch ¹⁴N): ống li tâm chỉ có vạch giữa – bằng chứng cho tái bản bán bảo toàn.'):T('Từ lần thứ 2, xuất hiện vạch nhẹ và ngày càng đậm, vạch lai luôn chỉ gồm 2 phân tử.')});
     if(!lv.thcs&&n>=1) L.push({t:T('Môi trường cung cấp N · (2ⁿ − 1) = {nt} nucleotide, trong đó A = T = {a}, G = C = {g}.',{nt:vn(d.nt,0),a:vn(d.A,0),g:vn(d.G,0)})});
     return L; },
   poe:[{q:'DNA chứa ¹⁵N nhân đôi một lần trong môi trường chỉ có ¹⁴N. Hai phân tử DNA con thế nào?',opts:[['lai','Cả hai đều lai (một mạch ¹⁵N, một mạch ¹⁴N)'],['tach','Một phân tử nặng, một phân tử nhẹ'],['nhe','Cả hai đều nhẹ']],ans:'lai',need:1,why:'Tái bản bán bảo toàn: mỗi phân tử con giữ một mạch của phân tử mẹ và một mạch mới tổng hợp.',mis:'Phân tử mẹ giữ nguyên, phân tử con hoàn toàn mới (giả thuyết bảo toàn).'}],
