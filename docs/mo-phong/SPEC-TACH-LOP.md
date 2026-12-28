@@ -1,6 +1,6 @@
 # Đặc tả: tách mô phỏng theo từng lớp
 
-Phân hệ Mô phỏng, BITEX EduHub. Bản để An Yênnn duyệt, ngày 28/12/2026. Soạn trên phiên bản 139. Chưa sửa gì trên trang. Tiến độ từng việc: tệp ROADMAP.md cùng thư mục.
+Phân hệ Mô phỏng, BITEX EduHub. An Yênnn duyệt năm điểm Q1 – Q5 ngày 28/12/2026. Soạn trên phiên bản 139. Chưa sửa gì trên trang. Tiến độ từng việc: tệp ROADMAP.md cùng thư mục.
 
 ## 1. Tóm tắt
 
@@ -21,9 +21,9 @@ Hiện nay 32 bài mô phỏng gộp hai, ba lớp vào một bài. Đặc tả 
 
 Bài thuộc chuyên đề được tính vào lớp của chuyên đề đó.
 
-## 2. Các điểm cần An Yênnn quyết định
+## 2. Năm điểm An Yênnn đã quyết định
 
-Phần còn lại của đặc tả viết theo cột “Đề xuất”. An Yênnn đổi ý ở điểm nào thì tôi sửa lại các bài liên quan trước khi làm.
+An Yênnn đã duyệt cả năm điểm theo cột “Đề xuất” ngày 28/12/2026.
 
 | Mã | Câu hỏi | Đề xuất | Lí do |
 |---|---|---|---|
@@ -31,7 +31,7 @@ Phần còn lại của đặc tả viết theo cột “Đề xuất”. An Yê
 | Q2 | Chuyên đề cùng lớp với bài chính thì có tách không? | Tách khi yêu cầu cần đạt khác nhau: Tốc độ phản ứng (Hóa 10 và chuyên đề 10.1), Ba đường conic (Toán 10 và chuyên đề 10.3). Không tách Hộp không nắp (Toán 12 và chuyên đề 12.2) | Hộp không nắp ở hai nơi là cùng một bài toán tối ưu bằng đạo hàm, tách ra sẽ trùng hoàn toàn. |
 | Q3 | Ước lượng số π đang ghi Toán 8, 9 nhưng không có trong yêu cầu cần đạt. Giữ hay bỏ? | Giữ một bài, Toán 8, nhãn Mở rộng | Hai lớp không có gì khác nhau để tách. Ở Thí nghiệm ảo, An Yênnn đã quyết định bỏ bài ngoài chương trình; nếu áp dụng cả cho Mô phỏng thì bỏ bài này và còn 131 bài. |
 | Q4 | Sau khi tách, Toán 8 có 5 bài xác suất, Toán 6 và Toán 9 mỗi lớp 3 bài. Có giữ đủ không? | Giữ đủ | Đúng yêu cầu tách theo lớp. Mỗi bài dùng một phép thử khác nhau, nhưng yêu cầu cần đạt của các bài cùng lớp gần giống nhau. Nếu muốn gọn, có thể bỏ bớt ở mục 5.4. |
-| Q5 | Có sửa theo bảng Excel đối chiếu chương trình trước khi tách không? | Có, làm ở đợt 0 | Nhiều bài phải đúng lớp thì mới tách đúng. Bảng Excel đã gửi chưa được duyệt. |
+| Q5 | Có sửa theo bảng Excel đối chiếu chương trình trước khi tách không? | Có, làm ở đợt 0 | Nhiều bài phải đúng lớp thì mới tách đúng. Bảng Excel đã cập nhật theo 132 bài, đang chờ An Yênnn duyệt. |
 
 ## 3. Quy tắc tách
 
@@ -95,7 +95,7 @@ Khối lượng: 14 bài dùng lại nguyên nội dung hiện có, 15 bài ch�
 | Môn, chủ đề | KHTN – Năng lượng và sự biến đổi | Vật lí – Nhiệt, chất khí |
 | Mã bài | ly.nhiet.khi-ap-suat-k8 | ly.nhiet.khi-ap-suat (giữ mã cũ) |
 | Câu hỏi mở đầu | Đun nóng một bình khí kín thì các phân tử khí bên trong thay đổi thế nào? | Vì sao quả bóng bay căng phồng lại xẹp bớt khi để trong tủ lạnh? |
-| Yêu cầu cần đạt | • Nêu được: Khi một vật được làm nóng, các phân tử của vật chuyển động nhanh hơn và nội năng của vật tăng. | • Giải thích được chuyển động của các phân tử ảnh hưởng như thế nào đến áp suất tác dụng lên thành bình và từ đó rút ra được hệ thức p = (1/3)nmv²<br>• Vận dụng được phương trình trạng thái của khí lí tưởng. |
+| Yêu cầu cần đạt | • Nêu được: Khi một vật được làm nóng, các phân tử của vật chuyển động nhanh hơn và nội năng của vật tăng. | • Giải thích được chuyển động của các phân tử ảnh hưởng như thế nào đến áp suất tác dụng lên thành bình và từ đó rút ra được hệ thức p = (1/3)nmv² với n là số phân tử trong một đơn vị thể tích (dùng mô hình va chạm một chiều đơn giản, rồi mở rộng ra cho trường hợp ba chiều bằng cách sử dụng hệ thức vₓ² = (1/3)v², không yêu cầu chứng minh một cách chính xác và chi tiết).<br>• Vận dụng được phương trình trạng thái của khí lí tưởng. |
 | Thông số chỉnh được | Nhiệt độ. Khóa thể tích, lượng khí, loại khí ở giá trị mặc định. | Đủ bốn thông số như hiện nay. |
 | Hình, số đo hiện ra | Các phân tử chuyển động nhanh, chậm. Không hiện áp suất, công thức, đồ thị. | Đủ: áp suất, tốc độ, pV, số va chạm, phân bố tốc độ, đồ thị. |
 | Dự đoán trước | Đun nóng bình khí kín thì các phân tử khí chuyển động thế nào?<br>**A. Nhanh hơn**<br>B. Chậm hơn<br>C. Như cũ | Giữ nhiệt độ không đổi, nén khí còn một nửa thể tích thì áp suất thế nào?<br>**A. Tăng gấp đôi**<br>B. Giảm một nửa<br>C. Không đổi |
@@ -159,7 +159,7 @@ Khối lượng: 14 bài dùng lại nguyên nội dung hiện có, 15 bài ch�
 | Môn, chủ đề | KHTN – Năng lượng và sự biến đổi | KHTN – Năng lượng và sự biến đổi | Vật lí – Dòng điện |
 | Mã bài | ly.dien.dinh-luat-ohm-k8 | ly.dien.dinh-luat-ohm-k9 | ly.dien.dinh-luat-ohm (giữ mã cũ) |
 | Câu hỏi mở đầu | Khi đóng công tắc, trong dây dẫn điều gì xảy ra? | Vì sao dây đốt nóng của bàn là làm bằng nichrome mà dây điện trong nhà lại làm bằng đồng? | Electron trong dây trôi rất chậm, vì sao đèn vẫn sáng ngay khi bật công tắc? |
-| Yêu cầu cần đạt | • Định nghĩa được dòng điện là dòng chuyển dời có hướng của các hạt mang điện. | • Thực hiện thí nghiệm để xây dựng được định luật Ohm: cường độ dòng điện đi qua một đoạn dây dẫn tỉ lệ thuận với hiệu điện thế giữa hai đầu đoạn dây và tỉ lệ nghịch với điện trở của nó.<br>• Sử dụng công thức đã cho để tính được điện trở của một đoạn dây dẫn | • Vận dụng được biểu thức I = Snve cho dây dẫn có dòng điện, với n là mật độ hạt mang điện, S là tiết diện thẳng của dây, v là tốc độ dịch chuyển của hạt mang điện tích e.<br>• Định nghĩa được điện trở, đơn vị đo điện trở và nêu được các nguyên nhân chính gây ra điện trở. |
+| Yêu cầu cần đạt | • Định nghĩa được dòng điện là dòng chuyển dời có hướng của các hạt mang điện. | • Thực hiện thí nghiệm để xây dựng được định luật Ohm: cường độ dòng điện đi qua một đoạn dây dẫn tỉ lệ thuận với hiệu điện thế giữa hai đầu đoạn dây và tỉ lệ nghịch với điện trở của nó.<br>• Sử dụng công thức đã cho để tính được điện trở của một đoạn dây dẫn, điện trở tương đương của đoạn mạch một chiều nối tiếp, song song trong một số trường hợp đơn giản. | • Vận dụng được biểu thức I = Snve cho dây dẫn có dòng điện, với n là mật độ hạt mang điện, S là tiết diện thẳng của dây, v là tốc độ dịch chuyển của hạt mang điện tích e.<br>• Định nghĩa được điện trở, đơn vị đo điện trở và nêu được các nguyên nhân chính gây ra điện trở. |
 | Thông số chỉnh được | Hiệu điện thế (có mức 0 V). | Đủ bốn thông số như hiện nay. | Đủ bốn thông số như hiện nay. |
 | Hình, số đo hiện ra | Electron tự do trong dây. Không hiện điện trở, công thức, đồ thị. | U, I, R, P, đường I – U. Không hiện tốc độ trôi. | Đủ, số đo chính là tốc độ dịch chuyển của electron. |
 | Dự đoán trước | Khi chưa nối nguồn điện, các electron tự do trong dây kim loại thế nào?<br>A. Đứng yên<br>**B. Chuyển động hỗn loạn**<br>C. Chuyển động cùng một chiều | Tăng hiệu điện thế giữa hai đầu dây dẫn lên gấp đôi thì cường độ dòng điện qua dây thế nào?<br>**A. Tăng gấp đôi**<br>B. Không đổi<br>C. Giảm một nửa | Giữ nguyên hiệu điện thế, tăng tiết diện dây gấp đôi thì tốc độ dịch chuyển của electron thế nào?<br>A. Gấp đôi<br>**B. Không đổi**<br>C. Còn một nửa |
@@ -175,7 +175,7 @@ Khối lượng: 14 bài dùng lại nguyên nội dung hiện có, 15 bài ch�
 | Môn, chủ đề | KHTN – Năng lượng và sự biến đổi | Vật lí – Điện trường, từ trường |
 | Mã bài | ly.truong.cam-ung-dien-tu-k9 | ly.truong.cam-ung-dien-tu (giữ mã cũ) |
 | Câu hỏi mở đầu | Vì sao đưa nam châm vào cuộn dây thì kim điện kế lệch, để yên thì kim về số 0? | Suất điện động cảm ứng lớn hay nhỏ phụ thuộc vào những gì? |
-| Yêu cầu cần đạt | • Khi số đường sức từ xuyên qua tiết diện của cuộn dây dẫn kín biến thiên thì trong cuộn dây đó xuất hiện dòng điện cảm ứng.<br>• Thực hiện thí nghiệm để nêu được nguyên tắc tạo ra dòng điện xoay chiều (dòng điện luân phiên đổi chiều). | • Định nghĩa được từ thông và đơn vị weber.<br>• Vận dụng được định luật Faraday và định luật Lenz về cảm ứng điện từ. |
+| Yêu cầu cần đạt | • Thực hiện thí nghiệm để rút ra được: Khi số đường sức từ xuyên qua tiết diện của cuộn dây dẫn kín biến thiên thì trong cuộn dây đó xuất hiện dòng điện cảm ứng.<br>• Thực hiện thí nghiệm để nêu được nguyên tắc tạo ra dòng điện xoay chiều (dòng điện luân phiên đổi chiều). | • Định nghĩa được từ thông và đơn vị weber.<br>• Vận dụng được định luật Faraday và định luật Lenz về cảm ứng điện từ. |
 | Thông số chỉnh được | Thao tác với nam châm, tốc độ. | Đủ năm thông số như hiện nay. |
 | Hình, số đo hiện ra | Đường sức từ qua cuộn dây, kim điện kế. Không hiện từ thông, công thức. | Đủ: từ thông, suất điện động, đồ thị Φ – t và e – t. |
 | Dự đoán trước | Để yên một nam châm rất mạnh trong lòng cuộn dây nối với điện kế. Kim điện kế thế nào?<br>**A. Đứng yên ở số 0**<br>B. Lệch và đứng yên ở một phía<br>C. Dao động qua lại | Giữ nguyên nam châm và tốc độ, tăng số vòng dây gấp đôi thì suất điện động cảm ứng thế nào?<br>**A. Gấp đôi**<br>B. Không đổi<br>C. Còn một nửa |
@@ -225,7 +225,7 @@ Khối lượng: 14 bài dùng lại nguyên nội dung hiện có, 15 bài ch�
 | Môn, chủ đề | KHTN – Chất và sự biến đổi của chất | Hóa học – Tốc độ, cân bằng | Hóa học – Tốc độ, cân bằng |
 | Mã bài | hoa.ts.toc-do-phan-ung-k8 | hoa.ts.toc-do-phan-ung-h10 | hoa.ts.toc-do-phan-ung (giữ mã cũ) |
 | Câu hỏi mở đầu | Làm thế nào để phản ứng xảy ra nhanh hơn? | Vì sao thức ăn để trong tủ lạnh lâu hỏng? | Vì sao chỉ một ít MnO₂ làm H₂O₂ phân hủy nhanh hơn hẳn? |
-| Yêu cầu cần đạt | • Nêu được khái niệm về tốc độ phản ứng (chỉ mức độ nhanh hay chậm của phản ứng hoá học).<br>• Nêu được các yếu tố làm thay đổi tốc độ phản ứng<br>• Nêu được khái niệm về chất xúc tác. | • Trình bày được khái niệm tốc độ phản ứng hoá học và cách tính tốc độ trung bình của phản ứng.<br>• Giải thích được các yếu tố ảnh hưởng tới tốc độ phản ứng như: nồng độ, nhiệt độ, áp suất, diện tích bề mặt, chất xúc tác.<br>• Nêu được ý nghĩa của hệ số nhiệt độ Van’t Hoff (γ). | • Trình bày được khái niệm năng lượng hoạt hoá (theo khía cạnh ảnh hưởng đến tốc độ phản ứng).<br>• Nêu được ảnh hưởng của năng lượng hoạt hoá và nhiệt độ tới tốc độ phản ứng thông qua phương trình Arrhenius<br>• Giải thích được vai trò của chất xúc tác. |
+| Yêu cầu cần đạt | • Nêu được khái niệm về tốc độ phản ứng (chỉ mức độ nhanh hay chậm của phản ứng hoá học).<br>• Nêu được các yếu tố làm thay đổi tốc độ phản ứng<br>• Nêu được khái niệm về chất xúc tác. | • Trình bày được khái niệm tốc độ phản ứng hoá học và cách tính tốc độ trung bình của phản ứng.<br>• Giải thích được các yếu tố ảnh hưởng tới tốc độ phản ứng như: nồng độ, nhiệt độ, áp suất, diện tích bề mặt, chất xúc tác.<br>• Nêu được ý nghĩa của hệ số nhiệt độ Van’t Hoff (γ). | • Trình bày được khái niệm năng lượng hoạt hoá (theo khía cạnh ảnh hưởng đến tốc độ phản ứng).<br>• Nêu được ảnh hưởng của năng lượng hoạt hoá và nhiệt độ tới tốc độ phản ứng thông qua phương trình Arrhenius k = A.e^(–Ea/RT).<br>• Giải thích được vai trò của chất xúc tác. |
 | Thông số chỉnh được | Phản ứng, nồng độ, nhiệt độ, dạng đá vôi, chất xúc tác. | Đủ năm thông số như hiện nay. | Phản ứng, nhiệt độ, chất xúc tác. |
 | Hình, số đo hiện ra | Bọt khí, khí thu được nhiều hay ít. Không hiện va chạm, công thức. | Tốc độ trung bình, γ, đồ thị thể tích khí – thời gian, mô hình va chạm. | Hằng số tốc độ k, đồ thị theo nhiệt độ, sơ đồ năng lượng có và không có xúc tác. |
 | Dự đoán trước | Dùng đá vôi dạng bột thay cho dạng viên (cùng khối lượng, cùng dung dịch HCl). Khí CO₂ thoát ra thế nào?<br>**A. Nhanh hơn**<br>B. Chậm hơn<br>C. Như nhau | Phản ứng của mô hình có tốc độ tỉ lệ với nồng độ. Tăng nồng độ dung dịch gấp đôi thì tốc độ ban đầu thế nào?<br>**A. Gấp đôi**<br>B. Không đổi<br>C. Gấp bốn | Chất xúc tác làm phản ứng nhanh hơn vì<br>A. Tăng nhiệt độ của dung dịch<br>**B. Giảm năng lượng hoạt hóa**<br>C. Tăng nồng độ chất phản ứng |
@@ -241,7 +241,7 @@ Khối lượng: 14 bài dùng lại nguyên nội dung hiện có, 15 bài ch�
 | Môn, chủ đề | KHTN – Chất và sự biến đổi của chất | Hóa học – Nguyên tử, phân tử |
 | Mã bài | hoa.nt.lien-ket-k7 | hoa.nt.lien-ket (giữ mã cũ) |
 | Câu hỏi mở đầu | Vì sao các nguyên tử không đứng riêng mà liên kết với nhau? | Dựa vào đâu để biết liên kết là ion hay cộng hóa trị? |
-| Yêu cầu cần đạt | • Nêu được mô hình sắp xếp electron trong vỏ nguyên tử của một số nguyên tố khí hiếm; sự hình thành liên kết cộng hoá trị theo nguyên tắc dùng chung electron để tạo ra lớp vỏ electron của nguyên tố khí hiếm<br>• Nêu được sự hình thành liên kết ion theo nguyên tắc cho và nhận electron để tạo ra lớp vỏ electron của nguyên tố khí hiếm | • Phân biệt được các loại liên kết (liên kết cộng hoá trị không phân cực, phân cực, liên kết ion) dựa theo độ âm điện.<br>• Giải thích được sự hình thành liên kết σ và liên kết π qua sự xen phủ AO.<br>• Nêu được vai trò, ảnh hưởng của liên kết hydrogen tới tính chất vật lí của H2O. |
+| Yêu cầu cần đạt | • Nêu được mô hình sắp xếp electron trong vỏ nguyên tử của một số nguyên tố khí hiếm; sự hình thành liên kết cộng hoá trị theo nguyên tắc dùng chung electron để tạo ra lớp vỏ electron của nguyên tố khí hiếm (áp dụng được cho các phân tử đơn giản như H₂, Cl₂, NH₃, H₂O, CO₂, N₂,…).<br>• Nêu được sự hình thành liên kết ion theo nguyên tắc cho và nhận electron để tạo ra ion có lớp vỏ electron của nguyên tố khí hiếm (áp dụng cho phân tử đơn giản như NaCl, MgO,…). | • Phân biệt được các loại liên kết (liên kết cộng hoá trị không phân cực, phân cực, liên kết ion) dựa theo độ âm điện.<br>• Giải thích được sự hình thành liên kết σ và liên kết π qua sự xen phủ AO.<br>• Nêu được vai trò, ảnh hưởng của liên kết hydrogen tới tính chất vật lí của H2O. |
 | Thông số chỉnh được | Chất: NaCl, MgO, H₂, Cl₂, N₂, NH₃, H₂O. Thêm CO₂ (chương trình có nêu). | Đủ 11 chất, thêm CO₂. |
 | Hình, số đo hiện ra | Lớp vỏ electron, cho – nhận, dùng chung. Không hiện độ âm điện, σ, π. | Đủ: Δχ, σ, π, nhiệt độ sôi. |
 | Dự đoán trước | Khi tạo thành NaCl từ natri và chlorine, điều gì xảy ra với electron?<br>**A. Na nhường 1 electron cho Cl**<br>B. Na và Cl dùng chung một cặp electron<br>C. Không có electron nào dịch chuyển | Phân tử N₂ có liên kết ba. Liên kết này gồm<br>A. 3 liên kết σ<br>**B. 1 liên kết σ và 2 liên kết π**<br>C. 2 liên kết σ và 1 liên kết π |
@@ -257,7 +257,7 @@ Khối lượng: 14 bài dùng lại nguyên nội dung hiện có, 15 bài ch�
 | Môn, chủ đề | KHTN – Chất và sự biến đổi của chất | Hóa học – Chuẩn độ, pH |
 | Mã bài | hoa.td.acid-base-dien-li-k8 | hoa.td.acid-base-dien-li (giữ mã cũ) |
 | Câu hỏi mở đầu | Làm sao biết một dung dịch có tính acid hay base? | Hai dung dịch acid cùng nồng độ, vì sao độ dẫn điện khác nhau? |
-| Yêu cầu cần đạt | • Nêu được khái niệm acid (tạo ra ion H⁺).<br>• Nêu được khái niệm base (tạo ra ion OH⁻).<br>• Nêu được thang pH, sử dụng pH để đánh giá độ acid-base của dung dịch. | • Nêu được khái niệm sự điện li, chất điện li, chất không điện li.<br>• Trình bày được thuyết Brønsted – Lowry về acid – base.<br>• Viết được biểu thức tính pH |
+| Yêu cầu cần đạt | • Nêu được khái niệm acid (tạo ra ion H⁺).<br>• Nêu được khái niệm base (tạo ra ion OH⁻).<br>• Nêu được thang pH, sử dụng pH để đánh giá độ acid-base của dung dịch. | • Nêu được khái niệm sự điện li, chất điện li, chất không điện li.<br>• Trình bày được thuyết Brønsted – Lowry về acid – base.<br>• Viết được biểu thức tính pH (pH = –lg[H⁺] hoặc [H⁺] = 10^(–pH)) và biết cách sử dụng các chất chỉ thị để xác định pH (môi trường acid, base, trung tính) bằng các chất chỉ thị phổ biến như giấy chỉ thị màu, quỳ tím, phenolphthalein,... |
 | Thông số chỉnh được | Dung dịch, nồng độ. | Dung dịch, nồng độ như hiện nay. |
 | Hình, số đo hiện ra | Màu giấy chỉ thị, pH trên thang màu. Không hiện α, độ dẫn điện, công thức lg. | Đủ: α, độ dẫn điện, đồ thị pH. |
 | Dự đoán trước | Pha loãng dung dịch HCl bằng nước thì pH thế nào?<br>**A. Tăng dần về 7**<br>B. Giảm<br>C. Không đổi | Dung dịch HCl 0,1 M và dung dịch CH₃COOH 0,1 M, dung dịch nào làm đèn sáng hơn?<br>**A. HCl**<br>B. CH₃COOH<br>C. Như nhau |
@@ -469,7 +469,7 @@ Khối lượng: 14 bài dùng lại nguyên nội dung hiện có, 15 bài ch�
 | Môn, chủ đề | Toán – Xác suất | Toán – Xác suất | Toán – Xác suất |
 | Mã bài | toan.xs.xac-suat-thuc-nghiem-l6 | toan.xs.xac-suat-thuc-nghiem-l8 | toan.xs.xac-suat-thuc-nghiem (giữ mã cũ) |
 | Câu hỏi mở đầu | Một sự kiện xảy ra nhiều hay ít được mô tả bằng số nào? | Thử bao nhiêu lần thì xác suất thực nghiệm mới đáng tin? | Không cần thử, làm sao biết trước xác suất của một biến cố? |
-| Yêu cầu cần đạt | • Làm quen với mô hình xác suất trong một số trò chơi, thí nghiệm đơn giản<br>• Sử dụng được phân số để mô tả xác suất (thực nghiệm) của khả năng xảy ra nhiều lần thông qua kiểm đếm số lần lặp lại của khả năng đó trong một số mô hình xác suất đơn giản. | • Nhận biết được mối liên hệ giữa xác suất thực nghiệm của một biến cố với xác suất của biến cố đó thông qua một số ví dụ đơn giản. | • Tính được xác suất của biến cố bằng cách kiểm đếm số trường hợp có thể và số trường hợp thuận lợi trong một số mô hình xác suất đơn giản. |
+| Yêu cầu cần đạt | • Làm quen với mô hình xác suất trong một số trò chơi, thí nghiệm đơn giản (ví dụ: ở trò chơi tung đồng xu thì mô hình xác suất gồm hai khả năng ứng với mặt xuất hiện của đồng xu,...).<br>• Sử dụng được phân số để mô tả xác suất (thực nghiệm) của khả năng xảy ra nhiều lần thông qua kiểm đếm số lần lặp lại của khả năng đó trong một số mô hình xác suất đơn giản. | • Nhận biết được mối liên hệ giữa xác suất thực nghiệm của một biến cố với xác suất của biến cố đó thông qua một số ví dụ đơn giản. | • Tính được xác suất của biến cố bằng cách kiểm đếm số trường hợp có thể và số trường hợp thuận lợi trong một số mô hình xác suất đơn giản. |
 | Thông số chỉnh được | Đồng xu, xúc xắc, vòng quay; số lần thử tới 100. | Bảy phép thử, số lần thử tới 10 000 như hiện nay. | Bảy phép thử như hiện nay. |
 | Hình, số đo hiện ra | Bảng kiểm đếm, phân số k/n. Không hiện xác suất lí thuyết. | Đủ như hiện nay: đồ thị, chênh lệch \|k/n − P\|. | Liệt kê các trường hợp, tô trường hợp thuận lợi, so với thực nghiệm. |
 | Dự đoán trước | Gieo xúc xắc 10 lần chưa ra mặt 6 chấm. Lần thứ 11 có chắc chắn ra mặt 6 chấm không?<br>A. Chắc chắn<br>**B. Không chắc chắn** | Gieo xúc xắc 600 lần, số lần ra mặt 6 chấm gần với số nào nhất?<br>A. 50<br>**B. 100**<br>C. 300 | Rút một lá bài từ bộ 52 lá, xác suất được chất cơ là bao nhiêu?<br>A. 1/52<br>B. 1/13<br>**C. 1/4** |
@@ -565,7 +565,7 @@ Khối lượng: 14 bài dùng lại nguyên nội dung hiện có, 15 bài ch�
 | Môn, chủ đề | Toán – Tài chính, tối ưu, đồ thị | Toán – Tài chính, tối ưu, đồ thị |
 | Mã bài | toan.tc.tra-gop-l11 | toan.tc.tra-gop (giữ mã cũ) |
 | Câu hỏi mở đầu | Mỗi tháng gửi 2 triệu đồng, sau 10 năm có bao nhiêu tiền? | Vay mua nhà, mỗi tháng phải trả bao nhiêu và tổng tiền lãi là bao nhiêu? |
-| Yêu cầu cần đạt | • Tính được tổng của n số hạng đầu tiên của cấp số nhân.<br>• Giải quyết được một số vấn đề thực tiễn gắn với cấp số nhân để giải một số bài toán liên quan đến thực tiễn | • Vận dụng được kiến thức toán học (như các kiến thức về tỉ số, tỉ số phần trăm, phép tính luỹ thừa và lôgarit) trong việc giải quyết một số vấn đề về lãi suất và vay nợ của các tổ chức tín dụng (như ngân hàng, quỹ tín dụng,...). |
+| Yêu cầu cần đạt | • Tính được tổng của n số hạng đầu tiên của cấp số nhân.<br>• Giải quyết được một số vấn đề thực tiễn gắn với cấp số nhân để giải một số bài toán liên quan đến thực tiễn (ví dụ: một số vấn đề trong Sinh học, trong Giáo dục dân số,...). | • Vận dụng được kiến thức toán học (như các kiến thức về tỉ số, tỉ số phần trăm, phép tính luỹ thừa và lôgarit) trong việc giải quyết một số vấn đề về lãi suất và vay nợ của các tổ chức tín dụng (như ngân hàng, quỹ tín dụng,...). |
 | Thông số chỉnh được | Số tiền gửi mỗi tháng, lãi suất năm, số năm. | Đủ như hiện nay. |
 | Hình, số đo hiện ra | Từng khoản gửi là một số hạng của cấp số nhân, tổng tiền, phần lãi. | Đủ như hiện nay. |
 | Dự đoán trước | Gửi 2 triệu cuối mỗi tháng, lãi 6 %/năm (0,5 %/tháng) trong 10 năm. Tổng tiền nhận được khoảng bao nhiêu?<br>A. 240 triệu<br>**B. 328 triệu**<br>C. 480 triệu | Kéo dài thời hạn vay từ 10 lên 20 năm thì tổng tiền lãi thay đổi thế nào?<br>A. Giảm vì mỗi tháng trả ít hơn<br>**B. Tăng, gần gấp đôi hoặc hơn**<br>C. Không đổi |

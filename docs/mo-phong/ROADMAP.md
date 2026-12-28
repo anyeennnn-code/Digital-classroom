@@ -39,14 +39,14 @@ Cập nhật 15:53 ngày 28/12/2026. Đã xong **4 / 63 việc**.
 | 🟩 | 0.2 | Cập nhật đặc tả: không có nút mở bài cùng chủ đề ở lớp khác (6, 9) | Đặc tả không còn nút hay dòng dẫn này | AI | 0.1 | 28/12/2026. Theo yêu cầu của An Yênnn |
 | 🟩 | 0.3 | Lập bảng việc | Có bảng việc và trang xem | AI | 0.1 | 28/12/2026 |
 | 🟩 | 0.4 | Duyệt đặc tả và năm điểm Q1 – Q5 (2) | An Yênnn trả lời | An Yênnn | 0.2 | 28/12/2026. An Yênnn duyệt Q1 – Q5 theo cột Đề xuất |
-| ⬜ | 0.5 | Duyệt bảng Excel đối chiếu mô phỏng với chương trình | An Yênnn trả lời | An Yênnn | 0.12 | |
-| 🟨 | 0.6 | Đọc lại 9 câu yêu cầu cần đạt bị chen chữ trong tệp PDF (bài 67, 75, 82, 84, 89) | Từng câu khớp với trang PDF | AI | 0.1 | Bổ sung: so tự động không khớp trọn các câu này |
+| 🟩 | 0.12 | Cập nhật bảng Excel đối chiếu theo 132 bài sau khi tách | Đủ 132 dòng, mỗi dòng một lớp, câu chương trình khớp References | AI | 0.4 | 28/12/2026. Tệp doi-chieu-mo-phong-132-bai.xlsx |
+| 🟩 | 0.6 | Đọc lại các câu yêu cầu cần đạt bị chen chữ hoặc bị cắt | Từng câu khớp nghĩa với đoạn văn trong References | AI | 0.1 | 28/12/2026. Sửa 9 câu bị cắt trong đặc tả (bài 59, 65, 67, 71, 72, 82, 89, 90). References không có PDF của năm môn này; 21 câu ghép lại có dấu (*) trong bảng Excel để An Yênnn so |
 | ⬜ | 0.7 | Sửa 7 bài sai lớp hoặc sai yêu cầu cần đạt | Khớp tệp chương trình trong References | AI | 0.5 |  |
 | ⬜ | 0.8 | Sửa 28 bài có ý ngoài chương trình | Khớp tệp chương trình trong References | AI | 0.5 |  |
 | ⬜ | 0.9 | Chép nguyên văn yêu cầu cần đạt cho 40 bài đúng ý nhưng chưa đúng câu | So tự động khớp với tệp chương trình | AI | 0.5 |  |
 | ⬜ | 0.10 | Sửa 14 lỗi nội dung và thuật ngữ | Không còn lỗi nào trong bảng Excel | AI | 0.5 |  |
 | ⬜ | 0.11 | Kiểm thử đợt 0 | Các bộ kiểm thử Mô phỏng đạt | AI | 0.7, 0.8, 0.9, 0.10 |  |
-| 🟨 | 0.12 | Cập nhật bảng Excel đối chiếu theo 132 bài sau khi tách | Đủ 132 dòng, mỗi dòng một lớp, câu chương trình khớp References | AI | 0.4 | Bổ sung theo yêu cầu của An Yênnn 28/12/2026 |
+| 🟩 | 0.12 | Cập nhật bảng Excel đối chiếu theo 132 bài sau khi tách | Đủ 132 dòng, mỗi dòng một lớp, câu chương trình khớp References | AI | 0.4 | 28/12/2026. Tệp doi-chieu-mo-phong-132-bai.xlsx |
 
 ## Đợt 1. Khung tách bài và ba chủ đề mẫu
 
