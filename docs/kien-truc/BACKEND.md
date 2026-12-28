@@ -106,7 +106,7 @@ Mục 2, 3, 6 đã làm ngày 28/12/2026. Mục 1, 4, 5 làm trước ngày mở
 | 3 | **Đã làm 28/12/2026.** Số hiệu migration trong repo khác trên CSDL | Trước khi sửa, repo: `20261209000001`, `20261209000002`, `20261222000001`. CSDL: `20261209085425`, `20261209085515`, `20261223025730` | Đã đổi tên ba tệp theo CSDL (nội dung trùng khớp, giữ nguyên) và sửa các chỗ nhắc tên. Trước đó `supabase db push` coi ba tệp là chưa chạy | Nhỏ |
 | 4 | Lượt bị từ chối vẫn để lại dòng rác trong `feedback_rate` | Đã thử trên PostgreSQL tạm: 2 000 lượt bị từ chối để lại 2 000 dòng. Người gọi đổi mã thiết bị liên tục thì hạn mức chung không chặn được phần này (dòng bị dọn sau 2 ngày) | Chỉ tạo dòng khi phiếu được nhận, như mục 3.2 | Nhỏ |
 | 5 | Không ai được báo khi góp ý lỗi hoặc đầy hạn mức | Hàm chỉ ghi `global_80`, `global_full` vào nhật ký | Thêm `GET /api/health`; dùng dịch vụ gọi thử định kỳ và gửi email khi lỗi | Vừa |
-| 6 | **Đã làm 28/12/2026**, có tác dụng khi gộp vào `main`. Góp ý ghi sai phiên bản | Trang đang chạy bản 139 nhưng cấu hình gửi đi là `138-web` | Số phiên bản nay chỉ ghi ở `plat/dich/congty.json`, bản web tự lấy và thêm đuôi `-web` | Nhỏ |
+| 6 | **Đã làm 28/12/2026.** Góp ý ghi sai phiên bản | Trang đang chạy bản 139 nhưng cấu hình gửi đi là `138-web` | Số phiên bản nay chỉ ghi ở `plat/dich/congty.json`, bản web tự lấy và thêm đuôi `-web` | Nhỏ |
 
 Gói Free còn tự tạm dừng dự án khi ít hoạt động trong 7 ngày ([tài liệu Supabase](https://supabase.com/docs/guides/platform/free-project-pausing)). Lượt gọi thử định kỳ ở mục 5 có truy vấn CSDL nên cũng tạo hoạt động; nếu trang dùng chính thức lâu dài trên Supabase thì nên lên gói trả phí.
 
@@ -200,7 +200,7 @@ An Yênnn chốt ngày 28/12/2026: Admin quản lý nội dung và góp ý; Staf
 
 | Bước | Việc | Xong khi |
 |---|---|---|
-| 1 | Mục 2, 3, 6 (đã làm; còn gộp vào `main`) | Triển khai lại hàm mà Góp ý vẫn chạy; phiếu ghi đúng phiên bản |
+| 1 | Mục 2, 3, 6 (đã làm, đã lên trang 28/12/2026) | Triển khai lại hàm mà Góp ý vẫn chạy; phiếu ghi đúng phiên bản |
 | 2 | Mục 4, 10, 11 | Lượt bị từ chối không thêm dòng |
 | 3 | Mục 7, 8 | Bản lỗi không gộp được vào `main`; trang không còn gọi thẳng Supabase |
 | 4 | IT trả lời đặc tả mục 9.9; dựng Cloudflare, Nginx (cách A) | `kiem_tra.sh` báo đạt mọi mục |
