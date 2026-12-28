@@ -4,16 +4,16 @@ Theo đặc tả [SPEC-TACH-LOP.md](SPEC-TACH-LOP.md). Số trong ngoặc là m�
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 16:08 ngày 28/12/2026. Đã xong **7 / 65 việc**.
+Cập nhật 16:38 ngày 28/12/2026. Đã xong **8 / 65 việc**.
 
-- 🟨 **AI đang làm:** chưa có việc nào
-- **Chờ An Yênnn:** **0.5** Duyệt bảng Excel đối chiếu mô phỏng với chương trình
-- **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
+- 🟨 **AI đang làm:** **0.9** Chép nguyên văn yêu cầu cần đạt cho 40 bài đúng ý nhưng chưa đúng câu, chép đủ 16 bài đang rút gọn (13.1, 5); **0.10** Sửa 14 lỗi nội dung và thuật ngữ (13.2)
+- **Chờ An Yênnn:** không có
+- **AI làm được tiếp ngay:** **0.7** Sửa 7 bài sai lớp hoặc sai yêu cầu cần đạt (13.1, 5); **0.8** Sửa 28 bài có ý ngoài chương trình (13.1, 5); **0.14** Ghi “mở rộng” cho phần ngoài yêu cầu cần đạt của 24 bài; 2 bài hình khai triển chỉ bỏ khỏi câu yêu cầu (13.3)
 - 🟥 **Kẹt:** không có
 
 | Đợt | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
 |---|---|--:|--:|--:|--:|--:|---|
-| 0 | Duyệt đặc tả, sửa theo chương trình | 6 | 0 | 7 | 1 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟦⬜⬜⬜⬜⬜⬜ |
+| 0 | Duyệt đặc tả, sửa theo chương trình | 3 | 2 | 8 | 1 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟨🟨🟦⬜⬜⬜ |
 | 1 | Khung tách bài và ba chủ đề mẫu | 9 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
 | 2 | Mười lăm bài Vật lí, Hóa học, Sinh học | 17 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
 | 3 | Mendel, Bướm bạch dương và mười hai bài Toán | 16 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
@@ -39,12 +39,12 @@ Cập nhật 16:08 ngày 28/12/2026. Đã xong **7 / 65 việc**.
 | 🟩 | 0.2 | Cập nhật đặc tả: không có nút mở bài cùng chủ đề ở lớp khác (6, 9) | Đặc tả không còn nút hay dòng dẫn này | AI | 0.1 | 28/12/2026. Theo yêu cầu của An Yênnn |
 | 🟩 | 0.3 | Lập bảng việc | Có bảng việc và trang xem | AI | 0.1 | 28/12/2026 |
 | 🟩 | 0.4 | Duyệt đặc tả và năm điểm Q1 – Q5 (2) | An Yênnn trả lời | An Yênnn | 0.2 | 28/12/2026. An Yênnn duyệt Q1 – Q5 theo cột Đề xuất |
-| ⬜ | 0.5 | Duyệt bảng Excel đối chiếu mô phỏng với chương trình | An Yênnn trả lời | An Yênnn | 0.12 | |
+| 🟩 | 0.5 | Duyệt bảng Excel đối chiếu mô phỏng với chương trình | An Yênnn trả lời | An Yênnn | 0.12 | 28/12/2026. An Yênnn gửi lại bảng đã kiểm tra, duyệt hai đề xuất và cho sửa đợt 0 |
 | 🟩 | 0.6 | Đọc lại các câu yêu cầu cần đạt bị chen chữ hoặc bị cắt | Từng câu khớp nghĩa với đoạn văn trong References | AI | 0.1 | 28/12/2026. Sửa 9 câu bị cắt trong đặc tả (bài 59, 65, 67, 71, 72, 82, 89, 90). References không có PDF của năm môn này; 21 câu ghép lại có dấu (*) trong bảng Excel để An Yênnn so |
 | ⬜ | 0.7 | Sửa 7 bài sai lớp hoặc sai yêu cầu cần đạt (13.1, 5) | Khớp tệp chương trình trong References | AI | 0.5 |  |
 | ⬜ | 0.8 | Sửa 28 bài có ý ngoài chương trình (13.1, 5) | Khớp tệp chương trình trong References | AI | 0.5 |  |
-| ⬜ | 0.9 | Chép nguyên văn yêu cầu cần đạt cho 40 bài đúng ý nhưng chưa đúng câu, chép đủ 16 bài đang rút gọn (13.1, 5) | So tự động khớp với tệp chương trình | AI | 0.5 |  |
-| ⬜ | 0.10 | Sửa 14 lỗi nội dung và thuật ngữ (13.2) | Không còn lỗi nào ở mục 13.2 | AI | 0.5 |  |
+| 🟨 | 0.9 | Chép nguyên văn yêu cầu cần đạt cho 40 bài đúng ý nhưng chưa đúng câu, chép đủ 16 bài đang rút gọn (13.1, 5) | So tự động khớp với tệp chương trình | AI | 0.5 |  |
+| 🟨 | 0.10 | Sửa 14 lỗi nội dung và thuật ngữ (13.2) | Không còn lỗi nào ở mục 13.2 | AI | 0.5 |  |
 | ⬜ | 0.11 | Kiểm thử đợt 0 | Các bộ kiểm thử Mô phỏng đạt | AI | 0.7, 0.8, 0.9, 0.10, 0.14 |  |
 | 🟩 | 0.12 | Cập nhật bảng Excel đối chiếu theo 132 bài sau khi tách | Đủ 132 dòng, mỗi dòng một lớp, câu chương trình khớp References | AI | 0.4 | 28/12/2026. Tệp doi-chieu-mo-phong-132-bai.xlsx |
 | 🟩 | 0.13 | Bổ sung mục 13 vào đặc tả: 59 bài giữ nguyên, 14 lỗi nội dung, phần ngoài yêu cầu cần đạt | Mọi lỗi trong bảng Excel đều có trong đặc tả | AI | 0.12 | 28/12/2026. Theo yêu cầu của An Yênnn |
