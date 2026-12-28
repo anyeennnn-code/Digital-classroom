@@ -201,10 +201,10 @@ Hiện chưa có người dùng nên chưa điểm nào gây thiệt hại thậ
 
 ## 3.3. Góp ý, video ngừng hoặc mất dữ liệu mà không ai biết
 
-- **Dễ hỏng vì:** Supabase gói miễn phí có thể tự tạm dừng khi ít hoạt động; chưa có lịch sao lưu; không có cảnh báo tự động; triển khai lại hàm thiếu cấu hình thì mọi phiếu bị từ chối.
+- **Dễ hỏng vì:** Supabase gói miễn phí có thể tự tạm dừng khi ít hoạt động; chưa có lịch sao lưu; không có cảnh báo tự động; triển khai lại hàm mà bỏ qua `supabase/config.toml` thì mọi phiếu bị từ chối.
 - **Dấu hiệu:** thư viện video báo chưa tải được; nhiều ngày không có góp ý mới.
 - **Xử lý ngay:** vào Supabase bật lại dự án, xem nhật ký hàm `feedback`. Phiếu gửi lỗi vì mất mạng hoặc máy chủ hỏng vẫn chờ trên máy người dùng.
-- **Phòng ngừa:** trước khi mở, đặt lịch sao lưu hằng tuần, thêm `/api/health` và cảnh báo email, đưa cấu hình hàm vào repo (`BACKEND.md` mục 3).
+- **Phòng ngừa:** trước khi mở, đặt lịch sao lưu hằng tuần, thêm `/api/health` và cảnh báo email (`BACKEND.md` mục 3).
 
 ## 3.4. Đổi tên miền làm đứt cổng giả lập và chặn góp ý
 

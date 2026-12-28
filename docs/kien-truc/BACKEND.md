@@ -93,16 +93,16 @@ Cấu hình còn trống tên miền, đơn vị vận hành, đầu mối liên
 
 ## 3. Đề xuất chỉnh sửa
 
-Tất cả là đề xuất, **chưa áp dụng**. Công sức: Nhỏ = dưới nửa ngày; Vừa = 1–3 ngày; Lớn = hơn 1 tuần (ước lượng thô).
+Tất cả là đề xuất, **chưa áp dụng**, trừ mục ghi “Đã làm”. Công sức: Nhỏ = dưới nửa ngày; Vừa = 1–3 ngày; Lớn = hơn 1 tuần (ước lượng thô).
 
 ### Nhóm 1 – Xong trước khi mở cho người dùng thật
 
-Mục 2, 3, 6 nên làm ngay vì ảnh hưởng tới mọi lần cập nhật sau. Mục 1, 4, 5 làm trước ngày mở.
+Mục 2 đã làm. Mục 3, 6 nên làm ngay vì ảnh hưởng tới mọi lần cập nhật sau. Mục 1, 4, 5 làm trước ngày mở.
 
 | # | Vấn đề | Căn cứ | Cách sửa | Công sức |
 |---|---|---|---|---|
 | 1 | Không có lịch sao lưu CSDL | Repo không có công cụ hay quy trình sao lưu; dự án ở gói Free | Hiện chưa cần vì chỉ có dữ liệu thử. Trước ngày mở: đặt lịch xuất `feedback`, `videos` mỗi tuần bằng `pg_dump`, lưu nơi riêng tư ngoài Supabase; thử khôi phục một lần | Nhỏ |
-| 2 | Triển khai lại hàm có thể làm hỏng Góp ý | Hàm đang tắt kiểm JWT, nhưng repo không có `supabase/config.toml`. Mặc định của Supabase là **bật**, khi đó mọi phiếu bị từ chối | Thêm `config.toml` như mục 3.1 | Nhỏ |
+| 2 | **Đã làm 28/12/2026.** Triển khai lại hàm có thể làm hỏng Góp ý | Hàm đang tắt kiểm JWT, nhưng trước đó repo không có `supabase/config.toml`. Mặc định của Supabase là **bật**, khi đó mọi phiếu bị từ chối | Đã thêm `supabase/config.toml` (mục 3.1) | Nhỏ |
 | 3 | Số hiệu migration trong repo khác trên CSDL | Repo: `20261209000001`, `20261209000002`, `20261222000001`. CSDL: `20261209085425`, `20261209085515`, `20261223025730` | Đổi tên ba tệp theo CSDL, sửa các chỗ nhắc tên tệp. Không sửa thì `supabase db push` coi ba tệp là chưa chạy | Nhỏ |
 | 4 | Lượt bị từ chối vẫn để lại dòng rác trong `feedback_rate` | Đã thử trên PostgreSQL tạm: 2 000 lượt bị từ chối để lại 2 000 dòng. Người gọi đổi mã thiết bị liên tục thì hạn mức chung không chặn được phần này (dòng bị dọn sau 2 ngày) | Chỉ tạo dòng khi phiếu được nhận, như mục 3.2 | Nhỏ |
 | 5 | Không ai được báo khi góp ý lỗi hoặc đầy hạn mức | Hàm chỉ ghi `global_80`, `global_full` vào nhật ký | Thêm `GET /api/health`; dùng dịch vụ gọi thử định kỳ và gửi email khi lỗi | Vừa |
@@ -200,7 +200,7 @@ An Yênnn chốt ngày 28/12/2026: Admin quản lý nội dung và góp ý; Staf
 
 | Bước | Việc | Xong khi |
 |---|---|---|
-| 1 | Mục 2, 3, 6 | Triển khai lại hàm mà Góp ý vẫn chạy; phiếu ghi đúng phiên bản |
+| 1 | Mục 2 (đã làm), 3, 6 | Triển khai lại hàm mà Góp ý vẫn chạy; phiếu ghi đúng phiên bản |
 | 2 | Mục 4, 10, 11 | Lượt bị từ chối không thêm dòng |
 | 3 | Mục 7, 8 | Bản lỗi không gộp được vào `main`; trang không còn gọi thẳng Supabase |
 | 4 | IT trả lời đặc tả mục 9.9; dựng Cloudflare, Nginx (cách A) | `kiem_tra.sh` báo đạt mọi mục |
