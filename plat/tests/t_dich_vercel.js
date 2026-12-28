@@ -4,6 +4,7 @@
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs'); const http = require('http');
 const results = []; const check = (n, ok, d = '') => { results.push(ok); console.log(`${ok ? '✔' : '✘'} ${n}${d && !ok ? ' — ' + d : ''}`); };
 const D = path.resolve('dist_vercel'); const CFG = JSON.parse(fs.readFileSync('dich/vercel.json', 'utf8'));
+const VER = JSON.parse(fs.readFileSync('dich/congty.json', 'utf8')).version + '-web'; // một nguồn số phiên bản cho cả hai bản
 const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/json' };
 (async () => {
   // tệp
@@ -75,7 +76,7 @@ const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css
   await p.click('[data-role="gv"]'); await p.selectOption('#fbGrade', 'thpt');
   await p.click('.fb-item.open [data-star="5"]'); await p.click('.fb-item.open [data-type="khen"]'); await p.click('#fbSend'); await p.waitForTimeout(500);
   const f = fb.reqs[0] || {};
-  check('Góp ý gửi tới /api/feedback cùng nguồn, app_version của bản web', fb.reqs.length === 1 && f.role === 'gv' && f.grade === 'thpt' && f.app_version === CFG.version && f.items[0].stars === 5, JSON.stringify(f));
+  check('Góp ý gửi tới /api/feedback cùng nguồn, app_version của bản web', fb.reqs.length === 1 && f.role === 'gv' && f.grade === 'thpt' && f.app_version === VER && f.items[0].stars === 5, JSON.stringify(f));
 
   // Quyền riêng tư, giả lập máy tính
   const pr = await (await b.newPage()).goto(BASE + 'rieng-tu.html'); check('Trang quyền riêng tư mở được', pr.status() === 200);

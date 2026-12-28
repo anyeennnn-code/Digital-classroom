@@ -6,7 +6,7 @@
 //   sudo -u postgres /usr/lib/postgresql/16/bin/initdb -D <data> -A trust -U postgres
 //   pg_ctl -D <data> -o "-k <sock> -p 54329 -c max_connections=300 -c lock_timeout=5000" start
 //   createdb bm2; psql -d bm2 -c "create role anon nologin" -c "create role authenticated nologin" -c "create role service_role nologin"
-//   # áp migration 20261209000001 (bỏ 3 dòng pg_cron) rồi 20261222000001
+//   # áp migration 20261209085425 (bỏ 3 dòng pg_cron) rồi 20261223025730
 //   npm install pg   (hoặc đặt NODE_PATH tới node_modules có pg)
 // Kết nối lấy từ biến môi trường chuẩn của libpq (PGHOST, PGPORT, PGUSER, PGDATABASE) hoặc BM2_URL.
 // Chạy:  PGHOST=<sock> PGPORT=54329 PGUSER=postgres PGDATABASE=bm2 node plat/tests/t_gopy_han_muc.mjs
