@@ -101,6 +101,7 @@ GOC=dist của bản cũ node tests/t_dulieu.js   # cần --moi. Sổ, đề, b�
 MATHJAX_FILE=… JSXGRAPH_FILE=… node tools/chup_huong_dan.js [ảnh]   # cần --moi. Chụp lại ảnh docs/huong-dan/img; node tools/gen_hinh_so.js: hình sổ thí nghiệm của Trang chủ
 node tests/t_xuat_khongdoi.js     # cần --moi và MATHJAX_FILE. Tệp xuất ra (PDF, Word của Soạn đề; PNG, PDF của NoteMath; KHBD; báo cáo) giống từng byte ở hai giao diện; GOC=dist của bản cũ thì so thêm với bản đó
 node tests/t_stem_moi.js [mục]    # cần --moi. STEM giao diện mới: 52 đề tài, thêm bớt ngay – mở lại về bài gốc, tự thiết kế, TT86, Dự án mẫu, 66 câu Mục đích, qua lại Thí nghiệm ảo, kết quả 52 bài như bản cũ, English, 390 – 1920 px, tắt cờ
+node tools/gen_may_tinh.js        # cần build. Chụp lại hình máy tính trên Trang chủ (hình đầu trang, thẻ Giả lập máy tính, Bước 2; sáng và tối) từ hai bản giả lập; chạy lại mỗi khi đồng bộ bản giả lập có đổi vỏ máy
 node tools/gen_the_bai.js [stem|mo-phong]         # cần --moi. Chụp lại ảnh thẻ bài (thêm bài hoặc đổi hình vẽ thì chạy lại, rồi dựng lại)
 python3 build.py --only ly       # dist/m_ly.html: chỉ module ly + module nó cần (sửa lỗi riêng); --only all cho mọi module
 python3 build.py --iso           # dist/w_<id>.html: mỗi trang có một module bị chèn lỗi

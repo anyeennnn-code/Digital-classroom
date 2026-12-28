@@ -2,8 +2,8 @@
    Chữ trên trang theo bảng An Yênnn duyệt 25/12/2026 (mục 5b.2, 5b.3). Số bài đếm từ dữ liệu của phân hệ, không gõ tay.
    Phân hệ tắt hoặc lỗi: thẻ, vùng bấm của phân hệ đó không dựng; nhóm không còn thẻ thì bỏ cả nhóm. */
 if(GD.on) (function(){
-const calm=GD.GL.calm, V=$('#v-trang-chu'), KHONG_TOI={b2:1}; /* màn hình máy tính ở bước 2 dùng chung một bản */
-const anh=k=>'trang-chu/'+k+(GD.toi()&&!KHONG_TOI[k]?'-toi':'')+'.webp';
+const calm=GD.GL.calm, V=$('#v-trang-chu');
+const anh=k=>'trang-chu/'+k+(GD.toi()?'-toi':'')+'.webp';
 /* phân hệ còn dùng được: có vùng hiển thị và module chính đã chạy xong */
 const CHINH={'notemath':'notemath','soan-de':'de_editor','video':'video','toan':'toanpad','may-tinh':'calc','thi-nghiem':'thinghiem','stem':'stem','mo-phong':'mophonghientuong','phan-tu':'phantu'};
 const con=v=>!!$('#v-'+v)&&!!window.__MOD[CHINH[v]];
