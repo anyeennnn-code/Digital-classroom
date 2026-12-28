@@ -1,6 +1,6 @@
 # Spec: Kiến thức, yêu cầu cần đạt, phần Mở rộng và các lỗi còn lại của Thí nghiệm STEM
 
-Ngày soạn: 28/12/2026. Trạng thái: **phần đầu An Yênnn duyệt ngày 28/12/2026; C5 – C7 và các mức chấm đã chốt; C8 – C12 chờ chốt; chưa thực hiện**. Tiến độ: [ROADMAP.md](ROADMAP.md).
+Ngày soạn: 28/12/2026. Trạng thái: **phần đầu An Yênnn duyệt ngày 28/12/2026; C1 – C12 và các mức chấm đã chốt; chưa thực hiện**. Tiến độ: [ROADMAP.md](ROADMAP.md).
 
 Bổ sung 28/12/2026 theo yêu cầu của An Yênnn: mỗi bài có mục **Kiến thức** liệt kê đủ các môn được dùng, không tách môn chính và môn liên quan (mục 4.1, Phụ lục 1 và 2).
 
@@ -8,9 +8,9 @@ Bổ sung lần 2, 28/12/2026: An Yênnn yêu cầu đưa hết các lỗi chưa
 
 Bổ sung lần 3, 28/12/2026, theo hai tệp Excel An Yênnn gửi lại:
 
-- Tệp nội dung đợt 2: An Yênnn đã duyệt 44/52 câu Mục đích, 136/153 gợi ý và cả 11 mức chấm. 8 câu Mục đích và 17 gợi ý ghi “Sửa” là bản nháp do AI ghi, còn chờ duyệt.
-- Tệp tỉ lệ ngoài chương trình: có thêm đánh giá 52 bài theo ba tiêu chí (trục cốt lõi, an toàn, phù hợp lứa tuổi). Phần này cũng là bản nháp do AI ghi, cột Duyệt còn trống.
-- Nội dung đã duyệt thì ghi vào spec như đã chốt. Bản nháp thì em kiểm tra lại, đưa vào spec dưới dạng đề xuất và xếp vào C8 – C12.
+- Tệp nội dung đợt 2: An Yênnn đã duyệt 44/52 câu Mục đích, 136/153 gợi ý và cả 11 mức chấm. 8 câu Mục đích và 17 gợi ý ghi “Sửa” là bản nháp do AI ghi.
+- Tệp tỉ lệ ngoài chương trình: có thêm đánh giá 52 bài theo ba tiêu chí (trục cốt lõi, an toàn, phù hợp lứa tuổi). Phần này cũng là bản nháp do AI ghi.
+- Nội dung đã duyệt thì ghi vào spec như đã chốt. Bản nháp thì em kiểm tra lại, đưa vào spec dưới dạng đề xuất C8 – C12. An Yênnn chốt cả năm điểm theo phương án đề xuất ngày 28/12/2026.
 
 Nhánh làm việc đang có đợt 1 và đợt 2 của Thí nghiệm STEM, chưa phát hành.
 
@@ -49,7 +49,7 @@ An Yênnn đã chọn **phương án đề xuất** ở cả 4 điểm (28/12/20
 | – | 27 – 30. Robot | Giữ thời gian đáp ứng 0,15 giây; ghi rõ là giá trị giả định của mô hình. |
 | – | 35. Trạm quan trắc không khí | Giữ ngưỡng 50 µg/m³. |
 
-**Còn chờ An Yênnn chốt**
+**C8 – C12**: An Yênnn chọn **phương án đề xuất** ở cả 5 điểm (28/12/2026).
 
 | Số | Câu hỏi | Phương án đề xuất | Phương án khác |
 |---|---|---|---|
@@ -70,7 +70,7 @@ An Yênnn đã chọn **phương án đề xuất** ở cả 4 điểm (28/12/20
 | Bản tiếng Anh cho phần chữ mới của đợt này. | Thêm bài mới ngoài 52 bài. |
 | Sửa 16 lỗi còn lại của đợt kiểm tra 26/12/2026 (mục 4.6 – 4.8). | |
 | Sửa các điểm nội dung phát hiện sau đó (mục 4.7). | |
-| Sửa câu Mục đích, gợi ý (4.9), thêm ô An toàn (4.10), thu gọn thêm 11 bài (4.4b), nếu An Yênnn chốt C10 – C12. | |
+| Sửa câu Mục đích, gợi ý (4.9), thêm ô An toàn (4.10), thu gọn thêm 11 bài (4.4b). | |
 | Gộp thay đổi mới của nhánh chính vào nhánh STEM. | Phát hành lên trang chính. Việc này cần An Yênnn đồng ý riêng. |
 
 ## 4. Yêu cầu chi tiết
@@ -126,7 +126,7 @@ Sau khi thu gọn, phần ngoài chương trình trong nội dung chính còn: b
 
 *Hình 2. Bài 19, Cầu que kem chịu tải. Trái: hiện nay. Phải: bản minh họa, Phần mở rộng đang mở.*
 
-### 4.4b. Thu gọn thêm 11 bài THCS (chờ chốt C12)
+### 4.4b. Thu gọn thêm 11 bài THCS
 
 Cùng cách làm với mục 4.4. Em đã mở từng bài để xác nhận phần khó đang hiện trên trang.
 
@@ -203,9 +203,9 @@ Việc này không chặn phát hành. Có thông tin thì làm.
 Hai việc trước đây nằm ở mục này nay đã có hướng:
 
 - **N8**, ngưỡng bụi PM2,5 của bài 35: An Yênnn chọn giữ 50 µg/m³ nên không phải sửa. Trang không ghi đây là mức của quy chuẩn, vì em chưa xem được văn bản gốc của QCVN 05:2023/BTNMT; kết quả tra cứu cho thấy có thể quy định 45 µg/m³ từ 01/01/2026.
-- **L19**, dịch tiếng Anh câu Mục đích, gợi ý và kết quả sau khi chạy: nội dung đã duyệt phần lớn, nên chuyển vào Bước 6, làm sau khi chốt C10.
+- **L19**, dịch tiếng Anh câu Mục đích, gợi ý và kết quả sau khi chạy: nội dung đã duyệt, nên chuyển vào Bước 6.
 
-### 4.9. Câu Mục đích và gợi ý (chờ chốt C10)
+### 4.9. Câu Mục đích và gợi ý
 
 44 câu Mục đích và 136 gợi ý đã duyệt giữ nguyên như trên trang. Các câu dưới đây lấy từ bản nháp trong tệp Excel, em đã kiểm tra số liệu.
 
@@ -253,7 +253,7 @@ Hai việc trước đây nằm ở mục này nay đã có hướng:
 | 35 | “Đổi ngưỡng cảnh báo thành 60 µg/m³ rồi chạy. Còi có kêu vào đúng hai lúc bụi cao nhất trong ngày không?” | Còi bật 2 lần, kêu 5,6 giờ. |
 | 38 | “Đổi trục hoành thành nhiệt độ, trục tung thành độ ẩm đất rồi chạy. Hệ số r nói lên điều gì, có chắc nhiệt độ là nguyên nhân không?” | r = −0,519. |
 
-### 4.10. Ô An toàn khi làm thật (chờ chốt C11)
+### 4.10. Ô An toàn khi làm thật
 
 - Bài trên trang là mô phỏng, nhưng học sinh có thể làm sản phẩm thật theo bài. Ô này nhắc việc cần làm khi đó.
 - Đặt ở cột phải, dưới khung Thử thay đổi, tối đa ba câu ngắn. Nội dung 47 bài ở Phụ lục 3.
@@ -267,9 +267,9 @@ Hai việc trước đây nằm ở mục này nay đã có hướng:
 |---|---|---|
 | 1 | Gộp nhánh chính vào nhánh STEM. Hiện có 6 tệp xung đột. Nhánh chính đã tới phiên bản 139 nên hai đợt STEM (đang ghi 135, 136) phải đánh số lại. | Dựng được trang; mọi thay đổi mới của nhánh chính còn đủ. |
 | 2 | Đưa mục Kiến thức, yêu cầu cần đạt, dòng Mở rộng của 52 bài vào trang. | Đủ 52 bài, khớp Phụ lục. |
-| 3 | Thu gọn phần khó ở 5 bài THCS; thêm 11 bài ở mục 4.4b nếu chốt C12. | Kết luận Đạt / Chưa đạt của 52 bài giống trước khi sửa. |
+| 3 | Thu gọn phần khó ở 5 bài THCS; thêm 11 bài ở mục 4.4b. | Kết luận Đạt / Chưa đạt của 52 bài giống trước khi sửa. |
 | 4 | So kết luận với bản trước, rồi sửa 10 lỗi giao diện (mục 4.6). | Từng lỗi thử lại không còn. |
-| 5 | Sửa 14 lỗi nội dung và cách chấm (mục 4.7). L12 và N3 làm sau khi chốt C8, C9. Sau đó sửa câu Mục đích, gợi ý (4.9) và thêm ô An toàn (4.10). | Số trên trang khớp phép tính; gợi ý liên quan còn đúng. |
+| 5 | Sửa 14 lỗi nội dung và cách chấm (mục 4.7). Sau đó sửa câu Mục đích, gợi ý (4.9) và thêm ô An toàn (4.10). | Số trên trang khớp phép tính; gợi ý liên quan còn đúng. |
 | 6 | Dịch tiếng Anh phần chữ mới. | Không còn chữ tiếng Việt trong các phần này. |
 | 7 | Kiểm thử theo mục 6, sửa lỗi nếu có. | Đạt các tiêu chí ở mục 6. |
 | 8 | Gửi ảnh chụp để An Yênnn xem. | An Yênnn đồng ý thì mới phát hành. |
@@ -405,7 +405,7 @@ Các môn trong bảng này do Claude bổ sung khi rà lại, chưa có trong t
 | Vật lí 10 | tốc độ quay | 24, 51 | Vận dụng được khái niệm tốc độ góc. (dòng 161) |
 | Vật lí 10 | tốc độ | 28, 30 | Lập luận để rút ra được công thức tính tốc độ trung bình, định nghĩa được tốc độ theo một phương. (dòng 135) |
 
-## Phụ lục 3. Nội dung ô An toàn khi làm thật (chờ chốt C11)
+## Phụ lục 3. Nội dung ô An toàn khi làm thật
 
 Lấy từ bản nháp trong tệp Excel, em viết gọn lại để hiện trên trang. Giáo viên cần xem lại trước khi dùng.
 

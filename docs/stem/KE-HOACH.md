@@ -26,7 +26,7 @@ Môn – lớp, yêu cầu cần đạt và phần Mở rộng: [spec đã duy�
 - Khẩu trang: khe hở dưới 5 µm. Mạch phân tần: tần số cắt 2 000 – 4 000 Hz. Đèn LED 9 V: 5 – 20 mA.
 - Mộng ghép mica: khe hở 0 – 0,1 mm. Khe hở = 2·kerf − 4·lượng bù mỗi cạnh.
 - Điều kiện tối thiểu của đề bài (`DK` trong b_stem.js): cầu 1 kg, dầm 10 kg, xe dốc 10° và 20°, tời 1 kg và 2 kg.
-- Đã chốt, chưa sửa: L05, L07, L08, câu “nhiệt độ sau 3 giờ”. Còn chờ chốt: mức ngắt quá dòng của nguồn (L12). Xem [spec](SPEC-MON-LOP-MO-RONG.md) mục 2.
+- Đã chốt, chưa sửa: L05, L07, L08, câu “nhiệt độ sau 3 giờ”. Nguồn tự ngắt ở 6 A (L12), máy bơm đóng ngắt không quá 10 lần mỗi ngày. Xem [spec](SPEC-MON-LOP-MO-RONG.md) mục 2.
 
 ## Danh sách lỗi của đợt kiểm tra 26/12/2026
 

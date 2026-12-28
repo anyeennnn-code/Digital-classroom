@@ -4,16 +4,16 @@ Theo [SPEC-MON-LOP-MO-RONG.md](SPEC-MON-LOP-MO-RONG.md), An Yênnn duyệt ngày
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 17:31 ngày 28/12/2026. Đã xong **7 / 60 việc**.
+Cập nhật 18:08 ngày 28/12/2026. Đã xong **8 / 60 việc**.
 
 - 🟨 **AI đang làm:** chưa có việc nào
-- **Chờ An Yênnn:** **0.10** Chốt 5 điểm C8 – C12; **0.5** Xem lại mục Kiến thức của 52 bài
+- **Chờ An Yênnn:** **0.5** Xem lại mục Kiến thức của 52 bài
 - **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
 - 🟥 **Kẹt:** **9.1** L24: bài 6, quy chuẩn nước sạch
 
 | Bước | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
 |---|---|--:|--:|--:|--:|--:|---|
-| 0 | Chuẩn bị | 3 | 0 | 7 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜ |
+| 0 | Chuẩn bị | 2 | 0 | 8 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜ |
 | 1 | Gộp nhánh chính vào nhánh STEM | 3 | 0 | 0 | 0 | 0 | ⬜⬜⬜ |
 | 2 | Kiến thức, yêu cầu cần đạt, dòng Mở rộng (4.1 – 4.3) | 5 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜ |
 | 3 | Thu gọn phần khó ở các bài THCS (4.4, 4.4b) | 8 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜ |
@@ -47,7 +47,7 @@ Cập nhật 17:31 ngày 28/12/2026. Đã xong **7 / 60 việc**.
 | 🟩 | 0.7 | Đưa 16 lỗi còn lại và 8 điểm nội dung vào spec | Mỗi lỗi có yêu cầu sau khi sửa | AI | 0.4 | 28/12/2026. An Yênnn yêu cầu; spec mục 4.6 – 4.8 |
 | 🟩 | 0.8 | Duyệt 11 mức chấm, 44 câu Mục đích, 136 gợi ý; chốt C5 – C7 | An Yênnn trả lời | An Yênnn | 0.7 | 28/12/2026. Theo tệp Excel An Yênnn gửi |
 | 🟩 | 0.9 | Đối chiếu hai tệp Excel đã điền, cập nhật spec | Mỗi góp ý được đưa vào spec hoặc nêu lí do không đưa | AI | 0.8 | 28/12/2026. Spec mục 2, 4.4b, 4.7 – 4.10, Phụ lục 3 |
-| ⬜ | 0.10 | Chốt 5 điểm C8 – C12 | An Yênnn chọn từng điểm | An Yênnn | 0.9 | Chỉ chặn các việc ghi 0.10 ở cột Cần trước |
+| 🟩 | 0.10 | Chốt 5 điểm C8 – C12 | An Yênnn chọn từng điểm | An Yênnn | 0.9 | 28/12/2026. Theo cả 5 phương án đề xuất |
 | ⬜ | 0.5 | Xem lại mục Kiến thức của 52 bài | An Yênnn đồng ý | An Yênnn | 0.4 |  |
 | ⬜ | 0.6 | Cho phép bắt đầu làm | An Yênnn trả lời “bắt đầu” | An Yênnn | 0.5 |  |
 
