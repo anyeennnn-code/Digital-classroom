@@ -136,14 +136,15 @@ function locked(){ return S.mode==='pred'&&!S.pred; }
 
 /* chữ có gạch ngang trên (trung bình của bình phương tốc độ): dấu ghép U+0305 đổi thành gạch CSS */
 const gach=h=>h.replace(/(?:[^<>&\u0305]\u0305)+/g,m=>'<span style="text-decoration:overline">'+m.replace(/\u0305/g,'')+'</span>');
+/* tô đậm động từ đầu câu, cùng cách tách với tachYC trong labcore/lab_shell.js (module này chạy được khi không có labcore) */
+const dongTu=t=>{ const m=window.GD&&GD.on&&I18N.lang()!=='en'?/^(.{2,60}?\sđược(?: rằng)?:?)(?=\s)/.exec(t)||/^(Thực (?:hiện|hành)(?: thí nghiệm)?|Vận dụng)(?=\s)/.exec(t):null; return m?'<b>'+esc(m[1])+'</b>'+gach(esc(t.slice(m[1].length))):gach(esc(t)); };
 function z1(){ const sim=S.sim, el=$('#mpZ1');
   if(S.screen==='app'&&sim.apply){ const a=sim.apply; el.innerHTML='<p class="mp2-q">'+esc(T('Vận dụng'))+': '+esc(T(a.t))+'</p>'; return; }
-  /* L16: mỗi ý một dòng, câu trong chương trình đã có ngoặc kép thì không bọc thêm; L11: bấm tiêu đề để thu gọn, màn hẹp mở bài thì thu gọn sẵn */
-  const y1=y=>{ const t=T(y); return /[“”]/.test(t)||/^[^:]{2,20}: /.test(t)?t:'“'+t.replace(/\.$/,'')+'”.'; };
-  const km=sim.yc.k&&sim.levels.length>1?sim.yc.k.filter(k=>k[0]===LV().l).map(k=>['',k[1]]):[]; /* bài có ô Mức: chỉ hiện câu của lớp đang chọn */
-  const yk=sim.yc.k&&(km.length?km:sim.yc.k).map(k=>'<li>'+(k[0]?'<b>'+esc(T(k[0]))+'</b> ':'')+'“'+gach(esc(T(k[1]).replace(/([^.])\.$/,'$1')))+'”.</li>').join('');
+  /* khung yêu cầu cần đạt trình bày như #bdYC của Thí nghiệm ảo, STEM (labcore/lab_shell.js ycShow); L16: mỗi ý một dòng; L11: bấm tiêu đề để thu gọn, màn hẹp mở bài thì thu gọn sẵn */
+  const K0=sim.yc.k||sim.yc.y.map(y=>['',y]), km=sim.levels.length>1?K0.filter(k=>k[0]===LV().l).map(k=>['',k[1]]):[]; /* bài có ô Mức: chỉ hiện câu của lớp đang chọn */
+  const li=(km.length?km:K0).map(k=>{ const t=T(k[1]); return '<li>'+(k[0]?'<span class="yc-l">'+esc(T(k[0]))+'</span> ':'')+dongTu(t)+'</li>'; }).join('');
   const c=sim.yc.c?T(km.length?LV().l+' – '+sim.yc.c.split(' – ').pop():sim.yc.c).replace(/ \(([^()]+)\)$/,(m,a)=>' · '+a.charAt(0).toUpperCase()+a.slice(1)):'';
-  el.innerHTML='<p class="mp2-q">'+esc(T(sim.q2&&sim.q2(S.p)||sim.q))+'</p>'+(sim.yc.y.length?'<details class="mp2-yc"'+(YCM()?' open':'')+'><summary><b>'+esc(T('Yêu cầu cần đạt'))+'</b>'+(c?' · '+esc(c):'')+'</summary>'+(sim.yc.gan?'<p class="hint">'+esc(T('Bài mở rộng. Nội dung gần nhất trong chương trình:'))+'</p>':'')+'<ul>'+(yk||sim.yc.y.map(y=>'<li>'+gach(esc(y1(y)))+'</li>').join(''))+'</ul></details>':'');
+  el.innerHTML='<p class="mp2-q">'+esc(T(sim.q2&&sim.q2(S.p)||sim.q))+'</p>'+(K0.length?'<details class="mp2-yc"'+(YCM()?' open':'')+'><summary><b class="yc-k">'+esc(T('Yêu cầu cần đạt'))+'</b><span class="yc-c">'+esc(c)+'<span class="yc-ct">'+(c?' · ':'')+esc(T('Chương trình GDPT 2018'))+'</span>'+'</span></summary>'+(sim.yc.gan?'<p class="hint">'+esc(T('Bài mở rộng. Nội dung gần nhất trong chương trình:'))+'</p>':'')+'<ul'+((km.length?km:K0).some(k=>T(k[1]).length>120)?' class="dai"':'')+'>'+li+'</ul></details>':'');
   const dt=$('details',el); if(dt) dt.addEventListener('toggle',()=>{ if(S) S.yc=dt.open; }); }
 const YCM=()=>S.yc!=null?S.yc:innerWidth>900;
 
