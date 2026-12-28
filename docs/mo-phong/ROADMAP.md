@@ -54,8 +54,8 @@ Cập nhật 16:54 ngày 28/12/2026. Đã xong **14 / 65 việc**.
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| ⬜ | 1.1 | Công tắc tính năng, mặc định tắt (8) | Tắt công tắc thì phân hệ như hiện nay | AI | 0.4, 0.11 |  |
-| ⬜ | 1.2 | Khung tạo bài theo lớp từ bài gốc, bỏ ô chọn Mức (6, 8) | Một mô hình dùng được cho nhiều lớp | AI | 1.1 |  |
+| 🟨 | 1.1 | Công tắc tính năng, mặc định tắt (8) | Tắt công tắc thì phân hệ như hiện nay | AI | 0.4, 0.11 |  |
+| 🟨 | 1.2 | Khung tạo bài theo lớp từ bài gốc, bỏ ô chọn Mức (6, 8) | Một mô hình dùng được cho nhiều lớp | AI | 1.1 |  |
 | ⬜ | 1.3 | Môn KHTN với bốn chủ đề, bộ lọc Môn và Lớp (6) | Lọc lớp nào chỉ ra bài lớp đó | AI | 1.2 | Theo Q1 |
 | ⬜ | 1.4 | Mở bài đã lưu, địa chỉ cũ, hình NoteMath (7) | Dữ liệu cũ mở đúng khi bật và khi tắt công tắc | AI | 1.2 |  |
 | ⬜ | 1.5 | Bài 68. Sự chuyển thể: đun nóng nước đá đến khi sôi → KHTN 6, Vật lí 12 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.2 | Làm thêm: KHTN 6 – Viết lại câu giải thích không dùng từ phân tử, thế năng. |
