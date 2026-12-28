@@ -4,16 +4,16 @@ Theo đặc tả [SPEC-TACH-LOP.md](SPEC-TACH-LOP.md). Số trong ngoặc là m�
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 15:53 ngày 28/12/2026. Đã xong **4 / 63 việc**.
+Cập nhật 15:59 ngày 28/12/2026. Đã xong **6 / 63 việc**.
 
-- 🟨 **AI đang làm:** **0.6** Đọc lại 9 câu yêu cầu cần đạt bị chen chữ trong tệp PDF (bài 67, 75, 82, 84, 89); **0.12** Cập nhật bảng Excel đối chiếu theo 132 bài sau khi tách
-- **Chờ An Yênnn:** không có
+- 🟨 **AI đang làm:** chưa có việc nào
+- **Chờ An Yênnn:** **0.5** Duyệt bảng Excel đối chiếu mô phỏng với chương trình
 - **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
 - 🟥 **Kẹt:** không có
 
 | Đợt | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
 |---|---|--:|--:|--:|--:|--:|---|
-| 0 | Duyệt đặc tả, sửa theo chương trình | 6 | 2 | 4 | 0 | 0 | 🟩🟩🟩🟩🟨🟨⬜⬜⬜⬜⬜⬜ |
+| 0 | Duyệt đặc tả, sửa theo chương trình | 6 | 0 | 6 | 0 | 0 | 🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜ |
 | 1 | Khung tách bài và ba chủ đề mẫu | 9 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
 | 2 | Mười lăm bài Vật lí, Hóa học, Sinh học | 17 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
 | 3 | Mendel, Bướm bạch dương và mười hai bài Toán | 16 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
@@ -39,7 +39,7 @@ Cập nhật 15:53 ngày 28/12/2026. Đã xong **4 / 63 việc**.
 | 🟩 | 0.2 | Cập nhật đặc tả: không có nút mở bài cùng chủ đề ở lớp khác (6, 9) | Đặc tả không còn nút hay dòng dẫn này | AI | 0.1 | 28/12/2026. Theo yêu cầu của An Yênnn |
 | 🟩 | 0.3 | Lập bảng việc | Có bảng việc và trang xem | AI | 0.1 | 28/12/2026 |
 | 🟩 | 0.4 | Duyệt đặc tả và năm điểm Q1 – Q5 (2) | An Yênnn trả lời | An Yênnn | 0.2 | 28/12/2026. An Yênnn duyệt Q1 – Q5 theo cột Đề xuất |
-| 🟩 | 0.12 | Cập nhật bảng Excel đối chiếu theo 132 bài sau khi tách | Đủ 132 dòng, mỗi dòng một lớp, câu chương trình khớp References | AI | 0.4 | 28/12/2026. Tệp doi-chieu-mo-phong-132-bai.xlsx |
+| ⬜ | 0.5 | Duyệt bảng Excel đối chiếu mô phỏng với chương trình | An Yênnn trả lời | An Yênnn | 0.12 | |
 | 🟩 | 0.6 | Đọc lại các câu yêu cầu cần đạt bị chen chữ hoặc bị cắt | Từng câu khớp nghĩa với đoạn văn trong References | AI | 0.1 | 28/12/2026. Sửa 9 câu bị cắt trong đặc tả (bài 59, 65, 67, 71, 72, 82, 89, 90). References không có PDF của năm môn này; 21 câu ghép lại có dấu (*) trong bảng Excel để An Yênnn so |
 | ⬜ | 0.7 | Sửa 7 bài sai lớp hoặc sai yêu cầu cần đạt | Khớp tệp chương trình trong References | AI | 0.5 |  |
 | ⬜ | 0.8 | Sửa 28 bài có ý ngoài chương trình | Khớp tệp chương trình trong References | AI | 0.5 |  |
