@@ -4,7 +4,7 @@ Chạy: python3 plat/tools/roadmap.py [stem] [--kiem]   (không ghi tên: bảng
 import datetime, html, os, re, sys
 
 BANG = {'giao-dien': ('Bảng việc: giao diện mới EduHub', 'Theo kế hoạch 7 đợt đã chốt trong SPEC.'),
-        'stem': ('Bảng việc: Thí nghiệm STEM', 'Môn – lớp, yêu cầu cần đạt và phần Mở rộng, theo spec An Yênnn duyệt ngày 28/12/2026.')}
+        'stem': ('Bảng việc: Thí nghiệm STEM', 'Môn chính, môn liên quan, yêu cầu cần đạt và phần Mở rộng, theo spec An Yênnn duyệt ngày 28/12/2026.')}
 TEN = next((a for a in sys.argv[1:] if not a.startswith('-')), 'giao-dien')
 if TEN not in BANG:
     sys.exit('Không có bảng việc ' + TEN + '. Chọn: ' + ', '.join(BANG))
