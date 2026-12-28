@@ -1,6 +1,6 @@
 # Spec: Môn – lớp, yêu cầu cần đạt và phần Mở rộng của Thí nghiệm STEM
 
-Ngày soạn: 28/12/2026. Trạng thái: **chờ An Yênnn duyệt**, chưa sửa gì trên trang. Nhánh làm việc đang có đợt 1 và đợt 2 của Thí nghiệm STEM, chưa phát hành.
+Ngày soạn: 28/12/2026. Trạng thái: **An Yênnn duyệt ngày 28/12/2026, chưa thực hiện**. Tiến độ: [ROADMAP.md](ROADMAP.md). Nhánh làm việc đang có đợt 1 và đợt 2 của Thí nghiệm STEM, chưa phát hành.
 
 ## 1. Mục tiêu
 
@@ -8,9 +8,9 @@ Giáo viên mở một thí nghiệm STEM là biết ngay: bài thuộc môn, l�
 
 Căn cứ là kết quả đối chiếu 52 bài với 7 chương trình môn học trong thư mục References. Trong 265 ý kiến thức, 173 ý có trong chương trình, 69 ý là mở rộng, 23 ý không chương trình nào có. Không bài nào nằm ngoài chương trình 100 %.
 
-## 2. Các điểm cần An Yênnn chọn
+## 2. Các điểm An Yênnn đã chọn
 
-Các mục sau của spec viết theo phương án đề xuất. An Yênnn chọn khác thì em sửa lại spec trước khi làm.
+An Yênnn đã chọn **phương án đề xuất** ở cả 4 điểm (28/12/2026).
 
 | Số | Câu hỏi | Phương án đề xuất | Phương án khác |
 |---|---|---|---|

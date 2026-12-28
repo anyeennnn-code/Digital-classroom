@@ -18,7 +18,7 @@ Mục tiêu An Yênnn đặt ra: giáo viên và học sinh tham khảo thí ngh
 | 2 | Khung Mục đích thí nghiệm (viết lại 52 câu), Thử thay đổi (153 gợi ý), So sánh hai lần thử, Về thông số ban đầu, 20 lỗi | Đã làm trên nhánh (phiên bản 136, chưa phát hành). Nội dung 52 bài và các mức chấm chờ An Yênnn duyệt trong tệp Excel; duyệt xong mới dịch tiếng Anh cho 52 bài |
 | 3 | Tự lắp: ghi tên, mục đích, điều muốn kiểm tra (bỏ qua được, lưu cùng bài); Hoàn tác, Làm lại; xóa, đổi tên bài đã lưu; cảnh báo thiếu dây, nguồn, cảm biến | Chưa làm |
 
-Spec chờ duyệt cho môn – lớp, yêu cầu cần đạt và phần Mở rộng: [SPEC-MON-LOP-MO-RONG.md](SPEC-MON-LOP-MO-RONG.md).
+Môn – lớp, yêu cầu cần đạt và phần Mở rộng: [spec đã duyệt](SPEC-MON-LOP-MO-RONG.md), [bảng việc](ROADMAP.md).
 
 ## Mức chấm Claude Code đề xuất, chờ An Yênnn duyệt
 
