@@ -9,7 +9,8 @@ Nguồn: mã trong repo, và đối chiếu chỉ đọc với hệ thống đan
 - Backend hiện rất nhỏ: **một** hàm nhận góp ý, **ba** bảng dữ liệu, **một** việc dọn dẹp hằng ngày. Không đăng nhập, không có trang quản trị.
 - Mọi phân hệ dạy học chạy trong trình duyệt. Backend dừng thì chỉ mất Góp ý (phiếu chờ gửi lại sau) và danh sách Video.
 - Phần nhận góp ý được làm chắc: kiểm từng trường, chống gửi trùng, bốn lớp hạn mức, không lưu IP. Mã hàm đang chạy **trùng** với mã trong repo.
-- Nên sửa trước: chưa có sao lưu, chưa có cảnh báo tự động, cấu hình triển khai lệch với repo (mục 3, nhóm 1).
+- **Hệ thống chưa có người dùng; góp ý và video hiện có đều là nội dung thử** (An Yênnn xác nhận 28/12/2026). Vì vậy không có dữ liệu phải cứu hay phải chuyển, và đây là lúc rẻ nhất để đổi tên miền, cấu trúc bảng, cách triển khai.
+- Nên sửa trước: cấu hình triển khai lệch với repo. Sao lưu và cảnh báo chỉ cần xong **trước khi mở cho người dùng thật** (mục 3).
 
 ## 2. Hiện trạng
 
@@ -94,11 +95,13 @@ Cấu hình còn trống tên miền, đơn vị vận hành, đầu mối liên
 
 Tất cả là đề xuất, **chưa áp dụng**. Công sức: Nhỏ = dưới nửa ngày; Vừa = 1–3 ngày; Lớn = hơn 1 tuần (ước lượng thô).
 
-### Nhóm 1 – Nên làm ngay, trên hệ thống đang chạy
+### Nhóm 1 – Xong trước khi mở cho người dùng thật
+
+Mục 2, 3, 6 nên làm ngay vì ảnh hưởng tới mọi lần cập nhật sau. Mục 1, 4, 5 làm trước ngày mở.
 
 | # | Vấn đề | Căn cứ | Cách sửa | Công sức |
 |---|---|---|---|---|
-| 1 | Không có lịch sao lưu CSDL | Repo không có công cụ hay quy trình sao lưu; dự án ở gói Free | Mỗi tuần xuất `feedback`, `videos` bằng `pg_dump`, lưu nơi riêng tư ngoài Supabase; thử khôi phục một lần | Nhỏ |
+| 1 | Không có lịch sao lưu CSDL | Repo không có công cụ hay quy trình sao lưu; dự án ở gói Free | Hiện chưa cần vì chỉ có dữ liệu thử. Trước ngày mở: đặt lịch xuất `feedback`, `videos` mỗi tuần bằng `pg_dump`, lưu nơi riêng tư ngoài Supabase; thử khôi phục một lần | Nhỏ |
 | 2 | Triển khai lại hàm có thể làm hỏng Góp ý | Hàm đang tắt kiểm JWT, nhưng repo không có `supabase/config.toml`. Mặc định của Supabase là **bật**, khi đó mọi phiếu bị từ chối | Thêm `config.toml` như mục 3.1 | Nhỏ |
 | 3 | Số hiệu migration trong repo khác trên CSDL | Repo: `20261209000001`, `20261209000002`, `20261222000001`. CSDL: `20261209085425`, `20261209085515`, `20261223025730` | Đổi tên ba tệp theo CSDL, sửa các chỗ nhắc tên tệp. Không sửa thì `supabase db push` coi ba tệp là chưa chạy | Nhỏ |
 | 4 | Lượt bị từ chối vẫn để lại dòng rác trong `feedback_rate` | Đã thử trên PostgreSQL tạm: 2 000 lượt bị từ chối để lại 2 000 dòng. Người gọi đổi mã thiết bị liên tục thì hạn mức chung không chặn được phần này (dòng bị dọn sau 2 ngày) | Chỉ tạo dòng khi phiếu được nhận, như mục 3.2 | Nhỏ |
@@ -197,15 +200,20 @@ An Yênnn chốt ngày 28/12/2026: Admin quản lý nội dung và góp ý; Staf
 
 | Bước | Việc | Xong khi |
 |---|---|---|
-| 1 | Mục 1, 2, 3, 6 | Khôi phục thử được bản sao lưu; triển khai lại hàm mà Góp ý vẫn chạy |
-| 2 | Mục 4, 5, 10, 11 | Lượt bị từ chối không thêm dòng; tắt thử hàm thì nhận được email |
+| 1 | Mục 2, 3, 6 | Triển khai lại hàm mà Góp ý vẫn chạy; phiếu ghi đúng phiên bản |
+| 2 | Mục 4, 10, 11 | Lượt bị từ chối không thêm dòng |
 | 3 | Mục 7, 8 | Bản lỗi không gộp được vào `main`; trang không còn gọi thẳng Supabase |
 | 4 | IT trả lời đặc tả mục 9.9; dựng Cloudflare, Nginx (cách A) | `kiem_tra.sh` báo đạt mọi mục |
-| 5 | Viết dịch vụ nội dung (cách B), chuyển dữ liệu, đóng dự án Supabase | Đạt tiêu chí nghiệm thu mục 12 của đặc tả |
+| 5 | Viết dịch vụ nội dung (cách B), đóng dự án Supabase. Không phải chuyển dữ liệu nếu tới lúc đó vẫn chỉ có nội dung thử | Đạt tiêu chí nghiệm thu mục 12 của đặc tả |
+| 6 | Ngay trước ngày mở: mục 1, 5; xóa góp ý và video thử | Khôi phục thử được bản sao lưu; tắt thử hàm thì nhận được email; bảng góp ý trống |
+
+Nếu mở cho người dùng trước khi có máy chủ công ty thì làm bước 6 ngay sau bước 3.
 
 ## 6. Việc cần An Yênnn hoặc IT quyết định
 
-1. Có làm bước 1 ngay không, và lưu bản sao lưu ở đâu.
-2. Tên miền chính thức; công ty có dùng Cloudflare không.
-3. Ai viết dịch vụ nội dung: IT, hay viết trong repo này để IT duyệt.
-4. Công ty có hệ thống đăng nhập chung (SSO) không.
+1. Có làm bước 1 ngay không.
+2. Mở cho người dùng trên Vercel – Supabase trước, hay chờ máy chủ công ty. Nên chọn trước khi mở, vì đổi tên miền khi đã có người dùng thì họ không thấy bài cũ.
+3. Tên miền chính thức; công ty có dùng Cloudflare không.
+4. Ai viết dịch vụ nội dung: IT, hay viết trong repo này để IT duyệt.
+5. Công ty có hệ thống đăng nhập chung (SSO) không.
+6. Lưu bản sao lưu ở đâu (trước ngày mở).

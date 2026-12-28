@@ -7,6 +7,8 @@
 Bản sửa được: [`docs/kien-truc/kien-truc-he-thong.excalidraw`](docs/kien-truc/kien-truc-he-thong.excalidraw) (mở bằng excalidraw.com → Open). Nét liền xanh là phần **đang chạy**, nét đứt cam là phần **đề xuất, chưa triển khai**.
 
 > **Đọc trước để không hiểu nhầm.** Hôm nay hệ thống chạy trên Vercel và Supabase. Cloudflare, Nginx, dịch vụ backend riêng, trang quản trị và vai trò Staff thuộc kiến trúc đích trên máy chủ công ty. Nginx mới có cấu hình mẫu; Cloudflare chưa có cấu hình nào.
+>
+> Trang đã mở được trên mạng nhưng **chưa có người dùng**; góp ý và video hiện có đều là nội dung thử (An Yênnn xác nhận 28/12/2026).
 
 ---
 
@@ -181,14 +183,14 @@ Dữ liệu gắn với **địa chỉ trang**. Đổi tên miền thì trình d
 
 # Phần 3. Năm điểm dễ hỏng nhất
 
-Xếp theo mức thiệt hại cho người dùng.
+Hiện chưa có người dùng nên chưa điểm nào gây thiệt hại thật. Danh sách xếp theo mức thiệt hại **khi đã mở**; phần “Phòng ngừa” nên xong trước ngày đó.
 
 ## 3.1. Mất bài vì dữ liệu chỉ có trên một trình duyệt
 
 - **Dễ hỏng vì:** xóa dữ liệu duyệt web, đổi máy, máy phòng thực hành tự xóa, hoặc trang đổi tên miền. Trang chưa có nút xuất toàn bộ dữ liệu và chưa xin trình duyệt giữ dữ liệu lâu dài.
 - **Dấu hiệu:** người dùng báo “mở lại không thấy sổ, đề”.
 - **Xử lý ngay:** hỏi còn tệp đã tải về không, và có đang mở đúng máy, đúng trình duyệt, đúng địa chỉ cũ không. Máy chủ không có bản nào để khôi phục.
-- **Phòng ngừa:** làm nút **Xuất / Nhập toàn bộ dữ liệu** trước khi đổi tên miền; nhắc sao lưu; giữ địa chỉ cũ chạy song song 1–2 tháng.
+- **Phòng ngừa:** chốt tên miền chính thức **trước khi mở**, khi đó không ai bị mất bài vì đổi địa chỉ. Làm nút **Xuất / Nhập toàn bộ dữ liệu** và nhắc sao lưu. Nếu phải đổi tên miền khi đã có người dùng thì giữ địa chỉ cũ chạy song song 1–2 tháng.
 
 ## 3.2. Một lỗi ở phần dùng chung làm hỏng cả trang
 
@@ -202,7 +204,7 @@ Xếp theo mức thiệt hại cho người dùng.
 - **Dễ hỏng vì:** Supabase gói miễn phí có thể tự tạm dừng khi ít hoạt động; chưa có lịch sao lưu; không có cảnh báo tự động; triển khai lại hàm thiếu cấu hình thì mọi phiếu bị từ chối.
 - **Dấu hiệu:** thư viện video báo chưa tải được; nhiều ngày không có góp ý mới.
 - **Xử lý ngay:** vào Supabase bật lại dự án, xem nhật ký hàm `feedback`. Phiếu gửi lỗi vì mất mạng hoặc máy chủ hỏng vẫn chờ trên máy người dùng.
-- **Phòng ngừa:** sao lưu hằng tuần, thêm `/api/health` và cảnh báo email, đưa cấu hình hàm vào repo (`BACKEND.md` mục 3).
+- **Phòng ngừa:** trước khi mở, đặt lịch sao lưu hằng tuần, thêm `/api/health` và cảnh báo email, đưa cấu hình hàm vào repo (`BACKEND.md` mục 3).
 
 ## 3.4. Đổi tên miền làm đứt cổng giả lập và chặn góp ý
 
