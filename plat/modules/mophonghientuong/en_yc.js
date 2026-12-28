@@ -1,7 +1,6 @@
 /* Bản tiếng Anh của yc_ct.js (câu yêu cầu cần đạt, chủ đề) và các câu thêm ngày 28/12/2026 */
 I18N.addP([[/^Chuyên đề (Toán|Vật lí|Hóa học) ([\d.]+)$/,m=>({'Toán':'Maths','Vật lí':'Physics','Hóa học':'Chemistry'})[m[1]]+' topic '+m[2]]]);
 I18N.add({
- "Chương trình GDPT 2018":"2018 national curriculum",
  "mở rộng":"extension",
  "Mở rộng":"Extension",
  "Bài mở rộng. Nội dung gần nhất trong chương trình:":"Extension topic. Closest content in the curriculum:",
