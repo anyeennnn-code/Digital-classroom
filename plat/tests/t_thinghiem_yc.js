@@ -41,7 +41,7 @@ const check = (name, pass, detail = '') => { results.push(pass); console.log(`${
   check('Bấm Dừng: quá trình đứng yên, số liệu giữ nguyên, nút đổi thành Tiếp tục', s1 === s2 && await p.evaluate(() => BENCH.halted() && document.getElementById('bdStop').textContent === 'Tiếp tục' && !document.getElementById('bdHalted').hidden));
   await p.click('#bdStop'); await p.waitForTimeout(400);
   check('Bấm Tiếp tục: chạy tiếp', await p.evaluate(() => !BENCH.halted()) && (await snap()) !== s2);
-  await p.evaluate(() => document.querySelector('#bdSubj [data-k=hoa]').click()); await open('hoa', 'Chuẩn độ dung dịch HCl');
+  await p.evaluate(() => document.querySelector('#bdSubj [data-k=hoa]').click()); await open('hoa', 'Chuẩn độ dung dịch NaOH');
   await p.click('#bdOut button:has-text("Mở khóa nhỏ liên tục"), #bdProps button:has-text("Mở khóa nhỏ liên tục")'); await p.waitForTimeout(300);
   check('Hóa – chuẩn độ liên tục: có nút Dừng', await p.evaluate(() => !document.getElementById('bdStop').hidden));
   await p.evaluate(() => document.querySelector('#bdSubj [data-k=sinh]').click()); await open('sinh', 'nuôi cấy mô: tỉ lệ|Nuôi cấy mô: tỉ lệ');

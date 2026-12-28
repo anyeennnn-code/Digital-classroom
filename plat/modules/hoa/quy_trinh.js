@@ -39,16 +39,6 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 = Màu của lớp chất rắn bám trên đinh sắt || Colour of the solid deposited on the nail
 = Màu của dung dịch trước và sau phản ứng || Colour of the solution before and after the reaction
 = Số mol các chất còn lại (mmol): đọc ở khung kết quả || Amounts of substance remaining (mmol): read in the results panel
-# Nhiệt phân thuốc tím (điều chế oxygen)
-- Đeo kính bảo hộ || Put on safety goggles || ppe
-- Quan sát bộ dụng cụ: ống nghiệm chứa KMnO₄ rắn đặt hơi chúc miệng xuống, bộ thu khí bằng cách đẩy nước || Look at the apparatus: a tube of solid KMnO₄ tilted slightly mouth-down and a water-displacement gas collector
-- Bấm vào đèn cồn, chọn {Thắp đèn} để đun ống nghiệm || Select the burner and choose {Thắp đèn} to heat the tube || lit
-- Quan sát chất rắn và lượng khí thu được || Observe the solid and the gas collected
-- Khi đã thu được khí, đưa {Que đóm còn tàn đỏ} vào ống thu khí || Once gas has been collected, put {Que đóm còn tàn đỏ} into the gas tube || d:ember
-- Bấm vào bộ thu khí, chọn {Rút ống dẫn khí khỏi nước}, sau đó mới tắt đèn cồn || Select the gas collector and choose {Rút ống dẫn khí khỏi nước}, and only then put out the burner || a:rut
-- Viết phương trình hóa học, xác định chất oxi hóa, chất khử || Write the equation and identify the oxidising and reducing agents
-= Màu của chất rắn trước và sau khi đun || Colour of the solid before and after heating
-= Hiện tượng khi thử khí bằng que đóm, tên khí thu được || What happens to the splint, and the name of the gas
 # Tính oxi hóa của các halogen
 - Đeo kính bảo hộ || Put on safety goggles || ppe
 - Ba ống nghiệm chứa lần lượt NaBr, NaI, NaCl: nhỏ {Nước chlorine} vào ống NaBr và ống NaI || The three tubes hold NaBr, NaI and NaCl: add {Nước chlorine} to the NaBr and NaI tubes || d:Cl2w*2
@@ -225,27 +215,6 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 = Thể tích dung dịch HCl đã dùng ở mỗi lần chuẩn độ V (mL): số chỉ burette || Volume of HCl used in each titration V (mL): burette reading
 = Thể tích trung bình của ít nhất 3 lần (mL) || Average volume of at least 3 titrations (mL)
 = Nồng độ dung dịch NaOH (M) tính được || Calculated concentration of the NaOH solution (M)
-# Chuẩn độ dung dịch HCl bằng NaOH (mở rộng)
-- Đeo kính bảo hộ || Put on safety goggles || ppe
-- Bấm vào burette, chọn {Tráng burette bằng dung dịch chuẩn} || Select the burette and choose {Tráng burette bằng dung dịch chuẩn} || a:rinse
-- Chọn {Nạp dung dịch, đuổi bọt khí, chỉnh vạch 0} || Choose {Nạp dung dịch, đuổi bọt khí, chỉnh vạch 0} || a:fill
-- Nhỏ NaOH xuống bình: ban đầu {+1 mL}, gần điểm cuối dùng {+0,1 mL} rồi {+1 giọt} || Run NaOH into the flask: {+1 mL} at first, then {+0,1 mL} and {+1 giọt} near the end point || V
-- Dừng khi dung dịch vừa có màu hồng nhạt bền, bấm {Ghi số chỉ burette ở điểm cuối} || Stop at the first lasting pale pink, press {Ghi số chỉ burette ở điểm cuối} || r>=1
-- Bấm {Làm lại} và chuẩn độ ít nhất 3 lần || Press {Làm lại} and titrate at least 3 times || r>=3
-- Tính nồng độ HCl từ thể tích trung bình || Calculate the HCl concentration from the average volume
-= Thể tích dung dịch NaOH đã dùng ở mỗi lần V (mL): số chỉ burette || Volume of NaOH used each time V (mL): burette reading
-= Thể tích trung bình của ít nhất 3 lần (mL) || Average volume of at least 3 titrations (mL)
-= Nồng độ dung dịch HCl (M) tính được || Calculated concentration of the HCl solution (M)
-# Chuẩn độ acid yếu CH₃COOH (mở rộng)
-- Đeo kính bảo hộ || Put on safety goggles || ppe
-- Bấm vào burette, chọn {Tráng burette bằng dung dịch chuẩn} rồi {Nạp dung dịch, đuổi bọt khí, chỉnh vạch 0} || Select the burette, choose {Tráng burette bằng dung dịch chuẩn}, then {Nạp dung dịch, đuổi bọt khí, chỉnh vạch 0} || a:rinse&a:fill
-- Đọc pH ban đầu, bấm {+1 mL} từng lần và ghi pH sau mỗi lần || Read the initial pH, press {+1 mL} repeatedly and note the pH each time || V
-- Khi pH bắt đầu tăng nhanh, đổi sang {+0,1 mL} || When the pH starts to rise quickly, switch to {+0,1 mL} || l:+0,1 mL
-- Ghi thể tích khi chất chỉ thị đổi màu bằng {Ghi số chỉ burette ở điểm cuối}; nhỏ tiếp vài mL để có đủ đường cong || Record the volume at the colour change with {Ghi số chỉ burette ở điểm cuối}; add a few more mL to complete the curve || r>=1
-- So sánh đường cong pH với chuẩn độ acid mạnh || Compare the pH curve with that of a strong acid
-= Các cặp thể tích NaOH V (mL) và pH: burette và máy đo pH || Pairs of NaOH volume V (mL) and pH: burette and pH meter
-= pH ban đầu và pH quanh điểm tương đương || Initial pH and pH around the equivalence point
-= Thể tích NaOH khi phenolphthalein đổi màu (mL) || NaOH volume at the phenolphthalein colour change (mL)
 # Xác định hàm lượng Fe²⁺ bằng thuốc tím
 - Đeo kính bảo hộ || Put on safety goggles || ppe
 - Bấm vào burette, chọn {Tráng burette bằng dung dịch chuẩn} rồi {Nạp dung dịch, đuổi bọt khí, chỉnh vạch 0} || Select the burette, choose {Tráng burette bằng dung dịch chuẩn}, then {Nạp dung dịch, đuổi bọt khí, chỉnh vạch 0} || a:rinse&a:fill

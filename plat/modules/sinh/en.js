@@ -567,3 +567,20 @@ I18N.add({'Ngâm vào xanh methylene':'Soak in methylene blue','Rửa sạch b�
 'Hai hạt ngô chưa nhuộm. Bấm vào hai hạt rồi chọn “Ngâm vào xanh methylene”.':'The seeds are not dyed yet. Select them and choose “Soak in methylene blue”.','Hai hạt đang ngâm trong dung dịch xanh methylene. Chọn “Rửa sạch bằng nước”.':'The seeds are soaking in methylene blue. Choose “Rinse with water”.','Hai hạt đã rửa sạch bên ngoài. Chọn “Cắt đôi hạt” để quan sát phôi.':'The seeds are rinsed. Choose “Cut the seeds in half” to see the embryos.'});
 I18N.add({'tế bào hạt đậu trương nước, thành mỏng phía ngoài giãn nhiều hơn nên khí khổng mở.':'the guard cells take up water; their thin outer walls stretch more, so the stomata open.','tế bào hạt đậu mất nước nên khí khổng đóng, cây thoát hơi nước ít.':'the guard cells lose water, so the stomata close and the plant transpires less.','dung dịch ưu trương làm tế bào hạt đậu mất nước nên khí khổng đóng.':'the hypertonic solution draws water out of the guard cells, so the stomata close.','Mặt lá này không có khí khổng.':'This leaf surface has no stomata.','Mặt lá này có nhiều khí khổng hơn mặt kia.':'This leaf surface has more stomata than the other.','Mặt lá này có ít khí khổng hơn mặt kia.':'This leaf surface has fewer stomata than the other.'});
 I18N.add({'Rửa sạch':'Rinse clean'});
+/* yêu cầu cần đạt theo văn bản chương trình (28/12/2026) */
+I18N.add({
+"Thực hành: làm được thí nghiệm phân tích ảnh hưởng của một số yếu tố đến hoạt tính của enzyme.": "Practical work: carry out an experiment on how some factors affect enzyme activity.",
+"Phân tích được các yếu tố ảnh hưởng đến hoạt động xúc tác của enzyme.": "Analyse the factors that affect the catalytic activity of enzymes.",
+"Sinh học 11 – Quang hợp; KHTN 7": "Biology 11 – Photosynthesis; Science 7",
+"Trình bày được ý nghĩa của việc sử dụng kháng sinh để ức chế hoặc tiêu diệt vi sinh vật gây bệnh và tác hại của việc lạm dụng thuốc kháng sinh trong chữa bệnh cho con người và động vật.": "Explain the significance of using antibiotics to inhibit or kill disease-causing microorganisms and the harm of overusing antibiotics in treating humans and animals.",
+"Làm được một số sản phẩm lên men từ vi sinh vật (sữa chua, dưa chua, bánh mì,...).": "Make some products by microbial fermentation (yoghurt, pickled vegetables, bread…).",
+"Thực hành tính được kích thước của quần thể thực vật và các động vật ít di chuyển.": "Practical work: estimate the population size of plants and slow-moving animals.",
+"Tính được độ phong phú của loài trong quần xã; tính được độ đa dạng của quần xã theo chỉ số Shannon.": "Calculate species richness in a community; calculate community diversity with the Shannon index.",
+"Sinh học 10 – Enzyme": "Biology 10 – Enzymes",
+"Thực hành: làm được thí nghiệm phân tích ảnh hưởng của một số yếu tố đến hoạt tính của enzyme; thí nghiệm kiểm tra hoạt tính thuỷ phân tinh bột của amylase.": "Practical work: carry out an experiment on how some factors affect enzyme activity, and an experiment testing the starch-hydrolysing activity of amylase.",
+"Nêu được tầm quan trọng của việc xét nghiệm định kì các chỉ số sinh hoá liên quan đến cân bằng nội môi. Giải thích được các kết quả xét nghiệm.": "State the importance of regular tests of biochemical indicators related to homeostasis. Explain test results.",
+"Sinh học 10 – Công nghệ tế bào; Sinh học 11 – Hormone thực vật": "Biology 10 – Cell technology; Biology 11 – Plant hormones",
+"Nêu được khái niệm, nguyên lí công nghệ và một số thành tựu của công nghệ tế bào thực vật. (Sinh học 10)": "State the concept, technological principle and some achievements of plant cell technology. (Biology 10)",
+"Trình bày được sự tương quan các hormone thực vật và nêu được ví dụ minh hoạ. (Sinh học 11)": "Explain the interplay of plant hormones and give examples. (Biology 11)",
+"Nêu được khái niệm, nguyên lí công nghệ và một số thành tựu của công nghệ tế bào thực vật.": "State the concept, technological principle and some achievements of plant cell technology."
+});

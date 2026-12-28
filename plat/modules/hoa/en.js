@@ -489,3 +489,31 @@ I18N.add({'Que đóm còn tàn đỏ':'Glowing splint','Que đóm vừa tắt l�
 'Rút ống dẫn khí khỏi nước':'Take the delivery tube out of the water','Đặt lại ống dẫn khí vào nước':'Put the delivery tube back in the water','Đã rút ống dẫn khí khỏi nước: có thể tắt đèn cồn mà nước không bị hút ngược vào ống nghiệm nóng.':'The delivery tube is out of the water: the burner can be put out without water being sucked back into the hot test tube.','Đã đặt lại ống dẫn khí vào nước.':'The delivery tube is back in the water.',
 'Oxygen, không khí':'Oxygen and air','Trải nghiệm, thực hành hóa học vô cơ':'Inorganic chemistry practical work'});
 I18N.add({'Lớp ethyl acetate tách ra rõ hơn và nổi lên trên: ester ít tan trong dung dịch NaCl bão hòa và nhẹ hơn dung dịch này.':'The ethyl acetate layer separates more clearly and floats on top: the ester is only slightly soluble in saturated NaCl solution and less dense than it.'});
+/* yêu cầu cần đạt theo văn bản chương trình (28/12/2026) */
+I18N.add({
+"KHTN 8 – Muối; Hóa học 12 – Kim loại chuyển tiếp": "Science 8 – Salts; Chemistry 12 – Transition metals",
+"Tiến hành được thí nghiệm muối phản ứng với kim loại, với acid, với base, với muối; nêu và giải thích được hiện tượng xảy ra trong thí nghiệm (viết phương trình hoá học) và rút ra kết luận về tính chất hoá học của muối.": "Carry out experiments on salts reacting with metals, acids, bases and other salts; state and explain the observations (write chemical equations) and draw conclusions about the chemical properties of salts.",
+"Thông qua mô tả thí nghiệm (hoặc quan sát qua video), nêu được mức độ phản ứng tăng dần từ lithium, sodium, potassium khi chúng phản ứng với nước, chlorine và oxygen.": "From descriptions of experiments (or videos), state that reactivity increases from lithium to sodium to potassium when they react with water, chlorine and oxygen.",
+"Hóa học 12 (chuyên đề) – Trải nghiệm, thực hành hóa học vô cơ": "Chemistry 12 (elective topic) – Hands-on inorganic chemistry",
+"Thực hiện được thí nghiệm xử lí làm giảm độ đục và màu của mẫu nước sinh hoạt.": "Carry out an experiment to reduce the turbidity and colour of a sample of domestic water.",
+"Trình bày được các vật liệu và hoá chất thông dụng có thể được sử dụng như than trong xử lí nước (hoặc than hoạt tính); cát, đá, sỏi; các loại phèn, PAC (poly aluminium chloride),...": "Describe common materials and chemicals that can be used in water treatment: charcoal (or activated carbon); sand, gravel, stones; alums, PAC (poly aluminium chloride)…",
+"Nêu được khái niệm nước cứng, phân loại nước cứng.": "State the concept of hard water and classify hard water.",
+"Trình bày được tác hại của nước cứng.": "Describe the harmful effects of hard water.",
+"Đề xuất được cơ sở các phương pháp làm mềm nước cứng.": "Propose the basis of methods for softening hard water.",
+"Dựa vào đặc điểm cấu tạo của phân tử ammonia, giải thích được tính chất vật lí (tính tan), tính chất hoá học (tính base, tính khử).": "From the structure of the ammonia molecule, explain its physical properties (solubility) and chemical properties (basicity, reducing ability).",
+"Thực hiện được (hoặc quan sát video) thí nghiệm nhận biết được ion ammonium trong phân đạm chứa ion ammonium.": "Carry out (or watch a video of) an experiment to identify the ammonium ion in ammonium fertilisers.",
+"Hóa học 11 – Carboxylic acid; Hóa học 12 – Ester": "Chemistry 11 – Carboxylic acids; Chemistry 12 – Esters",
+"Thực hiện được thí nghiệm về phản ứng của acetic acid (hoặc citric acid) với quỳ tím, sodium carbonate (hoặc calcium carbonate), magnesium; điều chế ethyl acetate (hoặc quan sát qua video thí nghiệm). (Hóa học 11)": "Carry out experiments on acetic acid (or citric acid) with litmus, sodium carbonate (or calcium carbonate) and magnesium; prepare ethyl acetate (or watch a video of the experiment). (Chemistry 11)",
+"Trình bày được phương pháp điều chế ester và ứng dụng của một số ester. (Hóa học 12)": "Describe how esters are prepared and the uses of some esters. (Chemistry 12)",
+"Thực hiện được (hoặc quan sát video) thí nghiệm về phản ứng xà phòng hoá chất béo.": "Carry out (or watch a video of) an experiment on the saponification of fats.",
+"Nêu được khái niệm, đặc điểm về cấu tạo và tính chất chất giặt rửa của xà phòng và chất giặt rửa tự nhiên, tổng hợp.": "State the concept, structural features and cleaning properties of soap and of natural and synthetic detergents.",
+"Hóa học 12 – Kim loại chuyển tiếp": "Chemistry 12 – Transition metals",
+"Trình bày được khái niệm phản ứng toả nhiệt, thu nhiệt.": "Explain the concepts of exothermic and endothermic reactions.",
+"Nêu được khái niệm và đưa ra được ví dụ minh hoạ về phản ứng toả nhiệt, thu nhiệt. (KHTN 8)": "State the concepts of exothermic and endothermic reactions and give examples. (Science 8)",
+"Nêu được cấu tạo, nguyên tắc hoạt động của pin Galvani.": "State the structure and working principle of a galvanic cell.",
+"Tính được sức điện động của pin điện hoá tạo bởi hai cặp oxi hoá – khử.": "Calculate the electromotive force of an electrochemical cell made from two redox couples.",
+"Lắp ráp được pin đơn giản (Pin đơn giản: 2 thanh kim loại khác nhau cắm vào quả chanh, lọ nước muối...) và đo được sức điện động của pin.": "Assemble a simple cell (two different metal strips in a lemon or a jar of salt water…) and measure its electromotive force.",
+"Hóa học 12 – Polymer; KHTN 9 – Polymer": "Chemistry 12 – Polymers; Science 9 – Polymers",
+"Nêu được đặc điểm về tính chất vật lí (trạng thái, nhiệt độ nóng chảy, tính chất cơ học) và tính chất hoá học của một số polymer. (Hóa học 12)": "State the physical properties (state, melting point, mechanical properties) and chemical properties of some polymers. (Chemistry 12)",
+"Nêu được khái niệm chất dẻo, tơ, cao su, vật liệu composite và cách sử dụng, bảo quản một số vật dụng làm bằng chất dẻo, tơ, cao su trong gia đình an toàn, hiệu quả. (KHTN 9)": "State the concepts of plastics, fibres, rubber and composites, and how to use and store household items made of plastics, fibres and rubber safely and effectively. (Science 9)"
+});

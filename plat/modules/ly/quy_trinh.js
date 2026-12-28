@@ -27,12 +27,6 @@ if(window.LABFLOW) LABFLOW.quyTrinh('ly',`
 = Hiệu điện thế U hai đầu đèn (V): số chỉ vôn kế || Voltage U across the bulb (V): voltmeter reading
 = Cường độ dòng điện I qua đèn (A), khi đã mắc thêm ampe kế || Current I through the bulb (A), once an ammeter is added
 = Độ sáng của đèn ở mỗi vị trí con chạy || Brightness of the bulb at each slider position
-# Đèn LED và điện trở bảo vệ
-- Quan sát đèn LED và đọc số chỉ ampe kế với điện trở 470 Ω, bấm {Ghi số đo} || Observe the LED and read the ammeter with the 470 Ω resistor, press {Ghi số đo} || r>=1
-- Bấm vào điện trở, đổi {Điện trở R} sang 1 kΩ rồi 220 Ω, ghi số đo mỗi lần || Select the resistor, change {Điện trở R} to 1 kΩ, then 220 Ω, recording each time || p:resistor.R&r>=3
-- Bấm vào đèn LED, đổi {Màu} và so sánh cường độ dòng điện || Select the LED, change its {Màu} and compare the current || p:led.col
-= Cường độ dòng điện I qua đèn LED (mA) ứng với mỗi điện trở bảo vệ: số chỉ ampe kế || Current I through the LED (mA) for each protective resistor: ammeter reading
-= Trạng thái của đèn LED: sáng, mờ, tắt hoặc hỏng || State of the LED: bright, dim, off or damaged
 # Thấu kính hội tụ tạo ảnh thật
 - Kéo màn ảnh dọc theo giá quang học tới khi ảnh rõ nét || Drag the screen along the optical bench until the image is sharp || m:screen
 - Đọc d, d′ trên thước rồi bấm {Ghi d, d′ khi ảnh rõ nét} || Read d and d′ on the scale, then press {Ghi d, d′ khi ảnh rõ nét} || r>=1

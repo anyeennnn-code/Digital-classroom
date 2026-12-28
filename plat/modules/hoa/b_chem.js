@@ -184,7 +184,6 @@ BENCH.reg('hoa',{n:'Hóa học',T:T,
   ['Kẽm tác dụng với acid, thử khí bằng que đóm',s=>{ const A=BENCH.addItem; A(s,'rack',300,470); const t1=A(s,'tube',260,360); t1.p.mult=1; t1.c.__vol=4; t1.c.HCl=4; A(s,'tube',340,360).p.mult=1; A(s,'beaker',620,390).p.mult=1; }],
   ['Nhận biết acid, base bằng chất chỉ thị',s=>{ const A=BENCH.addItem; A(s,'rack',500,470); [['HCl',{HCl:2}],['NaOH',{NaOH:2}],['NaCl',{NaCl:2}]].forEach((q,i)=>{ const o=A(s,'tube',420+i*80,360); o.p.mult=1; o.c.__vol=2; Object.assign(o.c,q[1]); }); }],
   ['Kết tủa Cu(OH)₂ rồi đun nóng',s=>{ const A=BENCH.addItem; const o=A(s,'tube',420,330); o.p.mult=1; o.c.__vol=2; o.c.CuSO4=1; A(s,'lamp',700,520); }],
-  ['Đinh sắt trong dung dịch CuSO₄',s=>{ const A=BENCH.addItem; const o=A(s,'beaker',420,390); o.p.mult=1; o.c.__vol=10; o.c.CuSO4=5; }],
-  ['Nhiệt phân thuốc tím (điều chế oxygen)',s=>{ const A=BENCH.addItem; if(!window.V3){ const o=A(s,'tube',500,350); o.p.mult=1; o.c.KMnO4=3; A(s,'lamp',500,520).p.lit=false; return; } const o=A(s,'tube',372,378); o.rot=97; o.p.mult=1; o.c.KMnO4=3; A(s,'lamp',300,478).p.lit=false; if(BENCH.def('hoa').T.gascol) A(s,'gascol',740,412); }]]
+  ['Đinh sắt trong dung dịch CuSO₄',s=>{ const A=BENCH.addItem; const o=A(s,'beaker',420,390); o.p.mult=1; o.c.__vol=10; o.c.CuSO4=5; }]]
 });
 })();

@@ -284,7 +284,7 @@ BENCH.def('sinh').KT={tkCO2:tkCO2,tkPH:tkPH,tkP1:tkP1,PH_C:PH_C}; /* cho kiểm 
 D.cats.push({n:'Thành phần hóa học',bench:'tb',items:['biochem']},{n:'Tiêu bản cố định',bench:'tb',items:['mslide','perm']},
  {n:'Nuôi cấy',bench:'vs',items:['culture','petri']},{n:'Lên men',bench:'vs',items:['ferment']},
  {n:'Trao đổi nước, khoáng',bench:'tv',items:['potometer','stoma','hydro']},{n:'Quang hợp, hô hấp',bench:'tv',items:['chrom','leafst','seedjar']},{n:'Cảm ứng',bench:'tv',items:['tropism']},
- {n:'Tuần hoàn, hô hấp',bench:'dv',items:['bp','heart','spiro']},{n:'Thần kinh',bench:'dv',items:['ruler']},
+ {n:'Tuần hoàn, hô hấp',bench:'dv',items:['bp','heart']},
  {n:'Di truyền phân tử, NST',bench:'dt',items:['dna','karyo']},{n:'Quy luật di truyền',bench:'dt',items:['fly','pedi','hw']},
  {n:'Quần thể, quần xã',bench:'st',items:['field','pond']},{n:'Hệ sinh thái',bench:'st',items:['tank','pyramid']},{n:'Tiến hóa',bench:'st',items:['moth']});
 const A=(s,t,x,y,p)=>BENCH.addItem(s,t,x,y,p);
@@ -305,8 +305,6 @@ D.templates.push(
  ['Hướng sáng, hướng trọng lực, cây trinh nữ',s=>{ s.bench='tv'; A(s,'tropism',220,300,{mode:'light'}); A(s,'tropism',500,300,{mode:'grav'}); A(s,'tropism',780,300,{mode:'mimosa'}); },'tv'],
  ['Đo huyết áp và nhịp tim',s=>{ s.bench='dv'; A(s,'bp',480,300); },'dv'],
  ['Tính tự động của tim ếch',s=>{ s.bench='dv'; A(s,'heart',480,300); },'dv'],
- ['Đo dung tích sống',s=>{ s.bench='dv'; A(s,'spiro',480,300); },'dv'],
- ['Đo thời gian phản xạ',s=>{ s.bench='dv'; A(s,'ruler',480,320); },'dv'],
  ['Tách chiết DNA',s=>{ s.bench='dt'; A(s,'dna',480,300,{src:'dau'}); },'dt'],
  ['Bộ NST người và đột biến số lượng',s=>{ s.bench='dt'; A(s,'karyo',480,300,{k:'down'}); },'dt'],
  ['Liên kết gen, hoán vị gen (Morgan)',s=>{ s.bench='dt'; A(s,'fly',480,300,{mode:'link'}); },'dt'],

@@ -161,21 +161,6 @@ if(window.LABFLOW) LABFLOW.quyTrinh('sinh',`
 - Bấm {Kích thích dây đối giao cảm}, đọc nhịp tim || Press {Kích thích dây đối giao cảm} and read the rate || l:Kích thích dây đối giao cảm
 = Nhịp tim ban đầu (lần/phút): đọc trên máy ghi || Initial heart rate (beats/min): read on the recorder
 = Nhịp tim (lần/phút) và độ mạnh của nhịp sau mỗi tác động || Heart rate (beats/min) and strength of beat after each treatment
-# Đo dung tích sống
-- Bấm {Thở bình thường}, đọc thể tích khí lưu thông trên đồ thị || Press {Thở bình thường} and read the tidal volume on the graph || l:Thở bình thường
-- Bấm {Hít vào hết sức}, đọc khí dự trữ hít vào || Press {Hít vào hết sức} and read the inspiratory reserve volume || l:Hít vào hết sức
-- Bấm {Thở ra hết sức}, đọc khí dự trữ thở ra || Press {Thở ra hết sức} and read the expiratory reserve volume || l:Thở ra hết sức
-- Cộng ba thể tích để có dung tích sống || Add the three volumes to get the vital capacity
-- Bấm vào hô hấp kế, đổi {Người đo} và so sánh || Select the spirometer, change {Người đo} and compare || p:spiro.who
-= Khí lưu thông, khí dự trữ hít vào, khí dự trữ thở ra (mL): đọc trên hô hấp kế || Tidal, inspiratory reserve and expiratory reserve volumes (mL): read on the spirometer
-= Dung tích sống (mL) của từng người || Vital capacity (mL) of each person
-# Đo thời gian phản xạ
-- Bấm {Chuẩn bị (thước sẽ rơi bất ngờ)}, nhìn vào thước || Press {Chuẩn bị (thước sẽ rơi bất ngờ)} and watch the ruler || b:ruGo
-- Ngay khi thước rơi, bấm {Bắt thước!} || As soon as the ruler falls, press {Bắt thước!} || b:ruCatch
-- Làm ít nhất 5 lần || Repeat at least 5 times || b:ruCatch*5
-- Tính thời gian phản xạ mỗi lần t = √(2h/g), với h đổi ra mét và g = 9,8 m/s², rồi lấy trung bình || Calculate each reaction time t = √(2h/g), with h in metres and g = 9.8 m/s², then take the average
-= Quãng đường thước rơi h (cm) ở mỗi lần || Distance fallen by the ruler h (cm) each time
-= Thời gian phản xạ t (s) ở mỗi lần và giá trị trung bình || Reaction time t (s) each time and the average
 # Tách chiết DNA
 - Bấm nút {Bước 1} để nghiền mẫu với nước muối || Press {Bước 1} to grind the sample with salt water || b:dnNext
 - Bấm nút {Bước 2}, đọc vai trò của chất tẩy rửa || Press {Bước 2} and read the role of the detergent || b:dnNext*2
@@ -208,20 +193,6 @@ if(window.LABFLOW) LABFLOW.quyTrinh('sinh',`
 = Màu của từng ống khi thử iodine và khi thử Benedict || Colour of each tube with iodine and with Benedict's solution
 = Phần trăm tinh bột còn lại (%) ở từng ống || Percentage of starch remaining (%) in each tube
 = Ống nào có tinh bột bị phân giải || Which tube had its starch broken down
-# Tiêu hóa protein bằng pepsin ở dạ dày
-- Đọc điều kiện của từng ống nghiệm: pH, nhiệt độ, trạng thái của enzyme || Read the condition of each tube: pH, temperature and state of the enzyme
-- Bấm {Ủ ở bể ổn nhiệt 30 phút}, chờ đủ thời gian || Press {Ủ ở bể ổn nhiệt 30 phút} and wait || b:dgRun
-- Quan sát độ trong của dịch và miếng lòng trắng trứng ở từng ống || Observe how clear the liquid is and the piece of egg white in each tube
-- So sánh các ống, kết luận về điều kiện hoạt động của pepsin || Compare the tubes and draw a conclusion about the conditions pepsin needs
-= Phần trăm protein còn lại (%) ở từng ống sau 30 phút || Percentage of protein remaining (%) in each tube after 30 minutes
-= pH của từng ống và ống có protein bị phân giải nhiều nhất || pH of each tube and the tube with the most protein digested
-# Tiêu hóa lipid: vai trò của lipase và muối mật
-- Đọc điều kiện của từng ống nghiệm, chú ý ống không có muối mật và ống không có enzyme || Read the condition of each tube, noting the ones without bile salts and without enzyme
-- Bấm {Ủ ở bể ổn nhiệt 30 phút}, chờ đủ thời gian || Press {Ủ ở bể ổn nhiệt 30 phút} and wait || b:dgRun
-- Bấm {Thử phenolphthalein}, đọc màu ở từng ống || Press {Thử phenolphthalein} and read the colour in each tube || b:dgPhe
-- So sánh các ống, nêu vai trò của lipase và muối mật || Compare the tubes and state the roles of lipase and bile salts
-= Màu phenolphthalein ở từng ống sau khi ủ || Phenolphthalein colour in each tube after incubation
-= Phần trăm lipid còn lại (%) và pH ở từng ống || Percentage of lipid remaining (%) and pH in each tube
 # Phân tích nước tiểu bằng que thử
 - Bấm {Nhúng que thử, đọc sau 60 giây} || Press {Nhúng que thử, đọc sau 60 giây} || b:urGo
 - Đọc các thông số của ba mẫu, so sánh với cột giá trị bình thường || Read the values for the three samples and compare with the normal values
@@ -230,13 +201,6 @@ if(window.LABFLOW) LABFLOW.quyTrinh('sinh',`
 = Glucose, protein, thể ketone, hồng cầu, bạch cầu, nitrit: âm tính hay dương tính || Glucose, protein, ketones, red cells, white cells, nitrite: negative or positive
 = pH và tỉ trọng của từng mẫu nước tiểu || pH and specific gravity of each urine sample
 = Thông số nằm ngoài giá trị bình thường ở từng mẫu || Values outside the normal range in each sample
-# Xác định nhóm máu ABO, Rh
-- Bấm {Nhỏ huyết thanh, trộn đều} để thử 4 mẫu máu với anti-A, anti-B, anti-D || Press {Nhỏ huyết thanh, trộn đều} to test the 4 blood samples with anti-A, anti-B and anti-D || b:aboGo
-- Quan sát từng giọt máu: ngưng kết hay không ngưng kết || Observe each drop: agglutinated or not
-- Suy ra nhóm máu ABO và Rh của từng mẫu || Work out the ABO and Rh group of each sample
-- Bấm vào một bộ thử, đổi {Mẫu máu} và xác định thêm || Select a kit, change {Mẫu máu} and identify another sample || p:abo.b
-= Ngưng kết hay không ngưng kết với anti-A, anti-B, anti-D ở từng mẫu || Agglutination or not with anti-A, anti-B and anti-D for each sample
-= Nhóm máu ABO, Rh của từng mẫu || ABO and Rh group of each sample
 # Nuôi cấy mô: tỉ lệ auxin/cytokinin
 - Đọc loại mẫu cấy và tỉ lệ hormone của 4 bình || Read the explant and hormone ratio of the 4 flasks
 - Bấm {Bắt đầu nuôi cấy (42 ngày)}, theo dõi các bình || Press {Bắt đầu nuôi cấy (42 ngày)} and follow the flasks || b:tcGo
@@ -251,22 +215,6 @@ if(window.LABFLOW) LABFLOW.quyTrinh('sinh',`
 - Nêu các bước vô trùng cần làm khi nuôi cấy mô || List the sterile steps needed in tissue culture
 = Tình trạng của từng bình: phát triển hay bị nhiễm || Condition of each flask: growing or contaminated
 = Số chồi của từng bình sau 42 ngày || Number of shoots in each flask after 42 days
-# Nhân bản DNA bằng PCR và điện di kiểm tra
-- Đọc số chu kì, nhiệt độ gắn mồi và thành phần phản ứng || Note the number of cycles, annealing temperature and reaction mix
-- Bấm {Chạy PCR}, chờ máy chạy đủ số chu kì || Press {Chạy PCR} and wait for all cycles || b:pcrGo
-- Bấm {Chạy điện di 30 phút}, so sánh vạch của giếng mẫu với thang chuẩn || Press {Chạy điện di 30 phút} and compare the sample band with the ladder || b:gelGo
-- Bấm vào máy PCR, đổi {Hỗn hợp phản ứng} (thiếu một thành phần) rồi chạy lại || Select the PCR machine, change {Hỗn hợp phản ứng} (one component missing) and run again || p:pcr.mix&b:pcrGo*2
-- Giải thích vai trò của giếng đối chứng âm || Explain the purpose of the negative control lane
-= Số bản sao DNA sau các chu kì PCR || Number of DNA copies after the PCR cycles
-= Vị trí vạch của giếng mẫu so với thang chuẩn (bp) || Position of the sample band against the ladder (bp)
-= Giếng đối chứng âm có vạch hay không || Whether the negative control lane shows a band
-# Ảnh hưởng của nhiệt độ gắn mồi trong PCR
-- Nhiệt độ gắn mồi đang là 45 °C: bấm {Chạy PCR} rồi {Chạy điện di 30 phút} || The annealing temperature is 45 °C: press {Chạy PCR}, then {Chạy điện di 30 phút} || b:pcrGo&b:gelGo
-- Ghi số vạch và vị trí các vạch trên gel || Note the number and position of the bands on the gel
-- Bấm vào máy PCR, đổi {Nhiệt độ gắn mồi} thành 58 °C, chạy PCR và điện di lại || Select the PCR machine, set {Nhiệt độ gắn mồi} to 58 °C and run PCR and electrophoresis again || p:pcr.ta&b:gelGo*2
-- Làm lại ở 70 °C và so sánh ba kết quả || Repeat at 70 °C and compare the three results || b:gelGo*3
-= Số vạch và kích thước vạch (bp) trên gel ở mỗi nhiệt độ gắn mồi || Number and size (bp) of bands at each annealing temperature
-= Nhiệt độ cho đúng một vạch đặc hiệu || Temperature giving a single specific band
 # Quan sát khí khổng
 - Quan sát biểu bì mặt dưới lá, đếm số khí khổng trong vi trường, bấm {Ghi số đo} || Observe the lower epidermis, count the stomata in the field of view, press {Ghi số đo} || b:kkRec
 - Bấm vào kính hiển vi, đổi {Biểu bì} sang mặt trên lá và ghi số đo || Select the microscope, change {Biểu bì} to the upper surface and record || p:stoma.side&b:kkRec*2

@@ -53,7 +53,7 @@ const HP=$q($('#bdMain'),'.bhelp'), HP0=HP.innerHTML;
 function dong(){ const s=C.S(), no=!dang&&KHO.none, lk=!dang&&!no&&KHO.lock(), tu=!dang&&(no||KHO.self()), tp=s&&s.x['tpl_'+s.bench], goc=!dang&&!no&&tp&&C.title()===tp;
   V.classList.toggle('dm-khoa',lk); V.classList.toggle('dm-trong',no); EM.hidden=!no; B('ve').hidden=!dang||!co(); B('tu').hidden=!dang; B('thoat').hidden=dang; B('them').hidden=!lk||C.isDone(); PK.hidden=!tu;
   if(tu&&!no){ tm=C.cur; tb=s.bench; } const k=[tu,no,tm,tb]+''; if(tu&&PK.dataset.k!==k){ PK.dataset.k=k; thanh(); }
-  RE.hidden=!goc; if(!RE.dataset.sure) RE.textContent=lk?'Làm lại từ đầu':'Về bài gốc'; if(HP.dataset.k!==String(lk)){ HP.dataset.k=String(lk); HP.innerHTML=lk?'<span>Bấm vào thiết bị để chỉnh thông số ở cột phải.</span><span>Thiết bị đã nối dây thì đứng yên.</span>':HP0; }
+  RE.hidden=!goc||!I.some(x=>x.m===C.cur&&x.n===tp); /* bài gốc đã bỏ khỏi danh mục thì không có gì để mở lại */ if(!RE.dataset.sure) RE.textContent=lk?'Làm lại từ đầu':'Về bài gốc'; if(HP.dataset.k!==String(lk)){ HP.dataset.k=String(lk); HP.innerHTML=lk?'<span>Bấm vào thiết bị để chỉnh thông số ở cột phải.</span><span>Thiết bị đã nối dây thì đứng yên.</span>':HP0; }
   if(window.BENCH_STEPS) BENCH_STEPS.render(); tieuDe(); }
 /* tên màn hình viết hoa; tên bài giữ nguyên vì có công thức, đơn vị (pH, mL, NaOH) */
 function tieuDe(){ const s=C.S(), t=C.title(); if(dang||!s) GD.head(o.v,o.chon,o.ten+' · '+I.length+' bài',true); else if(KHO.none) GD.head(o.v,'Thí nghiệm tự lắp',o.ten,true);

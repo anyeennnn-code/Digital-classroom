@@ -198,7 +198,7 @@ D.templates=D.templates.concat([
  ['Chỉnh lưu cả chu kì bằng cầu diode',s=>{ s.bench='xc'; const r=A(s,'resistor',170,190,{R:100}), br=A(s,'bridge',480,190), src=A(s,'acsrc',830,190,{U:6,f:50}), sc=A(s,'scope',480,430); src.rot=90; r.rot=90; br.rot=180; /* kênh 1 quay về tải, kênh 2 quay về nguồn để dây hai kênh không chồng nhau */
    W(s,src,1,br,0); W(s,src,0,br,1); W(s,br,2,r,1); W(s,br,3,r,0); W(s,sc,1,r,0); W(s,sc,0,r,1); W(s,sc,3,src,0); W(s,sc,2,src,1); s.wires.filter(w=>[w.a,w.b].some(e=>(e[0]===br.id&&e[1]===3)||(e[0]===sc.id&&e[1]===1))).forEach(w=>w.col='#1E1F22'); /* dây cực âm của tải màu đen */ },'xc']]);
 /* thang đo mặc định của ampe kế (a), vôn kế (v) trong từng bài mạch một chiều: nhỏ nhất mà vẫn lớn hơn giá trị cần đo (giai đoạn 3) */
-const RNG={'Hai bóng đèn mắc song song':{a:'3'},'Đèn LED và điện trở bảo vệ':{a:'0.06'},'Đo suất điện động và điện trở trong của pin':{v:'6'},'Đường đặc trưng I – U của đèn sợi đốt':{v:'6'},'Đường đặc trưng I – U của diode':{a:'0.06',v:'6'},'Điện trở nhiệt và quang trở trong mạch':{a:'0.006'}};
+const RNG={'Hai bóng đèn mắc song song':{a:'3'},'Đo suất điện động và điện trở trong của pin':{v:'6'},'Đường đặc trưng I – U của đèn sợi đốt':{v:'6'},'Đường đặc trưng I – U của diode':{a:'0.06',v:'6'},'Điện trở nhiệt và quang trở trong mạch':{a:'0.006'}};
 D.templates.forEach(t=>{ const r=RNG[t[0]]; if(!r) return; const f=t[1]; t[1]=function(s){ f.apply(this,arguments); s.items.forEach(o=>{ if(o.bench!=='dien') return; if(o.t==='ammeter'&&r.a) o.p.rng=r.a; if(o.t==='voltmeter'&&r.v) o.p.rng=r.v; }); }; });
 /* ----- vẽ sát thực tế (V3) ----- */
 if(window.V3){ const V=V3, dz=(k,f)=>{ T[k].draw=f; T[k].ownShadow=true; }, K=v=>v>=1000?vn(v/1000,v>=1e4?1:2)+' kΩ':vn(v,0)+' Ω';

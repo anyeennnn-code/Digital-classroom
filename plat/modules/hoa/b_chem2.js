@@ -381,8 +381,6 @@ D.templates.push(
  ['Chưng cất rượu 40°',s=>{ s.bench='hc'; A(s,'distill',480,300,{mix:'eth'}); },'hc'],
  ['Chiết iodine bằng hexane',s=>{ s.bench='hc'; A(s,'sepf',350,290,{sys:'iod'}); A(s,'sepf',650,290,{sys:'oil'}); },'hc'],
  ['Chuẩn độ dung dịch NaOH bằng dung dịch HCl',s=>{ s.bench='td'; A(s,'burette',420,250,{tit:'HCl',C:0.1}); A(s,'tflask',420,470,{an:'NaOH',Ca:'x',Va:10,ind:'pp'}); A(s,'phmeter',560,420); },'td'],
- ['Chuẩn độ dung dịch HCl bằng NaOH (mở rộng)',s=>{ s.bench='td'; A(s,'burette',420,250,{tit:'NaOH',C:0.1}); A(s,'tflask',420,470,{an:'HCl',Ca:'x',Va:10,ind:'pp'}); A(s,'phmeter',560,420); },'td'],
- ['Chuẩn độ acid yếu CH₃COOH (mở rộng)',s=>{ s.bench='td'; A(s,'burette',420,250,{tit:'NaOH',C:0.1}); A(s,'tflask',420,470,{an:'AcOH',Ca:'0.1',Va:10,ind:'pp'}); A(s,'phmeter',560,420); },'td'],
  ['Xác định hàm lượng Fe²⁺ bằng thuốc tím',s=>{ s.bench='td'; A(s,'burette',420,250,{tit:'KMnO4',C:0.02}); A(s,'tflask',420,470,{an:'Fe2',Ca:'x',Va:10,ind:'none'}); },'td'],
  ['Đo pH các dung dịch trong đời sống',s=>{ s.bench='td'; ['dd','chanh','giam','sua','cat','bien','xp','voi'].forEach((k,i)=>A(s,'phcup',120+i*110,430,{sm:k})); A(s,'phmeter',500,220); },'td'],
  ['Yếu tố ảnh hưởng đến tốc độ phản ứng',s=>{ s.bench='ts'; A(s,'rateapp',480,300,{sys:'caco3',C:1,T:25,form:'cuc'}); },'ts'],
