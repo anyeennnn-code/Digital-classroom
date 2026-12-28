@@ -4,17 +4,17 @@ Theo đặc tả [SPEC-TACH-LOP.md](SPEC-TACH-LOP.md). Số trong ngoặc là m�
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 17:29 ngày 28/12/2026. Đã xong **14 / 65 việc**.
+Cập nhật 17:40 ngày 28/12/2026. Đã xong **22 / 65 việc**.
 
-- 🟨 **AI đang làm:** **1.1** Công tắc tính năng, mặc định tắt (8)
-- **Chờ An Yênnn:** không có
+- 🟨 **AI đang làm:** chưa có việc nào
+- **Chờ An Yênnn:** **1.9** Duyệt đợt 1
 - **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
 - 🟥 **Kẹt:** không có
 
 | Đợt | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
 |---|---|--:|--:|--:|--:|--:|---|
 | 0 | Duyệt đặc tả, sửa theo chương trình | 0 | 0 | 14 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
-| 1 | Khung tách bài và ba chủ đề mẫu | 8 | 1 | 0 | 0 | 0 | 🟨⬜⬜⬜⬜⬜⬜⬜⬜ |
+| 1 | Khung tách bài và ba chủ đề mẫu | 1 | 0 | 8 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩⬜ |
 | 2 | Mười lăm bài Vật lí, Hóa học, Sinh học | 17 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
 | 3 | Mendel, Bướm bạch dương và mười hai bài Toán | 16 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
 | 4 | Hoàn thiện, phát hành | 9 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
@@ -54,14 +54,14 @@ Cập nhật 17:29 ngày 28/12/2026. Đã xong **14 / 65 việc**.
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| 🟨 | 1.1 | Công tắc tính năng, mặc định tắt (8) | Tắt công tắc thì phân hệ như hiện nay | AI | 0.4, 0.11 |  |
-| ⬜ | 1.2 | Khung tạo bài theo lớp từ bài gốc, bỏ ô chọn Mức (6, 8) | Một mô hình dùng được cho nhiều lớp | AI | 1.1 |  |
-| ⬜ | 1.3 | Môn KHTN với bốn chủ đề, bộ lọc Môn và Lớp (6) | Lọc lớp nào chỉ ra bài lớp đó | AI | 1.2 | Theo Q1 |
-| ⬜ | 1.4 | Mở bài đã lưu, địa chỉ cũ, hình NoteMath (7) | Dữ liệu cũ mở đúng khi bật và khi tắt công tắc | AI | 1.2 |  |
-| ⬜ | 1.5 | Bài 68. Sự chuyển thể: đun nóng nước đá đến khi sôi → KHTN 6, Vật lí 12 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.2 | Làm thêm: KHTN 6 – Viết lại câu giải thích không dùng từ phân tử, thế năng. |
-| ⬜ | 1.6 | Bài 70. Chuyển hóa động năng – thế năng, cơ năng và ma sát → KHTN 6, KHTN 9, Vật lí 10 | 3 bài mở, chạy đúng nội dung mục 5 | AI | 1.2 | Làm thêm: KHTN 6 – Đổi hệ số ma sát thành lựa chọn có / không, bật ma sát mặc định. KHTN 9 – Bỏ phần suy ra v = √(2gh). |
-| ⬜ | 1.7 | Bài 33. Tổng số chấm khi gieo hai xúc xắc → Toán 8, Toán 9, Toán 10 | 3 bài mở, chạy đúng nội dung mục 5 | AI | 1.2 | Làm thêm: Toán 8 – Mở thẳng ở đồ thị theo số lần gieo. Toán 9 – Đưa bảng 36 ô thành hình chính. Toán 10 – Vẽ mới sơ đồ hình cây. |
-| ⬜ | 1.8 | Kiểm thử đợt 1, gửi bản xem thử | Các bài của đợt đạt ở sáng, tối, tiếng Anh, 390 – 1920 px; sổ lỗi trống | AI | 1.3, 1.4, 1.5, 1.6, 1.7 |  |
+| 🟩 | 1.1 | Công tắc tính năng, mặc định tắt (8) | Tắt công tắc thì phân hệ như hiện nay | AI | 0.4, 0.11 | 28/12: tắt thì đủ 91 bài, các bộ kiểm thử cũ của Mô phỏng đạt như trước |
+| 🟩 | 1.2 | Khung tạo bài theo lớp từ bài gốc, bỏ ô chọn Mức (6, 8) | Một mô hình dùng được cho nhiều lớp | AI | 1.1 | 28/12: `MPS2.con`, `tach_lop.js` |
+| 🟩 | 1.3 | Môn KHTN với bốn chủ đề, bộ lọc Môn và Lớp (6) | Lọc lớp nào chỉ ra bài lớp đó | AI | 1.2 | Theo Q1. 28/12: 96 bài; KHTN 9, Vật lí 19, Hóa học 12, Sinh học 20, Toán 36 |
+| 🟩 | 1.4 | Mở bài đã lưu, địa chỉ cũ, hình NoteMath (7) | Dữ liệu cũ mở đúng khi bật và khi tắt công tắc | AI | 1.2 | 28/12: thử 6 bài lưu cũ, 5 hình NoteMath, bật và tắt |
+| 🟩 | 1.5 | Bài 68. Sự chuyển thể: đun nóng nước đá đến khi sôi → KHTN 6, Vật lí 12 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.2 | Làm thêm: KHTN 6 – Viết lại câu giải thích không dùng từ phân tử, thế năng. 28/12: đạt |
+| 🟩 | 1.6 | Bài 70. Chuyển hóa động năng – thế năng, cơ năng và ma sát → KHTN 6, KHTN 9, Vật lí 10 | 3 bài mở, chạy đúng nội dung mục 5 | AI | 1.2 | Làm thêm: KHTN 6 – Đổi hệ số ma sát thành lựa chọn có / không, bật ma sát mặc định. KHTN 9 – Bỏ phần suy ra v = √(2gh). 28/12: đạt. Vật lí 10 thêm quét độ cao thả; Xử lí số liệu đổi sang tốc độ ở đáy theo độ cao thả |
+| 🟩 | 1.7 | Bài 33. Tổng số chấm khi gieo hai xúc xắc → Toán 8, Toán 9, Toán 10 | 3 bài mở, chạy đúng nội dung mục 5 | AI | 1.2 | Làm thêm: Toán 8 – Mở thẳng ở đồ thị theo số lần gieo. Toán 9 – Đưa bảng 36 ô thành hình chính. Toán 10 – Vẽ mới sơ đồ hình cây. 28/12: đạt |
+| 🟩 | 1.8 | Kiểm thử đợt 1, gửi bản xem thử | Các bài của đợt đạt ở sáng, tối, tiếng Anh, 390 – 1920 px; sổ lỗi trống | AI | 1.3, 1.4, 1.5, 1.6, 1.7 | 28/12: t_mophong_tach.js đạt ở mọi mục; đã gửi bản xem thử |
 | ⬜ | 1.9 | Duyệt đợt 1 | An Yênnn đồng ý | An Yênnn | 1.8 |  |
 
 ## Đợt 2. Mười lăm bài Vật lí, Hóa học, Sinh học

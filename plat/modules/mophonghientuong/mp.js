@@ -6,10 +6,13 @@
 (function(){
 const CAT=window.MP_CAT, ITEMS=CAT.items;
 const SUBJ=[['khtn','KHTN'],['ly','Vật lí'],['hoa','Hóa học'],['sinh','Sinh học'],['toan','Toán']], SCI=['ly','hoa','sinh'];
-const SN={ly:'Vật lí',hoa:'Hóa học',sinh:'Sinh học',toan:'Toán'};
+const SN={khtn:'KHTN',ly:'Vật lí',hoa:'Hóa học',sinh:'Sinh học',toan:'Toán'};
+
+/* tách bài theo lớp (tach_lop.js): KHTN là môn riêng; mon0 là môn trước khi có KHTN – bài đã lưu, hình chụp NoteMath và Thí nghiệm ảo dùng môn này */
+const KH=!!CAT.groups.khtn, mon0=it=>it.s0||it.s;
 
 /* ---- đăng ký với khung bàn: Thí nghiệm ảo thôi hiện các mục này, môn Toán chuyển hẳn sang ---- */
-const MPS={toan:'*'}; ITEMS.forEach(it=>{ if(it.s==='toan'||it.t==='new') return; const m=MPS[it.s]=MPS[it.s]||{tpl:[],sim:[]}; (it.t==='sim'?m.sim:m.tpl).push(it.n); });
+const MPS={toan:'*'}; ITEMS.forEach(it=>{ const s=mon0(it); if(s==='toan'||it.t==='new') return; const m=MPS[s]=MPS[s]||{tpl:[],sim:[]}; (it.t==='sim'?m.sim:m.tpl).push(it.n); });
 /* BENCH là const của module labcore: lỗi khi nạp thì tên vẫn tồn tại nhưng chưa khởi tạo, nên đọc trong try */
 const BK=(()=>{ try{ return BENCH; }catch(e){ return null; } })(), HASB=!!BK;
 if(HASB) BK.mp(MPS);
@@ -35,10 +38,10 @@ const MIG=migrateSaves();
 function oldTitle(d){ const x=(d&&d.x)||{}, b=d&&d.bench||''; return x['tpl_'+b]||x['title_'+b]||x.tpl_||x.title_||null; }
 function convertOne(sv){ const d=sv.d||{}, t=oldTitle(d), subj=sv.subj;
   const has=it=>!!(window.MPS2&&MPS2.has(it.id));
-  const it=(t&&ITEMS.find(x=>x.s===subj&&x.n===t&&has(x)))||ITEMS.find(x=>x.s===subj&&x.n===sv.n&&has(x))||ITEMS.find(x=>x.s===subj&&x.g===d.bench&&has(x))||ITEMS.find(x=>x.s===subj&&has(x));
+  const it=(t&&ITEMS.find(x=>mon0(x)===subj&&x.n===t&&has(x)))||ITEMS.find(x=>mon0(x)===subj&&x.n===sv.n&&has(x))||ITEMS.find(x=>x.s===subj&&x.g===d.bench&&has(x))||ITEMS.find(x=>mon0(x)===subj&&has(x));
   if(!it) return null; const sim=MPS2.REG[it.id], P={};
   (d.items||[]).forEach(o=>{ const op=(o&&o.p)||{}; (sim.params||[]).forEach(pr=>{ const v=op[pr.k]; if(P[pr.k]==null&&typeof v==='number'&&isFinite(v)&&(pr.min==null||v>=pr.min)&&(pr.max==null||v<=pr.max)) P[pr.k]=v; }); });
-  return {v2:1, id:it.id, subj:it.s, n:sv.n, at:sv.at||Date.now(), cfg:Object.keys(P).length?{p:P}:null, conv:{from:t||null, exact:!!(t&&it.n===t)}}; }
+  return {v2:1, id:it.id, subj:mon0(it), n:sv.n, at:sv.at||Date.now(), cfg:Object.keys(P).length?{p:P}:null, conv:{from:t||null, exact:!!(t&&it.n===t)}}; }
 function convertOld(){ if(store.get('mophong.v2conv',0)) return null; const rep={n:0,exact:0,lost:0};
   try{ const L=store.get('mophong.saved',[]); if(Array.isArray(L)){ const out=[];
       L.forEach(sv=>{ if(!sv) return; if(sv.v2){ out.push(sv); return; } const c=convertOne(sv); if(c){ out.push(c); rep.n++; if(c.conv.exact) rep.exact++; } else rep.lost++; });
@@ -56,10 +59,14 @@ function ycOf(it){ const c=window.MP_YC&&MP_YC[it.id]; /* câu nguyên văn củ
 function lop(it){ if(it.lop) return it.lop; const y=ycOf(it); return y&&y.c?String(y.c).split(' – ')[0]:SN[it.s]; }
 function grades(it){ return (lop(it).match(/\b(1[0-2]|[6-9])\b/g)||[]).map(Number); }
 function nameOf(it){ if(it.ten) return it.ten; if(it.t!=='sim') return it.n; const x=window.LAB&&window.LAB.SIMS.find(z=>z.k===it.n); return x?x.n:it.n; }
-function tenCu(it){ const x=it.t==='sim'&&window.LAB&&window.LAB.SIMS.find(z=>z.k===it.n); return x?x.n:it.n; } /* tên trước khi đổi: hình chụp cũ, tìm kiếm */
+function tenCu(it){ if(it.cu) return it.cu; const x=it.t==='sim'&&window.LAB&&window.LAB.SIMS.find(z=>z.k===it.n); return x?x.n:it.n; } /* tên trước khi đổi: hình chụp cũ, tìm kiếm */
 function avail(it){ return !!(window.MPS2&&MPS2.has(it.id)); }
-function inF(it,f){ return f==='khtn'?SCI.indexOf(it.s)>=0&&grades(it).some(g=>g<=9):it.s===f; }
+function inF(it,f){ return f==='khtn'&&!KH?SCI.indexOf(it.s)>=0&&grades(it).some(g=>g<=9):it.s===f; }
 const F=()=>{ const f=store.get('mophong.subj','ly'); return SUBJ.some(x=>x[0]===f)?f:'ly'; };
+
+/* bài ứng với một mã và cấu hình đã lưu (đặc tả tách lớp mục 7): bài lưu trước khi tách ở mức lớp dưới thì mở bài của lớp đó, còn lại mở bài giữ mã cũ;
+   mã của bài lớp dưới (đuôi -k6, -l8…) mà tính năng tách đang tắt thì mở bài gốc */
+function dung(id,cfg){ const it=ITEMS.find(x=>x.id===id&&avail(x)), lv=cfg&&cfg.lv; if(it) return it.goc===id&&lv&&ITEMS.find(x=>x.goc===id&&x.lvk===lv)||it; const m=/^(.+)-[kl]\d+$/.exec(id||''); return m&&ITEMS.find(x=>x.id===m[1]&&avail(x))||null; }
 
 /* ---- cột trái: danh mục theo môn đang chọn, nhóm theo chủ đề (KHTN nhóm theo môn), bài đã lưu ở đầu ---- */
 function render(box,q,info){ const f=F(), T=I18N.t;
@@ -68,13 +75,13 @@ function render(box,q,info){ const f=F(), T=I18N.t;
   const V2=it=>!!(window.MPS2&&MPS2.has(it.id)); const act=it=>info.v2?info.v2===it.id:(info.cur===it.s&&(it.t==='sim'?info.simK===it.n:!info.simK&&info.title===it.n));
   const btn=it=>{ const y=ycOf(it); return '<button type="button" class="litem k-sim" data-lk="mp" data-s="'+it.s+'" data-t="'+it.t+'" data-n="'+esc(it.n)+'" data-id="'+it.id+'"'+(V2(it)?' data-v2="1"':'')+' aria-current="'+act(it)+'"'+(y&&y.m?' title="'+esc(y.m)+'"':'')+'>'+esc(nameOf(it))
     +'<small>'+esc(lop(it))+'</small><span class="mpbadges">'+(it.fit==='mo_rong'?'<span class="mpb ext">'+esc(T('Mở rộng'))+'</span>':'')+'</span></button>'; };
-  const saved=store.get('mophong.saved',[]).map((it,i)=>({it:it,i:i})).filter(x=>x.it&&(f==='khtn'?SCI.indexOf(x.it.subj)>=0:x.it.subj===f)&&(!q||String(x.it.n).toLowerCase().indexOf(q)>=0));
+  const saved=store.get('mophong.saved',[]).map((it,i)=>({it:it,i:i})).filter(x=>x.it&&(f==='khtn'&&!KH?SCI.indexOf(x.it.subj)>=0:((dung(x.it.id,x.it.cfg)||{}).s||x.it.subj)===f)&&(!q||String(x.it.n).toLowerCase().indexOf(q)>=0));
   let h='';
   if(saved.length) h+='<details class="lgrp" open><summary>'+esc(T('Mô phỏng đã lưu'))+'<span>'+saved.length+'</span></summary><div class="llist">'+saved.map(x=>'<button type="button" class="litem k-saved" data-lk="saved" data-li="'+x.i+'" data-v2="1" aria-current="false">'+esc(x.it.n)+'<small>'+esc(T('Đã lưu'))+' · '+esc(T(SN[x.it.subj]||''))+'</small></button>').join('')+'</div></details>';
-  const groups=f==='khtn'?SCI.map(k=>[k,SN[k],it=>it.s===k]):(CAT.groups[f]||[]).map(g=>[g[0],g[1],it=>it.g===g[0]]);
+  const groups=f==='khtn'&&!KH?SCI.map(k=>[k,SN[k],it=>it.s===k]):(CAT.groups[f]||[]).map(g=>[g[0],g[1],it=>it.g===g[0]]);
   groups.forEach(g=>{ const M=L.filter(g[2]); if(!M.length) return; const cur=M.some(act); h+='<details class="lgrp'+(cur?' cur':'')+'" open><summary>'+esc(g[1])+'<span>'+M.length+'</span></summary><div class="llist">'+M.map(btn).join('')+'</div></details>'; });
   if(!L.length&&!saved.length) h+='<p class="lnote">'+esc(T('Không tìm thấy mô phỏng nào khớp.'))+'</p>';
-  if(f==='khtn') h+='<p class="lnote">'+esc(T('Lớp 6–9 của Vật lí, Hóa học, Sinh học.'))+'</p>';
+  if(f==='khtn'&&!KH) h+='<p class="lnote">'+esc(T('Lớp 6–9 của Vật lí, Hóa học, Sinh học.'))+'</p>';
   box.innerHTML=h; if(info.cur) store.set('mophong.cur',info.cur); }
 
 /* ---- mở một mục: chọn môn phù hợp, gắn bàn nếu chưa gắn ---- */
@@ -94,7 +101,7 @@ function nhap(id){ try{ const v=JSON.parse(sessionStorage.getItem('phs.mp.nhap')
 function ghiNhap(){ const c=window.MPS2&&MPS2.cur; if(!c) return; try{ sessionStorage.setItem('phs.mp.nhap',JSON.stringify({id:c,cfg:MPS2.cfg()})); }catch(e){} }
 addEventListener('pagehide',ghiNhap); document.addEventListener('visibilitychange',()=>{ if(document.hidden) ghiNhap(); });
 let lanDau=true;
-function choMo(){ const p=cho, l=lanDau; cho=null; lanDau=false; if(p) return p; const id=idDC(); if(!id) return null; const it=ITEMS.find(x=>x.id===id&&avail(x)); if(!it){ toast(I18N.t('Không tìm thấy mô phỏng của liên kết này.')); return null; } return {it:it,cfg:l?nhap(id):undefined}; }
+function choMo(){ const p=cho, l=lanDau; cho=null; lanDau=false; if(p) return p; const id=idDC(); if(!id) return null; const it=dung(id); if(!it){ toast(I18N.t('Không tìm thấy mô phỏng của liên kết này.')); return null; } return {it:it,cfg:l?nhap(id):undefined}; }
 function toi(it,cfg){ if(curView==='mo-phong') return openItem(it,cfg); cho={it:it,cfg:cfg}; location.hash='mo-phong/'+it.id; return true; }
 let wired=false;
 function show(){ const f=F(), c=choMo(); if(c&&wired){ if(c.cfg||!window.MPS2||MPS2.cur!==c.it.id) openItem(c.it,c.cfg); else MPS2.resume(); return; }
@@ -106,12 +113,12 @@ ONSHOW['mo-phong']=()=>{ show(); };
 ONHIDE['mo-phong']=()=>{ if(window.MPS2) MPS2.pause(); };
 /* ---- bấm mục, bài đã lưu ở danh mục của khung mới ---- */
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#v-mo-phong .litem'); if(!b) return; e.preventDefault(); e.stopImmediatePropagation();
-  if(b.dataset.lk==='saved'){ const sv=store.get('mophong.saved',[])[+b.dataset.li]; const it=sv&&sv.v2&&ITEMS.find(x=>x.id===sv.id); if(it) openItem(it,sv.cfg||undefined); return; }
+  if(b.dataset.lk==='saved'){ const sv=store.get('mophong.saved',[])[+b.dataset.li]; const it=sv&&sv.v2&&dung(sv.id,sv.cfg); if(it) openItem(it,sv.cfg||undefined); return; }
   const it=ITEMS.find(x=>x.id===b.dataset.id); if(it) openItem(it); },true);
 
 /* ---- bí danh: hình chụp NoteMath cũ (Thí nghiệm ảo) và mới (Mô phỏng) mở lại đúng mục ---- */
-function find(src){ if(src&&src.id){ const hit=ITEMS.find(it=>it.id===src.id); if(hit) return hit; } if(!src||!src.title) return null; const ti=String(src.title).trim();
-  return ITEMS.find(it=>(!src.subj||src.subj===it.s)&&(it.t==='sim'?!!src.sim||src.app==='mophong':!src.sim)&&[it.n,nameOf(it),I18N.t(nameOf(it)),tenCu(it)].concat(it.aliases||[]).indexOf(ti)>=0)||null; }
+function find(src){ if(src&&src.id){ const hit=dung(src.id,src.cfg); if(hit) return hit; } if(!src||!src.title) return null; const ti=String(src.title).trim();
+  const hit=ITEMS.find(it=>(!src.subj||src.subj===mon0(it))&&(it.t==='sim'?!!src.sim||src.app==='mophong':!src.sim)&&[it.n,nameOf(it),I18N.t(nameOf(it))].concat(it.cu?[]:[tenCu(it)],it.aliases||[]).indexOf(ti)>=0); return hit?dung(hit.id,src.cfg):null; }
 function reopen(src){ const it=find(src); if(!it) return false; toi(it,src.cfg); return true; }
-window.MOPHONG={ycOf:ycOf, items:ITEMS, find:find, reopen:reopen, open:id=>{ const it=ITEMS.find(x=>x.id===id); if(!it) return false; toi(it); return true; }, choMo:choMo, idDC:idDC, lop:lop, grades:grades, migrateSaves:migrateSaves, convertOld:convertOld, convertOne:convertOne, renderLib:render, title:nameOf, tenCu:tenCu, openItem:openItem, baoChuyen:baoChuyen};
+window.MOPHONG={ycOf:ycOf, items:ITEMS, find:find, reopen:reopen, dung:dung, open:id=>{ const it=dung(id); if(!it) return false; toi(it); return true; }, choMo:choMo, idDC:idDC, lop:lop, grades:grades, migrateSaves:migrateSaves, convertOld:convertOld, convertOne:convertOne, renderLib:render, title:nameOf, tenCu:tenCu, openItem:openItem, baoChuyen:baoChuyen};
 })();
