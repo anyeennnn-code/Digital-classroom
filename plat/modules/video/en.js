@@ -1,7 +1,6 @@
-/* Bản dịch tiếng Anh: phân hệ Video, bài mẫu (khung, nút). Nội dung từng bài giảng sẽ dịch dần. */
+/* Bản dịch tiếng Anh: phân hệ Video bài giảng. */
 I18N.add({
-  'Bài giảng mẫu trình bày từng bước bằng hình động, xem được ngay; thư viện video để giáo viên gắn bài giảng quay sẵn.':'Step-by-step animated sample lessons you can watch right away, plus a video library where teachers add recorded lessons.',
-  'Bài giảng hình động':'Animated lessons', 'Khung bài giảng':'Lesson frame', 'Bước trước':'Previous step', 'Phát':'Play', 'Tạm dừng':'Pause', 'Bước sau':'Next step',
+  'Thư viện video bài giảng quay sẵn, chọn theo môn học.':'A library of recorded lesson videos, sorted by subject.',
   'Thư viện video bài giảng':'Lesson video library', 'Lọc theo môn':'Filter by subject', 'Thêm video':'Add a video', 'Tên bài giảng':'Lesson title',
   'Ví dụ: Phương trình mũ cơ bản':'For example: Basic exponential equations', 'Liên kết video':'Video link', 'Hoặc tải tệp video lên':'Or upload a video file',
   'Mô tả ngắn':'Short description', 'Nội dung chính, thời lượng…':'Main content, length…', 'Thêm vào thư viện':'Add to library',
@@ -16,6 +15,4 @@ I18N.add({'Sửa':'Edit','Lưu thay đổi':'Save changes','Hủy sửa':'Cancel
 'Video hiện tại là tệp đã tải lên. Chọn tệp khác để thay, hoặc dán liên kết để dùng liên kết thay cho tệp; để trống cả hai thì giữ nguyên video.':'The current video is an uploaded file. Choose another file to replace it, or paste a link to use instead; leave both empty to keep the video.'});
 
 /* Giao diện mới (bo_cuc.js) */
-if(window.GD&&GD.on) I18N.add({'Thư viện chưa có video nào. Bấm “Thêm video” để gắn liên kết YouTube hoặc tải tệp video lên.':'The library has no videos yet. Press “Add a video” to add a YouTube link or upload a video file.','Bài giảng hình động và thư viện video của giáo viên':'Animated lessons and the teacher video library'});
-if(window.GD&&GD.on) I18N.add({'3 bài giảng':'3 lessons'});
-if(window.GD&&GD.on) I18N.add({'S trống = c²':'Empty area = c²','S trống = a² + b²':'Empty area = a² + b²','CĐ (−1 ; 3)':'max (−1 ; 3)','CT (1 ; −1)':'min (1 ; −1)'});
+if(window.GD&&GD.on) I18N.add({'Thư viện chưa có video nào. Bấm “Thêm video” để gắn liên kết YouTube hoặc tải tệp video lên.':'The library has no videos yet. Press “Add a video” to add a YouTube link or upload a video file.','Thư viện video của giáo viên':'The teacher video library'});

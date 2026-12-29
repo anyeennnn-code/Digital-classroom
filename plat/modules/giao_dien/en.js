@@ -15,7 +15,7 @@ I18N.add({
  'Vật lí, Hóa học, Sinh học':'Physics, Chemistry, Biology',
  'Đề tài THCS, THPT':'Secondary and high school projects',
  'Tính toán, đồ thị, hình học':'Calculation, graphs, geometry',
- 'Bài giảng hình động, thư viện video':'Animated lessons, video library',
+ 'Thư viện video bài giảng':'Lesson video library',
  'Bản giả lập của BITEX':'Emulator by BITEX',
  'Tìm bài':'Search',
  'Xóa bộ lọc':'Clear filters',

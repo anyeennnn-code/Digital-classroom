@@ -1,4 +1,4 @@
-// Video, bài mẫu: thư viện video – thêm bằng liên kết, tải tệp (kiểm tra loại, dung lượng, mã lỗi), sửa, thay tệp, xóa.
+// Video bài giảng: thư viện video – thêm bằng liên kết, tải tệp (kiểm tra loại, dung lượng, mã lỗi), sửa, thay tệp, xóa.
 // Giả lập window.claude (db, assets, user) như trên claude.ai. Chạy trong thư mục plat sau khi dựng: node tests/t_video.js
 const { chromium } = require('playwright');
 const path = require('path');

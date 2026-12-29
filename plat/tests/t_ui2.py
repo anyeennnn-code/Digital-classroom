@@ -11,12 +11,6 @@ async def main():
         go=lambda h: pg.evaluate(f"location.hash='{h}'")
         # VIDEO
         await go('video'); await pg.wait_for_timeout(400)
-        for i in range(3):
-            await pg.click(f'#lsList [data-l="{i}"]'); await pg.wait_for_timeout(300)
-            for s in range(6):
-                await pg.click('#lsNext'); await pg.wait_for_timeout(120)
-            await pg.screenshot(path=f's_vid{i}.png',clip=await (await pg.query_selector('.player')).bounding_box())
-        await pg.click('#lsList [data-l="0"]'); await pg.wait_for_timeout(5500)
         await pg.screenshot(path='s_video.png',full_page=True)
         await pg.click('#vaBox summary'); await pg.fill('#vaT','Định lí Viète'); await pg.fill('#vaU','https://www.youtube.com/watch?v=abc'); await pg.click('#vaGo'); await pg.wait_for_timeout(300)
         print('VID lib:',(await pg.inner_text('#vdList')).replace('\n',' | ')[:200], await pg.inner_text('#vdMode'))

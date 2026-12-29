@@ -248,7 +248,7 @@ Trong từng phân hệ vẫn là thanh dọc như mục 5; thanh ngang chỉ c�
 |---|---|---|---|---|---|
 | HM-01 | Giảng dạy | **NoteMath** | Viết bảng, soạn công thức và sơ đồ tư duy.<br>*Lưu thành sổ, xuất PDF* | Trình bày bài giảng và ghi chép có hệ thống trên cùng một trang viết. | • Bút cảm ứng, tự chỉnh nét thẳng và hình vẽ tay<br>• Công thức, bảng biểu và sơ đồ tư duy<br>• Nhận hình từ ToánPad và Thí nghiệm ảo<br>• Nhập PDF; xuất PNG và PDF |
 | HM-02 | Giảng dạy | **Soạn đề** | Soạn đề có công thức, hình vẽ và bảng biểu.<br>*Xuất PDF và Word* | Soạn đề kiểm tra rõ ràng, trình bày thống nhất và in được ngay. | • Tự nhận câu hỏi và phương án khi gõ hoặc dán<br>• Chèn hình từ NoteMath và ToánPad<br>• Phát hiện câu chưa chọn đáp án<br>• Tách bản giáo viên và bản học sinh |
-| HM-03 | Giảng dạy | **Video, bài mẫu** | Bài giảng hình động, trình bày từng bước.<br>*Dừng và xem lại từng bước* | Làm rõ trình tự lập luận của một bài toán qua từng bước hình động. | • Mỗi bước có hình vẽ và lời giải tương ứng<br>• Điều chỉnh tốc độ phát, chuyển bước trước và sau<br>• Thư viện video phân theo môn học |
+| HM-03 | Giảng dạy | **Video bài giảng** | Thư viện video bài giảng theo môn học.<br>*Chọn môn, bấm để xem* | Tìm và xem video bài giảng để chuẩn bị bài và ôn tập. | • Thư viện video phân theo môn học<br>• Mỗi video ghi tên bài, môn và lớp<br>• Mở video ngay trên trang gốc như YouTube |
 | HM-04 | Tính toán | **ToánPad** | Đồ thị, hình học, Oxyz, thống kê và tài chính.<br>*8 nhóm công cụ Toán* | Tính toán, vẽ đồ thị và dựng hình để khám phá, kiểm tra lại kết quả. | • Đồ thị hàm số, hình học phẳng, trục số, dãy số<br>• Hình không gian, tọa độ Oxyz, khối tròn xoay<br>• Thống kê, hồi quy và toán tài chính<br>• Chuyển hình sang NoteMath và Soạn đề |
 | HM-05 | Tính toán | **Giả lập máy tính** | Thao tác phím quen thuộc và đầy đủ các tính năng.<br>*fx-580VN X, fx-880BTG PLUS* | Hướng dẫn và luyện kĩ năng sử dụng máy tính cầm tay ngay trên màn hình. | • Hai mẫu máy fx-580VN X và fx-880BTG PLUS<br>• Giải thích nguyên nhân lỗi, chỉ phím cần bấm<br>• Chuyển bảng số liệu, phương trình sang ToánPad |
 | HM-06 | Thí nghiệm | **Thí nghiệm ảo** | Thực hành Vật lí, Hóa học, Sinh học với dụng cụ đo.<br>*126 bài thí nghiệm* | Chuẩn bị trước buổi thực hành, hoặc thực hiện thí nghiệm khi chưa đủ điều kiện thiết bị. | • Dụng cụ có giới hạn đo, độ chia nhỏ nhất và sai số<br>• Sổ thí nghiệm, đồ thị và các bước thực hiện<br>• Cảnh báo khi thao tác không an toàn<br>• Tự thiết kế thí nghiệm trên bàn trống |
@@ -279,7 +279,7 @@ An Yênnn yêu cầu lấy **hình thật của phân hệ**, thay bộ HM-01 đ
 |---|---|---|
 | NoteMath | Trang bảng: đồ thị y = x³ − 3x + 1 màu cam nét đậm, hai cực trị chấm đỏ, sơ đồ tư duy; cây bút của NoteMath ghép vào đúng đầu nét | 960 × 720 |
 | Soạn đề | Trang đề có công thức, hình hộp, đáp án đã chọn | 960 × 720 |
-| Video | Bước ghép hình của bài định lí Pythagore | 960 × 720 |
+| Video | Hai thẻ video của thư viện | 960 × 720 |
 | ToánPad | Hình hộp chữ nhật trong hệ Oxyz, tam giác A′BD tô màu | 960 × 720 |
 | Giả lập máy tính | HM-05, giữ nguyên | 714 × 536 |
 | Thí nghiệm ảo | Mạch hai bóng đèn mắc song song | 960 × 720 |
@@ -548,13 +548,11 @@ ToánPad chạy trong khung riêng nên cần bộ token riêng, lấy chung m�
 
 Sửa kèm: ToánPad chưa tải phông STIX Two Math.
 
-### 8.6. Video, bài mẫu
+### 8.6. Video bài giảng
 
-![Video](ban-chot/anh/17-video.webp)
+Từ phiên bản 148 (An Yênnn yêu cầu 29/12/2026) bỏ ba bài giảng hình động, phân hệ chỉ còn thư viện; tên cũ là “Video, bài mẫu”. Ảnh `ban-chot/anh/17-video.webp` là bản trước.
 
-- Màn hình đầu: 3 thẻ Bài giảng hình động có hình và nút phát, dưới là Thư viện video có danh sách chọn môn.
-- Mở bài giảng: khung hình lớn bên trái; bước, lời giảng, thanh tiến trình, nút điều khiển bên phải; nút Thoát đỏ.
-- Hiện sẵn cảnh đầu tiên, không để khung trống tới khi bấm Phát.
+- Một màn hình: Thư viện video bài giảng có danh sách chọn môn.
 - Thêm, sửa, xóa video: biểu mẫu trong hộp TP14; giữ kiểm tra loại tệp, 20 MB, câu báo lỗi; nút xóa màu đỏ.
 - Lưu ý: bản web chỉ cho xem, giáo viên quản lí video ở nơi khác; phần thêm, sửa vẫn ẩn như hiện nay.
 

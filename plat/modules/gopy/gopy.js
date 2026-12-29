@@ -7,7 +7,7 @@ const G=window.GOPY_LOGIC;
 /* chữ của module: bản dịch riêng window.GOPY_EN (en.js) trước, không có thì I18N chung; hộp, nút, lời mời đều data-noi18n nên không bị dịch hai lần */
 const T=(s,v)=>{ let r=s; if(window.I18N&&I18N.lang()==='en'){ const L=window.GOPY_EN||{}; r=L[s]!=null?L[s]:I18N.t(s); }
   return v?String(r).replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m):r; };
-const NAMES={notemath:'NoteMath','soan-de':'Soạn đề','mo-phong':'Mô phỏng','phan-tu':'Cấu trúc phân tử','thi-nghiem':'Thí nghiệm ảo',stem:'Thí nghiệm STEM',toan:'ToánPad',video:'Video, bài mẫu','may-tinh':'Giả lập máy tính',khac:'Chung / Khác'};
+const NAMES={notemath:'NoteMath','soan-de':'Soạn đề','mo-phong':'Mô phỏng','phan-tu':'Cấu trúc phân tử','thi-nghiem':'Thí nghiệm ảo',stem:'Thí nghiệm STEM',toan:'ToánPad',video:'Video bài giảng','may-tinh':'Giả lập máy tính',khac:'Chung / Khác'};
 const ROLE_L={gv:'Giáo viên',hs:'Học sinh'};
 const TYPE_L={loi:'Báo lỗi','de-xuat':'Đề xuất tính năng','noi-dung':'Nội dung chưa đúng',khen:'Khen ngợi'};
 const STAR_L=['','Rất chưa hài lòng','Chưa hài lòng','Bình thường','Hài lòng','Rất hài lòng'];

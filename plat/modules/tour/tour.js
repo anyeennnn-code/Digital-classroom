@@ -61,7 +61,6 @@ const STEPS={
     ['@#tpFrame|.pane:not([hidden]) .tpgear','Hiển thị, cài đặt','Nút bánh răng: trục, lưới, nét khuất, đơn vị góc và các tùy chọn khác của thẻ đang mở.'],
     ['@#tpFrame|.tp-send-nm','Gửi sang NoteMath',MOI?'Đưa hình đang xem vào trang NoteMath.':'Nút xanh lá đưa hình đang xem vào trang NoteMath.']],
   'video':[
-    ['html.gdm #v-video .vd-ds,html:not(.gdm) #lsList','Bài giảng hình động','Chọn bài rồi bấm Phát; chỉnh tốc độ, xem từng bước.'],
     ['#vdList','Thư viện video','Video của lớp: bấm để xem, sửa hoặc xóa.'],
     ['html.gdm #v-video .vd-them,html:not(.gdm) #vaT','Thêm video','Dán liên kết hoặc tải tệp MP4, WebM (tối đa 20 MB).']],
   'may-tinh':[
