@@ -4,7 +4,7 @@ Theo đặc tả [SPEC-TACH-LOP.md](SPEC-TACH-LOP.md). Số trong ngoặc là m�
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 10:00 ngày 29/12/2026. Đã xong **55 / 65 việc**.
+Cập nhật 10:17 ngày 29/12/2026. Đã xong **55 / 65 việc**.
 
 - 🟨 **AI đang làm:** chưa có việc nào
 - **Chờ An Yênnn:** **3.16** Duyệt đợt 3
@@ -40,7 +40,7 @@ Cập nhật 10:00 ngày 29/12/2026. Đã xong **55 / 65 việc**.
 | 🟩 | 0.3 | Lập bảng việc | Có bảng việc và trang xem | AI | 0.1 | 28/12/2026 |
 | 🟩 | 0.4 | Duyệt đặc tả và năm điểm Q1 – Q5 (2) | An Yênnn trả lời | An Yênnn | 0.2 | 28/12/2026. An Yênnn duyệt Q1 – Q5 theo cột Đề xuất |
 | 🟩 | 0.5 | Duyệt bảng Excel đối chiếu mô phỏng với chương trình | An Yênnn trả lời | An Yênnn | 0.12 | 28/12/2026. An Yênnn gửi lại bảng đã kiểm tra, duyệt hai đề xuất và cho sửa đợt 0 |
-| 🟩 | 0.6 | Đọc lại các câu yêu cầu cần đạt bị chen chữ hoặc bị cắt | Từng câu khớp nghĩa với đoạn văn trong References | AI | 0.1 | 28/12/2026. Sửa 9 câu bị cắt trong đặc tả (bài 59, 65, 67, 71, 72, 82, 89, 90). References không có PDF của năm môn này; 21 câu ghép lại có dấu (*) trong bảng Excel để An Yênnn so |
+| 🟩 | 0.6 | Đọc lại các câu yêu cầu cần đạt bị chen chữ hoặc bị cắt | Từng câu khớp nghĩa với đoạn văn trong References | AI | 0.1 | 28/12/2026. Sửa 9 câu bị cắt trong đặc tả (bài 59, 65, 67, 71, 72, 82, 89, 90). 29/12/2026: An Yênnn thêm PDF năm môn vào References; so lại mọi câu với PDF đều khớp, sửa cách viết 4 câu, bỏ dấu (*), ghi số trang PDF vào bảng Excel |
 | 🟩 | 0.7 | Sửa 7 bài sai lớp hoặc sai yêu cầu cần đạt (13.1, 5) | Khớp tệp chương trình trong References | AI | 0.5 | 28/12/2026. Nhãn lớp và câu mới ở yc_ct.js |
 | 🟩 | 0.8 | Sửa 28 bài có ý ngoài chương trình (13.1, 5) | Khớp tệp chương trình trong References | AI | 0.5 | 28/12/2026. Câu ngoài chương trình đã thay |
 | 🟩 | 0.9 | Chép nguyên văn yêu cầu cần đạt cho 40 bài đúng ý nhưng chưa đúng câu, chép đủ 16 bài đang rút gọn (13.1, 5) | So tự động khớp với tệp chương trình | AI | 0.5 | 28/12/2026. So tự động 247 câu với References: khớp, trừ kí hiệu công thức mà tệp chương trình bị vỡ chữ |

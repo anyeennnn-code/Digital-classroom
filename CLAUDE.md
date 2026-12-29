@@ -22,7 +22,7 @@ Nền tảng học tập cho giáo viên, học sinh Việt Nam theo Chương tr
 | Soạn đề · Cấu trúc phân tử · NoteMath | `docs/soan-de/DAC-TA.md` · `docs/phan-tu/DAC-TA.md` · `plat/modules/notemath/LO_TRINH.md` |
 | Liên kết giữa phân hệ, cổng máy tính | `docs/lien-ket/SPEC.md`, `docs/may-tinh/LIEN-KET-TOANPAD.md`, `docs/may-tinh/CONG-XUAT-DU-LIEU.md` |
 | Vẽ 3D | `docs/ve-3d/SPEC.md` |
-| Nhãn lớp, yêu cầu cần đạt | `References/` (văn bản chương trình) |
+| Nhãn lớp, yêu cầu cần đạt | `References/` (văn bản chương trình; PDF là bản chuẩn, tệp `.md` có chỗ chen chữ, vỡ công thức) |
 
 ## 2. Bản chính và phát hành
 
