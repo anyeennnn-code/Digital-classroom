@@ -4,11 +4,11 @@ Bước 0 – 9 theo [SPEC-MON-LOP-MO-RONG.md](SPEC-MON-LOP-MO-RONG.md), An Yên
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 14:18 ngày 29/12/2026. Đã xong **61 / 73 việc**.
+Cập nhật 14:26 ngày 29/12/2026. Đã xong **69 / 73 việc**.
 
-- 🟨 **AI đang làm:** **11.1** T1: bàn IoT thiếu cảm biến, thiết bị hoặc luật không được chấm Đạt
+- 🟨 **AI đang làm:** **15.2** Chạy toàn bộ kiểm thử
 - **Chờ An Yênnn:** không có
-- **AI làm được tiếp ngay:** **11.2** T3: mở bài đã lưu chỉ thay bàn của nhóm đó; **11.3** T4: bài tự lắp trùng tên không hiện nhầm yêu cầu cần đạt
+- **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
 - 🟥 **Kẹt:** không có
 
 | Bước | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
@@ -24,11 +24,11 @@ Cập nhật 14:18 ngày 29/12/2026. Đã xong **61 / 73 việc**.
 | 8 | Xem trước và phát hành | 0 | 0 | 4 | 0 | 0 | 🟩🟩🟩🟩 |
 | 9 | Việc chờ thông tin (4.8), không chặn phát hành | 0 | 0 | 1 | 0 | 0 | 🟩 |
 | 10 | Đợt 3: chuẩn bị | 0 | 0 | 1 | 0 | 0 | 🟩 |
-| 11 | Đợt 3: sửa lỗi T1 – T4 (2, 5.3) | 2 | 1 | 0 | 0 | 0 | 🟨⬜⬜ |
-| 12 | Đợt 3: Hoàn tác, Làm lại (5.4) | 1 | 0 | 0 | 0 | 0 | ⬜ |
-| 13 | Đợt 3: Kiểm tra trước khi chạy (5.3) | 1 | 0 | 0 | 0 | 0 | ⬜ |
-| 14 | Đợt 3: Khai báo và giữ bài (5.1, 5.2, 5.5) | 2 | 0 | 0 | 0 | 0 | ⬜⬜ |
-| 15 | Đợt 3: tiếng Anh, hướng dẫn, kiểm thử (5.6, 7) | 2 | 0 | 0 | 0 | 0 | ⬜⬜ |
+| 11 | Đợt 3: sửa lỗi T1 – T4 (2, 5.3) | 0 | 0 | 3 | 0 | 0 | 🟩🟩🟩 |
+| 12 | Đợt 3: Hoàn tác, Làm lại (5.4) | 0 | 0 | 1 | 0 | 0 | 🟩 |
+| 13 | Đợt 3: Kiểm tra trước khi chạy (5.3) | 0 | 0 | 1 | 0 | 0 | 🟩 |
+| 14 | Đợt 3: Khai báo và giữ bài (5.1, 5.2, 5.5) | 0 | 0 | 2 | 0 | 0 | 🟩🟩 |
+| 15 | Đợt 3: tiếng Anh, hướng dẫn, kiểm thử (5.6, 7) | 0 | 1 | 1 | 0 | 0 | 🟩🟨 |
 | 16 | Đợt 3: xem trước và phát hành | 3 | 0 | 0 | 0 | 0 | ⬜⬜⬜ |
 
 <!-- HET-TONG-HOP -->
@@ -163,35 +163,35 @@ Cập nhật 14:18 ngày 29/12/2026. Đã xong **61 / 73 việc**.
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| 🟨 | 11.1 | T1: bàn IoT thiếu cảm biến, thiết bị hoặc luật không được chấm Đạt | Ghi “Chưa đủ điều kiện để kết luận”; 52 bài giữ kết quả cũ | AI | 10.1 |  |
-| ⬜ | 11.2 | T3: mở bài đã lưu chỉ thay bàn của nhóm đó | Ba nhóm còn lại giữ nguyên | AI | 10.1 |  |
-| ⬜ | 11.3 | T4: bài tự lắp trùng tên không hiện nhầm yêu cầu cần đạt | Khung vàng lấy theo bài gốc, không theo tên | AI | 10.1 |  |
+| 🟩 | 11.1 | T1: bàn IoT thiếu cảm biến, thiết bị hoặc luật không được chấm Đạt | Ghi “Chưa đủ điều kiện để kết luận”; 52 bài giữ kết quả cũ | AI | 10.1 | 29/12/2026. Mục loi của t_stem_tulap.js, hỏng trên bản 145 |
+| 🟩 | 11.2 | T3: mở bài đã lưu chỉ thay bàn của nhóm đó | Ba nhóm còn lại giữ nguyên | AI | 10.1 | 29/12/2026. Bài lưu từ bản cũ vẫn mở được |
+| 🟩 | 11.3 | T4: bài tự lắp trùng tên không hiện nhầm yêu cầu cần đạt | Khung vàng lấy theo bài gốc, không theo tên | AI | 10.1 | 29/12/2026 |
 
 ## Bước 12. Đợt 3: Hoàn tác, Làm lại (5.4)
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| ⬜ | 12.1 | Hai nút, phím tắt, 50 bước mỗi nhóm | Mọi thao tác ở cột “Hoàn tác được” quay lại và làm lại đúng | AI | 11.2 |  |
+| 🟩 | 12.1 | Hai nút, phím tắt, 50 bước mỗi nhóm | Mọi thao tác ở cột “Hoàn tác được” quay lại và làm lại đúng | AI | 11.2 | 29/12/2026. 8 loại thao tác, mỗi thao tác đúng một bước |
 
 ## Bước 13. Đợt 3: Kiểm tra trước khi chạy (5.3)
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| ⬜ | 13.1 | Thẻ cảnh báo, 32 trường hợp | Cả 32 trường hợp báo đúng; 52 bài dựng sẵn không có cảnh báo | AI | 11.1 |  |
+| 🟩 | 13.1 | Thẻ cảnh báo, 32 trường hợp | Cả 32 trường hợp báo đúng; 52 bài dựng sẵn không có cảnh báo | AI | 11.1 | 29/12/2026. 52 bài mở thật: 0 cảnh báo |
 
 ## Bước 14. Đợt 3: Khai báo và giữ bài (5.1, 5.2, 5.5)
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| ⬜ | 14.1 | Hộp Thí nghiệm mới, khung mục đích, lưu cùng bài, NoteMath | Lưu, tải lại, mở lại còn đủ ba ô | AI | 11.3 |  |
-| ⬜ | 14.2 | Hỏi trước khi bỏ bài chưa lưu | Ba lựa chọn đúng ở cả ba tình huống | AI | 14.1 |  |
+| 🟩 | 14.1 | Hộp Thí nghiệm mới, khung mục đích, lưu cùng bài, NoteMath | Lưu, tải lại, mở lại còn đủ ba ô | AI | 11.3 | 29/12/2026. Giữ hàng chọn cấp, nhóm phía trên khung mục đích vì còn cần để đổi nhóm |
+| 🟩 | 14.2 | Hỏi trước khi bỏ bài chưa lưu | Ba lựa chọn đúng ở cả ba tình huống | AI | 14.1 | 29/12/2026 |
 
 ## Bước 15. Đợt 3: tiếng Anh, hướng dẫn, kiểm thử (5.6, 7)
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| ⬜ | 15.1 | Bản tiếng Anh, cập nhật hướng dẫn sử dụng | Không sót chữ Việt ở phần mới | AI | 12.1, 13.1, 14.2 |  |
-| ⬜ | 15.2 | Chạy toàn bộ kiểm thử | Đạt 8 tiêu chí ở mục 7 của spec | AI | 15.1 |  |
+| 🟩 | 15.1 | Bản tiếng Anh, cập nhật hướng dẫn sử dụng | Không sót chữ Việt ở phần mới | AI | 12.1, 13.1, 14.2 | 29/12/2026. Cập nhật docs/huong-dan, hướng dẫn lần đầu |
+| 🟨 | 15.2 | Chạy toàn bộ kiểm thử | Đạt 8 tiêu chí ở mục 7 của spec | AI | 15.1 |  |
 
 ## Bước 16. Đợt 3: xem trước và phát hành
 
