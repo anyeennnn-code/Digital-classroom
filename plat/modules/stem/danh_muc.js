@@ -5,7 +5,7 @@
    Cờ giao diện mới tắt: không làm gì. Ảnh thẻ: anh-stem/anh.js, sinh bằng tools/gen_the_bai.js stem. window.STEM_DM cho stem_shop.js, stem.js và kiểm thử. */
 if(window.DANH_MUC&&window.STEMX&&window.STEMTAB) window.STEM_DM=(function(){
 const C=LabCore, U=LabShell, V=$('#v-stem'), H=V.querySelector('.vhead'), W=$('#bdWrap'), PK=$('#dmPk'), EM=$('#dmEmpty'), HP=$('#bdMain .bhelp'), CB=W.querySelector('.bcatbox'), D=C.def('stem'), en=()=>I18N.lang()==='en';
-const CAP={thcs:'THCS',thpt:'THPT'}, LOAI=k=>STEMFLOW.LBL[k][0], MON={'KHTN':'#0F766E','Vật lí':'#C2410C','Hóa học':'#7E22CE','Sinh học':'#15803D','Toán':'#BE185D','Công nghệ':'#854D0E','Tin học':'#475569'};
+const CAP={thcs:'THCS',thpt:'THPT'}, LOAI=k=>STEMFLOW.LBL[k][0], MON=['KHTN','Vật lí','Hóa học','Sinh học','Toán','Công nghệ','Tin học'];
 const lv=()=>store.get('stem.lv','thcs'), nhom=b=>(D.benches.find(x=>x[0]===b)||[0,''])[1];
 V.classList.add('dm','dm-chon'); KHO.bat('stem',{trong:'Chọn cấp học và nhóm hoạt động ở phía trên để mở kho thiết bị.'});
 /* ---- đầu phân hệ ---- */
@@ -14,7 +14,7 @@ $('#stemLv').hidden=true; TL.className='gc-tools'; TL.innerHTML='<button type="b
 H.insertAdjacentHTML('beforeend','<button type="button" class="btn gm-x" data-st="thoat">'+ic('<path d="M14 4h5v16h-5M4 12h11M11 8l4 4-4 4"/>')+'<span>Thoát</span></button>');
 const B=k=>H.querySelector('[data-st='+k+']'), keu=GD.GL.bind(TL);
 /* ---- danh mục 52 đề tài: lấy thẳng từ mẫu của xưởng, mục tiêu và dòng chương trình từ yc.js, loại bài từ phan_loai.js ---- */
-const I=STEMX.TPL.map(t=>{ const y=C.ycOf('stem',t[0])||{}, l=(STEMFLOW.PL[t[0]]||['sp'])[0], mon=Object.keys(MON).filter(m=>String(y.c||'').includes(m)); return {n:t[0],y:y,yh:'Mục đích',f:{c:t[3],b:t[2],l:l,m:mon},tags:mon.map(m=>[m,MON[m]]).concat([[LOAI(l)],[CAP[t[3]]]])}; });
+const I=STEMX.TPL.map(t=>{ const y=C.ycOf('stem',t[0])||{}, l=(STEMFLOW.PL[t[0]]||['sp'])[0], km=(y.k||[]).map(a=>[MON.find(m=>a[0].startsWith(m)),a[2]]), mon=km.map(a=>a[0]); return {n:t[0],y:y,yh:'Mục đích',f:{c:t[3],b:t[2],l:l,m:mon},tags:km.concat([[LOAI(l)],[CAP[t[3]]]])}; });
 const chu=()=>I.forEach(x=>{ x.yc=I18N.t(x.y.m||''); }); chu();
 const L=THE.luoi({id:'stem',host:$('#stemShop'),items:I,unit:'thí nghiệm',ql:'Tìm thí nghiệm',qp:'Ví dụ: cầu, robot, cảm biến',
   fl:[{k:'c',l:'Cấp học',all:'THCS và THPT',opts:()=>Object.keys(CAP).map(k=>({v:k,l:CAP[k]}))},

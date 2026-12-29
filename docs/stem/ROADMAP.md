@@ -4,19 +4,19 @@ Theo [SPEC-MON-LOP-MO-RONG.md](SPEC-MON-LOP-MO-RONG.md), An Yênnn duyệt ngày
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 09:06 ngày 29/12/2026. Đã xong **12 / 60 việc**.
+Cập nhật 09:09 ngày 29/12/2026. Đã xong **18 / 60 việc**.
 
-- 🟨 **AI đang làm:** **1.3** Ghi kết quả kiểm thử và ảnh chụp trước khi sửa
+- 🟨 **AI đang làm:** **3.1** Mục Phần mở rộng dùng chung, đóng sẵn, bấm thì mở
 - **Chờ An Yênnn:** không có
-- **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
+- **AI làm được tiếp ngay:** **4.2** L18: màn hình IoT, phân tích dữ liệu; **4.3** L20: xóa, đổi tên bài đã lưu, báo khi đủ 40 bài; **4.4** L35, L36: vị trí danh mục khi đổi bộ lọc và khi thoát bài
 - 🟥 **Kẹt:** **9.1** L24: bài 6, quy chuẩn nước sạch
 
 | Bước | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
 |---|---|--:|--:|--:|--:|--:|---|
 | 0 | Chuẩn bị | 0 | 0 | 10 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
-| 1 | Gộp nhánh chính vào nhánh STEM | 0 | 1 | 2 | 0 | 0 | 🟩🟩🟨 |
-| 2 | Kiến thức, yêu cầu cần đạt, dòng Mở rộng (4.1 – 4.3) | 5 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜ |
-| 3 | Thu gọn phần khó ở các bài THCS (4.4, 4.4b) | 8 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜ |
+| 1 | Gộp nhánh chính vào nhánh STEM | 0 | 0 | 3 | 0 | 0 | 🟩🟩🟩 |
+| 2 | Kiến thức, yêu cầu cần đạt, dòng Mở rộng (4.1 – 4.3) | 0 | 0 | 5 | 0 | 0 | 🟩🟩🟩🟩🟩 |
+| 3 | Thu gọn phần khó ở các bài THCS (4.4, 4.4b) | 7 | 1 | 0 | 0 | 0 | 🟨⬜⬜⬜⬜⬜⬜⬜ |
 | 4 | Lỗi giao diện và thao tác (4.6) | 9 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
 | 5 | Lỗi nội dung, câu gợi ý, ô An toàn (4.7, 4.9, 4.10) | 13 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
 | 6 | Tiếng Anh (4.5) | 4 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜ |
@@ -57,23 +57,23 @@ Cập nhật 09:06 ngày 29/12/2026. Đã xong **12 / 60 việc**.
 |---|---|---|---|---|---|---|
 | 🟩 | 1.1 | Gộp nhánh chính, xử lí các tệp xung đột | Dựng được trang; thay đổi mới của nhánh chính và của STEM đều còn đủ | AI | 0.6 | 29/12/2026. Dựng được; 10 bộ kiểm thử: chỉ còn 2 mục English vốn chưa dịch |
 | 🟩 | 1.2 | Đánh lại số phiên bản cho đợt 1 và đợt 2 của STEM | Không trùng số nào của nhánh chính | AI | 1.1 | 29/12/2026. Cả hai đợt thuộc phiên bản 140 |
-| 🟨 | 1.3 | Ghi kết quả kiểm thử và ảnh chụp trước khi sửa | Có mốc để so: kết luận của 52 bài và 153 gợi ý | AI | 1.1 |  |
+| 🟩 | 1.3 | Ghi kết quả kiểm thử và ảnh chụp trước khi sửa | Có mốc để so: kết luận của 52 bài và 153 gợi ý | AI | 1.1 | 29/12/2026. Mốc: tests/fixtures/stem-moc.json, 205 lượt; so bằng tests/t_stem_moc.js |
 
 ## Bước 2. Kiến thức, yêu cầu cần đạt, dòng Mở rộng (4.1 – 4.3)
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| ⬜ | 2.1 | Khung vàng hiện được mục Kiến thức và dòng Mở rộng | Giống Hình 1 của spec; Thí nghiệm ảo không đổi | AI | 1.3 |  |
-| ⬜ | 2.2 | Đưa nội dung 24 bài THCS vào trang | Khớp Phụ lục; không bài nào ghi lớp 10 – 12 | AI | 2.1 |  |
-| ⬜ | 2.3 | Đưa nội dung 28 bài THPT vào trang | Khớp Phụ lục; chuyên đề ghi rõ | AI | 2.1 |  |
-| ⬜ | 2.4 | Công cụ so câu yêu cầu cần đạt với thư mục References | Mọi câu khớp nguyên văn | AI | 2.2, 2.3 |  |
-| ⬜ | 2.5 | Nhãn màu của mọi môn trên thẻ ở danh mục | 52 thẻ đủ môn, không tràn chữ | AI | 2.2, 2.3 |  |
+| 🟩 | 2.1 | Khung vàng hiện được mục Kiến thức và dòng Mở rộng | Giống Hình 1 của spec; Thí nghiệm ảo không đổi | AI | 1.3 | 29/12/2026. Đúng Hình 1; Thí nghiệm ảo như cũ |
+| 🟩 | 2.2 | Đưa nội dung 24 bài THCS vào trang | Khớp Phụ lục; không bài nào ghi lớp 10 – 12 | AI | 2.1 | 29/12/2026. Kiểm thử so với Phụ lục 1 |
+| 🟩 | 2.3 | Đưa nội dung 28 bài THPT vào trang | Khớp Phụ lục; chuyên đề ghi rõ | AI | 2.1 | 29/12/2026. Kiểm thử so với Phụ lục 1 |
+| 🟩 | 2.4 | Công cụ so câu yêu cầu cần đạt với thư mục References | Mọi câu khớp nguyên văn | AI | 2.2, 2.3 | 29/12/2026. plat/tools/doi_chieu_yc_stem.py: 150 câu, 0 chỗ sai |
+| 🟩 | 2.5 | Nhãn màu của mọi môn trên thẻ ở danh mục | 52 thẻ đủ môn, không tràn chữ | AI | 2.2, 2.3 | 29/12/2026. Kiểm thử t_stem_moi.js kt, the |
 
 ## Bước 3. Thu gọn phần khó ở các bài THCS (4.4, 4.4b)
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| ⬜ | 3.1 | Mục Phần mở rộng dùng chung, đóng sẵn, bấm thì mở | Chỉ có ở cấp THCS; dùng được bằng bàn phím | AI | 1.3 |  |
+| 🟨 | 3.1 | Mục Phần mở rộng dùng chung, đóng sẵn, bấm thì mở | Chỉ có ở cấp THCS; dùng được bằng bàn phím | AI | 1.3 |  |
 | ⬜ | 3.2 | Bài 3, Tua-bin gió mini thắp đèn | Hệ số Cp, giới hạn Betz nằm trong Phần mở rộng | AI | 3.1 |  |
 | ⬜ | 3.3 | Bài 5, Hộp cách âm cho máy bơm bể cá | Định luật khối lượng nằm trong Phần mở rộng | AI | 3.1 |  |
 | ⬜ | 3.4 | Bài 19, Cầu que kem chịu tải | Giống Hình 2 của spec; kết luận Đạt / Chưa đạt không đổi | AI | 3.1 |  |
