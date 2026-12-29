@@ -4,11 +4,11 @@ Theo [SPEC-MON-LOP-MO-RONG.md](SPEC-MON-LOP-MO-RONG.md), An Yênnn duyệt ngày
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 11:17 ngày 29/12/2026. Đã xong **56 / 60 việc**.
+Cập nhật 11:38 ngày 29/12/2026. Đã xong **58 / 60 việc**.
 
 - 🟨 **AI đang làm:** chưa có việc nào
-- **Chờ An Yênnn:** **8.2** Duyệt bản xem trước
-- **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
+- **Chờ An Yênnn:** không có
+- **AI làm được tiếp ngay:** **8.4** Phát hành lên trang chính
 - 🟥 **Kẹt:** **9.1** L24: bài 6, quy chuẩn nước sạch
 
 | Bước | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
@@ -21,7 +21,7 @@ Cập nhật 11:17 ngày 29/12/2026. Đã xong **56 / 60 việc**.
 | 5 | Lỗi nội dung, câu gợi ý, ô An toàn (4.7, 4.9, 4.10) | 0 | 0 | 13 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | 6 | Tiếng Anh (4.5) | 0 | 0 | 4 | 0 | 0 | 🟩🟩🟩🟩 |
 | 7 | Kiểm thử (6) | 0 | 0 | 3 | 0 | 0 | 🟩🟩🟩 |
-| 8 | Xem trước và phát hành | 3 | 0 | 1 | 0 | 0 | 🟩⬜⬜⬜ |
+| 8 | Xem trước và phát hành | 1 | 0 | 3 | 0 | 0 | 🟩🟩🟩⬜ |
 | 9 | Việc chờ thông tin (4.8), không chặn phát hành | 0 | 0 | 0 | 0 | 1 | 🟥 |
 
 <!-- HET-TONG-HOP -->
@@ -136,8 +136,8 @@ Cập nhật 11:17 ngày 29/12/2026. Đã xong **56 / 60 việc**.
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
 | 🟩 | 8.1 | Gửi ảnh chụp cho An Yênnn xem | Có ảnh 5 bài THCS và một số bài THPT | AI | 7.3 | 29/12/2026. Gửi 9 bài và ảnh điện thoại nền tối; gửi lại khung yêu cầu cần đạt theo mẫu mới |
-| ⬜ | 8.2 | Duyệt bản xem trước | An Yênnn đồng ý | An Yênnn | 8.1 |  |
-| ⬜ | 8.3 | Cho phép phát hành | An Yênnn đồng ý riêng cho việc này | An Yênnn | 8.2 | Phát hành sẽ đưa cả đợt 1 và đợt 2 của STEM lên trang chính |
+| 🟩 | 8.2 | Duyệt bản xem trước | An Yênnn đồng ý | An Yênnn | 8.1 | 29/12/2026. An Yênnn yêu cầu gộp vào nhánh chính |
+| 🟩 | 8.3 | Cho phép phát hành | An Yênnn đồng ý riêng cho việc này | An Yênnn | 8.2 | 29/12/2026. An Yênnn yêu cầu gộp vào nhánh chính |
 | ⬜ | 8.4 | Phát hành lên trang chính | Trang chính chạy đúng phiên bản mới, bài đã lưu mở được | AI | 8.3 |  |
 
 ## Bước 9. Việc chờ thông tin (4.8), không chặn phát hành
