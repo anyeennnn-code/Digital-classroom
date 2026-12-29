@@ -37,6 +37,8 @@
         "tests/t_stemdyn.py",
         "tests/t_stemui.py",
         "tests/t_gd7.js",
-        "tests/t_stem_moi.js"
+        "tests/t_stem_moi.js",
+        "tests/t_stem_moc.js",
+        "tests/t_stem_en.js"
     ]
 }

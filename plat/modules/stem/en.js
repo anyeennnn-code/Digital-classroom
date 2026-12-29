@@ -361,7 +361,7 @@ I18N.add({
 "Kết cấu: Que kem gỗ": "Structure: Wooden ice-cream sticks",
 "Lưu lượng": "Flow rate",
 "Lượng chạy dao mỗi răng quá nhỏ làm dao cọ xát, nóng và mòn nhanh; quá lớn làm gãy dao. Chạy thử chương trình trên phần mềm mô phỏng đường chạy dao trước khi gia công thật.": "Too small a feed per tooth makes the cutter rub, heat up and wear quickly; too large breaks it. Run the program in toolpath simulation software before machining for real.",
-"Lọc cơ học loại được cặn lơ lửng (giảm độ đục); than hoạt tính hấp phụ màu, mùi. Đá vôi nâng pH của nước nhiễm phèn. Muối hòa tan (độ dẫn điện cao) và vi khuẩn không bị loại bỏ: cần đun sôi trước khi uống; nước mặn cần chưng cất hoặc lọc thẩm thấu ngược.": "Mechanical filtering removes suspended particles (lower turbidity); activated carbon adsorbs colour and odour. Limestone raises the pH of alum-contaminated water. Dissolved salts (high conductivity) and bacteria are not removed: boil before drinking; salty water needs distillation or reverse osmosis.",
+"Lọc cơ học loại được cặn lơ lửng (giảm độ đục); than hoạt tính hấp phụ màu, mùi. Đá vôi nâng pH của nước nhiễm phèn. Muối hòa tan (độ dẫn điện cao) và vi khuẩn không bị loại bỏ nên nước sau khi lọc không dùng để uống; nước mặn cần chưng cất hoặc lọc thẩm thấu ngược.": "Mechanical filtering removes suspended particles (lower turbidity); activated carbon adsorbs colour and odour. Limestone raises the pH of alum-contaminated water. Dissolved salts (high conductivity) and bacteria are not removed, so do not drink the filtered water; salty water needs distillation or reverse osmosis.",
 "Máy chiếu điện thoại": "Phone projector",
 "Máy quang phổ mini": "Mini spectrometer",
 "Máy quang phổ mini từ đĩa CD": "Mini spectrometer from a CD",

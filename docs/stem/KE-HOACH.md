@@ -15,7 +15,7 @@ Mục tiêu An Yênnn đặt ra: giáo viên và học sinh tham khảo thí ngh
 | Đợt | Việc | Tình trạng |
 |---|---|---|
 | 1 | Bỏ hai mục, đổi tên nút, kho theo công dụng, sửa lỗi nặng | Phiên bản 140, trừ L05 (chờ ngưỡng) |
-| 2 | Khung Mục đích thí nghiệm (viết lại 52 câu), Thử thay đổi (153 gợi ý), So sánh hai lần thử, Về thông số ban đầu, 20 lỗi | Đã làm trên nhánh (phiên bản 140, chưa phát hành). Nội dung 52 bài và các mức chấm chờ An Yênnn duyệt trong tệp Excel; duyệt xong mới dịch tiếng Anh cho 52 bài |
+| 2 | Khung Mục đích thí nghiệm (viết lại 52 câu), Thử thay đổi (153 gợi ý), So sánh hai lần thử, Về thông số ban đầu, 20 lỗi | Đã làm trên nhánh (phiên bản 140, chưa phát hành). Nội dung 52 bài và các mức chấm An Yênnn đã duyệt; tiếng Anh xong ngày 29/12/2026 |
 | 3 | Tự lắp: ghi tên, mục đích, điều muốn kiểm tra (bỏ qua được, lưu cùng bài); Hoàn tác, Làm lại; xóa, đổi tên bài đã lưu; cảnh báo thiếu dây, nguồn, cảm biến | Chưa làm |
 
 Môn – lớp, yêu cầu cần đạt và phần Mở rộng: [spec đã duyệt](SPEC-MON-LOP-MO-RONG.md), [bảng việc](ROADMAP.md).
@@ -26,7 +26,7 @@ Môn – lớp, yêu cầu cần đạt và phần Mở rộng: [spec đã duy�
 - Khẩu trang: khe hở dưới 5 µm. Mạch phân tần: tần số cắt 2 000 – 4 000 Hz. Đèn LED 9 V: 5 – 20 mA.
 - Mộng ghép mica: khe hở 0 – 0,1 mm. Khe hở = 2·kerf − 4·lượng bù mỗi cạnh.
 - Điều kiện tối thiểu của đề bài (`DK` trong b_stem.js): cầu 1 kg, dầm 10 kg, xe dốc 10° và 20°, tời 1 kg và 2 kg.
-- Đã chốt, chưa sửa: L05, L07, L08, câu “nhiệt độ sau 3 giờ”. Nguồn tự ngắt ở 6 A (L12), máy bơm đóng ngắt không quá 10 lần mỗi ngày. Xem [spec](SPEC-MON-LOP-MO-RONG.md) mục 2.
+- Đã chốt và đã sửa: L05, L07, L08, câu “nhiệt độ sau 3 giờ”. Nguồn tự ngắt ở 6 A (L12), máy bơm đóng ngắt không quá 10 lần mỗi ngày. Xem [spec](SPEC-MON-LOP-MO-RONG.md) mục 2.
 
 ## Danh sách lỗi của đợt kiểm tra 26/12/2026
 
@@ -40,10 +40,10 @@ L05 đã chốt ngưỡng ngày 28/12/2026 (không quá 1 000 ppm trong 12 giờ
 | L02 | Nặng | Đề tài Tủ ấp trứng | Đặt 30 °C vẫn báo “Đạt 37,2 – 37,8 °C” | So nhiệt độ đo với mốc cố định 37,5 °C, không so với nhiệt độ đang đặt. | Đã sửa (đợt 1) |
 | L03 | Nặng | Đề tài Bảng kê chi phí | Tổng chi phí cộng cả thiết bị của đề tài khác và thiết bị dùng chung | Chỉ cộng thiết bị thuộc bàn đang mở; đánh dấu thiết bị dùng chung để loại khỏi bảng. | Đã sửa (đợt 1) |
 | L04 | Nặng | Đề tài Bộ lọc nước | Nước còn mặn (7 840 µS/cm) vẫn được chấm “Đạt … nước sạch sinh hoạt” | Thêm điều kiện về độ mặn / độ dẫn điện vào kết luận, hoặc đổi câu thành “Đạt về độ đục và pH” kèm cảnh báo còn mặn. | Đã sửa (đợt 1) |
-| L05 | Nặng | Đề tài Bình sinh thái kín | Luôn báo “Đạt” với mọi thiết kế | Chấm theo thể tích, chế độ chiếu sáng và nồng độ CO₂, O₂ cao nhất – thấp nhất trong ngày. An Yênnn chốt ngưỡng trước khi sửa. | Đã chốt, chưa sửa |
+| L05 | Nặng | Đề tài Bình sinh thái kín | Luôn báo “Đạt” với mọi thiết kế | Chấm theo thể tích, chế độ chiếu sáng và nồng độ CO₂, O₂ cao nhất – thấp nhất trong ngày. An Yênnn chốt ngưỡng trước khi sửa. | Đã sửa (29/12/2026) |
 | L06 | Nặng | IoT – luật điều khiển | Gõ ngưỡng có dấu phẩy (45,5) thì luật ngừng chạy mà không báo | Đổi dấu phẩy thành dấu chấm khi đọc ngưỡng và độ trễ; gõ không phải số thì viền đỏ và báo. | Đã sửa (đợt 1) |
-| L07 | Vừa | Đề tài Hộp cách âm (THPT) | Tên bài yêu cầu giảm 30 dB nhưng thực tế phải giảm 35 dB mới đạt | Đổi mức bên ngoài thành 55 dB cho khớp 30 dB, hoặc đổi tên bài và tiêu chí thành 35 dB. | Đã chốt, chưa sửa |
-| L08 | Vừa | Đề tài Tua-bin gió (THPT) | Hệ số Cp hiển thị khác công thức ghi ngay bên dưới | Ghi Cp = P_cơ của cánh / P_gió và nêu thêm hiệu suất máy phát 60 %, hoặc tính Cp theo công suất điện và chỉnh lại ngưỡng. | Đã chốt, chưa sửa |
+| L07 | Vừa | Đề tài Hộp cách âm (THPT) | Tên bài yêu cầu giảm 30 dB nhưng thực tế phải giảm 35 dB mới đạt | Đổi mức bên ngoài thành 55 dB cho khớp 30 dB, hoặc đổi tên bài và tiêu chí thành 35 dB. | Đã sửa (29/12/2026) |
+| L08 | Vừa | Đề tài Tua-bin gió (THPT) | Hệ số Cp hiển thị khác công thức ghi ngay bên dưới | Ghi Cp = P_cơ của cánh / P_gió và nêu thêm hiệu suất máy phát 60 %, hoặc tính Cp theo công suất điện và chỉnh lại ngưỡng. | Đã sửa (29/12/2026) |
 | L09 | Vừa | Đề tài Pin mặt trời | Dòng sạc 107 mA vẫn “Chưa đạt … từ 100 mA” | Chấm theo dòng sạc như câu chữ, hoặc sửa câu thành “công suất từ 0,5 W”. | Đã sửa (đợt 2) |
 | L10 | Vừa | IoT – chạy mô phỏng | Bấm Dừng sớm vẫn ghi “Đã chạy xong” và chấm “Đạt” | Tách trạng thái Đã dừng và Đã chạy xong; chỉ kết luận khi chạy đủ 1 hoặc 3 ngày. | Đã sửa (đợt 2) |
 | L11 | Vừa | Khung kết quả | Đổi thông số sau khi chạy, kết quả cũ vẫn giữ nguyên | Khi thông số đổi: hiện nhãn “Kết quả của lần chạy trước – hãy chạy lại”, bỏ kết luận Đạt / Chưa đạt. | Đã sửa (đợt 2) |

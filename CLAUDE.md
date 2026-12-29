@@ -116,7 +116,7 @@ Chi tiết tệp, đối tượng `window.…`, khóa lưu của từng module: 
 - Thí nghiệm ảo: **không thêm bài mà chương trình không nêu trong yêu cầu cần đạt**. Không có dụng cụ thì không có số; chưa kết thúc bài thì không hiện đáp án, giá trị tham khảo; số đo đi qua `MEAS`.
 - Thêm bài thí nghiệm: thêm mục cùng tên vào `yc.js`, `quy_trinh.js`, `en.js` và ảnh thẻ của môn. “Kết quả cần ghi nhận” nêu đại lượng, đơn vị, chỗ đọc, không nêu giá trị đáp án.
 - Đổi tên bài thí nghiệm: thêm một dòng vào `TEN_CU` trong `labcore/lab_core.js`, đổi khóa ở `yc.js`, `quy_trinh.js`, `en.js` và `thinghiem/anh-thi-nghiem/anh.js`.
-- Thêm bài STEM: ghi cấp `'thcs'` hoặc `'thpt'` (hai bộ bài riêng), thêm vào `stem/yc.js`, `stem/phan_loai.js`, `stem/muc_dich.js`, `stem/thu.js`; thiết bị mới thêm vào `KHOX` (b_stem.js). Câu Mục đích sửa thì sửa cả bảng duyệt trong `docs/thi-nghiem/`.
+- Thêm bài STEM: ghi cấp `'thcs'` hoặc `'thpt'` (hai bộ bài riêng), thêm vào `stem/yc.js`, `stem/phan_loai.js`, `stem/muc_dich.js`, `stem/thu.js`, `stem/an_toan.js`, bản dịch vào `stem/en_bai.js`; thiết bị mới thêm vào `KHOX` (b_stem.js). Câu Mục đích sửa thì sửa cả bảng duyệt trong `docs/thi-nghiem/`.
 - Thêm mô phỏng: mục trong `catalog.js`, `MPS2.reg` cùng `id`, bản dịch, ít nhất 5 giá trị tính tay trong kiểm thử. Tên mục không trùng tên bài Thí nghiệm ảo.
 - Kết quả có đánh giá phải có khối “Đạt / Chưa đạt” kèm giải thích. Một số bài STEM cố ý “Chưa đạt” để học sinh cải tiến, không sửa thành “Đạt”.
 

@@ -4,11 +4,11 @@ Theo [SPEC-MON-LOP-MO-RONG.md](SPEC-MON-LOP-MO-RONG.md), An Yênnn duyệt ngày
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 09:41 ngày 29/12/2026. Đã xong **52 / 60 việc**.
+Cập nhật 09:45 ngày 29/12/2026. Đã xong **54 / 60 việc**.
 
-- 🟨 **AI đang làm:** **7.1** So lại kết luận 52 bài và 153 gợi ý với mốc ở 1.3
+- 🟨 **AI đang làm:** **7.3** Chạy kiểm thử Thí nghiệm STEM, Thí nghiệm ảo, Mô phỏng
 - **Chờ An Yênnn:** không có
-- **AI làm được tiếp ngay:** **7.2** Kiểm tra hiển thị từ 390 đến 1 920 px, nền sáng, nền tối, giao diện cũ
+- **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
 - 🟥 **Kẹt:** **9.1** L24: bài 6, quy chuẩn nước sạch
 
 | Bước | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
@@ -20,7 +20,7 @@ Cập nhật 09:41 ngày 29/12/2026. Đã xong **52 / 60 việc**.
 | 4 | Lỗi giao diện và thao tác (4.6) | 0 | 0 | 9 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | 5 | Lỗi nội dung, câu gợi ý, ô An toàn (4.7, 4.9, 4.10) | 0 | 0 | 13 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | 6 | Tiếng Anh (4.5) | 0 | 0 | 4 | 0 | 0 | 🟩🟩🟩🟩 |
-| 7 | Kiểm thử (6) | 2 | 1 | 0 | 0 | 0 | 🟨⬜⬜ |
+| 7 | Kiểm thử (6) | 0 | 1 | 2 | 0 | 0 | 🟩🟩🟨 |
 | 8 | Xem trước và phát hành | 4 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜ |
 | 9 | Việc chờ thông tin (4.8), không chặn phát hành | 0 | 0 | 0 | 0 | 1 | 🟥 |
 
@@ -127,9 +127,9 @@ Cập nhật 09:41 ngày 29/12/2026. Đã xong **52 / 60 việc**.
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| 🟨 | 7.1 | So lại kết luận 52 bài và 153 gợi ý với mốc ở 1.3 | Chỉ các bài ở mục 4.7 đổi; mỗi chỗ đổi có lí do | AI | 4.1, 5.13 |  |
-| ⬜ | 7.2 | Kiểm tra hiển thị từ 390 đến 1 920 px, nền sáng, nền tối, giao diện cũ | Không cuộn ngang, không che chữ | AI | 6.1, 6.2, 6.3, 6.4 |  |
-| ⬜ | 7.3 | Chạy kiểm thử Thí nghiệm STEM, Thí nghiệm ảo, Mô phỏng | Không có lỗi mới; mục hỏng từ trước báo riêng | AI | 7.1, 7.2 |  |
+| 🟩 | 7.1 | So lại kết luận 52 bài và 153 gợi ý với mốc ở 1.3 | Chỉ các bài ở mục 4.7 đổi; mỗi chỗ đổi có lí do | AI | 4.1, 5.13 | 29/12/2026. Kết luận chỉ đổi ở bài 7, 11, 32, 52, đúng mục 4.7 |
+| 🟩 | 7.2 | Kiểm tra hiển thị từ 390 đến 1 920 px, nền sáng, nền tối, giao diện cũ | Không cuộn ngang, không che chữ | AI | 6.1, 6.2, 6.3, 6.4 | 29/12/2026. 9 cấu hình (390 – 1 920 px, sáng, tối, giao diện mới, cũ), mỗi cấu hình 52 bài: không cuộn ngang, không tràn chữ |
+| 🟨 | 7.3 | Chạy kiểm thử Thí nghiệm STEM, Thí nghiệm ảo, Mô phỏng | Không có lỗi mới; mục hỏng từ trước báo riêng | AI | 7.1, 7.2 |  |
 
 ## Bước 8. Xem trước và phát hành
 
