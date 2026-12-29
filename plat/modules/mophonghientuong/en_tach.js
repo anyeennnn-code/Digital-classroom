@@ -707,6 +707,8 @@ I18N.add({
  'Giờ máy cần dùng (có 10 giờ)':'Machine hours needed (10 available)',
  'Giờ công cần dùng (có 15 giờ)':'Labour hours needed (15 available)',
  'Phương án làm được':'Plan is possible',
+ 'Giá trị F (triệu đồng)':'Value of F (million dong)',
+ 'Thứ tự khoản gửi, tính từ khoản cuối (triệu đồng)':'Deposit number, counted from the last one (million dong)',
  'Giá trị F tại các đỉnh':'Values of F at the vertices',
  'lợi nhuận':'profit',
  'Phương án ({x}; {y}) cần {m} giờ máy, {c} giờ công: không vượt giới hạn nên thuộc miền nghiệm.':'Plan ({x}; {y}) needs {m} machine hours and {c} labour hours: within the limits, so it is in the feasible region.',
