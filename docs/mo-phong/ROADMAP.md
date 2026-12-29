@@ -4,18 +4,18 @@ Theo đặc tả [SPEC-TACH-LOP.md](SPEC-TACH-LOP.md). Số trong ngoặc là m�
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 17:40 ngày 28/12/2026. Đã xong **22 / 65 việc**.
+Cập nhật 09:00 ngày 29/12/2026. Đã xong **23 / 65 việc**.
 
-- 🟨 **AI đang làm:** chưa có việc nào
-- **Chờ An Yênnn:** **1.9** Duyệt đợt 1
-- **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
+- 🟨 **AI đang làm:** **2.1** Bài 67. Chất khí và áp suất: mô hình động học phân tử → KHTN 8, Vật lí 12; **2.2** Bài 69. Sóng âm: độ cao, độ to và bước sóng → KHTN 7, Vật lí 11
+- **Chờ An Yênnn:** không có
+- **AI làm được tiếp ngay:** **2.3** Bài 71. Dòng điện trong dây kim loại, định luật Ohm → KHTN 8, KHTN 9, Vật lí 11; **2.4** Bài 82. Cảm ứng điện từ: từ thông, định luật Faraday và Lenz → KHTN 9, Vật lí 12; **2.5** Bài 83. Tốc độ, đồ thị chuyển động và khoảng cách phanh → KHTN 7, Vật lí 10
 - 🟥 **Kẹt:** không có
 
 | Đợt | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
 |---|---|--:|--:|--:|--:|--:|---|
 | 0 | Duyệt đặc tả, sửa theo chương trình | 0 | 0 | 14 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
-| 1 | Khung tách bài và ba chủ đề mẫu | 1 | 0 | 8 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩⬜ |
-| 2 | Mười lăm bài Vật lí, Hóa học, Sinh học | 17 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
+| 1 | Khung tách bài và ba chủ đề mẫu | 0 | 0 | 9 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
+| 2 | Mười lăm bài Vật lí, Hóa học, Sinh học | 15 | 2 | 0 | 0 | 0 | 🟨🟨⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
 | 3 | Mendel, Bướm bạch dương và mười hai bài Toán | 16 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
 | 4 | Hoàn thiện, phát hành | 9 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
 
@@ -62,14 +62,14 @@ Cập nhật 17:40 ngày 28/12/2026. Đã xong **22 / 65 việc**.
 | 🟩 | 1.6 | Bài 70. Chuyển hóa động năng – thế năng, cơ năng và ma sát → KHTN 6, KHTN 9, Vật lí 10 | 3 bài mở, chạy đúng nội dung mục 5 | AI | 1.2 | Làm thêm: KHTN 6 – Đổi hệ số ma sát thành lựa chọn có / không, bật ma sát mặc định. KHTN 9 – Bỏ phần suy ra v = √(2gh). 28/12: đạt. Vật lí 10 thêm quét độ cao thả; Xử lí số liệu đổi sang tốc độ ở đáy theo độ cao thả |
 | 🟩 | 1.7 | Bài 33. Tổng số chấm khi gieo hai xúc xắc → Toán 8, Toán 9, Toán 10 | 3 bài mở, chạy đúng nội dung mục 5 | AI | 1.2 | Làm thêm: Toán 8 – Mở thẳng ở đồ thị theo số lần gieo. Toán 9 – Đưa bảng 36 ô thành hình chính. Toán 10 – Vẽ mới sơ đồ hình cây. 28/12: đạt |
 | 🟩 | 1.8 | Kiểm thử đợt 1, gửi bản xem thử | Các bài của đợt đạt ở sáng, tối, tiếng Anh, 390 – 1920 px; sổ lỗi trống | AI | 1.3, 1.4, 1.5, 1.6, 1.7 | 28/12: t_mophong_tach.js đạt ở mọi mục; đã gửi bản xem thử |
-| ⬜ | 1.9 | Duyệt đợt 1 | An Yênnn đồng ý | An Yênnn | 1.8 |  |
+| 🟩 | 1.9 | Duyệt đợt 1 | An Yênnn đồng ý | An Yênnn | 1.8 | An Yênnn duyệt 29/12 |
 
 ## Đợt 2. Mười lăm bài Vật lí, Hóa học, Sinh học
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| ⬜ | 2.1 | Bài 67. Chất khí và áp suất: mô hình động học phân tử → KHTN 8, Vật lí 12 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 8 – Lọc thông số, thêm câu về nội năng. |
-| ⬜ | 2.2 | Bài 69. Sóng âm: độ cao, độ to và bước sóng → KHTN 7, Vật lí 11 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 7 – Mở đồ thị dao động cho mức KHTN 7. |
+| 🟨 | 2.1 | Bài 67. Chất khí và áp suất: mô hình động học phân tử → KHTN 8, Vật lí 12 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 8 – Lọc thông số, thêm câu về nội năng. |
+| 🟨 | 2.2 | Bài 69. Sóng âm: độ cao, độ to và bước sóng → KHTN 7, Vật lí 11 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 7 – Mở đồ thị dao động cho mức KHTN 7. |
 | ⬜ | 2.3 | Bài 71. Dòng điện trong dây kim loại, định luật Ohm → KHTN 8, KHTN 9, Vật lí 11 | 3 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 8 – Mở thẳng ở khung electron, đặt U ban đầu bằng 0. KHTN 9 – Ẩn số đo tốc độ trôi. |
 | ⬜ | 2.4 | Bài 82. Cảm ứng điện từ: từ thông, định luật Faraday và Lenz → KHTN 9, Vật lí 12 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 9 – Lọc thông số. |
 | ⬜ | 2.5 | Bài 83. Tốc độ, đồ thị chuyển động và khoảng cách phanh → KHTN 7, Vật lí 10 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 7 – Thêm lần ghi chồng hai đồ thị để so sánh. |
