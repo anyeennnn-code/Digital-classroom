@@ -4,7 +4,7 @@ Theo [SPEC-MON-LOP-MO-RONG.md](SPEC-MON-LOP-MO-RONG.md), An Yênnn duyệt ngày
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 10:43 ngày 29/12/2026. Đã xong **56 / 60 việc**.
+Cập nhật 11:17 ngày 29/12/2026. Đã xong **56 / 60 việc**.
 
 - 🟨 **AI đang làm:** chưa có việc nào
 - **Chờ An Yênnn:** **8.2** Duyệt bản xem trước
@@ -56,7 +56,7 @@ Cập nhật 10:43 ngày 29/12/2026. Đã xong **56 / 60 việc**.
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
 | 🟩 | 1.1 | Gộp nhánh chính, xử lí các tệp xung đột | Dựng được trang; thay đổi mới của nhánh chính và của STEM đều còn đủ | AI | 0.6 | 29/12/2026. Dựng được; 10 bộ kiểm thử: chỉ còn 2 mục English vốn chưa dịch |
-| 🟩 | 1.2 | Đánh lại số phiên bản cho đợt 1 và đợt 2 của STEM | Không trùng số nào của nhánh chính | AI | 1.1 | 29/12/2026. Cả hai đợt thuộc phiên bản 140 |
+| 🟩 | 1.2 | Đánh lại số phiên bản cho đợt 1 và đợt 2 của STEM | Không trùng số nào của nhánh chính | AI | 1.1 | 29/12/2026. Cả hai đợt thuộc phiên bản 142 |
 | 🟩 | 1.3 | Ghi kết quả kiểm thử và ảnh chụp trước khi sửa | Có mốc để so: kết luận của 52 bài và 153 gợi ý | AI | 1.1 | 29/12/2026. Mốc: tests/fixtures/stem-moc.json, 205 lượt; so bằng tests/t_stem_moc.js |
 
 ## Bước 2. Kiến thức, yêu cầu cần đạt, dòng Mở rộng (4.1 – 4.3)

@@ -13,15 +13,16 @@ const B=[[1,'1 lần'],[10,'10 lần'],[100,'100 lần']], NM=[[100,'100 lần']
 function EXP(o){ return R({ id:o.id, time:'gen', rate:8, q:o.q,
   params:o.params.concat([{k:'batch',l:'Số lần mỗi lượt',opts:B,def:10},{k:'nmax',l:'Dừng sau',opts:NM,def:1000}]),
   qty:Object.assign({n:{l:'Số lần thử',dec:0},k:{l:'Số lần biến cố xảy ra',dec:0},f:{l:'Xác suất thực nghiệm k/n',dec:3},p:{l:'Xác suất lí thuyết',dec:3},dd:{l:'Chênh lệch |k/n − P|',dec:3}},o.qty||{}),
-  show:o.show||['n','k','f','p'], rec:{cols:o.show||['n','k','f','p','dd']},
-  model:{ init(p,seed){ return {n:0,k:0,last:null,cnt:{},hist:[],pts:[],r:K.rng(seed)}; },
-    step(st,p){ if(st.n>=p.nmax||o.P(p)==null) return; const out=o.draw(st.r,p); st.n++; st.last=out; const key=o.key(out); st.cnt[key]=(st.cnt[key]||0)+1; if(o.hit(out,p)) st.k++; if(o.keep){ (st.pts=st.pts||[]).push(out); if(st.pts.length>3000) st.pts.shift(); }
-      if(st.n<=200||st.n%Math.ceil(st.n/200)===0){ st.hist.push([st.n,st.k/st.n]); if(st.hist.length>800) st.hist.splice(0,st.hist.length-800); } },
-    derived(st,p){ const P=o.P(p); if(P==null) return {valid:false,why:o.why||'Trạng thái chưa hợp lệ nên chưa có kết quả.'}; if(!st.n) return {valid:false,why:'Chưa thử lần nào: bấm Chạy hoặc Thêm một lượt.'}; const f=st.k/st.n; return {valid:true,n:st.n,k:st.k,f:f,p:P,dd:abs(f-P),est:4*f}; },
+  show:o.show||['n','k','f','p'], rec:{cols:o.cols||o.show||['n','k','f','p','dd']},
+  /* o.dk(kết quả, p): lần thử có thỏa điều kiện không; với xác suất có điều kiện, m đếm các lần thỏa và tần suất là k/m */
+  model:{ init(p,seed){ return {n:0,k:0,m:0,last:null,cnt:{},hist:[],pts:[],r:K.rng(seed)}; },
+    step(st,p){ if(st.n>=p.nmax||o.P(p)==null) return; const out=o.draw(st.r,p); st.n++; st.last=out; const key=o.key(out); st.cnt[key]=(st.cnt[key]||0)+1; if(!o.dk||o.dk(out,p)) st.m++; if(o.hit(out,p)) st.k++; if(o.keep){ (st.pts=st.pts||[]).push(out); if(st.pts.length>3000) st.pts.shift(); }
+      if(st.n<=200||st.n%Math.ceil(st.n/200)===0){ if(st.m) st.hist.push([st.n,st.k/st.m]); if(st.hist.length>800) st.hist.splice(0,st.hist.length-800); } },
+    derived(st,p){ const P=o.P(p); if(P==null) return {valid:false,why:o.why||'Trạng thái chưa hợp lệ nên chưa có kết quả.'}; if(!st.n) return {valid:false,why:'Chưa thử lần nào: bấm Chạy hoặc Thêm một lượt.'}; if(!st.m) return {valid:false,why:'Chưa có lần nào thỏa điều kiện: thử thêm vài lượt.'}; const f=st.k/st.m; return {valid:true,n:st.n,m:st.m,k:st.k,f:f,p:P,dd:abs(f-P),est:4*f}; },
     done(st,p){ return st.n>=p.nmax||o.P(p)==null; } },
   views:{ secondName:o.secondName||'Bảng tần số', macro:o.macro, second:o.second },
-  card:(p,d,lv,ctx)=>K.card(o.card(p,d,ctx).concat([esc(T('Xác suất thực nghiệm'))+' = k / n; '+esc(T('khi n càng lớn, k/n càng gần P (luật số lớn).'))])),
-  graph(st,p){ const P=o.P(p), h=st.hist; if(!h.length||P==null) return null; return {x0:0,x1:Math.max(10,st.n),y0:0,y1:Math.min(1,Math.max(P*2,0.3)),series:[{pts:h},{pts:[[0,P],[Math.max(10,st.n),P]],dash:true,color:K.col(2),w:1.4}],xlab:T('Số lần thử n'),ylab:T('Tần suất k/n'),legend:[[T('Tần suất'),K.col(1)],[T('Xác suất P'),K.col(2)]]}; },
+  card:(p,d,lv,ctx)=>K.card(o.card(p,d,ctx).concat(o.dk&&p.e==='r2|r1'?[]:[esc(T('Xác suất thực nghiệm'))+' = k / n; '+esc(T('khi n càng lớn, k/n càng gần P (luật số lớn).'))])),
+  graph(st,p){ const P=o.P(p), h=st.hist; if(!h.length||P==null) return null; return {x0:0,x1:Math.max(10,st.n),y0:0,y1:Math.min(1,Math.max(P*2,0.3)),series:[{pts:h},{pts:[[0,P],[Math.max(10,st.n),P]],dash:true,color:K.col(2),w:1.4}],xlab:T('Số lần thử n'),ylab:T(o.dk&&p.e==='r2|r1'?'Tần suất k/m':'Tần suất k/n'),legend:[[T('Tần suất'),K.col(1)],[T('Xác suất P'),K.col(2)]]}; },
   explain(st,p,d,lv,ctx){ const L=[]; L.push({t:d.n<30?T('Mới {n} lần thử: tần suất còn dao động mạnh, chưa thể kết luận.',{n:d.n}):T('Sau {n} lần thử, tần suất {f} dao động quanh xác suất {p}; chênh lệch {d}.',{n:d.n,f:ctx.n('f',d.f),p:ctx.n('p',d.p),d:ctx.n('dd',d.dd)})}); return L.concat(o.extra?o.extra(st,p,d,ctx):[]); },
   poe:o.poe, apply:o.apply, limits:o.limits }); }
 const die=(c,cx,cy,v,sz)=>{ sz=sz||64; c.fillStyle='#FFFFFF'; c.strokeStyle='#22262B'; c.lineWidth=2; K.rr(c,cx-sz/2,cy-sz/2,sz,sz,sz*0.16); c.fill(); c.stroke(); const P=[[],[[0,0]],[[-1,-1],[1,1]],[[-1,-1],[0,0],[1,1]],[[-1,-1],[1,-1],[-1,1],[1,1]],[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]][v||0]; c.fillStyle='#1B1D20'; P.forEach(q=>K.dot(c,cx+q[0]*sz*0.27,cy+q[1]*sz*0.27,sz*0.085,'#1B1D20')); if(!v) K.txt(c,'?',cx,cy,{a:'center',s:sz*0.4,w:700,c:'#1B1D20'}); };
@@ -48,6 +49,7 @@ EXP({ id:'toan.xs.hai-xuc-xac', q:'Gieo hai con xúc xắc, tổng số chấm n
 /* 2. Rút hai viên bi không hoàn lại */
 const biP=(p,e)=>{ const r=p.r, b=p.b, n=r+b; if(n<2) return null; const all=n*(n-1); return e==='rr'?r*(r-1)/all:e==='same'?(r*(r-1)+b*(b-1))/all:e==='one'?2*r*b/all:e==='r2|r1'?(r<1?null:(r-1)/(n-1)):null; };
 EXP({ id:'toan.xs.rut-bi', q:'Rút lần lượt hai viên bi không hoàn lại, xác suất viên thứ hai màu đỏ có phụ thuộc viên thứ nhất không?',
+  dk:(o,p)=>p.e!=='r2|r1'||o[0]==='r', cols:['n','m','k','f','p','dd'], show:['n','m','k','f','p'], qty:{m:{l:'Số lần viên thứ nhất đỏ (m)',dec:0,hide:p=>p.e!=='r2|r1'},f:{l:'Xác suất thực nghiệm (có điều kiện: k/m)',dec:3}},
   params:[{k:'r',l:'Số bi đỏ',min:1,max:8,step:1,def:3,dec:0},{k:'b',l:'Số bi xanh',min:1,max:8,step:1,def:2,dec:0},
     {k:'e',l:'Biến cố',opts:[['rr','Cả hai viên đều đỏ'],['same','Hai viên cùng màu'],['one','Đúng một viên đỏ'],['r2|r1','Viên thứ hai đỏ, biết viên thứ nhất đỏ']],def:'rr'}],
   draw:(r,p)=>{ const n=p.r+p.b, a=Math.floor(r()*n), bb=Math.floor(r()*(n-1)); const b2=bb>=a?bb+1:bb; return [a<p.r?'r':'b', b2<p.r?'r':'b']; },
@@ -61,7 +63,7 @@ EXP({ id:'toan.xs.rut-bi', q:'Rút lần lượt hai viên bi không hoàn lại
   second(c,W,H,st,p){ const n=p.r+p.b, x0=30, x1=W/2, x2=W-60, y=H/2, br=[['r',p.r/n],['b',p.b/n]]; K.txt(c,T('Sơ đồ cây (xác suất trên mỗi nhánh)'),12,12,{s:11,c:K.mut()});
     br.forEach((q,i)=>{ const yy=y+(i?1:-1)*H/4; K.seg(c,x0,y,x1-14,yy,K.ink(),1.4); K.txt(c,(q[0]==='r'?p.r:p.b)+'/'+n,(x0+x1)/2,(y+yy)/2-8,{a:'center',s:11,c:K.mut()}); K.dot(c,x1,yy,10,q[0]==='r'?'#D6336C':'#1C7ED6');
       const rr=p.r-(q[0]==='r'?1:0), bb=p.b-(q[0]==='b'?1:0); [['r',rr],['b',bb]].forEach((w,j)=>{ const y2=yy+(j?1:-1)*H/9; K.seg(c,x1+12,yy,x2-12,y2,K.ink(),1.2); K.txt(c,w[1]+'/'+(n-1),(x1+x2)/2,(yy+y2)/2-8,{a:'center',s:10,c:K.mut()}); K.dot(c,x2,y2,9,w[0]==='r'?'#D6336C':'#1C7ED6'); const cnt=st.cnt[q[0]+w[0]]||0; K.txt(c,String(cnt),x2+16,y2,{s:10,c:K.mut()}); }); }); },
-  card:(p,d,ctx)=>{ const n=p.r+p.b; return ['n = '+n+'; '+esc(T('rút không hoàn lại nên lần hai còn'))+' '+(n-1)+' '+esc(T('viên')),'P(A ∩ B) = P(A)·P(B | A)','P(B | A) = '+(p.r-1)+'/'+(n-1)]; },
+  card:(p,d,ctx)=>{ const n=p.r+p.b; return ['n = '+n+'; '+esc(T('rút không hoàn lại nên lần hai còn'))+' '+(n-1)+' '+esc(T('viên')),'P(A ∩ B) = P(A)·P(B | A)','P(B | A) = '+(p.r-1)+'/'+(n-1)].concat(p.e==='r2|r1'?[esc(T('Chỉ xét m lần viên thứ nhất đỏ: xác suất thực nghiệm có điều kiện = k / m.'))]:[]); },
   extra:(st,p)=>[{t:T('Rút không hoàn lại: sau khi rút một viên đỏ, trong hộp còn {r} viên đỏ trên {n} viên nên xác suất lần hai đổi theo kết quả lần một.',{r:p.r-1,n:p.r+p.b-1})}],
   poe:[{q:'Hộp có 3 bi đỏ, 2 bi xanh. Biết viên thứ nhất đỏ, xác suất viên thứ hai đỏ là bao nhiêu?',opts:[['35','3/5'],['24','2/4'],['310','3/10']],ans:'24',need:1,why:'Sau khi rút một viên đỏ, còn 2 đỏ trong 4 viên: P = 2/4.',mis:'Lần rút sau vẫn là 3/5: điều này chỉ đúng khi rút có hoàn lại.'}],
   limits:['Các viên bi giống nhau về kích thước, rút ngẫu nhiên','Rút lần lượt, không hoàn lại'] });
@@ -566,7 +568,7 @@ R({ id:'toan.tc.konigsberg', q:'Có thể đi qua mỗi cây cầu đúng một 
       g.e.forEach(e=>{ const k=Math.min(e[0],e[1])+'-'+Math.max(e[0],e[1]); const i=cnt[k]=(cnt[k]||0)+1; const A=P(g.v[e[0]]), Bq=P(g.v[e[1]]), mx=(A[0]+Bq[0])/2, my=(A[1]+Bq[1])/2, dx=Bq[0]-A[0], dy=Bq[1]-A[1], L=Math.hypot(dx,dy), off=(i-1)*(i%2?1:-1)*0+((i===2)?28:(i===3)?-28:0); c.strokeStyle=K.ink(); c.lineWidth=2.2; c.beginPath(); c.moveTo(A[0],A[1]); c.quadraticCurveTo(mx-dy/L*off,my+dx/L*off,Bq[0],Bq[1]); c.stroke(); });
       g.v.forEach((q,i)=>{ const A=P(q), odd=d.deg[i]%2; K.dot(c,A[0],A[1],14,odd?K.col(2):K.col(3)); K.txt(c,g.n[i],A[0],A[1],{a:'center',s:12,w:700,c:'#fff'}); K.txt(c,T('bậc')+' '+d.deg[i],A[0],A[1]+24,{a:'center',s:10,c:K.mut()}); }); } },
   card:(p,d,lv,ctx)=>K.card([esc(T('Bậc của đỉnh = số cạnh đi ra từ đỉnh đó')),esc(T('Đồ thị liên thông vẽ được bằng một nét ⇔ có 0 hoặc 2 đỉnh bậc lẻ (Euler)'))]),
-  explain(st,p,d,lv,ctx){ return [{t:d.euler==='cycle'?T('Mọi đỉnh đều bậc chẵn: vẽ được một nét, bắt đầu ở đỉnh nào cũng được và quay về chỗ cũ.'):d.euler==='path'?T('Có đúng 2 đỉnh bậc lẻ: vẽ được một nét, phải bắt đầu ở một đỉnh bậc lẻ và kết thúc ở đỉnh bậc lẻ còn lại.'):T('Có {n} đỉnh bậc lẻ (nhiều hơn 2): không thể vẽ bằng một nét.',{n:d.odd})},{t:T('Mỗi lần đi qua một đỉnh dùng hai cạnh (vào và ra) nên đỉnh ở giữa đường đi phải có bậc chẵn.')}]; },
+  explain(st,p,d,lv,ctx){ return [{ext:d.euler==='cycle',t:d.euler==='cycle'?T('Mọi đỉnh đều bậc chẵn: vẽ được một nét, bắt đầu ở đỉnh nào cũng được và quay về chỗ cũ.'):d.euler==='path'?T('Có đúng 2 đỉnh bậc lẻ: vẽ được một nét, phải bắt đầu ở một đỉnh bậc lẻ và kết thúc ở đỉnh bậc lẻ còn lại.'):T('Có {n} đỉnh bậc lẻ (nhiều hơn 2): không thể vẽ bằng một nét.',{n:d.odd})},{t:T('Mỗi lần đi qua một đỉnh dùng hai cạnh (vào và ra) nên đỉnh ở giữa đường đi phải có bậc chẵn.')}]; },
   poe:[{q:'Có đi được qua 7 cây cầu Königsberg, mỗi cầu đúng một lần không?',opts:[['y','Có'],['n','Không'],['dep','Tùy chỗ xuất phát']],ans:'n',need:0,why:'Cả bốn vùng đất đều có bậc lẻ (3, 3, 3, 5) nên không có đường đi Euler.',mis:'Thử đủ nhiều cách thì sẽ tìm được.'}],
   limits:['Mỗi vùng đất là một đỉnh, mỗi cây cầu là một cạnh','Đồ thị liên thông'] });
 
@@ -584,8 +586,8 @@ R({ id:'toan.tc.dijkstra', time:'gen', rate:1, q:'Tìm đường đi ngắn nh�
   views:{ macro(c,W,H,st,p,d){ const P=q=>[20+q[0]*(W-40),20+q[1]*(H-40)], fin=st.n>=DG.n.length, onP=(a,b)=>{ const i=d.path.indexOf(a); return fin&&i>=0&&(d.path[i+1]===b||d.path[i-1]===b); };
       DG.e.forEach(e=>{ const A=P(DG.v[e[0]]), Bq=P(DG.v[e[1]]); K.seg(c,A[0],A[1],Bq[0],Bq[1],onP(e[0],e[1])?K.col(2):K.mut(),onP(e[0],e[1])?4:1.6); K.txt(c,String(e[2]),(A[0]+Bq[0])/2+6,(A[1]+Bq[1])/2-6,{s:12,w:700}); });
       DG.v.forEach((q,i)=>{ const A=P(q), dn=d.r.done[i]; K.dot(c,A[0],A[1],16,dn?K.col(3):K.panel(),K.ink()); K.txt(c,DG.n[i],A[0],A[1],{a:'center',s:13,w:700,c:dn?'#fff':K.ink()}); const dv=d.r.d[i]; K.txt(c,dv===Infinity?'∞':String(dv),A[0],A[1]-26,{a:'center',s:11,w:700,c:K.col(2)}); }); } },
-  card:(p,d,lv,ctx)=>K.card([esc(T('Mỗi bước: chốt đỉnh chưa chốt có nhãn nhỏ nhất, rồi cập nhật nhãn các đỉnh kề: d(v) = min(d(v), d(u) + w(u, v))'))]),
-  explain(st,p,d,lv,ctx){ const L=[{t:T('Đã chốt {n} đỉnh (tô xanh). Nhãn đỏ là độ dài đường đi ngắn nhất tìm được tới lúc này.',{n:d.n})}]; if(st.n>=DG.n.length) L.push({t:T('Đường đi ngắn nhất: {p}, độ dài {l}.',{p:d.path.map(i=>DG.n[i]).join(' → '),l:d.best})}); return L; },
+  card:(p,d,lv,ctx)=>K.card([esc(T('Mỗi bước: chốt đỉnh chưa chốt có nhãn nhỏ nhất, rồi cập nhật nhãn các đỉnh kề: d(v) = min(d(v), d(u) + w(u, v))'))+K.mr()]),
+  explain(st,p,d,lv,ctx){ const L=[{ext:1,t:T('Đã chốt {n} đỉnh (tô xanh). Nhãn đỏ là độ dài đường đi ngắn nhất tìm được tới lúc này.',{n:d.n})}]; if(st.n>=DG.n.length) L.push({t:T('Đường đi ngắn nhất: {p}, độ dài {l}.',{p:d.path.map(i=>DG.n[i]).join(' → '),l:d.best})}); return L; },
   poe:[{q:'Đường ngắn nhất từ A đến F có độ dài bao nhiêu?',opts:[['12','12'],['13','13'],['15','15']],ans:'13',need:0,why:'A → C → B → D → E → F: 2 + 1 + 5 + 2 + 3 = 13.',mis:'Đường qua ít cạnh nhất là ngắn nhất: A → B → D → F qua 3 cạnh nhưng dài 4 + 5 + 6 = 15.'}],
   limits:['Độ dài các cạnh dương','Đồ thị vô hướng 6 đỉnh, 9 cạnh'] });
 

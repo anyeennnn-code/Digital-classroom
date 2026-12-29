@@ -1,5 +1,5 @@
 /* ===== Thí nghiệm STEM trong giao diện mới (docs/giao-dien/SPEC-GIAO-DIEN-MOI.md mục 7) =====
-   Mở ra là danh mục 52 thí nghiệm dựng sẵn (THE), bấm thẻ thì vào bàn; nút Tự lắp thí nghiệm mở bàn trống. Danh mục TT86, Dự án mẫu bỏ từ phiên bản 140.
+   Mở ra là danh mục 52 thí nghiệm dựng sẵn (THE), bấm thẻ thì vào bàn; nút Tự lắp thí nghiệm mở bàn trống. Danh mục TT86, Dự án mẫu bỏ từ phiên bản 142.
    Khác Thí nghiệm ảo: không khóa lắp ráp – mở bài là thêm, bớt thiết bị được ngay; muốn về bài gốc thì Thoát rồi mở lại từ danh mục.
    Bàn, kho thẻ lật (KHO), thanh chọn #dmPk, lời báo #dmEmpty dùng chung với Thí nghiệm ảo (labcore/danh_muc.js); khối nào mượn thì trả lại khi rời phân hệ.
    Cờ giao diện mới tắt: không làm gì. Ảnh thẻ: anh-stem/anh.js, sinh bằng tools/gen_the_bai.js stem. window.STEM_DM cho stem_shop.js, stem.js và kiểm thử. */

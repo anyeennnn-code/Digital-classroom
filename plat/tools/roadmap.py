@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Bảng việc: đọc docs/<thư mục>/ROADMAP.md, kiểm tra, ghi phần tổng hợp ở đầu tệp và tạo roadmap.html.
-Chạy: python3 plat/tools/roadmap.py [stem] [--kiem]   (không ghi tên: bảng giao diện mới; stem: Thí nghiệm STEM; --kiem: chỉ kiểm tra, không ghi)"""
+Chạy: python3 plat/tools/roadmap.py [giao-dien|mo-phong|stem] [--kiem]   (mặc định giao-dien; --kiem: chỉ kiểm tra, không ghi)"""
 import datetime, html, os, re, sys
 
 BANG = {'giao-dien': ('Bảng việc: giao diện mới EduHub', 'Theo kế hoạch 7 đợt đã chốt trong SPEC.'),
-        'stem': ('Bảng việc: Thí nghiệm STEM', 'Kiến thức, yêu cầu cần đạt và phần Mở rộng, theo spec An Yênnn duyệt ngày 28/12/2026.')}
+        'stem': ('Bảng việc: Thí nghiệm STEM', 'Kiến thức, yêu cầu cần đạt và phần Mở rộng, theo spec An Yênnn duyệt ngày 28/12/2026.'),
+        'mo-phong': ('Bảng việc: tách mô phỏng theo lớp', 'Theo đặc tả SPEC-TACH-LOP.')}
 TEN = next((a for a in sys.argv[1:] if not a.startswith('-')), 'giao-dien')
 if TEN not in BANG:
     sys.exit('Không có bảng việc ' + TEN + '. Chọn: ' + ', '.join(BANG))

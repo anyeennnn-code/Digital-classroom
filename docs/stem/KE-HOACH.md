@@ -15,7 +15,7 @@ Mục tiêu An Yênnn đặt ra: giáo viên và học sinh tham khảo thí ngh
 | Đợt | Việc | Tình trạng |
 |---|---|---|
 | 1 | Bỏ hai mục, đổi tên nút, kho theo công dụng, sửa lỗi nặng | Phiên bản 140, trừ L05 (chờ ngưỡng) |
-| 2 | Khung Mục đích thí nghiệm (viết lại 52 câu), Thử thay đổi (153 gợi ý), So sánh hai lần thử, Về thông số ban đầu, 20 lỗi | Đã làm trên nhánh (phiên bản 140, chưa phát hành). Nội dung 52 bài và các mức chấm An Yênnn đã duyệt; tiếng Anh xong ngày 29/12/2026 |
+| 2 | Khung Mục đích thí nghiệm (viết lại 52 câu), Thử thay đổi (153 gợi ý), So sánh hai lần thử, Về thông số ban đầu, 20 lỗi | Đã làm trên nhánh (phiên bản 142, chưa phát hành). Nội dung 52 bài và các mức chấm An Yênnn đã duyệt; tiếng Anh xong ngày 29/12/2026 |
 | 3 | Tự lắp: ghi tên, mục đích, điều muốn kiểm tra (bỏ qua được, lưu cùng bài); Hoàn tác, Làm lại; xóa, đổi tên bài đã lưu; cảnh báo thiếu dây, nguồn, cảm biến | Chưa làm |
 
 Môn – lớp, yêu cầu cần đạt và phần Mở rộng: [spec đã duyệt](SPEC-MON-LOP-MO-RONG.md), [bảng việc](ROADMAP.md).

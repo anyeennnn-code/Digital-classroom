@@ -428,7 +428,7 @@ function iotLive(s,el){ const box=$('#ioLive',el), e=s.x.env_iot; if(!box) retur
 
 /* ================= ĐĂNG KÍ BÀN ================= */
 const ROUTE=['sim','tick','panel','tap','added','moved','placed','dbl'];
-/* kho thiết bị xếp theo công dụng (phiên bản 140): [bàn, tên nhóm, thiết bị]; cấp học lọc theo T[…].tt */
+/* kho thiết bị xếp theo công dụng (phiên bản 142): [bàn, tên nhóm, thiết bị]; cấp học lọc theo T[…].tt */
 const KHOX=[['kp','Cảm biến và bộ thu','logger sT sL sS sV sI sPH sEC sCO2 sO2 sD'],['kp','Nguồn điện, máy phát','psu siggen'],['kp','Dụng cụ quan sát, đo','caliper scope lens osc grating'],['kp','Sản phẩm thử nghiệm','tbox solar wind emag sbox wfilter chamber ramp spring ledc rcnet incub'],
  ['ck','Truyền động','motor gear pulley wheel winch lscrew'],['ck','Kết cấu, mạch điện','beam ecirc'],['ck','Máy và dụng cụ gia công','print3d laser cnc drill handtool'],['ck','Tính chi phí','bom'],
  ['rb','Robot, tay gắp','robot arm'],['rb','Sa bàn, vật thử','track obst tgt'],

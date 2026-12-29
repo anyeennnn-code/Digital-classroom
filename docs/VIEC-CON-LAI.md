@@ -91,7 +91,8 @@ Phiên bản 135 đã sửa L01, L02, L03, L06, L09 – L15, L23 và phần cầ
 | # | Việc | Ưu tiên |
 |---|---|---|
 | 5.3 | PDF chữ thật: chép chữ trong công thức còn bị tách (“x 2”, “vớ i”); chữ thường chép đủ | Thấp |
-| 5.4 | Tiếng Anh: **đã làm phiên bản 116** (module `dich_en`, `I18N.addP`, `tests/t_en_quet.js`); còn chữ vẽ trên canvas bàn thí nghiệm (quét DOM không thấy) | Thấp |
+| 5.4 | Tiếng Anh: **đã làm phiên bản 116** (module `dich_en`, `I18N.addP`, `tests/t_en_quet.js`); còn chữ vẽ trên canvas bàn thí nghiệm (quét DOM không thấy). Quét lại 29/12/2026: còn 142 câu tiếng Việt (Thí nghiệm ảo 127, phần lớn là nhãn nút Giảm, Tăng cho trình đọc màn hình; NoteMath và khung chung 9, STEM 5, ToánPad 1); Mô phỏng 0 | Thấp |
+| 5.5 | ToánPad: `lim(e^x; x; -inf)` ra đúng 0 nhưng còn ghi “Giá trị ước lượng bằng phương pháp số” (`t_toanpad_loi` T11 hỏng, có từ trước phiên bản 141) | Thấp |
 
 ## 6. ToánPad – Hình không gian: mặt cong và khối theo thiết diện (giáo viên duyệt 18/11/2026, làm lần lượt, xuất bản sau mỗi bước để giáo viên xem)
 

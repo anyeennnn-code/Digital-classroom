@@ -25,7 +25,7 @@ R({ id:'ly.nhiet.khi-ap-suat', time:'cont', tscale:1,
   model:{ init(p,seed){ return {t:0,seed:seed||7,pt:gasParts(p,seed),hl:[]}; },
     step(st,p,dt){ const f=gasF(p), w=p.V/4; st.t+=dt; st.pt.forEach(q=>{ q.x+=q.ux*f*dt/w; q.y+=q.uy*f*dt; if(q.x<0){ q.x=-q.x; q.ux=-q.ux; } if(q.x>1){ q.x=2-q.x; q.ux=-q.ux; st.hl.push(st.t); } if(q.y<0){ q.y=-q.y; q.uy=-q.uy; } if(q.y>1){ q.y=2-q.y; q.uy=-q.uy; } }); while(st.hl.length&&st.hl[0]<st.t-2) st.hl.shift(); },
     derived(st,p){ const P=KM.gasP(p.n,p.T,p.V); return {valid:true,p:P,vr:KM.vrms(p.T,GAS[p.g].M),pV:P*p.V,hit:st.t>0.5?st.hl.length/Math.min(2,st.t):null}; } },
-  views:{ secondName:'Phân bố tốc độ phân tử',
+  views:{ secondName:'Phân bố tốc độ phân tử (mở rộng)',
     macro(c,W,H,st,p,d,ctx){ const x0=26, y0=34, BH=H-70, BW=(W-90)*p.V/4; const hot=(p.T-200)/300;
       c.fillStyle='rgba('+Math.round(90+150*hot)+',140,'+Math.round(230-170*hot)+',.10)'; c.fillRect(x0,y0,BW,BH);
       c.strokeStyle=K.ink(); c.lineWidth=2; c.beginPath(); c.moveTo(x0+BW,y0); c.lineTo(x0,y0); c.lineTo(x0,y0+BH); c.lineTo(x0+BW,y0+BH); c.stroke();
@@ -153,7 +153,8 @@ R({ id:'ly.song.song-am', time:'cont', tscale:1,
 /* ================= 4. Chuyển hóa động năng – thế năng, ma sát ================= */
 const G9=9.8, TL=4;
 KM.track=(h,x)=>h*(x/TL)*(x/TL);
-function nlStep(st,p,dt){ const h=p.h, sl=2*h*st.x/(TL*TL), th=Math.atan(sl), cs=cos(th), sn=sin(th);
+/* điểm giữa: độ dốc lấy ở vị trí giữa bước, sai số cơ năng dưới 0,01 J (trước đây lấy ở đầu bước nên cơ năng tăng dần tới 0,3 %) */
+function nlStep(st,p,dt){ const h=p.h, x1=st.x+st.v*cos(Math.atan(2*h*st.x/(TL*TL)))*dt/2, th=Math.atan(2*h*x1/(TL*TL)), cs=cos(th), sn=sin(th);
   let a=-G9*sn; if(p.mu>0){ if(abs(st.v)>1e-4) a-=p.mu*G9*cs*Math.sign(st.v); else if(abs(G9*sn)<=p.mu*G9*cs){ st.v=0; st.rest=true; return; } else a-=p.mu*G9*cs*Math.sign(-sn); }
   const v0=st.v; st.v+=a*dt; if(p.mu>0&&v0!==0&&Math.sign(st.v)!==Math.sign(v0)) st.v=0; st.x+=(v0+st.v)/2*cs*dt; if(st.x<-TL){ st.x=-TL; st.v=0; } if(st.x>TL){ st.x=TL; st.v=0; }
   st.Q+=p.mu*p.m*G9*cs*abs((v0+st.v)/2)*dt; st.t+=dt; }
@@ -239,7 +240,7 @@ KM.kRx=(p)=>{ const r=RX[p.rx], Tk=p.T+273; let Ea=r.Ea, k=r.k298; if(p.rx==='h2
 KM.gasV=(C0,k,t)=>C0*(1-exp(-k*t))/2*0.05*24790;   // mL khí ở 25 °C, 50 mL dung dịch
 R({ id:'hoa.ts.toc-do-phan-ung', time:'cont', tscale:10,
   q:'Làm thế nào để phản ứng xảy ra nhanh hơn? Vì sao thức ăn để trong tủ lạnh lâu hỏng?',
-  levels:[{k:'K8',l:'KHTN 8',thcs:true},{k:'H10',l:'Hóa học 10'},{k:'CD101',l:'Chuyên đề 10.1'}],
+  levels:[{k:'K8',l:'KHTN 8',thcs:true},{k:'H10',l:'Hóa học 10'},{k:'CD101',l:'Chuyên đề Hóa học 10.1'}],
   params:[{k:'rx',l:'Phản ứng',opts:Object.keys(RX).map(k=>[k,RX[k].l]),def:'caco3'},{k:'C',l:'Nồng độ dung dịch',u:'mol/L',min:0.2,max:2,step:0.1,def:1,dec:1},{k:'T',l:'Nhiệt độ',u:'°C',min:10,max:60,step:5,def:25,dec:0},
     {k:'dg',l:'Dạng đá vôi',opts:[['vien','Viên'],['bot','Bột (cùng khối lượng)']],def:'vien',hide:p=>p.rx!=='caco3'},{k:'xt',l:'Chất xúc tác',opts:[['khong','Không'],['mno2','Có MnO₂']],def:'khong',hide:p=>p.rx!=='h2o2'}],
   qty:{t:{l:'Thời gian',u:'s',dec:0},Vg:{l:'Thể tích khí thu được',u:'mL',dec:1},v0:{l:'Tốc độ thoát khí ban đầu',u:'mL/s',dec:3},th:{l:'Thời gian phản ứng được một nửa',u:'s',dec:0},C:{l:'Nồng độ',u:'mol/L',dec:1},T:{l:'Nhiệt độ',u:'°C',dec:0},kr:{l:'So với 25 °C cùng điều kiện',u:'lần',dec:2},gam:{l:'Hệ số nhiệt độ Van’t Hoff γ',dec:2},vtb:{l:'Tốc độ trung bình từ lúc đầu',u:'mL/s',dec:3}},
