@@ -4,10 +4,10 @@ Theo đặc tả [SPEC-TACH-LOP.md](SPEC-TACH-LOP.md). Số trong ngoặc là m�
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 10:17 ngày 29/12/2026. Đã xong **55 / 65 việc**.
+Cập nhật 10:43 ngày 29/12/2026. Đã xong **62 / 65 việc**.
 
 - 🟨 **AI đang làm:** chưa có việc nào
-- **Chờ An Yênnn:** **3.16** Duyệt đợt 3
+- **Chờ An Yênnn:** **4.7** Cho phép phát hành
 - **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
 - 🟥 **Kẹt:** không có
 
@@ -16,8 +16,8 @@ Cập nhật 10:17 ngày 29/12/2026. Đã xong **55 / 65 việc**.
 | 0 | Duyệt đặc tả, sửa theo chương trình | 0 | 0 | 14 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | 1 | Khung tách bài và ba chủ đề mẫu | 0 | 0 | 9 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | 2 | Mười lăm bài Vật lí, Hóa học, Sinh học | 0 | 0 | 17 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
-| 3 | Mendel, Bướm bạch dương và mười hai bài Toán | 1 | 0 | 15 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ |
-| 4 | Hoàn thiện, phát hành | 9 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
+| 3 | Mendel, Bướm bạch dương và mười hai bài Toán | 0 | 0 | 16 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
+| 4 | Hoàn thiện, phát hành | 3 | 0 | 6 | 0 | 0 | 🟩🟩🟩🟩🟩🟩⬜⬜⬜ |
 
 <!-- HET-TONG-HOP -->
 
@@ -111,12 +111,12 @@ Cập nhật 10:17 ngày 29/12/2026. Đã xong **55 / 65 việc**.
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| 🟨 | 4.1 | Chụp ảnh thẻ cho 73 bài (6) | Mọi thẻ có ảnh đúng nội dung của bài | AI | 3.16 |  |
-| 🟨 | 4.2 | Rà bản tiếng Anh cho mọi câu mới (8) | Không còn chữ tiếng Việt khi chọn English | AI | 3.16 |  |
-| 🟨 | 4.3 | Trỏ lại liên kết của 6 đề tài STEM cấp THCS (7) | Nút mở đúng bài KHTN | AI | 3.16 |  |
-| 🟨 | 4.4 | Sửa các kiểm thử đang đếm 91 bài, thêm bộ kiểm thử mới (9) | Đếm đúng 132 bài, đối chiếu tự động với mục 5 | AI | 3.16 | Số bài đổi nếu An Yênnn chọn khác ở Q2 – Q4 |
-| 🟨 | 4.5 | Cập nhật số bài ở Trang chủ, Hướng dẫn sử dụng | Không còn chỗ ghi 91 mô phỏng | AI | 3.16 |  |
-| ⬜ | 4.6 | Nghiệm thu đủ các tiêu chí ở mục 9 | Mọi tiêu chí đạt | AI | 4.1, 4.2, 4.3, 4.4, 4.5 |  |
+| 🟩 | 4.1 | Chụp ảnh thẻ cho 73 bài (6) | Mọi thẻ có ảnh đúng nội dung của bài | AI | 3.16 | Xong 29/12/2026. 73 ảnh, 13 cặp trùng ảnh đã chụp khác nhau. |
+| 🟩 | 4.2 | Rà bản tiếng Anh cho mọi câu mới (8) | Không còn chữ tiếng Việt khi chọn English | AI | 3.16 | Xong 29/12/2026. Quét mọi bài Mô phỏng: 0 chữ còn tiếng Việt. |
+| 🟩 | 4.3 | Trỏ lại liên kết của 6 đề tài STEM cấp THCS (7) | Nút mở đúng bài KHTN | AI | 3.16 | Xong 29/12/2026. Bấm thử 13 nút, bật và tắt công tắc. |
+| 🟩 | 4.4 | Sửa các kiểm thử đang đếm 91 bài, thêm bộ kiểm thử mới (9) | Đếm đúng 132 bài, đối chiếu tự động với mục 5 | AI | 3.16 | Xong 29/12/2026. Kiểm thử tự nhận 91 bài khi tắt, 132 bài khi bật. |
+| 🟩 | 4.5 | Cập nhật số bài ở Trang chủ, Hướng dẫn sử dụng | Không còn chỗ ghi 91 mô phỏng | AI | 3.16 | Xong 29/12/2026. Hướng dẫn: chữ, ba ảnh, PDF. Chỉ còn 91 ở phần ghi lịch sử và trạng thái tắt công tắc. |
+| 🟩 | 4.6 | Nghiệm thu đủ các tiêu chí ở mục 9 | Mọi tiêu chí đạt | AI | 4.1, 4.2, 4.3, 4.4, 4.5 | Xong 29/12/2026. Mọi bộ kiểm thử liên quan đạt khi bật và khi tắt. |
 | ⬜ | 4.7 | Cho phép phát hành | An Yênnn đồng ý | An Yênnn | 4.6 |  |
 | ⬜ | 4.8 | Bật tính năng, phát hành trên bản web | Trang chính thức có đủ bài, dữ liệu cũ mở được | AI | 4.7 |  |
 | ⬜ | 4.9 | Gỡ công tắc và mã cũ (8) | Sau hai lần phát hành ổn định | AI | 4.8 |  |
