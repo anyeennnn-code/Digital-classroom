@@ -15,7 +15,8 @@ const doiId=(v,cho)=>{ let j=JSON.stringify(v); Object.keys(cho).forEach(k=>{ j=
 function doi(g,d){ let dau=null; Object.keys(d||{}).forEach(k=>{ const [ty,i]=k.split('#'), o=g.items.filter(x=>x.t===ty)[+(i||0)], p=d[k]; if(!dau) dau=o;
   Object.keys(p).forEach(q=>{ if(q==='luat'){ const r=o.p.rules[p.luat[0]]; Object.keys(p.luat[1]).forEach(f=>{ if(p.luat[1][f]==null) delete r[f]; else r[f]=f==='a'||f==='s'?g.items.find(x=>x.t===p.luat[1][f]).id:p.luat[1][f]; }); } else if(q==='them'){ const a=p.them, id=y=>g.items.find(x=>x.t===y).id; o.p.rules.push({s:id(a[0]),op:a[1],v:a[2],h:a[3],a:id(a[4])}); } else o.p[q]=p[q]; }); }); return dau; }
 /* đặt thông số: bài gốc cộng thay đổi của gợi ý; thiếu thiết bị thì mở lại bài gốc trước */
-function dat(d){ if(!ten()) return; if(window.STEM_HT) STEM_HT.nhom(()=>dat1(d)); else dat1(d); } /* cả thao tác là một bước hoàn tác */
+let tuDat=false;
+function dat(d){ if(!ten()) return; tuDat=true; try{ if(window.STEM_HT) STEM_HT.nhom(()=>dat1(d)); else dat1(d); } finally{ tuDat=false; daChon=C.S().sel; } } /* cả thao tác là một bước hoàn tác */
 function dat1(d){ const n=ten(); chup(); let s=C.S(), g=mau(n), m=ghep(g,s); if(!m){ giu=true; U.openTpl('stem','tpl',n); giu=false; s=C.S(); m=ghep(g,s); }
   const dau=doi(g,d); m.L.forEach(x=>{ x[1].p=doiId(sao(x[0].p),m.cho); }); s.sel=dau?m.cho[dau.id]:s.sel; s.selW=null; if(window.STEMFLOW&&STEMFLOW.mark) STEMFLOW.mark('design'); C.change(); chup(); }
 /* chữ kí thông số để biết đang ở gợi ý nào và khi nào là một lần thử mới; thiết bị thêm vào cũng được tính */
@@ -43,9 +44,15 @@ const W=document.createElement('div'); W.id='stThu'; W.className='stthu'; W.hidd
 const G=W.firstChild, B=G.nextSibling, AT=W.lastChild, N=document.createElement('button'); N.type='button'; N.className='btn sm'; N.id='stGoc'; N.hidden=true; N.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v5h5M4.6 10a8 8 0 1 1-.6 4"/></svg><span>Về thông số ban đầu</span>'; $('#bdName').before(N);
 const hien=()=>C.cur==='stem'&&!!ten()&&!!STEM_THU[ten()]&&!!$('#bdWrap').closest('#v-stem');
 let kG='', kB='', kA=null;
+/* thứ tự cột phải (An Yênnn duyệt 29/12/2026): đang chọn một thiết bị thì khung thông số đứng trên các thẻ này, bỏ chọn thì về dưới.
+   Bấm Thử, Về thông số ban đầu cũng tự chọn thiết bị (tuDat) nhưng giữ nguyên thứ tự, để thẻ vừa bấm và bảng so sánh không chạy khỏi chỗ đang xem */
+const PR=$('#bdProps'), SB=$('#bdSide'); let tren1=false, daChon=null;
+function xep(){ if(tuDat) return; const s=C.S(), h=hien(), c=h&&s.sel||null, len=c?(c!==daChon||tren1):false, doiChon=c!==daChon; daChon=c;
+  if(len!==tren1){ tren1=len; if(len) W.before(PR); else $('#bdOut').before(PR); } if(len&&doiChon) SB.scrollTop=0; }
+C.on('change',xep); $('#bdCv').addEventListener('pointerdown',()=>setTimeout(()=>{ if(hien()&&C.S().sel===daChon&&!tren1) daChon=null; /* thiết bị do nút Thử chọn sẵn, nay học sinh tự bấm vào */ xep(); },0));
 /* ô An toàn khi làm thật: nội dung cố định theo bài, chỉ vẽ lại khi đổi bài */
 function anToan(){ const n=ten(), a=(window.STEM_AN_TOAN||{})[n]; if(kA===n) return; kA=n; AT.hidden=!a; AT.innerHTML=a?'<h3>An toàn khi làm thật</h3>'+(a[0]==='gv'?'<p><b class="stgv">Giáo viên làm hoặc giám sát</b></p>':'')+'<p class="hint">'+esc(a[1])+'</p>':''; }
-function ve(k){ const h=hien(); W.hidden=N.hidden=!h; if(!h){ kG=kB=''; kA=null; return; } anToan(); const E=STEM_THU[ten()]; k=k||ki(tren(C.S())); N.disabled=k===kiGoc();
+function ve(k){ const h=hien(); if(!h) xep(); W.hidden=N.hidden=!h; if(!h){ kG=kB=''; kA=null; return; } anToan(); const E=STEM_THU[ten()]; k=k||ki(tren(C.S())); N.disabled=k===kiGoc();
   const g='<h3>Thử thay đổi</h3><p class="hint">Mỗi gợi ý tính từ thông số ban đầu. Hãy đoán trước rồi xem kết quả.</p>'+E.t.map((x,i)=>{ const on=k===kiGoc(x[1]); return '<div class="stg'+(on?' on':'')+'"><span>'+esc(x[0])+'</span><button type="button" class="btn sm'+(on?' pri':'')+'" data-thu="'+i+'" aria-pressed="'+on+'">'+(on?'Đang thử':'Thử')+'</button></div>'; }).join('');
   if(g!==kG){ const f=G.contains(document.activeElement)&&document.activeElement.dataset.thu; kG=g; G.innerHTML=g; if(f!=null&&f!==false){ const b=G.querySelector('[data-thu="'+f+'"]'); if(b) b.focus({preventScroll:true}); } }
   let b='<h3>So sánh hai lần thử</h3>'; const chay='<p class="hint">Bấm nút chạy, đo hoặc ghi ở khung kết quả bên dưới để có kết quả lần này.</p>';

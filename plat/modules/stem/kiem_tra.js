@@ -38,7 +38,7 @@ let cu='', het=false, ban=''; const tai=()=>C.cur==='stem'&&!!$('#bdWrap').close
 const li=(c,d,x)=>'<li class="'+c+'"><i aria-hidden="true">'+d+'</i><span>'+esc(x)+'</span></li>';
 function ve(){ const s=C.S(); if(!tai()||!s){ E.hidden=true; return; } if(ban!==s.bench){ ban=s.bench; het=false; }
   let r; try{ r=xet(s); }catch(e){ PHS.err('stem',e,'kiểm tra trước khi chạy'); E.hidden=true; return; }
-  const goc=!!s.x['tpl_'+s.bench]; E.hidden=!r.co.length||(goc&&!r.R.length); if(E.hidden){ cu=''; E.innerHTML=''; return; } /* bài dựng sẵn không thiếu gì thì không chiếm chỗ */
+  const goc=!!s.x['tpl_'+s.bench]; E.hidden=!r.co.length||(goc&&!r.R.length); const th=$('#stThu'); if(E.hidden){ if(th&&E.nextElementSibling===th) th.after(E); cu=''; E.innerHTML=''; return; } if(E.previousElementSibling) $('#bdSide').prepend(E); /* đang có cảnh báo thì đứng đầu cột */ /* bài dựng sẵn không thiếu gì thì không chiếm chỗ */
   const D=r.co.map((x,i)=>i?lc(x):x), ds=D.slice(0,N).join(', ')+(D.length>N?' '+t('và {n} loại thiết bị khác',{n:D.length-N}):''), du=r.R.length-N;
   const h='<h3>'+esc(t('Kiểm tra trước khi chạy'))+'</h3><ul>'+li('ok','✓',t('Đã có: {x}.',{x:lc(ds)}))+(r.R.length?(het?r.R:r.R.slice(0,N)).map(x=>li('th','!',x[1])).join(''):li('ok','✓',t('Chưa thấy thiếu dây, nguồn hay cảm biến.')))+'</ul>'+(du>0?'<button type="button" class="btn sm" data-keep aria-expanded="'+het+'">'+esc(het?t('Thu gọn'):t('Xem thêm {n} cảnh báo',{n:du}))+'</button>':'');
   if(h!==cu){ cu=h; E.innerHTML=h; } }
