@@ -258,7 +258,7 @@ Trong từng phân hệ vẫn là thanh dọc như mục 5; thanh ngang chỉ c�
 
 - Mặt trước: hình 4 : 3, tên, mô tả, dòng nhấn mạnh; bấm vào thẻ thì mở phân hệ. Nút **Thông tin** màu cam (#FFA040 – #FB8500, chữ #2A1500) ở góc phải bên dưới.
 - Mặt sau: nền xanh đậm, nút Mở phân hệ và Quay lại. Mỗi lúc chỉ một thẻ lật; Esc lật về; mặt đang khuất không nhận con trỏ bàn phím.
-- Các số 120, 52, 132, 55 đếm từ dữ liệu, không gõ tay (Mô phỏng: 132 bài khi bật công tắc `mophong_tach_lop`, 91 khi tắt; Thí nghiệm ảo: 131 bài đến ngày 28/12/2026, bỏ 11 bài ngoài yêu cầu cần đạt).
+- Các số 120, 52, 132, 55 đếm từ dữ liệu, không gõ tay (Mô phỏng: 132 bài từ phiên bản 141; Thí nghiệm ảo: 131 bài đến ngày 28/12/2026, bỏ 11 bài ngoài yêu cầu cần đạt).
 
 ### 5b.4. Phần mở đầu
 

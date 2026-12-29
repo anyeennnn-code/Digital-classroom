@@ -1,5 +1,5 @@
 /* ===== Mô phỏng tách theo lớp (docs/mo-phong/SPEC-TACH-LOP.md, từ 28/12/2026) =====
-   Cờ PHS_FLAGS.mophong_tach_lop tắt (mặc định), hoặc đang ở giao diện cũ (không có bộ vẽ V3): tệp này không làm gì, phân hệ như trước.
+   Cờ PHS_FLAGS.mophong_tach_lop tắt (mặc định bật từ phiên bản 141), hoặc đang ở giao diện cũ (không có bộ vẽ V3): tệp này không làm gì, phân hệ như trước.
    Bật: mỗi bài trong MP_TACH (tach_noi_dung.js) thành nhiều bài con, mỗi bài một lớp, dựng từ bài gốc bằng MPS2.con nên mô hình tính chỉ có một bản;
    thêm môn KHTN với bốn chủ đề, sáu bài chỉ thuộc KHTN chuyển sang; thẻ trong một chủ đề xếp theo lớp tăng dần.
    KHAC[mã bài con]: phần khác bài gốc. lv: [khóa mức của bài gốc, định tính?, thuộc tính thêm cho hàm vẽ (bi: vẽ viên bi thay xe)]; bo: thông số khóa lại (ẩn, luôn lấy giá trị ghi ở đây);

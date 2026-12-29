@@ -643,7 +643,7 @@ Dữ liệu trên máy người dùng không bị ghi lại: trang chỉ chọn 
 - Bảng nội dung mục 5 thành một tệp riêng (`tach_noi_dung.js`; phần hình vẽ, thông số ở `tach_lop.js`, đợt 2 ở `tach_lop_2.js`, đợt 3 ở `tach_lop_3.js`) để An Yênnn sửa câu chữ mà không chạm vào mô hình.
 - Danh mục (catalog.js, danh_muc.js) thêm môn KHTN và bốn chủ đề; mp.js thêm quy tắc mở bài cũ ở mục 7.
 - Bản tiếng Anh đủ cho mọi câu mới.
-- Cờ mophong_tach_lop: tắt thì phân hệ như hiện nay. Việc tách chỉ chạy ở giao diện mới; giao diện cũ luôn giữ 91 bài vì không có bộ vẽ của các bài mới. Gỡ cờ và mã cũ sau hai lần phát hành ổn định.
+- Cờ mophong_tach_lop (ở `core/app.js`, mặc định bật từ phiên bản 141): tắt thì phân hệ trở lại 91 bài như trước khi tách. Việc tách chỉ chạy ở giao diện mới; giao diện cũ luôn giữ 91 bài vì không có bộ vẽ của các bài mới. Gỡ cờ và mã cũ sau hai lần phát hành ổn định.
 
 ## 9. Tiêu chí nghiệm thu
 

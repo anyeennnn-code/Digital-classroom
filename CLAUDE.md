@@ -116,7 +116,7 @@ Chi tiết tệp, đối tượng `window.…`, khóa lưu của từng module: 
 - Thêm bài thí nghiệm: thêm mục cùng tên vào `yc.js`, `quy_trinh.js`, `en.js` và ảnh thẻ của môn. “Kết quả cần ghi nhận” nêu đại lượng, đơn vị, chỗ đọc, không nêu giá trị đáp án.
 - Đổi tên bài thí nghiệm: thêm một dòng vào `TEN_CU` trong `labcore/lab_core.js`, đổi khóa ở `yc.js`, `quy_trinh.js`, `en.js` và `thinghiem/anh-thi-nghiem/anh.js`.
 - Thêm bài STEM: ghi cấp `'thcs'` hoặc `'thpt'` (hai bộ bài riêng), thêm vào `stem/yc.js`, `stem/phan_loai.js`. Câu Mục đích sửa thì sửa cả bảng duyệt trong `docs/thi-nghiem/`.
-- Mô phỏng: câu yêu cầu cần đạt, nhãn lớp chỉ ở `mophonghientuong/yc_ct.js`, sửa thì sửa cả `en_yc.js`, đặc tả, bảng Excel; chữ của bài tách theo lớp ở `tach_noi_dung.js`, sửa thì sửa cả mục 5 của đặc tả và `en_tach.js`. Bài tách nằm sau công tắc `PHS_FLAGS.mophong_tach_lop` (mặc định tắt).
+- Mô phỏng: câu yêu cầu cần đạt, nhãn lớp chỉ ở `mophonghientuong/yc_ct.js`, sửa thì sửa cả `en_yc.js`, đặc tả, bảng Excel; chữ của bài tách theo lớp ở `tach_noi_dung.js`, sửa thì sửa cả mục 5 của đặc tả và `en_tach.js`. Công tắc `PHS_FLAGS.mophong_tach_lop` ở `core/app.js` mặc định bật; tắt thì trở lại danh mục chưa tách.
 - Thêm mô phỏng: mục trong `catalog.js`, `MPS2.reg` cùng `id`, bản dịch, ít nhất 5 giá trị tính tay trong kiểm thử. Tên mục không trùng tên bài Thí nghiệm ảo.
 - Kết quả có đánh giá phải có khối “Đạt / Chưa đạt” kèm giải thích. Một số bài STEM cố ý “Chưa đạt” để học sinh cải tiến, không sửa thành “Đạt”.
 

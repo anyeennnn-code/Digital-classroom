@@ -1,4 +1,3 @@
-// Trước khi bật mặc định công tắc tách bài Mô phỏng: thêm -r ./tests/_tach.js để ảnh có 132 bài.
 // Chụp ảnh cho Hướng dẫn sử dụng (docs/huong-dan/img) trên giao diện mới. Cần: python3 build.py --moi
 //   MATHJAX_FILE=…/tex-svg-full.js JSXGRAPH_FILE=…/jsxgraphcore.js node tools/chup_huong_dan.js [tên ảnh…]
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');

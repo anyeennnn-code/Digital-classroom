@@ -4,10 +4,10 @@ Theo đặc tả [SPEC-TACH-LOP.md](SPEC-TACH-LOP.md). Số trong ngoặc là m�
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 10:43 ngày 29/12/2026. Đã xong **62 / 65 việc**.
+Cập nhật 10:54 ngày 29/12/2026. Đã xong **63 / 65 việc**.
 
-- 🟨 **AI đang làm:** chưa có việc nào
-- **Chờ An Yênnn:** **4.7** Cho phép phát hành
+- 🟨 **AI đang làm:** **4.8** Bật tính năng, phát hành trên bản web
+- **Chờ An Yênnn:** không có
 - **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
 - 🟥 **Kẹt:** không có
 
@@ -17,7 +17,7 @@ Cập nhật 10:43 ngày 29/12/2026. Đã xong **62 / 65 việc**.
 | 1 | Khung tách bài và ba chủ đề mẫu | 0 | 0 | 9 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | 2 | Mười lăm bài Vật lí, Hóa học, Sinh học | 0 | 0 | 17 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | 3 | Mendel, Bướm bạch dương và mười hai bài Toán | 0 | 0 | 16 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
-| 4 | Hoàn thiện, phát hành | 3 | 0 | 6 | 0 | 0 | 🟩🟩🟩🟩🟩🟩⬜⬜⬜ |
+| 4 | Hoàn thiện, phát hành | 1 | 1 | 7 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟨⬜ |
 
 <!-- HET-TONG-HOP -->
 
@@ -117,8 +117,8 @@ Cập nhật 10:43 ngày 29/12/2026. Đã xong **62 / 65 việc**.
 | 🟩 | 4.4 | Sửa các kiểm thử đang đếm 91 bài, thêm bộ kiểm thử mới (9) | Đếm đúng 132 bài, đối chiếu tự động với mục 5 | AI | 3.16 | Xong 29/12/2026. Kiểm thử tự nhận 91 bài khi tắt, 132 bài khi bật. |
 | 🟩 | 4.5 | Cập nhật số bài ở Trang chủ, Hướng dẫn sử dụng | Không còn chỗ ghi 91 mô phỏng | AI | 3.16 | Xong 29/12/2026. Hướng dẫn: chữ, ba ảnh, PDF. Chỉ còn 91 ở phần ghi lịch sử và trạng thái tắt công tắc. |
 | 🟩 | 4.6 | Nghiệm thu đủ các tiêu chí ở mục 9 | Mọi tiêu chí đạt | AI | 4.1, 4.2, 4.3, 4.4, 4.5 | Xong 29/12/2026. Mọi bộ kiểm thử liên quan đạt khi bật và khi tắt. |
-| ⬜ | 4.7 | Cho phép phát hành | An Yênnn đồng ý | An Yênnn | 4.6 |  |
-| ⬜ | 4.8 | Bật tính năng, phát hành trên bản web | Trang chính thức có đủ bài, dữ liệu cũ mở được | AI | 4.7 |  |
+| 🟩 | 4.7 | Cho phép phát hành | An Yênnn đồng ý | An Yênnn | 4.6 | An Yênnn cho phép ngày 29/12/2026. |
+| 🟨 | 4.8 | Bật tính năng, phát hành trên bản web | Trang chính thức có đủ bài, dữ liệu cũ mở được | AI | 4.7 |  |
 | ⬜ | 4.9 | Gỡ công tắc và mã cũ (8) | Sau hai lần phát hành ổn định | AI | 4.8 |  |
 
 ## Quy tắc cập nhật (cho AI)
