@@ -27,7 +27,7 @@ Cập nhật ngày 01/12/2026, sau phiên bản 110 (tắt Phiếu học tập),
 | Q | Góp ý: chưa tự gửi cảnh báo khi chạm 80 %, 100 % hạn mức (F13); lượt gọi thẳng Supabase không qua Firewall của Vercel (G4.3) | Thấp (sắp chuyển máy chủ công ty) | Trung bình | Đưa vào phần việc của máy chủ công ty |
 | S | Mô phỏng: 59 mục chưa có tình huống Vận dụng (nút 3 đang ẩn) | Trung bình | Cao (nội dung cần duyệt) | An Yênnn sẽ chỉnh sau (27/12/2026), chưa làm; `docs/mo-phong/TIEN-DO.md`, mục Phiên bản 136 |
 | R | Giao diện mới cho toàn hệ thống (`docs/giao-dien/SPEC-GIAO-DIEN-MOI.md`, An Yênnn chốt bản mẫu 24/12/2026; mã bản mẫu ở `docs/giao-dien/ban-chot/`) | Cao | Cao (7 đợt) | 25/12/2026: đã chốt giao diện Trang chủ và mọi phân hệ; đã quyết định M1 – M14; chỉ còn chờ lệnh bắt đầu đợt 1. Tiến độ từng việc: `docs/giao-dien/ROADMAP.md` |
-| S | Thí nghiệm STEM theo phương án mới: đợt 2, kiến thức – yêu cầu cần đạt – mở rộng, cách chấm, tiếng Anh đã phát hành ngày 29/12/2026, phiên bản 142 (`docs/stem/ROADMAP.md`); đợt 3 (Tự lắp, `docs/stem/KE-HOACH.md`); L24 chờ văn bản quy chuẩn nước sạch mới | Cao | Cao |
+| S | Thí nghiệm STEM theo phương án mới: đợt 2, kiến thức – yêu cầu cần đạt – mở rộng, cách chấm, tiếng Anh đã phát hành ngày 29/12/2026, phiên bản 142 (`docs/stem/ROADMAP.md`); đợt 3 (Tự lắp, `docs/stem/KE-HOACH.md`) chưa làm; L24 đã xong ở phiên bản 145 | Cao | Cao |
 
 Không còn cần làm vì đã tắt Phiếu học tập (phiên bản 110): 3.3 (phát đề cho lớp thật), 4.3 (đáp án trong dữ liệu phiếu), nộp bài qua `submissions` (`QUY-TRINH-AN-TOAN-BAO-CAO.md` mục 9).
 
