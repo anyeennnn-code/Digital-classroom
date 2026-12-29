@@ -1,6 +1,6 @@
 # Spec: Tự lắp thí nghiệm (đợt 3 của Thí nghiệm STEM)
 
-Ngày soạn: 29/12/2026. Người duyệt: An Yênnn. Tình trạng: **chờ duyệt, chưa viết mã**.
+Ngày soạn: 29/12/2026. Người duyệt: An Yênnn. Tình trạng: **đã duyệt ngày 29/12/2026**, chọn cả năm phương án đề xuất D1 – D5. Tiến độ: `docs/stem/ROADMAP.md`, bước 10 – 16.
 
 Tệp này chi tiết hóa đợt 3 trong `docs/stem/KE-HOACH.md`, theo Hình 3 và Hình 4 của phương án An Yênnn duyệt ngày 27/12/2026. Các hình bên dưới là hình minh họa dựng trên giao diện thật, chưa có trên trang.
 
@@ -26,7 +26,7 @@ Tệp này chi tiết hóa đợt 3 trong `docs/stem/KE-HOACH.md`, theo Hình 3 
 
 T1 đến T4 là lỗi mới phát hiện khi khảo sát, không có trong danh sách lỗi trước đây.
 
-## 3. Các điểm cần An Yênnn chọn
+## 3. Các điểm An Yênnn đã chọn (theo phương án đề xuất)
 
 | Số | Câu hỏi | Phương án đề xuất | Phương án khác |
 |---|---|---|---|

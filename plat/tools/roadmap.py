@@ -4,7 +4,7 @@ Chạy: python3 plat/tools/roadmap.py [giao-dien|mo-phong|stem] [--kiem]   (mặ
 import datetime, html, os, re, sys
 
 BANG = {'giao-dien': ('Bảng việc: giao diện mới EduHub', 'Theo kế hoạch 7 đợt đã chốt trong SPEC.'),
-        'stem': ('Bảng việc: Thí nghiệm STEM', 'Kiến thức, yêu cầu cần đạt và phần Mở rộng, theo spec An Yênnn duyệt ngày 28/12/2026.'),
+        'stem': ('Bảng việc: Thí nghiệm STEM', 'Bước 0 – 9: kiến thức, yêu cầu cần đạt, sửa lỗi (đã phát hành). Bước 10 – 16: đợt 3, Tự lắp thí nghiệm, An Yênnn duyệt ngày 29/12/2026.'),
         'mo-phong': ('Bảng việc: tách mô phỏng theo lớp', 'Theo đặc tả SPEC-TACH-LOP.')}
 TEN = next((a for a in sys.argv[1:] if not a.startswith('-')), 'giao-dien')
 if TEN not in BANG:

@@ -1,14 +1,14 @@
-# Bảng việc: Thí nghiệm STEM – kiến thức, yêu cầu cần đạt, phần Mở rộng, sửa lỗi còn lại
+# Bảng việc: Thí nghiệm STEM
 
-Theo [SPEC-MON-LOP-MO-RONG.md](SPEC-MON-LOP-MO-RONG.md), An Yênnn duyệt ngày 28/12/2026. Số trong ngoặc là mục của spec.
+Bước 0 – 9 theo [SPEC-MON-LOP-MO-RONG.md](SPEC-MON-LOP-MO-RONG.md), An Yênnn duyệt ngày 28/12/2026. Bước 10 – 16 là đợt 3, Tự lắp thí nghiệm, theo [SPEC-TU-LAP.md](SPEC-TU-LAP.md), duyệt ngày 29/12/2026. Số trong ngoặc là mục của spec tương ứng.
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 14:00 ngày 29/12/2026. Đã xong **60 / 60 việc**.
+Cập nhật 14:18 ngày 29/12/2026. Đã xong **61 / 73 việc**.
 
-- 🟨 **AI đang làm:** chưa có việc nào
+- 🟨 **AI đang làm:** **11.1** T1: bàn IoT thiếu cảm biến, thiết bị hoặc luật không được chấm Đạt
 - **Chờ An Yênnn:** không có
-- **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
+- **AI làm được tiếp ngay:** **11.2** T3: mở bài đã lưu chỉ thay bàn của nhóm đó; **11.3** T4: bài tự lắp trùng tên không hiện nhầm yêu cầu cần đạt
 - 🟥 **Kẹt:** không có
 
 | Bước | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
@@ -23,6 +23,13 @@ Cập nhật 14:00 ngày 29/12/2026. Đã xong **60 / 60 việc**.
 | 7 | Kiểm thử (6) | 0 | 0 | 3 | 0 | 0 | 🟩🟩🟩 |
 | 8 | Xem trước và phát hành | 0 | 0 | 4 | 0 | 0 | 🟩🟩🟩🟩 |
 | 9 | Việc chờ thông tin (4.8), không chặn phát hành | 0 | 0 | 1 | 0 | 0 | 🟩 |
+| 10 | Đợt 3: chuẩn bị | 0 | 0 | 1 | 0 | 0 | 🟩 |
+| 11 | Đợt 3: sửa lỗi T1 – T4 (2, 5.3) | 2 | 1 | 0 | 0 | 0 | 🟨⬜⬜ |
+| 12 | Đợt 3: Hoàn tác, Làm lại (5.4) | 1 | 0 | 0 | 0 | 0 | ⬜ |
+| 13 | Đợt 3: Kiểm tra trước khi chạy (5.3) | 1 | 0 | 0 | 0 | 0 | ⬜ |
+| 14 | Đợt 3: Khai báo và giữ bài (5.1, 5.2, 5.5) | 2 | 0 | 0 | 0 | 0 | ⬜⬜ |
+| 15 | Đợt 3: tiếng Anh, hướng dẫn, kiểm thử (5.6, 7) | 2 | 0 | 0 | 0 | 0 | ⬜⬜ |
+| 16 | Đợt 3: xem trước và phát hành | 3 | 0 | 0 | 0 | 0 | ⬜⬜⬜ |
 
 <!-- HET-TONG-HOP -->
 
@@ -145,6 +152,54 @@ Cập nhật 14:00 ngày 29/12/2026. Đã xong **60 / 60 việc**.
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
 | 🟩 | 9.1 | L24: bài 6, quy chuẩn nước sạch | Tên quy chuẩn và ngưỡng khớp văn bản gốc | AI |  | 29/12/2026. QCVN 01-1:2024/BYT, phiên bản 145. An Yênnn đã đối chiếu văn bản gốc: độ đục 2 NTU, pH 6,0 – 8,5 |
+
+## Bước 10. Đợt 3: chuẩn bị
+
+| Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
+|---|---|---|---|---|---|---|
+| 🟩 | 10.1 | Soạn đặc tả Tự lắp thí nghiệm kèm hình | An Yênnn duyệt | AI |  | 29/12/2026. An Yênnn duyệt theo đề xuất D1 – D5 |
+
+## Bước 11. Đợt 3: sửa lỗi T1 – T4 (2, 5.3)
+
+| Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
+|---|---|---|---|---|---|---|
+| 🟨 | 11.1 | T1: bàn IoT thiếu cảm biến, thiết bị hoặc luật không được chấm Đạt | Ghi “Chưa đủ điều kiện để kết luận”; 52 bài giữ kết quả cũ | AI | 10.1 |  |
+| ⬜ | 11.2 | T3: mở bài đã lưu chỉ thay bàn của nhóm đó | Ba nhóm còn lại giữ nguyên | AI | 10.1 |  |
+| ⬜ | 11.3 | T4: bài tự lắp trùng tên không hiện nhầm yêu cầu cần đạt | Khung vàng lấy theo bài gốc, không theo tên | AI | 10.1 |  |
+
+## Bước 12. Đợt 3: Hoàn tác, Làm lại (5.4)
+
+| Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
+|---|---|---|---|---|---|---|
+| ⬜ | 12.1 | Hai nút, phím tắt, 50 bước mỗi nhóm | Mọi thao tác ở cột “Hoàn tác được” quay lại và làm lại đúng | AI | 11.2 |  |
+
+## Bước 13. Đợt 3: Kiểm tra trước khi chạy (5.3)
+
+| Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
+|---|---|---|---|---|---|---|
+| ⬜ | 13.1 | Thẻ cảnh báo, 32 trường hợp | Cả 32 trường hợp báo đúng; 52 bài dựng sẵn không có cảnh báo | AI | 11.1 |  |
+
+## Bước 14. Đợt 3: Khai báo và giữ bài (5.1, 5.2, 5.5)
+
+| Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
+|---|---|---|---|---|---|---|
+| ⬜ | 14.1 | Hộp Thí nghiệm mới, khung mục đích, lưu cùng bài, NoteMath | Lưu, tải lại, mở lại còn đủ ba ô | AI | 11.3 |  |
+| ⬜ | 14.2 | Hỏi trước khi bỏ bài chưa lưu | Ba lựa chọn đúng ở cả ba tình huống | AI | 14.1 |  |
+
+## Bước 15. Đợt 3: tiếng Anh, hướng dẫn, kiểm thử (5.6, 7)
+
+| Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
+|---|---|---|---|---|---|---|
+| ⬜ | 15.1 | Bản tiếng Anh, cập nhật hướng dẫn sử dụng | Không sót chữ Việt ở phần mới | AI | 12.1, 13.1, 14.2 |  |
+| ⬜ | 15.2 | Chạy toàn bộ kiểm thử | Đạt 8 tiêu chí ở mục 7 của spec | AI | 15.1 |  |
+
+## Bước 16. Đợt 3: xem trước và phát hành
+
+| Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
+|---|---|---|---|---|---|---|
+| ⬜ | 16.1 | Gửi ảnh chụp bản thật cho An Yênnn xem | Có ảnh máy tính và điện thoại | AI | 15.2 |  |
+| ⬜ | 16.2 | Duyệt và cho phép phát hành | An Yênnn đồng ý riêng cho việc này | An Yênnn | 16.1 |  |
+| ⬜ | 16.3 | Phát hành lên trang chính | Trang chính chạy đúng phiên bản mới | AI | 16.2 |  |
 
 ## Quy tắc cập nhật (cho AI)
 
