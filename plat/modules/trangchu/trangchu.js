@@ -2,8 +2,8 @@
    Chữ trên trang theo bảng An Yênnn duyệt 25/12/2026 (mục 5b.2, 5b.3). Số bài đếm từ dữ liệu của phân hệ, không gõ tay.
    Phân hệ tắt hoặc lỗi: thẻ, vùng bấm của phân hệ đó không dựng; nhóm không còn thẻ thì bỏ cả nhóm. */
 if(GD.on) (function(){
-const calm=GD.GL.calm, V=$('#v-trang-chu'), KHONG_TOI={b2:1}; /* màn hình máy tính ở bước 2 dùng chung một bản */
-const anh=k=>'trang-chu/'+k+(GD.toi()&&!KHONG_TOI[k]?'-toi':'')+'.webp';
+const calm=GD.GL.calm, V=$('#v-trang-chu');
+const anh=k=>'trang-chu/'+k+(GD.toi()?'-toi':'')+'.webp';
 /* phân hệ còn dùng được: có vùng hiển thị và module chính đã chạy xong */
 const CHINH={'notemath':'notemath','soan-de':'de_editor','video':'video','toan':'toanpad','may-tinh':'calc','thi-nghiem':'thinghiem','stem':'stem','mo-phong':'mophonghientuong','phan-tu':'phantu'};
 const con=v=>!!$('#v-'+v)&&!!window.__MOD[CHINH[v]];
@@ -17,7 +17,7 @@ const INF={
 'video':['Làm rõ trình tự lập luận của một bài toán qua từng bước hình động.',['Mỗi bước có hình vẽ và lời giải tương ứng','Điều chỉnh tốc độ phát, chuyển bước trước và sau','Thư viện video phân theo môn học']],
 'toan':['Tính toán, vẽ đồ thị và dựng hình để khám phá, kiểm tra lại kết quả.',['Đồ thị hàm số, hình học phẳng, trục số, dãy số','Hình không gian, tọa độ Oxyz, khối tròn xoay','Thống kê, hồi quy và toán tài chính','Chuyển hình sang NoteMath và Soạn đề']],
 'may-tinh':['Hướng dẫn và luyện kĩ năng sử dụng máy tính cầm tay ngay trên màn hình.',['Hai mẫu máy fx-580VN X và fx-880BTG PLUS','Giải thích nguyên nhân lỗi, chỉ phím cần bấm','Chuyển bảng số liệu, phương trình sang ToánPad']],
-'thi-nghiem':['Chuẩn bị trước buổi thực hành, hoặc thực hiện thí nghiệm khi chưa đủ điều kiện thiết bị.',['Dụng cụ có giới hạn đo, độ chia nhỏ nhất và sai số','Sổ thí nghiệm, đồ thị và báo cáo','Cảnh báo khi thao tác không an toàn','Tự thiết kế thí nghiệm trên bàn trống']],
+'thi-nghiem':['Chuẩn bị trước buổi thực hành, hoặc thực hiện thí nghiệm khi chưa đủ điều kiện thiết bị.',['Dụng cụ có giới hạn đo, độ chia nhỏ nhất và sai số','Sổ thí nghiệm, đồ thị và các bước thực hiện','Cảnh báo khi thao tác không an toàn','Tự thiết kế thí nghiệm trên bàn trống']],
 'stem':['Trải nghiệm quy trình thiết kế kĩ thuật và đánh giá sản phẩm theo tiêu chí Đạt, Chưa đạt.',['Đề tài riêng cho THCS và THPT','Chỉnh thông số và xem kết quả ngay','Tự lắp thí nghiệm mới từ kho thiết bị','Bản vẽ kĩ thuật của sản phẩm']],
 'mo-phong':['Quan sát hiện tượng khó thấy trong lớp học và rút ra mối liên hệ giữa các đại lượng.',['Thay đổi tham số, hình và đồ thị cập nhật ngay','Dự đoán trước, quan sát và đối chiếu sau','Ghi, quét tham số và sao chép bảng số liệu','Giải thích riêng theo từng mức lớp']],
 'phan-tu':['Liên hệ công thức hóa học với liên kết và hình dạng không gian của phân tử.',['Đo độ dài liên kết và góc liên kết','Dựng phân tử, kiểm tra hóa trị','VSEPR, lai hóa, đồng phân cis – trans','Tinh thể NaCl, kim loại và phức chất']]};

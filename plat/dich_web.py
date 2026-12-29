@@ -4,6 +4,8 @@
   - index.html: thêm khung tài liệu HTML, window.PHS_CONFIG (giá trị công khai trong dich/vercel.json).
   - toanpad.html, emu/… (theo dist/kem.json): chép; thẻ meta bitex-export-origins của bản giả lập
     đổi thành origin của bản web (cổng xuất dữ liệu BITEX chỉ trả lời các origin này).
+    Trên web mỗi bản giả lập nằm ở emu/<model>-<mã nội dung>/: máy chủ cho trình duyệt giữ tệp emu/ 24 giờ, giữ nguyên
+    địa chỉ thì sau khi cập nhật người dùng cũ vẫn thấy bản cũ (hoặc nửa cũ nửa mới).
   - rieng-tu.html: chính sách quyền riêng tư.
   Origin lấy từ dich/vercel.json (mục "origins") cộng biến môi trường Vercel đặt lúc dựng:
   VERCEL_PROJECT_PRODUCTION_URL, VERCEL_BRANCH_URL, VERCEL_URL. Kế hoạch: docs/trien-khai-web/KE-HOACH.md.
@@ -12,7 +14,7 @@ python3 dich_web.py --dich congty → dist_congty/ cho máy chủ công ty (cấ
   không có nhãn "Bản minh họa", trang quyền riêng tư theo đơn vị vận hành.
   Thường không gọi trực tiếp mà qua tools/dong_goi_congty.py.
 """
-import os, sys, json, re, shutil, html
+import os, sys, json, re, shutil, html, hashlib
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 DICH = sys.argv[sys.argv.index('--dich') + 1] if '--dich' in sys.argv else 'vercel'
 if DICH not in ('vercel', 'congty'): sys.exit('--dich nhận vercel hoặc congty')
@@ -20,6 +22,8 @@ CONGTY = DICH == 'congty'
 SRC, OUT = 'dist', 'dist_' + DICH
 
 cfg = json.load(open('dich/%s.json' % DICH, encoding='utf-8'))
+# Số phiên bản chỉ ghi ở dich/congty.json; bản web thêm đuôi -web (góp ý gửi kèm số này).
+if not CONGTY: cfg['version'] = json.load(open('dich/congty.json', encoding='utf-8'))['version'] + '-web'
 if not os.path.isfile(os.path.join(SRC, 'index.html')): sys.exit('Chưa có dist/index.html: chạy python3 build.py trước.')
 
 origins = list(cfg.get('origins', []))
@@ -39,6 +43,18 @@ body = open(os.path.join(SRC, 'index.html'), encoding='utf-8').read()
 def thay(t, a, b):
     if t.count(a) != 1: sys.exit('Cần đúng một chỗ, thấy %d: %s' % (t.count(a), a[:80]))
     return t.replace(a, b)
+kem = json.load(open(os.path.join(SRC, 'kem.json'), encoding='utf-8'))
+EMU = {}                                            # model → thư mục trên web
+for m in sorted({r.split('/')[1] for r in kem if r.startswith('emu/')}):
+    h = hashlib.sha256()
+    for r in sorted(r for r in kem if r.startswith('emu/' + m + '/')):
+        h.update(r.encode() + b'\0' + open(os.path.join(SRC, r), 'rb').read() + b'\0')
+    EMU[m] = m + '-' + h.hexdigest()[:10]
+    body = thay(body, "src:'emu/" + m + "/index.html'", "src:'emu/" + EMU[m] + "/index.html'")
+def web(r):
+    p = r.split('/')
+    if p[0] == 'emu': p[1] = EMU[p[1]]
+    return '/'.join(p)
 if CONGTY:
     body = thay(body, '<span class="pill">Bản minh họa</span>', '')
 page = ('<!doctype html><html lang="vi"><head><meta charset="utf-8">'
@@ -49,11 +65,10 @@ open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(page)
 
 # ---- toanpad.html, tệp kèm ----
 shutil.copy2(os.path.join(SRC, 'toanpad.html'), os.path.join(OUT, 'toanpad.html'))
-kem = json.load(open(os.path.join(SRC, 'kem.json'), encoding='utf-8'))
 META = re.compile(r'(<meta\s+name="bitex-export-origins"\s+content=")[^"]*(")')
 changed = 0
 for rel in kem:
-    s, d = os.path.join(SRC, rel), os.path.join(OUT, rel)
+    s, d = os.path.join(SRC, rel), os.path.join(OUT, web(rel))
     os.makedirs(os.path.dirname(d), exist_ok=True)
     if rel.endswith('/index.html') and rel.startswith('emu/'):
         t = open(s, encoding='utf-8').read()
@@ -62,7 +77,7 @@ for rel in kem:
         open(d, 'w', encoding='utf-8').write(t2); changed += 1
     else:
         shutil.copy2(s, d)
-json.dump(kem, open(os.path.join(OUT, 'kem.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+json.dump([web(r) for r in kem], open(os.path.join(OUT, 'kem.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 # ---- rieng-tu.html ----
 # giao diện mới bật mặc định (shell.html) thì trang quyền riêng tư dùng phông, màu mới

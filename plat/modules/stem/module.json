@@ -2,7 +2,7 @@
     "id": "stem",
     "name": "Thí nghiệm STEM",
     "order": 60,
-    "desc": "52 thí nghiệm STEM dựng sẵn, chỉnh thông số và tự lắp thí nghiệm trên 4 nhóm bàn (dùng khung bàn của module labcore). Danh mục TT86 và Dự án mẫu bỏ từ phiên bản 135, mã lưu ở _luu_tru/stem_tt86_du_an.",
+    "desc": "52 thí nghiệm STEM dựng sẵn, chỉnh thông số và tự lắp thí nghiệm trên 4 nhóm bàn (dùng khung bàn của module labcore). Danh mục TT86 và Dự án mẫu bỏ từ phiên bản 140, mã lưu ở _luu_tru/stem_tt86_du_an.",
     "view": "stem",
     "html": "view.html",
     "files": [

@@ -14,7 +14,7 @@ Cập nhật ngày 01/12/2026, sau phiên bản 110 (tắt Phiếu học tập),
 | D | 3.4 Dùng thử trên iPad, Safari, bút cảm ứng | Trung bình | Thấp với em | Cần giáo viên thử trên máy thật; em chỉ có Chromium |
 | E | 4.4 Đo hiệu năng Soạn đề với đề lớn | Trung bình | Cao | Sinh đề 50 câu, 20 hình, 200 công thức rồi đo |
 | F | 4.1 `build.ps1` chưa chạy thử | Thấp (giáo viên đang dựng bằng em) | Trung bình | Cần cài PowerShell trong máy dựng |
-| G | Quy trình bước chuẩn cho các bài Thí nghiệm ảo còn lại, luật an toàn Sinh học (`QUY-TRINH-AN-TOAN-BAO-CAO.md` mục 9) | Trung bình | Trung bình (nhiều bài, cần giáo viên duyệt nội dung) | Làm theo từng môn |
+| G | Luật an toàn Sinh học (`QUY-TRINH-AN-TOAN-BAO-CAO.md` mục 9); quy trình cho 131 bài đã viết ở phiên bản 138, đã sửa 21 lỗi theo bảng kiểm tra 27/12/2026 và trang “Góp ý thêm” | Trung bình | Trung bình | Sửa câu trong `quy_trinh.js` của từng môn |
 | H | Kết nối STEM với Giả lập, ToánPad (mục B của `KE-HOACH.md`) | Thấp – trung bình | Cao sau việc A | Đợt sau theo kế hoạch |
 | I | Bản vẽ kĩ thuật bánh răng, tấm pin, hộp giữ nhiệt | Thấp | Trung bình | Cần giáo viên chọn kích thước mô hình |
 | J | Đối chiếu số trang PDF: YCCĐ Boyle / Charles, bàn Phòng thực hành | Thấp | Cao khi có PDF | Cần tệp chương trình |
@@ -25,21 +25,30 @@ Cập nhật ngày 01/12/2026, sau phiên bản 110 (tắt Phiếu học tập),
 | O | 4.5, 4.6 Dự phòng đề nhiều ảnh, số mục kiểm thử ghi lệch | Thấp | Cao | Việc nhỏ |
 | P | T08 – kiểm thử hồi quy lỗ hổng PDF bằng mẫu được IT phê duyệt (`van-hanh/SPEC-PDFJS-GOPY.md`) | Trung bình | Cao khi có mẫu | Chờ IT gửi mẫu, môi trường cô lập |
 | Q | Góp ý: chưa tự gửi cảnh báo khi chạm 80 %, 100 % hạn mức (F13); lượt gọi thẳng Supabase không qua Firewall của Vercel (G4.3) | Thấp (sắp chuyển máy chủ công ty) | Trung bình | Đưa vào phần việc của máy chủ công ty |
+| S | Mô phỏng: 59 mục chưa có tình huống Vận dụng (nút 3 đang ẩn) | Trung bình | Cao (nội dung cần duyệt) | An Yênnn sẽ chỉnh sau (27/12/2026), chưa làm; `docs/mo-phong/TIEN-DO.md`, mục Phiên bản 136 |
 | R | Giao diện mới cho toàn hệ thống (`docs/giao-dien/SPEC-GIAO-DIEN-MOI.md`, An Yênnn chốt bản mẫu 24/12/2026; mã bản mẫu ở `docs/giao-dien/ban-chot/`) | Cao | Cao (7 đợt) | 25/12/2026: đã chốt giao diện Trang chủ và mọi phân hệ; đã quyết định M1 – M14; chỉ còn chờ lệnh bắt đầu đợt 1. Tiến độ từng việc: `docs/giao-dien/ROADMAP.md` |
 | S | Thí nghiệm STEM theo phương án mới: đợt 2 đã làm trên nhánh, chờ An Yênnn duyệt nội dung 52 bài và các mức chấm rồi dịch tiếng Anh; đợt 3 (Tự lắp); các lỗi còn lại (`docs/stem/KE-HOACH.md`) | Cao | Cao |
 
 Không còn cần làm vì đã tắt Phiếu học tập (phiên bản 110): 3.3 (phát đề cho lớp thật), 4.3 (đáp án trong dữ liệu phiếu), nộp bài qua `submissions` (`QUY-TRINH-AN-TOAN-BAO-CAO.md` mục 9).
 
-## Giả lập máy tính: việc còn lại sau phiên bản 134 (27/12/2026)
+## Thí nghiệm ảo: việc còn lại sau phiên bản 138 (27/12/2026)
+
+- Đã sửa 21 lỗi của bảng kiểm tra quy trình (27/12/2026). Trang “Góp ý thêm” cũng đã làm; ba nhãn còn chờ đã sửa ngày 28/12/2026 theo văn bản chương trình (`References/`): Mạch RLC thuộc Chuyên đề 12.1 Dòng điện xoay chiều, hai bài PCR thuộc Chuyên đề 12.1 Sinh học phân tử.
+- Đối chiếu nhãn và yêu cầu cần đạt của 131 bài với `References/` (28/12/2026): **xong**, An Yênnn đã duyệt; sửa 39 bài, bỏ 11 bài không có trong yêu cầu cần đạt, còn 120 bài. Chưa đối chiếu STEM, Mô phỏng, Cấu trúc phân tử.
+- Chờ An Yênnn quyết định nút “Kết thúc và xem đáp án”: giữ, bỏ hẳn, hay chỉ giữ ở bài có đáp án.
+- Lỗi của đợt kiểm tra 26/12/2026 chưa sửa. Mức Cao: L01 máy tính bảng để dọc (768 – 834 px) bàn chỉ còn khoảng 214 px và nằm cuối trang; L02 bấm lại thẻ của bài đang làm thì mất số đo; L03 phím Delete xóa thiết bị khi bàn đang bị che; L04 chỉ giữ 40 bài lưu gần nhất mà không báo; L07 “Mở lại” từ NoteMath ghi sai môn. L16 – L18, L24 thuộc Kịch bản, Báo cáo nên không còn.
+
+## Giả lập máy tính: việc còn lại sau phiên bản 135 (27/12/2026)
 
 Từ 27/12/2026 bản giả lập lấy từ `anyeennnn-code/580vnx`, `anyeennnn-code/880btgplus`; các việc 1.1, 1.3, 1.5 bên dưới thuộc repo cũ, chỉ để tra cứu.
 
 | Mã | Việc | Nơi sửa |
 |---|---|---|
-| L01, L02, L03, L06 | Mức Cao: hướng dẫn phím hồi quy trên 880; Chỉ phím bỏ bước nhập f(x); khung máy bên phải làm hỏng bố cục Mô phỏng; phím sáng của Cách sửa lỗi thao tác không sửa được lỗi | EduHub: `calc/task.js`, `calc/fix.js`, `mophonghientuong` |
-| L09 – L15, L23 | Kiểm tra hệ số không nhận ×10^; gửi đạo hàm chưa làm tròn; gửi sau SOLVE / CALC; ghi chú “Số liệu ví dụ” ở ToánPad; tên lỗi 880; giải thích σ = 0; bản English của phần sửa lỗi; lời hướng dẫn chỉ sai ô Model | EduHub: `calc/`, `toanpad` |
 | L17, L25 | QR và mục Bắt đầu của 880 chưa có chức năng; chữ MENU, ON trên vỏ hồng của 580 khó đọc | Repo giả lập |
-| L19 | Điện thoại: phím nhỏ, màn ngang không thấy cả LCD và phím | EduHub và repo giả lập |
+| L19 | Điện thoại cầm ngang không thấy cả LCD và phím (phần cầm dọc đã sửa ở phiên bản 135; trang có dòng nhắc xoay dọc) | Repo giả lập |
+| L11 | Gửi phương trình và nghiệm của SOLVE sang ToánPad: cổng `exportData()` chỉ trả `unsupported` khi máy ở SOLVE (EduHub đã báo rõ lí do) | Repo giả lập, rồi `calc/link.js` |
+
+Phiên bản 135 đã sửa L01, L02, L03, L06, L09 – L15, L23 và phần cầm dọc của L19.
 
 ## 1. Đang chờ BITEX
 
@@ -75,7 +84,7 @@ Từ 27/12/2026 bản giả lập lấy từ `anyeennnn-code/580vnx`, `anyeennnn
 | 4.6 | Tải Word kiểu MathType (phiên bản 130) mới đọc lại bằng công cụ độc lập và LibreOffice: cần mở trên Microsoft Word có cài MathType, nhấn đúp vài công thức | Cao |
 | 4.7 | Gõ tiếng Việt trên trang đề (lỗi L01) mới giả lập bộ gõ trong Chromium: cần thử trên máy thật (macOS, iPad, điện thoại Android, bộ gõ Windows) | Cao |
 | 4.8 | Soạn đề: dán từ Word chưa lấy được Equation và ảnh nằm trong đoạn; chưa kéo chuột chọn được nhiều đoạn (chỉ Ctrl+A hai lần); `\underbrace`, `\mathcal` chưa có dạng MathType | Trung bình |
-| 4.6 | Số mục kiểm thử ghi trong CLAUDE.md lệch thực tế vài chỗ (vd. `t_video.js` ghi 21, chạy ra 18, đều đạt) | Thấp |
+| 4.6 | Số mục kiểm thử ghi trong `docs/LICH-SU-PHIEN-BAN.md` lệch thực tế vài chỗ (vd. `t_video.js` ghi 21, chạy ra 18, đều đạt) | Thấp |
 
 ## 5. Tính năng còn thiếu một phần
 

@@ -83,10 +83,20 @@ function none(){ $('#mpHost').innerHTML='<p class="msg bad" role="alert">'+esc(I
 /* báo một lần số bài đã lưu kiểu cũ vừa được chuyển */
 let baoRoi=false;
 function baoChuyen(){ if(baoRoi) return; baoRoi=true; if(CONV&&(CONV.n||CONV.lost)) setTimeout(()=>toast(I18N.t('Đã chuyển {n} mô phỏng đã lưu kiểu cũ sang dạng mới.',{n:CONV.n})+(CONV.n>CONV.exact?' '+I18N.t('{m} bài không còn mục cùng tên nên được gắn với mục gần nhất cùng chủ đề.',{m:CONV.n-CONV.exact}):'')+(CONV.lost?' '+I18N.t('{k} bài không chuyển được.',{k:CONV.lost}):'')),400); }
+/* ---- L08: mỗi mục có địa chỉ riêng #mo-phong/<id>. choMo: mục đang chờ mở khi chuyển từ phân hệ khác sang (kèm cấu hình);
+   không có thì đọc id ở địa chỉ, tải lại trang thì lấy cả bảng số liệu đang làm (sessionStorage 'phs.mp.nhap') ---- */
+let cho=null;
+const idDC=()=>{ const h=decodeURIComponent((location.hash||'').slice(1)).split('/'); return h[0]==='mo-phong'&&h[1]||''; };
+function nhap(id){ try{ const v=JSON.parse(sessionStorage.getItem('phs.mp.nhap')||'null'); sessionStorage.removeItem('phs.mp.nhap'); return v&&v.id===id?v.cfg:undefined; }catch(e){ return undefined; } }
+function ghiNhap(){ const c=window.MPS2&&MPS2.cur; if(!c) return; try{ sessionStorage.setItem('phs.mp.nhap',JSON.stringify({id:c,cfg:MPS2.cfg()})); }catch(e){} }
+addEventListener('pagehide',ghiNhap); document.addEventListener('visibilitychange',()=>{ if(document.hidden) ghiNhap(); });
+let lanDau=true;
+function choMo(){ const p=cho, l=lanDau; cho=null; lanDau=false; if(p) return p; const id=idDC(); if(!id) return null; const it=ITEMS.find(x=>x.id===id&&avail(x)); if(!it){ toast(I18N.t('Không tìm thấy mô phỏng của liên kết này.')); return null; } return {it:it,cfg:l?nhap(id):undefined}; }
+function toi(it,cfg){ if(curView==='mo-phong') return openItem(it,cfg); cho={it:it,cfg:cfg}; location.hash='mo-phong/'+it.id; return true; }
 let wired=false;
-function show(){ const f=F();
+function show(){ const f=F(), c=choMo(); if(c&&wired){ if(c.cfg||!window.MPS2||MPS2.cur!==c.it.id) openItem(c.it,c.cfg); else MPS2.resume(); return; }
   if(!wired){ wired=true; seg($('#mpSubj'),SUBJ,f,setF);
-    baoChuyen(); }
+    baoChuyen(); if(c){ openItem(c.it,c.cfg); return; } }
   if(window.MPS2){ if(MPS2.cur&&$('#mp2')){ MPS2.resume(); return; } const lt=store.get('mophong.last',null), it2=lt&&ITEMS.find(x=>x.id===lt.id); if(it2&&MPS2.has(it2.id)&&inF(it2,f)){ MPS2.open(it2); return; } }
   if(!openItem(first(f))) none(); }
 ONSHOW['mo-phong']=()=>{ show(); };
@@ -99,7 +109,6 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
 /* ---- bí danh: hình chụp NoteMath cũ (Thí nghiệm ảo) và mới (Mô phỏng) mở lại đúng mục ---- */
 function find(src){ if(src&&src.id){ const hit=ITEMS.find(it=>it.id===src.id); if(hit) return hit; } if(!src||!src.title) return null; const ti=String(src.title).trim();
   return ITEMS.find(it=>(!src.subj||src.subj===it.s)&&(it.t==='sim'?!!src.sim||src.app==='mophong':!src.sim)&&[it.n,nameOf(it),I18N.t(nameOf(it))].concat(it.aliases||[]).indexOf(ti)>=0)||null; }
-function reopen(src){ const it=find(src); if(!it) return false; const f=F(); if(!inF(it,f)) store.set('mophong.subj',it.s);
-  location.hash='mo-phong'; setTimeout(()=>{ try{ if(curView!=='mo-phong') return; markSeg(); openItem(it,src.cfg); }catch(e){ PHS.err('mophonghientuong',e,'mở lại từ NoteMath'); } },350); return true; }
-window.MOPHONG={ycOf:ycOf, items:ITEMS, find:find, reopen:reopen, open:id=>{ const it=ITEMS.find(x=>x.id===id); if(!it) return false; location.hash='mo-phong'; setTimeout(()=>openItem(it),200); return true; }, lop:lop, grades:grades, migrateSaves:migrateSaves, convertOld:convertOld, convertOne:convertOne, renderLib:render, title:nameOf, openItem:openItem, baoChuyen:baoChuyen};
+function reopen(src){ const it=find(src); if(!it) return false; toi(it,src.cfg); return true; }
+window.MOPHONG={ycOf:ycOf, items:ITEMS, find:find, reopen:reopen, open:id=>{ const it=ITEMS.find(x=>x.id===id); if(!it) return false; toi(it); return true; }, choMo:choMo, idDC:idDC, lop:lop, grades:grades, migrateSaves:migrateSaves, convertOld:convertOld, convertOne:convertOne, renderLib:render, title:nameOf, openItem:openItem, baoChuyen:baoChuyen};
 })();

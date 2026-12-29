@@ -1,7 +1,7 @@
 // Tệp xuất ra không đổi khi đổi giao diện (docs/giao-dien/SPEC-GIAO-DIEN-MOI.md mục 1.3, 10.2; bảng việc 6.6).
 // Cùng một đề, một sổ, một bài thí nghiệm: xuất ở giao diện cũ (cu.html) và giao diện mới (moi.html) rồi so từng byte:
-//   Soạn đề – PDF chữ thật, PDF ảnh, Word (bản giáo viên, học sinh); NoteMath – PNG, PDF; Thí nghiệm ảo – báo cáo
-// (báo cáo: so toàn bộ chữ, bảng và số hình; hình bàn thí nghiệm là hình vẽ mới đã duyệt ở đợt 2 nên không so điểm ảnh).
+//   Soạn đề – PDF chữ thật, PDF ảnh, Word (bản giáo viên, học sinh); NoteMath – PNG, PDF
+// (báo cáo Thí nghiệm ảo, KHBD Word của STEM đã bỏ cùng các mục đó)
 // GOC=thư mục dist của một bản dựng cũ: so thêm Soạn đề, NoteMath với bản đó (bản trước đợt 1 là commit bdb9c80).
 // Chạy trong plat, sau python3 build.py --moi:  MATHJAX_FILE=… node tests/t_xuat_khongdoi.js
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -40,13 +40,12 @@ async function xuat(b, dir, tep, day) {
     for (let i = 0; i < n; i++) kqx['NoteMath: PNG trang ' + (i + 1)] = await p.evaluate(async (i) => __b64(await new Promise((r) => NoteMath.canvas.renderPage(i, 2, {}).toBlob(r, 'image/png'))), i);
     kqx['NoteMath: PDF cả sổ'] = await p.evaluate(async () => { __tep.length = 0; document.querySelector('[data-id="media.pdf"]').click(); await new Promise((r) => setTimeout(r, 400)); document.querySelector('dialog[open] button[value=ok]').click(); for (let i = 0; i < 60 && !__tep.length; i++) await new Promise((r) => setTimeout(r, 200)); return __b64(__tep[0]); });
     await p.close(); };
-  const bc = async () => { const p = await trang('#thi-nghiem'); for (const [m, i] of [['hoa', 0], ['ly', 0], ['sinh', 0]]) { kqx['Thí nghiệm ảo: báo cáo ' + m] = await p.evaluate(async ([m, i]) => { const n = document.querySelector('#bdSubj [data-k=' + m + ']'); if (n) n.click(); const ten = BENCH.def(m).templates[i][0]; if (window.DANH_MUC && DANH_MUC.g) DANH_MUC.g.mo(m, ten); else BENCH.openTpl(m, ten); await new Promise((r) => setTimeout(r, 500)); return LABREPORT.html().replace(/data:image[^"]+/g, 'HÌNH'); }, [m, i]); } await p.close(); };
-  await Promise.all(day.map((x) => ({ de, so, bc }[x])())); sv.close(); return { kqx, loi };
+  await Promise.all(day.map((x) => ({ de, so }[x])())); sv.close(); return { kqx, loi };
 }
 const doc = (k, s) => /^(Soạn đề|NoteMath: P|STEM)/.test(k) ? Buffer.from(s, 'base64') : Buffer.from(s);
 const so = (nhan, a, b) => { for (const k of Object.keys(a.kqx)) { const x = a.kqx[k], y = b.kqx[k], bx = doc(k, x), by = doc(k, y || ''); if (OUT) { fs.mkdirSync(OUT, { recursive: true }); const t = k.replace(/[^\p{L}\d]+/gu, '_'); fs.writeFileSync(path.join(OUT, t + '_a'), bx); fs.writeFileSync(path.join(OUT, t + '_b'), by); }
   let i = 0; while (i < bx.length && bx[i] === by[i]) i++; check(nhan + k, x && x === y && bx.length > 0, `${bx.length} và ${by.length} byte, khác từ byte ${i}`); } check(nhan + 'không lỗi trang', !a.loi.length && !b.loi.length, a.loi.concat(b.loi).slice(0, 3).join(' | ')); };
 (async () => { const b = await chromium.launch();
-  const cu = await xuat(b, 'dist', 'cu.html', ['de', 'so', 'bc']), [moi, goc] = await Promise.all([xuat(b, 'dist', 'moi.html', ['de', 'so', 'bc']), GOC ? xuat(b, GOC, 'index.html', ['de', 'so']) : null]);
+  const cu = await xuat(b, 'dist', 'cu.html', ['de', 'so']), [moi, goc] = await Promise.all([xuat(b, 'dist', 'moi.html', ['de', 'so']), GOC ? xuat(b, GOC, 'index.html', ['de', 'so']) : null]);
   so('Cũ và mới – ', cu, moi); if (goc) so('Trước đợt 1 và mới – ', goc, moi);
   await b.close(); console.log(`\n${kq.filter(Boolean).length}/${kq.length} đạt`); process.exit(kq.every(Boolean) ? 0 : 1); })();

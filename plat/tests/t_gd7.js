@@ -9,8 +9,8 @@ const BP = { beam: ['300', '8', '10', 'A – A (2 : 1)'], spring: ['24,8', 'Ø10
   // ---- khai báo module ----
   const J = (m) => JSON.parse(fs.readFileSync(path.join('modules', m, 'module.json'), 'utf8'));
   const lc = J('labcore'), tn = J('thinghiem'), st = J('stem'), mp = J('mophonghientuong');
-  check('Module labcore (lõi bàn: builder, art, measure, notebook, flow, report, zoom, steps…) không có phân hệ riêng; Thí nghiệm ảo chỉ còn giao diện, kịch bản Hóa',
-    lc.view === null && ['builder.js', 'lab_core.js', 'lab_view.js', 'lab_shell.js', 'art.js', 'measure.js', 'notebook.js', 'flow.js', 'steps.js'].every((f) => lc.files.includes(f)) && tn.files.join() === 'labtabs.js,scenario.js,danh_muc.js' && tn.deps.includes('labcore'), JSON.stringify([lc.files, tn.files]));
+  check('Module labcore (lõi bàn: builder, art, measure, notebook, flow, zoom, steps…) không có phân hệ riêng; Thí nghiệm ảo chỉ còn giao diện',
+    lc.view === null && ['builder.js', 'lab_core.js', 'lab_view.js', 'lab_shell.js', 'art.js', 'measure.js', 'notebook.js', 'flow.js', 'steps.js'].every((f) => lc.files.includes(f)) && tn.files.join() === 'labtabs.js,danh_muc.js' && tn.deps.includes('labcore'), JSON.stringify([lc.files, tn.files]));
   check('STEM và các môn cần labcore, không cần module thinghiem; Mô phỏng chỉ cần core (phiên bản 109: không còn mở bàn cũ)', ['stem', 'ly', 'hoa', 'sinh', 'toan'].every((m) => { const d = J(m).deps; return d.includes('labcore') && !d.includes('thinghiem'); }) && mp.deps.join() === 'core', JSON.stringify([st.deps, mp.deps]));
   execSync('python3 build.py --only stem', { stdio: 'ignore' });
   const b = await chromium.launch(); const errs = [];
@@ -66,7 +66,7 @@ const BP = { beam: ['300', '8', '10', 'A – A (2 : 1)'], spring: ['24,8', 'Ø10
     document.querySelector('#stemLinks [data-sttna]').click(); await w(700); o.tna = [location.hash, BENCH.cur, document.querySelector('#bdTitle').textContent, document.querySelector('#bdWrap').parentNode.id];
     location.hash = 'stem'; await w(400); o.back = document.querySelector('#bdTitle').textContent; document.querySelector('#stemLinks [data-stmp]').click(); await w(700); o.mp = [location.hash, (document.querySelector('#mp2Title') || {}).textContent]; return o; });
   check('Bấm “Đo thử → Thí nghiệm ảo” mở đúng bài ở Thí nghiệm ảo; trở lại STEM vẫn giữ đề tài; “Nguyên lí → Mô phỏng” mở đúng mục',
-    r.tna[0] === '#thi-nghiem' && r.tna[1] === 'ly' && r.tna[2] === 'Cảm ứng điện từ: nam châm và cuộn dây' && r.tna[3] === 'tnaHost' && r.back === 'Tua-bin gió mini thắp đèn' && r.mp[0] === '#mo-phong' && /Faraday và Lenz/.test(r.mp[1]), JSON.stringify(r));
+    r.tna[0] === '#thi-nghiem' && r.tna[1] === 'ly' && r.tna[2] === 'Cảm ứng điện từ: nam châm và cuộn dây' && r.tna[3] === 'tnaHost' && r.back === 'Tua-bin gió mini thắp đèn' && r.mp[0] === '#mo-phong/ly.truong.cam-ung-dien-tu' && /Faraday và Lenz/.test(r.mp[1]), JSON.stringify(r));
 
   // ---- bản vẽ kĩ thuật ----
   await p.evaluate(() => { location.hash = 'stem'; }); await p.waitForTimeout(400);

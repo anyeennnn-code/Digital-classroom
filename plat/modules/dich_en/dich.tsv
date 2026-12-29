@@ -219,9 +219,7 @@ Nhận biết được các khái niệm giá trị lượng giác của góc l�
 vẽ được đồ thị hàm số y = sin x.	draw the graph of y = sin x.
 giới hạn	limits
 Tính được tổng của cấp số nhân lùi vô hạn và vận dụng giải quyết vấn đề thực tiễn.	Calculate the sum of an infinite geometric series and apply it to practical problems.
-|q| < 1 nên qⁿ → 0: các tổng Sₙ tiến dần tới S = {s} nhưng không vượt qua.	|q| < 1 so qⁿ → 0: the sums Sₙ get closer to S = {s} but never exceed it.
 Tổng lùi vô hạn chỉ xét khi |q| < 1	An infinite sum is considered only when |q| < 1
-|q| < 1 nên qⁿ → 0: các tổng Sₙ tiến dần tới S = 8 nhưng không vượt qua.	|q| < 1 so qⁿ → 0: the sums Sₙ get closer to S = 8 but never exceed it.
 Đạo hàm	Derivatives
 Nhận biết được ý nghĩa hình học của đạo hàm	Recognize the geometric meaning of the derivative
 viết được phương trình tiếp tuyến.	write the equation of a tangent line.

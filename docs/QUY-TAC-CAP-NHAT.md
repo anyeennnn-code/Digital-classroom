@@ -1,6 +1,6 @@
 # Quy tắc cập nhật và mở phân hệ mới – BITEX EduHub
 
-Phiên bản quy tắc: 1.1 (27/12/2026). Áp dụng cho mọi người và mọi phiên Claude Code sửa mã trong repo này.
+Phiên bản quy tắc: 1.2 (28/12/2026). Áp dụng cho mọi người và mọi phiên Claude Code sửa mã trong repo này.
 
 Mức bắt buộc:
 
@@ -12,7 +12,9 @@ Tài liệu liên quan (đọc kèm, quy tắc ở đây không chép lại nộ
 
 | Tài liệu | Nội dung |
 |---|---|
-| `CLAUDE.md` | Cấu trúc, bảng module, lệnh dựng – kiểm thử, lịch sử phiên bản |
+| `CLAUDE.md` | Hướng dẫn cho Claude Code: cấu trúc, quy tắc, quyết định còn hiệu lực, lệnh thường dùng (không ghi lịch sử) |
+| `docs/LICH-SU-PHIEN-BAN.md` | Lịch sử phiên bản, số mục kiểm thử, sự cố |
+| `docs/KIEM-THU.md` | Danh sách đầy đủ lệnh kiểm thử, công cụ, bộ kiểm thử chập chờn |
 | `plat/modules/README.md` | Hợp đồng module (`module.json`, độc lập, phụ thuộc) |
 | `docs/giao-dien/HE-THONG-THIET-KE.md` | Hệ thống thiết kế (màu, phông, nút, bố cục) |
 | `docs/VIEC-CON-LAI.md` | Việc còn lại, mức ưu tiên, quyết định của giáo viên |
@@ -160,9 +162,9 @@ Mỗi thay đổi **PHẢI** được xếp vào một loại trước khi làm.
    - loại C, D: kiểm thử tính năng + English + giao diện tối + 400 px;
    - loại E: kiểm thử chuyển đổi.
 4. **KHÔNG ĐƯỢC** xóa, tắt, nới điều kiện, bỏ qua kiểm thử để vượt qua. Kiểm thử sai vì giao diện đổi có chủ đích thì sửa kiểm thử và ghi lí do.
-5. Kiểm thử chập chờn **PHẢI** chạy lại riêng ít nhất 3 lần và chạy trên mã trước khi sửa để xác định có từ trước. Ghi tên mục chập chờn vào `CLAUDE.md`.
+5. Kiểm thử chập chờn **PHẢI** chạy lại riêng ít nhất 3 lần và chạy trên mã trước khi sửa để xác định có từ trước. Ghi tên mục chập chờn vào `docs/KIEM-THU.md`.
 6. Kiểm thử hỏng do môi trường (thiếu MathJax khi không có mạng, thiếu trình duyệt…) **PHẢI** ghi rõ là chưa chạy được, **KHÔNG ĐƯỢC** coi là đạt.
-7. Báo kết quả **PHẢI** ghi số mục đạt / tổng của từng bộ; số mục ghi vào `CLAUDE.md` ở mục phiên bản.
+7. Báo kết quả **PHẢI** ghi số mục đạt / tổng của từng bộ; số mục ghi vào `docs/LICH-SU-PHIEN-BAN.md` ở mục phiên bản.
 8. Ảnh do kiểm thử tự chụp (`plat/st_*.png`…) **KHÔNG ĐƯỢC** commit khi chỉ bị chụp lại; trả về bản cũ bằng `git checkout`.
 
 ## 10. Quy tắc hiệu năng, bảo mật, bản giả lập
@@ -183,18 +185,18 @@ Mỗi thay đổi **PHẢI** được xếp vào một loại trước khi làm.
 ### 10.3. Cập nhật bản giả lập BITEX (loại F)
 1. Chạy `tools/emu_sync.py <model>` với `BITEX_EXPORT_ORIGINS` = địa chỉ trang **chính thức** (và bản chạy thử khi lên web). Quên biến này thì cổng xuất dữ liệu tắt.
 2. Đổi địa chỉ trang (đổi tên miền, đổi artifact) **PHẢI** đóng gói lại cả hai model.
-3. **PHẢI** chạy kiểm thử calc (`t_calc_*`, `t_lienket.js`) và ghi commit của repo nguồn (từ 27/12/2026: `anyeennnn-code/580vnx`, `anyeennnn-code/880btgplus`) vào `NGUON.json` và `CLAUDE.md`.
+3. **PHẢI** chạy kiểm thử calc (`t_calc_*`, `t_lienket.js`) và ghi commit của repo nguồn (từ 27/12/2026: `anyeennnn-code/580vnx`, `anyeennnn-code/880btgplus`) vào `NGUON.json` và `docs/LICH-SU-PHIEN-BAN.md`.
 
 ## 11. Quy trình duyệt và phát hành
 
 ### 11.1. Artifact (đã dừng từ 26/12/2026, chỉ để tra cứu)
 1. Dựng `python3 build.py`; chạy kiểm thử theo mục 9.
 2. Giáo viên duyệt thay đổi loại B, C, D, E, H trước khi xuất bản.
-3. Xuất bản đúng artifact ghi trong `CLAUDE.md`:
+3. Xuất bản đúng artifact ghi trong `docs/LICH-SU-PHIEN-BAN.md`:
    - `dist/index.html` + `toanpad.html` + mọi tệp trong `dist/kem.json`;
    - tệp không đổi (so mã băm với bản đang chạy) thì không cần gửi lại;
    - **KHÔNG ĐƯỢC** đổi khả năng (`capabilities`) của trang nếu không có quyết định.
-4. Ghi phiên bản vào `CLAUDE.md` (mục 12), commit, đẩy nhánh.
+4. Ghi phiên bản vào `docs/LICH-SU-PHIEN-BAN.md` (mục 12), commit, đẩy nhánh.
 
 ### 11.2. Khi đã lên web
 1. Mỗi việc một nhánh → yêu cầu gộp (pull request). Hệ thống tự dựng, chạy toàn bộ kiểm thử, đo hiệu năng, quét lỗ hổng. **Không đạt thì không gộp.**
@@ -216,14 +218,17 @@ Mỗi thay đổi **PHẢI** được xếp vào một loại trước khi làm.
 
 Mỗi lần phát hành **PHẢI** cập nhật:
 
-1. **`CLAUDE.md`:**
-   - dòng lịch sử phiên bản ở đầu tệp: số phiên bản, ngày, đã xuất bản hay chưa, tóm tắt;
-   - mục “Hiện trạng”: ai yêu cầu, làm gì, tệp nào, hàm nào, khóa dữ liệu, số mục kiểm thử;
-   - bảng module, bảng lệnh kiểm thử khi có module / bộ kiểm thử mới.
-2. **`plat/modules/README.md`** khi thêm module, đổi phụ thuộc, đổi ảnh hưởng khi lỗi.
+1. **`docs/LICH-SU-PHIEN-BAN.md`:**
+   - mục 1: một dòng tóm tắt gồm số phiên bản, ngày;
+   - mục 2: ai yêu cầu, làm gì, tệp nào, hàm nào, khóa dữ liệu, số mục kiểm thử.
+
+   **`docs/KIEM-THU.md`** khi có bộ kiểm thử hoặc công cụ mới.
+
+   **`CLAUDE.md`** chỉ sửa khi cấu trúc, danh sách module, quy tắc, quyết định dài hạn hoặc lệnh thường dùng thay đổi: sửa thẳng câu cũ. **KHÔNG ĐƯỢC** ghi lịch sử, số phiên bản, số mục kiểm thử vào `CLAUDE.md`; giữ tệp dưới 250 dòng.
+2. **`plat/modules/README.md`** khi thêm module, đổi phụ thuộc, đổi ảnh hưởng khi lỗi, đổi tệp, đối tượng mở ra ngoài, khóa lưu của module.
 3. **`docs/VIEC-CON-LAI.md`** khi xong, bỏ hoặc thêm việc.
 4. **Đặc tả của phân hệ:** câu trả lời của giáo viên, tiến độ (`TIEN-DO.md`).
-5. **Quyết định của giáo viên:** ghi ngày và nội dung vào `CLAUDE.md` (dòng “Quyết định …”) hoặc `docs/VIEC-CON-LAI.md`.
+5. **Quyết định của giáo viên:** ghi ngày và nội dung vào `docs/LICH-SU-PHIEN-BAN.md` hoặc `docs/VIEC-CON-LAI.md`; quyết định áp dụng lâu dài thì thêm một câu vào `CLAUDE.md` mục 6.
 6. **Commit:**
    - tiêu đề tiếng Việt nói rõ việc;
    - thân liệt kê tệp chính và kiểm thử;
@@ -262,14 +267,14 @@ Mỗi lần phát hành **PHẢI** cập nhật:
 - [ ] Chạy toàn bộ kiểm thử (vì sửa `core`, `shell.html`).
 
 **Ghi chép và phát hành:**
-- [ ] `CLAUDE.md` (bảng module, lệnh kiểm thử, lịch sử), `plat/modules/README.md`, `docs/giao-dien/HE-THONG-THIET-KE.md` (màu mới), `docs/VIEC-CON-LAI.md`.
+- [ ] `CLAUDE.md` (bảng module), `docs/KIEM-THU.md`, `docs/LICH-SU-PHIEN-BAN.md`, `plat/modules/README.md`, `docs/giao-dien/HE-THONG-THIET-KE.md` (màu mới), `docs/VIEC-CON-LAI.md`.
 - [ ] Phát hành sau cờ; giáo viên duyệt; bật cờ ở lần phát hành sau.
 - [ ] Cập nhật Hướng dẫn sử dụng (`docs/huong-dan/`).
 
 ## 14. Danh sách kiểm tra: cập nhật phân hệ có sẵn (loại A, B, C)
 
 - [ ] Xếp loại thay đổi (mục 2); có duyệt / đặc tả theo loại.
-- [ ] Đọc mục của phân hệ trong `CLAUDE.md` và đặc tả; tìm quyết định cũ liên quan.
+- [ ] Đọc `CLAUDE.md` (mục 5, 6), mục của module trong `plat/modules/README.md` và đặc tả; tìm quyết định cũ liên quan trong `docs/LICH-SU-PHIEN-BAN.md`.
 - [ ] Sửa tăng dần, giữ `id` phần tử, tên hàm, khóa dữ liệu đang có (kiểm thử và dữ liệu người dùng dựa vào chúng).
 - [ ] Đổi câu chữ trên giao diện thì sửa khóa tương ứng trong `en.js`.
 - [ ] Đổi dữ liệu lưu thì theo mục 7 (loại E).
@@ -285,13 +290,13 @@ Mỗi lần phát hành **PHẢI** cập nhật:
 - [ ] Không còn tệp tạm, ảnh kiểm thử chụp lại, khóa bí mật trong thay đổi.
 - [ ] Bản giả lập đóng gói đúng địa chỉ trang (nếu có loại F hoặc đổi địa chỉ).
 - [ ] Giáo viên đã duyệt (trừ loại A, K).
-- [ ] `CLAUDE.md` đã ghi phiên bản.
+- [ ] `docs/LICH-SU-PHIEN-BAN.md` đã ghi phiên bản.
 
 **Khi phải quay lại (loại K):**
 1. Quay lại bản phát hành trước ngay (artifact: xuất bản lại tệp của bản trước từ git; web: chọn bản trước).
 2. Nếu lỗi liên quan dữ liệu: dừng mọi mã chuyển đổi, **KHÔNG ĐƯỢC** chạy mã “sửa dữ liệu” lên máy người dùng khi chưa có kiểm thử.
 3. Tìm nguyên nhân, viết ca kiểm thử tái hiện, sửa, đi lại quy trình bình thường.
-4. Ghi sự cố vào `CLAUDE.md`: thời gian, ảnh hưởng, nguyên nhân, cách sửa, kiểm thử thêm.
+4. Ghi sự cố vào `docs/LICH-SU-PHIEN-BAN.md`: thời gian, ảnh hưởng, nguyên nhân, cách sửa, kiểm thử thêm.
 5. Báo người dùng nếu có dữ liệu bị ảnh hưởng, kèm cách khôi phục (tệp xuất, bản dự phòng).
 
 ## 16. Sửa đổi bộ quy tắc
@@ -302,5 +307,6 @@ Quy tắc này do giáo viên phụ trách và BITEX duyệt. Sửa đổi **PH�
 
 | Phiên bản | Ngày | Nội dung |
 |---|---|---|
+| 1.2 | 28/12/2026 | Lịch sử, số mục kiểm thử, sự cố ghi ở `docs/LICH-SU-PHIEN-BAN.md`, không ghi vào `CLAUDE.md` nữa; danh sách kiểm thử ở `docs/KIEM-THU.md` (An Yênnn quyết định). |
 | 1.1 | 27/12/2026 | Mục 10.3: ghi hai repo nguồn mới của bản giả lập (An Yênnn quyết định). |
 | 1 | 08/12/2026 | Bản đầu, soạn từ các quy ước trong `CLAUDE.md`, `plat/modules/README.md` và quy trình phát hành web đề xuất. |

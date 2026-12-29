@@ -255,7 +255,7 @@ D.templates=D.templates.concat([
  ['Từ trường của dòng điện thẳng',s=>{ s.bench='truong'; s.x.view_truong='fil'; A(s,'wire',500,300,{I:15}); A(s,'compass',580,300); A(s,'compass',500,220); },'truong'],
  ['Đo cảm ứng từ bằng cân dòng điện',s=>{ s.bench='truong'; s.x.view_truong='none'; A(s,'balance',500,320,{B:50,I:2,L:5,th:90}); },'truong'],
  ['Cảm ứng điện từ: nam châm và cuộn dây',s=>{ s.bench='truong'; s.x.view_truong='B'; A(s,'coil',620,300); const m=A(s,'magnet',430,286); m.p.osc=true; m.p.bx=430; },'truong'],
- ['Đo nhiệt dung riêng của nước',s=>{ s.bench='nhiet'; A(s,'calor',400,330,{liq:'water',m:200,T0:25,ice:0}); A(s,'heater',400,250,{P:50}); A(s,'thermo',600,200); A(s,'joule',600,330); s.x.cal_nhiet=null; },'nhiet'],
+ ['Đo nhiệt dung riêng của nước',s=>{ s.bench='nhiet'; A(s,'calor',400,330,{liq:'water',m:200,T0:25,ice:0}); A(s,'heater',400,250,{P:50}); A(s,'thermo',600,200); A(s,'joule',600,330); A(s,'scale',400,470); s.x.cal_nhiet=null; },'nhiet'],
  ['Đo nhiệt nóng chảy riêng của nước đá',s=>{ s.bench='nhiet'; A(s,'calor',400,330,{liq:'water',m:100,T0:0,ice:100}); A(s,'heater',400,250,{P:75}); A(s,'thermo',600,200); A(s,'joule',600,330); A(s,'scale',400,470); s.x.cal_nhiet=null; },'nhiet'],
  ['Đo nhiệt hóa hơi riêng của nước',s=>{ s.bench='nhiet'; A(s,'calor',400,330,{liq:'water',m:200,T0:95,ice:0}); A(s,'heater',400,250,{P:75}); A(s,'thermo',600,200); A(s,'joule',600,330); A(s,'scale',400,470); s.x.cal_nhiet=null; },'nhiet'],
  ['Nhiệt dung riêng kim loại (cân bằng nhiệt)',s=>{ s.bench='nhiet'; A(s,'calor',400,330,{liq:'water',m:200,T0:20,ice:0}); A(s,'block',640,420,{mat:'al',m:150,T0:100}); A(s,'thermo',640,220); s.x.cal_nhiet=null; },'nhiet'],

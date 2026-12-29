@@ -23,7 +23,7 @@ H.insertAdjacentHTML('beforeend',nut('thoat','Thoát','<path d="M14 4h5v16h-5M4 
 const B=k=>$q(H,'[data-dm='+k+']'), keu=GD.GL.bind(TL);
 /* ---- danh sách bài ---- */
 const I=[]; OR.forEach(m=>(C.def(m).templates||[]).forEach(t=>{ const y=C.ycOf(m,t[0])||{}, lop=String(y.c||'').split(';').map(x=>x.split(' – ')[0].trim()).filter(Boolean).sort((a,b)=>(+(a.match(/\d+/)||[99])[0])-(+(b.match(/\d+/)||[99])[0])).join(', '), g=[...new Set((lop.match(/\d+/g)||[]).map(Number))].sort((a,b)=>a-b);
-  if(C.isMP(m,{k:'tpl',n:t[0]})) return; I.push({m:m,n:t[0],y:y,f:{m:m,g:g,t:m+'.'+(t[2]||'')},tags:[[M[m][0],M[m][1]],[lop]]}); }));
+  if(C.isMP(m,{k:'tpl',n:t[0]})) return; I.push({m:m,n:t[0],cu:C.tenGoc(t[0]),y:y,f:{m:m,g:g,t:m+'.'+(t[2]||'')},tags:[[M[m][0],M[m][1]],[lop]]}); }));
 function chu(){ I.forEach(x=>{ const t=(x.y.y||[])[0]||x.y.m||''; if(en()){ x.yb=''; x.yc=I18N.t(t); } else { const p=U.tachYC(t); x.yb=p[0]; x.yc=p[1]; } }); } chu();
 const L=THE.luoi({id:o.v,host:$(o.host),items:I,unit:'bài',ql:'Tìm bài',qp:o.vd,
   fl:[{k:'m',l:'Môn',all:'Tất cả các môn',opts:()=>OR.map(m=>({v:m,l:M[m][0],c:M[m][1]})),on:S=>{ if(S.t.split('.')[0]!==S.m) S.t=''; }},
@@ -53,7 +53,7 @@ const HP=$q($('#bdMain'),'.bhelp'), HP0=HP.innerHTML;
 function dong(){ const s=C.S(), no=!dang&&KHO.none, lk=!dang&&!no&&KHO.lock(), tu=!dang&&(no||KHO.self()), tp=s&&s.x['tpl_'+s.bench], goc=!dang&&!no&&tp&&C.title()===tp;
   V.classList.toggle('dm-khoa',lk); V.classList.toggle('dm-trong',no); EM.hidden=!no; B('ve').hidden=!dang||!co(); B('tu').hidden=!dang; B('thoat').hidden=dang; B('them').hidden=!lk||C.isDone(); PK.hidden=!tu;
   if(tu&&!no){ tm=C.cur; tb=s.bench; } const k=[tu,no,tm,tb]+''; if(tu&&PK.dataset.k!==k){ PK.dataset.k=k; thanh(); }
-  RE.hidden=!goc; if(!RE.dataset.sure) RE.textContent=lk?'Làm lại từ đầu':'Về bài gốc'; if(HP.dataset.k!==String(lk)){ HP.dataset.k=String(lk); HP.innerHTML=lk?'<span>Bấm vào thiết bị để chỉnh thông số ở cột phải.</span><span>Thiết bị đã nối dây thì đứng yên.</span>':HP0; }
+  RE.hidden=!goc||!I.some(x=>x.m===C.cur&&x.n===tp); /* bài gốc đã bỏ khỏi danh mục thì không có gì để mở lại */ if(!RE.dataset.sure) RE.textContent=lk?'Làm lại từ đầu':'Về bài gốc'; if(HP.dataset.k!==String(lk)){ HP.dataset.k=String(lk); HP.innerHTML=lk?'<span>Bấm vào thiết bị để chỉnh thông số ở cột phải.</span><span>Thiết bị đã nối dây thì đứng yên.</span>':HP0; }
   if(window.BENCH_STEPS) BENCH_STEPS.render(); tieuDe(); }
 /* tên màn hình viết hoa; tên bài giữ nguyên vì có công thức, đơn vị (pH, mL, NaOH) */
 function tieuDe(){ const s=C.S(), t=C.title(); if(dang||!s) GD.head(o.v,o.chon,o.ten+' · '+I.length+' bài',true); else if(KHO.none) GD.head(o.v,'Thí nghiệm tự lắp',o.ten,true);
@@ -65,16 +65,16 @@ H.addEventListener('click',e=>{ const b=e.target.closest('[data-dm]'); if(!b) re
 /* ---- cột trái: Thiết bị · Hóa chất · Quy trình ---- */
 const LB=$('#bdLeft'), CB=$q(W,'.bcatbox'); let cu=null;
 function cot(on){ if(on){ [['hc','Hóa chất'],['flow','Quy trình']].forEach(x=>{ let b=$q(LB,'[data-k='+x[0]+']'); if(!b){ b=document.createElement('button'); b.type='button'; b.setAttribute('role','tab'); b.dataset.k=x[0]; b.textContent=x[1]; LB.appendChild(b); } b.hidden=false; }); if(!cu) cu=store.get('bench.left','lib'); } else ['hc','flow'].forEach(k=>{ const b=$q(LB,'[data-k='+k+']'); if(b) b.hidden=true; }); $q(LB,'[data-k=lib]').hidden=on; }
-function trai(k){ if(KHO.none) k='cat'; tab=k; cot(true); CB.classList.toggle('flow',k==='flow'); if(k!=='flow'){ KHO.kind=k==='hc'?'hc':'eq'; U.setLeft('cat'); $('#bdQ').placeholder=k==='hc'?'Tìm hóa chất…':'Tìm thiết bị…'; } $$('button',LB).forEach(x=>x.setAttribute('aria-selected',String(x.dataset.k===k))); CB.scrollTop=0; }
+function trai(k){ if(KHO.none) k='cat'; tab=k; cot(true); CB.classList.toggle('flow',k==='flow'); V.classList.toggle('dm-qt',buoc()); if(k!=='flow'){ KHO.kind=k==='hc'?'hc':'eq'; U.setLeft('cat'); $('#bdQ').placeholder=k==='hc'?'Tìm hóa chất…':'Tìm thiết bị…'; } $$('button',LB).forEach(x=>x.setAttribute('aria-selected',String(x.dataset.k===k))); CB.scrollTop=0; }
 LB.addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(!b||!shown) return; e.stopPropagation(); trai(b.dataset.k); },true);
 /* ---- mượn / trả các khối của bàn ---- */
-const cho={}, NM=['bdScen','bdReport','bdDone'];
+const cho={}, NM=['bdDone'];
 function muon(){ NM.forEach(id=>{ const e=$('#'+id); if(!e||e.parentNode===TL) return; cho[id]=e.parentNode; TL.appendChild(e); }); const y=$('#bdYC'), f=$('#bdFlow'); if(y&&!cho.yc){ cho.yc=document.createComment('bdYC'); y.before(cho.yc); PK.after(y); } if(f&&f.parentNode!==CB){ cho.flow=f.parentNode; CB.appendChild(f); } }
 function tra(){ NM.forEach(id=>{ const e=$('#'+id); if(e&&cho[id]) cho[id].insertBefore(e,id==='bdDone'?$('#bdName'):null); delete cho[id]; }); if(cho.yc){ cho.yc.replaceWith($('#bdYC')); delete cho.yc; } if(cho.flow){ cho.flow.appendChild($('#bdFlow')); delete cho.flow; }
   CB.classList.remove('flow'); cot(false); GX.undo(W); PK.hidden=RE.hidden=EM.hidden=true; HP.innerHTML=HP0; HP.dataset.k=''; if(cu){ const k=cu; cu=null; store.set('bench.left',k); setTimeout(()=>{ if(!shown) U.setLeft(k==='lib'?'lib':'cat'); },0); } }
 $('#bdProps').addEventListener('click',e=>{ const h=e.target.closest('.hint'); if(shown&&h) h.classList.toggle('mo'); });
 GX.auto('#v-'+o.v+' #bdWrap'); GX.auto('.lrep');
-/* TP14: phím Tab không ra ngoài hộp thoại đang mở (Báo cáo, Kịch bản) */
+/* TP14: phím Tab không ra ngoài hộp thoại đang mở */
 document.addEventListener('keydown',e=>{ if(e.key!=='Tab'||e.defaultPrevented) return; const d=[...document.querySelectorAll('.lrep-scrim')].pop(); if(!d) return; const F=[...d.querySelectorAll('button,input,select,textarea,summary,a[href],[tabindex="0"]')].filter(x=>!x.disabled&&x.tabIndex>=0&&x.offsetParent), i=F.indexOf(document.activeElement); if(!F.length) return; if(i<0||(e.shiftKey?i===0:i===F.length-1)){ e.preventDefault(); F[e.shiftKey?F.length-1:0].focus(); } });
 /* ba cột khi vùng làm việc đủ rộng (kể cả khi khung máy tính CASIO mở), hai cột khi hẹp hơn */
 const co3=()=>{ const w=V.clientWidth; if(!w) return; V.classList.toggle('dm3',w>=1090&&innerHeight>=640); V.classList.toggle('dm2',w>=740&&w<1090); }; new ResizeObserver(co3).observe(V); addEventListener('resize',co3);

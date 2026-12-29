@@ -12,7 +12,7 @@ I18N.add({
   'Lai một cặp tính trạng':'Monohybrid cross', 'Lai hai cặp tính trạng':'Dihybrid cross', 'Một loài: hàm mũ và logistic':'One species: exponential and logistic',
   'Con mồi – vật ăn thịt':'Predator – prey', 'N theo thời gian':'N over time',
   'Tiêu hóa':'Digestion', 'Bài tiết':'Excretion', 'Miễn dịch':'Immunity', 'Nuôi cấy mô':'Tissue culture', 'PCR, điện di':'PCR, electrophoresis',
-  'Enzyme tiêu hóa':'Digestive enzymes', 'Nước tiểu, thận':'Urine, kidney', 'Nhóm máu, kháng thể':'Blood groups, antibodies', 'Công nghệ DNA':'DNA technology',
+  'Enzyme tiêu hóa':'Digestive enzymes', 'Nước tiểu, thận':'Urine, kidney', 'Nhóm máu, kháng thể':'Blood groups, antibodies', 'Công nghệ DNA':'DNA technology', 'Sinh học phân tử':'Molecular biology',
   'Ủ và thử thuốc thử':'Incubate and test', 'Ủ ở bể ổn nhiệt 30 phút':'Incubate in a water bath for 30 minutes', 'Thử bằng iodine':'Iodine test', 'Thử bằng Benedict':'Benedict test', 'Thử phenolphthalein':'Phenolphthalein test', 'Làm lại':'Reset',
   'Phân tích nước tiểu bằng que thử':'Urinalysis with a test strip', 'Nhúng que thử, đọc sau 60 giây':'Dip the strip, read after 60 seconds', 'Lọc máu và tạo nước tiểu':'Blood filtration and urine formation',
   'Xác định nhóm máu':'Blood typing', 'Nhỏ huyết thanh, trộn đều':'Add antisera and mix', 'Đáp ứng miễn dịch':'Immune response',
@@ -559,3 +559,28 @@ I18N.add({
 });
 I18N.add({'Người, trạng thái':'Person, state','HA tâm thu/tâm trương (mmHg)':'Systolic/diastolic BP (mmHg)','Huyết áp tối ưu':'Optimal blood pressure','Huyết áp bình thường':'Normal blood pressure','Huyết áp bình thường cao':'High-normal blood pressure','Tăng huyết áp':'Hypertension','Học sinh':'Student','45 tuổi':'45 years old','60 tuổi, THA':'60 years old, hypertension','nghỉ ngơi':'at rest','ngay sau chạy tại chỗ 2 phút':'just after 2 min running on the spot','sau khi nghỉ 5 phút':'after 5 min of rest','Theo dõi 30 ngày':'Follow for 30 days','tím':'purple','đỏ gạch':'brick red','xanh tím':'blue-violet','vàng nâu':'yellow-brown','xanh lam nhạt':'pale blue','xanh lam':'blue','nhạt đỏ gạch':'pale brick red'});
 I18N.addP([[/^(Học sinh|45 tuổi|60 tuổi, THA), (nghỉ ngơi|ngay sau chạy tại chỗ 2 phút|sau khi nghỉ 5 phút)$/,'$1, $2'],[/^([+−±]) \((.+)\)$/,'$1 ($2)'],[/^(.+) mg\/L, ngày (\d+)$/,'$1 mg/L, day $2']]);
+I18N.add({'Tẩy màu lá bằng cồn nóng':'Decolourise the leaf in hot alcohol','Nhỏ dung dịch iodine':'Add iodine solution','Bước 1':'Step 1','Bước 2':'Step 2','Bước 3':'Step 3','Bước 4':'Step 4'});
+I18N.addP([[/^Bước (\d): (.+)$/,'Step $1: $2']]);
+/* Bảng kiểm tra quy trình 27/12/2026: hạt ngô có thao tác nhuộm */
+I18N.add({'Ngâm vào xanh methylene':'Soak in methylene blue','Rửa sạch bằng nước':'Rinse with water','Cắt đôi hạt':'Cut the seeds in half','Lấy hai hạt ngô mới':'Take two new seeds',
+'Đã ngâm hai hạt ngô (hạt sống và hạt đã luộc) trong dung dịch xanh methylene.':'Both maize seeds (live and boiled) are soaking in methylene blue.','Đã rửa sạch thuốc nhuộm bám bên ngoài hai hạt.':'The dye on the outside of both seeds has been rinsed off.','Đã cắt đôi hai hạt: quan sát và so sánh màu của phôi.':'Both seeds are cut in half: observe and compare the colour of the embryos.','Đã lấy hai hạt ngô mới, chưa nhuộm.':'Two new, undyed seeds are ready.',
+'Hai hạt ngô chưa nhuộm. Bấm vào hai hạt rồi chọn “Ngâm vào xanh methylene”.':'The seeds are not dyed yet. Select them and choose “Soak in methylene blue”.','Hai hạt đang ngâm trong dung dịch xanh methylene. Chọn “Rửa sạch bằng nước”.':'The seeds are soaking in methylene blue. Choose “Rinse with water”.','Hai hạt đã rửa sạch bên ngoài. Chọn “Cắt đôi hạt” để quan sát phôi.':'The seeds are rinsed. Choose “Cut the seeds in half” to see the embryos.'});
+I18N.add({'tế bào hạt đậu trương nước, thành mỏng phía ngoài giãn nhiều hơn nên khí khổng mở.':'the guard cells take up water; their thin outer walls stretch more, so the stomata open.','tế bào hạt đậu mất nước nên khí khổng đóng, cây thoát hơi nước ít.':'the guard cells lose water, so the stomata close and the plant transpires less.','dung dịch ưu trương làm tế bào hạt đậu mất nước nên khí khổng đóng.':'the hypertonic solution draws water out of the guard cells, so the stomata close.','Mặt lá này không có khí khổng.':'This leaf surface has no stomata.','Mặt lá này có nhiều khí khổng hơn mặt kia.':'This leaf surface has more stomata than the other.','Mặt lá này có ít khí khổng hơn mặt kia.':'This leaf surface has fewer stomata than the other.'});
+I18N.add({'Rửa sạch':'Rinse clean'});
+/* yêu cầu cần đạt theo văn bản chương trình (28/12/2026) */
+I18N.add({
+"Thực hành: làm được thí nghiệm phân tích ảnh hưởng của một số yếu tố đến hoạt tính của enzyme.": "Practical work: carry out an experiment on how some factors affect enzyme activity.",
+"Phân tích được các yếu tố ảnh hưởng đến hoạt động xúc tác của enzyme.": "Analyse the factors that affect the catalytic activity of enzymes.",
+"Sinh học 11 – Quang hợp; KHTN 7": "Biology 11 – Photosynthesis; Science 7",
+"Trình bày được ý nghĩa của việc sử dụng kháng sinh để ức chế hoặc tiêu diệt vi sinh vật gây bệnh và tác hại của việc lạm dụng thuốc kháng sinh trong chữa bệnh cho con người và động vật.": "Explain the significance of using antibiotics to inhibit or kill disease-causing microorganisms and the harm of overusing antibiotics in treating humans and animals.",
+"Làm được một số sản phẩm lên men từ vi sinh vật (sữa chua, dưa chua, bánh mì,...).": "Make some products by microbial fermentation (yoghurt, pickled vegetables, bread…).",
+"Thực hành tính được kích thước của quần thể thực vật và các động vật ít di chuyển.": "Practical work: estimate the population size of plants and slow-moving animals.",
+"Tính được độ phong phú của loài trong quần xã; tính được độ đa dạng của quần xã theo chỉ số Shannon.": "Calculate species richness in a community; calculate community diversity with the Shannon index.",
+"Sinh học 10 – Enzyme": "Biology 10 – Enzymes",
+"Thực hành: làm được thí nghiệm phân tích ảnh hưởng của một số yếu tố đến hoạt tính của enzyme; thí nghiệm kiểm tra hoạt tính thuỷ phân tinh bột của amylase.": "Practical work: carry out an experiment on how some factors affect enzyme activity, and an experiment testing the starch-hydrolysing activity of amylase.",
+"Nêu được tầm quan trọng của việc xét nghiệm định kì các chỉ số sinh hoá liên quan đến cân bằng nội môi. Giải thích được các kết quả xét nghiệm.": "State the importance of regular tests of biochemical indicators related to homeostasis. Explain test results.",
+"Sinh học 10 – Công nghệ tế bào; Sinh học 11 – Hormone thực vật": "Biology 10 – Cell technology; Biology 11 – Plant hormones",
+"Nêu được khái niệm, nguyên lí công nghệ và một số thành tựu của công nghệ tế bào thực vật. (Sinh học 10)": "State the concept, technological principle and some achievements of plant cell technology. (Biology 10)",
+"Trình bày được sự tương quan các hormone thực vật và nêu được ví dụ minh hoạ. (Sinh học 11)": "Explain the interplay of plant hormones and give examples. (Biology 11)",
+"Nêu được khái niệm, nguyên lí công nghệ và một số thành tựu của công nghệ tế bào thực vật.": "State the concept, technological principle and some achievements of plant cell technology."
+});

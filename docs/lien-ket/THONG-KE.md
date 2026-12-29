@@ -36,7 +36,7 @@ Giáo viên chọn nhóm A, C và E1, E2, E3 trong danh sách đề xuất (01/1
 
 ## Phiên bản 111 (01/12/2026)
 
-Đếm bằng cách mở từng mục trên bản dựng (Chromium). Mô phỏng: mục có nút “Mở trong ToánPad” / “Xử lí trên máy tính CASIO”. Thí nghiệm ảo: bài có sổ thí nghiệm (NOTEBOOK) ở mức khác KHTN 6 – nút hiện khi có ít nhất 2 lần đo.
+Đếm bằng cách mở từng mục trên bản dựng (Chromium). Mô phỏng: mục có nút “Xem đồ thị” / “Xử lí số liệu”. Thí nghiệm ảo: bài có sổ thí nghiệm (NOTEBOOK) ở mức khác KHTN 6 – nút hiện khi có ít nhất 2 lần đo.
 
 ## Mô phỏng (91 mục)
 
@@ -143,7 +143,7 @@ Vật lí: 5 bài Phòng thực hành (KHTN 6) có sổ nhưng không có nút t
 - Mạch RLC nối tiếp, cộng hưởng
 - Máy biến áp
 - Chỉnh lưu nửa chu kì
-- Chỉnh lưu cả chu kì bằng cầu điốt
+- Chỉnh lưu cả chu kì bằng cầu diode
 - Va chạm hai xe, bảo toàn động lượng
 - Quy tắc momen lực (đòn bẩy cân bằng)
 - Dùng lực kế giữ thanh cân bằng
@@ -164,11 +164,11 @@ Vật lí: 5 bài Phòng thực hành (KHTN 6) có sổ nhưng không có nút t
 
 ### Hóa học – chưa có liên kết
 
-- Kẽm tác dụng với axit, thử khí bằng que đóm
-- Nhận biết axit, bazơ bằng chất chỉ thị
+- Kẽm tác dụng với acid, thử khí bằng que đóm
+- Nhận biết acid, base bằng chất chỉ thị
 - Kết tủa Cu(OH)₂ rồi đun nóng
 - Đinh sắt trong dung dịch CuSO₄
-- Nhiệt phân thuốc tím (điều chế oxi)
+- Nhiệt phân thuốc tím (điều chế oxygen)
 - Tính oxi hóa của các halogen
 - Phân biệt ion F⁻, Cl⁻, Br⁻, I⁻ bằng AgNO₃
 - Tính háo nước của H₂SO₄ đặc với đường
@@ -178,19 +178,19 @@ Vật lí: 5 bài Phòng thực hành (KHTN 6) có sổ nhưng không có nút t
 - Lưu huỳnh tác dụng với sắt khi đun nóng
 - Xử lí nước đục bằng phèn chua
 - Nước cứng và cách làm mềm nước cứng
-- Tính chất của amoniac
-- Etilen, axetilen làm mất màu nước brom và thuốc tím
-- Glixerol tác dụng với Cu(OH)₂
-- Phản ứng tráng bạc của anđehit, glucozơ
-- Phản ứng iodoform của axeton
-- Điều chế etyl axetat
-- Phenol tác dụng với nước brom và NaOH
+- Tính chất của ammonia
+- Ethylene, acetylene làm mất màu nước bromine và thuốc tím
+- Glycerol tác dụng với Cu(OH)₂
+- Phản ứng tráng bạc của aldehyde, glucose
+- Phản ứng iodoform của acetone
+- Điều chế ethyl acetate
+- Phenol tác dụng với nước bromine và NaOH
 - Xà phòng hóa chất béo
-- Glucozơ và saccarozơ với Cu(OH)₂
+- Glucose và saccharose với Cu(OH)₂
 - Protein: phản ứng biuret, đông tụ, màu với HNO₃
-- Tính bazơ của metylamin, phản ứng của anilin
+- Tính base của methylamine, phản ứng của aniline
 - Chưng cất rượu 40°
-- Chiết iot bằng hexan
+- Chiết iodine bằng hexane
 - Đo pH các dung dịch trong đời sống
 - Yếu tố ảnh hưởng đến tốc độ phản ứng
 - Chất xúc tác MnO₂ phân hủy H₂O₂

@@ -4,7 +4,7 @@
    Hàm thuần cho kiểm thử: MPS2.KM3 (tests/t_gd6d.js). */
 (function(){
 if(!window.MPS2||!window.MPK) return;
-const K=MPK, T=K.T, PI=Math.PI, sin=Math.sin, cos=Math.cos, sqrt=Math.sqrt, abs=Math.abs, exp=Math.exp;
+const vn=MPS2.vn, K=MPK, T=K.T, PI=Math.PI, sin=Math.sin, cos=Math.cos, sqrt=Math.sqrt, abs=Math.abs, exp=Math.exp;
 const R=o=>MPS2.reg(o), KM3={}, F=96485, VM=24.79;
 function wtxt(c,t,x,y,w,o){ o=o||{}; const s=o.s||11; c.font=(o.w||500)+' '+s+'px '+css('--f-body'); const ws=String(t).split(' '); let line='', yy=y; ws.forEach(wd=>{ const tt=line?line+' '+wd:wd; if(c.measureText(tt).width>w&&line){ K.txt(c,line,x,yy,o); line=wd; yy+=s*1.3; } else line=tt; }); if(line){ K.txt(c,line,x,yy,o); yy+=s*1.3; } return yy; }
 
@@ -89,7 +89,7 @@ R({ id:'hoa.dh.dien-phan', time:'cont', tscale:1, tunit:'phút',
   explain(st,p,d,lv,ctx){ if(st.t<=0) return [{t:T('Bấm Chạy để cho dòng điện một chiều đi qua dung dịch.')}]; const L=[];
     if(p.dd==='cuso4'){ L.push({t:T('Ở cực âm, ion Cu²⁺ nhận electron thành đồng bám lên điện cực ({m}); màu xanh của dung dịch nhạt dần.',{m:ctx.f('mCu',d.mCu)})}); L.push({t:T('Ở cực dương (trơ), nước bị oxi hóa giải phóng khí O₂ ({v}); dung dịch có thêm ion H⁺ nên tính acid tăng.',{v:ctx.f('VA',d.VA)})}); if(d.VC>0) L.push({t:T('Cu²⁺ đã hết: ở cực âm nước bị khử, bắt đầu có khí H₂.'),warn:true}); }
     else { L.push({t:T('Ở cực dương, ion Cl⁻ nhường electron thành khí Cl₂ màu vàng lục; ở cực âm, nước bị khử giải phóng khí H₂ ({v}) và tạo ion OH⁻ (phenolphthalein hóa hồng).',{v:ctx.f('VC',d.VC)})}); L.push({t:T('Màng ngăn giữ Cl₂ không tác dụng với NaOH, nên thu được dung dịch NaOH – cách sản xuất xút trong công nghiệp.')}); if(d.nO2>0) L.push({t:T('Cl⁻ đã hết: ở cực dương nước bị oxi hóa, có thêm khí O₂.'),warn:true}); }
-    L.push({t:T('Lượng chất sinh ra tỉ lệ với điện lượng I · t (định luật Faraday): {n} mol electron đã trao đổi.',{n:ctx.f('ne',d.ne)})});
+    L.push({t:T('Lượng chất sinh ra tỉ lệ với điện lượng I · t (định luật Faraday): {n} electron đã trao đổi.',{n:ctx.f('ne',d.ne)})});
     return L; },
   poe:[{q:'Điện phân dung dịch CuSO₄ bằng điện cực trơ. Chất gì bám lên cực âm?',opts:[['cu','Đồng (Cu)'],['s','Lưu huỳnh (S)'],['h2','Khí H₂']],ans:'cu',need:1,why:'Ion Cu²⁺ đi về cực âm và nhận electron: Cu²⁺ + 2e → Cu.',mis:'Ion SO₄²⁻ bị khử ở cực âm.'}],
   apply:{t:'Mạ đồng một vật bằng dòng điện 2 A (theo định luật Faraday).',table:{cols:['Thời gian (phút)','Khối lượng Cu (g)'],rows:[10,20,30,60].map(m=>[m,vn(63.55*2*m*60/(2*F),3)])},
@@ -219,7 +219,7 @@ R({ id:'ly.co.toc-do-phanh', time:'cont', tscale:1,
   graph(st,p,recs,lv){ const Hh=st.hist, t1=Math.max(2,KM3.stop(p.v0,p.tr,ROAD[p.mat].mu).ts+0.5);
     if(lv&&lv.k==='VL10') return {x0:0,x1:t1,y0:0,series:[{pts:Hh.map(q=>[q[0],q[2]]),w:2.2,color:K.col(2)}],xlab:T('Thời gian t (s)'),ylab:T('Vận tốc v (m/s)'),vlines:[{x:p.tr,t:T('bắt đầu phanh')}]};
     return {x0:0,x1:t1,y0:0,series:[{pts:Hh.map(q=>[q[0],q[1]]),w:2.2}],xlab:T('Thời gian t (s)'),ylab:T('Quãng đường s (m)'),vlines:[{x:p.tr,t:T('bắt đầu phanh')}]}; },
-  card:(p,d,lv,ctx)=>K.card([esc(T('Tốc độ'))+' v = s / t; 1 m/s = 3,6 km/h',esc(T('Quãng đường dừng xe'))+' = v · t<sub>pư</sub> + v² / (2a) = '+ctx.f('d',d.d)].concat(lv.k==='VL10'?['a = μ · g = '+ctx.f('a',d.a)+'; '+esc(T('độ dốc của đồ thị v – t là gia tốc, diện tích dưới đồ thị là độ dịch chuyển'))]:[])),
+  card:(p,d,lv,ctx)=>K.card([esc(T('Tốc độ'))+' v = s / t; 1 m/s = 3,6 km/h',esc(T('Quãng đường dừng xe'))+' = v · t<sub>'+esc(T('pư'))+'</sub> + v² / (2a) = '+ctx.f('d',d.d)].concat(lv.k==='VL10'?['a = μ · g = '+ctx.f('a',d.a)+'; '+esc(T('độ dốc của đồ thị v – t là gia tốc, diện tích dưới đồ thị là độ dịch chuyển'))]:[])),
   explain(st,p,d,lv,ctx){ const L=[];
     L.push({t:T('Trong thời gian phản ứng ({tr}) xe vẫn chạy đều nên đi thêm {a}; sau đó phanh thêm {b} mới dừng: tổng cộng {d}.',{tr:vn(p.tr,1)+' s',a:ctx.f('dpu',d.dpu),b:ctx.f('dph',d.dph),d:ctx.f('d',d.d)})});
     L.push({t:T('Quãng đường phản ứng tỉ lệ với tốc độ, còn quãng đường phanh tỉ lệ với bình phương tốc độ: chạy nhanh gấp đôi thì quãng đường phanh dài gấp bốn.')});
@@ -254,9 +254,9 @@ R({ id:'ly.tv.trang-nhat-nguyet-thuc', time:'cont', tscale:2, tunit:'ngày',
     derived(st,p){ const m=moonState(p,st.t); return Object.assign({valid:true,t:st.t,pn:KM3.pname(m.th),nN:st.ev.filter(e=>e.k==='nhat').length,nG:st.ev.filter(e=>e.k==='nguyet').length},m,{k:m.k*100}); } },
   views:{ secondName:'Mặt Trăng nhìn từ Trái Đất',
     macro(c,W,H,st,p,d,ctx){ const cx=W*0.58, cy=H/2, Ro=Math.min(W*0.32,H*0.4), sa=-d.lamS*PI/180;
-      c.fillStyle='rgba(255,212,59,.18)'; c.fillRect(0,0,W*0.08,H); K.txt(c,T('Ánh sáng Mặt Trời'),6,14,{s:10,c:K.mut()}); for(let i=0;i<5;i++) K.arrow(c,8,30+i*(H-50)/4,W*0.08+14,30+i*(H-50)/4,'#F59F00',1.4,6);
+      c.fillStyle='rgba(255,212,59,.18)'; c.fillRect(0,0,W*0.08,H); K.txt(c,T('Ánh sáng Mặt Trời'),6,14,{s:10,c:K.mut()}); K.txt(c,T('Nhìn từ phía cực Bắc'),W-12,H-14,{a:'right',s:10,c:K.mut()}); for(let i=0;i<5;i++) K.arrow(c,8,30+i*(H-50)/4,W*0.08+14,30+i*(H-50)/4,'#F59F00',1.4,6);
       c.strokeStyle=K.line(); c.setLineDash([4,4]); c.beginPath(); c.arc(cx,cy,Ro,0,2*PI); c.stroke(); c.setLineDash([]);
-      const MX=cx+Ro*cos(PI-d.th*PI/180), MY=cy-Ro*sin(PI-d.th*PI/180), rot=Math.atan2(MY-cy,MX-cx), tb=0.25*(d.tide-0.54);
+      const MX=cx+Ro*cos(PI-d.th*PI/180), MY=cy+Ro*sin(PI-d.th*PI/180), rot=Math.atan2(MY-cy,MX-cx), tb=0.25*(d.tide-0.54);
       c.fillStyle='rgba(116,192,252,.35)'; c.beginPath(); c.ellipse(cx,cy,22*(1+tb),22*(1-tb*0.5),rot,0,2*PI); c.fill();
       K.dot(c,cx,cy,18,'#1C7ED6'); c.fillStyle='rgba(0,0,0,.45)'; c.beginPath(); c.arc(cx,cy,18,-PI/2,PI/2); c.fill(); K.txt(c,T('Trái Đất'),cx,cy+32,{a:'center',s:10,w:700});
       K.dot(c,MX,MY,10,'#DEE2E6',K.ink()); c.fillStyle='rgba(0,0,0,.55)'; c.beginPath(); c.arc(MX,MY,10,-PI/2,PI/2); c.fill();
@@ -275,7 +275,7 @@ R({ id:'ly.tv.trang-nhat-nguyet-thuc', time:'cont', tscale:2, tunit:'ngày',
     else { if(d.ecl==='nhat') L.push({t:T('Trăng mới nằm đúng giữa Mặt Trời và Trái Đất, gần giao điểm của hai quỹ đạo: bóng Mặt Trăng rơi xuống Trái Đất – nhật thực.'),warn:true});
       else if(d.ecl==='nguyet') L.push({t:T('Trăng tròn đi vào bóng của Trái Đất (Mặt Trời, Trái Đất, Mặt Trăng thẳng hàng): nguyệt thực, Mặt Trăng có màu đỏ đồng.'),warn:true});
       else L.push({t:T('Quỹ đạo Mặt Trăng nghiêng {i} so với quỹ đạo Trái Đất nên lúc Trăng mới, Trăng tròn thường lệch lên trên hoặc xuống dưới (β = {b}) – không xảy ra nhật thực, nguyệt thực.',{i:vn(p.inc,1)+'°',b:ctx.f('b',d.b)})});
-      L.push({t:T('Trong 365 ngày đã có {a} lần nhật thực và {b} lần nguyệt thực (mô hình). Biên độ thủy triều hiện bằng {c} lần trung bình: lớn nhất (triều cường) lúc Trăng mới, Trăng tròn; nhỏ nhất (triều kém) lúc thượng huyền, hạ huyền.',{a:d.nN,b:d.nG,c:ctx.n('tide',d.tide)})}); }
+      L.push({t:T('Sau {t} ngày đã có {a} lần nhật thực và {b} lần nguyệt thực (mô hình). Biên độ thủy triều hiện bằng {c} lần trung bình: lớn nhất (triều cường) lúc Trăng mới, Trăng tròn; nhỏ nhất (triều kém) lúc thượng huyền, hạ huyền.',{t:vn(d.t,1),a:d.nN,b:d.nG,c:ctx.n('tide',d.tide)})}); }
     return L; },
   poe:[{q:'Mỗi tháng đều có Trăng mới. Vì sao không phải tháng nào cũng có nhật thực?',opts:[['a','Quỹ đạo Mặt Trăng nghiêng so với quỹ đạo Trái Đất'],['b','Mặt Trăng quá nhỏ'],['c','Mây che khuất']],ans:'a',need:3,why:'Quỹ đạo Mặt Trăng nghiêng khoảng 5° nên thường đi phía trên hoặc phía dưới đường nối Mặt Trời – Trái Đất; chỉ khi Trăng mới xảy ra gần giao điểm quỹ đạo mới có nhật thực.',mis:'Cứ Trăng mới là có nhật thực.'}],
   apply:{t:'Biên độ thủy triều so với trung bình theo pha Mặt Trăng (mô hình).',table:{cols:['Pha Mặt Trăng','Biên độ triều (lần)'],rows:[[0,'Trăng mới'],[90,'Thượng huyền'],[180,'Trăng tròn'],[270,'Hạ huyền']].map(r=>[r[1],vn(KM3.tide(r[0]),2)])},

@@ -11,7 +11,7 @@ return {
   reg:C.reg, def:C.def, get cur(){ return C.cur; }, S:C.S, get ST(){ return C.ST; }, LW:C.LW, LH:C.LH, bbox:C.bbox, byId:id=>C.byId(id),
   /* Mô phỏng báo các mục đã chuyển; chế độ 'mp' (bàn trong Mô phỏng) đã bỏ từ phiên bản 109 */
   mp:C.mp, isMP:C.isMP, get mode(){ return 'tna'; },
-  yc:(k,m)=>{ C.yc(k,m); if(k===C.cur) U.updTitle(); }, ycOf:C.ycOf,
+  yc:(k,m)=>{ C.yc(k,m); if(k===C.cur) U.updTitle(); }, ycOf:C.ycOf, tenMoi:C.tenMoi,
   /* trạng thái, thao tác */
   addItem:C.addRaw, wire:C.wireRaw, note:C.note, change:C.change, save:()=>C.save(), jr:C.FL,
   done:s=>C.isDone(s), setDone:C.setDone, halted:()=>C.halted, setHalt:U.setHalt,

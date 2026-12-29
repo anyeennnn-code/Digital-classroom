@@ -11,7 +11,7 @@
 const LBL={sp:['Sản phẩm','Làm ra vật hoặc hệ thống rồi đánh giá theo tiêu chí sản phẩm.'],
   do:['Đo đạc','Trọng tâm là đo, hiệu chuẩn và kiểm tra số liệu; luyện thao tác đo ở Thí nghiệm ảo.'],
   nl:['Nguyên lí','Sản phẩm chạy nhờ một nguyên lí khoa học; xem giải thích ở Mô phỏng trước khi thiết kế.']};
-const HOOKE=['ly','Định luật Hooke: đo độ cứng lò xo'], NGHIENG=['ly','Phân tích lực trên mặt phẳng nghiêng'], LED=['ly','Đèn LED và điện trở bảo vệ'],
+const HOOKE=['ly','Định luật Hooke: đo độ cứng lò xo'], NGHIENG=['ly','Phân tích lực trên mặt phẳng nghiêng'],
   PHEN=['hoa','Xử lí nước đục bằng phèn chua'], MOMEN=['ly','Quy tắc momen lực (đòn bẩy cân bằng)'], CAMUNG=['ly','Cảm ứng điện từ: nam châm và cuộn dây'];
 const PL={
  'Hộp giữ nhiệt cho cơm trưa':['sp',{mp:'ly.nhiet.dan-nhiet'}],
@@ -23,7 +23,7 @@ const PL={
  'Bình sinh thái kín':['sp',{mp:'sinh.st.be-thuy-sinh'}],
  'Xe tự chế lăn trên máng nghiêng':['sp',{mp:'ly.co.nang-luong',tna:NGHIENG}],
  'Cân lò xo tự chế':['do',{tna:HOOKE}],
- 'Đèn LED cho mô hình ngôi nhà':['sp',{mp:'ly.dien.dinh-luat-ohm',tna:LED}],
+ 'Đèn LED cho mô hình ngôi nhà':['sp',{mp:'ly.dien.dinh-luat-ohm'}],
  'Chọn vải làm khẩu trang':['do',{}],
  'Máy chiếu ảnh từ điện thoại':['nl',{tna:['ly','Thấu kính hội tụ tạo ảnh thật']}],
  'Kiểm tra dung sai chi tiết in 3D':['do',{tna:['ly','Đo chiều dài bằng thước']}],
@@ -38,7 +38,7 @@ const PL={
  'Khoan lỗ lắp động cơ trên tấm mica':['sp',{}],
  'Bàn trượt vít me cho máy vẽ':['sp',{}],
  'Phay CNC biển tên lớp học':['sp',{}],
- 'Đèn báo LED dùng pin 9 V':['sp',{mp:'ly.dien.dinh-luat-ohm',tna:LED}],
+ 'Đèn báo LED dùng pin 9 V':['sp',{mp:'ly.dien.dinh-luat-ohm'}],
  'Bảng kê chi phí sản phẩm':['sp',{}],
  'Robot dò line hai mắt (bật – tắt)':['sp',{}],
  'Robot dò line ba mắt (tỉ lệ P)':['sp',{}],
@@ -74,7 +74,7 @@ function tnaOk(l){ return !!(l&&document.getElementById('v-thi-nghiem')&&BENCH.d
 function mpItem(id){ return id&&window.MOPHONG&&MOPHONG.items?MOPHONG.items.find(x=>x.id===id)||null:null; }
 function goTNA(l){ store.set('bench.subj',l[0]); location.hash='thi-nghiem';
   setTimeout(()=>{ try{ const b=document.querySelector('#bdSubj [data-k="'+l[0]+'"]'); if(BENCH.cur!==l[0]&&b) b.click(); BENCH.openMP(l[0],'tpl',l[1]); }catch(e){ PHS.err('stem',e,'mở bài Thí nghiệm ảo'); } },180); }
-function goMP(id){ const it=mpItem(id); if(!it) return; location.hash='mo-phong'; setTimeout(()=>{ try{ MOPHONG.openItem(mpItem(id)); }catch(e){ PHS.err('stem',e,'mở mục Mô phỏng'); } },180); }
+function goMP(id){ const it=mpItem(id); if(!it) return; try{ MOPHONG.open(id); }catch(e){ PHS.err('stem',e,'mở mục Mô phỏng'); } }
 
 /* ---- nhãn trong thư viện bài ---- */
 BENCH.hook('libDecor',(box,cur)=>{ if(cur!=='stem') return; const T=BENCH.def('stem').templates;

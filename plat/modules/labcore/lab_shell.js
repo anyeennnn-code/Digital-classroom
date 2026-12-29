@@ -113,7 +113,7 @@ function unmount(){ const h=home(); if(!h) return; const b=$('#bdBench'), w=$('#
   if(C.cur==='stem'){ const L=C.subjects(), j=store.get('bench.subj','ly'), k=L.some(x=>x[0]===j)?j:L.length?L[0][0]:null; if(k) open(k); } }
 /* mở một bài theo môn, loại ('tpl' mẫu trên bàn | 'sim' mô phỏng hoàn chỉnh) và tên mẫu hoặc khóa LAB (STEM dùng để mở bài ở Thí nghiệm ảo) */
 function openTpl(k,t,n){ if(!C.def(k)) return false; if(t==='sim'){ if(!window.LAB||!window.LAB.SIMS.some(x=>x.k===n)) return false; if(C.cur!==k){ exitSim(); open(k); } enterSim(n); return true; }
-  const i=(C.def(k).templates||[]).findIndex(x=>x[0]===n); if(i<0) return false; if(C.cur!==k){ exitSim(); open(k); } loadTpl(i); return true; }
+  n=C.tenMoi(k,n); const i=(C.def(k).templates||[]).findIndex(x=>x[0]===n); if(i<0) return false; if(C.cur!==k){ exitSim(); open(k); } loadTpl(i); return true; }
 function refresh(){ if(!C.cur) return; catalog(); library(); updTitle(); C.change(true); }
 function gotoBench(b){ if(!C.S()) return; C.setBench(b); open(C.cur); }
 if(window.HSX) HSX.add('#bdBench');

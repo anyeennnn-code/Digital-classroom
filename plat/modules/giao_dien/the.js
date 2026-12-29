@@ -1,17 +1,22 @@
 /* ===== Giao diện mới: thanh lọc (TP3) và lưới thẻ (TP9) =====
    THE.luoi({id, host, items, fl, groups, open, unit, ql, qp, extra?}) dựng danh mục đặt trước host, trả về {el, draw, S}.
-     items: [{n tên, im ảnh, yh nhãn khung vàng, yb động từ / môn, yc nội dung, tags:[[chữ, màu?]], f:{khóa lọc: giá trị | [giá trị]}}]
+     items: [{kw? từ khóa thêm – có kw thì tìm theo từ: từ dưới 3 chữ khớp nguyên từ, không mục nào có thì khớp đầu từ; CO₂ viết CO2 cũng ra, n tên, im ảnh, yh nhãn khung vàng, yb động từ / môn, yc nội dung, tags:[[chữ, màu?]], f:{khóa lọc: giá trị | [giá trị]}}]
      fl:    [{k khóa, l nhãn, all chữ khi chưa lọc, opts:S=>[{v, l, c màu chấm} | {h tiêu đề nhóm}], on?:S=>…, hide? ẩn lựa chọn 0 kết quả}]
      groups:S=>[[tên nhóm, x=>thuộc nhóm]] · extra:S=>HTML đặt trước các nhóm (vd. bài đã lưu)
    Bộ lọc gần nhất nhớ ở store 'gd.loc.<id>'. */
 if(GD.on) window.THE=(function(){
 const svg=(d,w)=>'<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
 const DN=svg('<path d="M6 9l6 6 6-6"/>',34), TG=svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12h0" stroke-width="3.5"/>',17);
-const bare=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
+const bare=t=>String(t).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
 function luoi(o){ const C=document.createElement('div'), S=Object.assign({},store.get('gd.loc.'+o.id,{})); let q=''; C.className='gm-cat'; o.fl.forEach(f=>{ if(S[f.k]==null) S[f.k]=''; });
   C.innerHTML='<div class="gc-fil"><label class="gc-f gc-q"><span>'+esc(o.ql)+'</span><input type="search" placeholder="'+esc(o.qp)+'" autocomplete="off"></label>'+o.fl.map(f=>'<div class="gc-f" data-dd="'+f.k+'"><span>'+f.l+'</span><button type="button" class="gc-sel" aria-haspopup="listbox" aria-expanded="false" aria-label="'+f.l+'"><span></span>'+DN+'</button><div class="gc-lst" role="listbox" aria-label="'+f.l+'" hidden></div></div>').join('')+'<button type="button" class="btn gm-clr">Xóa bộ lọc</button></div><p class="gm-sum" aria-live="polite"></p><div class="gm-grid"></div>';
   o.host.before(C); const F=C.querySelector('.gc-fil'), G=C.querySelector('.gm-grid'), Q=C.querySelector('input'), I=o.items; F.style.setProperty('--fn',o.fl.length);
-  const is=(x,k,v)=>v===''||v==null||(Array.isArray(x.f[k])?x.f[k].map(String).includes(String(v)):String(x.f[k])===String(v)), hit=(x,z)=>o.fl.every(f=>is(x,f.k,z[f.k]))&&(!q||bare(x.n+' '+(x.yb||'')+' '+(x.yc||'')).includes(q));
+  const is=(x,k,v)=>v===''||v==null||(Array.isArray(x.f[k])?x.f[k].map(String).includes(String(v)):String(x.f[k])===String(v)), hit=(x,z)=>o.fl.every(f=>is(x,f.k,z[f.k]))&&(!q||(x.kw!=null?tu(x):bare(x.n+' '+(x.cu||'')+' '+(x.yb||'')+' '+(x.yc||'')).includes(q)));
+  /* tìm theo từ (L09): muc 0 cả cụm, từ ngắn khớp nguyên từ; 1 cả cụm, từ ngắn khớp đầu từ; 2 đủ các từ, không cần liền nhau. Mức trước không ra mục nào mới sang mức sau */
+  const chu=x=>' '+bare(I18N.t(x.n)+' '+x.n+' '+(x.yb||'')+' '+(x.yc||'')+' '+x.kw).replace(/[^a-z0-9]+/g,' ')+' '; let muc=0;
+  const mot=(s,w,g)=>new RegExp((/^[a-z]/.test(w)?'[ 0-9]':' ')+w+(g&&(w.length<3||/\d$/.test(w))?'(?![a-z0-9])':'')).test(s);
+  const tu=x=>{ const s=chu(x), k=q.replace(/[^a-z0-9]+/g,' ').trim(); return !k||(muc<2?mot(s,k,!muc):k.split(' ').every(w=>mot(s,w,true))); };
+  const doiQ=v=>{ q=v; muc=0; if(q&&I.length&&I[0].kw!=null) while(muc<2&&!I.some(tu)) muc++; };
   const thu=(f,v)=>{ const Z=Object.assign({},S,{[f.k]:v}); if(f.on) f.on(Z); return Z; }; /* số kết quả nếu chọn mục này */
   const opt=f=>[{v:'',l:f.all}].concat(f.opts(S)).map(a=>a.h?a:Object.assign({n:I.filter(x=>hit(x,thu(f,a.v))).length},a)).filter(a=>a.h||a.n||!f.hide||a.v==='').filter((a,i,L)=>!a.h||(L[i+1]&&!L[i+1].h));
   const shut=()=>$$('[data-dd]',F).forEach(d=>{ d.querySelector('.gc-lst').hidden=true; d.querySelector('.gc-sel').setAttribute('aria-expanded','false'); });
@@ -23,7 +28,7 @@ function luoi(o){ const C=document.createElement('div'), S=Object.assign({},stor
     let h=o.extra&&!q?o.extra(S):''; o.groups(S).forEach(g=>{ const M=L.filter(g[1]); if(M.length) h+='<h2>'+esc(g[0])+' <small>'+M.length+' '+o.unit+'</small></h2><div class="gc-g">'+M.map(card).join('')+'</div>'; }); G.innerHTML=h; store.set('gd.loc.'+o.id,S); }
   C.addEventListener('click',e=>{ const a=e.target.closest('.gc-op'); if(a){ const k=a.closest('[data-dd]').dataset.dd; S[k]=a.dataset.v; if(fl(k).on) fl(k).on(S); shut(); draw(); F.querySelector('[data-dd='+k+'] .gc-sel').focus(); return; } const b=e.target.closest('.gc-sel'); if(b){ drop(b.closest('[data-dd]')); return; } const c=e.target.closest('[data-i]'); if(c) o.open(I[+c.dataset.i]); });
   C.addEventListener('keydown',e=>{ const d=e.target.closest('[data-dd]'); if(!d) return; if(e.key==='Escape'){ shut(); d.querySelector('.gc-sel').focus(); return; } if(e.key!=='ArrowDown'&&e.key!=='ArrowUp') return; e.preventDefault(); if(d.querySelector('.gc-lst').hidden) drop(d); const O=$$('.gc-op:not(:disabled)',d), i=O.indexOf(document.activeElement); O[i<0?0:(i+(e.key==='ArrowDown'?1:O.length-1))%O.length].focus(); });
-  document.addEventListener('click',e=>{ if(!e.target.closest('.gm-cat .gc-f')) shut(); }); Q.addEventListener('input',()=>{ q=bare(Q.value.trim()); draw(); }); C.querySelector('.gm-clr').onclick=()=>{ o.fl.forEach(f=>{ S[f.k]=''; }); q=''; Q.value=''; draw(); };
+  document.addEventListener('click',e=>{ if(!e.target.closest('.gm-cat .gc-f')) shut(); }); Q.addEventListener('input',()=>{ doiQ(bare(Q.value.trim())); draw(); }); C.querySelector('.gm-clr').onclick=()=>{ o.fl.forEach(f=>{ S[f.k]=''; }); doiQ(''); Q.value=''; draw(); };
   return {el:C,draw:draw,S:S}; }
 return {luoi:luoi, bare:bare};
 })();

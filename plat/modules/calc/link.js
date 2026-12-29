@@ -1,6 +1,6 @@
 /* ===== Giả lập máy tính → ToánPad: chuyển dữ liệu của cổng xuất (bridge.js của bản giả lập) thành lệnh ToánPad =====
    Hàm thuần, không đụng DOM (kiểm thử bằng Node: tests/t_calc_link.mjs). Đặc tả cổng xuất: docs/may-tinh/CONG-XUAT-DU-LIEU.md; tình trạng: docs/may-tinh/LIEN-KET-TOANPAD.md.
-   plan(data) → { ok:true, msgs:[lệnh ToánPad…], tab, note } hoặc { ok:false, why:'format'|'empty'|'mode'|'home', mode }.
+   plan(data) → { ok:true, msgs:[lệnh ToánPad…], tab, note } hoặc { ok:false, why:'format'|'empty'|'mode'|'home'|'error'|'solve', mode }.
    Tính toán → {toanpad:'cas'}; Bảng giá trị → {toanpad:'graphData'} (đường f, g và các điểm); Thống kê → {toanpad:'stat'};
    Phương trình: đa thức → {toanpad:'graphData'} (đồ thị y = đa thức, điểm nghiệm thực trên Ox, đỉnh / cực trị); hệ 2 ẩn → hai đường thẳng
    và giao điểm; hệ 3 ẩn → {toanpad:'solid'} (ba mặt phẳng và giao điểm trong Hình không gian); hệ 4 ẩn → why:'dim'.
@@ -55,6 +55,21 @@ function equation(d){
     if(pt) cmds.push('I = ('+pt.map(num).join('; ')+')');
     return { ok:true, tab:'solid', msgs:[{ toanpad:'solid', fresh:true, cmds:cmds }], note:note }; }
   return { ok:false, why:'empty' }; }
+/* số đang hiện trên máy: 10 chữ số có nghĩa như LCD (đạo hàm, tích phân tính số còn đuôi 12.00000000000238), số rất lớn / rất nhỏ viết m*10^(n) */
+function lcd(v){ const m=/^(-?[\d.]+)e([+-]\d+)$/.exec(String(+(+v).toPrecision(10))); return m?m[1]+'*10^('+(+m[2])+')':String(+(+v).toPrecision(10)); }
+/* biểu thức vừa tính bằng CALC: cổng không cho chuỗi trao đổi (expr = null), chỉ có chữ hiện trên máy (text). Đọc lại khi chắc chắn, nghi ngờ thì null:
+   phân số viết đứng (thành “/” không ngoặc), phép ÷ đứng trước phép nhân ngầm, Ans và kí hiệu lạ đều bỏ qua. */
+function fromText(text,unit){ let s=String(text||'').replace(/\s/g,'').replace(/−/g,'-').replace(/·/g,'×');
+  if(!s||/\/|Ans|d\/dx/.test(s)) return null;
+  const T=[], re=/(sin|cos|tan|ln|log|√|∛)\(|(\d+\.?\d*|\.\d+)|([xyzA-FM])|(π)|([-+×÷^()²³])/y; let m;
+  while(re.lastIndex<s.length){ m=re.exec(s); if(!m) return null; T.push(m[1]?{o:1,f:m[1]}:m[2]?{v:m[2]}:m[3]?{v:m[3]}:m[4]?{v:'pi'}:{p:m[5]}); if(re.lastIndex===s.length) break; }
+  const FN={'√':'sqrt','∛':'cbrt'}; let out='', prev=null, div=false;
+  for(const k of T){ const start=k.v||k.o||k.p==='(', end=prev&&(prev.v||prev.p===')'||prev.p==='²'||prev.p==='³');
+    if(start&&end){ if(div) return null; out+='*'; }
+    if(k.p==='÷') div=true; else if(/^[-+×]$/.test(k.p||'')) div=false;
+    out+=k.v?k.v:k.o?(FN[k.f]||k.f)+'(':k.p==='×'?'*':k.p==='÷'?'/':k.p==='²'?'^2':k.p==='³'?'^3':k.p; prev=k; }
+  let d=0; for(const c of out){ if(c==='(') d++; else if(c===')'&&--d<0) return null; }
+  return /[-+*\/^(]$/.test(out)?null:toTP(out+')'.repeat(d),unit); }
 const REL={ gt:'>', lt:'<', ge:'>=', le:'<=' };
 function inequality(d){
   const C=Array.isArray(d.coefficients)?d.coefficients:[], n=C.length-1, op=REL[d.relation];
@@ -65,12 +80,14 @@ function inequality(d){
   return { ok:true, tab:'graph', msgs:[{ toanpad:'graphData', funcs:[f, f+op+'0'], points:pts.length?[pts]:[] }], note:!d.solved?'unsolved':'' }; }
 function plan(d){
   if(!d||typeof d!=='object'||d.v!==1) return { ok:false, why:'format' };
+  if(d.error&&d.error.message) return { ok:false, why:'error', mode:d.mode };
+  if(d.mode==='calculate'&&d.unsupported&&(!('app' in d)||d.app==='calculate')) return { ok:false, why:'solve', mode:d.mode };
   /* fx-880BTG PLUS ghi thêm app (null ở màn hình chọn ứng dụng); ứng dụng chưa có cổng thì unsupported, mode vẫn là mode của bộ máy tính toán */
   if('app' in d&&d.unsupported&&d.mode!=='equation'&&d.mode!=='inequality') return { ok:false, why:d.app?'mode':'home', mode:d.app };
   if(d.mode==='calculate'){
     const cmd=toTP(d.expr,d.angleUnit);
     if(cmd) return { ok:true, tab:'cas', msgs:[{ toanpad:'cas', cmd:cmd }], note:'' };
-    if(fin(d.value)) return { ok:true, tab:'cas', msgs:[{ toanpad:'cas', cmd:String(d.value) }], note:'expr' };
+    if(fin(d.value)){ const v={ toanpad:'cas', cmd:lcd(d.value) }, e=fromText(d.text,d.angleUnit); return e?{ ok:true, tab:'cas', msgs:[{ toanpad:'cas', cmd:e },v], note:'calc' }:{ ok:true, tab:'cas', msgs:[v], note:'expr' }; }
     return { ok:false, why:'empty' }; }
   if(d.mode==='table'){
     const rows=Array.isArray(d.rows)?d.rows.filter(r=>r&&fin(r.x)):[];
@@ -87,5 +104,5 @@ function plan(d){
   if(d.mode==='equation') return d.unsupported?{ ok:false, why:'eqport' }:equation(d);
   if(d.mode==='inequality') return d.unsupported?{ ok:false, why:'eqport' }:inequality(d);
   return { ok:false, why:'mode', mode:d.mode }; }
-window.EMU_LINK={ plan:plan, toTP:toTP };
+window.EMU_LINK={ plan:plan, toTP:toTP, fromText:fromText };
 })();

@@ -2,7 +2,7 @@
    Bảng số đo có cột “Lần đo”; các cột đo do dụng cụ ghi (MEAS); cột tính do học sinh tự gõ công thức theo tên cột (ví dụ U/I);
    đồ thị đồng bộ với bảng, học sinh tự chọn trục và vùng khớp đường thẳng; hệ thống không tính sẵn cột kết luận.
    Dòng tổng hợp theo cấp học (MEAS.level): KHTN 6 không có; KHTN 7–9 trung bình; Vật lí 10–12 trung bình ± Δ; Hóa học, Sinh học độ lặp lại.
-   Nút Sao chép bảng (chữ cách nhau bằng tab). Phiên bản 111 (docs/lien-ket/SPEC.md F8): nút “Mở trong ToánPad” (cờ thinghiem_toanpad) và “Xử lí trên máy tính CASIO” (cờ thinghiem_casio)
+   Nút Sao chép bảng (chữ cách nhau bằng tab). Phiên bản 111 (docs/lien-ket/SPEC.md F8): nút “Xem đồ thị” (cờ thinghiem_toanpad) và “Xử lí số liệu” (cờ thinghiem_casio)
    chỉ gửi số đo học sinh đã ghi theo trục đang chọn, không có đường lí thuyết; không có ở mức KHTN 6, cần ít nhất 2 lần đo.
    Dùng: NOTEBOOK.html(s, key, cfg) trong panel, NOTEBOOK.bind(el, s, key, cfg) sau khi gán innerHTML, NOTEBOOK.add(s, key, {cột: số}) khi ghi số đo.
    cfg = { cols:[{k:'U', l:'U', u:'V', dec:2, err:0.05}], level:'k6'|'k79'|'thpt'|'lap', x:'I', y:'U' (trục mặc định), hint, example,
@@ -43,8 +43,8 @@ function fit(pts){ const n=pts.length; if(n<2) return null; let sx=0,sy=0,sxx=0,
 /* ---- phiên bản 111: sang ToánPad, Giả lập máy tính ---- */
 const FLG=k=>!!(window.PHS_FLAGS&&PHS_FLAGS[k]);
 function links(V,lv){ if(lv==='k6'||V.length<2) return ''; const T=I18N.t; let h='';
-  if(FLG('thinghiem_toanpad')&&window.TOANPAD) h+='<span data-keep><button type="button" class="btn sm go" data-nb-tp>'+esc(T('Mở trong ToánPad'))+'</button></span>';
-  if(FLG('thinghiem_casio')&&window.CALC_EMU) h+='<span data-keep><button type="button" class="btn sm go" data-nb-cs>'+esc(T('Xử lí trên máy tính CASIO'))+'</button></span>';
+  if(FLG('thinghiem_toanpad')&&window.TOANPAD) h+='<span data-keep><button type="button" class="btn sm go" data-nb-tp>'+esc(T('Xem đồ thị'))+'</button></span>';
+  if(FLG('thinghiem_casio')&&window.CALC_EMU) h+='<span data-keep><button type="button" class="btn sm go" data-nb-cs>'+esc(T('Xử lí số liệu'))+'</button></span>';
   return h; }
 function axisData(d,cfg,round){ const C=colsOf(d,cfg), V=d.rows.map(r=>rowVals(d,cfg,r)), ax=d.ax||{x:cfg.x||C[0].k,y:cfg.y||(C[1]||C[0]).k}, cx=C.find(c=>c.k===ax.x)||C[0], cy=C.find(c=>c.k===ax.y)||C[1]||C[0];
   const r=(v,c)=>round?+(+v).toFixed(c.dec):v;
@@ -57,10 +57,12 @@ function taskHost(box){ let h=document.getElementById('nbTask'); const out=box.c
 /* kiểu hồi quy: mặc định đường thẳng; cfg.reg = {tp:'inv'|'pow'|'exp'…, cs:'inverse'|'power'|'exp-e'…, ask} dùng khi trục đang chọn trùng trục mặc định của sổ */
 const RG={lin:'linear',inv:'inverse',pow:'power',exp:'exp-e',abexp:'exp-ab',quad:'quad',log:'log'};
 function regOf(d,cfg){ const R=cfg.reg; if(!R) return null; const ax=d.ax; return !ax||(ax.x===(cfg.x||ax.x)&&ax.y===(cfg.y||ax.y))?R:null; }
+/* nơi gửi, ToánPad ghi ở dòng nguồn số liệu của thẻ Thống kê */
+const SRC=v=>v==='stem'?'phân hệ Thí nghiệm STEM':'phân hệ Thí nghiệm ảo';
 function sendTP(s,A){ const T=I18N.t; if(A.P.length<2){ toast(T('Cần ít nhất 2 lần đo.')); return; }
   const from=typeof curView!=='undefined'&&curView?curView:'thi-nghiem'; PHS.back.set(from,A.title||label(s));
-  if(A.one) toToanPad({toanpad:'stat',kind:'one',rows:A.P.map(p=>[p[0],0,1])});
-  else { toToanPad({toanpad:'graphData',funcs:[],points:[A.P]}); toToanPad({toanpad:'stat',kind:'two',rows:A.P.map(p=>[p[0],p[1],1]),reg:A.reg&&A.reg.tp||'lin',lab:{x:A.lx,y:A.ly}}); } }
+  if(A.one) toToanPad({toanpad:'stat',kind:'one',rows:A.P.map(p=>[p[0],0,1]),src:SRC(from)});
+  else { toToanPad({toanpad:'graphData',funcs:[],points:[A.P]}); toToanPad({toanpad:'stat',kind:'two',rows:A.P.map(p=>[p[0],p[1],1]),reg:A.reg&&A.reg.tp||'lin',lab:{x:A.lx,y:A.ly},src:SRC(from)}); } }
 function sendCS(box,s,A){ const T=I18N.t; if(A.P.length<2){ toast(T('Cần ít nhất 2 lần đo.')); return; }
   const from=typeof curView!=='undefined'&&curView?curView:'thi-nghiem', ttl=A.title||label(s), R=A.reg, cs=R&&(R.cs||RG[R.tp])||'linear';
   const t=A.one?{kind:'stat',title:ttl,cols:[A.lx],rows:A.P.map(p=>[p[0]]),reg:'1var'}
@@ -70,8 +72,8 @@ function toTP(s,key,cfg){ const d=st(s,key), A=axisData(d,cfg,false); A.reg=regO
 function toCS(box,s,key,cfg){ const d=st(s,key), A=axisData(d,cfg,true); A.reg=regOf(d,cfg); sendCS(box,s,A); }
 /* bảng riêng của một bàn (không phải sổ): link.html(số dòng, mức) đặt nút; link.bind(box, s, get) – get(round) trả {P, lx, ly, one?, reg?, title?} */
 const link={html:(n,lv)=>links({length:n},lv), bind(box,s,get){ if(!box) return;
-  const tb=box.querySelector('[data-nb-tp]'); if(tb) tb.onclick=PHS.guard('labcore',()=>sendTP(s,get(false)),'mở trong ToánPad');
-  const cb=box.querySelector('[data-nb-cs]'); if(cb) cb.onclick=PHS.guard('labcore',()=>sendCS(box,s,get(true)),'xử lí trên máy tính'); }};
+  const tb=box.querySelector('[data-nb-tp]'); if(tb) tb.onclick=PHS.guard('labcore',()=>sendTP(s,get(false)),'xem đồ thị');
+  const cb=box.querySelector('[data-nb-cs]'); if(cb) cb.onclick=PHS.guard('labcore',()=>sendCS(box,s,get(true)),'xử lí số liệu'); }};
 /* ---- giao diện ---- */
 function html(s,key,cfg){ const d=st(s,key), C=colsOf(d,cfg), V=d.rows.map(r=>rowVals(d,cfg,r)), lv=cfg.level||'k79', T=I18N.t;
   let h='<div class="nb" data-nb="'+esc(key)+'"><h3>'+esc(T('Sổ thí nghiệm'))+'</h3>';
@@ -111,8 +113,8 @@ function bind(el,s,key,cfg){ const box=el.querySelector('.nb[data-nb="'+(window.
     const done=()=>toast(T('Đã sao chép bảng (dán vào Excel, Word hoặc NoteMath).'));
     const fb=()=>{ const ta=document.createElement('textarea'); ta.value=txt; ta.style.cssText='position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); done(); }catch(e){ toast(T('Không sao chép được. Hãy chọn bảng rồi bấm Ctrl+C.')); } ta.remove(); };
     try{ navigator.clipboard.writeText(txt).then(done,fb); }catch(e){ fb(); } window.__nbCopied=txt; };
-  const tb=box.querySelector('[data-nb-tp]'); if(tb) tb.onclick=PHS.guard('labcore',()=>toTP(s,key,cfg),'mở trong ToánPad');
-  const cb2=box.querySelector('[data-nb-cs]'); if(cb2) cb2.onclick=PHS.guard('labcore',()=>toCS(box,s,key,cfg),'xử lí trên máy tính');
+  const tb=box.querySelector('[data-nb-tp]'); if(tb) tb.onclick=PHS.guard('labcore',()=>toTP(s,key,cfg),'xem đồ thị');
+  const cb2=box.querySelector('[data-nb-cs]'); if(cb2) cb2.onclick=PHS.guard('labcore',()=>toCS(box,s,key,cfg),'xử lí số liệu');
   const cv=box.querySelector('[data-nb-ch]'); if(!cv) return; const C=colsOf(d,cfg), V=d.rows.map(r=>rowVals(d,cfg,r));
   const xs=box.querySelector('[data-nb-x]'), ys=box.querySelector('[data-nb-y]'), fo=box.querySelector('[data-nb-fit]'), fa=box.querySelector('[data-nb-fa]'), fb2=box.querySelector('[data-nb-fb]');
   const upd=()=>{ d.ax={x:xs.value,y:ys.value}; d.fit={on:fo.checked,a:Math.max(1,+fa.value||1),b:Math.max(1,+fb2.value||V.length)}; draw(); };

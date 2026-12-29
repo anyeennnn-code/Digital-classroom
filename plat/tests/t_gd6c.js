@@ -81,7 +81,7 @@ const NEW = ['ly.nhiet.khi-ap-suat', 'ly.nhiet.chuyen-the', 'ly.song.song-am', '
   const all = await p.evaluate(async (ids) => { const w = (t) => new Promise((o) => setTimeout(o, t)); const out = [];
     for (const id of ids) { MOPHONG.openItem(MOPHONG.items.find((x) => x.id === id)); await w(60);
       const z = [1, 2, 3, 4, 5, 6, 7, 9].every((i) => !!document.querySelector('#mpZ' + i)); document.querySelector('#mp2Scr [data-k=exp]').click(); await w(30);
-      const card = document.querySelector('#mpZ6').textContent.length > 10; document.querySelector('#mp2Scr [data-k=app]').click(); await w(30); const app = !!document.querySelector('#mpZ7 input[name=mpApp]') && !!document.querySelector('#mpZ5 table');
+      const card = document.querySelector('#mpZ6').textContent.length > 10; document.querySelector('#mp2Scr [data-k=app]')?.click(); await w(30); const app = !!document.querySelector('#mpZ7 input[name=mpApp]') && !!document.querySelector('#mpZ5 table');
       document.querySelector('#mp2Scr [data-k=obs]').click(); await w(20);
       out.push({ id, z, card, app, q: document.querySelector('#mpZ1 .mp2-q').textContent.trim().endsWith('?'), yc: !!document.querySelector('#mpZ1 .mp2-yc'), lim: document.querySelectorAll('#mpZ9 li').length, ex: document.querySelectorAll('#mpZ7 p').length, t3: !document.querySelector('#mpZ3').hidden, poe: (MPS2.REG[id].poe || []).length }); }
     return out; }, NEW);
@@ -122,7 +122,7 @@ const NEW = ['ly.nhiet.khi-ap-suat', 'ly.nhiet.chuyen-the', 'ly.song.song-am', '
     document.querySelector('#mp2Mode [data-k=pred]').click(); await w(40); const locked = document.querySelector('#mpZ4 input[type=range]').disabled; document.querySelector('#mpZ4 input[name=mpPred][value=sat]').click(); await w(40);
     const un = !document.querySelector('#mpZ4 input[type=range]').disabled; document.querySelector('#mp2Mode [data-k=free]').click(); await w(30);
     const s = document.querySelector('#mpZ4 input[data-k=I]'); s.value = 1200; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); await w(30);
-    document.querySelector('#mpRec').click(); await w(30); document.querySelector('#mp2Save').click(); await w(60); const sv = store.get('mophong.saved', []).find((x) => x.v2 && x.id === 'sinh.tdc.quang-hop');
+    document.querySelector('#mpRec').click(); await w(30); document.querySelector('#mp2Save').click(); document.querySelector('.mp-dlg .pri').click(); await w(60); const sv = store.get('mophong.saved', []).find((x) => x.v2 && x.id === 'sinh.tdc.quang-hop');
     MOPHONG.openItem(MOPHONG.items.find((x) => x.id === 'ly.song.song-am')); await w(40); MOPHONG.openItem(MOPHONG.items.find((x) => x.id === 'sinh.tdc.quang-hop'), sv && sv.cfg); await w(60);
     return { locked, un, saved: !!sv, I: MPS2.state.p.I, recs: MPS2.state.recs.length, lim: document.querySelector('#mpZ7').textContent }; });
   check('Quang hợp: Dự đoán trước khóa bảng điều khiển tới khi chọn; ghi trạng thái, lưu cấu hình, mở lại đúng tham số (I = 1 200) và bảng ghi; ánh sáng mạnh thì CO₂ là yếu tố giới hạn', r.locked && r.un && r.saved && r.I === 1200 && r.recs === 1 && /CO₂/.test(r.lim), JSON.stringify(r));

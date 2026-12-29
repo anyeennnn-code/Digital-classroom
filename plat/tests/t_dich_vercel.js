@@ -4,6 +4,7 @@
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs'); const http = require('http');
 const results = []; const check = (n, ok, d = '') => { results.push(ok); console.log(`${ok ? '✔' : '✘'} ${n}${d && !ok ? ' — ' + d : ''}`); };
 const D = path.resolve('dist_vercel'); const CFG = JSON.parse(fs.readFileSync('dich/vercel.json', 'utf8'));
+const VER = JSON.parse(fs.readFileSync('dich/congty.json', 'utf8')).version + '-web'; // một nguồn số phiên bản cho cả hai bản
 const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/json' };
 (async () => {
   // tệp
@@ -11,7 +12,14 @@ const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css
   check('Đủ tệp: index.html, toanpad.html, rieng-tu.html và mọi tệp trong kem.json', ['index.html', 'toanpad.html', 'rieng-tu.html', ...kem].every((f) => fs.existsSync(path.join(D, f))));
   check('Bộ vẽ công thức tự lưu trữ có trong bản web (mathjax/tex-svg-full.js)', fs.existsSync(path.join(D, 'mathjax', 'tex-svg-full.js')));
   check('Bộ đọc PDF tự lưu trữ có trong bản web (pdfjs/pdf.min.mjs, worker)', fs.existsSync(path.join(D, 'pdfjs', 'pdf.min.mjs')) && fs.existsSync(path.join(D, 'pdfjs', 'pdf.worker.min.mjs')) && kem.includes('pdfjs/pdf.min.mjs'));
-  const metas = ['fx580vnx', 'fx880plus'].map((m) => (fs.readFileSync(path.join(D, 'emu', m, 'index.html'), 'utf8').match(/bitex-export-origins"\s+content="([^"]*)"/) || [])[1]);
+  // phiên bản 137: địa chỉ bản giả lập đổi theo nội dung, để trình duyệt không dùng lại tệp emu/ đã giữ (24 giờ) của bản trước
+  const emuDir = (m) => fs.readdirSync(path.join(D, 'emu')).filter((x) => new RegExp('^' + m + '-[0-9a-f]{10}$').test(x));
+  const trang = fs.readFileSync(path.join(D, 'index.html'), 'utf8');
+  check('Mỗi bản giả lập nằm ở một thư mục theo mã nội dung và trang trỏ đúng thư mục đó', fs.readdirSync(path.join(D, 'emu')).length === 2
+    && ['fx580vnx', 'fx880plus'].every((m) => emuDir(m).length === 1 && trang.includes(`src:'emu/${emuDir(m)[0]}/index.html'`)), fs.readdirSync(path.join(D, 'emu')).join());
+  const ma = (m) => { const h = require('crypto').createHash('sha256'); JSON.parse(fs.readFileSync('dist/kem.json', 'utf8')).filter((r) => r.startsWith(`emu/${m}/`)).sort().forEach((r) => { h.update(r + '\0'); h.update(fs.readFileSync('dist/' + r)); h.update('\0'); }); return h.digest('hex').slice(0, 10); };
+  check('Mã thư mục là mã băm của mọi tệp bản giả lập (đổi một tệp là đổi địa chỉ)', ['fx580vnx', 'fx880plus'].every((m) => emuDir(m)[0] === m + '-' + ma(m)));
+  const metas = ['fx580vnx', 'fx880plus'].map((m) => (fs.readFileSync(path.join(D, 'emu', emuDir(m)[0], 'index.html'), 'utf8').match(/bitex-export-origins"\s+content="([^"]*)"/) || [])[1]);
   check('Bản giả lập BITEX mở cổng cho origin bản web (cả hai model)', metas.every((m) => m === 'https://thu.vercel.app'), JSON.stringify(metas));
   check('Bản claude.ai (dist/) giữ origin claude.ai', /claudeusercontent\.com/.test(fs.readFileSync('dist/emu/fx580vnx/index.html', 'utf8')));
   const vj = JSON.parse(fs.readFileSync('../vercel.json', 'utf8'));
@@ -68,7 +76,7 @@ const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css
   await p.click('[data-role="gv"]'); await p.selectOption('#fbGrade', 'thpt');
   await p.click('.fb-item.open [data-star="5"]'); await p.click('.fb-item.open [data-type="khen"]'); await p.click('#fbSend'); await p.waitForTimeout(500);
   const f = fb.reqs[0] || {};
-  check('Góp ý gửi tới /api/feedback cùng nguồn, app_version của bản web', fb.reqs.length === 1 && f.role === 'gv' && f.grade === 'thpt' && f.app_version === CFG.version && f.items[0].stars === 5, JSON.stringify(f));
+  check('Góp ý gửi tới /api/feedback cùng nguồn, app_version của bản web', fb.reqs.length === 1 && f.role === 'gv' && f.grade === 'thpt' && f.app_version === VER && f.items[0].stars === 5, JSON.stringify(f));
 
   // Quyền riêng tư, giả lập máy tính
   const pr = await (await b.newPage()).goto(BASE + 'rieng-tu.html'); check('Trang quyền riêng tư mở được', pr.status() === 200);

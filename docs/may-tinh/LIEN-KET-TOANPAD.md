@@ -110,3 +110,11 @@ Hai bản giả lập lấy từ `anyeennnn-code/580vnx` và `anyeennnn-code/880
 - Màn ≥ 1280 px CSS: khung máy tính bên phải (`calc/side.js`, iframe riêng `#calcSideFrame`, rộng `clamp(340, 0,49 × chiều cao khung + 24, 460)` px); màn hẹp hơn: chuyển sang `#may-tinh`, dải `#emuTask`, nút Quay lại (`PHS.back`).
 - `CALC_EMU.ask(khung)`, `CALC_EMU.hl(phím, khung)` nhận khung làm tham số (mặc định `#emuFrame`).
 - Trình tự phím đã thử trên cả hai bản giả lập (kiểm thử `tests/t_lienket.js` nhập bằng bấm phím thật rồi đọc lại qua cổng).
+
+## Phiên bản 135 (27/12/2026)
+
+- Giá trị gửi đi làm tròn 10 chữ số có nghĩa như trên màn hình máy (`lcd` trong `calc/link.js`).
+- Sau CALC, cổng trả `expr: null`, chỉ có `text`: `EMU_LINK.fromText` đọc lại biểu thức. Phân số viết đứng, phép ÷ đứng trước phép nhân ngầm, Ans, kí hiệu lạ thì bỏ qua, chỉ gửi giá trị.
+- Máy đang báo lỗi: `why: 'error'`. Máy ở SOLVE hoặc đang nhập giá trị CALC (`unsupported` trong Tính toán): `why: 'solve'`. Muốn gửi được SOLVE thì hai repo giả lập phải xuất phương trình và nghiệm.
+- Tin `{toanpad:'stat'}` có thêm `src` (nơi gửi); thẻ Thống kê ghi “Số liệu nhận từ …” và nhớ khi tải lại trang.
+- Cách sửa lỗi thao tác: `EMU_FIX.explain(data, {t, lcd})`; kết quả có `hand: true` khi có bước người học phải tự làm, lúc đó `keys` dừng ngay trước bước ấy.

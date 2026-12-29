@@ -14,9 +14,9 @@ LABFLOW.rules('ly',[
 const rowsOf=(s,k)=>window.NOTEBOOK?NOTEBOOK.state(s,k).rows:[];
 LABFLOW.flow('ly',{
  'Đo gia tốc rơi tự do':{steps:[
-  {id:'set',l:'Đặt khoảng cách h giữa hai cổng quang điện',check:(s,j,c)=>c.ev('prop',e=>/^h/.test(e.key))||c.ev('btn',e=>e.id==='frGo')},
+  {id:'set',l:'Đặt khoảng cách h từ điểm thả bi đến cổng quang điện 2 (thông số {Cổng 2 cách điểm thả})',check:(s,j,c)=>c.ev('prop',e=>e.key==='h2')||c.ev('btn',e=>e.id==='frGo')},
   {id:'go',l:'Thả bi, đọc thời gian trên đồng hồ đo thời gian',after:['set'],check:(s,j,c)=>c.ev('btn',e=>e.id==='frGo')},
-  {id:'rec',l:'Ghi h, t vào sổ ở ít nhất 5 khoảng cách khác nhau',after:['go'],check:s=>new Set(rowsOf(s,'co_fr').map(r=>r.h)).size>=5},
+  {id:'rec',l:'Ghi h, t (đến cổng 2) vào sổ ở ít nhất 5 giá trị h khác nhau',after:['go'],check:s=>new Set(rowsOf(s,'co_fr').map(r=>r.h)).size>=5},
   {id:'ans',l:'Vẽ h theo t², khớp đường thẳng, tính g và nhập kết quả',after:['rec'],check:(s,j,c)=>c.ans()}],
   answer:{l:'Gia tốc rơi tự do g',u:'m/s²',dec:2,val:()=>9.8,tol:()=>0.03}},
  'Đo khối lượng riêng bằng cân và bình chia độ':{steps:[

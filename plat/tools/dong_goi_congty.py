@@ -24,7 +24,7 @@ open(goc + '/nginx/eduhub.conf', 'w', encoding='utf-8').write(conf)
 shutil.copy2('dich/congty/kiem_tra.sh', goc)
 open(goc + '/HUONG-DAN.md', 'w', encoding='utf-8').write(open('dich/congty/HUONG-DAN.md', encoding='utf-8').read().replace('@TEN@', ten))
 for f in ('../docs/gop-y/SPEC-QUAN-TRI-MAY-CHU.md', '../supabase/functions/feedback/logic.js', '../supabase/functions/feedback/index.ts',
-          '../supabase/migrations/20261209000001_gop_y.sql', '../supabase/migrations/20261222000001_gop_y_han_muc_chung.sql'):
+          '../supabase/migrations/20261209085425_gop_y.sql', '../supabase/migrations/20261223025730_gop_y_han_muc_chung.sql'):
     shutil.copy2(f, goc + '/may-chu-gop-y')
 open(goc + '/PHIEN-BAN.txt', 'w', encoding='utf-8').write('\n'.join([
     'BITEX EduHub – ' + ten, 'Phiên bản trang: ' + cfg['version'], 'Commit: ' + commit, 'Ngày commit: ' + ngay,

@@ -34,7 +34,7 @@ Nguyên tắc giữ nguyên:
 
 ### 2. Mô phỏng → ToánPad (cờ `mophong_toanpad`)
 - **Hợp đồng**: trường `toanpad(p, recs, lv)` trả về mảng tin nhắn ToánPad hoặc `null`.
-  - Khung `MPS2` hiện nút xanh lá `.btn.go` “Mở trong ToánPad” cạnh `#mp2NM` khi `FL().mophong_toanpad`, có `window.TOANPAD`, hàm trả về khác `null`, và mức lớp không phải THCS định tính.
+  - Khung `MPS2` hiện nút xanh lá `.btn.go` “Xem đồ thị” cạnh `#mp2NM` khi `FL().mophong_toanpad`, có `window.TOANPAD`, hàm trả về khác `null`, và mức lớp không phải THCS định tính.
   - Bấm nút: `PHS.back.set('mo-phong', tên mục)`, rồi lần lượt `toToanPad(m)`.
   - Tận dụng cách vẽ nút `#mp2Link` có sẵn (`shell.js:56,84`).
 - **Mục Toán** (`sims_toan.js`): gửi `{toanpad:'graph', expr:'… | a<x<b'}` theo tham số đang chọn. Gồm các mục sau:
@@ -56,7 +56,7 @@ Nguyên tắc giữ nguyên:
 - **Hợp đồng**: trường `casio(p, recs, lv)` trả về một nhiệm vụ máy tính hoặc `null`. Có hai dạng:
   - Thống kê: `{kind:'stat', title, cols:[nhãn x, nhãn y], rows:[[x,y]], reg:'linear'|'quad'|'log'|'exp-e'|'exp-ab'|'power'|'inverse'|'1var', ask:'câu hỏi ý nghĩa'}`. Kiểu hồi quy lấy theo `STATISTICS_TYPES` của bản giả lập; giới hạn 80 dòng hai biến.
   - Bảng giá trị (mục Toán): `{kind:'table', f, start, end, step}`.
-- Nút “Xử lí trên máy tính CASIO” chỉ hiện khi cờ bật và có `window.CALC_EMU`. Bấm nút thì `CALC_EMU.task(nhiệm vụ, {from:'mo-phong'|'thi-nghiem', label})`, đi theo hai đường:
+- Nút “Xử lí số liệu” chỉ hiện khi cờ bật và có `window.CALC_EMU`. Bấm nút thì `CALC_EMU.task(nhiệm vụ, {from:'mo-phong'|'thi-nghiem', label})`, đi theo hai đường:
   - **Màn ≥ 1280 px CSS: mở khung bên phải** (mục 3b). Không rời bài; bảng số liệu là bảng sẵn có của Mô phỏng (vùng 5) hoặc của sổ thí nghiệm, dòng cần nhập được tô sáng.
   - **Màn hẹp hơn:** `PHS.back.set(...)`, chuyển `#may-tinh`. Phân hệ Giả lập hiện dải nhiệm vụ có bảng số liệu.
 - **Lõi nhiệm vụ** (`calc/task.js` mới, mở `CALC_EMU.task`, `CALC_EMU.taskClose`; phần so sánh, hồi quy là hàm thuần dùng chung cho cả hai đường):
@@ -93,8 +93,8 @@ Nguyên tắc giữ nguyên:
 
 ### 4. Thí nghiệm ảo → ToánPad và Giả lập (`labcore/notebook.js`, cờ `thinghiem_casio` + cờ mới `thinghiem_toanpad`)
 - Chỗ giữ chỗ ở `:53` thành hai nút `data-keep`, dùng được cả sau khi kết thúc:
-  - **“Mở trong ToánPad”**: `stat kind:'two'` theo trục đang chọn `ax.x`, `ax.y`, lấy từ `NOTEBOOK.rows` (gồm cột tính), kèm `lab` từ nhãn và đơn vị của cột. Bảng chỉ có một cột số liệu thì gửi `kind:'one'`.
-  - **“Xử lí trên máy tính CASIO”**: nhiệm vụ `stat` như mục 3. Kiểu hồi quy mặc định `linear` (vùng khớp đường thẳng của sổ).
+  - **“Xem đồ thị”**: `stat kind:'two'` theo trục đang chọn `ax.x`, `ax.y`, lấy từ `NOTEBOOK.rows` (gồm cột tính), kèm `lab` từ nhãn và đơn vị của cột. Bảng chỉ có một cột số liệu thì gửi `kind:'one'`.
+  - **“Xử lí số liệu”**: nhiệm vụ `stat` như mục 3. Kiểu hồi quy mặc định `linear` (vùng khớp đường thẳng của sổ).
 - Cả hai nút chỉ có số đo học sinh đã ghi, không có đường lí thuyết. Ẩn ở mức `k6` (KHTN 6 chưa xử lí thống kê). Cần ≥ 2 dòng.
 - Cờ mới `thinghiem_toanpad` thêm vào `PHS_FLAGS` để bật / tắt riêng hai hướng.
 - `PHS.back.set('thi-nghiem', tên bài)`.

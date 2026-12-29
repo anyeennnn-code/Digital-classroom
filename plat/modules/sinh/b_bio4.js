@@ -34,6 +34,9 @@ Object.assign(T,{
    c.restore(); c.strokeStyle='#2A3341'; c.lineWidth=10; c.beginPath(); c.arc(0,0,R+5,0,7); c.stroke();
    if(!o.icon){ c.fillStyle=css('--muted'); c.font='12px '+css('--f-body'); c.textAlign='center'; c.fillText(LEAF[o.p.leaf][0]+' · '+(o.p.side==='up'?'mặt trên':'mặt dưới')+' · '+o.p.obj+'×',0,R+28); } }}
 });
+/* nhận xét ở khung kết quả bài Đo cường độ thoát hơi nước: đúng điều kiện, loại lá và mặt lá đang chọn */
+window.STOMATA=o=>{ const t=x=>I18N.t(x), L=LEAF[o.p.leaf], up=o.p.side==='up', a=up?L[1]:L[2], b=up?L[2]:L[1];
+  return '<h3>'+esc(t('Khí khổng')+' – '+t(L[0])+', '+t(up?'mặt trên':'mặt dưới'))+'</h3><p class="hint">'+esc(t(COND[o.p.cond][0]))+': '+esc(t({light:'tế bào hạt đậu trương nước, thành mỏng phía ngoài giãn nhiều hơn nên khí khổng mở.',dark:'tế bào hạt đậu mất nước nên khí khổng đóng, cây thoát hơi nước ít.',salt:'dung dịch ưu trương làm tế bào hạt đậu mất nước nên khí khổng đóng.'}[o.p.cond]))+' '+esc(t(a===0?'Mặt lá này không có khí khổng.':a>b?'Mặt lá này có nhiều khí khổng hơn mặt kia.':'Mặt lá này có ít khí khổng hơn mặt kia.'))+'</p>'; };
 H.kk={own:true,tip:'Đổi loại lá, mặt biểu bì, điều kiện và vật kính ở khung Thuộc tính; đếm khí khổng rồi bấm Ghi số đo.',
  panel(s,el,light){ if(light) return; const L=its(s,'kk','stoma'); if(!L.length){ el.innerHTML='<h3>Khí khổng</h3><p class="hint">Mở mẫu “Quan sát khí khổng”.</p>'; return; }
   const o=L[0], n=count(o), A=area(o.p.obj), rows=s.x.rows_kk||[];

@@ -20,6 +20,7 @@
     "tests": [
         "tests/t_calc_emu.js",
         "tests/t_calc_moi.js",
+        "tests/t_calc_sua.js",
         "tests/t_calc_link.mjs",
         "tests/t_calc_link.js",
         "tests/t_calc_fix.mjs",
