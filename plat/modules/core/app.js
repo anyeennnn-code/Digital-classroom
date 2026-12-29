@@ -21,8 +21,9 @@ const PHS=(function(){ const E={}, seen={};
 /* ----- điều hướng theo #hash ----- */
 /* cờ liên kết sang ToánPad, Giả lập máy tính (phiên bản 111, docs/lien-ket/SPEC.md F1): tắt cờ thì không có nút, chữ, khung, tin nhắn nào của liên kết đó.
    giao_dien_moi (docs/giao-dien/SPEC-GIAO-DIEN-MOI.md mục 9.3): giao diện mới, mặc định tắt; bật thì <html> có lớp gdm và khung ToánPad nạp TPSRC có #gdm.
+   mophong_tach_lop (docs/mo-phong/SPEC-TACH-LOP.md mục 8): Mô phỏng tách bài theo lớp, 132 bài, bật mặc định từ phiên bản 141; có sự cố thì đổi thành false ở dòng dưới, trang trở lại 91 bài.
    Đặt window.PHS_FLAGS trước khi trang nạp để ghi đè từng cờ. */
-const PHS_FLAGS=window.PHS_FLAGS=Object.assign({mophong_casio:true,mophong_toanpad:true,thinghiem_casio:true,thinghiem_toanpad:true,stem_toanpad:true},window.PHS_FLAGS||{});
+const PHS_FLAGS=window.PHS_FLAGS=Object.assign({mophong_casio:true,mophong_toanpad:true,thinghiem_casio:true,thinghiem_toanpad:true,stem_toanpad:true,mophong_tach_lop:true},window.PHS_FLAGS||{});
 const TPSRC='toanpad.html'+(PHS_FLAGS.giao_dien_moi?'#gdm':'');
 const VIEWS=['notemath','soan-de','mo-phong','phan-tu','thi-nghiem','stem','toan','video','may-tinh','phieu'], ONSHOW={}, ONHIDE={};
 let curView='';
@@ -36,12 +37,12 @@ function route(){ let h=(location.hash||'').slice(1).split('/')[0]; /* phần sa
 window.addEventListener('hashchange',route);
 
 /* ----- nút “Quay lại” sau khi một phân hệ gửi số liệu sang ToánPad / Giả lập máy tính (docs/lien-ket/SPEC.md F2).
-   PHS.back.set(hash, nhãn) trước khi chuyển trang; đầu phân hệ đích có nút “← Quay lại: nhãn”, bấm thì về rồi xóa. ----- */
+   PHS.back.set(hash, nhãn, chỉ hiện ở các phân hệ này?) trước khi chuyển trang; đầu phân hệ đích có nút “← Quay lại: nhãn”, bấm thì về rồi xóa. ----- */
 const BACK_TO=['toan','may-tinh'];
 PHS.back=(function(){ let cur=store.get('back',null);
-  return { set(hash,label){ cur={hash:String(hash),label:String(label||'')}; store.set('back',cur); if(curView&&BACK_TO.indexOf(curView)>=0) backBtn(curView); },
+  return { set(hash,label,o){ cur={hash:String(hash),label:String(label||'')}; if(o) cur.o=o; store.set('back',cur); if(curView&&(o||BACK_TO).indexOf(curView)>=0) backBtn(curView); },
     get:()=>cur, clear(){ cur=null; store.set('back',null); $$('.vhead .phs-back').forEach(b=>b.remove()); } }; })();
-function backBtn(view){ $$('.vhead .phs-back').forEach(b=>b.remove()); const b=PHS.back.get(); if(BACK_TO.indexOf(view)<0||!b||b.hash.split('/')[0]===view) return;
+function backBtn(view){ $$('.vhead .phs-back').forEach(b=>b.remove()); const b=PHS.back.get(); if(!b||(b.o||BACK_TO).indexOf(view)<0||b.hash.split('/')[0]===view) return;
   const hd=$('#v-'+view+' .vhead'); if(!hd) return; const T=s=>window.I18N?I18N.t(s):s;
   const btn=document.createElement('button'); btn.type='button'; btn.className='btn phs-back'; btn.textContent='← '+T('Quay lại')+': '+T(b.label);
   btn.title=T('Quay lại bài đang làm'); btn.onclick=()=>{ const to=b.hash; PHS.back.clear(); location.hash=to; }; hd.appendChild(btn); }

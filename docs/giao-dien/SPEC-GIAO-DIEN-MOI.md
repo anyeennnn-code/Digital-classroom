@@ -252,13 +252,13 @@ Trong từng phân hệ vẫn là thanh dọc như mục 5; thanh ngang chỉ c�
 | HM-04 | Tính toán | **ToánPad** | Đồ thị, hình học, Oxyz, thống kê và tài chính.<br>*8 nhóm công cụ Toán* | Tính toán, vẽ đồ thị và dựng hình để khám phá, kiểm tra lại kết quả. | • Đồ thị hàm số, hình học phẳng, trục số, dãy số<br>• Hình không gian, tọa độ Oxyz, khối tròn xoay<br>• Thống kê, hồi quy và toán tài chính<br>• Chuyển hình sang NoteMath và Soạn đề |
 | HM-05 | Tính toán | **Giả lập máy tính** | Thao tác phím quen thuộc và đầy đủ các tính năng.<br>*fx-580VN X, fx-880BTG PLUS* | Hướng dẫn và luyện kĩ năng sử dụng máy tính cầm tay ngay trên màn hình. | • Hai mẫu máy fx-580VN X và fx-880BTG PLUS<br>• Giải thích nguyên nhân lỗi, chỉ phím cần bấm<br>• Chuyển bảng số liệu, phương trình sang ToánPad |
 | HM-06 | Thí nghiệm | **Thí nghiệm ảo** | Thực hành Vật lí, Hóa học, Sinh học với dụng cụ đo.<br>*126 bài thí nghiệm* | Chuẩn bị trước buổi thực hành, hoặc thực hiện thí nghiệm khi chưa đủ điều kiện thiết bị. | • Dụng cụ có giới hạn đo, độ chia nhỏ nhất và sai số<br>• Sổ thí nghiệm, đồ thị và các bước thực hiện<br>• Cảnh báo khi thao tác không an toàn<br>• Tự thiết kế thí nghiệm trên bàn trống |
-| HM-07 | Thí nghiệm | **Thí nghiệm STEM** | Thiết kế, chạy thử và cải tiến sản phẩm.<br>*52 đề tài THCS, THPT* | Trải nghiệm quy trình thiết kế kĩ thuật và đánh giá sản phẩm theo tiêu chí Đạt, Chưa đạt. | • Đề tài riêng cho THCS và THPT<br>• Thiết bị theo Thông tư 86/2026/TT-BGDĐT<br>• Bản vẽ kĩ thuật của sản phẩm<br>• Kế hoạch bài dạy tải về dạng Word |
-| HM-08 | Mô phỏng | **Mô phỏng** | Khảo sát hiện tượng Toán, Lí, Hóa, Sinh.<br>*91 mô phỏng* | Quan sát hiện tượng khó thấy trong lớp học và rút ra mối liên hệ giữa các đại lượng. | • Thay đổi tham số, hình và đồ thị cập nhật ngay<br>• Dự đoán trước, quan sát và đối chiếu sau<br>• Ghi, quét tham số và sao chép bảng số liệu<br>• Giải thích riêng theo từng mức lớp |
+| HM-07 | Thí nghiệm | **Thí nghiệm STEM** | Thiết kế, chạy thử và cải tiến sản phẩm.<br>*52 đề tài THCS, THPT* | Trải nghiệm quy trình thiết kế kĩ thuật và đánh giá sản phẩm theo tiêu chí Đạt, Chưa đạt. | • Đề tài riêng cho THCS và THPT<br>• Chỉnh thông số và xem kết quả ngay<br>• Tự lắp thí nghiệm mới từ kho thiết bị<br>• Bản vẽ kĩ thuật của sản phẩm |
+| HM-08 | Mô phỏng | **Mô phỏng** | Khảo sát hiện tượng Toán, Lí, Hóa, Sinh.<br>*132 mô phỏng* | Quan sát hiện tượng khó thấy trong lớp học và rút ra mối liên hệ giữa các đại lượng. | • Thay đổi tham số, hình và đồ thị cập nhật ngay<br>• Dự đoán trước, quan sát và đối chiếu sau<br>• Ghi, quét tham số và sao chép bảng số liệu<br>• Giải thích riêng theo từng mức lớp |
 | HM-09 | Mô phỏng | **Cấu trúc phân tử** | Quan sát, dựng và đo phân tử trong không gian 3D.<br>*55 phân tử* | Liên hệ công thức hóa học với liên kết và hình dạng không gian của phân tử. | • Đo độ dài liên kết và góc liên kết<br>• Dựng phân tử, kiểm tra hóa trị<br>• VSEPR, lai hóa, đồng phân cis – trans<br>• Tinh thể NaCl, kim loại và phức chất |
 
 - Mặt trước: hình 4 : 3, tên, mô tả, dòng nhấn mạnh; bấm vào thẻ thì mở phân hệ. Nút **Thông tin** màu cam (#FFA040 – #FB8500, chữ #2A1500) ở góc phải bên dưới.
 - Mặt sau: nền xanh đậm, nút Mở phân hệ và Quay lại. Mỗi lúc chỉ một thẻ lật; Esc lật về; mặt đang khuất không nhận con trỏ bàn phím.
-- Các số 126, 52, 91, 55 đếm từ dữ liệu, không gõ tay (Thí nghiệm ảo: 131 bài đến ngày 28/12/2026, bỏ 11 bài ngoài yêu cầu cần đạt; ngày 29/12/2026 tách 6 bài theo lớp).
+- Các số 126, 52, 132, 55 đếm từ dữ liệu, không gõ tay (Mô phỏng: 132 bài từ phiên bản 141; Thí nghiệm ảo: 131 bài đến ngày 28/12/2026, bỏ 11 bài ngoài yêu cầu cần đạt; ngày 29/12/2026 tách 6 bài theo lớp).
 
 ### 5b.4. Phần mở đầu
 
@@ -389,6 +389,8 @@ Những chỗ này đổi số liệu nên phải sửa kèm kiểm thử của 
 
 Dùng chung bàn, kho, thẻ 3D với Thí nghiệm ảo; không khóa lắp ráp. 52 bài (THCS 24, THPT 28), 66 thiết bị, 4 nhóm bàn, 3 dự án mẫu.
 
+> **Từ phiên bản 140 (duyệt 27/12/2026):** An Yênnn quyết định bỏ Danh mục thiết bị TT86 và Dự án mẫu, nút Tự thiết kế đổi thành **Tự lắp thí nghiệm**, kho xếp theo công dụng; xem `docs/stem/KE-HOACH.md`. Các chỗ nói về hai mục này bên dưới chỉ để tra cứu.
+
 ### 7.1. Màn hình đầu
 
 Thanh tiêu đề có hàng thẻ ba mục: **Xưởng thiết kế** · **Danh mục thiết bị TT86** · **Dự án mẫu**, bên phải là nút **Tự thiết kế**.
@@ -474,14 +476,14 @@ Ba phông của sổ (Playpen Sans, Playwrite VN, IBM Plex Sans) lưu cùng tran
 
 Ràng buộc: tệp PDF và Word xuất ra phải giống bản trước khi đổi giao diện.
 
-### 8.3. Mô phỏng (91 mục)
+### 8.3. Mô phỏng (132 bài khi tách theo lớp, 91 mục khi chưa tách)
 
 ![Danh mục Mô phỏng](ban-chot/anh/09-mo-phong-danh-muc.webp)
 ![Trong một mục](ban-chot/anh/10-mo-phong.webp)
 
 | Vùng / tính năng | Thiết kế đã chốt |
 |---|---|
-| Màn hình đầu | Thanh lọc Tìm mô phỏng, Môn (Vật lí, Hóa học, Sinh học, Toán), Lớp, Chủ đề; 91 thẻ TP9 có hình, xếp theo chủ đề, nhãn “Mở rộng”; nhóm “Mô phỏng đã lưu trên máy này” ở đầu. KHTN chọn bằng Lớp 6 – 9 |
+| Màn hình đầu | Thanh lọc Tìm mô phỏng, Môn (Khoa học tự nhiên, Vật lí, Hóa học, Sinh học, Toán), Lớp, Chủ đề; 132 thẻ TP9 có hình, xếp theo chủ đề, nhãn “Mở rộng”; nhóm “Mô phỏng đã lưu trên máy này” ở đầu. Chọn môn KHTN hoặc Lớp 6 – 9 đều được |
 | Trong mục | Không còn cột danh mục; nút Thoát đỏ về danh mục |
 | Quan sát – Giải thích – Vận dụng | Ở giữa thanh tiêu đề, có số bước, bấm chuyển được |
 | Lưu cấu hình, Chụp vào NoteMath, Mở trong Cấu trúc phân tử | Bên phải thanh tiêu đề |

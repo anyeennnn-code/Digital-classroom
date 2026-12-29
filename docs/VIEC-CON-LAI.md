@@ -27,13 +27,14 @@ Cập nhật ngày 01/12/2026, sau phiên bản 110 (tắt Phiếu học tập),
 | Q | Góp ý: chưa tự gửi cảnh báo khi chạm 80 %, 100 % hạn mức (F13); lượt gọi thẳng Supabase không qua Firewall của Vercel (G4.3) | Thấp (sắp chuyển máy chủ công ty) | Trung bình | Đưa vào phần việc của máy chủ công ty |
 | S | Mô phỏng: 59 mục chưa có tình huống Vận dụng (nút 3 đang ẩn) | Trung bình | Cao (nội dung cần duyệt) | An Yênnn sẽ chỉnh sau (27/12/2026), chưa làm; `docs/mo-phong/TIEN-DO.md`, mục Phiên bản 136 |
 | R | Giao diện mới cho toàn hệ thống (`docs/giao-dien/SPEC-GIAO-DIEN-MOI.md`, An Yênnn chốt bản mẫu 24/12/2026; mã bản mẫu ở `docs/giao-dien/ban-chot/`) | Cao | Cao (7 đợt) | 25/12/2026: đã chốt giao diện Trang chủ và mọi phân hệ; đã quyết định M1 – M14; chỉ còn chờ lệnh bắt đầu đợt 1. Tiến độ từng việc: `docs/giao-dien/ROADMAP.md` |
+| S | Thí nghiệm STEM theo phương án mới: đợt 2, kiến thức – yêu cầu cần đạt – mở rộng, cách chấm, tiếng Anh đã làm trên nhánh, chờ An Yênnn duyệt bản xem trước rồi phát hành (`docs/stem/ROADMAP.md`); đợt 3 (Tự lắp, `docs/stem/KE-HOACH.md`); L24 chờ văn bản quy chuẩn nước sạch mới | Cao | Cao |
 
 Không còn cần làm vì đã tắt Phiếu học tập (phiên bản 110): 3.3 (phát đề cho lớp thật), 4.3 (đáp án trong dữ liệu phiếu), nộp bài qua `submissions` (`QUY-TRINH-AN-TOAN-BAO-CAO.md` mục 9).
 
 ## Thí nghiệm ảo: việc còn lại sau phiên bản 138 (27/12/2026)
 
 - Đã sửa 21 lỗi của bảng kiểm tra quy trình (27/12/2026). Trang “Góp ý thêm” cũng đã làm; ba nhãn còn chờ đã sửa ngày 28/12/2026 theo văn bản chương trình (`References/`): Mạch RLC thuộc Chuyên đề 12.1 Dòng điện xoay chiều, hai bài PCR thuộc Chuyên đề 12.1 Sinh học phân tử.
-- Đối chiếu nhãn và yêu cầu cần đạt của 131 bài với `References/` (28/12/2026): **xong**, An Yênnn đã duyệt; sửa 39 bài, bỏ 11 bài không có trong yêu cầu cần đạt, còn 120 bài. Tách 6 bài theo lớp, thêm môn KHTN (29/12/2026): **xong**, 126 bài, chờ phát hành; khi đó chụp lại `docs/huong-dan/img/05-thi-nghiem.jpg` và tạo lại tệp PDF hướng dẫn. Chưa đối chiếu STEM, Mô phỏng, Cấu trúc phân tử.
+- Đối chiếu nhãn và yêu cầu cần đạt của 131 bài với `References/` (28/12/2026): **xong**, An Yênnn đã duyệt; sửa 39 bài, bỏ 11 bài không có trong yêu cầu cần đạt, còn 120 bài. Tách 6 bài theo lớp, thêm môn KHTN (29/12/2026): **xong**, 126 bài, phiên bản 143; đã chụp lại ảnh danh mục, còn phải tạo lại tệp PDF hướng dẫn (đang ghi 120 bài). Chưa đối chiếu STEM, Mô phỏng, Cấu trúc phân tử.
 - Chờ An Yênnn quyết định nút “Kết thúc và xem đáp án”: giữ, bỏ hẳn, hay chỉ giữ ở bài có đáp án.
 - Lỗi của đợt kiểm tra 26/12/2026 chưa sửa. Mức Cao: L01 máy tính bảng để dọc (768 – 834 px) bàn chỉ còn khoảng 214 px và nằm cuối trang; L02 bấm lại thẻ của bài đang làm thì mất số đo; L03 phím Delete xóa thiết bị khi bàn đang bị che; L04 chỉ giữ 40 bài lưu gần nhất mà không báo; L07 “Mở lại” từ NoteMath ghi sai môn. L16 – L18, L24 thuộc Kịch bản, Báo cáo nên không còn.
 
@@ -90,7 +91,8 @@ Phiên bản 135 đã sửa L01, L02, L03, L06, L09 – L15, L23 và phần cầ
 | # | Việc | Ưu tiên |
 |---|---|---|
 | 5.3 | PDF chữ thật: chép chữ trong công thức còn bị tách (“x 2”, “vớ i”); chữ thường chép đủ | Thấp |
-| 5.4 | Tiếng Anh: **đã làm phiên bản 116** (module `dich_en`, `I18N.addP`, `tests/t_en_quet.js`); còn chữ vẽ trên canvas bàn thí nghiệm (quét DOM không thấy) | Thấp |
+| 5.4 | Tiếng Anh: **đã làm phiên bản 116** (module `dich_en`, `I18N.addP`, `tests/t_en_quet.js`); còn chữ vẽ trên canvas bàn thí nghiệm (quét DOM không thấy). Quét lại 29/12/2026: còn 142 câu tiếng Việt (Thí nghiệm ảo 127, phần lớn là nhãn nút Giảm, Tăng cho trình đọc màn hình; NoteMath và khung chung 9, STEM 5, ToánPad 1); Mô phỏng 0 | Thấp |
+| 5.5 | ToánPad: `lim(e^x; x; -inf)` ra đúng 0 nhưng còn ghi “Giá trị ước lượng bằng phương pháp số” (`t_toanpad_loi` T11 hỏng, có từ trước phiên bản 141) | Thấp |
 
 ## 6. ToánPad – Hình không gian: mặt cong và khối theo thiết diện (giáo viên duyệt 18/11/2026, làm lần lượt, xuất bản sau mỗi bước để giáo viên xem)
 

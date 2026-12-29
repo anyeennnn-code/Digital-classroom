@@ -18,11 +18,12 @@ Nền tảng học tập cho giáo viên, học sinh Việt Nam theo Chương tr
 | Bản web, Supabase, video | `docs/trien-khai-web/KE-HOACH.md`, `docs/trien-khai-web/QUAN-LY-VIDEO.md` |
 | Góp ý | `docs/gop-y/SPEC-GOP-Y.md`, `docs/gop-y/SPEC-QUAN-TRI-MAY-CHU.md` |
 | Thí nghiệm ảo, STEM | `docs/thi-nghiem/` (đo lường, quy trình – an toàn, thông số thiết bị, quy chuẩn hình) |
-| Mô phỏng | `docs/mo-phong/DAC-TA.md`, `docs/mo-phong/TIEN-DO.md` |
+| Thí nghiệm STEM: kiến thức, yêu cầu cần đạt, mức chấm, bảng việc | `docs/stem/SPEC-MON-LOP-MO-RONG.md`, `docs/stem/ROADMAP.md` |
+| Mô phỏng | `docs/mo-phong/DAC-TA.md`, `docs/mo-phong/TIEN-DO.md`; tách bài theo lớp: `docs/mo-phong/SPEC-TACH-LOP.md`, `docs/mo-phong/ROADMAP.md` |
 | Soạn đề · Cấu trúc phân tử · NoteMath | `docs/soan-de/DAC-TA.md` · `docs/phan-tu/DAC-TA.md` · `plat/modules/notemath/LO_TRINH.md` |
 | Liên kết giữa phân hệ, cổng máy tính | `docs/lien-ket/SPEC.md`, `docs/may-tinh/LIEN-KET-TOANPAD.md`, `docs/may-tinh/CONG-XUAT-DU-LIEU.md` |
 | Vẽ 3D | `docs/ve-3d/SPEC.md` |
-| Nhãn lớp, yêu cầu cần đạt | `References/` (văn bản chương trình) |
+| Nhãn lớp, yêu cầu cần đạt | `References/` (văn bản chương trình; PDF là bản chuẩn, tệp `.md` có chỗ chen chữ, vỡ công thức) |
 
 ## 2. Bản chính và phát hành
 
@@ -70,7 +71,7 @@ Chi tiết tệp, đối tượng `window.…`, khóa lưu của từng module: 
 | `dich_en` | Bản dịch tiếng Anh bổ sung cho mọi phân hệ |
 | `labcore` | Bàn thí nghiệm dùng chung: `LabCore` (trạng thái, không chạm DOM) · `LabView` (vẽ, kéo thả) · `LabShell` (khung, nút), ghép thành `BENCH`; đo lường `MEAS`, sổ `NOTEBOOK`, quy trình `LABFLOW`, vẽ `ART`, `V3`, kho `KHO` |
 | `thinghiem` + `ly`, `hoa`, `sinh` | Thí nghiệm ảo và nội dung từng môn |
-| `stem` | Thí nghiệm STEM theo Thông tư 86/2026; chạy được khi không có `thinghiem` |
+| `stem` | Thí nghiệm STEM: 52 thí nghiệm dựng sẵn, Tự lắp thí nghiệm; chạy được khi không có `thinghiem` |
 | `mophonghientuong` | Phân hệ Mô phỏng: khung `MPS2`, danh mục `MP_CAT` |
 | `mophong`, `toan` | 8 mô phỏng hoàn chỉnh `LAB`, bàn Toán: phần cũ, nội dung đã có ở phân hệ Mô phỏng |
 | `phantu` | Cấu trúc phân tử |
@@ -115,7 +116,8 @@ Chi tiết tệp, đối tượng `window.…`, khóa lưu của từng module: 
 - Thí nghiệm ảo: **không thêm bài mà chương trình không nêu trong yêu cầu cần đạt**. Không có dụng cụ thì không có số; chưa kết thúc bài thì không hiện đáp án, giá trị tham khảo; số đo đi qua `MEAS`.
 - Thêm bài thí nghiệm: thêm mục cùng tên vào `yc.js`, `quy_trinh.js`, `en.js` và ảnh thẻ của môn. “Kết quả cần ghi nhận” nêu đại lượng, đơn vị, chỗ đọc, không nêu giá trị đáp án.
 - Đổi tên bài thí nghiệm: thêm một dòng vào `TEN_CU` trong `labcore/lab_core.js`, đổi khóa ở `yc.js`, `quy_trinh.js`, `en.js` và `thinghiem/anh-thi-nghiem/anh.js`.
-- Thêm bài STEM: ghi cấp `'thcs'` hoặc `'thpt'` (hai bộ bài riêng), thêm vào `stem/yc.js`, `stem/phan_loai.js`. Câu Mục đích sửa thì sửa cả bảng duyệt trong `docs/thi-nghiem/`.
+- Thêm bài STEM: ghi cấp `'thcs'` hoặc `'thpt'` (hai bộ bài riêng), thêm vào `stem/yc.js`, `stem/phan_loai.js`, `stem/muc_dich.js`, `stem/thu.js`, `stem/an_toan.js`, bản dịch vào `stem/en_bai.js`; thiết bị mới thêm vào `KHOX` (b_stem.js). Câu Mục đích sửa thì sửa cả bảng duyệt trong `docs/thi-nghiem/`.
+- Mô phỏng: câu yêu cầu cần đạt, nhãn lớp chỉ ở `mophonghientuong/yc_ct.js`, sửa thì sửa cả `en_yc.js`, đặc tả, bảng Excel; chữ của bài tách theo lớp ở `tach_noi_dung.js`, sửa thì sửa cả mục 5 của đặc tả và `en_tach.js`. Công tắc `PHS_FLAGS.mophong_tach_lop` ở `core/app.js` mặc định bật; tắt thì trở lại danh mục chưa tách.
 - Thêm mô phỏng: mục trong `catalog.js`, `MPS2.reg` cùng `id`, bản dịch, ít nhất 5 giá trị tính tay trong kiểm thử. Tên mục không trùng tên bài Thí nghiệm ảo.
 - Kết quả có đánh giá phải có khối “Đạt / Chưa đạt” kèm giải thích. Một số bài STEM cố ý “Chưa đạt” để học sinh cải tiến, không sửa thành “Đạt”.
 
@@ -128,8 +130,8 @@ Không làm ngược các điều này khi chưa có quyết định mới.
 - Bàn Toán không làm Oxyz và ô gõ hàm số riêng; dẫn sang ToánPad.
 - Thí nghiệm ảo: bộ lọc có môn KHTN (lớp 6 – 9), bài thuộc cả hai cấp hiện ở cả hai môn; bài lớp dưới tách riêng thì chỉ hiện đại lượng của lớp đó (thiết bị mang `p.lop`), không gộp lại với bài lớp trên.
 - Thí nghiệm ảo: không có nút Trình diễn, Kịch bản, Báo cáo, Xóa bàn; dây nối là đoạn thẳng hoặc gấp khúc vuông góc; bài dựng sẵn khóa lắp ráp, muốn thêm thiết bị thì bấm Lắp thêm.
-- STEM: bài dựng sẵn cho thêm bớt thiết bị ngay; không có nút Xóa bàn.
-- Mô phỏng: không có khung Nhận định – Bằng chứng – Lập luận, không có nút Toàn màn hình; nguồn yêu cầu cần đạt không ghi số trang.
+- STEM: bài dựng sẵn cho thêm bớt thiết bị ngay; không có nút Xóa bàn, Danh mục thiết bị TT86, Dự án mẫu (mã ở `plat/_luu_tru/stem_tt86_du_an/`). Kiểm tra trước khi chạy chỉ cảnh báo, không chỉ chỗ nối. Các mức chấm đã chốt: spec STEM mục 2.
+- Mô phỏng: không có khung Nhận định – Bằng chứng – Lập luận, không có nút Toàn màn hình; nguồn yêu cầu cần đạt không ghi số trang. Khung yêu cầu cần đạt giữ kiểu riêng, không theo Thí nghiệm ảo, STEM. Bài tách theo lớp không có ô chọn Mức, không có nút dẫn sang bài cùng chủ đề ở lớp khác.
 - Hai nút liên kết ở Mô phỏng và sổ thí nghiệm tên là “Xem đồ thị”, “Xử lí số liệu”.
 - Giả lập máy tính: trang chỉ phím và kiểm tra, **không nhập thay học sinh**; máy không giữ dữ liệu khi tải lại trang; bản giả lập lấy từ hai repo của `anyeennnn-code`, không dùng repo cũ của `bitexedu`.
 - Soạn đề: tải Word mặc định công thức MathType, chọn được Equation.

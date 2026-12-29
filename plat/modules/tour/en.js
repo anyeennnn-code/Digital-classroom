@@ -15,7 +15,7 @@ I18N.add({
 'Thư viện bài':'Lesson library','Bấm một bài để mở ngay; thẻ Thiết bị để tự lắp thí nghiệm.':'Click a lesson to open it; use the Equipment tab to build your own experiment.',
 'Ghi bài':'Take notes','Chụp bàn thí nghiệm và số liệu sang NoteMath.':'Capture the bench and its data into NoteMath.',
 'Chọn THCS hoặc THPT: mỗi cấp có bộ bài riêng.':'Choose Secondary School or High School: each level has its own projects.',
-'Nội dung':'Content','Xưởng thiết kế, Danh mục thiết bị theo Thông tư 86, Dự án mẫu.':'Design workshop, Circular 86 equipment list, sample projects.',
+'Nội dung':'Content',
 'Bài mẫu':'Samples','Chọn bài, chỉnh thông số rồi chạy thử; kết quả Đạt / Chưa đạt hiện bên dưới bàn.':'Pick a sample, adjust the parameters and run it; the Pass / Not yet result appears below the bench.',
 'Hàng thẻ trên cùng: Tính toán, Đồ thị, Hình học, Hình không gian, Trục số, Dãy số, Thống kê, Tài chính.':'Tabs along the top: Calculate, Graphs, Geometry, 3D Geometry, Number line, Sequences, Statistics, Finance.',
 'Gửi sang NoteMath':'Send to NoteMath','Nút màu xanh lá ở cuối hàng thẻ đưa hình đang xem vào trang NoteMath.':'The green button at the end of the tab row puts the current picture onto your NoteMath page.',

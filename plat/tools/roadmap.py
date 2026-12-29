@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
-"""Bảng việc giao diện mới: đọc docs/giao-dien/ROADMAP.md, kiểm tra, ghi phần tổng hợp ở đầu tệp và tạo roadmap.html.
-Chạy: python3 plat/tools/roadmap.py [--kiem]   (--kiem: chỉ kiểm tra, không ghi)"""
+"""Bảng việc: đọc docs/<thư mục>/ROADMAP.md, kiểm tra, ghi phần tổng hợp ở đầu tệp và tạo roadmap.html.
+Chạy: python3 plat/tools/roadmap.py [giao-dien|mo-phong|stem] [--kiem]   (mặc định giao-dien; --kiem: chỉ kiểm tra, không ghi)"""
 import datetime, html, os, re, sys
 
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'docs', 'giao-dien')
+BANG = {'giao-dien': ('Bảng việc: giao diện mới EduHub', 'Theo kế hoạch 7 đợt đã chốt trong SPEC.'),
+        'stem': ('Bảng việc: Thí nghiệm STEM', 'Kiến thức, yêu cầu cần đạt và phần Mở rộng, theo spec An Yênnn duyệt ngày 28/12/2026.'),
+        'mo-phong': ('Bảng việc: tách mô phỏng theo lớp', 'Theo đặc tả SPEC-TACH-LOP.')}
+TEN = next((a for a in sys.argv[1:] if not a.startswith('-')), 'giao-dien')
+if TEN not in BANG:
+    sys.exit('Không có bảng việc ' + TEN + '. Chọn: ' + ', '.join(BANG))
+D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'docs', TEN)
 MD, HT = os.path.join(D, 'ROADMAP.md'), os.path.join(D, 'roadmap.html')
 ST = {'⬜': ('chua', 'Chưa làm'), '🟨': ('dang', 'Đang làm'), '🟩': ('xong', 'Xong'), '🟦': ('thieu', 'Thiếu'), '🟥': ('ket', 'Kẹt')}
 A, B = '<!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->', '<!-- HET-TONG-HOP -->'
@@ -12,9 +18,9 @@ A, B = '<!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa ta
 def read(src):
     phases, err = [], []
     for ln in src.split('\n'):
-        m = re.match(r'## (Đợt (\d+))\. (.+)', ln)
+        m = re.match(r'## ((Đợt|Bước) (\d+))\. (.+)', ln)
         if m:
-            phases.append({'n': m[2], 'name': m[3], 'rows': []})
+            phases.append({'w': m[2], 'n': m[3], 'name': m[4], 'rows': []})
             continue
         if ln.startswith('## '):
             phases.append(None)
@@ -67,7 +73,7 @@ def summary(phases, T, day):
          '- **Chờ An Yênnn:** ' + names(f['ask'], 'không có'),
          '- **AI làm được tiếp ngay:** ' + names(f['next'], 'chưa có, phải chờ việc ở dòng trên'),
          '- 🟥 **Kẹt:** ' + names(f['stuck'], 'không có'), '',
-         '| Đợt | Nội dung | ' + ' | '.join(k + ' ' + v[1] for k, v in ST.items()) + ' | Tiến độ |', '|---|---|' + '--:|' * 5 + '---|']
+         '| %s | Nội dung | ' % phases[0]['w'] + ' | '.join(k + ' ' + v[1] for k, v in ST.items()) + ' | Tiến độ |', '|---|---|' + '--:|' * 5 + '---|']
     for p in phases:
         R = p['rows']
         o.append('| %s | %s | %s | %s |' % (p['n'], p['name'], ' | '.join(str(sum(r['o'] == k for r in R)) for k in ST), ''.join(r['o'] for r in sorted(R, key=lambda r: '🟩🟨🟥🟦⬜'.index(r['o'])))))
@@ -93,7 +99,7 @@ def page(phases, T, day):
         R = p['rows']
         ok = sum(r['o'] == '🟩' for r in R)
         opened = any(r['o'] == '🟨' for r in R) or (not f['now'] and any(r in f['ask'] + f['next'] for r in R))
-        ph += '<details class="dot"%s><summary><h2>Đợt %s. %s</h2><span class="tl">%d / %d xong</span><span class="bar" aria-hidden="true">%s</span></summary><ol>' % (' open' if opened else '', p['n'], html.escape(p['name']), ok, len(R), ''.join('<i class="%s"></i>' % ST[r['o']][0] for r in R))
+        ph += '<details class="dot"%s><summary><h2>%s %s. %s</h2><span class="tl">%d / %d xong</span><span class="bar" aria-hidden="true">%s</span></summary><ol>' % (' open' if opened else '', p['w'], p['n'], html.escape(p['name']), ok, len(R), ''.join('<i class="%s"></i>' % ST[r['o']][0] for r in R))
         for r in R:
             k = ST[r['o']][0]
             wait = [d for d in r['dep'] if T[d]['o'] != '🟩']
@@ -103,13 +109,14 @@ def page(phases, T, day):
             ph += '<li id="v%s" data-s="%s">%s<div><p class="t"><span>%s</span> %s%s</p><p class="x">Xong khi: %s</p>%s<p class="m">%s</p></div></li>' % (r['id'], k, box(r['o']), r['id'], rich(r['l']), '' if k in ('chua', 'xong') else ' <em class="%s">%s</em>' % (k, ST[r['o']][1]), rich(r['done']), '<p class="g">%s</p>' % rich(r['note']) if r['note'] else '', meta)
         ph += '</ol></details>'
     fl = '<button type="button" data-f="" aria-pressed="true">Tất cả <span>%d</span></button>' % f['n'] + ''.join('<button type="button" data-f="%s" aria-pressed="false">%s%s <span>%d</span></button>' % (ST[k][0], box(k), ST[k][1], cnt[k]) for k in ST)
-    V = {'DAY': day, 'PC': round(100 * f['ok'] / f['n']), 'OK': f['ok'], 'N': f['n'], 'NOWC': now, 'NOW': head, 'ASK': li(f['ask'], 'Không có việc nào.'),
+    V = {'TITLE': BANG[TEN][0], 'SUB': BANG[TEN][1], 'DAY': day, 'PC': round(100 * f['ok'] / f['n']), 'OK': f['ok'], 'N': f['n'], 'NOWC': now, 'NOW': head, 'ASK': li(f['ask'], 'Không có việc nào.'),
          'NEXT': li(f['next'], 'Chưa có. Phải chờ việc của An Yênnn.' if f['ask'] else 'Chưa có.'), 'STUCK': li(f['stuck'], 'Không có.'), 'FL': fl, 'PH': ph}
     return re.sub(r'@([A-Z]+)\b', lambda m: str(V[m[1]]), TPL)
 
 
 TPL = '''<!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bảng việc EduHub</title>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>@TITLE</title>
+<meta name="claude:search" content="Bảng việc có ô màu theo trạng thái: trắng chưa làm, vàng đang làm, xanh lá đã xong, xanh dương thiếu, đỏ kẹt. Đầu trang cho biết AI đang làm việc nào, việc nào chờ duyệt; bấm nút để lọc theo trạng thái. Tên khác: roadmap, tiến độ, checklist.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light;--bg:#DCEAF7;--sf:#F6FAFE;--ln:#B9CEE0;--ink:#13232D;--mu:#3A5163;--ti:#06335F;--ac:#0B5CA8;--soft:#DFECF8;--chua:#fff;--chuab:#6E8CA6;--dang:#FFC93C;--dangi:#3D2A00;--dangs:#FFF1C4;--xong:#15803D;--thieu:#2563C9;--ket:#C81E1E;--kets:#FDE7E5}
@@ -128,7 +135,7 @@ ol{list-style:none;margin:0;padding:0 18px 8px}ol li{display:flex;gap:14px;paddi
 #none{padding:14px 4px}[hidden]{display:none!important}
 @media(max-width:760px){.tri{grid-template-columns:minmax(0,1fr)}.dot summary{grid-template-columns:minmax(0,1fr) auto}.bar{grid-column:1/-1}main{padding:20px 12px 40px}ol{padding:0 14px 8px}}
 </style></head><body><main>
-<div class="top"><div><h1>Bảng việc: giao diện mới EduHub</h1><p>Theo kế hoạch 7 đợt đã chốt trong SPEC. Cập nhật @DAY.</p></div><div class="pc"><b>@PC %</b> · @OK / @N việc đã xong</div></div>
+<div class="top"><div><h1>@TITLE</h1><p>@SUB Cập nhật @DAY.</p></div><div class="pc"><b>@PC %</b> · @OK / @N việc đã xong</div></div>
 <section class="now @NOWC"><h3>AI đang làm</h3>@NOW</section>
 <div class="tri"><section><h3>Chờ An Yênnn</h3>@ASK</section><section><h3>AI làm được tiếp ngay</h3>@NEXT</section><section><h3>Đang kẹt</h3>@STUCK</section></div>
 <div class="fl" role="group" aria-label="Lọc theo trạng thái">@FL</div><p id="none" hidden>Không có việc nào ở trạng thái này.</p>

@@ -13,6 +13,7 @@
         "flow.js",
         "lab_core.js",
         "lab_view.js",
+        "luu_bai.js",
         "lab_shell.js",
         "builder.js",
         "zoom.js",

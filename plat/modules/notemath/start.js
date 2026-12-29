@@ -72,6 +72,10 @@ function link(a){
   // bản dựng không có phân hệ Giả lập máy tính (build.py --bo calc) thì không thêm nút
   if(document.getElementById('v-may-tinh')) dockUI.addButton({ id:'dock-calc', icon:'🧮', label:'Máy tính', title:'Mở Giả lập máy tính ở khung bên phải, vẫn viết tiếp trong NoteMath', onClick:()=>DOCK.toggle('calc') });
   DOCK.resume();
+  // bài STEM: tìm theo tên bài dựng sẵn, rồi bài đã lưu cùng tên, rồi bài gốc của bài đã lưu
+  const moSTEM=src=>{ const ten=n=>n&&BENCH.tenMoi?BENCH.tenMoi('stem',n):n, co=n=>n&&window.STEMX&&STEMX.TPL.some(x=>x[0]===n), mo=n=>{ if(window.STEMFLOW) STEMFLOW.cap(n); LabShell.openTpl('stem','tpl',n); };
+    const n=ten(src.title), g=ten(src.tpl), i=LabCore.savedList().findIndex(x=>x.subj==='stem'&&x.n===src.title);
+    if(co(n)) mo(n); else if(i>=0&&window.STEM_DM) STEM_DM.moLuu(i); else if(co(g)) mo(g); else if(src.title) toast(a.i18n.t('Không tìm thấy bài thí nghiệm "{t}"',{ t:src.title })); };
   // "Mở lại ở nơi tạo": hình chụp từ ToánPad, bàn thí nghiệm… (nút trên thanh chọn của phân hệ Chỉnh sửa)
   a.bus.on('content:open-source',({ source })=>{
     if(!source) return;
@@ -86,7 +90,7 @@ function link(a){
     } else if(source.app==='lab'&&typeof BENCH!=='undefined'){   // BENCH khai báo bằng const ở mức trang (module thinghiem), không nằm trên window
       location.hash=source.subj==='stem'?'stem':'thi-nghiem';
       setTimeout(()=>{ try{ const b=$('#bdSubj [data-k="'+source.subj+'"]'); if(b&&b.getAttribute('aria-selected')!=='true') b.click();
-        if(source.subj==='stem'&&window.STEMFLOW) STEMFLOW.cap(source.title); /* bài THPT mở được khi đang chọn THCS và ngược lại */
+        if(source.subj==='stem'){ moSTEM(source); return; } /* bài THPT mở được khi đang chọn THCS và ngược lại */
         const d=BENCH.def(source.subj), i=d?d.templates.findIndex(t=>t[0]===(BENCH.tenMoi?BENCH.tenMoi(source.subj,source.title):source.title)):-1;
         if(source.sim&&window.LAB){ const k=(window.LAB.SIMS.find(x=>x.n===source.title)||{}).k; if(k) BENCH.enterSim(k); } else if(i>=0) BENCH.loadTpl(i); else if(source.title) toast(a.i18n.t('Không tìm thấy bài thí nghiệm "{t}"',{ t:source.title })); }catch(e){ PHS.err('notemath',e,'mở lại bàn thí nghiệm'); } },350);
     }

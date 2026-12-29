@@ -166,7 +166,7 @@ __exp.default = {
       if (lines.length) objs.push(makeObject('text', { x, y: y + fit.h + 8, w: capW, h: capH, data: { text: lines.join('\n'), fontSize: fs, bold: false, frame: false }, style: { color: '#1d2b53', width: 2 } }));
       store.addObjects(objs, { label: 'Chèn hình' });
       focusInserted(objs, { x, y, w: bw, h: bh });
-      ui.toast(t('Đã chèn hình từ {app}', { app: t(APP_NAMES[source?.app] || 'phân hệ khác') }), 'success');
+      ui.toast(t('Đã chèn hình từ {app}', { app: t(source?.app === 'lab' && source.subj === 'stem' ? 'Thí nghiệm STEM' : APP_NAMES[source?.app] || 'phân hệ khác') }), 'success');
     }, 'chèn hình từ phân hệ khác', 'image'), { feature: 'image' });
     window.addEventListener('paste', ctx.guard((e) => {
       const tag = e.target?.tagName;

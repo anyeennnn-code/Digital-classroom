@@ -28,6 +28,8 @@ const K={ T:T, PI:PI, D2R:PI/180,
   simpson(f,a,b,n){ n=n||400; if(n%2) n++; const h=(b-a)/n; let s=f(a)+f(b); for(let i=1;i<n;i++) s+=(i%2?4:2)*f(a+i*h); return s*h/3; },
   gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a; },
   C(n,k){ if(k<0||k>n) return 0; let r=1; for(let i=1;i<=k;i++) r=r*(n-k+i)/i; return r; },
+  /* nhãn đặt sau công thức nằm ngoài yêu cầu cần đạt của lớp */
+  mr:()=>' <span class="mpb ext">'+esc(T('Mở rộng'))+'</span>',
   /* thẻ mô hình: các dòng chữ / công thức */
   card(lines){ return lines.map(l=>'<p>'+l+'</p>').join(''); },
   bars(c,W,H,vals,labs,o){ o=o||{}; const n=vals.length, mx=o.max||Math.max(1e-9,...vals), top=o.top||30, bh=H-top-30, gap=(W-30)/n, bw=gap*0.66;

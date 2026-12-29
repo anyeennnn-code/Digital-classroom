@@ -33,7 +33,7 @@ const OLD = { // dữ liệu của người dùng trước khi tách: bài đã 
   r = await p.evaluate(() => MOPHONG.items.filter((it) => ['ly', 'hoa', 'sinh'].includes(it.s) && MOPHONG.grades(it).some((g) => g <= 9)).length);
   check('KHTN: lọc mục lớp 6–9 của Vật lí, Hóa học, Sinh học, không có Toán', L.length > 0 && L.length === r && L.every((x) => x.s !== 'toan'), L.length + ' / ' + r);
   r = await p.evaluate(() => Object.fromEntries(['toan.xs.rut-bi', 'toan.xs.dong-xu-xuc-xac', 'toan.hh.lang-tru-chop', 'toan.tk.ngoai-le', 'toan.xs.uoc-luong-pi', 'toan.tc.tra-gop', 'toan.hh.conic'].map((id) => { const it = MOPHONG.items.find((x) => x.id === id); return [id, MOPHONG.lop(it) + (it.fit ? ' ' + it.fit : '')]; })));
-  check('Nhãn lớp Toán đã sửa theo chương trình (#2 Toán 12, #3 Toán 6, 8, 9, #11 Toán 7, 8, 11, #9 mở rộng, π Toán 8, 9 mở rộng, chuyên đề 12.3, 10.3)', r['toan.xs.rut-bi'] === 'Toán 12' && r['toan.xs.dong-xu-xuc-xac'] === 'Toán 6, 8, 9' && r['toan.hh.lang-tru-chop'] === 'Toán 7, 8, 11' && r['toan.tk.ngoai-le'] === 'Toán 10 mo_rong' && r['toan.xs.uoc-luong-pi'] === 'Toán 8, 9 mo_rong' && /12\.3/.test(r['toan.tc.tra-gop']) && /10\.3/.test(r['toan.hh.conic']), JSON.stringify(r));
+  check('Nhãn lớp Toán đã sửa theo chương trình (#2 Toán 11, 12, #3 Toán 6, 8, 9, #11 Toán 7, 8, 11, #9 mở rộng, π Toán 8 mở rộng, chuyên đề 12.3, 10.3)', r['toan.xs.rut-bi'] === 'Toán 11, 12' && r['toan.xs.dong-xu-xuc-xac'] === 'Toán 6, 8, 9' && r['toan.hh.lang-tru-chop'] === 'Toán 7, 8, 11' && r['toan.tk.ngoai-le'] === 'Toán 10 mo_rong' && r['toan.xs.uoc-luong-pi'] === 'Toán 8 mo_rong' && /12\.3/.test(r['toan.tc.tra-gop']) && /10\.3/.test(r['toan.hh.conic']), JSON.stringify(r));
 
   // mở lần lượt từng mục
   const bad = [];

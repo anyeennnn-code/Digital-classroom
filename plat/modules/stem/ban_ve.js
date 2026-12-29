@@ -146,7 +146,7 @@ D.pulley=(g,o)=>{ const p=o.p, d1=p.d1, d2=p.d2, A=AREA, gap=Math.max(d1,d2)*0.6
   const cy=A.y+A.h*0.45, x1=A.x+A.w*0.38-a*k/2, x2=x1+a*k, r1=d1*k/2, r2=d2*k/2;
   g.text(t('Hình chiếu đứng (vẽ quy ước bộ truyền đai dẹt)'),(x1+x2)/2,A.y+20,{w:700});
   [[x1,r1],[x2,r2]].forEach(q=>{ g.circle(q[0],cy,q[1]); g.center(q[0]-q[1]-12,cy,q[0]+q[1]+12,cy); g.center(q[0],cy-q[1]-12,q[0],cy+q[1]+12); g.circle(q[0],cy,Math.max(2,q[1]*0.18),'thick'); });
-  const ph=Math.asin((r2-r1)/(x2-x1)); [1,-1].forEach(sg=>{ const nx=-Math.sin(ph)*sg, ny=Math.cos(ph)*sg; g.line(x1-nx*r1*1,cy-ny*r1,x2-nx*r2,cy-ny*r2,'thick'); });
+  const ph=Math.asin((r2-r1)/(x2-x1)); [1,-1].forEach(sg=>{ const nx=-Math.sin(ph), ny=Math.cos(ph)*sg; g.line(x1+nx*r1,cy+ny*r1,x2+nx*r2,cy+ny*r2,'thick'); });
   g.dia(x1,cy,r1,-3*PI/4,'Ø'+num(d1)); g.dia(x2,cy,r2,-PI/4,'Ø'+num(d2)); g.text(t('Bánh dẫn'),x1,cy+r1+30,{s:12}); g.text(t('Bánh bị dẫn'),x2,cy+r2+30,{s:12});
   return {mat:t('Nhựa hoặc gỗ, dây đai cao su'),scale:f.s,notes:[t('Tỉ số truyền')+' i = d₂/d₁ = '+num(d2/d1,2)+'.',t('Khoảng cách hai trục chọn theo khung máy; hình vẽ chỉ minh họa, không ghi kích thước.'),t('Hai trục song song; dây đai căng vừa, không trượt.')]}; };
 D.wind=(g,o)=>{ const p=o.p, r=p.r*10, nb=+p.nb, A=AREA, f=fit(2*r,2*r,A.w*0.48,A.h*0.78), k=f.k, cx=A.x+A.w*0.33, cy=A.y+A.h*0.5, R=r*k, hub=Math.max(6,R*0.08);
