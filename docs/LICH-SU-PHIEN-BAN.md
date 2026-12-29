@@ -8,6 +8,7 @@ Các mục trước ngày 28/12/2026 chép nguyên văn từ `CLAUDE.md` cũ. S�
 
 ## 1. Tóm tắt theo phiên bản (mới nhất ở trên)
 
+- phiên bản 146, ngày 29/12/2026, chỉ trên bản web: Thí nghiệm STEM – Tự lắp thí nghiệm có hộp khai báo mục đích, Kiểm tra trước khi chạy (32 cảnh báo), Hoàn tác – Làm lại, hỏi trước khi bỏ bài chưa lưu; sửa sáu lỗi T1 – T6
 - phiên bản 145, ngày 29/12/2026, chỉ trên bản web: Thí nghiệm STEM – hai bài Bộ lọc nước dẫn QCVN 01-1:2024/BYT thay cho bản 2018; ngưỡng không đổi (độ đục 2 NTU, pH 6,0 – 8,5)
 - phiên bản 144, ngày 29/12/2026, chỉ trên bản web: Thí nghiệm STEM – bài 35 Trạm quan trắc không khí chấm Chưa đạt khi còi kêu suốt ngày (An Yênnn chốt 29/12/2026); 113 lệnh kiểm thử trên bản đã gộp phiên bản 143, không có lỗi mới
 - phiên bản 143, ngày 29/12/2026, chỉ trên bản web: Thí nghiệm ảo – tách 6 bài theo lớp (126 bài), thêm môn KHTN trong bộ lọc, khung yêu cầu cần đạt nguyên văn, thử pH bằng quỳ tím, phenolphthalein, giấy chỉ thị màu, máy đo; sửa lỗi không bấm được Ghi lần đo ở bàn dao động kí
@@ -344,7 +345,7 @@ Nền tảng học tập cho giáo viên, học sinh Việt Nam theo Chương tr
   - Sửa lỗi có từ trước: bàn dao động kí vẽ lại khung kết quả ở mỗi khung hình nên chuột không bấm được Ghi lần đo; nhãn cho trình đọc màn hình của ô chọn, thanh trượt chưa dịch sang tiếng Anh.
   - Kiểm thử mới `t_tach_lop.js` (58).
   - Gộp với phiên bản 142 (Mô phỏng 141, STEM 142): khung yêu cầu cần đạt có hai kiểu, Thí nghiệm ảo `byc-nv`, STEM `byc-st`; `ycNV` phải gỡ `byc-st` khi từ STEM sang. Kiểm thử sau khi gộp: `t_tach_lop` 58, `t_danhmuc` 46, `t_yc_ct` 8, `t_quytrinh`, `t_stem_moi` 211, `t_mophong_tach` 130, `t_nghiemthu`, `t_trangchu` 70, `t_dich_vercel` 21 đều đạt. Hỏng từ trước, giống hệt ở phiên bản 142: `t_lienket` chạy với `_moi.js`, hai mục của `t_gd7`, `t_ui2.py`, một mục của `t_gopy`.
-- Thêm và sửa 29/12/2026 (trên nhánh, **chưa phát hành**; An Yênnn duyệt `docs/stem/SPEC-TU-LAP.md`, chọn D1 – D5 theo đề xuất): **Thí nghiệm STEM – đợt 3, Tự lắp thí nghiệm**.
+- Thêm và sửa 29/12/2026 (phiên bản 146, An Yênnn cho phép phát hành; An Yênnn duyệt `docs/stem/SPEC-TU-LAP.md`, chọn D1 – D5 theo đề xuất): **Thí nghiệm STEM – đợt 3, Tự lắp thí nghiệm**.
   - Tệp mới: `khai_bao.js` (hộp Thí nghiệm mới, khung mục đích), `kiem_tra.js` (32 cảnh báo), `hoan_tac.js` (Hoàn tác, Làm lại). Hỏi trước khi thay bài chưa lưu: `giuBai` trong `danh_muc.js`.
   - Sửa lỗi: bàn Công nghệ số thiếu cảm biến, thiết bị hoặc luật vẫn chấm Đạt (`iotThieu`); mở bài đã lưu thay cả bốn nhóm bàn (`giuBan` trong `lab_core.js`); bài tự lắp trùng tên bài dựng sẵn hiện nhầm yêu cầu cần đạt (nay tra theo `s.x['tpl_<bàn>']`).
   - Bài lưu từ bản cũ chỉ có tên: `D.init` coi là bài dựng sẵn khi trùng cả tên và danh sách thiết bị.
