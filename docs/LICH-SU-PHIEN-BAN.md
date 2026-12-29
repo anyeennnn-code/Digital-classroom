@@ -8,6 +8,7 @@ Các mục trước ngày 28/12/2026 chép nguyên văn từ `CLAUDE.md` cũ. S�
 
 ## 1. Tóm tắt theo phiên bản (mới nhất ở trên)
 
+- phiên bản 147, ngày 29/12/2026, chỉ trên bản web: Thí nghiệm STEM – đang chọn thiết bị thì khung thông số đứng đầu cột phải
 - phiên bản 146, ngày 29/12/2026, chỉ trên bản web: Thí nghiệm STEM – Tự lắp thí nghiệm có hộp khai báo mục đích, Kiểm tra trước khi chạy (32 cảnh báo), Hoàn tác – Làm lại, hỏi trước khi bỏ bài chưa lưu; sửa sáu lỗi T1 – T6
 - phiên bản 145, ngày 29/12/2026, chỉ trên bản web: Thí nghiệm STEM – hai bài Bộ lọc nước dẫn QCVN 01-1:2024/BYT thay cho bản 2018; ngưỡng không đổi (độ đục 2 NTU, pH 6,0 – 8,5)
 - phiên bản 144, ngày 29/12/2026, chỉ trên bản web: Thí nghiệm STEM – bài 35 Trạm quan trắc không khí chấm Chưa đạt khi còi kêu suốt ngày (An Yênnn chốt 29/12/2026); 113 lệnh kiểm thử trên bản đã gộp phiên bản 143, không có lỗi mới
@@ -351,4 +352,4 @@ Nền tảng học tập cho giáo viên, học sinh Việt Nam theo Chương tr
   - Bài lưu từ bản cũ chỉ có tên: `D.init` coi là bài dựng sẵn khi trùng cả tên và danh sách thiết bị.
   - Kiểm thử mới `t_stem_tulap.js`; mục `loi` hỏng trên phiên bản 145.
   - Kiểm thử: chạy 109 bộ. `t_stem_tulap` 189, `t_stem_moi` 213, `t_stem_moc` giống mốc bản 145, `t_dich_vercel` 21, `t_trangchu` 70 đều đạt. Ba mục hỏng có từ trước: `t_nghiemthu` (stem 1366 × 768, thử lại trên 145 cũng hỏng), `t_toanpad_loi` T11, `t_soande_c` (LibreOffice).
-- Sửa 29/12/2026 (trên nhánh, **chưa phát hành**; An Yênnn duyệt theo ảnh trước – sau): **Thí nghiệm STEM, cột phải của bài dựng sẵn**. Đang chọn một thiết bị thì khung thông số đứng đầu cột, bỏ chọn thì thẻ Thử thay đổi đứng đầu (`xep` trong `stem/thu_so.js`); bấm Thử, Về thông số ban đầu không làm đổi thứ tự. Thẻ cảnh báo khi có thì đứng đầu cột ở cả bài dựng sẵn. Kiểm thử: mục `cot` của `t_stem_tulap.js`; mục `bo-cuc` của `t_nghiemthu.js` nay thử khi đang chọn thiết bị.
+- Sửa 29/12/2026 (phiên bản 147, An Yênnn cho phép phát hành; duyệt theo ảnh trước – sau): **Thí nghiệm STEM, cột phải của bài dựng sẵn**. Đang chọn một thiết bị thì khung thông số đứng đầu cột, bỏ chọn thì thẻ Thử thay đổi đứng đầu (`xep` trong `stem/thu_so.js`); bấm Thử, Về thông số ban đầu không làm đổi thứ tự. Thẻ cảnh báo khi có thì đứng đầu cột ở cả bài dựng sẵn. Kiểm thử: mục `cot` của `t_stem_tulap.js`; mục `bo-cuc` của `t_nghiemthu.js` nay thử khi đang chọn thiết bị.
