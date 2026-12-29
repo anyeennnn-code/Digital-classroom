@@ -18,7 +18,7 @@ Nền tảng học tập cho giáo viên, học sinh Việt Nam theo Chương tr
 | Bản web, Supabase, video | `docs/trien-khai-web/KE-HOACH.md`, `docs/trien-khai-web/QUAN-LY-VIDEO.md` |
 | Góp ý | `docs/gop-y/SPEC-GOP-Y.md`, `docs/gop-y/SPEC-QUAN-TRI-MAY-CHU.md` |
 | Thí nghiệm ảo, STEM | `docs/thi-nghiem/` (đo lường, quy trình – an toàn, thông số thiết bị, quy chuẩn hình) |
-| Thí nghiệm STEM: kiến thức, yêu cầu cần đạt, mức chấm, bảng việc | `docs/stem/SPEC-MON-LOP-MO-RONG.md`, `docs/stem/ROADMAP.md` |
+| Thí nghiệm STEM: kiến thức, yêu cầu cần đạt, mức chấm, bảng việc | `docs/stem/SPEC-MON-LOP-MO-RONG.md`, `docs/stem/ROADMAP.md`; Tự lắp thí nghiệm: `docs/stem/SPEC-TU-LAP.md` |
 | Mô phỏng | `docs/mo-phong/DAC-TA.md`, `docs/mo-phong/TIEN-DO.md`; tách bài theo lớp: `docs/mo-phong/SPEC-TACH-LOP.md`, `docs/mo-phong/ROADMAP.md` |
 | Soạn đề · Cấu trúc phân tử · NoteMath | `docs/soan-de/DAC-TA.md` · `docs/phan-tu/DAC-TA.md` · `plat/modules/notemath/LO_TRINH.md` |
 | Liên kết giữa phân hệ, cổng máy tính | `docs/lien-ket/SPEC.md`, `docs/may-tinh/LIEN-KET-TOANPAD.md`, `docs/may-tinh/CONG-XUAT-DU-LIEU.md` |
