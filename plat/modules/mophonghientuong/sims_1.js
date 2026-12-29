@@ -19,7 +19,6 @@ const proj={
 const projApply=[25,30,35,40,42,45,50].map(a=>[a, vn(proj.R({v0:13,a:a,h:2,g:9.8}),2)]);
 MPS2.reg({ id:'ly.co.nem-xien', time:'cont', tscale:1,
   q:'Ném một vật với cùng vận tốc, chếch lên góc bao nhiêu thì vật bay xa nhất?',
-  yc:{c:'Vật lí 10 – Chuyển động ném', y:['Mô tả và giải thích được chuyển động khi vật có vận tốc không đổi theo một phương và có gia tốc không đổi theo phương vuông góc (chuyển động ném).']},
   levels:[{k:'VL10',l:'Vật lí 10'}],
   params:[{k:'v0',l:'Vận tốc ban đầu',u:'m/s',min:5,max:30,step:1,def:15,dec:0},{k:'a',l:'Góc ném',u:'°',min:0,max:90,step:1,def:45,dec:0},{k:'h',l:'Độ cao ban đầu',u:'m',min:0,max:20,step:0.5,def:0,dec:1},{k:'g',l:'Nơi ném',opts:[[9.8,'Trái Đất (g = 9,8 m/s²)'],[1.6,'Mặt Trăng (g = 1,6 m/s²)']],def:9.8}],
   qty:{v0:{l:'Vận tốc ban đầu',u:'m/s',dec:0},a:{l:'Góc ném',u:'°',dec:0},h:{l:'Độ cao ban đầu',u:'m',dec:1},g:{l:'Gia tốc rơi tự do',u:'m/s²',dec:1},R:{l:'Tầm xa',u:'m',dec:2},H:{l:'Độ cao cực đại',u:'m',dec:2},Tf:{l:'Thời gian bay',u:'s',dec:2},x:{l:'Hoành độ',u:'m',dec:2},y:{l:'Độ cao',u:'m',dec:2}},
@@ -67,7 +66,6 @@ const acc2=(th,p)=>-(p.g/p.l)*sin(th);
 const pendApply=[0.990,0.994,1.000,1.006].map(l=>[vn(l,3),vn(pend.Tex({l:l,g:9.787,a0:3}),4)]);
 MPS2.reg({ id:'ly.song.con-lac-don', time:'cont', tscale:1,
   q:'Quả nặng to hơn có làm con lắc đung đưa nhanh hơn không?',
-  yc:{c:'Vật lí 11 – Dao động (mở rộng)', y:['Thực hiện thí nghiệm đơn giản tạo ra được dao động và mô tả được một số ví dụ đơn giản về dao động tự do.']},
   levels:[{k:'VL11',l:'Vật lí 11 (mở rộng)'}],
   params:[{k:'l',l:'Chiều dài dây',u:'m',min:0.2,max:2,step:0.05,def:1,dec:2},{k:'a0',l:'Biên độ góc',u:'°',min:2,max:60,step:1,def:10,dec:0},{k:'m',l:'Khối lượng quả nặng',u:'kg',min:0.05,max:0.5,step:0.05,def:0.1,dec:2},{k:'g',l:'Nơi đặt con lắc',opts:[[9.8,'Trái Đất (g = 9,8 m/s²)'],[1.62,'Mặt Trăng (g = 1,62 m/s²)']],def:9.8}],
   qty:{l:{l:'Chiều dài dây',u:'m',dec:2},a0:{l:'Biên độ góc',u:'°',dec:0},m:{l:'Khối lượng',u:'kg',dec:2},g:{l:'Gia tốc rơi tự do',u:'m/s²',dec:2},T:{l:'Chu kì',u:'s',dec:3},T0:{l:'Chu kì khi dao động nhỏ',u:'s',dec:3},vmax:{l:'Tốc độ cực đại',u:'m/s',dec:2},W:{l:'Cơ năng',u:'J',dec:3},Tm:{l:'Chu kì đếm trên mô hình',u:'s',dec:3}},
@@ -108,33 +106,44 @@ const NO={ K298:164, DH:-57.2e3, R:8.314, kf:40,
   Kc(T){ return NO.K298*Math.exp((-NO.DH/NO.R)*(1/T-1/298)); },
   eq(Ctot,K){ const b=4*K*Ctot+1, x=(b-sqrt(b*b-16*K*K*Ctot*Ctot))/(8*K); return {a:Ctot-2*x,b:x}; } };
 const noApply=[273,298,323,348,373].map(Tk=>{ const e=NO.eq(0.05,NO.Kc(Tk)); return [Tk, vn(e.a/(e.a+e.b)*100,1)]; });
+/* thủy phân sodium acetate: CH₃COO⁻ + H₂O ⇌ CH₃COOH + OH⁻, K = Kw / Ka. pKw theo nhiệt độ là số liệu tra bảng (0 – 100 °C), pKa của acetic acid gần như không đổi: 4,76 */
+const PKW=[[273,14.94],[283,14.53],[298,14.00],[313,13.53],[333,13.02],[353,12.60],[373,12.26]];
+const AC={ pKw(T){ for(let i=1;i<PKW.length;i++) if(T<=PKW[i][0]){ const a=PKW[i-1], b=PKW[i]; return a[1]+(b[1]-a[1])*(T-a[0])/(b[0]-a[0]); } return PKW[PKW.length-1][1]; },
+  K(T){ return Math.pow(10,4.76-AC.pKw(T)); }, x(C,T){ const K=AC.K(T); return (-K+sqrt(K*K+4*K*C))/2; } };
+const mauPP=oh=>Math.max(0.05,Math.min(0.92,0.12+0.4*Math.log10(Math.max(1e-9,oh)/1e-6)));   // độ đậm màu hồng theo [OH⁻]
+MPS2.K1={AC:AC,mauPP:mauPP};
 MPS2.reg({ id:'hoa.ts.can-bang-no2', time:'cont', tscale:1,
   q:'Vì sao bình khí NO₂ nâu đậm hơn khi ngâm nước nóng và nhạt đi khi ngâm nước đá?',
-  yc:{c:'Hóa học 11 – Cân bằng hóa học', y:['Thực hiện được thí nghiệm nghiên cứu ảnh hưởng của nhiệt độ tới chuyển dịch cân bằng.','Vận dụng được nguyên lí chuyển dịch cân bằng Le Chatelier.']},
   levels:[{k:'H11',l:'Hóa học 11'}],
-  params:[{k:'T',l:'Nhiệt độ',u:'K',min:273,max:373,step:1,def:298,dec:0},{k:'C',l:'Nồng độ NO₂ ban đầu',u:'mol/L',min:0.02,max:0.1,step:0.005,def:0.05,dec:3,reset:true},{k:'Vf',l:'Thể tích so với ban đầu',min:0.5,max:1,step:0.05,def:1,dec:2}],
-  qty:{T:{l:'Nhiệt độ',u:'K',dec:0},C:{l:'Nồng độ NO₂ ban đầu',u:'mol/L',dec:3},Vf:{l:'Thể tích so với ban đầu',dec:2},a:{l:'[NO₂]',u:'mol/L',dec:4},b:{l:'[N₂O₄]',u:'mol/L',dec:4},Kc:{l:'Hằng số cân bằng Kc',dec:1},Q:{l:'Thương số phản ứng Q',dec:1},pa:{l:'Tỉ lệ số mol NO₂',u:'%',dec:1}},
-  show:['a','b','Q','Kc'], rec:{cols:['T','Vf','a','b','Kc','pa']}, sweep:{k:'T',vals:[273,298,323,348,373],l:'Quét nhiệt độ 273 – 373 K'},
-  keepState(st,p,k){ if(k==='Vf'){ const r=(st.Vf||1)/p.Vf; st.a*=r; st.b*=r; st.Vf=p.Vf; } st.eq=false; },
-  model:{ init(p){ const e=NO.eq(p.C,NO.K298); return {t:0,a:e.a/p.Vf,b:e.b/p.Vf,Vf:p.Vf,hist:[[0,e.a/p.Vf,e.b/p.Vf]],eq:false}; },
-    step(st,p,dt){ const K=NO.Kc(p.T), r=NO.kf*st.a*st.a-NO.kf/K*st.b; st.b+=r*dt; st.a-=2*r*dt; st.t+=dt; st.eq=Math.abs(r)<1e-7; const h=st.hist; if(st.t-h[h.length-1][0]>=0.05){ h.push([st.t,st.a,st.b]); if(h.length>600) h.shift(); } },
-    derived(st,p){ const K=NO.Kc(p.T); if(st.a<=0) return {valid:false,why:'Nồng độ phải dương.'}; return {valid:true,a:st.a,b:st.b,Kc:K,Q:st.b/(st.a*st.a),pa:st.a/(st.a+st.b)*100,eq:NO.eq(st.a+2*st.b,K)}; },
+  q2:p=>p.he==='ac'&&'Vì sao dung dịch CH₃COONa có phenolphthalein hồng đậm hơn khi ngâm nước nóng?',
+  params:[{k:'he',l:'Phản ứng',opts:[['no2','2NO₂ ⇌ N₂O₄'],['ac','Thủy phân sodium acetate (CH₃COONa)']],def:'no2',cu:'no2',reset:true},{k:'T',l:'Nhiệt độ',u:'K',min:273,max:373,step:1,def:298,dec:0},{k:'C',l:'Nồng độ NO₂ ban đầu',u:'mol/L',min:0.02,max:0.1,step:0.005,def:0.05,dec:3,reset:true,hide:p=>p.he==='ac'},{k:'Vf',l:'Thể tích so với ban đầu',min:0.5,max:1,step:0.05,def:1,dec:2,hide:p=>p.he==='ac'},{k:'Cm',l:'Nồng độ CH₃COONa',u:'mol/L',min:0.05,max:0.5,step:0.05,def:0.1,dec:2,reset:true,hide:p=>p.he!=='ac'}],
+  qty:{T:{l:'Nhiệt độ',u:'K',dec:0},C:{l:'Nồng độ NO₂ ban đầu',u:'mol/L',dec:3},Vf:{hide:p=>p.he==='ac',l:'Thể tích so với ban đầu',dec:2},a:{hide:p=>p.he==='ac',l:'[NO₂]',u:'mol/L',dec:4},b:{hide:p=>p.he==='ac',l:'[N₂O₄]',u:'mol/L',dec:4},Kc:{hide:p=>p.he==='ac',l:'Hằng số cân bằng Kc',dec:1},Q:{hide:p=>p.he==='ac',l:'Thương số phản ứng Q',dec:1},pa:{hide:p=>p.he==='ac',l:'Tỉ lệ số mol NO₂',u:'%',dec:1},Cm:{hide:p=>p.he!=='ac',l:'Nồng độ CH₃COONa',u:'mol/L',dec:2},oh:{hide:p=>p.he!=='ac',l:'[OH⁻]',u:'µmol/L',dec:1},hp:{hide:p=>p.he!=='ac',l:'Tỉ lệ ion CH₃COO⁻ bị thủy phân',u:'%',dec:4},Kh:{hide:p=>p.he!=='ac',l:'Hằng số cân bằng K (×10⁻¹⁰)',dec:1}},
+  show:['a','b','Q','Kc','oh','hp','Kh'], rec:{cols:['T','Vf','a','b','Kc','pa','Cm','oh','hp','Kh'],bo:'he'}, sweep:{k:'T',vals:[273,298,323,348,373],l:'Quét nhiệt độ 273 – 373 K'},
+  keepState(st,p,k){ if(p.he==='ac'){ st.eq=false; return; } if(k==='Vf'){ const r=(st.Vf||1)/p.Vf; st.a*=r; st.b*=r; st.Vf=p.Vf; } st.eq=false; },
+  model:{ init(p){ if(p.he==='ac'){ const x=AC.x(p.Cm,298); return {t:0,x:x,hist:[[0,x]],eq:false}; } const e=NO.eq(p.C,NO.K298); return {t:0,a:e.a/p.Vf,b:e.b/p.Vf,Vf:p.Vf,hist:[[0,e.a/p.Vf,e.b/p.Vf]],eq:false}; },
+    step(st,p,dt){ if(p.he==='ac'){ const xe=AC.x(p.Cm,p.T); st.x+=(xe-st.x)*Math.min(1,2*dt); st.t+=dt; st.eq=Math.abs(xe-st.x)<0.002*xe; const g=st.hist; if(st.t-g[g.length-1][0]>=0.05){ g.push([st.t,st.x]); if(g.length>600) g.shift(); } return; } const K=NO.Kc(p.T), r=NO.kf*st.a*st.a-NO.kf/K*st.b; st.b+=r*dt; st.a-=2*r*dt; st.t+=dt; st.eq=Math.abs(r)<1e-7; const h=st.hist; if(st.t-h[h.length-1][0]>=0.05){ h.push([st.t,st.a,st.b]); if(h.length>600) h.shift(); } },
+    derived(st,p){ if(p.he==='ac'){ const x=st.x; return {valid:true,oh:x*1e6,oh25:AC.x(p.Cm,298)*1e6,hp:x/p.Cm*100,Kh:AC.K(p.T)*1e10,Cm:p.Cm,Qh:x*x/(p.Cm-x)*1e10}; } const K=NO.Kc(p.T); if(st.a<=0) return {valid:false,why:'Nồng độ phải dương.'}; return {valid:true,a:st.a,b:st.b,Kc:K,Q:st.b/(st.a*st.a),pa:st.a/(st.a+st.b)*100,eq:NO.eq(st.a+2*st.b,K)}; },
     done(st){ return st.eq&&st.t>0.3; } },
   views:{ secondName:'Mức hạt (vi mô)',
-    macro(c,W,H,st,p,d,ctx){ const cx=W/2, cy=H/2+6, hot=(p.T-273)/100, bath=c.createLinearGradient(0,cy,0,H); bath.addColorStop(0,'rgba('+Math.round(80+170*hot)+','+Math.round(150-60*hot)+','+Math.round(230-200*hot)+',.28)'); bath.addColorStop(1,'rgba('+Math.round(80+170*hot)+','+Math.round(150-60*hot)+','+Math.round(230-200*hot)+',.45)');
+    macro(c,W,H,st,p,d,ctx){ if(p.he==='ac'){ [[W*0.28,d.oh25,T('Ống so sánh')+' · 25 °C'],[W*0.7,d.oh,ctx.f('T',p.T)]].forEach(q=>{ c.fillStyle='rgba(214,51,132,'+mauPP(q[1]*1e-6)+')'; c.fillRect(q[0]-18,H*0.35,36,H*0.42); c.strokeStyle=ink(); c.lineWidth=1.6; c.strokeRect(q[0]-18,H*0.16,36,H*0.61); txt(c,q[2],q[0],H-18,{a:'center',s:12}); }); txt(c,T('Dung dịch CH₃COONa có phenolphthalein'),12,14,{s:11,c:mut()}); return; }
+      const cx=W/2, cy=H/2+6, hot=(p.T-273)/100, bath=c.createLinearGradient(0,cy,0,H); bath.addColorStop(0,'rgba('+Math.round(80+170*hot)+','+Math.round(150-60*hot)+','+Math.round(230-200*hot)+',.28)'); bath.addColorStop(1,'rgba('+Math.round(80+170*hot)+','+Math.round(150-60*hot)+','+Math.round(230-200*hot)+',.45)');
       c.fillStyle=bath; c.fillRect(30,cy-10,W-60,H-cy-14); txt(c,T(hot>0.5?'Nước nóng':hot<0.25?'Nước đá':'Nước')+' · '+ctx.f('T',p.T),40,H-24,{s:11,c:mut()});
       const L=(W-120)*p.Vf, x0=cx-(W-120)/2; c.fillStyle='rgba(150,60,20,'+Math.min(0.92,d.a/0.05*0.85)+')'; c.fillRect(x0,cy-32,L,64);
       c.strokeStyle=css('--ink'); c.lineWidth=1.6; c.strokeRect(x0,cy-34,W-120,68); c.fillStyle=css('--panel'); c.fillRect(x0+L,cy-30,8,60); c.fillRect(x0+L+8,cy-4,(W-120)-L+28,8); c.strokeRect(x0+L,cy-30,8,60);
       txt(c,T('Xi lanh kín chứa NO₂ và N₂O₄'),x0,cy-48,{s:11,c:mut()}); },
-    second(c,W,H,st,p,d,ctx){ const N=80, tot=st.a+2*st.b, nA=Math.round(N*st.a/tot), nB=Math.round((N-nA)/2), r=(seed=>()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; })(7), t=st.t;
+    second(c,W,H,st,p,d,ctx){ if(p.he==='ac'){ const N=40, n=Math.min(N,Math.round(N*st.x/p.Cm*1500)), r=MPK.rng(7), t=st.t; txt(c,'CH₃COO⁻: '+(N-n)+'   CH₃COOH: '+n+'   OH⁻: '+n,12,12,{s:11,c:mut()}); txt(c,T('Số hạt CH₃COOH, OH⁻ vẽ tăng 1 500 lần so với thực tế'),12,H-10,{s:10.5,c:mut()});
+        const put=(k,lab,col,R)=>{ for(let i=0;i<k;i++){ const x=20+r()*(W-40)+Math.sin(t*2+i)*2, y=36+r()*(H-66)+Math.cos(t*2+i)*2; MPK.dot(c,x,y,R,col); MPK.txt(c,lab,x,y,{a:'center',s:9,w:700,c:'#fff'}); } }; put(N-n,'Ac⁻','#5C7CFA',10); put(n,'HAc','#868E96',10); put(n,'OH⁻','#D6336C',10); return; }
+      const N=80, tot=st.a+2*st.b, nA=Math.round(N*st.a/tot), nB=Math.round((N-nA)/2), r=(seed=>()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; })(7), t=st.t;
       txt(c,'NO₂: '+nA+'   N₂O₄: '+nB,12,12,{s:11,c:mut()}); const bw=(W-24)*p.Vf;
       c.strokeStyle=css('--line'); c.strokeRect(12,24,bw,H-36);
       for(let i=0;i<nA+nB;i++){ const x=12+8+r()*(bw-16), y=32+r()*(H-52), jx=Math.sin(t*3+i)*3, jy=Math.cos(t*2.6+i*1.7)*3;
         if(i<nA){ c.fillStyle='#A0461E'; c.beginPath(); c.arc(x+jx,y+jy,5,0,7); c.fill(); }
         else { c.fillStyle='#C9CED6'; c.strokeStyle='#7D858F'; c.beginPath(); c.arc(x+jx-4,y+jy,4.5,0,7); c.arc(x+jx+4,y+jy,4.5,0,7); c.fill(); c.stroke(); } } } },
-  card(p,d,lv,ctx){ return '<p>2NO₂ ('+esc(T('nâu đỏ'))+') ⇌ N₂O₄ ('+esc(T('không màu'))+'), ΔH = −57,2 kJ/mol</p><p>Kc = [N₂O₄] / [NO₂]² = '+ctx.f('Kc',d.Kc)+' '+esc(T('ở'))+' '+ctx.f('T',p.T)+'</p><p>Q = '+ctx.f('Q',d.Q)+' → '+esc(T(Math.abs(d.Q-d.Kc)/d.Kc<0.02?'Q ≈ Kc: cân bằng':d.Q<d.Kc?'Q < Kc: chiều thuận':'Q > Kc: chiều nghịch'))+'</p><p>'+esc(T('Kc chỉ phụ thuộc nhiệt độ (phương trình van ’t Hoff).'))+'</p>'; },
-  graph(st){ const h=st.hist; return {x0:0,x1:Math.max(2,h[h.length-1][0]),series:[{pts:h.map(q=>[q[0],q[1]]),color:'#A0461E'},{pts:h.map(q=>[q[0],q[2]]),color:css('--c1')}],xlab:T('Thời gian t (s)'),ylab:T('Nồng độ (mol/L)'),legend:[['[NO₂]','#A0461E'],['[N₂O₄]',css('--c1')]]}; },
-  explain(st,p,d,lv,ctx){ const L=[], rel=Math.abs(d.Q-d.Kc)/d.Kc;
+  card(p,d,lv,ctx){ if(p.he==='ac') return '<p>CH₃COO⁻ + H₂O ⇌ CH₃COOH + OH⁻ ('+esc(T('chiều thuận thu nhiệt'))+')</p><p>K = [CH₃COOH][OH⁻] / [CH₃COO⁻] = '+ctx.n('Kh',d.Kh)+' · 10⁻¹⁰ '+esc(T('ở'))+' '+ctx.f('T',p.T)+'</p><p>[OH⁻] = '+ctx.f('oh',d.oh)+'</p><p>HAc: CH₃COOH; Ac⁻: CH₃COO⁻</p>';
+    return '<p>2NO₂ ('+esc(T('nâu đỏ'))+') ⇌ N₂O₄ ('+esc(T('không màu'))+'), ΔH = −57,2 kJ/mol</p><p>Kc = [N₂O₄] / [NO₂]² = '+ctx.f('Kc',d.Kc)+' '+esc(T('ở'))+' '+ctx.f('T',p.T)+'</p><p>Q = '+ctx.f('Q',d.Q)+' → '+esc(T(Math.abs(d.Q-d.Kc)/d.Kc<0.02?'Q ≈ Kc: cân bằng':d.Q<d.Kc?'Q < Kc: chiều thuận':'Q > Kc: chiều nghịch'))+'</p><p>'+esc(T('Kc chỉ phụ thuộc nhiệt độ (phương trình van ’t Hoff).'))+'</p>'; },
+  graph(st,p){ const h=st.hist; if(p.he==='ac') return {x0:0,x1:Math.max(2,h[h.length-1][0]),y0:0,series:[{pts:h.map(q=>[q[0],q[1]*1e6]),color:'#D6336C'}],xlab:T('Thời gian t (s)'),ylab:'[OH⁻] (µmol/L)',legend:[['[OH⁻]','#D6336C']]}; return {x0:0,x1:Math.max(2,h[h.length-1][0]),series:[{pts:h.map(q=>[q[0],q[1]]),color:'#A0461E'},{pts:h.map(q=>[q[0],q[2]]),color:css('--c1')}],xlab:T('Thời gian t (s)'),ylab:T('Nồng độ (mol/L)'),legend:[['[NO₂]','#A0461E'],['[N₂O₄]',css('--c1')]]}; },
+  explain(st,p,d,lv,ctx){ if(p.he==='ac'){ const r=d.Qh/d.Kh; return [{t:T('Ion CH₃COO⁻ nhận H⁺ của nước tạo ra OH⁻ nên dung dịch có môi trường base, làm phenolphthalein có màu hồng.')},{t:r<0.98?T('Đang nóng lên: phản ứng thuận mạnh hơn, [OH⁻] tăng nên màu hồng đậm dần.'):r>1.02?T('Đang nguội đi: phản ứng nghịch mạnh hơn, [OH⁻] giảm nên màu hồng nhạt dần.'):p.T>300?T('Phản ứng thủy phân thu nhiệt: đun nóng, cân bằng chuyển dịch theo chiều thuận nên [OH⁻] lớn hơn, màu hồng đậm hơn ống ở 25 °C.'):p.T<296?T('Làm lạnh, cân bằng chuyển dịch theo chiều nghịch (tỏa nhiệt) nên [OH⁻] nhỏ hơn, màu hồng nhạt hơn ống ở 25 °C.'):T('Ở 25 °C chỉ một phần rất nhỏ ion CH₃COO⁻ bị thủy phân ({h}) nên màu hồng nhạt.',{h:ctx.f('hp',d.hp)})}]; }
+    const L=[], rel=Math.abs(d.Q-d.Kc)/d.Kc;
     if(rel<0.02) L.push({t:T('Hệ đã cân bằng: Q ≈ Kc = {K}; tốc độ phản ứng thuận bằng tốc độ phản ứng nghịch nên màu không đổi nữa.',{K:ctx.f('Kc',d.Kc)})});
     else if(d.Q<d.Kc) L.push({t:T('Q = {Q} nhỏ hơn Kc = {K}: phản ứng thuận (tạo N₂O₄) đang mạnh hơn nên màu nâu nhạt dần.',{Q:ctx.f('Q',d.Q),K:ctx.f('Kc',d.Kc)})});
     else L.push({t:T('Q = {Q} lớn hơn Kc = {K}: phản ứng nghịch mạnh hơn, NO₂ sinh ra thêm nên màu nâu đậm dần.',{Q:ctx.f('Q',d.Q),K:ctx.f('Kc',d.Kc)})});
@@ -143,11 +152,12 @@ MPS2.reg({ id:'hoa.ts.can-bang-no2', time:'cont', tscale:1,
     if(p.Vf<1) L.push({t:T('Nén thể tích: lúc đầu màu đậm lên vì nồng độ tăng, sau đó cân bằng chuyển dịch về phía ít phân tử khí hơn (N₂O₄) nên màu nhạt bớt.')});
     return L; },
   poe:[{q:'Ngâm bình chứa NO₂ vào nước đá thì màu nâu của khí trong bình thay đổi thế nào?',opts:[['dark','Đậm hơn'],['light','Nhạt hơn'],['same','Không đổi']],ans:'light',need:2,
-    why:'Phản ứng 2NO₂ → N₂O₄ tỏa nhiệt; hạ nhiệt độ làm cân bằng chuyển dịch theo chiều tỏa nhiệt (tạo N₂O₄ không màu) nên màu nâu nhạt đi.',mis:'Lạnh làm phản ứng dừng nên màu giữ nguyên: thực ra cả hai chiều đều chậm lại nhưng cân bằng mới nghiêng về N₂O₄.'}],
+    why:'Phản ứng 2NO₂ → N₂O₄ tỏa nhiệt; hạ nhiệt độ làm cân bằng chuyển dịch theo chiều tỏa nhiệt (tạo N₂O₄ không màu) nên màu nâu nhạt đi.',mis:'Lạnh làm phản ứng dừng nên màu giữ nguyên: thực ra cả hai chiều đều chậm lại nhưng cân bằng mới nghiêng về N₂O₄.'},
+    {khi:p=>p.he==='ac',q:'Đun nóng dung dịch CH₃COONa có phenolphthalein thì màu hồng thay đổi thế nào?',opts:[['dark','Đậm hơn'],['light','Nhạt hơn'],['same','Không đổi']],ans:'dark',need:2,why:'Phản ứng thủy phân thu nhiệt nên khi đun nóng cân bằng chuyển dịch theo chiều thuận, tạo thêm OH⁻.',mis:'Đun nóng chỉ làm phản ứng nhanh hơn nên màu giữ nguyên: nhiệt độ còn làm thay đổi vị trí cân bằng.'}],
   apply:{t:'Khí thải chứa NO₂ màu nâu. Bảng dưới là tỉ lệ số mol NO₂ ở cân bằng theo mô hình (tổng nồng độ 0,05 mol/L) ở các nhiệt độ.',table:{cols:['Nhiệt độ (K)','NO₂ (%)'],rows:noApply},
     q:'Vì sao lớp khí nâu thấy rõ hơn vào trưa nắng nóng?',opts:[['a','Nhiệt độ cao làm cân bằng chuyển về phía NO₂ màu nâu'],['b','Ánh nắng làm NO₂ đổi màu'],['c','Buổi trưa nhiều xe hơn nên Kc tăng']],ans:'a',
     why:'Kc chỉ phụ thuộc nhiệt độ; khi nóng, cân bằng dịch theo chiều thu nhiệt nên tỉ lệ NO₂ tăng, khí nâu đậm hơn. Mô hình chưa tính phản ứng quang hóa.'},
-  limits:['Khí coi là lí tưởng; bỏ qua các phản ứng khác của NO₂','Hằng số tốc độ chọn để cân bằng đạt trong vài giây (thực tế nhanh hơn nhiều)','ΔH coi là không đổi trong khoảng 273 – 373 K'] });
+  limits:['Khí coi là lí tưởng; bỏ qua các phản ứng khác của NO₂','Hằng số tốc độ chọn để cân bằng đạt trong vài giây (thực tế nhanh hơn nhiều)','ΔH coi là không đổi trong khoảng 273 – 373 K','Thủy phân: màu hồng vẽ theo nồng độ OH⁻; không ghi pH vì tích số ion của nước cũng thay đổi theo nhiệt độ'] });
 
 /* ================= 4. Xác suất thực nghiệm ================= */
 const EV={ 'coin-s':{tool:'coin',n:2,hit:o=>o===0}, 'die-6':{tool:'die',n:6,hit:o=>o===5}, 'die-ch':{tool:'die',n:6,hit:o=>o%2===1}, 'die-lt3':{tool:'die',n:6,hit:o=>o<2},
@@ -157,7 +167,6 @@ const rng=s=>()=>{ s|=0; s=s+0x6D2B79F5|0; let t=Math.imul(s^s>>>15,1|s); t=t+Ma
 const spinApply=[[1,40,12],[2,120,28],[3,300,77],[4,1000,248]].map(r=>[r[0],r[1],r[2],vn(r[2]/r[1]*100,1)]);
 MPS2.reg({ id:'toan.xs.xac-suat-thuc-nghiem', time:'gen', toan:true, rate:8,
   q:'Gieo bao nhiêu lần thì tần suất xuất hiện một mặt ổn định quanh xác suất của nó?',
-  yc:{c:'Toán 6, 8, 9 – Xác suất thực nghiệm', y:['Sử dụng được phần mềm mô tả thí nghiệm ngẫu nhiên.','Nhận biết được mối liên hệ giữa xác suất thực nghiệm và xác suất của biến cố.']},
   levels:[{k:'T6',l:'Toán 6, 8, 9'}],
   params:[{k:'ev',l:'Phép thử và biến cố',opts:[['coin-s','Gieo đồng xu: mặt sấp'],['die-6','Gieo xúc xắc: mặt 6 chấm'],['die-ch','Gieo xúc xắc: số chấm chẵn'],['die-lt3','Gieo xúc xắc: số chấm nhỏ hơn 3'],['spin-r','Vòng quay 4 màu bằng nhau: màu đỏ'],['card-co','Rút một lá bài: chất cơ'],['card-k','Rút một lá bài: quân K']],def:'die-6'},
     {k:'batch',l:'Số lần mỗi lượt',opts:[[1,'1 lần'],[10,'10 lần'],[100,'100 lần']],def:10},{k:'nmax',l:'Dừng sau',opts:[[100,'100 lần'],[1000,'1 000 lần'],[10000,'10 000 lần']],def:1000}],
