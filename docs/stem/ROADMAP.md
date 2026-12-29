@@ -4,7 +4,7 @@ Theo [SPEC-MON-LOP-MO-RONG.md](SPEC-MON-LOP-MO-RONG.md), An Yênnn duyệt ngày
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 10:24 ngày 29/12/2026. Đã xong **56 / 60 việc**.
+Cập nhật 10:43 ngày 29/12/2026. Đã xong **56 / 60 việc**.
 
 - 🟨 **AI đang làm:** chưa có việc nào
 - **Chờ An Yênnn:** **8.2** Duyệt bản xem trước
@@ -135,7 +135,7 @@ Cập nhật 10:24 ngày 29/12/2026. Đã xong **56 / 60 việc**.
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| 🟩 | 8.1 | Gửi ảnh chụp cho An Yênnn xem | Có ảnh 5 bài THCS và một số bài THPT | AI | 7.3 | 29/12/2026. Gửi 9 bài (3, 5, 19, 29, 36, 41, 42, 43, 52) và ảnh điện thoại nền tối |
+| 🟩 | 8.1 | Gửi ảnh chụp cho An Yênnn xem | Có ảnh 5 bài THCS và một số bài THPT | AI | 7.3 | 29/12/2026. Gửi 9 bài và ảnh điện thoại nền tối; gửi lại khung yêu cầu cần đạt theo mẫu mới |
 | ⬜ | 8.2 | Duyệt bản xem trước | An Yênnn đồng ý | An Yênnn | 8.1 |  |
 | ⬜ | 8.3 | Cho phép phát hành | An Yênnn đồng ý riêng cho việc này | An Yênnn | 8.2 | Phát hành sẽ đưa cả đợt 1 và đợt 2 của STEM lên trang chính |
 | ⬜ | 8.4 | Phát hành lên trang chính | Trang chính chạy đúng phiên bản mới, bài đã lưu mở được | AI | 8.3 |  |

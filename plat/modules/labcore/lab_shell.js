@@ -76,15 +76,18 @@ function exitSim(){ if(!simK) return; simK=null; store.set('bench.simk.'+C.cur,n
 function tachYC(x){ const m=/^(.{2,60}?\sđược(?: rằng)?:?)(?=\s)/.exec(x)||/^(Thực (?:hiện|hành)(?: thí nghiệm)?|Vận dụng)(?=\s)/.exec(x); return m?[m[1],x.slice(m[1].length).trim()]:['',x]; }
 const verb=x=>{ const m=window.GD&&GD.on&&I18N.lang()!=='en'?tachYC(x):['',x]; return (m[0]?'<b>'+esc(m[0])+'</b> ':'')+esc(m[1]); };
 function ycShow(el,e){ if(!el) return; if(!e){ el.hidden=true; el.innerHTML=''; return; } const op=e.k?store.get('stem.ycopen',true):store.get('bench.ycopen',true);
-  /* e.k: các môn, kiến thức được dùng; e.x: ý mở rộng (Thí nghiệm STEM). Bài không có hai trường này thì khung như cũ */
-  const vi=I18N.lang()!=='en', cau=x=>e.k&&vi?verb(x).replace(/\([^()<>]{4,60}\)$/,'<span class="byc-ng">$&</span>'):verb(x);
+  /* e.k: các môn, kiến thức được dùng; e.x: ý mở rộng; e.yn: câu yêu cầu cần đạt tách sẵn nguồn, chủ đề (Thí nghiệm STEM). Bài không có các trường này thì khung như cũ.
+     Khung STEM theo mẫu của Mô phỏng: tiêu đề kèm “môn lớp – chủ đề”, mỗi câu trong ngoặc kép; bài có nhiều nguồn thì ghi nguồn đầu câu. Mỗi phần một thẻ span để dịch riêng */
+  const N=e.yn, sp=x=>'<span>'+esc(x)+'</span>', ng=N&&N.filter((a,i)=>N.findIndex(b=>b.s===a.s&&b.d===a.d)===i), nhieu=N&&new Set(N.map(a=>a.s)).size>1; el.classList.toggle('byc-st',!!N);
+  const dau=N?'<b class="byc-k">'+esc(I18N.t('Yêu cầu cần đạt'))+'</b> <span class="byc-c">· '+ng.map(a=>sp(a.s)+' – '+sp(a.d)).join('; ')+'</span>':'<span class="byc-k">'+esc(I18N.t('Yêu cầu cần đạt'))+'</span><span class="byc-c">'+esc(e.c)+' · '+esc(I18N.t('Chương trình GDPT 2018'))+'</span>';
+  const cau=N?N.map(a=>'<li>'+(nhieu?sp(a.s)+': ':'')+'“'+sp(a.c.replace(/\.$/,''))+'”.</li>'):(e.y||[]).filter(Boolean).map(x=>'<li>'+verb(x)+'</li>');
   el.hidden=false; el.innerHTML='<div class="byc-m"><span class="byc-k">'+esc(I18N.t(e.mk||'Mục tiêu'))+'</span><span>'+esc(e.m)+'</span></div>'
    +(e.k?'<div class="byc-kt"><span class="byc-k">'+esc(I18N.t('Kiến thức'))+'</span><div>'+e.k.map(a=>'<span class="byc-mon"><i style="background:'+a[2]+'">'+esc(a[0])+'</i> <span>'+esc(a[1])+'</span></span>').join('')+'</div></div>':'')
-   +'<details class="byc-d"'+(op?' open':'')+'><summary><span class="byc-k">'+esc(I18N.t('Yêu cầu cần đạt'))+'</span><span class="byc-c">'+(e.k?'':esc(e.c)+' · ')+esc(I18N.t('Chương trình GDPT 2018'))+'</span></summary><ul>'+(e.y||[]).filter(Boolean).map(x=>'<li>'+cau(x)+'</li>').join('')+'</ul>'+(e.x?'<p class="byc-x"><span class="byc-k">'+esc(I18N.t('Mở rộng'))+'</span> <span>'+esc(e.x)+'</span> <em>'+esc(I18N.t('Phần này không bắt buộc.'))+'</em></p>':'')+'</details>';
+   +'<details class="byc-d"'+(op?' open':'')+'><summary>'+dau+'</summary><ul>'+cau.join('')+'</ul>'+(e.x?'<p class="byc-x"><span class="byc-k">'+esc(I18N.t('Mở rộng'))+'</span> <span>'+esc(e.x)+'</span> <em>'+esc(I18N.t('Phần này không bắt buộc.'))+'</em></p>':'')+'</details>';
   const d=el.querySelector('details'); if(!e.k){ d.addEventListener('toggle',ev=>store.set('bench.ycopen',ev.target.open)); return; }
-  /* khung STEM có nhiều nội dung: người dùng chưa chọn mở hay thu gọn thì chỉ mở khi cả khung và bàn vừa một màn hình, bàn bắt đầu ở nửa trên (140 px là phần đầu trang phía trên khung) */
+  /* khung STEM có nhiều nội dung: người dùng chưa chọn mở hay thu gọn thì chỉ mở khi cả khung và bàn vừa một màn hình, bàn bắt đầu ở nửa trên (phía trên khung là phần đầu trang: ít nhất 140 px, iPad cầm dọc cao hơn) */
   d.firstChild.addEventListener('click',()=>store.set('stem.ycopen',!d.open));
-  let n=0; const vua=()=>{ if(!d.isConnected) return; const c=$('#bdCv').getBoundingClientRect(), y=140-el.getBoundingClientRect().top; if(!c.height){ if(n++<120) requestAnimationFrame(vua); return; } d.open=c.bottom+y<=innerHeight&&c.top+y<=innerHeight/2; };
+  let n=0; const vua=()=>{ if(!d.isConnected) return; const c=$('#bdCv').getBoundingClientRect(), t=el.getBoundingClientRect().top, y=Math.max(140,t+scrollY)-t; if(!c.height){ if(n++<120) requestAnimationFrame(vua); return; } d.open=c.bottom+y<=innerHeight&&c.top+y<=innerHeight/2; };
   if(store.get('stem.ycopen',null)==null) requestAnimationFrame(vua); }
 /* ---- Dừng / Tiếp tục: hiện khi bàn đang có quá trình chạy theo thời gian; bàn nào đã có nút Dừng riêng thì không hiện thêm ---- */
 const START_RE=/^(Bắt đầu|Thả|Chạy|Mở khóa nhỏ liên tục|Bật|Quét|Đếm trong|Trộn và bắt đầu|Theo dõi|Cấy|Kéo ra|Nhúng vào dung môi|Mô phỏng|Huấn luyện|Ủ ở|Start|Release|Run|Turn on|Sweep|Count for|Mix and start|Follow|Incubate)/;

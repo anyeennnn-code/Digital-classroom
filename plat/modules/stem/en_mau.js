@@ -4,9 +4,9 @@ const hoa=x=>x.charAt(0).toUpperCase()+x.slice(1), thuong=x=>/^[A-Z][a-z]/.test(
 /* tên có thể nằm giữa câu nên viết thường chữ đầu: tra cả dạng viết hoa */
 const ten=(x,tr)=>{ const a=tr(x); if(a!==x) return a; const b=tr(hoa(x)); return b!==hoa(x)?thuong(b):x; };
 const MON={'Toán':'Maths','Vật lí':'Physics','Hóa học':'Chemistry','Sinh học':'Biology','Tin học':'Informatics','Công nghệ':'Technology','KHTN':'Natural Science'};
-const mon=(cd,m,l,md)=>MON[m]+' '+l+(cd?' special topic':'')+(md?', optional module':'');
+const mon=(cd,m,l,md)=>MON[m]+' '+l+(cd?' special topic':'')+(md?', optional module':''); /* nguồn của câu yêu cầu cần đạt */
 I18N.addP([
-  [/^(?:([\s\S]+?) )?\((Chuyên đề )?(Toán|Vật lí|Hóa học|Sinh học|Tin học|Công nghệ|KHTN) (\d+(?:\.\d)?)(, mô đun tự chọn)?\)$/,(m,tr)=>(m[1]?tr(m[1])+' ':'')+'('+mon(m[2],m[3],m[4],m[5])+')'],
+  [/^(Chuyên đề )?(Toán|Vật lí|Hóa học|Sinh học|Tin học|Công nghệ|KHTN) (\d+(?:\.\d)?)(, mô đun tự chọn)?$/,m=>mon(m[1],m[2],m[3],m[4])],
   [/^Đạt: ([\s\S]+)$/,(m,tr)=>'Pass: '+tr(m[1])],
   [/^Chưa đạt: ([\s\S]+)$/,(m,tr)=>'Not yet: '+tr(m[1])],
   [/^Chưa đúng điều kiện đề bài: (.+)\. Hãy đặt lại để có kết luận\.$/,(m,tr)=>'Task conditions not met: '+tr(m[1]).replace(/\.$/,'')+'. Set them again to get a conclusion.'],

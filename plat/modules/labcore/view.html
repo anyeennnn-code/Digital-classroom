@@ -96,7 +96,6 @@ html.gdm .lb-the{border:1px solid var(--rim2);border-radius:999px;background:var
 .byc-mon{line-height:1.6}
 .byc-mon i{display:inline-block;font-style:normal;font-weight:600;font-size:12px;line-height:1.5;color:#fff;border-radius:999px;padding:1px 10px;margin-right:2px;white-space:nowrap}
 .byc:has(.byc-d:not([open])) .byc-mon>span{display:none}
-.byc-ng{white-space:nowrap}
 .byc-x{margin:8px 0 0;padding-top:7px;border-top:1px solid var(--line)}
 @media(max-width:700px){.byc-kt{flex-wrap:wrap}}
 .bmr{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
@@ -224,6 +223,15 @@ html.gdm.gdm-d #main>.dm #bdYC{background:linear-gradient(100deg,#40300C,#55400F
 html.gdm.gdm-d .dm #bdYC .byc-k,html.gdm.gdm-d .dm #bdYC .byc-c{color:#FFF1CB}
 html.gdm.gdm-d .dm #bdYC li b,html.gdm.gdm-d .dm #bdYC .byc-m .byc-k{color:#FFCF66}
 html.gdm.gdm-d .dm #bdYC summary::before{border-color:#FFF1CB}
+/* Thí nghiệm STEM: yêu cầu cần đạt theo mẫu của Mô phỏng (An Yênnn yêu cầu 29/12/2026) */
+html.gdm .dm #bdYC.byc-st summary{display:block;line-height:1.45}
+html.gdm .dm #bdYC.byc-st summary::before{content:"";display:inline-block;margin:0 7px 2px 0;width:0;height:0;border:solid transparent;border-width:5px 0 5px 9px;border-left-color:var(--yc-s);transform:none;transition:none;vertical-align:middle}
+html.gdm .dm #bdYC.byc-st [open] summary::before{border-width:9px 5px 0;border-color:var(--yc-s) transparent transparent;transform:none}
+html.gdm .dm #bdYC.byc-st summary .byc-k{font-size:16px;color:var(--yc-b)}
+html.gdm .dm #bdYC.byc-st .byc-c{padding:0;background:none;color:var(--yc-s);font-size:15px;font-weight:400}
+html.gdm .dm #bdYC.byc-st ul{display:block;list-style:disc;margin:4px 0 0;padding-left:20px}
+html.gdm .dm #bdYC.byc-st li{padding-left:0;margin:2px 0}
+html.gdm .dm #bdYC.byc-st li::before{content:none}
 html.gdm #main>.dm .bcatbox,html.gdm #main>.dm #bdMain,html.gdm #main>.dm .bside .card{border:1px solid var(--rim2);border-radius:20px;background:var(--surface);box-shadow:0 8px 22px var(--sh)}
 html.gdm #main>.dm .bside .card{padding:14px 16px;font-size:15px}
 html.gdm #main>.dm .bside .card h3{font-size:18px;font-weight:600;color:var(--title)}
