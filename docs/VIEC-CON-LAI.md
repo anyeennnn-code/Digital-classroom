@@ -71,6 +71,8 @@ Phiên bản 135 đã sửa L01, L02, L03, L06, L09 – L15, L23 và phần cầ
 | 3.3 | Phát đề cho lớp thật qua Phiếu học tập | Bỏ: Phiếu học tập tắt từ phiên bản 110 |
 | 3.4 | Dùng thử trên iPad (Safari), bút cảm ứng — mới thử bằng Chrome | Trung bình |
 
+**Yêu cầu cần đạt của Thí nghiệm ảo, STEM.** So máy ngày 29/12/2026, chưa đọc từng câu: số câu yêu cầu cần đạt không khớp liền mạch với PDF chương trình là Lí 83/130, Hóa 51/84, Sinh 41/74, STEM 66/104 (gồm cả câu rút gọn, câu rỗng); chưa kết luận câu nào sai. Việc cần làm: lập bảng Excel đối chiếu để An Yênnn duyệt. An Yênnn quyết định để sau (29/12/2026).
+
 ## 4. Rủi ro kỹ thuật
 
 | # | Việc | Ưu tiên |
