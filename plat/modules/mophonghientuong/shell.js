@@ -15,7 +15,7 @@
      rec:{cols:[khóa…], row?(st,p,d)}, sweep?:{k, vals:[…], l}, explain(st,p,d,lv,ctx) → [{t, warn?, ext? (nhãn Mở rộng)}], poe:[{q, opts:[[k,nhãn]], ans, why, mis, khi?(p)}],
      q2(p): câu hỏi khác cho lựa chọn này (không có thì dùng q), rec.bo: khóa tham số chia bảng (đổi giá trị thì hiện bảng riêng), qty[k].hide(p): ô không dùng ở lựa chọn này, params[].cu: giá trị cho bài đã lưu khi chưa có thông số,
      apply:{t, table?:{cols:[…], rows:[[…]]}, q, opts:[[k,nhãn]], ans, why}, limits:[…], scale?(p) → chuỗi, casio?, toanpad?,
-     link?:{l, ok?() → phân hệ đích có trên trang, when(p) → có hiện nút không (theo tham số; đổi tham số thì cập nhật), go(p)} – nút xanh lá mở sang phân hệ khác (vd. Cấu trúc phân tử) } */
+     tpKhi?(p): chỉ có nút Xem đồ thị khi đúng, link?:{l, ok?() → phân hệ đích có trên trang, when(p) → có hiện nút không (theo tham số; đổi tham số thì cập nhật), go(p)} – nút xanh lá mở sang phân hệ khác (vd. Cấu trúc phân tử) } */
 (function(){
 const REG={}, T=(s,v)=>I18N.t(s,v);
 const FL=()=>window.PHS_FLAGS||{};
@@ -37,7 +37,7 @@ const ql=(sim,k)=>{ const q=(sim.qty||{})[k]||(sim.params||[]).find(x=>x.k===k)|
 
 function reg(sim){ REG[sim.id]=sim; }
 /* bài con cho một lớp (tach_lop.js): lấy mọi thứ của bài gốc g, trường nào có trong o thì thay (null: bỏ). o.bo: thông số khóa; o.params: sửa thông số có sẵn; o.them: thông số mới */
-function con(g,o){ const P=g.params.map(x=>o.bo&&o.bo[x.k]!=null?Object.assign({},x,{def:o.bo[x.k],khoa:true}):Object.assign({},x,o.params&&o.params[x.k])).concat(o.them||[]);
+function con(g,o){ const P=g.params.map(x=>o.bo&&o.bo[x.k]!=null?Object.assign({},x,{def:o.bo[x.k],khoa:true}):Object.assign({},x,o.params&&o.params[x.k])); (o.them||[]).forEach(x=>{ const i=x.sau?P.findIndex(y=>y.k===x.sau):-1; P.splice(i<0?P.length:i+1,0,x); }); /* sau: đặt ngay sau thông số nào */
   const s=Object.assign({},g,o,{params:P,goc0:g,views:Object.assign({},g.views,o.views),model:Object.assign({},g.model,o.model),qty:Object.assign({},g.qty,o.qty)}); delete s.yc; reg(s); return s; }
 const has=id=>!!REG[id];
 
@@ -45,7 +45,7 @@ const has=id=>!!REG[id];
 function fresh(sim,cfg){ cfg=cfg||{}; const p={}; sim.params.forEach(x=>{ p[x.k]=x.khoa?x.def:cfg.p&&cfg.p[x.k]!=null?cfg.p[x.k]:cfg.p&&x.cu!=null?x.cu:x.def; if(x.doc) p[x.k]=x.doc(p[x.k]); }); /* x.cu: giá trị của bài lưu trước khi có thông số này */
   const seed=cfg.seed||((Date.now()%100000)+1), lv=sim.levels.some(l=>l.k===cfg.lv)?cfg.lv:sim.levels[sim.levels.length-1].k;
   const rep=Object.assign({macro:true,second:false,sym:false,graph:true},sim.rep0,cfg.rep); if(!sim.views.second){ rep.second=false; rep.macro=true; } /* bài lớp dưới có thể không có hình thứ hai */
-  return { sim:sim, p:p, seed:seed, st:sim.model.init(p,seed), recs:(cfg.recs||[]).slice(), kept:[], screen:cfg.screen==='app'&&!sim.apply?'obs':cfg.screen||'obs', mode:cfg.mode||'free',
+  return { sim:sim, p:p, seed:seed, st:sim.model.init(p,seed), recs:(cfg.recs||[]).filter(r=>!sim.goc0||!sim.rec||sim.rec.cols.some(k=>r[k]!=null)) /* bài tách theo lớp đổi cột bảng ghi: bỏ hàng cũ không còn cột nào */, kept:[], screen:cfg.screen==='app'&&!sim.apply?'obs':cfg.screen||'obs', mode:cfg.mode||'free',
     pred:null, revealed:false, ran:false, lv:lv, rep:rep, run:false, speed:1, ans:null }; }
 const LV=()=>S.sim.levels.find(l=>l.k===S.lv)||S.sim.levels[0];
 
@@ -297,7 +297,7 @@ const TPREG={lin:'linear',inv:'inverse',pow:'power',exp:'exp-e',abexp:'exp-ab',q
 /* phiên bản 112: data.lv – chỉ có nút ở các mức lớp này; reg, creg nhận cả hàm (p) theo tham số đang chọn */
 const dv=(v)=>typeof v==='function'?v(S.p):v;
 function lvOk(sim){ const a=sim.data; return !a||!a.lv||a.lv.indexOf(LV().k)>=0; }
-function hasTP(sim){ return !!(FL().mophong_toanpad&&window.TOANPAD&&(sim.toanpad||(sim.data&&sim.data.x&&lvOk(sim)))); }
+function hasTP(sim){ return !!((!sim.tpKhi||sim.tpKhi(S.p))&&FL().mophong_toanpad&&window.TOANPAD&&(sim.toanpad||(sim.data&&sim.data.x&&lvOk(sim)))); }
 function hasCS(sim){ return !!(FL().mophong_casio&&window.CALC_EMU&&(sim.casio||(sim.data&&sim.data.x&&lvOk(sim)&&dv(sim.data.creg)!==false&&dv(sim.data.reg)))); }
 function lab(sim,k){ const q=(sim.qty||{})[k], pr=(sim.params||[]).find(x=>x.k===k), l=q&&q.l||pr&&pr.l||k, u=q?q.u:pr&&pr.u; return T(l)+(u?' ('+T(u)+')':''); }
 function decOf(sim,k){ const q=(sim.qty||{})[k], pr=(sim.params||[]).find(x=>x.k===k); return q&&q.dec!=null?q.dec:pr&&pr.dec!=null?pr.dec:2; }

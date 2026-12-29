@@ -4,10 +4,10 @@ Theo đặc tả [SPEC-TACH-LOP.md](SPEC-TACH-LOP.md). Số trong ngoặc là m�
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 09:27 ngày 29/12/2026. Đã xong **39 / 65 việc**.
+Cập nhật 10:00 ngày 29/12/2026. Đã xong **55 / 65 việc**.
 
 - 🟨 **AI đang làm:** chưa có việc nào
-- **Chờ An Yênnn:** **2.17** Duyệt đợt 2
+- **Chờ An Yênnn:** **3.16** Duyệt đợt 3
 - **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
 - 🟥 **Kẹt:** không có
 
@@ -15,8 +15,8 @@ Cập nhật 09:27 ngày 29/12/2026. Đã xong **39 / 65 việc**.
 |---|---|--:|--:|--:|--:|--:|---|
 | 0 | Duyệt đặc tả, sửa theo chương trình | 0 | 0 | 14 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | 1 | Khung tách bài và ba chủ đề mẫu | 0 | 0 | 9 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
-| 2 | Mười lăm bài Vật lí, Hóa học, Sinh học | 1 | 0 | 16 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ |
-| 3 | Mendel, Bướm bạch dương và mười hai bài Toán | 16 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
+| 2 | Mười lăm bài Vật lí, Hóa học, Sinh học | 0 | 0 | 17 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
+| 3 | Mendel, Bướm bạch dương và mười hai bài Toán | 1 | 0 | 15 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ |
 | 4 | Hoàn thiện, phát hành | 9 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
 
 <!-- HET-TONG-HOP -->
@@ -84,27 +84,27 @@ Cập nhật 09:27 ngày 29/12/2026. Đã xong **39 / 65 việc**.
 | 🟩 | 2.14 | Bài 85. Trao đổi nước ở thực vật và khí khổng → KHTN 7, Sinh học 11 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 7 – Đổi thanh trượt thành mức. 29/12: đạt |
 | 🟩 | 2.15 | Bài 91. Phiên mã, dịch mã và đột biến gene → KHTN 9, Sinh học 12 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 9 – Lọc lựa chọn đột biến còn hai. 29/12: đạt |
 | 🟩 | 2.16 | Kiểm thử đợt 2, gửi bản xem thử | Các bài của đợt đạt ở sáng, tối, tiếng Anh, 390 – 1920 px; sổ lỗi trống | AI | 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 2.11, 2.12, 2.13, 2.14, 2.15 | 29/12: t_mophong_tach.js đạt ở mọi mục; đã gửi bản xem thử |
-| ⬜ | 2.17 | Duyệt đợt 2 | An Yênnn đồng ý | An Yênnn | 2.16 |  |
+| 🟩 | 2.17 | Duyệt đợt 2 | An Yênnn đồng ý | An Yênnn | 2.16 | An Yênnn duyệt 29/12 |
 
 ## Đợt 3. Mendel, Bướm bạch dương và mười hai bài Toán
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| ⬜ | 3.1 | Bài 26. Phép lai Menđen → KHTN 9, Sinh học 12 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Sinh học 12 – Vẽ mới khung NST mang gene. |
-| ⬜ | 3.2 | Bài 29. Chọn lọc tự nhiên ở bướm bạch dương → KHTN 9, Sinh học 12 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Sinh học 12 – Cho vẽ chồng hai áp lực chọn lọc. |
-| ⬜ | 3.3 | Bài 34. Rút hai viên bi không hoàn lại → Toán 11, Toán 12 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Toán 11 – Đưa sơ đồ hình cây thành hình chính. |
-| ⬜ | 3.4 | Bài 35. Gieo đồng xu và xúc xắc → Toán 6, Toán 8, Toán 9 | 3 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Toán 6 – Thêm biến cố đơn, bảng kiểm đếm. Toán 9 – Đưa bảng 12 ô thành hình chính. |
-| ⬜ | 3.5 | Bài 37. Vòng quay 4 màu → Toán 6, Toán 8 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Toán 6 – Thay ba góc bằng ba mức độ rộng. |
-| ⬜ | 3.6 | Bài 65. Xác suất thực nghiệm → Toán 6, Toán 8, Toán 9 | 3 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Toán 6 – Bảng kiểm đếm dùng chung với hai bài Toán 6 khác. Toán 9 – Khung liệt kê các trường hợp. |
-| ⬜ | 3.7 | Bài 39. Mẫu số liệu ghép nhóm, histogram → Toán 9, Toán 11 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Toán 9 – Thêm cột tần số tương đối, biểu đồ đoạn thẳng. Toán 11 – Thêm số đo tứ phân vị. |
-| ⬜ | 3.8 | Bài 43. Khối lăng trụ, chóp và hình khai triển → Toán 7, Toán 8, Toán 11 | 3 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Toán 7 – Chỉ còn lăng trụ đứng. Toán 8 – Chỉ còn chóp đều, thêm hình so sánh. Toán 11 – Thêm thông số độ lệch của đỉnh, vẽ đường cao. |
-| ⬜ | 3.9 | Bài 49. Elip, hypebol, parabol → Toán 10, Chuyên đề Toán 10.3 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Toán 10 – Ẩn tâm sai. Chuyên đề Toán 10.3 – Vẽ đường chuẩn, thêm câu dự đoán mới. |
-| ⬜ | 3.10 | Bài 50. Phép quay, phép vị tự → Toán 8, Toán 9, Chuyên đề Toán 11.1 | 3 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Toán 8 – Bỏ phép quay, k âm, tọa độ. Toán 9 – Vẽ mới đa giác đều và kiểm tra trùng. |
-| ⬜ | 3.11 | Bài 58. Lãi đơn và lãi kép → Toán 11, Chuyên đề Toán 12.3 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Chuyên đề Toán 12.3 – Thêm thông số và mô hình lạm phát. |
-| ⬜ | 3.12 | Bài 59. Vay mua nhà trả góp → Toán 11, Chuyên đề Toán 12.3 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Toán 11 – Viết mô hình mới. |
-| ⬜ | 3.13 | Bài 60. Bài toán sản xuất (quy hoạch tuyến tính) → Toán 10, Chuyên đề Toán 12.2 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Toán 10 – Bảng giá trị F tại các đỉnh. Chuyên đề Toán 12.2 – Thêm hai thông số giới hạn, tính lại đỉnh. |
-| ⬜ | 3.14 | Bài 61. Khẩu phần ăn chi phí thấp nhất → Toán 10, Chuyên đề Toán 12.2 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Toán 10 – Thêm điểm thử. |
-| ⬜ | 3.15 | Kiểm thử đợt 3, gửi bản xem thử | Các bài của đợt đạt ở sáng, tối, tiếng Anh, 390 – 1920 px; sổ lỗi trống | AI | 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 3.12, 3.13, 3.14 |  |
+| 🟩 | 3.1 | Bài 26. Phép lai Menđen → KHTN 9, Sinh học 12 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Sinh học 12 – Vẽ mới khung NST mang gene. Xong 29/12/2026. Tính tay khớp: khung NST mang gene: 2 hoặc 4 loại giao tử. |
+| 🟩 | 3.2 | Bài 29. Chọn lọc tự nhiên ở bướm bạch dương → KHTN 9, Sinh học 12 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Sinh học 12 – Cho vẽ chồng hai áp lực chọn lọc. Xong 29/12/2026. Tính tay khớp: áp lực 60 % tăng nhanh hơn 30 %; chồng hai đường. |
+| 🟩 | 3.3 | Bài 34. Rút hai viên bi không hoàn lại → Toán 11, Toán 12 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Toán 11 – Đưa sơ đồ hình cây thành hình chính. Xong 29/12/2026. Tính tay khớp: 3/5 · 2/4 = 3/10; sửa lỗi k/m của xác suất có điều kiện. |
+| 🟩 | 3.4 | Bài 35. Gieo đồng xu và xúc xắc → Toán 6, Toán 8, Toán 9 | 3 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Toán 6 – Thêm biến cố đơn, bảng kiểm đếm. Toán 9 – Đưa bảng 12 ô thành hình chính. Xong 29/12/2026. Tính tay khớp: 1/12, 1/4, 1/6, 7/12; bảng kiểm đếm đủ 100 lần. |
+| 🟩 | 3.5 | Bài 37. Vòng quay 4 màu → Toán 6, Toán 8 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Toán 6 – Thay ba góc bằng ba mức độ rộng. Xong 29/12/2026. Tính tay khớp: ô hẹp 1/8, rộng 1/2. |
+| 🟩 | 3.6 | Bài 65. Xác suất thực nghiệm → Toán 6, Toán 8, Toán 9 | 3 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Toán 6 – Bảng kiểm đếm dùng chung với hai bài Toán 6 khác. Toán 9 – Khung liệt kê các trường hợp. Xong 29/12/2026. Tính tay khớp: 7 phép thử đếm đúng số trường hợp. |
+| 🟩 | 3.7 | Bài 39. Mẫu số liệu ghép nhóm, histogram → Toán 9, Toán 11 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Toán 9 – Thêm cột tần số tương đối, biểu đồ đoạn thẳng. Toán 11 – Thêm số đo tứ phân vị. Xong 29/12/2026. Tính tay khớp: 7,5 %, 5 %; Q₁ = 160, Q₃ = 169. |
+| 🟩 | 3.8 | Bài 43. Khối lăng trụ, chóp và hình khai triển → Toán 7, Toán 8, Toán 11 | 3 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Toán 7 – Chỉ còn lăng trụ đứng. Toán 8 – Chỉ còn chóp đều, thêm hình so sánh. Toán 11 – Thêm thông số độ lệch của đỉnh, vẽ đường cao. Xong 29/12/2026. Tính tay khớp: 62,4; 48 và 144 cm³; lệch đỉnh V không đổi. |
+| 🟩 | 3.9 | Bài 49. Elip, hypebol, parabol → Toán 10, Chuyên đề Toán 10.3 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Toán 10 – Ẩn tâm sai. Chuyên đề Toán 10.3 – Vẽ đường chuẩn, thêm câu dự đoán mới. Xong 29/12/2026. Tính tay khớp: a/e = 6,25; MF₁/d(M, Δ₁) = e. |
+| 🟩 | 3.10 | Bài 50. Phép quay, phép vị tự → Toán 8, Toán 9, Chuyên đề Toán 11.1 | 3 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Toán 8 – Bỏ phép quay, k âm, tọa độ. Toán 9 – Vẽ mới đa giác đều và kiểm tra trùng. Xong 29/12/2026. Tính tay khớp: trùng khi góc là bội của 360°/n. |
+| 🟩 | 3.11 | Bài 58. Lãi đơn và lãi kép → Toán 11, Chuyên đề Toán 12.3 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Chuyên đề Toán 12.3 – Thêm thông số và mô hình lạm phát. Xong 29/12/2026. Tính tay khớp: 179,08; 120,98; 1,92 %/năm. |
+| 🟩 | 3.12 | Bài 59. Vay mua nhà trả góp → Toán 11, Chuyên đề Toán 12.3 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Toán 11 – Viết mô hình mới. Xong 29/12/2026. Tính tay khớp: 327,8 triệu, gốc 240. |
+| 🟩 | 3.13 | Bài 60. Bài toán sản xuất (quy hoạch tuyến tính) → Toán 10, Chuyên đề Toán 12.2 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Toán 10 – Bảng giá trị F tại các đỉnh. Chuyên đề Toán 12.2 – Thêm hai thông số giới hạn, tính lại đỉnh. Xong 29/12/2026. Tính tay khớp: (4; 3) vượt giờ máy; đỉnh (5; 0) được 45. |
+| 🟩 | 3.14 | Bài 61. Khẩu phần ăn chi phí thấp nhất → Toán 10, Chuyên đề Toán 12.2 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Toán 10 – Thêm điểm thử. Xong 29/12/2026. Tính tay khớp: (2; 2) thiếu đạm, (4; 0) thiếu vitamin. |
+| 🟩 | 3.15 | Kiểm thử đợt 3, gửi bản xem thử | Các bài của đợt đạt ở sáng, tối, tiếng Anh, 390 – 1920 px; sổ lỗi trống | AI | 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 3.12, 3.13, 3.14 | Xong 29/12/2026. Kiểm thử tách lớp đạt cả 10 mục; bản xem thử gửi An Yênnn. |
 | ⬜ | 3.16 | Duyệt đợt 3 | An Yênnn đồng ý | An Yênnn | 3.15 |  |
 
 ## Đợt 4. Hoàn thiện, phát hành

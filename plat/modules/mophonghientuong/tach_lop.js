@@ -41,7 +41,7 @@ const KHAC={
 /* ---- Bài 33. Hai xúc xắc ---- */
 'toan.xs.hai-xuc-xac-l8':{ lv:['T8'], card:(p,d,lv,ctx)=>K.card([esc(T('Xác suất thực nghiệm'))+' = k / n','n: '+esc(T('số lần gieo'))+'; k: '+esc(T('số lần có tổng bằng {s}',{s:p.s})),esc(T('Xác suất của biến cố'))+' = '+cach(p.s)+'/36 = '+ctx.f('p',cach(p.s)/36)]),
   apply:null, graph:null, rep0:{second:true}, qty:{p:{l:'Xác suất của biến cố',dec:3},n:{l:'Số lần gieo',dec:0},dd:{l:'Chênh lệch',dec:3}},
-  views:{secondName:'Đồ thị theo số lần gieo',second:doThi},
+  views:{secondName:'Đồ thị theo số lần gieo',second:(...a)=>doThi(...a)},
   explain(st,p,d,lv,ctx){ const v={n:d.n,f:ctx.n('f',d.f),p:ctx.n('p',d.p),d:ctx.n('dd',d.dd),s:p.s};
     return [{t:d.n<30?T('Mới gieo {n} lần: xác suất thực nghiệm còn thay đổi nhiều, chưa thể kết luận.',v):T('Sau {n} lần gieo, xác suất thực nghiệm của biến cố “tổng bằng {s}” là {f}; xác suất của biến cố là {p}; chênh lệch {d}.',v)},
       {t:T('Đường xác suất thực nghiệm lên xuống mạnh lúc đầu, rồi càng gieo nhiều lần càng sát đường nét đứt là xác suất của biến cố.')}]; },
@@ -73,21 +73,14 @@ function cay(c,W,H,st,p){ nen(c,W,H); const s=Math.max(12,Math.min(14,W/30)), t=
   K.txt(c,'1/6',(x0+x1)/2-s*.8,(y0+M(1))/2-s*.9,{a:'center',s:s,w:600,c:K.mut()}); K.dot(c,x0,y0,4,K.ink());
   for(let i=1;i<=6;i++){ const co=p.s-i>=1&&p.s-i<=6; K.dot(c,x1,M(i),s*.85,co?X:K.panel(),co?'#14663A':K.mut()); K.txt(c,String(i),x1,M(i),{a:'center',s:s,w:700,c:co?'#fff':K.ink()}); for(let j=1;j<=6;j++) K.dot(c,x2,Y(i,j),i+j===p.s?4:2,i+j===p.s?X:K.mut()); if(co) K.txt(c,'('+i+'; '+(p.s-i)+')',x2+8,Y(i,p.s-i),{s:s,w:700,c:K.ink()}); }
   K.txt(c,T('{w} nhánh, mỗi nhánh 1/36: P = {p}',{w:cach(p.s),p:phanSo(cach(p.s))}),W/2,H-s,{a:'center',s:s,w:700}); }
-/* đồ thị xác suất thực nghiệm theo số lần gieo, nét đứt là xác suất của biến cố */
-function doThi(c,W,H,st,p){ nen(c,W,H); const s=12, P=cach(p.s)/36, h=st.hist, n=Math.max(10,st.n), y1=Math.min(1,Math.max(P*2,.3)), l=44, r=W-14, t=46, b=H-40, X=v=>l+(r-l)*v/n, Y=v=>b-(b-t)*Math.min(v,y1)/y1, q=K.nice(y1/4), m=K.nice(n/4);
-  for(let v=0;v<=y1+1e-9;v+=q){ K.seg(c,l,Y(v),r,Y(v),K.line(),1); K.txt(c,vn(v,q<.1?2:1),l-6,Y(v),{a:'right',s:s,c:K.mut()}); }
-  for(let v=m;v<=n+1e-9;v+=m) K.txt(c,vn(v,0),X(v),b+13,{a:'center',s:s,c:K.mut()});
-  K.seg(c,l,t,l,b,K.ink(),1.3); K.seg(c,l,b,r,b,K.ink(),1.3); K.txt(c,T('Số lần gieo'),(l+r)/2,H-10,{a:'center',s:s,w:600});
-  K.seg(c,l,Y(P),r,Y(P),K.col(2),1.8,[6,5]);
-  c.save(); c.beginPath(); c.rect(l,t-2,r-l,b-t+4); c.clip(); c.strokeStyle=K.col(1); c.lineWidth=2.2; c.lineJoin='round'; c.beginPath(); h.forEach((v,i)=>i?c.lineTo(X(v[0]),Y(v[1])):c.moveTo(X(v[0]),Y(v[1]))); c.stroke(); c.restore();
-  K.seg(c,12,14,30,14,K.col(1),2.4); K.txt(c,T('Xác suất thực nghiệm'),36,14,{s:s,w:600}); K.seg(c,12,32,30,32,K.col(2),1.8,[6,5]); K.txt(c,T('Xác suất của biến cố'),36,32,{s:s,w:600}); }
+const doThi=(c,W,H,st,p)=>MPK.doThiXS(c,W,H,st,cach(p.s)/36); /* ở tach_lop_3.js */
 
 /* ---- dựng bài con, đổi danh mục ---- */
 const NHOM=[['chat','Chất và sự biến đổi của chất'],['vs','Vật sống'],['nl','Năng lượng và sự biến đổi'],['td','Trái Đất và bầu trời']];
-C.groups=Object.assign({khtn:NHOM},C.groups); Object.assign(KHAC,window.MP_KHAC); /* đợt 2: tach_lop_2.js */
+C.groups=Object.assign({khtn:NHOM},C.groups); Object.assign(KHAC,window.MP_KHAC); /* đợt 2, 3: tach_lop_2.js, tach_lop_3.js */
 const CHUYEN={'ly.truong.tu-pho':'nl','hoa.cc.can-bang-phuong-trinh':'chat','hoa.pu.bao-toan-khoi-luong':'chat','ly.nhiet.dan-nhiet':'nl','ly.nhiet.doi-luu':'nl','ly.nhiet.buc-xa':'nl'};
 C.items.forEach(it=>{ if(CHUYEN[it.id]){ it.s0=it.s; it.s='khtn'; it.g=CHUYEN[it.id]; } }); /* s0: môn trước khi có KHTN, dùng cho bài đã lưu, hình chụp và Thí nghiệm ảo */
-Object.keys(MP_TACH).forEach(goc=>{ const g=REG[goc], i=C.items.findIndex(x=>x.id===goc), it=C.items[i], yc=MP_YC[goc]; if(!g||!it) return;
+Object.keys(MP_TACH).forEach(goc=>{ const g=REG[goc], i=C.items.findIndex(x=>x.id===goc), it=C.items[i], yc=MP_YC[goc]; if(!g||!it||MP_TACH[goc].some(n=>!KHAC[goc+n.d])) return;
   const B=MP_TACH[goc].map(n=>{ const id=goc+n.d, k=KHAC[id], o=n.poe;
     MPS2.con(g,Object.assign({},k,{ id:id, q:n.q, levels:[Object.assign({k:k.lv[0],l:n.lop,thcs:!!k.lv[1]},k.lv[2])],
       poe:[{q:o.q,opts:o.o.map((t,j)=>['abcd'[j],t]),ans:'abcd'[o.a],why:o.why,mis:o.mis,need:o.need}] }));
