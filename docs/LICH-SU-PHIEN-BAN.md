@@ -8,7 +8,7 @@ Các mục trước ngày 28/12/2026 chép nguyên văn từ `CLAUDE.md` cũ. S�
 
 ## 1. Tóm tắt theo phiên bản (mới nhất ở trên)
 
-- phiên bản 148, ngày 29/12/2026, trên nhánh, chưa phát hành: Video – bỏ ba bài giảng hình động, phân hệ chỉ còn Thư viện video bài giảng, tên mới “Video bài giảng”
+- phiên bản 148, ngày 29/12/2026, chỉ trên bản web: Video – bỏ ba bài giảng hình động, phân hệ chỉ còn Thư viện video bài giảng, tên mới “Video bài giảng”
 - phiên bản 147, ngày 29/12/2026, chỉ trên bản web: Thí nghiệm STEM – đang chọn thiết bị thì khung thông số đứng đầu cột phải
 - phiên bản 146, ngày 29/12/2026, chỉ trên bản web: Thí nghiệm STEM – Tự lắp thí nghiệm có hộp khai báo mục đích, Kiểm tra trước khi chạy (32 cảnh báo), Hoàn tác – Làm lại, hỏi trước khi bỏ bài chưa lưu; sửa sáu lỗi T1 – T6
 - phiên bản 145, ngày 29/12/2026, chỉ trên bản web: Thí nghiệm STEM – hai bài Bộ lọc nước dẫn QCVN 01-1:2024/BYT thay cho bản 2018; ngưỡng không đổi (độ đục 2 NTU, pH 6,0 – 8,5)
