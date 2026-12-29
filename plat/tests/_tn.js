@@ -6,7 +6,9 @@ exports.chay=async nhom=>{ let dat=0,loi=0; const ok=(v,n,x)=>{ if(v) dat++; els
   const b=await chromium.launch(), ERR=[];
   const page=async(w=1366,h=768,o={})=>{ const p=await b.newPage({viewport:{width:w,height:h},colorScheme:o.toi?'dark':'light'}); p.on('pageerror',e=>ERR.push(e.message)); await p.route(/^https:/,r=>r.abort()); if(o.lang) await p.addInitScript(l=>localStorage.setItem('phs.lang',JSON.stringify(l)),o.lang); await p.goto(U+'/w_moi.html'+(o.hash||'#thi-nghiem')); await p.waitForFunction(()=>window.DANH_MUC&&(DANH_MUC.g||curView!=='thi-nghiem')); await p.waitForTimeout(400); return p; };
   const loc=process.argv.slice(2);
-  await Promise.all(Object.keys(nhom).filter(k=>!loc.length||loc.includes(k)).map(async k=>{ try{ await nhom[k]({ok,page,ERR}); }catch(e){ ok(false,k+': '+e.message.slice(0,300)); } }));
+  /* tối đa CPU nhóm cùng lúc: mở hết một lượt thì trang vẽ chậm, mục có thời gian chờ cố định hỏng oan */
+  const viec=Object.keys(nhom).filter(k=>!loc.length||loc.includes(k)), tho=async()=>{ for(let k;k=viec.shift();) try{ await nhom[k]({ok,page,ERR}); }catch(e){ ok(false,k+': '+e.message.slice(0,300)); } };
+  await Promise.all(Array.from({length:Math.max(2,Math.min(6,require('os').cpus().length))},tho));
   ok(!ERR.length,'không có lỗi trang',ERR.slice(0,5)); await b.close(); sv.close(); console.log(dat+'/'+(dat+loi)); process.exit(loi?1:0); };
 /* thao tác chuột thật trên bàn */
 exports.ban=p=>{ const E=(f,a)=>p.evaluate(f,a); return { E,

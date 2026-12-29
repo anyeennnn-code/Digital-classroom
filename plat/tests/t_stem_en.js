@@ -4,7 +4,7 @@ const { chromium } = require('playwright'), path = require('path');
 const A = process.argv.slice(2), LIET = A.includes('--liet'), BAI = (A.find((x) => x.startsWith('--bai=')) || '').slice(6).split(',').filter(Boolean).map(Number), N = 4;
 async function phan(b, k) { const p = await b.newPage({ viewport: { width: 1440, height: 1000 } }), loi = []; p.on('pageerror', (e) => loi.push(e.message)); await p.route(/^https:/, (r) => r.abort());
   await p.goto('file://' + path.resolve(__dirname, '../dist') + '/w_moi.html#stem'); await p.waitForFunction(() => window.STEM_DM && window.STEM_SO); await p.waitForTimeout(800);
-  const out = await p.evaluate(async ([k, N, BAI]) => { const R = {}, D = BENCH.def('stem'); window.__I18N_LEFT = new Set(); I18N.set('en'); const nghi = () => new Promise((r) => setTimeout(r, 0));
+  const out = await p.evaluate(async ([k, N, BAI]) => { const R = {}, D = BENCH.def('stem'); window.__I18N_LEFT = new Set(); I18N.set('en'); window.__I18N_LEFT.clear(); const nghi = () => new Promise((r) => setTimeout(r, 0));
     const gom = async (n) => { await nghi(); [document.querySelector('#v-stem'), document.querySelector('.toast,#toast')].forEach((e) => e && I18N.apply(e)); window.__I18N_LEFT.forEach((x) => { R[x] = R[x] || n; }); window.__I18N_LEFT.clear(); };
     const mo = () => document.querySelectorAll('#v-stem details').forEach((d) => { d.open = true; });
     const chay = async (n) => { const s = BENCH.S(), el = document.querySelector('#bdOut'), it = (t) => s.items.find((o) => o.t === t && o.bench === s.bench);
