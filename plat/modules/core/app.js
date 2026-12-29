@@ -36,12 +36,12 @@ function route(){ let h=(location.hash||'').slice(1).split('/')[0]; /* phần sa
 window.addEventListener('hashchange',route);
 
 /* ----- nút “Quay lại” sau khi một phân hệ gửi số liệu sang ToánPad / Giả lập máy tính (docs/lien-ket/SPEC.md F2).
-   PHS.back.set(hash, nhãn) trước khi chuyển trang; đầu phân hệ đích có nút “← Quay lại: nhãn”, bấm thì về rồi xóa. ----- */
+   PHS.back.set(hash, nhãn, chỉ hiện ở các phân hệ này?) trước khi chuyển trang; đầu phân hệ đích có nút “← Quay lại: nhãn”, bấm thì về rồi xóa. ----- */
 const BACK_TO=['toan','may-tinh'];
 PHS.back=(function(){ let cur=store.get('back',null);
-  return { set(hash,label){ cur={hash:String(hash),label:String(label||'')}; store.set('back',cur); if(curView&&BACK_TO.indexOf(curView)>=0) backBtn(curView); },
+  return { set(hash,label,o){ cur={hash:String(hash),label:String(label||'')}; if(o) cur.o=o; store.set('back',cur); if(curView&&(o||BACK_TO).indexOf(curView)>=0) backBtn(curView); },
     get:()=>cur, clear(){ cur=null; store.set('back',null); $$('.vhead .phs-back').forEach(b=>b.remove()); } }; })();
-function backBtn(view){ $$('.vhead .phs-back').forEach(b=>b.remove()); const b=PHS.back.get(); if(BACK_TO.indexOf(view)<0||!b||b.hash.split('/')[0]===view) return;
+function backBtn(view){ $$('.vhead .phs-back').forEach(b=>b.remove()); const b=PHS.back.get(); if(!b||(b.o||BACK_TO).indexOf(view)<0||b.hash.split('/')[0]===view) return;
   const hd=$('#v-'+view+' .vhead'); if(!hd) return; const T=s=>window.I18N?I18N.t(s):s;
   const btn=document.createElement('button'); btn.type='button'; btn.className='btn phs-back'; btn.textContent='← '+T('Quay lại')+': '+T(b.label);
   btn.title=T('Quay lại bài đang làm'); btn.onclick=()=>{ const to=b.hash; PHS.back.clear(); location.hash=to; }; hd.appendChild(btn); }

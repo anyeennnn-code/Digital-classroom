@@ -30,9 +30,9 @@ const L=THE.luoi({id:o.v,host:$(o.host),items:I,unit:'bài',ql:'Tìm bài',qp:o.
       {k:'g',l:'Lớp',all:'Tất cả các lớp',opts:()=>[6,7,8,9,10,11,12].map(g=>({v:g,l:'Lớp '+g}))},
       {k:'t',l:'Chủ đề',all:'Tất cả chủ đề',hide:true,opts:S=>[].concat(...(S.m?[S.m]:OR).map(m=>(S.m?[]:[{h:M[m][0]}]).concat(BAN(m).map(b=>({v:m+'.'+b[0],l:b[1]}))))),on:S=>{ if(S.t) S.m=S.t.split('.')[0]; }}],
   groups:S=>(S.g?[+S.g]:[6,7,8,9,10,11,12]).map(g=>['Lớp '+g,x=>S.g?true:x.f.g[0]===g]),
-  extra:S=>{ const sv=C.savedList().map((it,i)=>[it,i]).filter(x=>M[x[0].subj]&&(!S.m||S.m===x[0].subj)); return S.g||S.t||!sv.length?'':'<h2>Bài đã lưu trên máy này <small>'+sv.length+' bài</small></h2><div class="gc-sv">'+sv.map(x=>'<button type="button" class="gc-s" data-s="'+x[1]+'"><i style="background:'+M[x[0].subj][1]+'">'+M[x[0].subj][0]+'</i><b data-noi18n>'+esc(x[0].n)+'</b></button>').join('')+'</div>'; },
+  extra:S=>{ const sv=C.savedList().map((it,i)=>[it,i]).filter(x=>M[x[0].subj]&&(!S.m||S.m===x[0].subj)); return S.g||S.t?'':LUU_BAI.the(sv,it=>M[it.subj]); },
   open:x=>moTen(x.m,x.n)});
-L.el.hidden=true;
+L.el.hidden=true; LUU_BAI.on(()=>{ if(shown&&dang) L.draw(); });
 L.el.addEventListener('click',e=>{ const s=e.target.closest('[data-s]'), it=s&&C.loadSaved(+s.dataset.s); if(!it) return; KHO.none=false; mon(it.subj); $('#bdName').value=it.n; trai(dau()); chon(false); });
 let coAnh=false; function napAnh(){ if(coAnh||!o.anh) return; coAnh=true; const s=document.createElement('script'); s.src=o.anh; s.onerror=()=>{ coAnh=false; s.remove(); }; document.head.append(s); }
 /* ---- mở bài, tự lắp ---- */

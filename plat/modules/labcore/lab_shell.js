@@ -61,8 +61,8 @@ function library(){ const box=$('#bdLib'); if(!box||!C.cur) return; const d=C.de
   const curTitle=C.title();
   const item=e=>{ const act=e.k==='sim'?simK===e.id:(!simK&&e.n===curTitle&&(!d.benches||e.k==='saved'||e.g===s.bench)); return '<button type="button" class="litem k-'+(e.k==='sim'?'sim':e.k==='saved'?'saved':'bench')+'" data-lk="'+e.k+'" data-li="'+(e.k==='sim'?e.id:e.i)+'" aria-current="'+act+'"'+(e.d?' title="'+esc(e.d)+'"':'')+'>'+esc(e.n)+'<small>'+esc(e.sub)+'</small></button>'; };
   const groups=d.benches?d.benches.map(b=>[b[0],b[1]]):[['','Lắp trên bàn thí nghiệm'],['__sim','Mô phỏng hoàn chỉnh']];
-  const saved=C.savedList().map((it,i)=>({k:'saved',i:i,n:it.n,subj:it.subj,sub:'Đã lưu'+(d.benches&&it.d&&it.d.bench?' · '+((d.benches.find(b=>b[0]===it.d.bench)||[0,''])[1]):'')})).filter(e=>e.subj===C.cur&&(!q||e.n.toLowerCase().indexOf(q)>=0));
-  let h=''; if(saved.length) h+='<details class="lgrp" open><summary>Thí nghiệm đã lưu<span>'+saved.length+'</span></summary><div class="llist">'+saved.map(item).join('')+'</div></details>';
+  const saved=C.savedList().map((it,i)=>({k:'saved',i:i,n:it.n,subj:it.subj,sub:'Đã lưu'+(LUU_BAI.ngay(it.at)?' '+LUU_BAI.ngay(it.at):'')+(d.benches&&it.d&&it.d.bench?' · '+((d.benches.find(b=>b[0]===it.d.bench)||[0,''])[1]):'')})).filter(e=>e.subj===C.cur&&(!q||e.n.toLowerCase().indexOf(q)>=0));
+  let h=''; if(saved.length) h+='<details class="lgrp" open><summary>Thí nghiệm đã lưu<span>'+saved.length+'</span></summary><div class="llist">'+saved.map(e=>'<div class="lb-li">'+item(e)+LUU_BAI.nut(e.i,e.n)+'</div>').join('')+'</div></details>';
   groups.forEach(g=>{ const L=E.filter(e=>e.g===g[0]); if(!L.length) return; const isCur=d.benches?g[0]===s.bench:false, op=q?true:d.benches?isCur:true; h+='<details class="lgrp'+(isCur?' cur':'')+'"'+(op?' open':'')+'><summary>'+esc(g[1])+'<span>'+L.length+'</span></summary><div class="llist">'+L.map(item).join('')+'</div></details>'; });
   if(!E.length&&!saved.length) h+='<p class="lnote">Không tìm thấy bài nào khớp.</p>';
   h+='<p class="lnote">Muốn tự lắp thí nghiệm? Mở tab <button type="button" data-golib="cat">Thiết bị</button> rồi kéo thiết bị vào bàn.</p>';
@@ -84,7 +84,8 @@ function ycShow(el,e){ if(!el) return; if(!e){ el.hidden=true; el.innerHTML=''; 
   const d=el.querySelector('details'); if(!e.k){ d.addEventListener('toggle',ev=>store.set('bench.ycopen',ev.target.open)); return; }
   /* khung STEM có nhiều nội dung: người dùng chưa chọn mở hay thu gọn thì chỉ mở khi cả khung và bàn vừa một màn hình, bàn bắt đầu ở nửa trên (140 px là phần đầu trang phía trên khung) */
   d.firstChild.addEventListener('click',()=>store.set('stem.ycopen',!d.open));
-  if(store.get('stem.ycopen',null)==null) requestAnimationFrame(()=>{ const c=$('#bdCv').getBoundingClientRect(), y=140-el.getBoundingClientRect().top; if(d.isConnected&&c.height) d.open=c.bottom+y<=innerHeight&&c.top+y<=innerHeight/2; }); }
+  let n=0; const vua=()=>{ if(!d.isConnected) return; const c=$('#bdCv').getBoundingClientRect(), y=140-el.getBoundingClientRect().top; if(!c.height){ if(n++<120) requestAnimationFrame(vua); return; } d.open=c.bottom+y<=innerHeight&&c.top+y<=innerHeight/2; };
+  if(store.get('stem.ycopen',null)==null) requestAnimationFrame(vua); }
 /* ---- Dừng / Tiếp tục: hiện khi bàn đang có quá trình chạy theo thời gian; bàn nào đã có nút Dừng riêng thì không hiện thêm ---- */
 const START_RE=/^(Bắt đầu|Thả|Chạy|Mở khóa nhỏ liên tục|Bật|Quét|Đếm trong|Trộn và bắt đầu|Theo dõi|Cấy|Kéo ra|Nhúng vào dung môi|Mô phỏng|Huấn luyện|Ủ ở|Start|Release|Run|Turn on|Sweep|Count for|Mix and start|Follow|Incubate)/;
 function ownStop(){ return [...document.querySelectorAll('#bdProps button,#bdOut button')].some(b=>b.offsetParent&&/^(Dừng|Stop)/.test(b.textContent.trim())); }
@@ -104,7 +105,7 @@ function bindTop(){
     if(b&&sel==='#bdOut'&&!b.disabled&&!b.closest('.nb,[data-keep]')) C.FL(C.S(),{k:'btn',id:b.id||'',l:b.textContent.trim().slice(0,80)}); /* nhật kí: nút thao tác trong khung kết quả */ },true));
   $('#bdQ').addEventListener('input',()=>{ if(leftTab==='lib') library(); });
   $('#bdClear').addEventListener('click',e=>{ const b=e.currentTarget; if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='Bấm lần nữa để xóa'; setTimeout(()=>{ b.dataset.sure=''; b.textContent='Xóa bàn'; },2500); return; } b.dataset.sure=''; b.textContent='Xóa bàn'; C.clearBench(); library(); updTitle(); });
-  $('#bdSave').addEventListener('click',()=>{ const nm=$('#bdName').value.trim(); if(!nm){ toast('Đặt tên cho thí nghiệm trước khi lưu.'); $('#bdName').focus(); return; } C.saveAs(nm); library(); updTitle(); toast('Đã lưu “'+nm+'”.'); });
+  $('#bdSave').addEventListener('click',PHS.guard('labcore',()=>LUU_BAI.luu(),'lưu bài')); LUU_BAI.on(()=>{ library(); updTitle(); });
   document.addEventListener('keydown',e=>{ if((curView!=='thi-nghiem'&&curView!=='stem')||!C.cur||$('#bdWrap').hidden) return; const tg=e.target; if(tg&&/INPUT|TEXTAREA|SELECT/.test(tg.tagName)) return; if(e.key==='Delete'||e.key==='Backspace'){ e.preventDefault(); C.del(); } if(e.key==='r'||e.key==='R'){ const o=C.byId(C.S().sel); if(o&&C.T(o.t).rot) C.rotate(o); } });
 }
 /* không còn môn nào (các module môn lỗi): chỉ báo ở Thí nghiệm ảo, giữ nguyên giao diện bàn để STEM vẫn gắn vào được */

@@ -4,11 +4,11 @@ Theo [SPEC-MON-LOP-MO-RONG.md](SPEC-MON-LOP-MO-RONG.md), An Yênnn duyệt ngày
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 09:16 ngày 29/12/2026. Đã xong **27 / 60 việc**.
+Cập nhật 09:25 ngày 29/12/2026. Đã xong **35 / 60 việc**.
 
-- 🟨 **AI đang làm:** **4.2** L18: màn hình IoT, phân tích dữ liệu; **4.3** L20: xóa, đổi tên bài đã lưu, báo khi đủ 40 bài
+- 🟨 **AI đang làm:** **5.1** L05: bài 7, Bình sinh thái kín; **5.2** L07: bài 43, Hộp cách âm
 - **Chờ An Yênnn:** không có
-- **AI làm được tiếp ngay:** **4.4** L35, L36: vị trí danh mục khi đổi bộ lọc và khi thoát bài; **4.5** L39: nút Quay lại khi sang phân hệ khác; **4.6** L40: nguồn hình khi chụp vào NoteMath
+- **AI làm được tiếp ngay:** **5.3** L08: bài 41, Tua-bin gió; **5.4** L12: bài 4 và 42, nguồn tự ngắt; **5.5** N3: bài 32, số lần đóng ngắt máy bơm
 - 🟥 **Kẹt:** **9.1** L24: bài 6, quy chuẩn nước sạch
 
 | Bước | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
@@ -17,8 +17,8 @@ Cập nhật 09:16 ngày 29/12/2026. Đã xong **27 / 60 việc**.
 | 1 | Gộp nhánh chính vào nhánh STEM | 0 | 0 | 3 | 0 | 0 | 🟩🟩🟩 |
 | 2 | Kiến thức, yêu cầu cần đạt, dòng Mở rộng (4.1 – 4.3) | 0 | 0 | 5 | 0 | 0 | 🟩🟩🟩🟩🟩 |
 | 3 | Thu gọn phần khó ở các bài THCS (4.4, 4.4b) | 0 | 0 | 8 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩 |
-| 4 | Lỗi giao diện và thao tác (4.6) | 6 | 2 | 1 | 0 | 0 | 🟩🟨🟨⬜⬜⬜⬜⬜⬜ |
-| 5 | Lỗi nội dung, câu gợi ý, ô An toàn (4.7, 4.9, 4.10) | 13 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
+| 4 | Lỗi giao diện và thao tác (4.6) | 0 | 0 | 9 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
+| 5 | Lỗi nội dung, câu gợi ý, ô An toàn (4.7, 4.9, 4.10) | 11 | 2 | 0 | 0 | 0 | 🟨🟨⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
 | 6 | Tiếng Anh (4.5) | 4 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜ |
 | 7 | Kiểm thử (6) | 3 | 0 | 0 | 0 | 0 | ⬜⬜⬜ |
 | 8 | Xem trước và phát hành | 4 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜ |
@@ -87,21 +87,21 @@ Cập nhật 09:16 ngày 29/12/2026. Đã xong **27 / 60 việc**.
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
 | 🟩 | 4.1 | So kết luận 52 bài và 153 gợi ý với mốc ở 1.3 | Không kết luận nào đổi | AI | 2.4, 3.2, 3.3, 3.4, 3.7, 3.8 | 29/12/2026. Giống mốc cả 205 lượt |
-| 🟨 | 4.2 | L18: màn hình IoT, phân tích dữ liệu | Hiện số của lần chạy hiện tại; đồ thị có tên trục | AI | 1.3 |  |
-| 🟨 | 4.3 | L20: xóa, đổi tên bài đã lưu, báo khi đủ 40 bài | Không bài nào mất mà không báo; Thí nghiệm ảo cũng đúng | AI | 1.3 | Kiểm tra trước: nhánh chính có thể đã sửa |
-| ⬜ | 4.4 | L35, L36: vị trí danh mục khi đổi bộ lọc và khi thoát bài | Hàng thẻ đầu thấy trọn; thoát thì về đúng thẻ vừa mở | AI | 1.3 |  |
-| ⬜ | 4.5 | L39: nút Quay lại khi sang phân hệ khác | Về đúng bài, giữ thông số đang chỉnh | AI | 1.3 |  |
-| ⬜ | 4.6 | L40: nguồn hình khi chụp vào NoteMath | Ghi Thí nghiệm STEM; mở lại đúng bài; hình cũ vẫn mở được | AI | 1.3 | Kiểm tra trước: nhánh chính có thể đã sửa |
-| ⬜ | 4.7 | L43: tìm “tua bin” | “tua bin”, “tua-bin”, “tuabin” cho cùng kết quả | AI | 1.3 |  |
-| ⬜ | 4.8 | L44, L45: lời hướng dẫn thiết bị | Hiện đủ câu; không còn “ở cột trái” | AI | 1.3 |  |
-| ⬜ | 4.9 | L46: số bước của Hướng dẫn nhanh | Số bước liên tục, không nhảy | AI | 1.3 |  |
+| 🟩 | 4.2 | L18: màn hình IoT, phân tích dữ liệu | Hiện số của lần chạy hiện tại; đồ thị có tên trục | AI | 1.3 | 29/12/2026 |
+| 🟩 | 4.3 | L20: xóa, đổi tên bài đã lưu, báo khi đủ 40 bài | Không bài nào mất mà không báo; Thí nghiệm ảo cũng đúng | AI | 1.3 | 29/12/2026 |
+| 🟩 | 4.4 | L35, L36: vị trí danh mục khi đổi bộ lọc và khi thoát bài | Hàng thẻ đầu thấy trọn; thoát thì về đúng thẻ vừa mở | AI | 1.3 | 29/12/2026 |
+| 🟩 | 4.5 | L39: nút Quay lại khi sang phân hệ khác | Về đúng bài, giữ thông số đang chỉnh | AI | 1.3 | 29/12/2026 |
+| 🟩 | 4.6 | L40: nguồn hình khi chụp vào NoteMath | Ghi Thí nghiệm STEM; mở lại đúng bài; hình cũ vẫn mở được | AI | 1.3 | 29/12/2026 |
+| 🟩 | 4.7 | L43: tìm “tua bin” | “tua bin”, “tua-bin”, “tuabin” cho cùng kết quả | AI | 1.3 | 29/12/2026 |
+| 🟩 | 4.8 | L44, L45: lời hướng dẫn thiết bị | Hiện đủ câu; không còn “ở cột trái” | AI | 1.3 | 29/12/2026 |
+| 🟩 | 4.9 | L46: số bước của Hướng dẫn nhanh | Số bước liên tục, không nhảy | AI | 1.3 | 29/12/2026 |
 
 ## Bước 5. Lỗi nội dung, câu gợi ý, ô An toàn (4.7, 4.9, 4.10)
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| ⬜ | 5.1 | L05: bài 7, Bình sinh thái kín | Có thiết kế Đạt và có thiết kế Chưa đạt, theo C5 | AI | 4.1, 0.8 |  |
-| ⬜ | 5.2 | L07: bài 43, Hộp cách âm | Tên bài và mức chấm khớp nhau; bài lưu tên cũ mở được | AI | 4.1, 0.8 |  |
+| 🟨 | 5.1 | L05: bài 7, Bình sinh thái kín | Có thiết kế Đạt và có thiết kế Chưa đạt, theo C5 | AI | 4.1, 0.8 |  |
+| 🟨 | 5.2 | L07: bài 43, Hộp cách âm | Tên bài và mức chấm khớp nhau; bài lưu tên cũ mở được | AI | 4.1, 0.8 |  |
 | ⬜ | 5.3 | L08: bài 41, Tua-bin gió | Cp hiện ra bằng đúng công thức | AI | 4.1, 0.8 |  |
 | ⬜ | 5.4 | L12: bài 4 và 42, nguồn tự ngắt | Quá dòng thì ngắt và nêu lí do, theo C8 | AI | 4.1, 0.10 |  |
 | ⬜ | 5.5 | N3: bài 32, số lần đóng ngắt máy bơm | Khoảng trễ 0 thì Chưa đạt, theo C9 | AI | 4.1, 0.10 |  |

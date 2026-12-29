@@ -94,7 +94,12 @@ function applyTpl(i){ const tpl=DEF[cur].templates[+i]; let s; HALT=false;
   delete s.x[finKey(s)]; FAULT[cur]={}; try{ tpl[1](s); }catch(e){ fault(cur,'mẫu “'+tpl[0]+'”',e); } s.x['title_'+(tpl[2]||'')]=tpl[0]; s.x['tpl_'+(tpl[2]||'')]=tpl[0]; run('init',s); return tpl; }
 function clearBench(){ HALT=false; const s=S(); s.items=s.items.filter(o=>o.bench!==s.bench); s.wires=s.wires.filter(w=>w.bench!==s.bench); s.sel=null; s.log=[]; if(DEF[cur].clearBench) run('clearBench',s,s.bench); else s.x={}; delete s.x[tkey(s)]; delete s.x[finKey(s)]; FAULT[cur]={}; run('init',s); change(); }
 const savedList=()=>store.get(SAVED,[]);
-function saveAs(nm){ const s=S(), all=savedList(); all.unshift({n:nm,subj:cur,at:Date.now(),d:{bench:s.bench,items:s.items,wires:s.wires,x:s.x}}); store.set(SAVED,all.slice(0,40)); s.x[tkey(s)]=nm; }
+/* tối đa MAXS bài cho mọi môn. Đủ chỗ mới lưu, không tự bỏ bài cũ: trả về 'day' (đã đủ bài) hoặc 'loi' (trình duyệt không ghi được), lưu được thì true. de: số thứ tự bài bị ghi đè */
+const MAXS=40, ghiS=all=>{ store.set(SAVED,all); return JSON.stringify(savedList())===JSON.stringify(all); };
+function saveAs(nm,de){ const s=S(), all=savedList(); if(de!=null) all.splice(de,1); if(all.length>=MAXS) return 'day';
+  all.unshift({n:nm,subj:cur,at:Date.now(),d:{bench:s.bench,items:s.items,wires:s.wires,x:s.x}}); if(!ghiS(all)) return 'loi'; s.x[tkey(s)]=nm; return true; }
+function delSaved(i){ const all=savedList(); if(!all[+i]) return false; all.splice(+i,1); return ghiS(all); }
+function renSaved(i,nm){ const all=savedList(); if(!all[+i]) return false; all[+i].n=nm; return ghiS(all); }
 /* mở bài đã lưu thứ i (dựng trạng thái của môn trong bài); trả về bài, lớp trên gọi select(môn) để hiện */
 function loadSaved(i){ const it=savedList()[+i]; if(!it) return null; const s=fresh(it.subj); Object.assign(s,JSON.parse(JSON.stringify(it.d))); known(it.subj,s); ST[it.subj]=s; s.x['title_'+(DEF[it.subj].benches?s.bench:'')]=tenMoi(it.subj,it.n); run('init',s); return it; }
 const title=()=>{ const s=S(); return s?s.x[tkey(s)]||null:null; };
@@ -118,7 +123,7 @@ return { LW:LW, LH:LH, on:on, reg:(k,d)=>{ DEF[k]=d; }, def:k=>DEF[k], get cur()
   tenMoi:tenMoi, tenGoc:n=>TEN_GOC[n]||n, isDone:isDone, canFinish:canFinish, finKey:finKey, setDone:setDone, locked:locked, FL:FL, PRE:PRE, run:run, fault:fault,
   bbox:bbox, itemAt:itemAt, terms:terms, termAt:termAt, byId:byId, wirePts:wirePts, wireCol:wireCol, wireAt:wireAt,
   addItem:addItem, drop:drop, connect:connect, move:move, rotate:rotate, del:del, act:act, setProp:setProp, note:note, change:change, save:save,
-  select:select, setBench:setBench, applyTpl:applyTpl, clearBench:clearBench, savedList:savedList, saveAs:saveAs, loadSaved:loadSaved,
+  select:select, setBench:setBench, applyTpl:applyTpl, clearBench:clearBench, savedList:savedList, saveAs:saveAs, delSaved:delSaved, renSaved:renSaved, MAXS:MAXS, loadSaved:loadSaved,
   libEntries:libEntries, benchList:benchList, subjects:subjects, tick:tick, halt:halt, get halted(){ return HALT; }, addRaw:addRaw, wireRaw:wireRaw };
 })();
 window.LabCore=LabCore;

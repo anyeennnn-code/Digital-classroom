@@ -72,9 +72,11 @@ const onStem=()=>!!document.querySelector('#v-stem #bdWrap');
 /* đích liên kết có trên trang không: bài mẫu ở Thí nghiệm ảo cần phân hệ #v-thi-nghiem và môn đã đăng kí; mục Mô phỏng cần MOPHONG có id đó */
 function tnaOk(l){ return !!(l&&document.getElementById('v-thi-nghiem')&&BENCH.def(l[0])&&(BENCH.def(l[0]).templates||[]).some(x=>x[0]===l[1])&&!(BENCH.isMP&&BENCH.isMP(l[0],l[1]))); }
 function mpItem(id){ return id&&window.MOPHONG&&MOPHONG.items?MOPHONG.items.find(x=>x.id===id)||null:null; }
-function goTNA(l){ store.set('bench.subj',l[0]); location.hash='thi-nghiem';
+/* L39: phân hệ đích có nút “Quay lại: tên bài”, bấm thì về bàn STEM với thông số đang chỉnh */
+const nhoVe=v=>{ if(curView==='stem') PHS.back.set('stem',LabCore.title()||'Thí nghiệm STEM',[v]); };
+function goTNA(l){ nhoVe('thi-nghiem'); store.set('bench.subj',l[0]); location.hash='thi-nghiem';
   setTimeout(()=>{ try{ const b=document.querySelector('#bdSubj [data-k="'+l[0]+'"]'); if(BENCH.cur!==l[0]&&b) b.click(); BENCH.openMP(l[0],'tpl',l[1]); }catch(e){ PHS.err('stem',e,'mở bài Thí nghiệm ảo'); } },180); }
-function goMP(id){ const it=mpItem(id); if(!it) return; try{ MOPHONG.open(id); }catch(e){ PHS.err('stem',e,'mở mục Mô phỏng'); } }
+function goMP(id){ const it=mpItem(id); if(!it) return; nhoVe('mo-phong'); try{ MOPHONG.open(id); }catch(e){ PHS.err('stem',e,'mở mục Mô phỏng'); } }
 
 /* ---- nhãn trong thư viện bài ---- */
 BENCH.hook('libDecor',(box,cur)=>{ if(cur!=='stem') return; const T=BENCH.def('stem').templates;
