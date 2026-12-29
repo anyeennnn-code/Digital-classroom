@@ -53,7 +53,7 @@ const STEPS={
     /* giao diện mới (stem/danh_muc.js) */
     ['#v-stem.dm .gc-fil','Tìm thí nghiệm','Lọc theo cấp học, nhóm hoạt động, loại bài hoặc gõ tên thí nghiệm.'],
     ['#v-stem.dm .gc-cd','Thí nghiệm dựng sẵn','Mỗi thẻ ghi mục tiêu. Bấm thẻ để vào bàn; thêm, bớt thiết bị được ngay.'],
-    ['[data-st=tu]','Tự lắp thí nghiệm','Chọn cấp học, nhóm hoạt động rồi lấy thiết bị từ kho.']],
+    ['[data-st=tu]','Tự lắp thí nghiệm','Chọn cấp học, nhóm hoạt động, ghi mục đích rồi lấy thiết bị từ kho.']],
   'toan':[ // '@#tpFrame|bộ chọn' = vùng bên trong khung ToánPad (cùng nguồn gốc với trang)
     ['@#tpFrame|.tabs || #tpFrame','Chọn thẻ',MOI?'8 thẻ: Tính toán, Đồ thị, Hình học, Hình không gian, Trục số, Dãy số, Thống kê, Tài chính. Thẻ đang mở có nền trắng.':'8 thẻ: Tính toán, Đồ thị, Hình học, Hình không gian, Trục số, Dãy số, Thống kê, Tài chính. Thẻ đang mở tô màu xanh.'],
     ['@#tpFrame|.pane:not([hidden]) > .panel','Nhập liệu','Gõ lệnh, nhập hàm số hoặc số liệu ở cột bên trái; kết quả và hình hiện bên phải.'],

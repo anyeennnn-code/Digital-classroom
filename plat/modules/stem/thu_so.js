@@ -15,7 +15,8 @@ const doiId=(v,cho)=>{ let j=JSON.stringify(v); Object.keys(cho).forEach(k=>{ j=
 function doi(g,d){ let dau=null; Object.keys(d||{}).forEach(k=>{ const [ty,i]=k.split('#'), o=g.items.filter(x=>x.t===ty)[+(i||0)], p=d[k]; if(!dau) dau=o;
   Object.keys(p).forEach(q=>{ if(q==='luat'){ const r=o.p.rules[p.luat[0]]; Object.keys(p.luat[1]).forEach(f=>{ if(p.luat[1][f]==null) delete r[f]; else r[f]=f==='a'||f==='s'?g.items.find(x=>x.t===p.luat[1][f]).id:p.luat[1][f]; }); } else if(q==='them'){ const a=p.them, id=y=>g.items.find(x=>x.t===y).id; o.p.rules.push({s:id(a[0]),op:a[1],v:a[2],h:a[3],a:id(a[4])}); } else o.p[q]=p[q]; }); }); return dau; }
 /* đặt thông số: bài gốc cộng thay đổi của gợi ý; thiếu thiết bị thì mở lại bài gốc trước */
-function dat(d){ const n=ten(); if(!n) return; chup(); let s=C.S(), g=mau(n), m=ghep(g,s); if(!m){ giu=true; U.openTpl('stem','tpl',n); giu=false; s=C.S(); m=ghep(g,s); }
+function dat(d){ if(!ten()) return; if(window.STEM_HT) STEM_HT.nhom(()=>dat1(d)); else dat1(d); } /* cả thao tác là một bước hoàn tác */
+function dat1(d){ const n=ten(); chup(); let s=C.S(), g=mau(n), m=ghep(g,s); if(!m){ giu=true; U.openTpl('stem','tpl',n); giu=false; s=C.S(); m=ghep(g,s); }
   const dau=doi(g,d); m.L.forEach(x=>{ x[1].p=doiId(sao(x[0].p),m.cho); }); s.sel=dau?m.cho[dau.id]:s.sel; s.selW=null; if(window.STEMFLOW&&STEMFLOW.mark) STEMFLOW.mark('design'); C.change(); chup(); }
 /* chữ kí thông số để biết đang ở gợi ý nào và khi nào là một lần thử mới; thiết bị thêm vào cũng được tính */
 const ki=(L,cho)=>JSON.stringify(L.map(o=>[o.t,o.p]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0));

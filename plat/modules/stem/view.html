@@ -56,6 +56,45 @@ html.gdm #main>#v-stem.dm-chon .gc-tools [data-st=tu]{background:#fff;color:#063
 #stSo td.ok{color:var(--good)} #stSo td.no{color:var(--bad)}
 #stGoc{display:inline-flex;align-items:center;gap:6px}
 #stGoc[hidden]{display:none}
+/* Hoàn tác, Làm lại: chữ chỉ hiện ở màn hình rộng, trình đọc màn hình vẫn đọc được */
+.stht{display:inline-flex;align-items:center;gap:6px}
+.stht[hidden]{display:none}
+@media(max-width:1599px){ .stht span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} }
+/* Kiểm tra trước khi chạy */
+#stKT ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:14.5px;line-height:1.4}
+#stKT li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;padding:7px 11px;border:1px solid var(--line2);border-radius:12px}
+#stKT li i{font-style:normal;font-weight:700;text-align:center}
+#stKT .ok i{color:var(--good)}
+#stKT .th{border-color:var(--warn);background:color-mix(in srgb,#F5B400 16%,transparent)}
+#stKT .th i{color:var(--warn)}
+#stKT .btn{margin-top:8px}
+/* hộp Thí nghiệm mới, khung mục đích của bài tự lắp */
+.stkb{display:grid;gap:12px}
+.stkb label{display:grid;gap:5px;font-weight:600;font-size:15px;min-width:0}
+.stkb input,.stkb textarea,.stkb select{width:100%;min-width:0;box-sizing:border-box;font:400 16px/1.45 var(--f-body);color:var(--ink);background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:9px 12px;min-height:44px}
+.stkb textarea{resize:vertical;min-height:66px}
+.stkb .hint{margin:0}
+.stkb-2{display:grid;grid-template-columns:2fr 3fr;gap:12px}
+html.gdm #main>.dm #bdYC.stkb-y:not([hidden]){display:flex;flex-direction:row;align-items:flex-start;gap:14px}
+.stkb-y>div:first-child{flex:1;min-width:0;display:grid;gap:4px}
+.stkb-y .byc-m{flex-wrap:nowrap}
+.stkb-y .stkb-t{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
+.stkb-y.mo .stkb-t{-webkit-line-clamp:none}
+.stkb-n{flex:none;display:flex;gap:8px}
+.stkb-n [hidden]{display:none}
+/* có cả hàng chọn cấp, nhóm và khung mục đích thì lưới bàn thêm một hàng: khung nằm ngay trên bàn; hàng chọn thu gọn để bàn không bị đẩy xuống */
+@media(min-width:901px){
+html.gdm #main>#v-stem.stkb-r.dm3 .bwrap{grid-template-rows:auto auto auto minmax(0,1fr)}
+html.gdm #main>#v-stem.stkb-r.dm2 .bwrap{grid-template-rows:auto auto auto auto auto}
+html.gdm #main>#v-stem.stkb-r .bwrap>#dmPk{grid-row:2;padding-block:5px}
+html.gdm #main>#v-stem.stkb-r .bwrap>#dmPk .gx-s{min-height:38px}
+html.gdm #main>#v-stem.stkb-r .bwrap>#bdYC{grid-row:3;grid-column:1/-1;padding-block:7px}
+html.gdm #main>#v-stem.stkb-r.dm3 .bwrap>.bcatbox,html.gdm #main>#v-stem.stkb-r.dm3 .bwrap>#bdMain,html.gdm #main>#v-stem.stkb-r.dm3 .bwrap>.bside{grid-row:4}
+html.gdm #main>#v-stem.stkb-r.dm2 .bwrap>#bdMain{grid-row:4}
+html.gdm #main>#v-stem.stkb-r.dm2 .bwrap>.bside{grid-row:4/span 2}
+html.gdm #main>#v-stem.stkb-r.dm2 .bwrap>.bcatbox{grid-row:5}
+}
+@media(max-width:700px){ .stkb-y .byc-m{flex-wrap:wrap;gap:0 8px} .stkb-y .stkb-t{-webkit-line-clamp:2;flex-basis:100%} .stkb-n{flex-direction:column} }
 </style>
 <section class="view" id="v-stem" hidden>
   <div class="vhead labhead"><div><h1>Thí nghiệm STEM</h1><p>Mở thí nghiệm dựng sẵn, điều chỉnh thông số để hiểu mục đích của thí nghiệm, hoặc tự lắp một thí nghiệm mới trên bàn trống.</p></div><div class="seg" id="stemLv" aria-label="Cấp học"></div></div>

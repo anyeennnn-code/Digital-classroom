@@ -73,9 +73,9 @@ function link(a){
   if(document.getElementById('v-may-tinh')) dockUI.addButton({ id:'dock-calc', icon:'🧮', label:'Máy tính', title:'Mở Giả lập máy tính ở khung bên phải, vẫn viết tiếp trong NoteMath', onClick:()=>DOCK.toggle('calc') });
   DOCK.resume();
   // bài STEM: tìm theo tên bài dựng sẵn, rồi bài đã lưu cùng tên, rồi bài gốc của bài đã lưu
-  const moSTEM=src=>{ const ten=n=>n&&BENCH.tenMoi?BENCH.tenMoi('stem',n):n, co=n=>n&&window.STEMX&&STEMX.TPL.some(x=>x[0]===n), mo=n=>{ if(window.STEMFLOW) STEMFLOW.cap(n); LabShell.openTpl('stem','tpl',n); };
+  const moSTEM=src=>{ const ten=n=>n&&BENCH.tenMoi?BENCH.tenMoi('stem',n):n, co=n=>n&&window.STEMX&&STEMX.TPL.some(x=>x[0]===n), hoi=(b,f)=>{ if(window.STEM_DM&&STEM_DM.giuBai) STEM_DM.giuBai(b,'mo').then(ok=>{ if(ok) f(); }).catch(e=>PHS.err('notemath',e,'mở bài STEM')); else f(); }, mo=n=>hoi((STEMX.TPL.find(x=>x[0]===n)||[])[2],()=>{ if(window.STEMFLOW) STEMFLOW.cap(n); LabShell.openTpl('stem','tpl',n); });
     const n=ten(src.title), g=ten(src.tpl), i=LabCore.savedList().findIndex(x=>x.subj==='stem'&&x.n===src.title);
-    if(co(n)) mo(n); else if(i>=0&&window.STEM_DM) STEM_DM.moLuu(i); else if(co(g)) mo(g); else if(src.title) toast(a.i18n.t('Không tìm thấy bài thí nghiệm "{t}"',{ t:src.title })); };
+    if(co(n)) mo(n); else if(i>=0&&window.STEM_DM) hoi(LabCore.savedList()[i].d.bench,()=>STEM_DM.moLuu(i)); else if(co(g)) mo(g); else if(src.title) toast(a.i18n.t('Không tìm thấy bài thí nghiệm "{t}"',{ t:src.title })); };
   // "Mở lại ở nơi tạo": hình chụp từ ToánPad, bàn thí nghiệm… (nút trên thanh chọn của phân hệ Chỉnh sửa)
   a.bus.on('content:open-source',({ source })=>{
     if(!source) return;

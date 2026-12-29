@@ -15,8 +15,8 @@ function capture(){
   const c=document.createElement('canvas'); c.width=cv.width; c.height=cv.height; const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(cv,0,0);
   const box=sim?$('#simHost'):$('#bdOut');
   const lines=(box?box.innerText:'').split('\n').map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean).slice(0,10);
-  const r=cv.getBoundingClientRect();
-  window.NOTEMATH.insertImage(c.toDataURL('image/png'),{ w:r.width, h:r.height, source:{ app:app, subj:subj, title:title, sim:sim||undefined, tpl:subj==='stem'&&tpl&&tpl!==title?tpl:undefined }, caption:[title].concat(lines).join('\n') });
+  const r=cv.getBoundingClientRect(), kb=subj==='stem'&&window.STEM_KB?STEM_KB.chu():[]; /* bài tự lắp: mục đích, điều muốn kiểm tra */
+  window.NOTEMATH.insertImage(c.toDataURL('image/png'),{ w:r.width, h:r.height, source:{ app:app, subj:subj, title:title, sim:sim||undefined, tpl:subj==='stem'&&tpl&&tpl!==title?tpl:undefined }, caption:[title].concat(kb,lines).join('\n') });
 }
 function wire(){ if(!window.NOTEMATH) return; document.querySelectorAll('[data-tonm]').forEach(b=>{ b.hidden=false; b.addEventListener('click',PHS.guard('labcore',capture,'chụp vào NoteMath')); }); }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',wire); else setTimeout(wire);

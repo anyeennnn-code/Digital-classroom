@@ -95,13 +95,17 @@ function applyTpl(i){ const tpl=DEF[cur].templates[+i]; let s; HALT=false;
 function clearBench(){ HALT=false; const s=S(); s.items=s.items.filter(o=>o.bench!==s.bench); s.wires=s.wires.filter(w=>w.bench!==s.bench); s.sel=null; s.log=[]; if(DEF[cur].clearBench) run('clearBench',s,s.bench); else s.x={}; delete s.x[tkey(s)]; delete s.x[finKey(s)]; FAULT[cur]={}; run('init',s); change(); }
 const savedList=()=>store.get(SAVED,[]);
 /* tối đa MAXS bài cho mọi môn. Đủ chỗ mới lưu, không tự bỏ bài cũ: trả về 'day' (đã đủ bài) hoặc 'loi' (trình duyệt không ghi được), lưu được thì true. de: số thứ tự bài bị ghi đè */
+/* D.giuBan (STEM): bài đã lưu chỉ gồm bàn của nhóm đó; mở ra thì giữ bàn của các nhóm còn lại. xBan: các khóa '<tên>_<bàn>' của s.x thuộc bàn b (dung=true) hoặc thuộc phần còn lại */
+function xBan(k,x,b,dung){ const O={}; Object.keys(x||{}).forEach(i=>{ const cua=(DEF[k].benches.find(a=>i.endsWith('_'+a[0]))||[b])[0]; if((cua===b)===dung) O[i]=x[i]; }); return O; }
 const MAXS=40, ghiS=all=>{ store.set(SAVED,all); return JSON.stringify(savedList())===JSON.stringify(all); };
 function saveAs(nm,de){ const s=S(), all=savedList(); if(de!=null) all.splice(de,1); if(all.length>=MAXS) return 'day';
-  all.unshift({n:nm,subj:cur,at:Date.now(),d:{bench:s.bench,items:s.items,wires:s.wires,x:s.x}}); if(!ghiS(all)) return 'loi'; s.x[tkey(s)]=nm; return true; }
+  const rieng=DEF[cur].giuBan, B=o=>!rieng||o.bench===s.bench; all.unshift({n:nm,subj:cur,at:Date.now(),d:{bench:s.bench,items:s.items.filter(B),wires:s.wires.filter(B),x:rieng?xBan(cur,s.x,s.bench,true):s.x}}); if(!ghiS(all)) return 'loi'; s.x[tkey(s)]=nm; return true; }
 function delSaved(i){ const all=savedList(); if(!all[+i]) return false; all.splice(+i,1); return ghiS(all); }
 function renSaved(i,nm){ const all=savedList(); if(!all[+i]) return false; all[+i].n=nm; return ghiS(all); }
 /* mở bài đã lưu thứ i (dựng trạng thái của môn trong bài); trả về bài, lớp trên gọi select(môn) để hiện */
-function loadSaved(i){ const it=savedList()[+i]; if(!it) return null; const s=fresh(it.subj); Object.assign(s,JSON.parse(JSON.stringify(it.d))); known(it.subj,s); ST[it.subj]=s; s.x['title_'+(DEF[it.subj].benches?s.bench:'')]=tenMoi(it.subj,it.n); run('init',s); return it; }
+function loadSaved(i){ const it=savedList()[+i]; if(!it) return null; const s=fresh(it.subj); Object.assign(s,JSON.parse(JSON.stringify(it.d))); known(it.subj,s);
+  if(DEF[it.subj].giuBan){ if(cur!==it.subj) select(it.subj); const c=ST[it.subj], b=s.bench, K=o=>o.bench!==b, G=o=>o.bench===b; s.items=c.items.filter(K).concat(s.items.filter(G)); s.wires=c.wires.filter(K).concat(s.wires.filter(G)); s.x=Object.assign(xBan(it.subj,c.x,b,false),xBan(it.subj,s.x,b,true)); }
+  ST[it.subj]=s; s.x['title_'+(DEF[it.subj].benches?s.bench:'')]=tenMoi(it.subj,it.n); run('init',s); return it; }
 const title=()=>{ const s=S(); return s?s.x[tkey(s)]||null:null; };
 /* ---- thư viện bài: mẫu lắp trên bàn + mô phỏng hoàn chỉnh (module mophong) ---- */
 const SIMB={pend:'song',proj:'co',titr:'td',bal:'pu',mend:'dt',pop:'st',prob:'xs',pi:'xs'};

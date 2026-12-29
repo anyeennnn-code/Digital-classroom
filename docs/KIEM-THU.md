@@ -59,6 +59,7 @@ node tests/t_xuat_khongdoi.js     # cần --moi và MATHJAX_FILE. Tệp xuất r
 node tests/t_stem_moc.js [--kl] [--bai=3,5]   # cần --moi. STEM: kết quả và kết luận của 52 bài và mọi gợi ý so với mốc tests/fixtures/stem-moc.json; --ghi ghi lại mốc khi cố ý đổi cách chấm
 node tests/t_stem_en.js [--liet] [--bai=3]     # cần --moi. STEM: chữ tiếng Việt còn sót khi chọn English ở 52 bài, mọi gợi ý, sau khi chạy; --liet in ra từng câu
 python3 tools/doi_chieu_yc_stem.py             # yêu cầu cần đạt của STEM khớp nguyên văn References/ (cần pdftotext)
+node tests/t_stem_tulap.js [mục]  # cần --moi. STEM, Tự lắp thí nghiệm (docs/stem/SPEC-TU-LAP.md): sáu lỗi T1 – T6, 32 cảnh báo so với Phụ lục, 52 bài không có cảnh báo, hoàn tác – làm lại, khai báo, hỏi lưu, tiếng Anh, 390 – 1920 px; CHUP=thư mục để lưu ảnh
 node tests/t_stem_moi.js [mục]    # cần --moi. STEM giao diện mới: 52 thí nghiệm, thêm bớt ngay – mở lại về bài gốc, tự lắp, đã bỏ TT86 và Dự án mẫu, kho theo công dụng, lỗi L01 – L04, L06 (mục loi), Thử thay đổi – So sánh (mục thu), câu chấm (mục cham), 66 câu Mục đích, qua lại Thí nghiệm ảo, kết quả 52 bài như bản cũ, English, 390 – 1920 px, tắt cờ
 node tools/gen_may_tinh.js        # cần build. Chụp lại hình máy tính trên Trang chủ (hình đầu trang, thẻ Giả lập máy tính, Bước 2; sáng và tối) từ hai bản giả lập; chạy lại mỗi khi đồng bộ bản giả lập có đổi vỏ máy
 node tools/gen_the_bai.js [stem|mo-phong]         # cần --moi. Chụp lại ảnh thẻ bài (thêm bài hoặc đổi hình vẽ thì chạy lại, rồi dựng lại)

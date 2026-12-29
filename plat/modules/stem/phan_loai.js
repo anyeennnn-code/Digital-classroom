@@ -87,7 +87,7 @@ BENCH.hook('libDecor',(box,cur)=>{ if(cur!=='stem') return; const T=BENCH.def('s
 
 /* ---- dải phân loại và nút liên kết dưới tiêu đề bài ---- */
 function bar(){ let el=$('#stemLinks'); if(!el){ const yc=$('#bdYC'); if(!yc) return null; el=document.createElement('div'); el.id='stemLinks'; el.className='stlinks'; el.hidden=true; yc.insertAdjacentElement('afterend',el); } return el; }
-BENCH.hook('title',(cur,title)=>{ const el=bar(); if(!el) return; const e=cur==='stem'&&title?PL[title]:null; if(!e||!onStem()){ el.hidden=true; el.innerHTML=''; return; }
+BENCH.hook('title',(cur,title)=>{ const el=bar(); if(!el) return; const s=BENCH.S(), e=cur==='stem'&&s?PL[s.x['tpl_'+s.bench]]:null; if(!e||!onStem()){ el.hidden=true; el.innerHTML=''; return; }
   const L=e[1], mid=mpId(L), it=mpItem(mid), ok=tnaOk(L.tna);
   let h='<span class="stpl stpl-'+e[0]+'">'+esc(t(LBL[e[0]][0]))+'</span><span class="stdesc">'+esc(t(LBL[e[0]][1]))+'</span>';
   if(it) h+='<button type="button" class="btn sm go" data-stmp="'+esc(mid)+'">'+esc(t('Nguyên lí → Mô phỏng'))+': '+esc(t(it.n))+'</button>';

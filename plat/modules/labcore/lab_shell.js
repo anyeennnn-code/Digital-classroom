@@ -104,7 +104,7 @@ function stopUI(){ const now=performance.now(); if(now-stopT<200) return; stopT=
   const show=C.halted||(now-lastRun<700&&!ownStop()); b.hidden=!show; if(!show) return;
   const want=C.halted?I18N.t('Tiếp tục'):I18N.t('Dừng'); if(b.textContent!==want) b.textContent=want; b.classList.toggle('pri',C.halted); b.setAttribute('aria-pressed',String(C.halted)); $('#bdHalted').hidden=!C.halted; }
 function setHalt(v){ C.halt(v); stopT=0; stopUI(); if(!C.halted) lastRun=performance.now(); }
-function updTitle(){ const s=C.S(), d=C.def(C.cur); if(!s) return; const t=C.title(); $('#bdTitle').textContent=t||'Thí nghiệm tự lắp'; ycShow($('#bdYC'),t&&C.ycOf(C.cur,t)); if(HOOK.title) try{ HOOK.title(C.cur,t||null); }catch(e){ PHS.err('labcore',e,'tiêu đề bài'); } $('#bdKind').textContent=d.benches?'Bàn '+lc((d.benches.find(b=>b[0]===s.bench)||[0,''])[1]):'Bàn thí nghiệm'; }
+function updTitle(){ const s=C.S(), d=C.def(C.cur); if(!s) return; const t=C.title(); $('#bdTitle').textContent=t||'Thí nghiệm tự lắp'; const n=d.giuBan?s.x['tpl_'+s.bench]:t; /* STEM: theo bài gốc, không theo tên người dùng đặt */ if(!HOOK.yc||!HOOK.yc($('#bdYC'),n)) ycShow($('#bdYC'),n&&C.ycOf(C.cur,n)); if(HOOK.title) try{ HOOK.title(C.cur,t||null); }catch(e){ PHS.err('labcore',e,'tiêu đề bài'); } $('#bdKind').textContent=d.benches?'Bàn '+lc((d.benches.find(b=>b[0]===s.bench)||[0,''])[1]):'Bàn thí nghiệm'; }
 function bindTop(){
   seg($('#bdLeft'),[['lib','Bài thí nghiệm'],['cat','Thiết bị']],leftTab,setLeft);
   $('#bdLib').addEventListener('click',e=>{ const g=e.target.closest('[data-golib]'); if(g){ setLeft(g.dataset.golib); return; } const b=e.target.closest('[data-lk]'); if(!b) return; const k=b.dataset.lk, i=b.dataset.li;

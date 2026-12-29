@@ -16,6 +16,9 @@
         "ban_ve.js",
         "thu.js",
         "an_toan.js",
+        "hoan_tac.js",
+        "kiem_tra.js",
+        "khai_bao.js",
         "thu_so.js",
         "danh_muc.js",
         "en.js",
@@ -38,6 +41,7 @@
         "tests/t_stemui.py",
         "tests/t_gd7.js",
         "tests/t_stem_moi.js",
+        "tests/t_stem_tulap.js",
         "tests/t_stem_moc.js",
         "tests/t_stem_en.js"
     ]
