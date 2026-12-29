@@ -613,7 +613,7 @@ I18N.add({
 "đọc biểu đồ đoạn thẳng": "reading line graphs",
 "độ bền tương đối từ 60 % và in xong trong 3 giờ.": "relative strength of at least 60 % and printed within 3 hours.",
 "độ giãn tỉ lệ với khối lượng vật treo": "extension is proportional to the mass hung on the spring",
-"độ đục ≤ 2 NTU và pH trong khoảng 6,0 – 8,5 (tham khảo QCVN 01-1:2018/BYT về nước sạch sinh hoạt).": "turbidity ≤ 2 NTU and pH between 6,0 and 8,5 (reference: QCVN 01-1:2018/BYT on domestic clean water).",
+"độ đục ≤ 2 NTU và pH trong khoảng 6,0 – 8,5 (tham khảo QCVN 01-1:2024/BYT về nước sạch sinh hoạt).": "turbidity ≤ 2 NTU and pH between 6,0 and 8,5 (reference: QCVN 01-1:2024/BYT on domestic clean water).",
 "độ ẩm đất trong khoảng phù hợp ít nhất 85 % thời gian, dùng không quá 20 L nước mỗi ngày và máy bơm đóng ngắt không quá 10 lần mỗi ngày (mức quy ước của bài; đóng ngắt nhiều làm máy bơm mau hỏng).": "soil moisture in the right range for at least 85 % of the time, no more than 20 L of water per day and no more than 10 pump switching cycles per day (a level set for this activity; frequent switching wears the pump out quickly).",
 "động cơ dùng không quá 60 % sức kéo tối đa nên không bị quá nóng.": "the motor uses no more than 60 % of its maximum pull, so it does not overheat.",
 "động cơ servo của robot (chuyên đề)": "servo motors of a robot (special topic)",

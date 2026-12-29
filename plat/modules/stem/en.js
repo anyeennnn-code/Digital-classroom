@@ -310,7 +310,7 @@ I18N.add({
 "Chưa đạt: nước còn trên 60 °C sau 3 giờ (yêu cầu giữ ấm cơm trưa).": "Not yet passed: the water is still above 60 °C after 3 hours (requirement: keep lunch warm).",
 "Chưa đạt: tổng chi phí không vượt ngân sách. Thiết bị đo, máy gia công dùng chung của nhà trường không tính vào giá sản phẩm.": "Not yet passed: the total cost must not exceed the budget. Measuring instruments and shared school machines are not counted in the product price.",
 "Chưa đạt: âm thanh bên ngoài không quá 55 dB (mức của cuộc trò chuyện nhỏ).": "Not yet passed: the sound outside must not exceed 55 dB (a quiet conversation).",
-"Chưa đạt: độ đục ≤ 2 NTU và pH trong khoảng 6,0 – 8,5 (tham khảo QCVN 01-1:2018/BYT về nước sạch sinh hoạt).": "Not yet passed: turbidity ≤ 2 NTU and pH between 6.0 and 8.5 (with reference to QCVN 01-1:2018/BYT on domestic water).",
+"Chưa đạt: độ đục ≤ 2 NTU và pH trong khoảng 6,0 – 8,5 (tham khảo QCVN 01-1:2024/BYT về nước sạch sinh hoạt).": "Not yet passed: turbidity ≤ 2 NTU and pH between 6.0 and 8.5 (with reference to QCVN 01-1:2024/BYT on domestic water).",
 "Chạy mô phỏng": "Run simulation",
 "Chạy từ vạch xuất phát": "Run from the start line",
 "Chặn được bằng cơ học?": "Can it be stopped mechanically?",

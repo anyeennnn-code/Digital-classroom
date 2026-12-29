@@ -8,6 +8,7 @@ Các mục trước ngày 28/12/2026 chép nguyên văn từ `CLAUDE.md` cũ. S�
 
 ## 1. Tóm tắt theo phiên bản (mới nhất ở trên)
 
+- phiên bản 145, trên nhánh, chưa phát hành: Thí nghiệm STEM – hai bài Bộ lọc nước dẫn QCVN 01-1:2024/BYT thay cho bản 2018; ngưỡng không đổi (độ đục 2 NTU, pH 6,0 – 8,5)
 - phiên bản 144, ngày 29/12/2026, chỉ trên bản web: Thí nghiệm STEM – bài 35 Trạm quan trắc không khí chấm Chưa đạt khi còi kêu suốt ngày (An Yênnn chốt 29/12/2026); 113 lệnh kiểm thử trên bản đã gộp phiên bản 143, không có lỗi mới
 - phiên bản 143, ngày 29/12/2026, chỉ trên bản web: Thí nghiệm ảo – tách 6 bài theo lớp (126 bài), thêm môn KHTN trong bộ lọc, khung yêu cầu cần đạt nguyên văn, thử pH bằng quỳ tím, phenolphthalein, giấy chỉ thị màu, máy đo; sửa lỗi không bấm được Ghi lần đo ở bàn dao động kí
 - phiên bản 142, ngày 29/12/2026, chỉ trên bản web (trên nhánh STEM trước đây ghi tạm là 135, 136, 140): Thí nghiệm STEM – bỏ Danh mục thiết bị TT86 và Dự án mẫu, Tự lắp thí nghiệm, kho theo công dụng, Mục đích, Thử thay đổi, So sánh hai lần thử; mục Kiến thức, yêu cầu cần đạt nguyên văn, Phần mở rộng, An toàn khi làm thật, sửa cách chấm, quản lí bài đã lưu, đủ tiếng Anh

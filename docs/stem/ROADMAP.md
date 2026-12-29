@@ -4,12 +4,12 @@ Theo [SPEC-MON-LOP-MO-RONG.md](SPEC-MON-LOP-MO-RONG.md), An Yênnn duyệt ngày
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 11:39 ngày 29/12/2026. Đã xong **59 / 60 việc**.
+Cập nhật 13:45 ngày 29/12/2026. Đã xong **59 / 60 việc**.
 
-- 🟨 **AI đang làm:** chưa có việc nào
+- 🟨 **AI đang làm:** **9.1** L24: bài 6, quy chuẩn nước sạch
 - **Chờ An Yênnn:** không có
 - **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
-- 🟥 **Kẹt:** **9.1** L24: bài 6, quy chuẩn nước sạch
+- 🟥 **Kẹt:** không có
 
 | Bước | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
 |---|---|--:|--:|--:|--:|--:|---|
@@ -22,7 +22,7 @@ Cập nhật 11:39 ngày 29/12/2026. Đã xong **59 / 60 việc**.
 | 6 | Tiếng Anh (4.5) | 0 | 0 | 4 | 0 | 0 | 🟩🟩🟩🟩 |
 | 7 | Kiểm thử (6) | 0 | 0 | 3 | 0 | 0 | 🟩🟩🟩 |
 | 8 | Xem trước và phát hành | 0 | 0 | 4 | 0 | 0 | 🟩🟩🟩🟩 |
-| 9 | Việc chờ thông tin (4.8), không chặn phát hành | 0 | 0 | 0 | 0 | 1 | 🟥 |
+| 9 | Việc chờ thông tin (4.8), không chặn phát hành | 0 | 1 | 0 | 0 | 0 | 🟨 |
 
 <!-- HET-TONG-HOP -->
 
@@ -144,7 +144,7 @@ Cập nhật 11:39 ngày 29/12/2026. Đã xong **59 / 60 việc**.
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| 🟥 | 9.1 | L24: bài 6, quy chuẩn nước sạch | Tên quy chuẩn và ngưỡng khớp văn bản gốc | AI |  | Kẹt: cần An Yênnn gửi văn bản gốc của quy chuẩn mới |
+| 🟨 | 9.1 | L24: bài 6, quy chuẩn nước sạch | Tên quy chuẩn và ngưỡng khớp văn bản gốc | AI |  | 29/12/2026. Đã đổi sang QCVN 01-1:2024/BYT, ngưỡng không đổi. Chờ An Yênnn xem lại hai dòng Độ đục, pH trong văn bản gốc |
 
 ## Quy tắc cập nhật (cho AI)
 
