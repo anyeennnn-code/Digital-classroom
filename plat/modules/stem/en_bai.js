@@ -439,7 +439,7 @@ I18N.add({
 "dao không bị quá tải.": "the tool is not overloaded.",
 "dây chuyền sản xuất tự động": "automated production lines",
 "dải quang phổ rộng 3 – 40 cm trên màn để dễ quan sát và vẫn nằm gọn trong hộp máy.": "the spectrum is 3 – 40 cm wide on the screen, so it is easy to see and still fits inside the box.",
-"dữ liệu được gửi lên bảng điều khiển và có cảnh báo khi bụi mịn vượt ngưỡng.": "data are sent to the dashboard and there is an alert when fine dust exceeds the threshold.",
+"dữ liệu được gửi lên bảng điều khiển, có cảnh báo khi bụi mịn vượt ngưỡng và còi không kêu suốt ngày.": "data are sent to the dashboard, there is an alert when fine dust exceeds the threshold, and the buzzer does not sound all day.",
 "gia công bằng dụng cụ cầm tay, vật liệu, đọc bản vẽ chi tiết": "working with hand tools, materials, reading detail drawings",
 "gia công cắt gọt, vật liệu nhôm, thép, an toàn lao động": "machining by cutting, aluminium and steel, occupational safety",
 "giao thoa ánh sáng, bước sóng, quang phổ vạch (chuyên đề)": "interference of light, wavelength, line spectra (special topic)",

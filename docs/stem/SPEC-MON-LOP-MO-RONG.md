@@ -58,6 +58,7 @@ An Yênnn đã chọn **phương án đề xuất** ở cả 4 điểm (28/12/20
 | C10 | Có dùng 8 câu Mục đích, 17 gợi ý sửa và 4 gợi ý mới ở mục 4.9 không? | Dùng theo mục 4.9. Em đã sửa 2 chỗ: cỡ con muỗi và công suất ở gợi ý 69. | An Yênnn sửa từng câu. |
 | C11 | Có thêm ô “An toàn khi làm thật” không? | Có, cho 47 bài; 5 bài không có rủi ro đáng kể thì không hiện. Nội dung ở Phụ lục 3. | Chỉ hiện ở 8 bài cần giáo viên làm hoặc giám sát. |
 | C12 | Có thu gọn phần khó ở thêm 11 bài THCS không? | Có, theo mục 4.4b. Các công thức này đang hiện ngay trong kết quả ở cấp THCS. | Giữ 5 bài đã duyệt ở C2. |
+| C13 | Bài 35, Trạm quan trắc không khí: còi kêu suốt ngày thì chấm thế nào? (An Yênnn chốt 29/12/2026, sau khi phát hành phiên bản 142) | Chưa đạt. Ngưỡng 25 µg/m³ cho còi kêu 24 giờ nên Chưa đạt; ngưỡng 50 (7,5 giờ) và 60 (5,6 giờ) vẫn Đạt. | Giữ cách chấm cũ. |
 
 ## 3. Phạm vi
 

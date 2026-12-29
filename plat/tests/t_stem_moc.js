@@ -15,8 +15,9 @@ async function phan(b, k) { const p = await b.newPage({ viewport: { width: 1440,
       for (let j = 0; j < E.t.length; j++) { STEM_DM.mo(x.n); STEM_SO.ap(j); out.push([i + 1, x.n, E.t[j][0], chay()]); } await new Promise((r) => setTimeout(r, 0)); }
     return out; }, [k, N, BAI]); await p.close(); return { out, loi }; }
 (async () => { const b = await chromium.launch(), P = await Promise.all([...Array(N).keys()].map((k) => phan(b, k))); await b.close();
-  const nay = P.flatMap((x) => x.out).sort((a, c) => a[0] - c[0]), loi = P.flatMap((x) => x.loi); if (loi.length) console.log('✘ lỗi trang', loi.slice(0, 3));
-  if (GHI) { fs.writeFileSync(F, '[\n' + nay.map((x) => JSON.stringify(x)).join(',\n') + '\n]\n'); console.log('đã ghi', nay.length); process.exit(loi.length ? 1 : 0); }
+  let nay = P.flatMap((x) => x.out).sort((a, c) => a[0] - c[0]), loi = P.flatMap((x) => x.loi); if (loi.length) console.log('✘ lỗi trang', loi.slice(0, 3));
+  if (GHI) { if (BAI.length) nay = JSON.parse(fs.readFileSync(F, 'utf8')).filter((x) => !BAI.includes(x[0])).concat(nay).sort((x, y) => x[0] - y[0]); /* kèm --bai thì chỉ thay các bài đó, giữ bài khác */
+    fs.writeFileSync(F, '[\n' + nay.map((x) => JSON.stringify(x)).join(',\n') + '\n]\n'); console.log('đã ghi', nay.length); process.exit(loi.length ? 1 : 0); }
   const M = new Map(JSON.parse(fs.readFileSync(F)).filter((x) => !BAI.length || BAI.includes(x[0])).map((x) => [x[0] + '|' + x[2], x])); let khac = 0;
   const so = (nh, a, c) => { if (JSON.stringify(a) !== JSON.stringify(c)) { khac++; const d = (L) => (L || []).map((x) => x.join(': ')); console.log('✘ ' + nh + '\n    trước: ' + d(a).filter((x) => !d(c).includes(x)).join('; ') + '\n    nay:   ' + d(c).filter((x) => !d(a).includes(x)).join('; ')); } };
   for (const x of nay) { const k = x[0] + '|' + x[2], m = M.get(k), nh = 'Bài ' + x[0] + ' ' + (x[2] || '(gốc)'); if (!m) { khac++; console.log('✘ mới: ' + nh); continue; } M.delete(k); so(nh + ' – kết luận', m[3] && m[3].kl, x[3] && x[3].kl); if (!KL) so(nh + ' – số liệu', m[3] && m[3].kq, x[3] && x[3].kq); }
