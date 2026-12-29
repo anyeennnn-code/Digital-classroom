@@ -200,7 +200,7 @@ Việc này không chặn phát hành. Có thông tin thì làm.
 
 | Mã | Việc | Cần |
 |---|---|---|
-| L24 | Bài 6 (và bài lọc nước nhiễm phèn THPT): trang dẫn QCVN 01-1:2018/BYT, bản này đã được thay thế. Đã đổi sang QCVN 01-1:2024/BYT (Thông tư 52/2024/TT-BYT) theo tên An Yênnn gửi ngày 29/12/2026. Ngưỡng giữ nguyên: độ đục 2 NTU, pH 6,0 – 8,5. | Ngưỡng tra qua đoạn trích của các trang văn bản pháp luật, chưa đọc trực tiếp văn bản gốc; chờ An Yênnn xem lại hai dòng Độ đục, pH. |
+| L24 | Bài 6 (và bài lọc nước nhiễm phèn THPT): trang dẫn QCVN 01-1:2018/BYT, bản này đã được thay thế. Đã đổi sang QCVN 01-1:2024/BYT (Thông tư 52/2024/TT-BYT) theo tên An Yênnn gửi ngày 29/12/2026. Ngưỡng giữ nguyên: độ đục 2 NTU, pH 6,0 – 8,5. | An Yênnn đã đối chiếu hai ngưỡng với văn bản gốc ngày 29/12/2026. |
 
 Hai việc trước đây nằm ở mục này nay đã có hướng:
 
