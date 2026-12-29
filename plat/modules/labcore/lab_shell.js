@@ -28,7 +28,7 @@ let saveT=0;
 function props(){ const s=C.S(), box=$('#bdProps'), o=C.byId(s.sel);
   if(s.selW){ box.innerHTML='<h3>Dây nối</h3><p class="hint">Dây dẫn lý tưởng, điện trở bằng 0.</p><div class="row"><button class="btn sm" data-act="del">Xóa dây</button></div>'; return; }
   if(!o){ box.innerHTML='<h3>Thiết bị đang chọn</h3><p class="hint">Bấm vào một thiết bị trên bàn để xem và chỉnh thông số. '+(C.def(C.cur).tip||'')+'</p>'; return; }
-  const tp=C.T(o.t); let h='<h3>'+esc(tp.n)+'</h3>'+(tp.d?'<p class="hint">'+esc(tp.d)+'</p>':'');
+  const tp=C.T(o.t); let h='<h3>'+esc(tp.n)+'</h3>'+(tp.d?'<p class="hint">'+esc(o.p.lop&&tp.dLop||tp.d)+'</p>':'');
   (tp.props||[]).forEach(pr=>{ if(pr.show&&!pr.show(o)) return; const v=o.p[pr.k], id='bp_'+pr.k;
     if(pr.type==='range') h+='<div class="ctl"><label for="'+id+'">'+esc(pr.l)+'</label><input type="range" id="'+id+'" data-pk="'+pr.k+'" min="'+pr.min+'" max="'+pr.max+'" step="'+pr.step+'" value="'+v+'"><output>'+vn(+v,pr.dec==null?2:pr.dec)+(pr.u?' '+pr.u:'')+'</output></div>';
     else if(pr.type==='select') h+='<div class="row"><label class="lab" for="'+id+'">'+esc(pr.l)+'</label><select id="'+id+'" data-pk="'+pr.k+'">'+pr.o.map(x=>'<option value="'+esc(x[0])+'"'+(String(x[0])===String(v)?' selected':'')+'>'+esc(x[1])+'</option>').join('')+'</select></div>';

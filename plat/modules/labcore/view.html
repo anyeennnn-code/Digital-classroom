@@ -1,6 +1,13 @@
 <style>
 /* sổ thí nghiệm (giai đoạn 3) */
 .nb{display:flex;flex-direction:column;gap:8px}
+/* bảng màu chuẩn, ô màu của chất chỉ thị (bài đo pH) */
+.ph-bm{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0}
+.ph-bm>*{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;min-width:0;font:inherit;font-size:13px;color:inherit;background:none;border:1px solid var(--line);border-radius:6px}
+.ph-bm button{cursor:pointer}.ph-bm button[aria-pressed=true]{outline:3px solid var(--accent);font-weight:700}
+.ph-bm i{display:block;width:100%;height:22px;border-radius:4px}
+#bdOut .ph-t{table-layout:fixed}#bdOut .ph-t th,#bdOut .ph-t td{padding:5px 3px;font-size:13px}#bdOut .ph-t thead th{font-size:12px;letter-spacing:0}#bdOut .ph-t tbody th{text-align:left;padding-left:6px;background:var(--panel)}#bdOut .ph-t thead th:nth-child(1){width:21%}#bdOut .ph-t thead th:nth-child(2){width:32%}#bdOut .ph-t .btn{padding-inline:12px;white-space:nowrap}
+.ph-o{display:inline-block;width:18px;height:18px;margin-right:6px;border:1px solid var(--line);border-radius:4px;vertical-align:middle}
 .nbt tr.nbsum td{font-weight:650;background:var(--panel)}
 .nbx{border:0;background:none;color:var(--muted);cursor:pointer;font-size:11px;padding:0 2px}
 .nbx:hover{color:var(--bad)}

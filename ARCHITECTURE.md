@@ -97,7 +97,7 @@ Mã nằm ở `plat/modules/`, gồm 40 module (38 đang bật). `plat/build.py`
 | Soạn đề | `de_core`, `de_parse`, `de_editor`, `de_math`, `de_figure`, `de_pdf`, `de_docx` | Soạn đề, xuất Word và PDF | Không giao đề, không chấm bài, không lưu lên máy chủ |
 | Mô phỏng | `mophonghientuong`, `mophong` | 91 mục quan sát hiện tượng, số liệu từ mô hình | Không giả sai số dụng cụ |
 | Cấu trúc phân tử | `phantu` | Xem, dựng phân tử 3D, tinh thể, phức chất | Không tính hóa lượng tử |
-| Thí nghiệm ảo | `thinghiem`, `ly`, `hoa`, `sinh` | 120 bài có dụng cụ, số đo và sai số | Không có môn Toán; không nêu đáp án trước khi kết thúc |
+| Thí nghiệm ảo | `thinghiem`, `ly`, `hoa`, `sinh` | 126 bài có dụng cụ, số đo và sai số | Không có môn Toán; không nêu đáp án trước khi kết thúc |
 | Thí nghiệm STEM | `stem` | 52 đề tài, danh mục Thông tư 86, dự án mẫu | Không cần Thí nghiệm ảo để chạy |
 | ToánPad | `toanpad` | Tính toán, đồ thị, hình phẳng, hình không gian, thống kê, tài chính | Không quản lý sổ, đề |
 | Video | `video` | Bài mẫu có sẵn, danh sách video | Không thêm, sửa video trên bản web |

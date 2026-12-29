@@ -1,6 +1,5 @@
 /* ===== Thí nghiệm ảo: tiếng Anh của câu yêu cầu cần đạt nguyên văn chương trình (yc.js của ly, hoa, sinh). Khóa không có phần ghi lớp “(KHTN 8)” ở cuối câu ===== */
 I18N.add({
-"KHTN 8 – Thang pH; Hóa học 11 – pH": "Natural Science 8 – pH scale; Chemistry 11 – pH",
 "Chuyên đề 11.3": "Elective topic 11.3",
 "Thực hiện thí nghiệm để rút ra được: Trong đoạn mạch điện mắc nối tiếp, cường độ dòng điện là như nhau cho mọi điểm; trong đoạn mạch điện mắc song song, tổng cường độ dòng điện trong các nhánh bằng cường độ dòng điện chạy trong mạch chính.": "Carry out an experiment to conclude that: in a series circuit, the current is the same at every point; in a parallel circuit, the sum of the currents in the branches equals the current in the main circuit.",
 "Vẽ được sơ đồ mạch điện với kí hiệu mô tả: điện trở, biến trở, chuông, ampe kế (ammeter), vôn kế (voltmeter), đi ốt (diode) và đi ốt phát quang.": "Draw circuit diagrams with symbols for: resistor, rheostat, bell, ammeter, voltmeter, diode and light-emitting diode.",
@@ -117,4 +116,25 @@ I18N.add({
 "Thông qua thực hành, quan sát được cấu tạo khí khổng ở lá.": "Observe the structure of stomata in leaves through practical work.",
 "Trình bày được cơ chế đóng mở khí khổng thực hiện chức năng điều tiết quá trình thoát hơi nước.": "Present the mechanism by which stomata open and close to regulate transpiration.",
 "Dựa vào hình vẽ mô tả được cấu tạo khí khổng, nêu được chức năng của khí khổng.": "Use a drawing to describe the structure of stomata and state their function."
+});
+/* bài tách theo lớp */
+I18N.add({
+"KHTN": "Natural Science"
+});
+/* bài tách theo lớp */
+I18N.add({
+"Quan sát kim điện kế khi nam châm đứng yên, lại gần, ra xa và dao động qua lại trước cuộn dây.": "Watch the galvanometer needle when the magnet is at rest, moves closer, moves away and oscillates in front of the coil.",
+"Thực hiện thí nghiệm để nêu được nguyên tắc tạo ra dòng điện xoay chiều (dòng điện luân phiên đổi chiều).": "Carry out an experiment to state the principle of producing alternating current (current that keeps reversing direction).",
+"Quan sát dòng điện cảm ứng khi đưa nam châm lại gần, ra xa cuộn dây; khảo sát các yếu tố ảnh hưởng đến suất điện động cảm ứng.": "Observe the induced current when a magnet moves towards or away from a coil; investigate the factors that affect the induced EMF.",
+"Quan sát thanh quay quanh trục khi treo quả nặng ở các vị trí khác nhau; nêu tác dụng làm quay của lực phụ thuộc vào yếu tố nào.": "Watch a beam turn about its pivot when masses hang at different positions; state what the turning effect of a force depends on.",
+"KHTN 8 – Tác dụng làm quay của lực": "Natural Science 8 – Turning effect of a force",
+"Nêu được: tác dụng làm quay của lực lên một vật quanh một điểm hoặc một trục được đặc trưng bằng moment lực.": "State that the turning effect of a force on an object about a point or an axis is described by the moment of the force.",
+"Đo độ giãn của lò xo khi treo 1, 2, 3… quả nặng giống nhau; so sánh độ giãn với khối lượng vật treo.": "Measure the extension of a spring when 1, 2, 3… identical masses are hung; compare the extension with the hanging mass.",
+"So sánh dạng sóng của âm cao, âm thấp, âm to, âm nhỏ; đọc biên độ và xác định tần số từ hình trên màn dao động kí.": "Compare the waveforms of high, low, loud and quiet sounds; read the amplitude and find the frequency from the oscilloscope screen.",
+"Đo chu kì, tần số của sóng âm hiển thị trên dao động kí ở nhiều nguồn âm và nhiều hệ số thời gian.": "Measure the period and frequency of sound waves shown on an oscilloscope for several sources and time-base settings.",
+"Dùng giấy chỉ thị xác định pH của nước chanh, giấm, nước ngọt có ga, cà phê, sữa tươi, dung dịch baking soda; sắp xếp theo độ acid.": "Use indicator paper to find the pH of lemon juice, vinegar, soft drink, coffee, milk and baking soda solution; rank them by acidity.",
+"Xác định môi trường của các dung dịch bằng quỳ tím, phenolphthalein, giấy chỉ thị màu; đo pH bằng máy và tính nồng độ H⁺.": "Determine whether solutions are acidic, basic or neutral with litmus, phenolphthalein and universal indicator paper; measure pH with a meter and calculate the H⁺ concentration.",
+"So sánh số bọt khí thoát ra từ cành rong khi có ánh sáng và khi không có ánh sáng.": "Compare the number of gas bubbles released by a water plant in light and without light.",
+"Nêu được một số yếu tố chủ yếu ảnh hưởng đến quang hợp, hô hấp tế bào.": "State some main factors that affect photosynthesis and cellular respiration.",
+"Đếm số bọt khí thoát ra từ cành rong trong một đơn vị thời gian khi thay đổi cường độ ánh sáng.": "Count the gas bubbles released by a water plant per unit time as the light intensity changes."
 });

@@ -224,13 +224,24 @@ if(window.LABFLOW) LABFLOW.quyTrinh('hoa',`
 - Tính nồng độ Fe²⁺ theo tỉ lệ 1 mol MnO₄⁻ phản ứng với 5 mol Fe²⁺ || Calculate the Fe²⁺ concentration: 1 mol MnO₄⁻ reacts with 5 mol Fe²⁺
 = Thể tích dung dịch KMnO₄ đã dùng ở mỗi lần V (mL): số chỉ burette || Volume of KMnO₄ used each time V (mL): burette reading
 = Nồng độ Fe²⁺ (M) tính được từ thể tích trung bình || Fe²⁺ concentration (M) calculated from the average volume
+# Đo pH của đồ uống, thực phẩm bằng giấy chỉ thị
+- Dự đoán mẫu nào có tính acid mạnh hơn || Predict which samples are more acidic
+- Bấm {Chấm giấy chỉ thị} để thử một mẫu || Press {Chấm giấy chỉ thị} to test one sample || b:phCham
+- So màu của giấy với bảng màu chuẩn, chọn giá trị pH gần nhất và ghi lại || Compare the paper with the colour chart, choose the nearest pH value and record it || b:phGhi
+- Làm lần lượt với cả 6 mẫu || Repeat for all 6 samples || b:phCham*6&b:phGhi*6
+- Sắp xếp các mẫu theo pH tăng dần, các mẫu có pH bằng nhau thì xếp đồng hạng; đối chiếu với dự đoán || Rank the samples by increasing pH, giving equal rank to samples with the same pH; check against your prediction
+= Màu giấy chỉ thị và giá trị pH ước lượng của từng mẫu || Colour of the paper and estimated pH of each sample
+= Môi trường của từng mẫu || Whether each sample is acidic, neutral or basic
+= Thứ tự các mẫu theo pH tăng dần || Order of the samples by increasing pH
 # Đo pH các dung dịch trong đời sống
-- Dự đoán mẫu nào có môi trường acid, trung tính, base || Predict which samples are acidic, neutral or basic
-- Đọc pH của từng mẫu trong bảng và màu của chất chỉ thị vạn năng trên cốc || Read the pH of each sample in the table and the universal indicator colour on each cup
-- Bấm vào một cốc, đổi {Mẫu} để đo thêm dung dịch khác || Select a cup and change {Mẫu} to measure another solution || p:phcup.sm
-- Sắp xếp các mẫu theo pH tăng dần, đối chiếu với dự đoán || Rank the samples by increasing pH and check your predictions
-= Giá trị pH của từng mẫu: số chỉ máy đo pH || pH of each sample: pH meter reading
-= Môi trường của từng mẫu: acid, gần trung tính hay base || Whether each sample is acidic, nearly neutral or basic
+- Dự đoán môi trường của từng dung dịch || Predict whether each solution is acidic, neutral or basic
+- Thử từng dung dịch với quỳ tím và phenolphthalein, ghi màu || Test each solution with litmus and phenolphthalein and note the colours || a:thu_quy*8&a:thu_pp*8
+- Dùng giấy chỉ thị màu ước lượng pH, rồi đo bằng máy đo pH || Estimate the pH with indicator paper, then measure it with the pH meter || a:thu_giay*8&a:thu_may*8
+- Tính nồng độ H⁺ từ pH đo được của ít nhất 2 dung dịch || Calculate the H⁺ concentration from the measured pH of at least 2 solutions
+- Nêu chất chỉ thị nào phân biệt được môi trường nào || State which indicator distinguishes which type of solution
+= Màu của từng chất chỉ thị trong mỗi dung dịch || Colour of each indicator in each solution
+= Giá trị pH của từng dung dịch: số chỉ máy đo pH || pH of each solution: pH meter reading
+= Nồng độ H⁺ (mol/L) tính từ pH || H⁺ concentration (mol/L) calculated from the pH
 # Yếu tố ảnh hưởng đến tốc độ phản ứng
 - Đeo kính bảo hộ || Put on safety goggles || ppe
 - Bấm {Bắt đầu đo} với đá vôi dạng cục, HCl 1 M, 25 °C; theo dõi thể tích khí || Press {Bắt đầu đo} with lump calcium carbonate, 1 M HCl, 25 °C; watch the gas volume || b:rtGo

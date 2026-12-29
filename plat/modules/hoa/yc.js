@@ -5,11 +5,11 @@ const E=(c,m,...y)=>({c:c,m:m,y:y});
 BENCH.yc('hoa',{
  /* ---- Phản ứng vô cơ ---- */
  'Kẽm tác dụng với acid, thử khí bằng que đóm':E('KHTN 8 – Acid; Hóa học 10 – Phản ứng oxi hóa – khử','Quan sát kẽm tan, bọt khí thoát ra; thử khí bằng que đóm đang cháy.',
-  'Tiến hành được thí nghiệm của hydrochloric acid (làm đổi màu chất chỉ thị; phản ứng với kim loại), nêu và giải thích được hiện tượng xảy ra trong thí nghiệm (viết phương trình hoá học) và rút ra nhận xét về tính chất của acid.'),
+  'Tiến hành được thí nghiệm của hydrochloric acid (làm đổi màu chất chỉ thị; phản ứng với kim loại), nêu và giải thích được hiện tượng xảy ra trong thí nghiệm (viết phương trình hoá học) và rút ra nhận xét về tính chất của acid. (KHTN 8)','Mô tả được một số phản ứng oxi hoá – khử quan trọng gắn liền với cuộc sống. (Hóa học 10)'),
  'Nhận biết acid, base bằng chất chỉ thị':E('KHTN 8 – Acid, base, thang pH','Quan sát màu quỳ tím, phenolphthalein trong dung dịch acid, base, trung tính.',
   'Tiến hành được thí nghiệm của hydrochloric acid (làm đổi màu chất chỉ thị; phản ứng với kim loại), nêu và giải thích được hiện tượng xảy ra trong thí nghiệm (viết phương trình hoá học) và rút ra nhận xét về tính chất của acid.','Tiến hành được thí nghiệm base là làm đổi màu chất chỉ thị, phản ứng với acid tạo muối, nêu và giải thích được hiện tượng xảy ra trong thí nghiệm (viết phương trình hoá học) và rút ra nhận xét về tính chất của base.','Nêu được thang pH, sử dụng pH để đánh giá độ acid – base của dung dịch.'),
  'Kết tủa Cu(OH)₂ rồi đun nóng':E('KHTN 8 – Muối; Hóa học 12 – Kim loại chuyển tiếp','Quan sát kết tủa xanh lam tạo thành và chuyển thành chất rắn đen khi đun nóng.',
-  'Tiến hành được thí nghiệm muối phản ứng với kim loại, với acid, với base, với muối; nêu và giải thích được hiện tượng xảy ra trong thí nghiệm (viết phương trình hoá học) và rút ra kết luận về tính chất hoá học của muối.'),
+  'Tiến hành được thí nghiệm muối phản ứng với kim loại, với acid, với base, với muối; nêu và giải thích được hiện tượng xảy ra trong thí nghiệm (viết phương trình hoá học) và rút ra kết luận về tính chất hoá học của muối. (KHTN 8)','Thực hiện được thí nghiệm kiểm tra sự có mặt từng ion riêng biệt: Cu²⁺, Fe³⁺. (Hóa học 12)'),
  'Đinh sắt trong dung dịch CuSO₄':E('KHTN 9 – Kim loại, dãy hoạt động hóa học','Quan sát lớp đồng đỏ bám trên đinh sắt và màu xanh dung dịch nhạt dần.',
   'Trình bày được ý nghĩa của dãy hoạt động hoá học.'),
  'Tính oxi hóa của các halogen':E('Hóa học 10 – Nhóm halogen','Quan sát sự đổi màu khi cho nước chlorine, nước bromine tác dụng với dung dịch muối halogenua.',
@@ -62,8 +62,10 @@ BENCH.yc('hoa',{
   'Thực hiện được thí nghiệm chuẩn độ acid – base: Chuẩn độ dung dịch base mạnh (sodium hydroxide) bằng acid mạnh (hydrochloric acid).','Nêu được nguyên tắc xác định nồng độ acid, base mạnh bằng phương pháp chuẩn độ.'),
  'Xác định hàm lượng Fe²⁺ bằng thuốc tím':E('Hóa học 12 – Kim loại chuyển tiếp','Đo thể tích KMnO₄ đến khi dung dịch có màu hồng bền; tính hàm lượng Fe²⁺.',
   'Thực hiện được (hoặc quan sát video) thí nghiệm xác định hàm lượng muối Fe(II) bằng dung dịch thuốc tím.'),
- 'Đo pH các dung dịch trong đời sống':E('KHTN 8 – Thang pH; Hóa học 11 – pH','Đo pH của nước chanh, giấm, nước xà phòng, nước rửa chén…',
-  'Nêu được thang pH, sử dụng pH để đánh giá độ acid – base của dung dịch. (KHTN 8)','Tiến hành được một số thí nghiệm đo pH (bằng giấy chỉ thị) một số loại thực phẩm (đồ uống, hoa quả,...). (KHTN 8)','Viết được biểu thức tính pH (pH = –lg[H⁺] hoặc [H⁺] = 10⁻ᵖᴴ) và biết cách sử dụng các chất chỉ thị để xác định pH (môi trường acid, base, trung tính) bằng các chất chỉ thị phổ biến như giấy chỉ thị màu, quỳ tím, phenolphthalein,... (Hóa học 11)'),
+ 'Đo pH của đồ uống, thực phẩm bằng giấy chỉ thị':E('KHTN 8 – Thang pH','Dùng giấy chỉ thị xác định pH của nước chanh, giấm, nước ngọt có ga, cà phê, sữa tươi, dung dịch baking soda; sắp xếp theo độ acid.',
+  'Nêu được thang pH, sử dụng pH để đánh giá độ acid – base của dung dịch.','Tiến hành được một số thí nghiệm đo pH (bằng giấy chỉ thị) một số loại thực phẩm (đồ uống, hoa quả,...).'),
+ 'Đo pH các dung dịch trong đời sống':E('Hóa học 11 – pH','Xác định môi trường của các dung dịch bằng quỳ tím, phenolphthalein, giấy chỉ thị màu; đo pH bằng máy và tính nồng độ H⁺.',
+  'Viết được biểu thức tính pH (pH = –lg[H⁺] hoặc [H⁺] = 10⁻ᵖᴴ) và biết cách sử dụng các chất chỉ thị để xác định pH (môi trường acid, base, trung tính) bằng các chất chỉ thị phổ biến như giấy chỉ thị màu, quỳ tím, phenolphthalein,...'),
  /* ---- Tốc độ, cân bằng, nhiệt ---- */
  'Yếu tố ảnh hưởng đến tốc độ phản ứng':E('Hóa học 10 – Tốc độ phản ứng','Đo thể tích khí sinh ra theo thời gian khi thay đổi nồng độ, nhiệt độ, diện tích bề mặt.',
   'Thực hiện được một số thí nghiệm nghiên cứu các yếu tố ảnh hưởng tới tốc độ phản ứng (nồng độ, nhiệt độ, áp suất, diện tích bề mặt, chất xúc tác).','Trình bày được khái niệm tốc độ phản ứng hoá học và cách tính tốc độ trung bình của phản ứng.'),
@@ -94,7 +96,7 @@ BENCH.yc('hoa',{
  /* ---- Bổ sung: dung dịch, polymer ---- */
  'Pha chế dung dịch theo nồng độ':E('KHTN 8 – Dung dịch và nồng độ','Tính và cân (đong) lượng chất tan, thêm nước đến khối lượng hoặc thể tích cần pha; đo nồng độ phần trăm, nồng độ mol của dung dịch thu được.',
   'Tiến hành được thí nghiệm pha một dung dịch theo một nồng độ cho trước.','Tính được độ tan, nồng độ phần trăm; nồng độ mol theo công thức.'),
- 'Tính chất của vật liệu polymer':E('Hóa học 12 – Polymer; KHTN 9 – Polymer','Quan sát hiện tượng khi hơ nóng, đốt, ngâm acetone, ngâm dung dịch NaOH và kéo giãn các mẫu chất dẻo, cao su, tơ sợi.',
-  'Nêu được đặc điểm về tính chất vật lí (trạng thái, nhiệt độ nóng chảy, tính chất cơ học) và tính chất hoá học (phản ứng cắt mạch (tinh bột, cellulose, polyamide, polystyrene), tăng mạch (lưu hoá cao su), giữ nguyên mạch của một số polymer). (Hóa học 12)','Nêu được khái niệm chất dẻo, tơ, cao su, vật liệu composite và cách sử dụng, bảo quản một số vật dụng làm bằng chất dẻo, tơ, cao su trong gia đình an toàn, hiệu quả. (KHTN 9)')
+ 'Tính chất của vật liệu polymer':E('Hóa học 12 – Polymer','Quan sát hiện tượng khi hơ nóng, đốt, ngâm acetone, ngâm dung dịch NaOH và kéo giãn các mẫu chất dẻo, cao su, tơ sợi.',
+  'Nêu được đặc điểm về tính chất vật lí (trạng thái, nhiệt độ nóng chảy, tính chất cơ học) và tính chất hoá học (phản ứng cắt mạch (tinh bột, cellulose, polyamide, polystyrene), tăng mạch (lưu hoá cao su), giữ nguyên mạch của một số polymer).')
 });
 })();

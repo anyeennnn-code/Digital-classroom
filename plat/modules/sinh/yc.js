@@ -12,8 +12,10 @@ BENCH.yc('sinh',{
   'Phân tích được các yếu tố ảnh hưởng đến hoạt động xúc tác của enzyme.','Thực hành: làm được thí nghiệm phân tích ảnh hưởng của một số yếu tố đến hoạt tính của enzyme; thí nghiệm kiểm tra hoạt tính thuỷ phân tinh bột của amylase.'),
  'Enzyme catalase trong khoai tây':E('Sinh học 10 – Enzyme','Quan sát và so sánh lượng bọt khí O₂ khi nhỏ H₂O₂ lên khoai tây sống, chín.',
   'Thực hành: làm được thí nghiệm phân tích ảnh hưởng của một số yếu tố đến hoạt tính của enzyme; thí nghiệm kiểm tra hoạt tính thuỷ phân tinh bột của amylase.','Phân tích được các yếu tố ảnh hưởng đến hoạt động xúc tác của enzyme.'),
- 'Ảnh hưởng của ánh sáng đến quang hợp':E('Sinh học 11 – Quang hợp; KHTN 7','Đếm số bọt khí O₂ thoát ra từ cành rong trong một đơn vị thời gian khi thay đổi cường độ ánh sáng.',
-  'Thiết kế và thực hiện được các thí nghiệm về sự hình thành tinh bột; thải oxygen trong quá trình quang hợp. (Sinh học 11)','Phân tích được ảnh hưởng của các điều kiện đến quang hợp (ánh sáng, CO₂, nhiệt độ). (Sinh học 11)','Tiến hành được thí nghiệm chứng minh quang hợp ở cây xanh. (KHTN 7)'),
+ 'Cành rong thải khí khi được chiếu sáng':E('KHTN 7 – Quang hợp','So sánh số bọt khí thoát ra từ cành rong khi có ánh sáng và khi không có ánh sáng.',
+  'Tiến hành được thí nghiệm chứng minh quang hợp ở cây xanh.','Nêu được một số yếu tố chủ yếu ảnh hưởng đến quang hợp, hô hấp tế bào.'),
+ 'Ảnh hưởng của ánh sáng đến quang hợp':E('Sinh học 11 – Quang hợp','Đếm số bọt khí thoát ra từ cành rong trong một đơn vị thời gian khi thay đổi cường độ ánh sáng.',
+  'Thiết kế và thực hiện được các thí nghiệm về sự hình thành tinh bột; thải oxygen trong quá trình quang hợp.','Phân tích được ảnh hưởng của các điều kiện đến quang hợp (ánh sáng, CO₂, nhiệt độ).'),
  'Xác định thành phần hóa học của tế bào':E('Sinh học 10 – Thành phần hóa học của tế bào','Quan sát màu sắc khi thử tinh bột (iodine), đường khử (Benedict), protein (biuret), lipid (ethanol, tạo nhũ tương).',
   'Thực hành xác định (định tính) được một số thành phần hoá học có trong tế bào (protein, lipid,...).'),
  'Quan sát nguyên phân ở đỉnh rễ hành':E('Sinh học 10 – Chu kì tế bào, nguyên phân','Quan sát các kì của nguyên phân trên tiêu bản đỉnh rễ hành.',
@@ -77,7 +79,7 @@ BENCH.yc('sinh',{
  'Vai trò của enzyme amylase trong nước bọt':E('Sinh học 10 – Enzyme','Quan sát kết quả thử iodine, Benedict ở các ống nghiệm có nước bọt, ở các điều kiện khác nhau.',
   'Thực hành: làm được thí nghiệm phân tích ảnh hưởng của một số yếu tố đến hoạt tính của enzyme; thí nghiệm kiểm tra hoạt tính thuỷ phân tinh bột của amylase.','Phân tích được các yếu tố ảnh hưởng đến hoạt động xúc tác của enzyme.'),
  /* ---- Bài tiết ---- */
- 'Phân tích nước tiểu bằng que thử':E('Sinh học 11 – Bài tiết; KHTN 8','Đọc các chỉ số glucose, protein, pH… của mẫu nước tiểu trên que thử.',
+ 'Phân tích nước tiểu bằng que thử':E('Sinh học 11 – Bài tiết','Đọc các chỉ số glucose, protein, pH… của mẫu nước tiểu trên que thử.',
   'Nêu được tầm quan trọng của việc xét nghiệm định kì các chỉ số sinh hoá liên quan đến cân bằng nội môi. Giải thích được các kết quả xét nghiệm.'),
  'Lọc máu và tái hấp thu ở đơn vị thận':E('Sinh học 11 – Bài tiết, cân bằng nội môi','Quan sát lượng glucose, nước trong nước tiểu khi thay đổi glucose máu và ADH.',
   'Phân tích được quá trình lọc, tái hấp thu ở đơn vị thận và vai trò của thận trong cân bằng nội môi.',''),
@@ -91,7 +93,7 @@ BENCH.yc('sinh',{
   'Nêu được khái niệm, nguyên lí công nghệ và một số thành tựu của công nghệ tế bào thực vật.'),
  /* ---- PCR, điện di ---- */
  /* ---- Bổ sung: khí khổng ---- */
- 'Quan sát khí khổng':E('Sinh học 11 – Trao đổi nước và khoáng ở thực vật; KHTN 7 – Trao đổi nước ở thực vật','Quan sát khí khổng ở biểu bì mặt trên, mặt dưới lá dưới kính hiển vi; đếm số khí khổng trong vi trường, tính mật độ khí khổng; quan sát khí khổng mở, đóng ở các điều kiện khác nhau.',
-  'Thông qua thực hành, quan sát được cấu tạo khí khổng ở lá. (Sinh học 11)','Trình bày được cơ chế đóng mở khí khổng thực hiện chức năng điều tiết quá trình thoát hơi nước. (Sinh học 11)','Dựa vào hình vẽ mô tả được cấu tạo khí khổng, nêu được chức năng của khí khổng. (KHTN 7)')
+ 'Quan sát khí khổng':E('Sinh học 11 – Trao đổi nước và khoáng ở thực vật','Quan sát khí khổng ở biểu bì mặt trên, mặt dưới lá dưới kính hiển vi; đếm số khí khổng trong vi trường, tính mật độ khí khổng; quan sát khí khổng mở, đóng ở các điều kiện khác nhau.',
+  'Thông qua thực hành, quan sát được cấu tạo khí khổng ở lá.','Trình bày được cơ chế đóng mở khí khổng thực hiện chức năng điều tiết quá trình thoát hơi nước.')
 });
 })();

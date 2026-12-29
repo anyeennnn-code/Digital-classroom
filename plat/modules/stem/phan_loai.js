@@ -12,7 +12,7 @@ const LBL={sp:['Sản phẩm','Làm ra vật hoặc hệ thống rồi đánh gi
   do:['Đo đạc','Trọng tâm là đo, hiệu chuẩn và kiểm tra số liệu; luyện thao tác đo ở Thí nghiệm ảo.'],
   nl:['Nguyên lí','Sản phẩm chạy nhờ một nguyên lí khoa học; xem giải thích ở Mô phỏng trước khi thiết kế.']};
 const HOOKE=['ly','Định luật Hooke: đo độ cứng lò xo'], NGHIENG=['ly','Phân tích lực trên mặt phẳng nghiêng'],
-  PHEN=['hoa','Xử lí nước đục bằng phèn chua'], MOMEN=['ly','Quy tắc momen lực (đòn bẩy cân bằng)'], CAMUNG=['ly','Cảm ứng điện từ: nam châm và cuộn dây'];
+  PHEN=['hoa','Xử lí nước đục bằng phèn chua'], MOMEN=['ly','Quy tắc moment lực (đòn bẩy cân bằng)'], CAMUNG=['ly','Cảm ứng điện từ: nam châm và cuộn dây'];
 const PL={
  'Hộp giữ nhiệt cho cơm trưa':['sp',{mp:'ly.nhiet.dan-nhiet'}],
  'Pin mặt trời chạy quạt mini':['sp',{}],
