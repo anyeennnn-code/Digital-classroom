@@ -4,11 +4,11 @@ Theo [SPEC-MON-LOP-MO-RONG.md](SPEC-MON-LOP-MO-RONG.md), An Yênnn duyệt ngày
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 09:09 ngày 29/12/2026. Đã xong **18 / 60 việc**.
+Cập nhật 09:16 ngày 29/12/2026. Đã xong **27 / 60 việc**.
 
-- 🟨 **AI đang làm:** **3.1** Mục Phần mở rộng dùng chung, đóng sẵn, bấm thì mở
+- 🟨 **AI đang làm:** **4.2** L18: màn hình IoT, phân tích dữ liệu; **4.3** L20: xóa, đổi tên bài đã lưu, báo khi đủ 40 bài
 - **Chờ An Yênnn:** không có
-- **AI làm được tiếp ngay:** **4.2** L18: màn hình IoT, phân tích dữ liệu; **4.3** L20: xóa, đổi tên bài đã lưu, báo khi đủ 40 bài; **4.4** L35, L36: vị trí danh mục khi đổi bộ lọc và khi thoát bài
+- **AI làm được tiếp ngay:** **4.4** L35, L36: vị trí danh mục khi đổi bộ lọc và khi thoát bài; **4.5** L39: nút Quay lại khi sang phân hệ khác; **4.6** L40: nguồn hình khi chụp vào NoteMath
 - 🟥 **Kẹt:** **9.1** L24: bài 6, quy chuẩn nước sạch
 
 | Bước | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
@@ -16,8 +16,8 @@ Cập nhật 09:09 ngày 29/12/2026. Đã xong **18 / 60 việc**.
 | 0 | Chuẩn bị | 0 | 0 | 10 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | 1 | Gộp nhánh chính vào nhánh STEM | 0 | 0 | 3 | 0 | 0 | 🟩🟩🟩 |
 | 2 | Kiến thức, yêu cầu cần đạt, dòng Mở rộng (4.1 – 4.3) | 0 | 0 | 5 | 0 | 0 | 🟩🟩🟩🟩🟩 |
-| 3 | Thu gọn phần khó ở các bài THCS (4.4, 4.4b) | 7 | 1 | 0 | 0 | 0 | 🟨⬜⬜⬜⬜⬜⬜⬜ |
-| 4 | Lỗi giao diện và thao tác (4.6) | 9 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
+| 3 | Thu gọn phần khó ở các bài THCS (4.4, 4.4b) | 0 | 0 | 8 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩 |
+| 4 | Lỗi giao diện và thao tác (4.6) | 6 | 2 | 1 | 0 | 0 | 🟩🟨🟨⬜⬜⬜⬜⬜⬜ |
 | 5 | Lỗi nội dung, câu gợi ý, ô An toàn (4.7, 4.9, 4.10) | 13 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
 | 6 | Tiếng Anh (4.5) | 4 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜ |
 | 7 | Kiểm thử (6) | 3 | 0 | 0 | 0 | 0 | ⬜⬜⬜ |
@@ -73,22 +73,22 @@ Cập nhật 09:09 ngày 29/12/2026. Đã xong **18 / 60 việc**.
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| 🟨 | 3.1 | Mục Phần mở rộng dùng chung, đóng sẵn, bấm thì mở | Chỉ có ở cấp THCS; dùng được bằng bàn phím | AI | 1.3 |  |
-| ⬜ | 3.2 | Bài 3, Tua-bin gió mini thắp đèn | Hệ số Cp, giới hạn Betz nằm trong Phần mở rộng | AI | 3.1 |  |
-| ⬜ | 3.3 | Bài 5, Hộp cách âm cho máy bơm bể cá | Định luật khối lượng nằm trong Phần mở rộng | AI | 3.1 |  |
-| ⬜ | 3.4 | Bài 19, Cầu que kem chịu tải | Giống Hình 2 của spec; kết luận Đạt / Chưa đạt không đổi | AI | 3.1 |  |
-| ⬜ | 3.5 | Bài 29, Robot dừng trước vật cản | Ô chỉnh Kp nằm trong Phần mở rộng | AI | 3.1 |  |
-| ⬜ | 3.6 | Bài 36, Phân loại rác bằng camera AI | Hiện số ảnh đúng, sai, chưa chắc trong 120 ảnh; kết luận không đổi | AI | 3.1 |  |
-| ⬜ | 3.7 | Bài đã lưu có Kp hoặc ngưỡng tin cậy khác giá trị gốc | Giữ đúng giá trị, Phần mở rộng mở sẵn | AI | 3.5, 3.6 |  |
-| ⬜ | 3.8 | Thu gọn thêm 11 bài THCS (4.4b) | Công thức khó nằm trong Phần mở rộng; kết luận không đổi | AI | 3.1, 0.10 |  |
+| 🟩 | 3.1 | Mục Phần mở rộng dùng chung, đóng sẵn, bấm thì mở | Chỉ có ở cấp THCS; dùng được bằng bàn phím | AI | 1.3 | 29/12/2026 |
+| 🟩 | 3.2 | Bài 3, Tua-bin gió mini thắp đèn | Hệ số Cp, giới hạn Betz nằm trong Phần mở rộng | AI | 3.1 | 29/12/2026 |
+| 🟩 | 3.3 | Bài 5, Hộp cách âm cho máy bơm bể cá | Định luật khối lượng nằm trong Phần mở rộng | AI | 3.1 | 29/12/2026 |
+| 🟩 | 3.4 | Bài 19, Cầu que kem chịu tải | Giống Hình 2 của spec; kết luận Đạt / Chưa đạt không đổi | AI | 3.1 | 29/12/2026 |
+| 🟩 | 3.5 | Bài 29, Robot dừng trước vật cản | Ô chỉnh Kp nằm trong Phần mở rộng | AI | 3.1 | 29/12/2026 |
+| 🟩 | 3.6 | Bài 36, Phân loại rác bằng camera AI | Hiện số ảnh đúng, sai, chưa chắc trong 120 ảnh; kết luận không đổi | AI | 3.1 | 29/12/2026 |
+| 🟩 | 3.7 | Bài đã lưu có Kp hoặc ngưỡng tin cậy khác giá trị gốc | Giữ đúng giá trị, Phần mở rộng mở sẵn | AI | 3.5, 3.6 | 29/12/2026 |
+| 🟩 | 3.8 | Thu gọn thêm 11 bài THCS (4.4b) | Công thức khó nằm trong Phần mở rộng; kết luận không đổi | AI | 3.1, 0.10 | 29/12/2026 |
 
 ## Bước 4. Lỗi giao diện và thao tác (4.6)
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| ⬜ | 4.1 | So kết luận 52 bài và 153 gợi ý với mốc ở 1.3 | Không kết luận nào đổi | AI | 2.4, 3.2, 3.3, 3.4, 3.7, 3.8 |  |
-| ⬜ | 4.2 | L18: màn hình IoT, phân tích dữ liệu | Hiện số của lần chạy hiện tại; đồ thị có tên trục | AI | 1.3 |  |
-| ⬜ | 4.3 | L20: xóa, đổi tên bài đã lưu, báo khi đủ 40 bài | Không bài nào mất mà không báo; Thí nghiệm ảo cũng đúng | AI | 1.3 | Kiểm tra trước: nhánh chính có thể đã sửa |
+| 🟩 | 4.1 | So kết luận 52 bài và 153 gợi ý với mốc ở 1.3 | Không kết luận nào đổi | AI | 2.4, 3.2, 3.3, 3.4, 3.7, 3.8 | 29/12/2026. Giống mốc cả 205 lượt |
+| 🟨 | 4.2 | L18: màn hình IoT, phân tích dữ liệu | Hiện số của lần chạy hiện tại; đồ thị có tên trục | AI | 1.3 |  |
+| 🟨 | 4.3 | L20: xóa, đổi tên bài đã lưu, báo khi đủ 40 bài | Không bài nào mất mà không báo; Thí nghiệm ảo cũng đúng | AI | 1.3 | Kiểm tra trước: nhánh chính có thể đã sửa |
 | ⬜ | 4.4 | L35, L36: vị trí danh mục khi đổi bộ lọc và khi thoát bài | Hàng thẻ đầu thấy trọn; thoát thì về đúng thẻ vừa mở | AI | 1.3 |  |
 | ⬜ | 4.5 | L39: nút Quay lại khi sang phân hệ khác | Về đúng bài, giữ thông số đang chỉnh | AI | 1.3 |  |
 | ⬜ | 4.6 | L40: nguồn hình khi chụp vào NoteMath | Ghi Thí nghiệm STEM; mở lại đúng bài; hình cũ vẫn mở được | AI | 1.3 | Kiểm tra trước: nhánh chính có thể đã sửa |

@@ -26,6 +26,7 @@ function ts(s){ const R=[]; tren(s).forEach(o=>{ (T[o.t].props||[]).forEach(q=>{
   return dem(R); }
 const dem=R=>{ const D={}; return R.map(r=>{ D[r[0]]=(D[r[0]]||0)+1; return [r[0]+(D[r[0]]>1?' ('+D[r[0]]+')':''),r[1]]; }); };
 function doc(){ const s=C.S(), b=document.createElement('div'); C.run('panel',s,b,false); const kq=[]; let M=[...b.querySelectorAll('.msg.good,.msg.bad')]; const C2=M.filter(m=>/^(Đạt|Chưa đạt)/.test(m.textContent)); if(C2.length) M=C2; /* câu nêu nguyên nhân không tính là một kết luận riêng */
+  b.querySelectorAll('.bmr').forEach(x=>x.remove()); /* bảng so sánh chỉ lấy phần chính, không lấy Phần mở rộng */
   b.querySelectorAll('.kv>div').forEach(d=>{ const a=d.querySelector('span'), v=d.querySelector('b'); if(a&&v&&v.textContent.length<60) kq.push([a.textContent.trim(),v.textContent.trim()]); });
   const kl=M.map(m=>{ const x=m.textContent, nc=m.classList.contains('good')?'Đạt':'Chưa đạt', tr=m.previousElementSibling; return [tr&&/Yêu cầu nâng cao/.test(tr.textContent)?'Yêu cầu nâng cao':'Kết luận',nc,x]; });
   const can=tren(s).some(o=>CHAY.test(o.t)), cu=!!b.querySelector('.msg.warn'); return {ki:ki(tren(s)),ts:ts(s),kq:dem(kq),kl:dem(kl).map((x,i)=>[x[0],x[1],kl[i][2]]),xong:!can||(M.length>0&&!cu)}; }

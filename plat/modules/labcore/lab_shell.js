@@ -23,16 +23,22 @@ function bindCatalog(){ const box=$('#bdCat'); let pd=null, ghost=null;
     else if(Math.hypot(e.clientX-pd.x,e.clientY-pd.y)<=8) C.drop(t,null,null,true); pd=null; });
   box.addEventListener('keydown',e=>{ const b=e.target.closest('.bitem'); if(b&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); C.drop(b.dataset.t,null,null,true); } });
   $('#bdQ').addEventListener('input',catalog); }
+/* ---- mục Phần mở rộng: đóng sẵn, nhớ trạng thái mở theo khóa khi khung được vẽ lại; mo = mở sẵn lần đầu ---- */
+const MO={}; document.addEventListener('toggle',e=>{ const k=e.target.dataset&&e.target.dataset.mr; if(k&&e.target.isConnected) MO[k]=e.target.open; },true);
+const moRong=(k,h,mo)=>'<details class="bmr" data-mr="'+esc(k)+'"'+((MO[k]==null?mo:MO[k])?' open':'')+'><summary>'+esc(I18N.t('Phần mở rộng'))+'</summary>'+h+'</details>';
 /* ---- khung thuộc tính của thiết bị đang chọn ---- */
 let saveT=0;
 function props(){ const s=C.S(), box=$('#bdProps'), o=C.byId(s.sel);
   if(s.selW){ box.innerHTML='<h3>Dây nối</h3><p class="hint">Dây dẫn lý tưởng, điện trở bằng 0.</p><div class="row"><button class="btn sm" data-act="del">Xóa dây</button></div>'; return; }
   if(!o){ box.innerHTML='<h3>Thiết bị đang chọn</h3><p class="hint">Bấm vào một thiết bị trên bàn để xem và chỉnh thông số. '+(C.def(C.cur).tip||'')+'</p>'; return; }
   const tp=C.T(o.t); let h='<h3>'+esc(tp.n)+'</h3>'+(tp.d?'<p class="hint">'+esc(tp.d)+'</p>':'');
-  (tp.props||[]).forEach(pr=>{ if(pr.show&&!pr.show(o)) return; const v=o.p[pr.k], id='bp_'+pr.k;
+  let hm='', doi=false; const goc=h; h=''; /* pr.mr(o): thông số nằm trong Phần mở rộng, mở sẵn khi khác giá trị gốc (bài đã lưu) */
+  (tp.props||[]).forEach(pr=>{ if(pr.show&&!pr.show(o)) return; const v=o.p[pr.k], id='bp_'+pr.k, h0=h;
     if(pr.type==='range') h+='<div class="ctl"><label for="'+id+'">'+esc(pr.l)+'</label><input type="range" id="'+id+'" data-pk="'+pr.k+'" min="'+pr.min+'" max="'+pr.max+'" step="'+pr.step+'" value="'+v+'"><output>'+vn(+v,pr.dec==null?2:pr.dec)+(pr.u?' '+pr.u:'')+'</output></div>';
     else if(pr.type==='select') h+='<div class="row"><label class="lab" for="'+id+'">'+esc(pr.l)+'</label><select id="'+id+'" data-pk="'+pr.k+'">'+pr.o.map(x=>'<option value="'+esc(x[0])+'"'+(String(x[0])===String(v)?' selected':'')+'>'+esc(x[1])+'</option>').join('')+'</select></div>';
-    else if(pr.type==='bool') h+='<label class="row lab" style="gap:6px"><input type="checkbox" id="'+id+'" data-pk="'+pr.k+'"'+(v?' checked':'')+'> '+esc(pr.l)+'</label>'; });
+    else if(pr.type==='bool') h+='<label class="row lab" style="gap:6px"><input type="checkbox" id="'+id+'" data-pk="'+pr.k+'"'+(v?' checked':'')+'> '+esc(pr.l)+'</label>';
+    if(pr.mr&&pr.mr(o)){ hm+=h.slice(h0.length); h=h0; if(String(v)!==String(tp.p[pr.k])) doi=true; } });
+  h=goc+h+(hm?moRong('p.'+o.id,hm,doi):'');
   const acts=(tp.zoom&&window.LABZOOM?[['zoom','Đọc (cận cảnh)']]:[]).concat(tp.blueprint&&window.BLUEPRINT?[['plan','Bản vẽ kĩ thuật']]:[]).concat(C.run('actions',o,s)||[]).concat(tp.rot?[['rot','Xoay 90°']]:[]).concat([['del','Xóa khỏi bàn']]);
   h+='<div class="row">'+acts.map(a=>'<button class="btn sm'+(a[0]==='zoom'?' pri':'')+'" data-act="'+a[0]+'"'+(a[0]==='zoom'||a[0]==='plan'?' data-keep':'')+'>'+esc(a[1])+'</button>').join('')+'</div>'; box.innerHTML=h;
   $$('[data-pk]',box).forEach(el=>el.addEventListener(el.type==='range'?'input':'change',()=>{ const pr=tp.props.find(x=>x.k===el.dataset.pk), v=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:(isFinite(+el.value)&&pr.num?+el.value:el.value);
@@ -69,13 +75,16 @@ function exitSim(){ if(!simK) return; simK=null; store.set('bench.simk.'+C.cur,n
 /* tách cụm động từ của câu yêu cầu cần đạt (“Thực hiện thí nghiệm, đo được”) để in đậm trong giao diện mới */
 function tachYC(x){ const m=/^(.{2,60}?\sđược(?: rằng)?:?)(?=\s)/.exec(x)||/^(Thực (?:hiện|hành)(?: thí nghiệm)?|Vận dụng)(?=\s)/.exec(x); return m?[m[1],x.slice(m[1].length).trim()]:['',x]; }
 const verb=x=>{ const m=window.GD&&GD.on&&I18N.lang()!=='en'?tachYC(x):['',x]; return (m[0]?'<b>'+esc(m[0])+'</b> ':'')+esc(m[1]); };
-function ycShow(el,e){ if(!el) return; if(!e){ el.hidden=true; el.innerHTML=''; return; } const op=store.get('bench.ycopen',true);
+function ycShow(el,e){ if(!el) return; if(!e){ el.hidden=true; el.innerHTML=''; return; } const op=e.k?store.get('stem.ycopen',true):store.get('bench.ycopen',true);
   /* e.k: các môn, kiến thức được dùng; e.x: ý mở rộng (Thí nghiệm STEM). Bài không có hai trường này thì khung như cũ */
   const vi=I18N.lang()!=='en', cau=x=>e.k&&vi?verb(x).replace(/\([^()<>]{4,60}\)$/,'<span class="byc-ng">$&</span>'):verb(x);
   el.hidden=false; el.innerHTML='<div class="byc-m"><span class="byc-k">'+esc(I18N.t(e.mk||'Mục tiêu'))+'</span><span>'+esc(e.m)+'</span></div>'
    +(e.k?'<div class="byc-kt"><span class="byc-k">'+esc(I18N.t('Kiến thức'))+'</span><div>'+e.k.map(a=>'<span class="byc-mon"><i style="background:'+a[2]+'">'+esc(a[0])+'</i> <span>'+esc(a[1])+'</span></span>').join('')+'</div></div>':'')
    +'<details class="byc-d"'+(op?' open':'')+'><summary><span class="byc-k">'+esc(I18N.t('Yêu cầu cần đạt'))+'</span><span class="byc-c">'+(e.k?'':esc(e.c)+' · ')+esc(I18N.t('Chương trình GDPT 2018'))+'</span></summary><ul>'+(e.y||[]).filter(Boolean).map(x=>'<li>'+cau(x)+'</li>').join('')+'</ul>'+(e.x?'<p class="byc-x"><span class="byc-k">'+esc(I18N.t('Mở rộng'))+'</span> <span>'+esc(e.x)+'</span> <em>'+esc(I18N.t('Phần này không bắt buộc.'))+'</em></p>':'')+'</details>';
-  el.querySelector('details').addEventListener('toggle',ev=>store.set('bench.ycopen',ev.target.open)); }
+  const d=el.querySelector('details'); if(!e.k){ d.addEventListener('toggle',ev=>store.set('bench.ycopen',ev.target.open)); return; }
+  /* khung STEM có nhiều nội dung: người dùng chưa chọn mở hay thu gọn thì chỉ mở khi cả khung và bàn vừa một màn hình, bàn bắt đầu ở nửa trên (140 px là phần đầu trang phía trên khung) */
+  d.firstChild.addEventListener('click',()=>store.set('stem.ycopen',!d.open));
+  if(store.get('stem.ycopen',null)==null) requestAnimationFrame(()=>{ const c=$('#bdCv').getBoundingClientRect(), y=140-el.getBoundingClientRect().top; if(d.isConnected&&c.height) d.open=c.bottom+y<=innerHeight&&c.top+y<=innerHeight/2; }); }
 /* ---- Dừng / Tiếp tục: hiện khi bàn đang có quá trình chạy theo thời gian; bàn nào đã có nút Dừng riêng thì không hiện thêm ---- */
 const START_RE=/^(Bắt đầu|Thả|Chạy|Mở khóa nhỏ liên tục|Bật|Quét|Đếm trong|Trộn và bắt đầu|Theo dõi|Cấy|Kéo ra|Nhúng vào dung môi|Mô phỏng|Huấn luyện|Ủ ở|Start|Release|Run|Turn on|Sweep|Count for|Mix and start|Follow|Incubate)/;
 function ownStop(){ return [...document.querySelectorAll('#bdProps button,#bdOut button')].some(b=>b.offsetParent&&/^(Dừng|Stop)/.test(b.textContent.trim())); }
@@ -120,7 +129,7 @@ function openTpl(k,t,n){ if(!C.def(k)) return false; if(t==='sim'){ if(!window.L
 function refresh(){ if(!C.cur) return; catalog(); library(); updTitle(); C.change(true); }
 function gotoBench(b){ if(!C.S()) return; C.setBench(b); open(C.cur); }
 if(window.HSX) HSX.add('#bdBench');
-return { start:start, stop:stop, mount:mount, unmount:unmount, open:open, openTpl:openTpl, loadTpl:loadTpl, refresh:refresh, gotoBench:gotoBench, library:library, catalog:catalog,
+return { moRong:moRong, start:start, stop:stop, mount:mount, unmount:unmount, open:open, openTpl:openTpl, loadTpl:loadTpl, refresh:refresh, gotoBench:gotoBench, library:library, catalog:catalog,
   setLeft:setLeft, enterSim:enterSim, exitSim:exitSim, simK:()=>simK, setHalt:setHalt, updTitle:updTitle, render:render, tachYC:tachYC, hook:(n,f)=>{ HOOK[n]=f; } };
 })();
 window.LabShell=LabShell;
