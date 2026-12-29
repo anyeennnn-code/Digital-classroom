@@ -12,7 +12,7 @@ const MO = { // màn hình thứ hai trở đi của từng phân hệ
   'mo-phong': [['trong mục', (p) => p.click('#v-mo-phong .gc-cd')]],
   'phan-tu': [1, 2].map((i) => ['chế độ ' + i, (p) => p.evaluate((i) => document.querySelectorAll('#ptMode button')[i].click(), i)]),
   toan: ['graph', 'geo', 'solid', 'nl', 'seq', 'stat', 'fin'].map(tp),
-  video: [['trong bài giảng', (p) => p.click('#v-video .gc-cd')]],
+  video: [['hộp Thêm video', (p) => p.click('#v-video .vd-them')]],
 };
 /** Đo tương phản: ẩn chữ, chụp nền, so màu chữ với màu nền đo được sau mỗi dòng chữ. */
 async function tuongPhan(p, vung = '') {
@@ -79,7 +79,6 @@ M['bo-cuc'] = async (ck, mo) => { // điều kiện 2: nút Thoát cách mép ph
 M.hinh = async (ck, mo) => { const w = `const w=t=>new Promise(o=>setTimeout(o,t)), bam=()=>{ const b=[...document.querySelectorAll('#bdProps button,#bdOut button')].find(b=>b.offsetParent&&!b.closest('[data-keep],.nb,.gx-b,.gx-g')); if(b) b.click(); };`;
   const bai = [...['ly', 'hoa', 'sinh'].map((m) => ['Thí nghiệm ảo ' + m, '#thi-nghiem', `for(const x of DANH_MUC.g.items.filter(x=>x.m==='${m}')){ __bai=x.n; DANH_MUC.g.mo('${m}',x.n); await w(70); bam(); await w(60); }`]),
     ['STEM', '#stem', `const T=BENCH.def('stem').templates; for(let i=0;i<T.length;i++){ __bai=T[i][0]; BENCH.loadTpl(i); await w(80); bam(); await w(120); }`],
-    ['Mô phỏng', '#mo-phong', `for(const x of MP_DM.items){ __bai=x.it.id; MOPHONG.open(x.it.id); await w(120); document.querySelectorAll('#mp2Reps button').forEach(b=>{ if(b.getAttribute('aria-pressed')==='false') b.click(); }); await w(100); }`],
-    ['Video', '#video', `for(let i=0;i<document.querySelectorAll('#v-video .gc-cd').length;i++) await w(50);`]];
+    ['Mô phỏng', '#mo-phong', `for(const x of MP_DM.items){ __bai=x.it.id; MOPHONG.open(x.it.id); await w(120); document.querySelectorAll('#mp2Reps button').forEach(b=>{ if(b.getAttribute('aria-pressed')==='false') b.click(); }); await w(100); }`]];
   await Promise.all(bai.map(async ([ten, hash, ma]) => { const p = await mo({ hash, en: true, init: BAT }); const r = await p.evaluate(`(async()=>{ ${w} ${ma} return {v:__V, loi:Object.entries(PHS.errors()).flatMap(([k,L])=>L.map(x=>k+' · '+x.where+': '+x.msg))}; })()`); const k = Object.entries(r.v); ck(`English, ${ten}: chữ trên hình không còn tiếng Việt`, !k.length, k.slice(0, 12)); ck(`${ten}: sổ lỗi PHS trống`, !r.loi.length, r.loi.slice(0, 3)); })); };
 chay(M);

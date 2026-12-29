@@ -19,7 +19,6 @@ I18N.add({
 'Bài mẫu':'Samples','Chọn bài, chỉnh thông số rồi chạy thử; kết quả Đạt / Chưa đạt hiện bên dưới bàn.':'Pick a sample, adjust the parameters and run it; the Pass / Not yet result appears below the bench.',
 'Hàng thẻ trên cùng: Tính toán, Đồ thị, Hình học, Hình không gian, Trục số, Dãy số, Thống kê, Tài chính.':'Tabs along the top: Calculate, Graphs, Geometry, 3D Geometry, Number line, Sequences, Statistics, Finance.',
 'Gửi sang NoteMath':'Send to NoteMath','Nút màu xanh lá ở cuối hàng thẻ đưa hình đang xem vào trang NoteMath.':'The green button at the end of the tab row puts the current picture onto your NoteMath page.',
-'Chọn bài rồi bấm Phát; chỉnh tốc độ, xem từng bước.':'Choose a lesson and press Play; change speed or step through.',
 'Thư viện video':'Video library','Video của lớp: bấm để xem, sửa hoặc xóa.':'Class videos: click to watch, edit or delete.',
 'Dán liên kết hoặc tải tệp MP4, WebM (tối đa 20 MB).':'Paste a link or upload an MP4 or WebM file (up to 20 MB).',
 'Model máy tính':'Calculator model','Chọn model; bản giả lập do BITEX cung cấp.':'Choose a model; the emulator is provided by BITEX.',

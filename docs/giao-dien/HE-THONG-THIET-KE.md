@@ -187,7 +187,7 @@ Giáo viên chọn qua 4 vòng bản mẫu: phương án A (màu riêng từng p
 | Thí nghiệm ảo | #2B9348 xanh lá | #237A3B |
 | Thí nghiệm STEM | #D9480F cam | #C03E0B |
 | ToánPad | #3B5BDB xanh lam | #3B5BDB |
-| Video, bài mẫu | #F59F00 vàng nghệ | #B35C00 |
+| Video bài giảng | #F59F00 vàng nghệ | #B35C00 |
 | Giả lập máy tính | #0B7285 xanh dầu | #0B7285 |
 | Phiếu học tập | #E64980 hồng | #C92A6B |
 

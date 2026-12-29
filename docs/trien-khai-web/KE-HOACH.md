@@ -176,7 +176,7 @@ revoke insert, update, delete on videos from anon, authenticated;
 - `libStart`, `libAdd`, nút Xóa gọi `VIDEO_STORE` thay cho `db`, `assets` trực tiếp.
 - Bản Vercel: ẩn ô Thêm video (`#vaBox`); thư viện trống thì ghi “Thư viện chưa có video nào.”; không còn dòng “Chế độ ngoại tuyến…”.
 - Supabase không trả lời (dự án đang tạm dừng, mất mạng): “Chưa tải được thư viện video. Thử lại sau.”; câu tiếng Anh vào `video/en.js`.
-- Phần bài giảng hình động (3 bài) không đổi.
+- Phần bài giảng hình động (3 bài) không đổi. (Đã bỏ từ phiên bản 148, 29/12/2026.)
 
 ## 6. Bảo mật
 
