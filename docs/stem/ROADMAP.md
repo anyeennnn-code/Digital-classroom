@@ -4,10 +4,10 @@ Theo [SPEC-MON-LOP-MO-RONG.md](SPEC-MON-LOP-MO-RONG.md), An Yênnn duyệt ngày
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 10:23 ngày 29/12/2026. Đã xong **55 / 60 việc**.
+Cập nhật 10:24 ngày 29/12/2026. Đã xong **56 / 60 việc**.
 
-- 🟨 **AI đang làm:** **8.1** Gửi ảnh chụp cho An Yênnn xem
-- **Chờ An Yênnn:** không có
+- 🟨 **AI đang làm:** chưa có việc nào
+- **Chờ An Yênnn:** **8.2** Duyệt bản xem trước
 - **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
 - 🟥 **Kẹt:** **9.1** L24: bài 6, quy chuẩn nước sạch
 
@@ -21,7 +21,7 @@ Cập nhật 10:23 ngày 29/12/2026. Đã xong **55 / 60 việc**.
 | 5 | Lỗi nội dung, câu gợi ý, ô An toàn (4.7, 4.9, 4.10) | 0 | 0 | 13 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | 6 | Tiếng Anh (4.5) | 0 | 0 | 4 | 0 | 0 | 🟩🟩🟩🟩 |
 | 7 | Kiểm thử (6) | 0 | 0 | 3 | 0 | 0 | 🟩🟩🟩 |
-| 8 | Xem trước và phát hành | 3 | 1 | 0 | 0 | 0 | 🟨⬜⬜⬜ |
+| 8 | Xem trước và phát hành | 3 | 0 | 1 | 0 | 0 | 🟩⬜⬜⬜ |
 | 9 | Việc chờ thông tin (4.8), không chặn phát hành | 0 | 0 | 0 | 0 | 1 | 🟥 |
 
 <!-- HET-TONG-HOP -->
@@ -135,7 +135,7 @@ Cập nhật 10:23 ngày 29/12/2026. Đã xong **55 / 60 việc**.
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| 🟨 | 8.1 | Gửi ảnh chụp cho An Yênnn xem | Có ảnh 5 bài THCS và một số bài THPT | AI | 7.3 |  |
+| 🟩 | 8.1 | Gửi ảnh chụp cho An Yênnn xem | Có ảnh 5 bài THCS và một số bài THPT | AI | 7.3 | 29/12/2026. Gửi 9 bài (3, 5, 19, 29, 36, 41, 42, 43, 52) và ảnh điện thoại nền tối |
 | ⬜ | 8.2 | Duyệt bản xem trước | An Yênnn đồng ý | An Yênnn | 8.1 |  |
 | ⬜ | 8.3 | Cho phép phát hành | An Yênnn đồng ý riêng cho việc này | An Yênnn | 8.2 | Phát hành sẽ đưa cả đợt 1 và đợt 2 của STEM lên trang chính |
 | ⬜ | 8.4 | Phát hành lên trang chính | Trang chính chạy đúng phiên bản mới, bài đã lưu mở được | AI | 8.3 |  |
