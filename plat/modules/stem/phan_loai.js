@@ -16,14 +16,14 @@ const HOOKE=['ly','Định luật Hooke: đo độ cứng lò xo'], NGHIENG=['ly
 const PL={
  'Hộp giữ nhiệt cho cơm trưa':['sp',{mp:'ly.nhiet.dan-nhiet'}],
  'Pin mặt trời chạy quạt mini':['sp',{}],
- 'Tua-bin gió mini thắp đèn':['nl',{mp:'ly.truong.cam-ung-dien-tu',tna:CAMUNG}],
+ 'Tua-bin gió mini thắp đèn':['nl',{mp:'ly.truong.cam-ung-dien-tu',mpc:'k9',tna:CAMUNG}],
  'Cần cẩu nam châm điện':['nl',{mp:'ly.truong.tu-pho'}],
- 'Hộp cách âm cho máy bơm bể cá':['sp',{mp:'ly.song.song-am'}],
+ 'Hộp cách âm cho máy bơm bể cá':['sp',{mp:'ly.song.song-am',mpc:'k7'}],
  'Bộ lọc nước sinh hoạt':['sp',{tna:PHEN}],
  'Bình sinh thái kín':['sp',{mp:'sinh.st.be-thuy-sinh'}],
- 'Xe tự chế lăn trên máng nghiêng':['sp',{mp:'ly.co.nang-luong',tna:NGHIENG}],
+ 'Xe tự chế lăn trên máng nghiêng':['sp',{mp:'ly.co.nang-luong',mpc:'k9',tna:NGHIENG}],
  'Cân lò xo tự chế':['do',{tna:HOOKE}],
- 'Đèn LED cho mô hình ngôi nhà':['sp',{mp:'ly.dien.dinh-luat-ohm'}],
+ 'Đèn LED cho mô hình ngôi nhà':['sp',{mp:'ly.dien.dinh-luat-ohm',mpc:'k9'}],
  'Chọn vải làm khẩu trang':['do',{}],
  'Máy chiếu ảnh từ điện thoại':['nl',{tna:['ly','Thấu kính hội tụ tạo ảnh thật']}],
  'Kiểm tra dung sai chi tiết in 3D':['do',{tna:['ly','Đo chiều dài bằng thước']}],
@@ -31,7 +31,7 @@ const PL={
  'Mạch phân tần cho loa hai đường tiếng':['nl',{mp:'ly.song.song-am',tna:['ly','Mạch RLC nối tiếp, cộng hưởng']}],
  'Tủ ấp trứng điều khiển tự động':['sp',{}],
  'Xe mô hình leo dốc':['sp',{tna:NGHIENG}],
- 'Tời nâng hàng mini':['sp',{mp:'ly.co.nang-luong',tna:MOMEN}],
+ 'Tời nâng hàng mini':['sp',{mp:'ly.co.nang-luong',mpc:'k9',tna:MOMEN}],
  'Cầu que kem chịu tải':['sp',{tna:['ly','Hợp lực song song (treo bằng hai lực kế)']}],
  'In 3D giá đỡ điện thoại':['sp',{}],
  'Cắt laser vỏ hộp gỗ':['sp',{}],
@@ -45,7 +45,7 @@ const PL={
  'Robot dừng trước vật cản':['sp',{}],
  'Robot dò line PID tốc độ cao':['sp',{}],
  'Tay gắp hai khâu':['sp',{}],
- 'Vườn rau tưới tự động':['sp',{mp:'sinh.tdc.trao-doi-nuoc'}],
+ 'Vườn rau tưới tự động':['sp',{mp:'sinh.tdc.trao-doi-nuoc',mpc:'k7'}],
  'Nhà thông minh: đèn tự bật, báo khí gas':['sp',{}],
  'Phòng học: thông gió theo CO₂':['sp',{mp:'ly.nhiet.doi-luu'}],
  'Trạm quan trắc không khí':['do',{}],
@@ -72,6 +72,8 @@ const onStem=()=>!!document.querySelector('#v-stem #bdWrap');
 /* đích liên kết có trên trang không: bài mẫu ở Thí nghiệm ảo cần phân hệ #v-thi-nghiem và môn đã đăng kí; mục Mô phỏng cần MOPHONG có id đó */
 function tnaOk(l){ return !!(l&&document.getElementById('v-thi-nghiem')&&BENCH.def(l[0])&&(BENCH.def(l[0]).templates||[]).some(x=>x[0]===l[1])&&!(BENCH.isMP&&BENCH.isMP(l[0],l[1]))); }
 function mpItem(id){ return id&&window.MOPHONG&&MOPHONG.items?MOPHONG.items.find(x=>x.id===id)||null:null; }
+/* đề tài THCS ở bài Mô phỏng tách theo lớp: mpc là đuôi mã của bài KHTN; chưa tách (cờ mophong_tach_lop tắt) thì mở bài gốc */
+const mpId=L=>L.mpc&&mpItem(L.mp+'-'+L.mpc)?L.mp+'-'+L.mpc:L.mp;
 function goTNA(l){ store.set('bench.subj',l[0]); location.hash='thi-nghiem';
   setTimeout(()=>{ try{ const b=document.querySelector('#bdSubj [data-k="'+l[0]+'"]'); if(BENCH.cur!==l[0]&&b) b.click(); BENCH.openMP(l[0],'tpl',l[1]); }catch(e){ PHS.err('stem',e,'mở bài Thí nghiệm ảo'); } },180); }
 function goMP(id){ const it=mpItem(id); if(!it) return; try{ MOPHONG.open(id); }catch(e){ PHS.err('stem',e,'mở mục Mô phỏng'); } }
@@ -84,12 +86,12 @@ BENCH.hook('libDecor',(box,cur)=>{ if(cur!=='stem') return; const T=BENCH.def('s
 /* ---- dải phân loại và nút liên kết dưới tiêu đề bài ---- */
 function bar(){ let el=$('#stemLinks'); if(!el){ const yc=$('#bdYC'); if(!yc) return null; el=document.createElement('div'); el.id='stemLinks'; el.className='stlinks'; el.hidden=true; yc.insertAdjacentElement('afterend',el); } return el; }
 BENCH.hook('title',(cur,title)=>{ const el=bar(); if(!el) return; const e=cur==='stem'&&title?PL[title]:null; if(!e||!onStem()){ el.hidden=true; el.innerHTML=''; return; }
-  const L=e[1], it=mpItem(L.mp), ok=tnaOk(L.tna);
+  const L=e[1], mid=mpId(L), it=mpItem(mid), ok=tnaOk(L.tna);
   let h='<span class="stpl stpl-'+e[0]+'">'+esc(t(LBL[e[0]][0]))+'</span><span class="stdesc">'+esc(t(LBL[e[0]][1]))+'</span>';
-  if(it) h+='<button type="button" class="btn sm go" data-stmp="'+esc(L.mp)+'">'+esc(t('Nguyên lí → Mô phỏng'))+': '+esc(t(it.n))+'</button>';
+  if(it) h+='<button type="button" class="btn sm go" data-stmp="'+esc(mid)+'">'+esc(t('Nguyên lí → Mô phỏng'))+': '+esc(t(it.n))+'</button>';
   if(ok) h+='<button type="button" class="btn sm go" data-sttna>'+esc(t('Đo thử → Thí nghiệm ảo'))+': '+esc(t(L.tna[1]))+'</button>';
   el.innerHTML=h; el.hidden=false;
-  const m=el.querySelector('[data-stmp]'); if(m) m.onclick=PHS.guard('stem',()=>goMP(L.mp));
+  const m=el.querySelector('[data-stmp]'); if(m) m.onclick=PHS.guard('stem',()=>goMP(mid));
   const n=el.querySelector('[data-sttna]'); if(n) n.onclick=PHS.guard('stem',()=>goTNA(L.tna)); });
 
 /* ---- thanh 4 bước ----

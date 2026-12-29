@@ -95,7 +95,7 @@ Mã nằm ở `plat/modules/`, gồm 40 module (38 đang bật). `plat/build.py`
 | Trang chủ | `trangchu` | Giới thiệu, dẫn vào phân hệ | Không lưu bài |
 | NoteMath | `notemath` và 10 module `nm_…` | Viết tay, sổ, công thức, chèn ảnh và PDF, sơ đồ tư duy | Không tính toán, không dựng hình, không mô phỏng (chỉ mở phân hệ tương ứng) |
 | Soạn đề | `de_core`, `de_parse`, `de_editor`, `de_math`, `de_figure`, `de_pdf`, `de_docx` | Soạn đề, xuất Word và PDF | Không giao đề, không chấm bài, không lưu lên máy chủ |
-| Mô phỏng | `mophonghientuong`, `mophong` | 91 mục quan sát hiện tượng, số liệu từ mô hình | Không giả sai số dụng cụ |
+| Mô phỏng | `mophonghientuong`, `mophong` | 132 bài theo từng lớp (công tắc `mophong_tach_lop`; tắt: 91 mục) quan sát hiện tượng, số liệu từ mô hình | Không giả sai số dụng cụ |
 | Cấu trúc phân tử | `phantu` | Xem, dựng phân tử 3D, tinh thể, phức chất | Không tính hóa lượng tử |
 | Thí nghiệm ảo | `thinghiem`, `ly`, `hoa`, `sinh` | 120 bài có dụng cụ, số đo và sai số | Không có môn Toán; không nêu đáp án trước khi kết thúc |
 | Thí nghiệm STEM | `stem` | 52 đề tài, danh mục Thông tư 86, dự án mẫu | Không cần Thí nghiệm ảo để chạy |

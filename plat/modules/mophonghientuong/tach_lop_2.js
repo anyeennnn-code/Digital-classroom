@@ -2,7 +2,7 @@
    Chỉ khai báo phần khác bài gốc vào MP_KHAC; tach_lop.js (nạp sau) dựng bài con. Cách ghi từng trường xem đầu tệp tach_lop.js.
    lv[2].gon: 1 – hàm vẽ của bài gốc bỏ những chữ, dụng cụ không thuộc lớp đó. */
 (function(){
-if(!window.PHS_FLAGS||!PHS_FLAGS.mophong_tach_lop||!window.MPS2||!window.MPK||!window.MP_TACH) return;
+if(!window.PHS_FLAGS||!PHS_FLAGS.mophong_tach_lop||!PHS_FLAGS.giao_dien_moi||!window.MPS2||!window.MPK||!window.MP_TACH) return;
 const vn=MPS2.vn, K=MPK, T=K.T, REG=MPS2.REG, X=MPS2.X, PI=Math.PI, {sin,cos,abs,min,max,floor,round,exp}=Math;
 const goc=id=>{ const r=REG[id]; return r.goc0||r; }, noi=L=>L.map(t=>({t:T(t)}));
 const nen=(c,W,H)=>{ c.fillStyle=css('--surface'); c.fillRect(0,0,W,H); };

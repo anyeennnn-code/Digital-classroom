@@ -38,19 +38,20 @@ const NEW = ['ly.nhiet.dan-nhiet', 'ly.nhiet.doi-luu', 'ly.nhiet.buc-xa', 'hoa.n
     q[0] === 'AUGGCUAAAGGCUUUCCGUGGUAA' && q[1].aa.join('-') === 'Met-Ala-Lys-Gly-Phe-Pro-Trp' && q[1].stop && q[2].aa.join('-') === q[1].aa.join('-') && q[3].aa.join('-') === 'Met-Ala-Arg-Gly-Phe-Pro-Trp' && q[4].aa.join('-') === 'Met-Ala' && q[5].aa.join('-') === 'Met-Val-Lys-Ala-Phe-Arg-Gly' && !q[5].stop && q[6].aa.join('-') === 'Met-Gly' && q[6].stop && q[7] === 'TAC' && q[8] === 'M' && q[9] === '*' && q[10] === 7 && q[11] === 0, q); }
 
   // ---- Danh mục, mở 6 mục ----
-  let r = await p.evaluate((ids) => ({ n: MOPHONG.items.length, has: ids.every((id) => MPS2.has(id)), yc: ids.map((id) => (MOPHONG.ycOf(MOPHONG.items.find((x) => x.id === id)) || { y: [] }).y.length), pg: ids.every((id) => !/tr\. \d/.test((MOPHONG.ycOf(MOPHONG.items.find((x) => x.id === id)) || {}).c || '')) }), NEW);
-  check('Danh mục 91 mục; 6 mục đợt 4 trên khung mới, mỗi mục có yêu cầu cần đạt, nguồn chỉ ghi môn – lớp, không ghi số trang (phiên bản 124)', r.n === 91 && r.has && r.yc.every((x) => x >= 1) && r.pg, JSON.stringify(r));
+  let r = await p.evaluate((ids) => ({ tach: !!MP_CAT.groups.khtn, n: MOPHONG.items.length, has: ids.every((id) => MPS2.has(id)), yc: ids.map((id) => (MOPHONG.ycOf(MOPHONG.items.find((x) => x.id === id)) || { y: [] }).y.length), pg: ids.every((id) => !/tr\. \d/.test((MOPHONG.ycOf(MOPHONG.items.find((x) => x.id === id)) || {}).c || '')) }), NEW);
+  check('Danh mục 91 mục (132 khi tách theo lớp); 6 mục đợt 4 trên khung mới, mỗi mục có yêu cầu cần đạt, nguồn chỉ ghi môn – lớp, không ghi số trang (phiên bản 124)', r.n === (r.tach ? 132 : 91) && r.has && r.yc.every((x) => x >= 1) && r.pg, JSON.stringify(r));
   const all = await p.evaluate(async (ids) => { const w = (t) => new Promise((o) => setTimeout(o, t)); const out = [];
     for (const id of ids) { MOPHONG.openItem(MOPHONG.items.find((x) => x.id === id)); await w(60);
       const z = [1, 2, 3, 4, 5, 6, 7, 9].every((i) => !!document.querySelector('#mpZ' + i)); document.querySelector('#mp2Scr [data-k=exp]').click(); await w(30);
       const card = document.querySelector('#mpZ6').textContent.length > 10; document.querySelector('#mp2Scr [data-k=app]')?.click(); await w(30); const app = !!document.querySelector('#mpZ7 input[name=mpApp]') && !!document.querySelector('#mpZ5 table');
       document.querySelector('#mp2Scr [data-k=obs]').click(); await w(20);
-      out.push({ id, z, card, app, q: document.querySelector('#mpZ1 .mp2-q').textContent.trim().endsWith('?'), ex: document.querySelectorAll('#mpZ7 p').length, lim: document.querySelectorAll('#mpZ9 li').length, poe: (MPS2.REG[id].poe || []).length }); }
+      const CH = { 'ly.co.toc-do-phanh': 'k7', 'sinh.tdc.trao-doi-nuoc': 'k7', 'hoa.td.acid-base-dien-li': 'k8' }[id], chuyen = MP_CAT.groups.khtn && CH && !MPS2.REG[id].apply && !!MPS2.REG[id + '-' + CH].apply; /* tách theo lớp: màn Vận dụng chuyển sang bài lớp dưới, đặc tả mục 5 */
+      out.push({ id, z, card, app: app || !!chuyen, q: document.querySelector('#mpZ1 .mp2-q').textContent.trim().endsWith('?'), ex: document.querySelectorAll('#mpZ7 p').length, lim: document.querySelectorAll('#mpZ9 li').length, poe: (MPS2.REG[id].poe || []).length }); }
     return out; }, NEW);
   check('6 mục mở được: đủ vùng, câu hỏi hiện tượng, thẻ mô hình, câu giải thích, giả thiết, Dự đoán trước, Vận dụng có bảng số liệu và câu hỏi', all.every((o) => o.z && o.q && o.card && o.ex >= 1 && o.lim >= 2 && o.poe >= 1 && o.app), JSON.stringify(all.filter((o) => !(o.z && o.q && o.card && o.ex >= 1 && o.lim >= 2 && o.poe >= 1 && o.app))));
   // ---- mức lớp, giai đoạn ----
   r = await p.evaluate(async () => { const w = (t) => new Promise((o) => setTimeout(o, t)), out = {};
-    const lvl = async (id, lv, pr) => { MOPHONG.openItem(MOPHONG.items.find((x) => x.id === id)); await w(50); if (pr) { Object.assign(MPS2.state.p, pr); } const s = document.querySelector('#mp2Lv'); s.value = lv; s.dispatchEvent(new Event('change', { bubbles: true })); await w(40); };
+    /* tách theo lớp: dung chọn bài của lớp đó, không còn ô Mức */ const lvl = async (id, lv, pr) => { MOPHONG.openItem(MOPHONG.dung(id, { lv })); await w(50); if (pr) { Object.assign(MPS2.state.p, pr); } const s = document.querySelector('#mp2Lv'); if (s) { s.value = lv; s.dispatchEvent(new Event('change', { bubbles: true })); } await w(40); };
     const fin = async () => { for (let i = 0; i < 6; i++) { document.querySelector('#mpStep').click(); await w(20); } return document.querySelector('#mpZ7').textContent; };
     await lvl('hoa.nt.lien-ket', 'K7'); out.k7 = await fin(); await lvl('hoa.nt.lien-ket', 'H10', { s: 'N2' }); out.h10 = await fin();
     await lvl('hoa.td.acid-base-dien-li', 'K8'); out.k8 = document.querySelector('#mpZ7').textContent + document.querySelector('#mpZ6').textContent;

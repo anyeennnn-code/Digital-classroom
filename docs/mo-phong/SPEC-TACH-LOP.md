@@ -618,7 +618,7 @@ Khối lượng: 14 bài dùng lại nguyên nội dung hiện có, 15 bài ch�
 - Sáu bài chỉ thuộc KHTN chuyển sang môn KHTN: Từ phổ nam châm thẳng và ống dây; Cân bằng phương trình hóa học; Định luật bảo toàn khối lượng; Dẫn nhiệt: viên sáp trên thanh kim loại; Đối lưu: vì sao đun nước từ đáy nồi; Bức xạ nhiệt và hiệu ứng nhà kính.
 - Mỗi thẻ ghi một nhãn lớp, ví dụ “KHTN 6”, “Toán 8”, “Chuyên đề Toán 12.3”. Lọc theo lớp nào chỉ ra bài của lớp đó; bài chuyên đề hiện ở lớp của chuyên đề.
 - Trong một chủ đề, thẻ xếp theo lớp tăng dần.
-- Ảnh thẻ chụp lại cho 73 bài, mỗi ảnh lấy đúng những gì bài đó hiện ra.
+- Ảnh thẻ chụp lại cho 73 bài, mỗi ảnh lấy đúng những gì bài đó hiện ra. Hai bài cùng chủ đề có hình chính giống nhau thì một bài chụp khung thứ hai hoặc đổi thông số để không trùng ảnh (bảng `RIENG` trong `plat/tools/gen_the_bai.js`).
 - Trong bài bỏ ô chọn “Mức”, vì mỗi bài chỉ còn một lớp. Không thêm nút hay dòng nào để mở bài cùng chủ đề ở lớp khác (An Yênnn quyết định 28/12/2026).
 - Bài chỉ mô tả định tính bỏ câu “Chọn mức THPT để xem số liệu”, không thay bằng nút hay liên kết nào.
 - Tìm kiếm: tên cũ và từ khóa cũ vẫn ra đủ các bài mới. Ví dụ gõ “tái bản DNA theo nguyên tắc bán bảo toàn” ra cả bài KHTN 9 và Sinh học 12.
@@ -631,7 +631,7 @@ Khối lượng: 14 bài dùng lại nguyên nội dung hiện có, 15 bài ch�
 | Bài đã lưu ở mức lớp cao nhất, hoặc bài Toán (vốn không có mức) | Mở bài giữ mã cũ, đầy đủ như trước. |
 | Địa chỉ cũ #mo-phong/<mã> | Mở bài giữ mã cũ (lớp cao nhất). |
 | Hình đã chụp vào NoteMath | “Mở lại ở Mô phỏng” theo cùng quy tắc với bài đã lưu. |
-| 13 đề tài STEM có nút sang năm bài bị tách | 6 đề tài THCS trỏ sang bài KHTN (Định luật Ohm, Cơ năng, Cảm ứng điện từ: KHTN 9; Âm thanh, Trao đổi nước: KHTN 7). 7 đề tài THPT giữ như cũ. |
+| 13 đề tài STEM có nút sang năm bài bị tách | 6 đề tài THCS trỏ sang bài KHTN (Định luật Ohm, Cơ năng, Cảm ứng điện từ: KHTN 9; Âm thanh, Trao đổi nước: KHTN 7). 7 đề tài THPT giữ như cũ. Trong `stem/phan_loai.js`, trường `mpc` là đuôi mã của bài KHTN; cờ tắt thì nút mở bài gốc. |
 | Nút Xem đồ thị, Xử lí số liệu | Có ở bài hiện bảng số liệu như hiện nay. Bài định tính không có nút. |
 
 Dữ liệu trên máy người dùng không bị ghi lại: trang chỉ chọn đúng bài lúc mở. Tắt tính năng mới thì mọi bài đã lưu vẫn mở được bằng bài cũ.
@@ -643,7 +643,7 @@ Dữ liệu trên máy người dùng không bị ghi lại: trang chỉ chọn 
 - Bảng nội dung mục 5 thành một tệp riêng (`tach_noi_dung.js`; phần hình vẽ, thông số ở `tach_lop.js`, đợt 2 ở `tach_lop_2.js`, đợt 3 ở `tach_lop_3.js`) để An Yênnn sửa câu chữ mà không chạm vào mô hình.
 - Danh mục (catalog.js, danh_muc.js) thêm môn KHTN và bốn chủ đề; mp.js thêm quy tắc mở bài cũ ở mục 7.
 - Bản tiếng Anh đủ cho mọi câu mới.
-- Cờ mophong_tach_lop: tắt thì phân hệ như hiện nay. Gỡ cờ và mã cũ sau hai lần phát hành ổn định.
+- Cờ mophong_tach_lop: tắt thì phân hệ như hiện nay. Việc tách chỉ chạy ở giao diện mới; giao diện cũ luôn giữ 91 bài vì không có bộ vẽ của các bài mới. Gỡ cờ và mã cũ sau hai lần phát hành ổn định.
 
 ## 9. Tiêu chí nghiệm thu
 

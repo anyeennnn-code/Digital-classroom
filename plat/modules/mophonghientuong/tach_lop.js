@@ -1,12 +1,12 @@
 /* ===== Mô phỏng tách theo lớp (docs/mo-phong/SPEC-TACH-LOP.md, từ 28/12/2026) =====
-   Cờ PHS_FLAGS.mophong_tach_lop tắt (mặc định): tệp này không làm gì, phân hệ như trước.
+   Cờ PHS_FLAGS.mophong_tach_lop tắt (mặc định), hoặc đang ở giao diện cũ (không có bộ vẽ V3): tệp này không làm gì, phân hệ như trước.
    Bật: mỗi bài trong MP_TACH (tach_noi_dung.js) thành nhiều bài con, mỗi bài một lớp, dựng từ bài gốc bằng MPS2.con nên mô hình tính chỉ có một bản;
    thêm môn KHTN với bốn chủ đề, sáu bài chỉ thuộc KHTN chuyển sang; thẻ trong một chủ đề xếp theo lớp tăng dần.
    KHAC[mã bài con]: phần khác bài gốc. lv: [khóa mức của bài gốc, định tính?, thuộc tính thêm cho hàm vẽ (bi: vẽ viên bi thay xe)]; bo: thông số khóa lại (ẩn, luôn lấy giá trị ghi ở đây);
    params: sửa thông số có sẵn; them: thông số mới; các trường khác (show, rec, card, graph, explain, apply, views, model, data…) thay trường cùng tên, null là bỏ.
    Bài con có goc: mã bài gốc, lvk: khóa mức dùng để mở bài đã lưu trước khi tách (mp.js, hàm dung). */
 (function(){
-if(!window.PHS_FLAGS||!PHS_FLAGS.mophong_tach_lop||!window.MPS2||!window.MPK||!window.MP_CAT||!window.MP_TACH) return;
+if(!window.PHS_FLAGS||!PHS_FLAGS.mophong_tach_lop||!PHS_FLAGS.giao_dien_moi||!window.MPS2||!window.MPK||!window.MP_CAT||!window.MP_TACH) return;
 const vn=MPS2.vn, K=MPK, T=K.T, REG=MPS2.REG, C=MP_CAT;
 
 /* ---- Bài 68. Sự chuyển thể ---- */

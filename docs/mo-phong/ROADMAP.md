@@ -105,17 +105,17 @@ Cập nhật 10:17 ngày 29/12/2026. Đã xong **55 / 65 việc**.
 | 🟩 | 3.13 | Bài 60. Bài toán sản xuất (quy hoạch tuyến tính) → Toán 10, Chuyên đề Toán 12.2 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Toán 10 – Bảng giá trị F tại các đỉnh. Chuyên đề Toán 12.2 – Thêm hai thông số giới hạn, tính lại đỉnh. Xong 29/12/2026. Tính tay khớp: (4; 3) vượt giờ máy; đỉnh (5; 0) được 45. |
 | 🟩 | 3.14 | Bài 61. Khẩu phần ăn chi phí thấp nhất → Toán 10, Chuyên đề Toán 12.2 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 2.17 | Làm thêm: Toán 10 – Thêm điểm thử. Xong 29/12/2026. Tính tay khớp: (2; 2) thiếu đạm, (4; 0) thiếu vitamin. |
 | 🟩 | 3.15 | Kiểm thử đợt 3, gửi bản xem thử | Các bài của đợt đạt ở sáng, tối, tiếng Anh, 390 – 1920 px; sổ lỗi trống | AI | 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 3.12, 3.13, 3.14 | Xong 29/12/2026. Kiểm thử tách lớp đạt cả 10 mục; bản xem thử gửi An Yênnn. |
-| ⬜ | 3.16 | Duyệt đợt 3 | An Yênnn đồng ý | An Yênnn | 3.15 |  |
+| 🟩 | 3.16 | Duyệt đợt 3 | An Yênnn đồng ý | An Yênnn | 3.15 | 29/12/2026. An Yênnn duyệt. |
 
 ## Đợt 4. Hoàn thiện, phát hành
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| ⬜ | 4.1 | Chụp ảnh thẻ cho 73 bài (6) | Mọi thẻ có ảnh đúng nội dung của bài | AI | 3.16 |  |
-| ⬜ | 4.2 | Rà bản tiếng Anh cho mọi câu mới (8) | Không còn chữ tiếng Việt khi chọn English | AI | 3.16 |  |
-| ⬜ | 4.3 | Trỏ lại liên kết của 6 đề tài STEM cấp THCS (7) | Nút mở đúng bài KHTN | AI | 3.16 |  |
-| ⬜ | 4.4 | Sửa các kiểm thử đang đếm 91 bài, thêm bộ kiểm thử mới (9) | Đếm đúng 132 bài, đối chiếu tự động với mục 5 | AI | 3.16 | Số bài đổi nếu An Yênnn chọn khác ở Q2 – Q4 |
-| ⬜ | 4.5 | Cập nhật số bài ở Trang chủ, Hướng dẫn sử dụng | Không còn chỗ ghi 91 mô phỏng | AI | 3.16 |  |
+| 🟨 | 4.1 | Chụp ảnh thẻ cho 73 bài (6) | Mọi thẻ có ảnh đúng nội dung của bài | AI | 3.16 |  |
+| 🟨 | 4.2 | Rà bản tiếng Anh cho mọi câu mới (8) | Không còn chữ tiếng Việt khi chọn English | AI | 3.16 |  |
+| 🟨 | 4.3 | Trỏ lại liên kết của 6 đề tài STEM cấp THCS (7) | Nút mở đúng bài KHTN | AI | 3.16 |  |
+| 🟨 | 4.4 | Sửa các kiểm thử đang đếm 91 bài, thêm bộ kiểm thử mới (9) | Đếm đúng 132 bài, đối chiếu tự động với mục 5 | AI | 3.16 | Số bài đổi nếu An Yênnn chọn khác ở Q2 – Q4 |
+| 🟨 | 4.5 | Cập nhật số bài ở Trang chủ, Hướng dẫn sử dụng | Không còn chỗ ghi 91 mô phỏng | AI | 3.16 |  |
 | ⬜ | 4.6 | Nghiệm thu đủ các tiêu chí ở mục 9 | Mọi tiêu chí đạt | AI | 4.1, 4.2, 4.3, 4.4, 4.5 |  |
 | ⬜ | 4.7 | Cho phép phát hành | An Yênnn đồng ý | An Yênnn | 4.6 |  |
 | ⬜ | 4.8 | Bật tính năng, phát hành trên bản web | Trang chính thức có đủ bài, dữ liệu cũ mở được | AI | 4.7 |  |

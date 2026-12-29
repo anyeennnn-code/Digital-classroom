@@ -2,7 +2,7 @@
    Chỉ khai báo phần khác bài gốc vào MP_KHAC; tach_lop.js (nạp sau) dựng bài con. Cách ghi từng trường xem đầu tệp tach_lop.js.
    Hình dùng bộ vẽ MPS2.VE của ve_mp.js (sân khấu cao 400 đơn vị); bảng, sơ đồ vẽ thẳng trên khung với cỡ chữ ít nhất 12. */
 (function(){
-if(!window.PHS_FLAGS||!PHS_FLAGS.mophong_tach_lop||!window.MPS2||!window.MPK||!window.MP_TACH) return;
+if(!window.PHS_FLAGS||!PHS_FLAGS.mophong_tach_lop||!PHS_FLAGS.giao_dien_moi||!window.MPS2||!window.MPK||!window.MP_TACH) return;
 const vn=MPS2.vn, K=MPK, T=K.T, REG=MPS2.REG, X=MPS2.X, V=MPS2.VE, PI=Math.PI, D2R=PI/180, {sin,cos,abs,min,max,floor,round,sqrt,pow}=Math;
 const goc=id=>{ const r=REG[id]; return r.goc0||r; }, noi=L=>L.map(t=>({t:T(t)})), G=e=>({toanpad:'graph',expr:e}), so=v=>String(+(+v).toPrecision(12));
 const nen=(c,W,H)=>{ c.fillStyle=css('--surface'); c.fillRect(0,0,W,H); }, co=(W,k)=>max(12,min(14,W/(k||34)));

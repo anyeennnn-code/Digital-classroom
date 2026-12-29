@@ -1,5 +1,5 @@
 /* ===== Mô phỏng trong giao diện mới (docs/giao-dien/SPEC-GIAO-DIEN-MOI.md mục 8.3) =====
-   Màn hình đầu là danh mục 91 mô phỏng (THE): lọc theo môn, lớp, chủ đề; mục đã lưu trên máy ở đầu. Trong mục: tên và ba màn Quan sát – Giải thích – Vận dụng ở thanh tiêu đề,
+   Màn hình đầu là danh mục mô phỏng (THE): lọc theo môn, lớp, chủ đề; mục đã lưu trên máy ở đầu. Trong mục: tên và ba màn Quan sát – Giải thích – Vận dụng ở thanh tiêu đề,
    nút lưu, chụp ở bên phải, Thoát về danh mục; sân khấu tự cao vừa màn hình để nút Chạy luôn thấy được.
    Khung 9 vùng (shell.js) giữ nguyên, chỉ chuyển chỗ nút có sẵn. Ảnh thẻ: anh-mo-phong/anh.js, sinh bằng tools/gen_the_bai.js mo-phong.
    Cờ giao diện mới tắt hoặc thiếu module giao_dien: không làm gì. window.MP_DM cho kiểm thử. */
@@ -72,5 +72,5 @@ GX.auto('#mpHost');
 ONSHOW['mo-phong']=()=>{ shown=true; chu(); M.baoChuyen(); const c=M.choMo(); if(c&&(c.cfg||c.it.id!==MPS2.cur)){ M.openItem(c.it,c.cfg); return; } chon(c?false:dang||!MPS2.cur); if(!dang) diaChi(true); else if(M.idDC()) lich('replaceState',null,'#mo-phong'); };
 ONHIDE['mo-phong']=()=>{ shown=false; MPS2.pause(); };
 I18N.on(()=>{ chu(); if(!shown) return; if(dang) L.draw(); else { MPS2.resume(); ten(); } });
-return { items:I, S:L.S, draw:L.draw, chon:chon, vua:vua, get dang(){ return dang; }, anh:A=>{ I.forEach(x=>{ x.im=A[x.it.id]||A[x.it.goc]||''; }); if(dang&&shown) L.draw(); } };
+return { items:I, S:L.S, draw:L.draw, chon:chon, vua:vua, get dang(){ return dang; }, anh:A=>{ I.forEach(x=>{ x.im=(x.it.goc&&A[x.it.id+'@tach'])||A[x.it.id]||A[x.it.goc]||''; }); if(dang&&shown) L.draw(); } };
 })();
