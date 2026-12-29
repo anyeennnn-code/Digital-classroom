@@ -4,11 +4,11 @@ Theo [SPEC-MON-LOP-MO-RONG.md](SPEC-MON-LOP-MO-RONG.md), An Yênnn duyệt ngày
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 09:25 ngày 29/12/2026. Đã xong **35 / 60 việc**.
+Cập nhật 09:33 ngày 29/12/2026. Đã xong **48 / 60 việc**.
 
-- 🟨 **AI đang làm:** **5.1** L05: bài 7, Bình sinh thái kín; **5.2** L07: bài 43, Hộp cách âm
+- 🟨 **AI đang làm:** **6.1** Dịch mục Kiến thức, yêu cầu cần đạt, dòng Mở rộng của 52 bài; **6.2** Dịch chữ mới của các bài THCS đã thu gọn
 - **Chờ An Yênnn:** không có
-- **AI làm được tiếp ngay:** **5.3** L08: bài 41, Tua-bin gió; **5.4** L12: bài 4 và 42, nguồn tự ngắt; **5.5** N3: bài 32, số lần đóng ngắt máy bơm
+- **AI làm được tiếp ngay:** **6.3** Dịch chữ mới của các lỗi ở Bước 4 và Bước 5; **6.4** L19: dịch câu Mục đích, gợi ý, kết quả sau khi chạy của 52 bài; **7.1** So lại kết luận 52 bài và 153 gợi ý với mốc ở 1.3
 - 🟥 **Kẹt:** **9.1** L24: bài 6, quy chuẩn nước sạch
 
 | Bước | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
@@ -18,8 +18,8 @@ Cập nhật 09:25 ngày 29/12/2026. Đã xong **35 / 60 việc**.
 | 2 | Kiến thức, yêu cầu cần đạt, dòng Mở rộng (4.1 – 4.3) | 0 | 0 | 5 | 0 | 0 | 🟩🟩🟩🟩🟩 |
 | 3 | Thu gọn phần khó ở các bài THCS (4.4, 4.4b) | 0 | 0 | 8 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩 |
 | 4 | Lỗi giao diện và thao tác (4.6) | 0 | 0 | 9 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
-| 5 | Lỗi nội dung, câu gợi ý, ô An toàn (4.7, 4.9, 4.10) | 11 | 2 | 0 | 0 | 0 | 🟨🟨⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
-| 6 | Tiếng Anh (4.5) | 4 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜ |
+| 5 | Lỗi nội dung, câu gợi ý, ô An toàn (4.7, 4.9, 4.10) | 0 | 0 | 13 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
+| 6 | Tiếng Anh (4.5) | 2 | 2 | 0 | 0 | 0 | 🟨🟨⬜⬜ |
 | 7 | Kiểm thử (6) | 3 | 0 | 0 | 0 | 0 | ⬜⬜⬜ |
 | 8 | Xem trước và phát hành | 4 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜ |
 | 9 | Việc chờ thông tin (4.8), không chặn phát hành | 0 | 0 | 0 | 0 | 1 | 🟥 |
@@ -100,26 +100,26 @@ Cập nhật 09:25 ngày 29/12/2026. Đã xong **35 / 60 việc**.
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| 🟨 | 5.1 | L05: bài 7, Bình sinh thái kín | Có thiết kế Đạt và có thiết kế Chưa đạt, theo C5 | AI | 4.1, 0.8 |  |
-| 🟨 | 5.2 | L07: bài 43, Hộp cách âm | Tên bài và mức chấm khớp nhau; bài lưu tên cũ mở được | AI | 4.1, 0.8 |  |
-| ⬜ | 5.3 | L08: bài 41, Tua-bin gió | Cp hiện ra bằng đúng công thức | AI | 4.1, 0.8 |  |
-| ⬜ | 5.4 | L12: bài 4 và 42, nguồn tự ngắt | Quá dòng thì ngắt và nêu lí do, theo C8 | AI | 4.1, 0.10 |  |
-| ⬜ | 5.5 | N3: bài 32, số lần đóng ngắt máy bơm | Khoảng trễ 0 thì Chưa đạt, theo C9 | AI | 4.1, 0.10 |  |
-| ⬜ | 5.6 | N1, N7: bài 11, kích thước muỗi và câu kết luận | Lưới chặn được muỗi; một kết luận có tên mẫu | AI | 4.1 |  |
-| ⬜ | 5.7 | N2: bài 23, công suất có ích | Hiện 1,67 W ở thông số ban đầu | AI | 4.1 |  |
-| ⬜ | 5.8 | N4: bài 36 và 37, ngưỡng tin cậy của camera AI | Tăng ngưỡng thì độ chính xác tăng, số ảnh chưa chắc tăng | AI | 4.1 |  |
-| ⬜ | 5.9 | N5, N6: bài 38 và 15 | Hệ số 3 chữ số có nghĩa; có ghi chú về mạch RC | AI | 4.1 |  |
-| ⬜ | 5.10 | N9 – N11: khe hở âm, điều kiện đề bài, ghi chú robot | Khe hở âm thì Chưa đạt; thiếu tải thì ghi Chưa đúng điều kiện đề bài | AI | 4.1 |  |
-| ⬜ | 5.11 | Sửa 8 câu Mục đích, 17 gợi ý, thêm 4 gợi ý mới (4.9) | Khớp mục 4.9 | AI | 0.10, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.10 |  |
-| ⬜ | 5.12 | Thêm ô An toàn khi làm thật (4.10) | 47 bài khớp Phụ lục 3; đúng 8 bài có nhãn giáo viên giám sát | AI | 4.1, 0.10 |  |
-| ⬜ | 5.13 | Chạy lại mọi gợi ý của những bài vừa sửa | Số liệu và câu hỏi khớp kết quả chạy | AI | 5.11 |  |
+| 🟩 | 5.1 | L05: bài 7, Bình sinh thái kín | Có thiết kế Đạt và có thiết kế Chưa đạt, theo C5 | AI | 4.1, 0.8 | 29/12/2026. 3 L chưa đạt (1 920 ppm), 10 L đạt (576 ppm) |
+| 🟩 | 5.2 | L07: bài 43, Hộp cách âm | Tên bài và mức chấm khớp nhau; bài lưu tên cũ mở được | AI | 4.1, 0.8 | 29/12/2026. Tên và mức chấm đều 35 dB; tên cũ đổi được |
+| 🟩 | 5.3 | L08: bài 41, Tua-bin gió | Cp hiện ra bằng đúng công thức | AI | 4.1, 0.8 | 29/12/2026 |
+| 🟩 | 5.4 | L12: bài 4 và 42, nguồn tự ngắt | Quá dòng thì ngắt và nêu lí do, theo C8 | AI | 4.1, 0.10 | 29/12/2026. 12 V, 50 vòng: 7,5 A thì ngắt |
+| 🟩 | 5.5 | N3: bài 32, số lần đóng ngắt máy bơm | Khoảng trễ 0 thì Chưa đạt, theo C9 | AI | 4.1, 0.10 | 29/12/2026. 60 lần: chưa đạt |
+| 🟩 | 5.6 | N1, N7: bài 11, kích thước muỗi và câu kết luận | Lưới chặn được muỗi; một kết luận có tên mẫu | AI | 4.1 | 29/12/2026 |
+| 🟩 | 5.7 | N2: bài 23, công suất có ích | Hiện 1,67 W ở thông số ban đầu | AI | 4.1 | 29/12/2026. 1,67 W |
+| 🟩 | 5.8 | N4: bài 36 và 37, ngưỡng tin cậy của camera AI | Tăng ngưỡng thì độ chính xác tăng, số ảnh chưa chắc tăng | AI | 4.1 | 29/12/2026. Bài 37: ngưỡng 0,6 → 0,95 thì 94,9 → 98,4 % |
+| 🟩 | 5.9 | N5, N6: bài 38 và 15 | Hệ số 3 chữ số có nghĩa; có ghi chú về mạch RC | AI | 4.1 | 29/12/2026 |
+| 🟩 | 5.10 | N9 – N11: khe hở âm, điều kiện đề bài, ghi chú robot | Khe hở âm thì Chưa đạt; thiếu tải thì ghi Chưa đúng điều kiện đề bài | AI | 4.1 | 29/12/2026 |
+| 🟩 | 5.11 | Sửa 8 câu Mục đích, 17 gợi ý, thêm 4 gợi ý mới (4.9) | Khớp mục 4.9 | AI | 0.10, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.10 | 29/12/2026 |
+| 🟩 | 5.12 | Thêm ô An toàn khi làm thật (4.10) | 47 bài khớp Phụ lục 3; đúng 8 bài có nhãn giáo viên giám sát | AI | 4.1, 0.10 | 29/12/2026 |
+| 🟩 | 5.13 | Chạy lại mọi gợi ý của những bài vừa sửa | Số liệu và câu hỏi khớp kết quả chạy | AI | 5.11 | 29/12/2026. 157 gợi ý chạy lại; ghi mốc mới |
 
 ## Bước 6. Tiếng Anh (4.5)
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| ⬜ | 6.1 | Dịch mục Kiến thức, yêu cầu cần đạt, dòng Mở rộng của 52 bài | Không còn chữ tiếng Việt trong khung vàng | AI | 2.4, 2.5 |  |
-| ⬜ | 6.2 | Dịch chữ mới của các bài THCS đã thu gọn | Không còn chữ tiếng Việt trong phần vừa sửa, kể cả sau khi chạy | AI | 3.2, 3.3, 3.4, 3.7, 3.8 |  |
+| 🟨 | 6.1 | Dịch mục Kiến thức, yêu cầu cần đạt, dòng Mở rộng của 52 bài | Không còn chữ tiếng Việt trong khung vàng | AI | 2.4, 2.5 |  |
+| 🟨 | 6.2 | Dịch chữ mới của các bài THCS đã thu gọn | Không còn chữ tiếng Việt trong phần vừa sửa, kể cả sau khi chạy | AI | 3.2, 3.3, 3.4, 3.7, 3.8 |  |
 | ⬜ | 6.3 | Dịch chữ mới của các lỗi ở Bước 4 và Bước 5 | Không còn chữ tiếng Việt trong phần vừa sửa | AI | 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 5.12, 5.13 |  |
 | ⬜ | 6.4 | L19: dịch câu Mục đích, gợi ý, kết quả sau khi chạy của 52 bài | Không còn chữ tiếng Việt khi chọn English, kể cả sau khi chạy | AI | 5.13 |  |
 

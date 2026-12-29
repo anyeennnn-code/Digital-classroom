@@ -252,7 +252,7 @@ BENCH.yc('stem',{
    'Định nghĩa được cảm ứng từ B và đơn vị tesla. (Vật lí 12)',
    'Tính được năng lượng điện và công suất tiêu thụ năng lượng điện của đoạn mạch. (Vật lí 11)'],
   'B trong ống dây = μ₀·N·I/ℓ; độ từ thẩm của lõi.'),
- 'Hộp cách âm: định luật khối lượng, giảm 30 dB':E('Đo mức cường độ âm trong và ngoài hộp, tính độ giảm âm theo khối lượng mặt vỏ.',
+ 'Hộp cách âm: định luật khối lượng, giảm 35 dB':E('Đo mức cường độ âm trong và ngoài hộp, tính độ giảm âm theo khối lượng mặt vỏ.',
   [['Vật lí 11','sóng, cường độ sóng, độ suy giảm tính theo dB (chuyên đề)'],['Công nghệ 10','thiết kế sản phẩm'],['Toán 11','phép tính lôgarit']],
   ['… mô tả được sóng qua các khái niệm bước sóng, biên độ, tần số, tốc độ và cường độ sóng. (Vật lí 11)',
    'Thảo luận được ảnh hưởng của sự suy giảm tín hiệu đến chất lượng tín hiệu được truyền; nêu được độ suy giảm tín hiệu tính theo dB và tính theo dB trên một đơn vị độ dài. (Chuyên đề Vật lí 11.2)',

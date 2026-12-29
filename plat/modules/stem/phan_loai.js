@@ -56,7 +56,7 @@ const PL={
  'Pin mặt trời: góc nghiêng tối ưu, sạc pin dự phòng':['sp',{}],
  'Tua-bin gió: tối ưu hệ số công suất Cp':['nl',{mp:'ly.truong.cam-ung-dien-tu',tna:CAMUNG}],
  'Nam châm điện: từ trường ống dây, công suất tỏa nhiệt':['nl',{mp:'ly.truong.tu-pho',tna:['ly','Đo cảm ứng từ bằng cân dòng điện']}],
- 'Hộp cách âm: định luật khối lượng, giảm 30 dB':['nl',{mp:'ly.song.song-am'}],
+ 'Hộp cách âm: định luật khối lượng, giảm 35 dB':['nl',{mp:'ly.song.song-am'}],
  'Bộ lọc nước nhiễm phèn: độ trong và lưu lượng':['sp',{tna:PHEN}],
  'Máng nghiêng: gia tốc và hệ số cản lăn':['do',{mp:'ly.co.nang-luong',tna:['ly','Đo tốc độ và gia tốc bằng cổng quang điện']}],
  'Lực kế lò xo 1 kg theo định luật Hooke':['do',{tna:HOOKE}],

@@ -26,10 +26,10 @@ window.STEM_THU={
 'Bộ lọc nước sinh hoạt':{m:'Tìm độ dày các lớp lọc để nước ao hồ đạt độ đục không quá 2 NTU; hiểu vai trò của cát, than hoạt tính và giới hạn của cách lọc này.',t:[
  ['Tăng lớp cát từ 10 lên 25 cm. Nước trong hơn bao nhiêu, chảy chậm đi bao nhiêu?',{wfilter:{cat:25}}],
  ['Tăng cả cát lên 25 cm và than lên 15 cm. Nước đã đạt chưa?',{wfilter:{cat:25,than:15}}],
- ['Đổi nguồn thành nước lợ. Bộ lọc có làm nước hết mặn không?',{wfilter:{src:'man',cat:25,than:15}}]]},
-'Bình sinh thái kín':{m:'Tìm hiểu lượng khí CO₂ và O₂ trong bình kín thay đổi thế nào khi có và không có ánh sáng; hiểu quan hệ giữa quang hợp và hô hấp.',t:[
+ ['Giữ cát 25 cm và than 15 cm, đổi nguồn thành nước lợ. Nước đã trong nhưng có hết mặn không?',{wfilter:{src:'man',cat:25,than:15}}]]},
+'Bình sinh thái kín':{m:'Tìm thể tích bình để trong 12 giờ tối lượng CO₂ tăng không quá 1 000 ppm; hiểu quan hệ giữa quang hợp và hô hấp.',t:[
  ['Tắt đèn chiếu sáng. Lượng CO₂ tăng hay giảm?',{chamber:{light:false}}],
- ['Tăng thể tích bình từ 3 lên 10 L. CO₂ thay đổi nhanh hơn hay chậm hơn?',{chamber:{V:10}}],
+ ['Tăng thể tích bình từ 3 lên 10 L. Trong 12 giờ tối CO₂ tăng bao nhiêu, bình đã đạt chưa?',{chamber:{V:10}}],
  ['Thay sinh vật bằng hạt đậu nảy mầm. Vì sao có đèn mà CO₂ vẫn tăng?',{chamber:{org:'hat'}}]]},
 'Xe tự chế lăn trên máng nghiêng':{m:'Tìm cách để xe lăn hết máng 1 m trong không quá 1,5 giây; hiểu độ nghiêng, loại bánh và ổ bi ảnh hưởng thế nào đến tốc độ.',t:[
  ['Giảm độ nghiêng từ 8° xuống 5°. Xe đi hết máng mất bao lâu?',{ramp:{ang:5}}],
@@ -43,7 +43,7 @@ window.STEM_THU={
  ['Giảm điện trở từ 150 xuống 47 Ω. Đèn có bị cháy không?',{ledc:{R:47}}],
  ['Tăng điện trở lên 1 kΩ. Đèn còn đủ sáng không?',{ledc:{R:1000}}],
  ['Mắc 3 đèn nối tiếp vào nguồn 5 V. Vì sao đèn không sáng?',{ledc:{mode:'nt'}}]]},
-'Chọn vải làm khẩu trang':{m:'So sánh khe hở giữa các sợi của nhiều loại vải để chọn vật liệu làm khẩu trang; hiểu vải nào chặn được hạt nào.',t:[
+'Chọn vải làm khẩu trang':{m:'So sánh khe hở giữa các sợi của nhiều loại vải để chọn lớp chặn được giọt bắn từ 5 µm; hiểu đây là chặn cơ học, khẩu trang y tế còn giữ hạt nhờ lớp lọc tích điện.',t:[
  ['Đổi vải cotton thành giấy lọc cà phê. Khe hở nhỏ hơn bao nhiêu lần?',{'scope#1':{smp:'giay',obj:40}}],
  ['Đổi vải cotton thành vải thun mỏng. Vải nào chặn hạt tốt hơn?',{'scope#1':{smp:'thun'}}],
  ['Đổi vải cotton thành lưới chống muỗi. Lưới chặn được hạt nào trong bảng?',{'scope#1':{smp:'luoi',obj:4}}]]},
@@ -55,10 +55,11 @@ window.STEM_THU={
  ['Đổi nhựa PLA thành ABS rồi đo lại. Chi tiết nhỏ đi bao nhiêu?',{caliper:{mat:'abs'}}],
  ['Tăng kích thước từ 20 lên 100 mm rồi đo lại. Chi tiết còn trong dung sai không?',{caliper:{D:100}}],
  ['Vẫn 100 mm nhưng bù co ngót trong phần mềm rồi đo lại. Chi tiết đã đạt chưa?',{caliper:{D:100,comp:true}}]]},
-'Máy quang phổ mini từ đĩa CD':{m:'Tìm bộ phận tách màu và khoảng cách màn để thấy rõ dải quang phổ; hiểu số vạch trên mỗi milimét quyết định độ rộng dải màu.',t:[
+'Máy quang phổ mini từ đĩa CD':{m:'Tìm bộ phận tách màu và khoảng cách màn để thấy rõ quang phổ; phân biệt quang phổ liên tục của đèn sợi đốt với quang phổ vạch của đèn huỳnh quang.',t:[
  ['Đổi mảnh đĩa CD thành cách tử 300 vạch/mm. Dải màu rộng ra hay hẹp lại?',{grating:{g:'ct300'}}],
  ['Tăng khoảng cách tới màn từ 30 lên 60 cm. Dải màu rộng gấp mấy lần?',{grating:{L:60}}],
- ['Đổi đĩa CD thành lăng kính. Dải màu có đủ rộng để quan sát không?',{grating:{g:'prism'}}]]},
+ ['Đổi đĩa CD thành lăng kính. Dải màu có đủ rộng để quan sát không?',{grating:{g:'prism'}}],
+ ['Đổi đèn huỳnh quang thành đèn sợi đốt. Quang phổ khác nhau thế nào?',{grating:{src:'trang'}}]]},
 'Mạch phân tần cho loa hai đường tiếng':{m:'Chọn điện trở và tụ điện để tần số cắt nằm trong khoảng 2 000 – 4 000 Hz; hiểu mạch lọc giữ lại hay làm yếu tín hiệu theo tần số.',t:[
  ['Giảm điện trở từ 1 kΩ xuống 470 Ω. Tần số cắt tăng hay giảm?',{rcnet:{R:470}}],
  ['Tăng tần số máy phát từ 1 lên 10 kHz. Tín hiệu ra loa trầm còn bao nhiêu phần?',{siggen:{f:10000},osc:{tb:20}}],
@@ -79,7 +80,7 @@ window.STEM_THU={
  ['Bỏ bớt một nửa: từ 4 lớp còn 2 lớp. Cầu võng thêm bao nhiêu lần?',{beam:{n:2}}],
  ['Vẫn 2 lớp nhưng rộng gấp đôi, 20 mm. Cầu có cứng bằng 4 lớp không?',{beam:{n:2,b:20}}],
  ['Tăng tải từ 1 lên 3 kg. Cầu còn an toàn không?',{beam:{load:3}}]]},
-'In 3D giá đỡ điện thoại':{m:'Chọn độ dày lớp và mật độ điền đầy để in giá đỡ đủ bền trong một buổi; hiểu in mịn và in đặc tốn thêm thời gian, nhựa.',t:[
+'In 3D giá đỡ điện thoại':{m:'Chọn độ dày lớp và mật độ điền đầy để in xong giá đỡ trong không quá 4 giờ; hiểu in mịn và in đặc tốn thêm thời gian, nhựa.',t:[
  ['Đổi lớp in từ 0,2 xuống 0,1 mm. Thời gian in tăng bao nhiêu?',{print3d:{lh:0.1}}],
  ['Tăng mật độ điền đầy từ 20 lên 80 %. Tốn thêm bao nhiêu nhựa, bền hơn bao nhiêu?',{print3d:{inf:80}}],
  ['Tăng chiều cao từ 90 lên 260 mm. Máy có in được không?',{print3d:{Z:260}}]]},
@@ -99,7 +100,7 @@ window.STEM_THU={
  ['Đổi dao từ 3,175 xuống 1 mm để khắc nét nhỏ. Thời gian phay tăng bao nhiêu?',{cnc:{D:1}}],
  ['Đổi vật liệu từ gỗ thành nhôm. Phải cắt bao nhiêu lượt?',{cnc:{mat:'nhom'}}],
  ['Phay nhôm bằng dao 2 mm, sâu 4 mm. Dao có bị quá tải không?',{cnc:{mat:'nhom',D:2}}]]},
-'Đèn báo LED dùng pin 9 V':{m:'Tính và chọn điện trở chuẩn để đèn báo sáng đúng dòng mong muốn; hiểu dòng điện càng lớn thì pin càng mau hết.',t:[
+'Đèn báo LED dùng pin 9 V':{m:'Tính và chọn điện trở chuẩn để dòng điện qua đèn báo từ 5 đến 20 mA; hiểu dòng điện càng lớn thì pin càng mau hết.',t:[
  ['Giảm dòng mong muốn từ 15 xuống 8 mA. Pin dùng được lâu hơn bao nhiêu?',{ecirc:{I:8}}],
  ['Tăng dòng mong muốn lên 25 mA. Vì sao không nên?',{ecirc:{I:25}}],
  ['Đổi pin 9 V thành 3 pin AA. Cần điện trở bao nhiêu, công suất tỏa ra giảm thế nào?',{ecirc:{src:'aa3'}}]]},
@@ -137,21 +138,24 @@ window.STEM_THU={
  ['Giảm ngưỡng ánh sáng từ 100 xuống 10 lux rồi chạy. Có lúc nào người ở trong tối không?',{mcu:{luat:[0,{v:'10'}]}}]]},
 'Phòng học: thông gió theo CO₂':{m:'Tìm luật điều khiển quạt và cửa sổ để CO₂ trong lớp không quá 1 000 ppm; hiểu vì sao một quạt có thể chưa đủ.',t:[
  ['Hạ ngưỡng bật quạt từ 1 000 xuống 700 ppm rồi chạy. CO₂ đã đạt chưa?',{mcu:{luat:[0,{v:'700'}]}}],
- ['Thêm luật mở cửa sổ khi CO₂ trên 800 ppm rồi chạy. Kết quả thay đổi thế nào?',{mcu:{them:['iCO2','>','800','200','door']}}]]},
-'Trạm quan trắc không khí':{m:'Theo dõi bụi mịn PM2,5 trong ngày và đặt mức cảnh báo; biết lúc nào trong ngày không khí bụi nhất.',t:[
- ['Hạ ngưỡng cảnh báo từ 50 xuống 25 µg/m³ rồi chạy. Vì sao còi bật ít lần hơn mà lại kêu lâu hơn?',{mcu:{luat:[0,{v:'25'}]}}],
- ['Tăng ngưỡng lên 150 µg/m³ rồi chạy. Trạm có bỏ sót lúc bụi cao không?',{mcu:{luat:[0,{v:'150'}]}}]]},
+ ['Thêm luật mở cửa sổ khi CO₂ trên 800 ppm rồi chạy. Kết quả thay đổi thế nào?',{mcu:{them:['iCO2','>','800','200','door']}}],
+ ['Tắt quạt, chỉ mở cửa sổ khi CO₂ trên 800 ppm rồi chạy. Chỉ mở cửa sổ đã đủ chưa?',{mcu:{luat:[0,{v:'800',a:'door'}]}}]]},
+'Trạm quan trắc không khí':{m:'Theo dõi bụi mịn PM2,5 trong ngày và chọn mức cảnh báo để không bỏ sót lúc bụi cao mà còi không kêu suốt ngày; biết lúc nào trong ngày không khí bụi nhất.',t:[
+ ['Hạ ngưỡng cảnh báo từ 50 xuống 25 µg/m³ rồi chạy. Còi bật mấy lần, kêu tổng cộng bao nhiêu giờ? Vì sao đặt ngưỡng quá thấp cũng không tốt?',{mcu:{luat:[0,{v:'25'}]}}],
+ ['Tăng ngưỡng lên 150 µg/m³ rồi chạy. Trạm có bỏ sót lúc bụi cao không?',{mcu:{luat:[0,{v:'150'}]}}],
+ ['Đổi ngưỡng cảnh báo thành 60 µg/m³ rồi chạy. Còi có kêu vào đúng hai lúc bụi cao nhất trong ngày không?',{mcu:{luat:[0,{v:'60'}]}}]]},
 'Phân loại rác bằng camera AI':{m:'Tìm số ảnh và cách chụp ảnh huấn luyện để máy phân loại rác đúng từ 90 %; hiểu máy học từ dữ liệu như thế nào.',t:[
  ['Tăng số ảnh từ 20 lên 100 ảnh mỗi lớp rồi huấn luyện. Máy đúng bao nhiêu phần trăm?',{aicam:{n:100}}],
  ['Vẫn 100 ảnh nhưng chụp nhiều góc, nhiều nền rồi huấn luyện. Kết quả đã đạt chưa?',{aicam:{n:100,div:'cao'}}],
  ['Quay lại ảnh cùng góc, cùng nền và đổi ánh sáng khi sử dụng. Máy còn nhận đúng không?',{aicam:{n:100,lt:'khac'}}]]},
 'Camera AI tại biên trên băng chuyền':{m:'Chọn cỡ mô hình AI để vừa nhận đúng, vừa kịp tốc độ băng chuyền; hiểu mô hình lớn chính xác hơn nhưng chạy chậm hơn.',t:[
- ['Tăng tốc độ băng chuyền từ 60 lên 120 vật mỗi phút rồi chạy thử. Camera còn kịp không?',{aicam:{rate:120}}],
+ ['Tăng tốc độ băng chuyền từ 60 lên 120 vật mỗi phút rồi chạy thử. Camera cần bao nhiêu khung/giây, có còn kịp không?',{aicam:{rate:120}}],
  ['Đổi sang mô hình cỡ nhỏ rồi chạy thử. Nhanh hơn mấy lần, có còn đủ chính xác không?',{aicam:{size:'nho'}}],
  ['Tăng ngưỡng độ tin cậy từ 0,6 lên 0,95 rồi chạy thử. Bao nhiêu vật bị bỏ qua?',{aicam:{thr:0.95}}]]},
 'Phân tích dữ liệu vườn rau':{m:'Dùng số liệu cảm biến của vườn rau để tìm hai đại lượng liên quan với nhau; hiểu hệ số tương quan r cho biết điều gì.',t:[
  ['Đổi trục tung thành nhiệt độ rồi chạy. Ánh sáng và nhiệt độ liên hệ chặt không?',{aiplat:{y:'temp'}}],
- ['Đổi trục hoành thành thời gian rồi chạy. Độ ẩm đất thay đổi thế nào trong 3 ngày?',{aiplat:{x:'h'}}]]},
+ ['Đổi trục hoành thành thời gian rồi chạy. Độ ẩm đất thay đổi thế nào trong 3 ngày?',{aiplat:{x:'h'}}],
+ ['Đổi trục hoành thành nhiệt độ, trục tung thành độ ẩm đất rồi chạy. Hệ số r nói lên điều gì, có chắc nhiệt độ là nguyên nhân không?',{aiplat:{x:'temp',y:'soil'}}]]},
 'Hộp giữ nhiệt: hệ số truyền nhiệt, giữ ấm 5 giờ':{m:'Thiết kế hộp để nước còn trên 60 °C ít nhất 5 giờ; hiểu hệ số truyền nhiệt UA quyết định thời gian giữ ấm.',t:[
  ['Đổi vách carton 10 mm thành xốp 40 mm. Hệ số UA giảm mấy lần?',{tbox:{mat:'xop',d:40}}],
  ['Vẫn xốp 40 mm, phủ thêm giấy bạc. Giữ ấm được mấy giờ?',{tbox:{mat:'xop',d:40,col:'bac'}}],
@@ -159,7 +163,7 @@ window.STEM_THU={
 'Pin mặt trời: góc nghiêng tối ưu, sạc pin dự phòng':{m:'Tìm góc nghiêng cho công suất lớn nhất và tính thời gian sạc pin 1 000 mAh; hiểu góc tốt nhất thay đổi theo giờ trong ngày.',t:[
  ['Giảm góc nghiêng từ 45° xuống 35°. Công suất tăng bao nhiêu?',{solar:{beta:35}}],
  ['Đổi giờ từ 9 giờ sang 12 giờ, giữ góc 45°. Góc tốt nhất lúc này là bao nhiêu?',{solar:{h:12}}],
- ['Giảm diện tích tấm pin từ 100 xuống 50 cm². Sạc đầy mất bao lâu?',{solar:{beta:35,A:50}}]]},
+ ['Đặt góc nghiêng 35°, giảm diện tích tấm pin từ 100 xuống 50 cm². Sạc đầy mất bao lâu?',{solar:{beta:35,A:50}}]]},
 'Tua-bin gió: tối ưu hệ số công suất Cp':{m:'Tìm số cánh và góc đặt cánh để hệ số công suất Cp lớn nhất; hiểu tua-bin chỉ lấy được một phần năng lượng gió.',t:[
  ['Giảm góc đặt cánh từ 30° xuống 12°. Cp tăng bao nhiêu lần?',{wind:{pitch:12}}],
  ['Vẫn 12° nhưng giảm từ 6 còn 3 cánh. Cp tăng thêm bao nhiêu?',{wind:{pitch:12,nb:3}}],
@@ -168,15 +172,15 @@ window.STEM_THU={
  ['Tăng số vòng dây từ 100 lên 500, giữ 12 V. Công suất tỏa nhiệt còn bao nhiêu?',{emag:{N:500}}],
  ['Vẫn 500 vòng nhưng giảm điện áp còn 4 V. Đã đạt chưa?',{emag:{N:500},psu:{V:4}}],
  ['Giữ 500 vòng, 4 V, đổi lõi sắt non thành đinh thép. Lực hút giảm bao nhiêu?',{emag:{N:500,core:'thep'},psu:{V:4}}]]},
-'Hộp cách âm: định luật khối lượng, giảm 30 dB':{m:'Tìm vỏ hộp giảm được 30 dB; hiểu định luật khối lượng: vỏ nặng gấp đôi thì giảm thêm khoảng 6 dB.',t:[
+'Hộp cách âm: định luật khối lượng, giảm 35 dB':{m:'Tìm vỏ hộp giảm được 35 dB; hiểu định luật khối lượng: vỏ nặng gấp đôi thì giảm thêm khoảng 6 dB.',t:[
  ['Bịt kín khe hở. Độ giảm âm tăng bao nhiêu?',{sbox:{gap:false}}],
  ['Bịt khe và đổi carton 5 mm thành MDF 9 mm. Giảm được bao nhiêu dB?',{sbox:{gap:false,mat:'mdf',d:9}}],
- ['Vẫn MDF, tăng lên 18 mm và lót mút tiêu âm. Khối lượng vỏ gấp đôi thì thêm bao nhiêu dB?',{sbox:{gap:false,mat:'mdf',d:18,abs:true}}]]},
+ ['Vẫn MDF, tăng từ 9 lên 18 mm. Khối lượng vỏ gấp đôi thì giảm thêm bao nhiêu dB? Lót thêm mút tiêu âm thì đạt chưa?',{sbox:{gap:false,mat:'mdf',d:18,abs:true}}]]},
 'Bộ lọc nước nhiễm phèn: độ trong và lưu lượng':{m:'Tìm độ dày các lớp lọc để nước nhiễm phèn hết chua, trong và vẫn chảy đủ 5 L/giờ; hiểu vai trò của đá vôi.',t:[
  ['Thêm lớp đá vôi dày 5 cm. Độ pH tăng lên bao nhiêu?',{wfilter:{voi:5}}],
- ['Vẫn 5 cm đá vôi, giảm than từ 10 xuống 8 cm. Lưu lượng đã đủ 5 L/giờ chưa?',{wfilter:{voi:5,than:8}}],
+ ['Vẫn 5 cm đá vôi, giảm than từ 10 xuống 8 cm. Nước chảy nhanh hơn bao nhiêu, còn đủ trong không?',{wfilter:{voi:5,than:8}}],
  ['Tăng cát từ 20 lên 25 cm, đá vôi 5 cm. Nước trong hơn nhưng còn chảy đủ nhanh không?',{wfilter:{voi:5,cat:25}}]]},
-'Máng nghiêng: gia tốc và hệ số cản lăn':{m:'Đo gia tốc của xe trên máng và tính hệ số cản lăn μ; tìm cách để xe mất không quá 20 % năng lượng do ma sát.',t:[
+'Máng nghiêng: gia tốc và hệ số cản lăn':{m:'Đo gia tốc của xe trên máng và tính hệ số cản lăn μ; tìm cách để xe đạt gia tốc từ 1 m/s² và mất không quá 20 % năng lượng do ma sát.',t:[
  ['Đổi bánh xốp thành đĩa CD. Hệ số cản lăn giảm bao nhiêu?',{ramp:{wheel:'cd'}}],
  ['Vẫn đĩa CD, lắp thêm ổ bi. Năng lượng mất do ma sát còn bao nhiêu?',{ramp:{wheel:'cd',bi:true}}],
  ['Đĩa CD, ổ bi, tăng độ nghiêng từ 5° lên 8°. Gia tốc đã đạt 1 m/s² chưa?',{ramp:{wheel:'cd',bi:true,ang:8}}]]},

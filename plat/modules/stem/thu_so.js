@@ -13,7 +13,7 @@ function mau(n){ const x=TPL.find(a=>a[0]===n), g={items:[],wires:[],x:{},subj:'
 function ghep(g,s){ const D={}, cho={}; tren(s).forEach(o=>(D[o.t]=D[o.t]||[]).push(o)); const L=g.items.map(o=>{ const h=(D[o.t]||[]).shift(); if(h) cho[o.id]=h.id; return [o,h]; }); return L.every(x=>x[1])?{L:L,cho:cho}:null; }
 const doiId=(v,cho)=>{ let j=JSON.stringify(v); Object.keys(cho).forEach(k=>{ j=j.split('"'+k+'"').join('"'+cho[k]+'"'); }); return JSON.parse(j); };
 function doi(g,d){ let dau=null; Object.keys(d||{}).forEach(k=>{ const [ty,i]=k.split('#'), o=g.items.filter(x=>x.t===ty)[+(i||0)], p=d[k]; if(!dau) dau=o;
-  Object.keys(p).forEach(q=>{ if(q==='luat'){ const r=o.p.rules[p.luat[0]]; Object.keys(p.luat[1]).forEach(f=>{ if(p.luat[1][f]==null) delete r[f]; else r[f]=p.luat[1][f]; }); } else if(q==='them'){ const a=p.them, id=y=>g.items.find(x=>x.t===y).id; o.p.rules.push({s:id(a[0]),op:a[1],v:a[2],h:a[3],a:id(a[4])}); } else o.p[q]=p[q]; }); }); return dau; }
+  Object.keys(p).forEach(q=>{ if(q==='luat'){ const r=o.p.rules[p.luat[0]]; Object.keys(p.luat[1]).forEach(f=>{ if(p.luat[1][f]==null) delete r[f]; else r[f]=f==='a'||f==='s'?g.items.find(x=>x.t===p.luat[1][f]).id:p.luat[1][f]; }); } else if(q==='them'){ const a=p.them, id=y=>g.items.find(x=>x.t===y).id; o.p.rules.push({s:id(a[0]),op:a[1],v:a[2],h:a[3],a:id(a[4])}); } else o.p[q]=p[q]; }); }); return dau; }
 /* đặt thông số: bài gốc cộng thay đổi của gợi ý; thiếu thiết bị thì mở lại bài gốc trước */
 function dat(d){ const n=ten(); if(!n) return; chup(); let s=C.S(), g=mau(n), m=ghep(g,s); if(!m){ giu=true; U.openTpl('stem','tpl',n); giu=false; s=C.S(); m=ghep(g,s); }
   const dau=doi(g,d); m.L.forEach(x=>{ x[1].p=doiId(sao(x[0].p),m.cho); }); s.sel=dau?m.cho[dau.id]:s.sel; s.selW=null; if(window.STEMFLOW&&STEMFLOW.mark) STEMFLOW.mark('design'); C.change(); chup(); }
@@ -25,11 +25,11 @@ function ts(s){ const R=[]; tren(s).forEach(o=>{ (T[o.t].props||[]).forEach(q=>{
   (o.p.rules||[]).forEach((r,i)=>{ const N=id=>{ const x=C.byId(id); return x?T[x.t].n:'—'; }; R.push(['Luật '+(i+1),N(r.s)+' '+r.op+' '+String(r.v).replace('.',',')+(r.h&&+r.h?' (trễ '+String(r.h).replace('.',',')+')':'')+(r.s2?' và '+N(r.s2)+' '+r.op2+' '+r.v2:'')+' → '+N(r.a)]); }); });
   return dem(R); }
 const dem=R=>{ const D={}; return R.map(r=>{ D[r[0]]=(D[r[0]]||0)+1; return [r[0]+(D[r[0]]>1?' ('+D[r[0]]+')':''),r[1]]; }); };
-function doc(){ const s=C.S(), b=document.createElement('div'); C.run('panel',s,b,false); const kq=[]; let M=[...b.querySelectorAll('.msg.good,.msg.bad')]; const C2=M.filter(m=>/^(Đạt|Chưa đạt)/.test(m.textContent)); if(C2.length) M=C2; /* câu nêu nguyên nhân không tính là một kết luận riêng */
+function doc(){ const s=C.S(), b=document.createElement('div'); C.run('panel',s,b,false); const kq=[]; let M=[...b.querySelectorAll('.msg.good,.msg.bad,.msg.dk')]; const C2=M.filter(m=>/^(Đạt|Chưa đạt|Chưa đúng)/.test(m.textContent)); if(C2.length) M=C2; /* câu nêu nguyên nhân không tính là một kết luận riêng */
   b.querySelectorAll('.bmr').forEach(x=>x.remove()); /* bảng so sánh chỉ lấy phần chính, không lấy Phần mở rộng */
   b.querySelectorAll('.kv>div').forEach(d=>{ const a=d.querySelector('span'), v=d.querySelector('b'); if(a&&v&&v.textContent.length<60) kq.push([a.textContent.trim(),v.textContent.trim()]); });
-  const kl=M.map(m=>{ const x=m.textContent, nc=m.classList.contains('good')?'Đạt':'Chưa đạt', tr=m.previousElementSibling; return [tr&&/Yêu cầu nâng cao/.test(tr.textContent)?'Yêu cầu nâng cao':'Kết luận',nc,x]; });
-  const can=tren(s).some(o=>CHAY.test(o.t)), cu=!!b.querySelector('.msg.warn'); return {ki:ki(tren(s)),ts:ts(s),kq:dem(kq),kl:dem(kl).map((x,i)=>[x[0],x[1],kl[i][2]]),xong:!can||(M.length>0&&!cu)}; }
+  const kl=M.map(m=>{ const x=m.textContent, nc=m.classList.contains('good')?'Đạt':m.classList.contains('dk')?'Chưa đúng điều kiện':'Chưa đạt', tr=m.previousElementSibling; return [tr&&/Yêu cầu nâng cao/.test(tr.textContent)?'Yêu cầu nâng cao':'Kết luận',nc,x]; });
+  const can=tren(s).some(o=>CHAY.test(o.t)), cu=!!b.querySelector('.msg.warn:not(.dk)'); return {ki:ki(tren(s)),ts:ts(s),kq:dem(kq),kl:dem(kl).map((x,i)=>[x[0],x[1],kl[i][2]]),xong:!can||(M.length>0&&!cu)}; }
 let truoc=null, nay=null, cho=false, bai=null, giu=false, hen=0, muon=0;
 function chup(){ clearTimeout(hen); hen=0; muon=0; const n=ten(), s=C.S(); if(!n||!STEM_THU[n]) return ve(); if(n!==bai){ bai=n; truoc=nay=null; }
   const m=doc(); cho=!m.xong; if(m.xong){ if(nay&&nay.ki!==m.ki) truoc=nay; nay=m; } ve(m.ki); }
@@ -38,11 +38,13 @@ function chup(){ clearTimeout(hen); hen=0; muon=0; const n=ten(), s=C.S(); if(!n
 /* đợi khoảng 0,5 giây không đổi nữa rồi mới tính là một lần thử (kéo thanh trượt chỉ là một lần) */
 function hoan(){ if(!hien()) return ve(); const g=Date.now(); if(!muon) muon=g; clearTimeout(hen); hen=setTimeout(chup,g-muon>1500?0:450); }
 /* ---- giao diện ---- */
-const W=document.createElement('div'); W.id='stThu'; W.className='stthu'; W.hidden=true; W.innerHTML='<div class="card" id="stGoi"></div><div class="card" id="stSo"></div>'; $('#bdSide').prepend(W);
-const G=W.firstChild, B=W.lastChild, N=document.createElement('button'); N.type='button'; N.className='btn sm'; N.id='stGoc'; N.hidden=true; N.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v5h5M4.6 10a8 8 0 1 1-.6 4"/></svg><span>Về thông số ban đầu</span>'; $('#bdName').before(N);
+const W=document.createElement('div'); W.id='stThu'; W.className='stthu'; W.hidden=true; W.innerHTML='<div class="card" id="stGoi"></div><div class="card" id="stSo"></div><div class="card stat" id="stAT" hidden></div>'; $('#bdSide').prepend(W);
+const G=W.firstChild, B=G.nextSibling, AT=W.lastChild, N=document.createElement('button'); N.type='button'; N.className='btn sm'; N.id='stGoc'; N.hidden=true; N.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v5h5M4.6 10a8 8 0 1 1-.6 4"/></svg><span>Về thông số ban đầu</span>'; $('#bdName').before(N);
 const hien=()=>C.cur==='stem'&&!!ten()&&!!STEM_THU[ten()]&&!!$('#bdWrap').closest('#v-stem');
-let kG='', kB='';
-function ve(k){ const h=hien(); W.hidden=N.hidden=!h; if(!h){ kG=kB=''; return; } const E=STEM_THU[ten()]; k=k||ki(tren(C.S())); N.disabled=k===kiGoc();
+let kG='', kB='', kA=null;
+/* ô An toàn khi làm thật: nội dung cố định theo bài, chỉ vẽ lại khi đổi bài */
+function anToan(){ const n=ten(), a=(window.STEM_AN_TOAN||{})[n]; if(kA===n) return; kA=n; AT.hidden=!a; AT.innerHTML=a?'<h3>An toàn khi làm thật</h3>'+(a[0]==='gv'?'<p><b class="stgv">Giáo viên làm hoặc giám sát</b></p>':'')+'<p class="hint">'+esc(a[1])+'</p>':''; }
+function ve(k){ const h=hien(); W.hidden=N.hidden=!h; if(!h){ kG=kB=''; kA=null; return; } anToan(); const E=STEM_THU[ten()]; k=k||ki(tren(C.S())); N.disabled=k===kiGoc();
   const g='<h3>Thử thay đổi</h3><p class="hint">Mỗi gợi ý tính từ thông số ban đầu. Hãy đoán trước rồi xem kết quả.</p>'+E.t.map((x,i)=>{ const on=k===kiGoc(x[1]); return '<div class="stg'+(on?' on':'')+'"><span>'+esc(x[0])+'</span><button type="button" class="btn sm'+(on?' pri':'')+'" data-thu="'+i+'" aria-pressed="'+on+'">'+(on?'Đang thử':'Thử')+'</button></div>'; }).join('');
   if(g!==kG){ const f=G.contains(document.activeElement)&&document.activeElement.dataset.thu; kG=g; G.innerHTML=g; if(f!=null&&f!==false){ const b=G.querySelector('[data-thu="'+f+'"]'); if(b) b.focus({preventScroll:true}); } }
   let b='<h3>So sánh hai lần thử</h3>'; const chay='<p class="hint">Bấm nút chạy, đo hoặc ghi ở khung kết quả bên dưới để có kết quả lần này.</p>';
