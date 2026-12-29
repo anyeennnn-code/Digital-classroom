@@ -23,6 +23,10 @@
     p1.textContent='Trang này không được phép hiện bên trong trang web khác. This page cannot be shown inside another website.';
     a.href=location.href; a.target='_blank'; a.rel='noopener'; a.textContent='Mở trong thẻ mới / Open in a new tab'; p2.appendChild(a); b.appendChild(p1); b.appendChild(p2); document.body.appendChild(b); };
   if(document.body) add(); document.addEventListener('DOMContentLoaded',add); })();</script>
+<script>/* giao diện mới (cờ PHS_FLAGS.giao_dien_moi, bật mặc định từ phiên bản 128): gắn lớp trước khi trang hiện để không nháy màu; phông chỉ tải khi bật */
+(function(){ var f=window.PHS_FLAGS=Object.assign({giao_dien_moi:true},window.PHS_FLAGS||{}); /* MẶC ĐỊNH của công tắc: muốn quay về giao diện cũ thì đổi thành false ở đây */ if(!f.giao_dien_moi) return; var d=document.documentElement, t=''; d.classList.add('gdm'); try{ t=JSON.parse(localStorage.getItem('phs.theme')||'""'); }catch(e){}
+  if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)) d.classList.add('gdm-d');
+  var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap'; document.head.appendChild(l); })();</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
 /* Bố cục: thanh phân hệ cố định bên trái + vùng làm việc; trang chủ là bảng ô như bản phác "Nền tảng số". */
@@ -419,6 +423,7 @@ body #bdBench button[aria-selected="true"],body #stemTab button[aria-selected="t
 /* Phiên bản 111: nút Quay lại ở đầu ToánPad, Giả lập máy tính sau khi một phân hệ gửi số liệu sang (core/app.js PHS.back) */
 #main>.view>.vhead>.phs-back{margin-left:auto;flex:none;font-weight:600}
 </style>
+<style><!--TOKEN--></style>
 
 <div class="wrap">
   <div class="shell">
@@ -437,7 +442,7 @@ body #bdBench button[aria-selected="true"],body #stemTab button[aria-selected="t
         <a href="#thi-nghiem" data-v="thi-nghiem" style="--mc:#2B9348"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.5 9.5A1.6 1.6 0 0 0 5.9 21h12.2a1.6 1.6 0 0 0 1.4-2.5L14 9V3"/><path d="M7.5 15h9"/></svg></span>Thí nghiệm ảo</a>
         <a href="#stem" data-v="stem" style="--mc:#D9480F"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 5 5.6.8-4 3.9 1 5.5L12 14.6 7 17.2l1-5.5-4-3.9 5.6-.8z"/><path d="M8 22h8"/></svg></span>Thí nghiệm STEM</a>
         <a href="#toan" data-v="toan" style="--mc:#3B5BDB"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l5-9 4 5 3-4 6 8"/><circle cx="8" cy="6" r="2"/></svg></span>ToánPad</a>
-        <a href="#video" data-v="video" style="--mc:#F59F00"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l5 2-5 2z" fill="currentColor"/><path d="M8 21h8"/></svg></span>Video, bài mẫu</a>
+        <a href="#video" data-v="video" style="--mc:#F59F00"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9l5 2-5 2z" fill="currentColor"/><path d="M8 21h8"/></svg></span>Video bài giảng</a>
         <div class="grp">Công cụ</div>
         <a href="#may-tinh" data-v="may-tinh" style="--mc:#0B7285"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8v3H8zM8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg></span>Giả lập máy tính</a>
         <a href="#phieu" data-v="phieu" style="--mc:#E64980"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5c3-1 6-1 10 1v14c-4-2-7-2-10-1zM22 5c-3-1-6-1-10 1v14c4-2 7-2 10-1z"/></svg></span>Phiếu học tập</a>
@@ -447,7 +452,7 @@ body #bdBench button[aria-selected="true"],body #stemTab button[aria-selected="t
         <div class="rpop" id="rpop">
         <div class="fl"><span>Ngôn ngữ</span><div class="seg langseg" id="langSeg" aria-label="Ngôn ngữ giao diện"></div></div>
         <div class="fl"><span>Giao diện</span><div class="seg" id="themeSeg" aria-label="Giao diện sáng hoặc tối"></div></div>
-        <div class="ver"><span class="pill">Bản minh họa</span><span>Thí nghiệm, toán học, soạn đề và video bài mẫu trên một nền tảng</span></div>
+        <div class="ver"><span class="pill">Bản minh họa</span><span>Thí nghiệm, toán học, soạn đề và video bài giảng trên một nền tảng</span></div>
         </div>
       </div>
       </div>

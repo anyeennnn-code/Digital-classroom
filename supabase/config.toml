@@ -1,0 +1,7 @@
+# Cấu hình cho công cụ dòng lệnh Supabase. Không ghi khóa bí mật vào đây.
+project_id = "eduhub"
+
+# Người gửi góp ý không đăng nhập nên hàm phải nhận yêu cầu không có JWT.
+# Thiếu mục này thì lần triển khai sau dùng mặc định (bật kiểm JWT) và mọi phiếu góp ý bị chặn.
+[functions.feedback]
+verify_jwt = false

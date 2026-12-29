@@ -12,7 +12,7 @@ const txt=(c,t,x,y,o)=>{ o=o||{}; c.save(); c.fillStyle=o.c||css('--muted'); c.f
 const knob=(c,x,y,r,ang,col)=>{ const g=c.createRadialGradient(x-r*0.3,y-r*0.3,1,x,y,r); g.addColorStop(0,'#F1F3F5'); g.addColorStop(1,col||'#5C6672'); c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); c.strokeStyle='rgba(0,0,0,.35)'; c.lineWidth=0.8; for(let i=0;i<10;i++){ const a=ang+i*PI/5; c.beginPath(); c.moveTo(x+Math.cos(a)*r*0.55,y+Math.sin(a)*r*0.55); c.lineTo(x+Math.cos(a)*r*0.95,y+Math.sin(a)*r*0.95); c.stroke(); } };
 
 /* ---------- kính hiển vi ---------- */
-if(T.scope){ T.scope.spec='Phóng đại 40 – 1600 lần; vật kính 4×, 10×, 40×, 100×; thị kính 10×';
+if(T.scope){ T.scope.spec='Phóng đại 40 – 1600 lần; vật kính 4×, 10×, 40×, 100×; thị kính 10×, 16×';
   T.scope.draw=function(c,o){ const body='#E9ECEF', dark='#2F3742', mag=o.p.mag||100, fz=((o.p.focus||0)/100)*PI*4;
     c.fillStyle=body; A.rr(c,-62,88,124,20,5); c.fill(); c.strokeStyle='#9AA3AD'; c.lineWidth=1; c.stroke(); /* chân đế */
     c.fillStyle='#FFF6C8'; c.beginPath(); c.ellipse(-12,84,12,4,0,0,7); c.fill(); c.fillStyle='rgba(255,240,170,.35)'; c.beginPath(); c.ellipse(-12,80,18,7,0,0,7); c.fill(); /* đèn */

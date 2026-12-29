@@ -131,21 +131,38 @@ function finShow(){
   $('#finForm').innerHTML=finFields(D).map(f=>{ const v=saved[f.k]!=null?saved[f.k]:f.d, inp=f.t==='list'?'<textarea id="ff_'+f.k+'" rows="3">'+esc(v)+'</textarea>':'<input type="'+(f.t==='date'?'date':'text')+'" id="ff_'+f.k+'" value="'+esc(v)+'"'+(f.t==='date'?'':' inputmode="decimal"')+' autocomplete="off">';
     return (f.sec?'<div class="fsec">'+esc(f.sec)+'</div>':'')+'<div class="ffield"><label for="ff_'+f.k+'">'+esc(f.l)+'</label>'+inp+(f.solve?'<button class="btn" data-solve="'+f.k+'" title="Tính '+esc(f.l)+' từ các ô còn lại">Tính</button>':'<span></span>')+'</div>'; }).join('')
     +'<div class="row"><button class="btn primary" id="finGo">Tính</button></div>';
-  finWait('Nhập đủ số liệu rồi bấm Tính (hoặc bấm Tính bên cạnh ô cần tìm).');
+  finWait(GDM?'Nhập số liệu ở cột bên trái rồi bấm Tính. Kết quả, biểu đồ và bảng hiện ở đây.':'Nhập đủ số liệu rồi bấm Tính (hoặc bấm Tính bên cạnh ô cần tìm).');
 }
 /* chờ bấm Tính: xóa kết quả, biểu đồ, bảng cũ */
 function finWait(msg,st){ $('#finErr').hidden=true; const o=$('#finOut'); o.dataset.st=st||'init'; o.innerHTML='<span class="hint">'+msg+'</span>'; $('#finChartBox').hidden=true; const dl=$('#finChartBox').nextElementSibling; if(dl&&dl.classList.contains('dlrow')) dl.hidden=true; $('#finTbl').innerHTML=''; $('#finNoChart').hidden=false; }
+/* khoảng giá trị hợp lệ của từng ô: [loại, ô, điều kiện, câu báo]; chỉ xét ô đã có số */
+const FRULE=[
+  ['simple','days',x=>x>=0,'Số ngày gửi không được âm.'],
+  ['tvm,amort','N',x=>x>0,'Số kỳ N phải là số dương.'],['tvm,amort','PY',x=>x>0,'Số kỳ trả mỗi năm P/Y phải là số dương.'],['tvm,amort','CY',x=>x>0,'Số lần ghép lãi mỗi năm C/Y phải là số dương.'],
+  ['simple,tvm,cash,amort','I',x=>x>-100,'Lãi suất phải lớn hơn −100 %.'],
+  ['conv','n',x=>x>0,'Số lần ghép lãi mỗi năm n phải là số dương.'],['conv','APR',x=>x>-100,'Lãi suất danh nghĩa APR phải lớn hơn −100 %.'],['conv','EFF',x=>x>-100,'Lãi suất thực EFF phải lớn hơn −100 %.'],
+  ['csm','CST',x=>x>=0,'Giá vốn không được âm.'],['csm','SEL',x=>x>0,'Giá bán phải là số dương.'],['csm','MRG',x=>x<100,'Biên lợi nhuận phải nhỏ hơn 100 %.'],
+  ['dep','n',x=>x>=1&&x<=100,'Thời gian sử dụng từ 1 đến 100 năm.'],['dep','YR1',x=>x>=1&&x<=12,'Số tháng của năm đầu YR1 từ 1 đến 12.'],
+  ['dep','j',(x,v)=>{ const Y=Math.round(v.n)+(v.YR1<12?1:0); return !(Y>=1)||x>=1&&x<=Y&&x===Math.floor(x); },v=>'Năm cần xem j phải là số nguyên từ 1 đến '+(Math.round(v.n)+(v.YR1<12?1:0))+'.'],
+  ['bond','n',x=>x>=1,'Số kỳ trả lãi còn lại phải từ 1 trở lên.'],['be','PRC',x=>x>0,'Giá bán phải là số dương.'],['mos','SAL',x=>x>0,'Doanh thu phải là số dương.'],
+  ['dol','FC',(x,v)=>Math.abs(v.SAL-v.VC-x)>1e-9,'DOL không xác định vì doanh thu − biến phí − định phí = 0.'],
+  ['dfl','INT',(x,v)=>Math.abs(v.EBIT-x)>1e-9,'DFL không xác định vì EBIT = INT.'],
+  ['dcl','INT',(x,v)=>Math.abs(v.SAL-v.VC-v.FC-x)>1e-9,'DCL không xác định vì doanh thu − biến phí − định phí − lãi vay = 0.']];
+function finCheck(D,v,skip){ const F=finFields(D), raw=finVals[D.id]||{};
+  F.forEach(f=>{ if(f.t==='list'||f.t==='date'||f.k===skip) return; const s=String(raw[f.k]==null?'':raw[f.k]).trim(); if(s&&!isFinite(v[f.k])) throw new Error('Không đọc được số ở ô “'+f.l+'”: '+s+'.'); });
+  FRULE.forEach(r=>{ if(r[0].split(',').indexOf(D.id)<0||r[1]===skip||!isFinite(v[r[1]])) return; if(!r[2](v[r[1]],v)) throw new Error(typeof r[3]==='function'?r[3](v):r[3]); }); }
 function finRun(solveK){
   const D=finDef(), err=$('#finErr'); err.hidden=true; let v=finRead(D);
   const F={solve:(k,vv)=>D.solve(k,vv)};
-  try{
+  try{ finCheck(D,v,solveK);
     if(solveK){ const x=D.solve(solveK,v); if(x==null||(typeof x==='number'&&!isFinite(x))||(typeof x==='string'&&x.indexOf('NaN')>=0)) throw new Error('Không tính được '+finFields(D).find(f=>f.k===solveK).l+' với các số đã nhập.'); const el=$('#ff_'+solveK); el.value=typeof x==='number'?fP(+x.toPrecision(12)):x; v=finRead(D); }
     else if(D.solve){ finFields(D).filter(f=>f.solve&&(f.t==='date'?!isFinite(dParse(v[f.k])):!isFinite(v[f.k]))).forEach(f=>{ let x; try{ x=D.solve(f.k,v); }catch(e){ x=NaN; } if(typeof x==='number'?isFinite(x):x&&x.indexOf('NaN')<0){ $('#ff_'+f.k).value=typeof x==='number'?fP(+x.toPrecision(12)):x; v=finRead(D); } }); }
     const need=finFields(D).filter(f=>f.t!=='list'&&f.t!=='date'&&!isFinite(v[f.k])&&!(D.id==='amort'&&f.k==='PMT'));
     if(need.length) throw new Error('Còn thiếu: '+need.map(f=>f.l).join(', ')+'.');
-    const r=D.run(v,F); if(typeof r==='string') throw new Error(r);
+    finCheck(D,v); const r=D.run(v,F); if(typeof r==='string') throw new Error(r);
     if(r.set) Object.keys(r.set).forEach(k=>{ const el=$('#ff_'+k); if(el&&!el.value.trim()) el.value=fP(+r.set[k].toPrecision(12)); });
-    $('#finOut').innerHTML=(r.out||[]).map(q=>'<span>'+esc(q[0])+': <b>'+esc(q[1])+'</b></span>').join(''); $('#finOut').dataset.st='done';
+    $('#finOut').innerHTML=(r.out||[]).map(q=>GDM?'<span class="finq"><i>'+esc(q[0])+':</i> <b>'+esc(q[1])+'</b></span>':'<span>'+esc(q[0])+': <b>'+esc(q[1])+'</b></span>').join(''); $('#finOut').dataset.st='done';
+    if(r.chart&&r.chart.xs[0]===r.chart.xs[r.chart.xs.length-1]) r.chart=null; /* chỉ một mốc thời gian (0 ngày): không có đồ thị */
     $('#finChartBox').hidden=!r.chart; if(r.chart) $('#finSvg').innerHTML=fChart(r.chart); $('#finTbl').innerHTML=r.table||''; $('#finNoChart').hidden=!!(r.chart||r.table);
     $('#finChartBox').nextElementSibling&&$('#finChartBox').nextElementSibling.classList.contains('dlrow')&&($('#finChartBox').nextElementSibling.hidden=!r.chart);
   }catch(e){ err.textContent=e.message; err.hidden=false; $('#finOut').innerHTML=''; $('#finChartBox').hidden=true; $('#finTbl').innerHTML=''; }

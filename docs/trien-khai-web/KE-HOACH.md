@@ -6,11 +6,11 @@
 
 | # | Nội dung | Quyết định |
 |---|---|---|
-| D1 | Quan hệ với artifact claude.ai | **Chạy song song.** Artifact vẫn là bản chính, cập nhật như cũ |
+| D1 | Quan hệ với artifact claude.ai | **Chạy song song**, artifact là bản chính. **Đổi ngày 26/12/2026:** bản web là bản chính, artifact dừng ở phiên bản 128, không cập nhật nữa |
 | D2 | Supabase dùng cho | **Góp ý** và **thư viện Video** |
 | D3 | Thư viện Video | **Chỉ dán liên kết**, không tải tệp video lên (bản Vercel) |
 | D4 | Tài khoản | Vercel, Supabase **cá nhân** của An Yênnn, không phải của công ty |
-| D5 | Tên miền | Tạm dùng `….vercel.app`; tên miền chính thức giáo viên chọn 23/12/2026: `bitexeduhub.com` (chưa đăng kí khi tra ngày 23/12/2026, chờ IT đăng kí đứng tên công ty). Ngày mở trang trên máy chủ công ty giáo viên chọn: **12/01/2027**, chờ IT xác nhận; gói chính thức dự kiến gửi 05/01/2027. Hosting `public_html`, PHP, MySQL; góp ý ghi vào MySQL bằng `api/feedback.php` |
+| D5 | Tên miền | Tạm dùng `….vercel.app`; địa chỉ trên hosting công ty: `hub.bitexedu.com` (IT đề xuất, thay cho `bitexeduhub.com` chọn ngày 23/12/2026); chạy thử ở `appp2026.bitex.vn`. Ngày mở trang trên máy chủ công ty giáo viên chọn: **12/01/2027**, chờ IT xác nhận; gói chính thức dự kiến gửi 05/01/2027. Hosting `public_html`, PHP, MySQL; góp ý ghi vào MySQL bằng `api/feedback.php` |
 | D6 | Bản giả lập BITEX | Được phép đưa lên web công khai |
 | D7 | Định hướng | Sau này chuyển lên máy chủ công ty → **trang không gọi thẳng Supabase**, mọi chỗ phụ thuộc nhà cung cấp nằm sau một lớp trung gian hoặc cấu hình |
 | D8 | Đăng nhập | **Không ai đăng nhập trên trang**, kể cả giáo viên |
@@ -85,7 +85,7 @@ Dùng gói Hobby (D11). Gói này ghi chỉ dùng phi thương mại, cá nhân;
 
 ## 4. Góp ý trên Supabase
 
-> **Đã làm (09/12/2026):** `supabase/migrations/20261209000001_gop_y.sql` (bảng, hàm `feedback_submit` ghi một giao dịch có giới hạn tần suất, `feedback_cleanup` + pg_cron 02:17 giờ VN), `supabase/functions/feedback/` (`logic.js` thuần – kiểm thử `tests/t_gopy_may_chu.mjs`; `index.ts`). Khóa bí mật đọc từ `SUPABASE_SECRET_KEYS` (biến mặc định của Supabase) nên **không cần đặt bí mật nào**; `RATE_SECRET`, `ALLOWED_ORIGINS`, ngưỡng tần suất là tùy chọn. Origin mặc định: `https://bitexeduhub.vercel.app`, `https://bitexeduhub-*.vercel.app`.
+> **Đã làm (09/12/2026):** `supabase/migrations/20261209085425_gop_y.sql` (bảng, hàm `feedback_submit` ghi một giao dịch có giới hạn tần suất, `feedback_cleanup` + pg_cron 02:17 giờ VN), `supabase/functions/feedback/` (`logic.js` thuần – kiểm thử `tests/t_gopy_may_chu.mjs`; `index.ts`). Khóa bí mật đọc từ `SUPABASE_SECRET_KEYS` (biến mặc định của Supabase) nên **không cần đặt bí mật nào**; `RATE_SECRET`, `ALLOWED_ORIGINS`, ngưỡng tần suất là tùy chọn. Origin mặc định: `https://bitexeduhub.vercel.app`, `https://bitexeduhub-*.vercel.app`.
 
 ### 4.1 Cơ sở dữ liệu (bản chuyển đổi `supabase/migrations/0001_feedback.sql`)
 - Bảng `feedback`, `feedback_rate` **chép nguyên** từ `SPEC-QUAN-TRI-MAY-CHU.md` mục 5 (cùng tên cột, cùng ràng buộc, cùng chỉ mục) → khi chuyển chỉ cần `pg_dump` bảng `feedback` rồi nạp vào CSDL công ty.
@@ -118,7 +118,7 @@ Không sửa `gopy.js`: chỉ cần `PHS_CONFIG.feedback` do bước dựng chè
 
 Chi tiết và kiểm thử: `van-hanh/SPEC-PDFJS-GOPY.md` mục 3. Tóm tắt phần đã làm trên Supabase:
 
-- **Bộ đếm chung** (`supabase/migrations/20261222000001_gop_y_han_muc_chung.sql`, G1): thêm cột `items` vào `feedback_rate`, khóa `g:all` (ngày) và `g:min` (phút) trong giờ Việt Nam; hàm `feedback_submit` mới 12 tham số (thêm `day_all` 1000, `day_items` 3000, `burst_n` 60, `p_now` cho kiểm thử); thứ tự khóa thiết bị → IP → `g:min` → `g:all`; bộ đếm chỉ tăng sau khi ghi mục, theo số dòng thật; hàm cũ 8 tham số bị xóa. Ngưỡng chỉnh bằng biến môi trường `RATE_GLOBAL_DAY`, `RATE_GLOBAL_ITEMS`, `RATE_GLOBAL_MIN`. **Supabase dùng 1000/3000/60; máy chủ công ty dùng 10000/30000/300** (lí do: CSDL gói miễn phí 500 MB; xem `SPEC-PDFJS-GOPY.md` 3.2, 6.7).
+- **Bộ đếm chung** (`supabase/migrations/20261223025730_gop_y_han_muc_chung.sql`, G1): thêm cột `items` vào `feedback_rate`, khóa `g:all` (ngày) và `g:min` (phút) trong giờ Việt Nam; hàm `feedback_submit` mới 12 tham số (thêm `day_all` 1000, `day_items` 3000, `burst_n` 60, `p_now` cho kiểm thử); thứ tự khóa thiết bị → IP → `g:min` → `g:all`; bộ đếm chỉ tăng sau khi ghi mục, theo số dòng thật; hàm cũ 8 tham số bị xóa. Ngưỡng chỉnh bằng biến môi trường `RATE_GLOBAL_DAY`, `RATE_GLOBAL_ITEMS`, `RATE_GLOBAL_MIN`. **Supabase dùng 1000/3000/60; máy chủ công ty dùng 10000/30000/300** (lí do: CSDL gói miễn phí 500 MB; xem `SPEC-PDFJS-GOPY.md` 3.2, 6.7).
 - **IP đáng tin** (`logic.js`, G2): `normIp` gom IPv6 theo /64, đổi `::ffff:1.2.3.4` về IPv4, bỏ cổng / ngoặc; `pickIps` chọn IP theo **khảo sát G2.1 (23/12/2026)**: gọi thẳng Supabase thì `X-Forwarded-For` giả bị thay hẳn, `cf-connecting-ip` là IP thật; qua trang web thì `cf-connecting-ip` là IP **máy chủ Vercel** (Amazon, Hồng Kông), IP người dùng ở `x-vercel-forwarded-for`. Vì vậy: hạn mức IP (600 phiếu/ngày) tính theo IP nối tới Supabase – với lượt qua web là theo từng máy chủ Vercel; khóa thiết bị băm theo IP người dùng; lượt qua Vercel không áp khoảng cách 1 giây (nhiều người dùng chung máy chủ).
 - **Giới hạn ở cổng (G4.2, bật 23/12/2026):** Vercel → dự án `bitexeduhub` → Firewall, quy tắc Request Path = `/api/feedback`, Fixed Window 60 giây, 50 lượt mỗi IP, vượt thì 429. Gói Hobby chỉ có 1 quy tắc loại này. Cấu hình nằm trên Vercel, không có trong repo; tạo lại dự án thì phải đặt lại.
 - **Origin** (G3): mặc định thu còn `https://bitexeduhub.vercel.app` và `https://bitexeduhub-*-an-yen.vercel.app` (nhóm Vercel `an-yen`); mẫu không có phần đầu / đuôi cố định (như `https://*.vercel.app`) bị loại lúc khởi động hàm.
@@ -176,7 +176,7 @@ revoke insert, update, delete on videos from anon, authenticated;
 - `libStart`, `libAdd`, nút Xóa gọi `VIDEO_STORE` thay cho `db`, `assets` trực tiếp.
 - Bản Vercel: ẩn ô Thêm video (`#vaBox`); thư viện trống thì ghi “Thư viện chưa có video nào.”; không còn dòng “Chế độ ngoại tuyến…”.
 - Supabase không trả lời (dự án đang tạm dừng, mất mạng): “Chưa tải được thư viện video. Thử lại sau.”; câu tiếng Anh vào `video/en.js`.
-- Phần bài giảng hình động (3 bài) không đổi.
+- Phần bài giảng hình động (3 bài) không đổi. (Đã bỏ từ phiên bản 148, 29/12/2026.)
 
 ## 6. Bảo mật
 
@@ -199,7 +199,7 @@ revoke insert, update, delete on videos from anon, authenticated;
 ## 8. Dữ liệu người dùng giữa hai bản
 
 - NoteMath, Soạn đề, bài đã lưu nằm trong trình duyệt và **gắn với địa chỉ trang**: bản claude.ai và bản Vercel **không thấy dữ liệu của nhau**. Chuyển bằng tệp (.nmath, .phsde, tệp bài thí nghiệm, tệp phân tử).
-- Đổi từ `….vercel.app` sang tên miền công ty sau này cũng mất dữ liệu trong trình duyệt lần nữa → bản Vercel hiện **một lần** dải thông báo “Bản web thử nghiệm: dữ liệu lưu trên máy này; hãy tải tệp về để giữ.” có nút Đã hiểu (store `web.notice`), chỉ khi `PHS_CONFIG.target === 'vercel'`; mã đặt trong `core/app.js` (đọc cấu hình, không cần module mới); câu tiếng Anh vào `core/en.js`.
+- Đổi từ `….vercel.app` sang tên miền công ty sau này cũng mất dữ liệu trong trình duyệt lần nữa → bản Vercel hiện **một lần** dải thông báo “Bản web thử nghiệm: dữ liệu lưu trên máy này; hãy tải tệp về để giữ.” có nút Đã hiểu (store `web.notice`), chỉ khi `PHS_CONFIG.target === 'vercel'`; mã đặt trong `core/app.js` (đọc cấu hình, không cần module mới); câu tiếng Anh vào `core/en.js`. **Đã bỏ dải này ngày 26/12/2026** theo quyết định của An Yênnn; nội dung vẫn nằm trong trang Quyền riêng tư.
 
 ## 9. Kiểm thử
 

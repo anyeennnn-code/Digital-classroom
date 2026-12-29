@@ -17,13 +17,14 @@ function build(){ if(box) return box; const sh=document.querySelector('.shell');
   sh.appendChild(box); fr=box.querySelector('#calcSideFrame');
   const sel=box.querySelector('#calcSideModel'); sel.innerHTML=M().map(m=>'<option value="'+esc(m.k)+'">'+esc(m.n)+'</option>').join('');
   sel.onchange=()=>{ if(window.CALC_EMU) CALC_EMU.select(sel.value); load(true); if(window.CALC_TASKUI) CALC_TASKUI.render(); };
+  if(window.GX) GX.auto('#calcSide .cs-h');
   box.querySelector('#calcSideClose').onclick=()=>{ if(window.CALC_TASKUI) CALC_TASKUI.close(); else close(); };
   box.querySelector('#calcSideFull').onclick=()=>{ if(window.CALC_TASKUI) CALC_TASKUI.toPage(); };
   box.querySelector('#calcSideKeys').onclick=()=>{ if(window.CALC_TASKUI) CALC_TASKUI.keys(); };
   box.querySelector('#calcSideCheck').onclick=()=>{ if(window.CALC_TASKUI) CALC_TASKUI.check(); };
   return box; }
 function model(){ const k=window.CALC_EMU&&CALC_EMU.current(); return M().find(m=>m.k===k)||M()[0]; }
-function load(force){ const m=model(); if(!m||!fr) return; const sel=box.querySelector('#calcSideModel'); if(sel) sel.value=m.k;
+function load(force){ const m=model(); if(!m||!fr) return; const sel=box.querySelector('#calcSideModel'); if(sel){ sel.value=m.k; if(window.GX) GX.mark(sel); }
   if(!force&&fr.dataset.k===m.k&&fr.getAttribute('src')) return; fr.dataset.k=m.k; fr.title=m.n; fr.src=m.src; }
 function width(){ const h=Math.max(300,innerHeight-HEAD); return Math.max(340,Math.min(460,Math.round(0.49*h)+24)); }
 function usable(){ return innerWidth>=MIN_W&&!!document.querySelector('.shell')&&M().length>0; }

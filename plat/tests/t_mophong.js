@@ -33,7 +33,7 @@ const OLD = { // dữ liệu của người dùng trước khi tách: bài đã 
   r = await p.evaluate(() => MOPHONG.items.filter((it) => ['ly', 'hoa', 'sinh'].includes(it.s) && MOPHONG.grades(it).some((g) => g <= 9)).length);
   check('KHTN: lọc mục lớp 6–9 của Vật lí, Hóa học, Sinh học, không có Toán', L.length > 0 && L.length === r && L.every((x) => x.s !== 'toan'), L.length + ' / ' + r);
   r = await p.evaluate(() => Object.fromEntries(['toan.xs.rut-bi', 'toan.xs.dong-xu-xuc-xac', 'toan.hh.lang-tru-chop', 'toan.tk.ngoai-le', 'toan.xs.uoc-luong-pi', 'toan.tc.tra-gop', 'toan.hh.conic'].map((id) => { const it = MOPHONG.items.find((x) => x.id === id); return [id, MOPHONG.lop(it) + (it.fit ? ' ' + it.fit : '')]; })));
-  check('Nhãn lớp Toán đã sửa theo chương trình (#2 Toán 12, #3 Toán 6, 8, 9, #11 Toán 7, 8, 11, #9 mở rộng, π Toán 8, 9 mở rộng, chuyên đề 12.3, 10.3)', r['toan.xs.rut-bi'] === 'Toán 12' && r['toan.xs.dong-xu-xuc-xac'] === 'Toán 6, 8, 9' && r['toan.hh.lang-tru-chop'] === 'Toán 7, 8, 11' && r['toan.tk.ngoai-le'] === 'Toán 10 mo_rong' && r['toan.xs.uoc-luong-pi'] === 'Toán 8, 9 mo_rong' && /12\.3/.test(r['toan.tc.tra-gop']) && /10\.3/.test(r['toan.hh.conic']), JSON.stringify(r));
+  check('Nhãn lớp Toán đã sửa theo chương trình (#2 Toán 11, 12, #3 Toán 6, 8, 9, #11 Toán 7, 8, 11, #9 mở rộng, π Toán 8 mở rộng, chuyên đề 12.3, 10.3)', r['toan.xs.rut-bi'] === 'Toán 11, 12' && r['toan.xs.dong-xu-xuc-xac'] === 'Toán 6, 8, 9' && r['toan.hh.lang-tru-chop'] === 'Toán 7, 8, 11' && r['toan.tk.ngoai-le'] === 'Toán 10 mo_rong' && r['toan.xs.uoc-luong-pi'] === 'Toán 8 mo_rong' && /12\.3/.test(r['toan.tc.tra-gop']) && /10\.3/.test(r['toan.hh.conic']), JSON.stringify(r));
 
   // mở lần lượt từng mục
   const bad = [];
@@ -77,7 +77,7 @@ const OLD = { // dữ liệu của người dùng trước khi tách: bài đã 
   for (const k of ['ly', 'hoa', 'sinh']) { await p.click(`#bdSubj [data-k=${k}]`); await p.waitForTimeout(250);
     const o = await p.evaluate(() => { const L = []; let bn = 0; for (const x of Array.from(document.querySelectorAll('#bdBench button'))) { x.click(); bn++; document.querySelectorAll('#v-thi-nghiem #bdLib .litem:not(.k-saved)').forEach((l) => L.push(l.firstChild.textContent)); } return { L, bn, benches: Array.from(document.querySelectorAll('#bdBench button')).map((x) => x.textContent) }; });
     cnt[k] = new Set(o.L).size; o.L.forEach((t) => { if (names.includes(t)) hits.push(k + ': ' + t); }); if (k === 'hoa') cnt.hoaNt = o.benches.includes('Nguyên tử, phân tử'); }
-  check('Thí nghiệm ảo không còn mục nào đã chuyển (kể cả 8 mô phỏng hoàn chỉnh); bàn Nguyên tử, phân tử không còn', hits.length === 0 && cnt.hoaNt === false && cnt.ly === 55 /* 48 + 6 bài Phòng thực hành, dụng cụ đo (giai đoạn 4) + bài đo E, r bằng cảm biến (phiên bản 91) */ && cnt.hoa === 41 && cnt.sinh === 35, hits.slice(0, 5).join(' | ') + ' ' + JSON.stringify(cnt));
+  check('Thí nghiệm ảo không còn mục nào đã chuyển (kể cả 8 mô phỏng hoàn chỉnh); bàn Nguyên tử, phân tử không còn', hits.length === 0 && cnt.hoaNt === false && cnt.ly === 58 /* 54 + 4 bài tách theo lớp; 48 + 6 bài Phòng thực hành, dụng cụ đo (giai đoạn 4) + bài đo E, r bằng cảm biến (phiên bản 91) */ && cnt.hoa === 39 && cnt.sinh === 29, hits.slice(0, 5).join(' | ') + ' ' + JSON.stringify(cnt));
   r = await p.evaluate(() => Array.from(document.querySelectorAll('#v-thi-nghiem .bdconv')).filter((x) => getComputedStyle(x).display !== 'none').length);
   check('Thí nghiệm ảo không hiện nhãn “Đang chuyển đổi”', r === 0);
   // quay lại Mô phỏng: vẫn đúng mục, trạng thái riêng
@@ -115,8 +115,8 @@ const OLD = { // dữ liệu của người dùng trước khi tách: bài đã 
     await vsOpen(); await p.selectOption('#v-mo-phong select[data-k="m"]', k); await p.waitForTimeout(150);
     await p.click('#mp2Link'); await p.waitForTimeout(700);
     got.push(await p.evaluate(() => { const st = PHANTU.state, m = PHANTU.mol(), c = st.sel[0]; return [curView, st.k, st.mode, c != null && PT_MODEL.nb(m, c).length >= 2, !!document.querySelector('#ptInfo .pt-vs dl')].join(); })); }
-  check('Mục VSEPR → nút “Mở trong Cấu trúc phân tử”: 7 phân tử mở đúng, chế độ VSEPR, tự chọn nguyên tử trung tâm, có bảng VSEPR',
-    got.every((g, i) => g === 'phan-tu,' + ['BeCl2', 'CO2', 'BF3', 'SO2', 'CH4', 'NH3', 'H2O'][i] + ',vsepr,true,true'), got.join(' | '));
+  check('Mục VSEPR → nút “Mở trong Cấu trúc phân tử”: 7 phân tử mở đúng, chế độ Xem với nút Hình học (gộp VSEPR vào Xem, phiên bản 133), tự chọn nguyên tử trung tâm, có bảng VSEPR',
+    got.every((g, i) => g === 'phan-tu,' + ['BeCl2', 'CO2', 'BF3', 'SO2', 'CH4', 'NH3', 'H2O'][i] + ',xem,true,true'), got.join(' | '));
   await vsOpen(); r = await p.evaluate(() => { const a = !!document.querySelector('#mp2Link'), cls = document.querySelector('#mp2Link').className; const it = MOPHONG.items.find((x) => x.id === 'hoa.nt.vsepr');
     const keep = window.PHANTU; delete window.PHANTU; MPS2.close(); MOPHONG.openItem(it); const b = !!document.querySelector('#mp2Link'); window.PHANTU = keep;
     MPS2.close(); MOPHONG.openItem(MOPHONG.items.find((x) => x.id === 'toan.ds.ham-bac-hai')); const c = !!document.querySelector('#mp2Link'); return [a, cls, b, c]; });

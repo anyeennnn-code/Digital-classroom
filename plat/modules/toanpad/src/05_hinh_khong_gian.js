@@ -13,7 +13,10 @@ const PI_=Math.PI;
 function icon3(s){ const a='stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"', b='stroke="var(--accent)" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"';
   return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">'+s.split(';').map(t=>{ const k=t[0], r=t.slice(2), q=r.split(' ');
     return k==='l'?'<line x1="'+q[0]+'" y1="'+q[1]+'" x2="'+q[2]+'" y2="'+q[3]+'" '+a+'/>':k==='L'?'<line x1="'+q[0]+'" y1="'+q[1]+'" x2="'+q[2]+'" y2="'+q[3]+'" '+b+'/>':k==='c'?'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+q[2]+'" '+a+'/>':k==='C'?'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+q[2]+'" '+b+'/>':k==='e'?'<ellipse cx="'+q[0]+'" cy="'+q[1]+'" rx="'+q[2]+'" ry="'+q[3]+'" '+a+'/>':k==='p'?'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="2" fill="currentColor"/>':k==='P'?'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="2.6" fill="var(--accent)"/>':k==='d'?'<path d="'+r+'" '+a+'/>':k==='D'?'<path d="'+r+'" '+a+' stroke-dasharray="3 3"/>':'<path d="'+r+'" '+a+' fill="var(--accent-soft)"/>'; }).join('')+'</svg>'; }
-function splitArgs3(s){ const r=[]; let d=0, cur=''; for(const ch of s){ if(ch==='('||ch==='[') d++; if(ch===')'||ch===']') d--; if((ch===','||ch===';')&&d===0){ r.push(cur.trim()); cur=''; } else cur+=ch; } if(cur.trim()) r.push(cur.trim()); return r; }
+/* có dấu “;” ở ngoài ngoặc thì chỉ tách theo “;”, dấu phẩy giữa hai chữ số là dấu thập phân: MatCau(A; 2,5); không có thì tách theo “,” */
+function splitArgs3(s){ let r=[], d=0, cur='', semi=false; for(const ch of s){ if(ch==='('||ch==='[') d++; if(ch===')'||ch===']') d--; if(ch===';'&&d===0) semi=true; } d=0;
+  for(const ch of s){ if(ch==='('||ch==='[') d++; if(ch===')'||ch===']') d--; if(ch===(semi?';':',')&&d===0){ r.push(cur.trim()); cur=''; } else cur+=ch; }
+  r.push(cur.trim()); if(semi) r=r.map(t=>t.replace(/(\d),(?=\d)/g,'$1.')); return r.filter(Boolean); }
 const SOL={
   box:{t:'Hình hộp chữ nhật ABCD.A′B′C′D′',dims:[['a','AB',4],['b','AD',3],['c','AA′',2.5]],names:nm2(4),
     build:d=>({V:[[0,0,0],[d.a,0,0],[d.a,d.b,0],[0,d.b,0],[0,0,d.c],[d.a,0,d.c],[d.a,d.b,d.c],[0,d.b,d.c]],F:[[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]]})},
@@ -61,8 +64,10 @@ const SQF=[1,2,3,5,6,7,10,11,13,14,15,17,19,21,22,23,26,29,30,31,33,34,35,37,38,
 function exactForm(v){ if(!isFinite(v)) return ''; const sg=v<0?'−':'', a=Math.abs(v); if(a<1e-12) return '0';
   for(let q=1;q<=36;q++) for(const r of SQF){ const p=a*q/Math.sqrt(r), pr=Math.round(p); if(pr>=1&&pr<=5000&&Math.abs(p-pr)<1e-9*Math.max(1,p)){ const num=(pr===1&&r>1?'':String(pr))+(r>1?'√'+r:''); return sg+(q===1?num:num+'/'+q); } }
   return ''; }
-function fe(v,d){ const e=exactForm(v), n=fmt(v,d==null?3:d); return e&&e!==n?e+' ≈ '+n:n; }
-function fePi(v){ const e=exactForm(v/PI_); if(!e) return '≈ '+fmt(v,3); const k=e.indexOf('/'), t=e==='1'?'π':k<0?e+'π':(e.slice(0,k)==='1'?'π':e.slice(0,k)+'π')+e.slice(k); return t+' ≈ '+fmt(v,3); }
+/* bỏ dấu “=” đứng trước “≈” khi không có dạng đúng: S = ≈ 56,682 → S ≈ 56,682 */
+const noEq3=s=>typeof s==='string'?s.replace(/= (<b>)?≈ /g,'$1≈ '):s;
+function fe(v,d){ v=+v.toPrecision(13); const e=exactForm(v), n=fmt(v,d==null?3:d); return e&&e!==n?e+' ≈ '+n:n; }
+function fePi(v){ const e=exactForm(v/PI_); if(!e){ const p=isFinite(v)?piForm(v):null; return (p?plainA(p).replace(/\^2(?!\d)/g,'²').replace(/\^3(?!\d)/g,'³')+' ':'')+'≈ '+fmt(v,3); } const k=e.indexOf('/'), t=e==='1'?'π':k<0?e+'π':(e.slice(0,k)==='1'?'π':e.slice(0,k)+'π')+e.slice(k); return t+' ≈ '+fmt(v,3); }
 function deg(v){ const r=Math.round(v); return Math.abs(v-r)<1e-6?r+'°':fmt(v,2)+'°'; }
 
 /* ----- mô hình khối ban đầu ----- */
@@ -155,6 +160,11 @@ let DR3=0, DRT3=0;
 const q3=n=>DR3?Math.max(2,Math.ceil(n/2)):n;
 function draft3(){ DR3=1; clearTimeout(DRT3); DRT3=setTimeout(()=>{ DRT3=0; if(DR3){ DR3=0; solidDraw(); } },120); }
 function solidFull3(){ if(!DR3) return false; clearTimeout(DRT3); DRT3=0; DR3=0; solidDraw(); return true; }
+/* trục tọa độ thứ k từ lo đến hi (phiên bản 132): phần bị khối che là nét đứt; chỗ trùng cạnh khuất của khối thì không vẽ trục để cạnh hiện đúng nét đứt */
+function axPart3(X,k,lo,hi,neg){ const e=[0,0,0]; e[k]=1; const m=so.m, R=m.V.map(rot), on=v=>v.every((x,i)=>i===k||Math.abs(x)<1e-9), skip=[];
+  if(X.showH&&!m.round) m.E.forEach(g=>{ const a=m.V[g.a], b=m.V[g.b]; if(!on(a)||!on(b)) return; if(g.f.some(i=>{ const f=m.F[i]; return V3.cross(V3.sub(R[f[1]],R[f[0]]),V3.sub(R[f[2]],R[f[0]]))[1]<-1e-9; })) return; skip.push([Math.min(a[k],b[k]),Math.max(a[k],b[k])]); });
+  let t=Math.min(0,lo), h=''; const put=(a,b)=>{ if(b-a<1e-9) return; if(a<-1e-9&&b>1e-9){ put(a,0); put(0,b); return; } const p=mul3(e,a), q=mul3(e,b), A=X.pr(p), B=X.pr(q); segParts(p,q,X.cut,Math.hypot(B[0]-A[0],B[1]-A[1])).forEach(s=>{ if(s.h&&!X.showH) return; const u=X.pr(s.a), w=X.pr(s.b); h+='<polyline class="'+(neg&&b<=1e-9?'axn':'axl'+(s.h?' h':''))+'" points="'+X.f1(u[0])+','+X.f1(u[1])+' '+X.f1(w[0])+','+X.f1(w[1])+'"/>'; }); };
+  skip.sort((a,b)=>a[0]-b[0]).forEach(s=>{ put(t,s[0]); t=Math.max(t,s[1]); }); put(t,hi); return h; }
 /* chia đoạn ab thành phần thấy / khuất (phiên bản 117, R2 của docs/ve-3d/SPEC.md): số khúc theo độ dài hình chiếu len (px, 4 px một khúc,
    28 – 200 khúc), giữa hai khúc khác trạng thái thì chia đôi 10 lần để đặt đúng chỗ chuyển */
 function segParts(a,b,occ,len){ const n=len>0?Math.min(200,Math.max(28,Math.ceil(len/4))):28, H=t=>!!occ(lerp3(a,b,t)), st=[], out=[];
@@ -228,6 +238,8 @@ function mText3(o,M,r){
   return '<i>S</i><sub>'+o.A.map(i=>esc(M[i].name)).join('')+'</sub> = <b>'+fe(r.v)+'</b>';
 }
 
+/* giao diện mới: 15_giao_dien_moi.js đặt chỗ tên điểm (labPlace3) và Khối tô bóng (shade3) */
+let labPlace3=null, shade3=null;
 /* ----- vẽ ----- */
 function solidDraw(){
   const m=so.m; if(!m) return;
@@ -237,14 +249,19 @@ function solidDraw(){
   m.V.forEach(v=>{ for(let k=0;k<3;k++){ hiC[k]=Math.max(hiC[k],v[k]); loC[k]=Math.min(loC[k],v[k]); } });
   if(m.sphere) for(let k=0;k<3;k++){ hiC[k]=Math.max(hiC[k],m.sphere.c[k]+m.sphere.r); loC[k]=Math.min(loC[k],m.sphere.c[k]-m.sphere.r); }
   const hasBox=meshBox3(hiC,loC);
-  const L=Math.max(3,Math.ceil(Math.max(hiC[0],hiC[1],hiC[2])+1)), ex=[0,1,2].map(k=>{ const e=[0,0,0]; e[k]=1; return e; });
+  const L=Math.max(3,Math.ceil(Math.max(hiC[0],hiC[1],hiC[2])+1)), LA=GDM?[0,1,2].map(k=>Math.max(3,Math.ceil(hiC[k]+0.5))):[L,L,L], ex=[0,1,2].map(k=>{ const e=[0,0,0]; e[k]=1; return e; });
   so.c=m.V.length?m.c:pts.length||hasBox?[0,1,2].map(k=>(hiC[k]+loC[k])/2):[L/4,L/4,L/4];
   let rad=1; pts.forEach(o=>{ rad=Math.max(rad,dist3(o.p,so.c)); }); m.V.forEach(v=>{ rad=Math.max(rad,dist3(v,so.c)); });
   if(m.sphere) rad=Math.max(rad,dist3(m.sphere.c,so.c)+m.sphere.r);
   so.uf.forEach(f=>{ if(f.type==='sph'){ const s=sphOf(f,M); if(s) rad=Math.max(rad,dist3(s.c,so.c)+s.r); } else { const e=extentExt3(f,M); if(e) rad=Math.max(rad,e); } });
-  if(axes){ ex.forEach((e,k)=>{ rad=Math.max(rad,dist3(mul3(e,L+0.5),so.c),dist3(mul3(e,Math.floor(loC[k])),so.c)); }); rad=Math.max(rad,V3.len(so.c)); }
-  so.k=190/rad*so.zoom; so.rad=rad;
-  const pr=p=>{ const r=rot(p); return [300+r[0]*so.k,225-r[2]*so.k]; };
+  if(axes){ ex.forEach((e,k)=>{ rad=Math.max(rad,dist3(mul3(e,LA[k]+0.5),so.c),dist3(mul3(e,Math.floor(loC[k])),so.c)); }); rad=Math.max(rad,V3.len(so.c)); }
+  /* cỡ hình: vừa khung với mọi góc xoay quanh trục đứng (chỉ phụ thuộc góc nghiêng) */
+  if(!GDM){ so.k=190/rad*so.zoom; so.oy=225; } else { let RX=0.5, RU=0.3, RD=0.3; { const cp=Math.abs(Math.cos(so.pitch)), sp=Math.abs(Math.sin(so.pitch)), ex2=(p,r)=>{ const h=Math.hypot(p[0]-so.c[0],p[1]-so.c[1]); RX=Math.max(RX,h+(r||0)); const dz=(p[2]-so.c[2])*Math.cos(so.pitch); RU=Math.max(RU,dz+h*sp+(r||0)); RD=Math.max(RD,-dz+h*sp+(r||0)); };
+    pts.forEach(o=>ex2(o.p)); m.V.forEach(v=>ex2(v)); if(m.sphere) ex2(m.sphere.c,m.sphere.r); if(axes) ex.forEach((e,k)=>ex2(mul3(e,LA[k]+0.4)));
+    so.uf.forEach(f=>{ if(f.type==='SF3'&&!so.hide[f.id]){ const fn=sfFn3(f.e), L=Math.max(2.5,Math.min(8,rad*0.6)); /* cùng miền với lưới của mặt z = f(x, y); phần cao quá 1,5L không xét */ if(fn) for(let i=-4;i<=4;i++) for(let j=-4;j<=4;j++){ const x=L*i/4, y=L*j/4, z=fn(x,y); if(isFinite(z)) ex2([x,y,Math.max(-1.5*L,Math.min(1.5*L,z))]); } return; }
+      const s=f.type==='sph'?sphOf(f,M):null, e=s?dist3(s.c,so.c)+s.r:extentExt3(f,M); if(e){ RX=Math.max(RX,e); RU=Math.max(RU,e); RD=Math.max(RD,e); } }); }
+  const RY=(RU+RD)/2; so.k=Math.min(2.3*190/rad,Math.max(190/rad,Math.min(258/RX,190/RY)))*so.zoom; if(so.kz) so.k=so.kz; else so.oy=222+(RU-RD)/2*so.k/so.zoom*Math.min(1,so.zoom); /* đang kéo điểm: giữ nguyên tỉ lệ */ } so.rad=rad;
+  const pr=p=>{ const r=rot(p); return [300+r[0]*so.k,so.oy-r[2]*so.k]; };
   const seg=(a,b,c,ex)=>'<line class="'+c+'" x1="'+f1(a[0])+'" y1="'+f1(a[1])+'" x2="'+f1(b[0])+'" y2="'+f1(b[1])+'"'+(ex||'')+'/>';
   const poly=(P,c,ex)=>'<polygon class="'+c+'" points="'+P.map(q=>f1(q[0])+','+f1(q[1])).join(' ')+'"'+(ex||'')+'/>';
   const MS3=meshList3(M,rad), MSL=Object.keys(MS3).map(k=>MS3[k]), zb=MSL.length?zbuf3(MSL):null, occ0=makeOcc(m), uo=userOcc3(M), occ=zb||uo?(p=>occ0(p)||(zb?zb(p):false)||(uo?uo(p):false)):occ0;
@@ -259,28 +276,30 @@ function solidDraw(){
   // lưới, trục
   if(grid){ const lo=Math.min(0,Math.floor(loC[0])), lo2=Math.min(0,Math.floor(loC[1])); for(let t=lo;t<=L;t++) h+=seg(pr([t,lo2,0]),pr([t,L,0]),'grd'); for(let t=lo2;t<=L;t++) h+=seg(pr([lo,t,0]),pr([L,t,0]),'grd'); }
   if(axes){
-    const O=pr([0,0,0]);
+    const O=pr([0,0,0]), X0={pr:pr,cut:occ,f1:f1,showH:showH};
     ex.forEach((e,k)=>{
-      const tip=pr(mul3(e,L)), lo=Math.floor(loC[k]);
-      if(!zb&&!uo){ if(lo<0) h+=seg(pr(mul3(e,lo)),O,'axn');
-      h+=seg(O,tip,'axl'); }
+      const tip=pr(mul3(e,LA[k])), lo=Math.floor(loC[k]);
+      if(!zb&&!uo){ if(GDM&&showH) h+=axPart3(X0,k,lo,LA[k],true);
+      else { if(lo<0) h+=seg(pr(mul3(e,lo)),O,'axn');
+      h+=seg(O,tip,'axl'); } }
       const dx=tip[0]-O[0], dy=tip[1]-O[1], d=Math.hypot(dx,dy);
       if(d>8){ const ux=dx/d, uy=dy/d; h+='<path class="axt" d="M'+f1(tip[0])+' '+f1(tip[1])+' L'+f1(tip[0]-ux*11-uy*4)+' '+f1(tip[1]-uy*11+ux*4)+' L'+f1(tip[0]-ux*11+uy*4)+' '+f1(tip[1]-uy*11-ux*4)+' Z"/>';
         h+='<text class="axx" x="'+f1(tip[0]+ux*14)+'" y="'+f1(tip[1]+uy*14+5)+'" text-anchor="middle">'+'xyz'[k]+'</text>'; }
-      if(L<=16) for(let t=1;t<L;t++){ const q=pr(mul3(e,t)); h+='<circle class="axt" cx="'+f1(q[0])+'" cy="'+f1(q[1])+'" r="1.8"/>'; }
+      if(L<=16) for(let t=1;t<LA[k];t++){ const q=pr(mul3(e,t)); h+='<circle class="axt" cx="'+f1(q[0])+'" cy="'+f1(q[1])+'" r="1.8"/>'; }
     });
     if(!pts.some(o=>V3.len(o.p)<1e-9)) h+='<text class="axx" x="'+f1(O[0]-10)+'" y="'+f1(O[1]+16)+'" text-anchor="middle">O</text>';
   }
+  const shade=!!shade3&&!so.noShade&&$('#solidShade')&&$('#solidShade').checked; if(shade) h+=shade3(m,M,pr,f1);
   // khối ban đầu
   const P={}; pts.forEach(o=>{ P[o.id]=pr(o.p); });
   const R=m.V.map(rot), VP=m.V.map(pr);
   const vis=m.F.map(f=>{ const nrm=V3.cross(V3.sub(R[f[1]],R[f[0]]),V3.sub(R[f[2]],R[f[0]])); return nrm[1]<-1e-9; });
   if(m.sphere){ const c=pr(m.sphere.c), r=m.sphere.r*so.k, eq=Array.from({length:73},(_,i)=>{ const t=2*PI_*i/72; return add3(m.sphere.c,[m.sphere.r*Math.cos(t),m.sphere.r*Math.sin(t),0]); }), cd=rot(m.sphere.c)[1];
-    if(fill) h+='<circle class="face" cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="'+f1(r)+'"/>';
+    if(fill&&!shade) h+='<circle class="face" cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="'+f1(r)+'"/>';
     for(let i=0;i<72;i++){ const front=rot(lerp3(eq[i],eq[i+1],.5))[1]<=cd; if(front||showH) h+=seg(pr(eq[i]),pr(eq[i+1]),front?'e':'eh'); }
     h+='<circle class="e" cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="'+f1(r)+'" style="fill:none"/>'; }
   if(showH) m.E.forEach(e=>{ if(!e.smooth&&!e.f.some(i=>vis[i])) h+=seg(VP[e.a],VP[e.b],'eh'); });
-  if(fill&&m.F.length){ if(m.round){ const hull=hull2(VP); if(hull.length>2) h+=poly(hull,'face'); } else m.F.forEach((f,i)=>{ if(vis[i]) h+=poly(f.map(v=>VP[v]),'face'); }); }
+  if(fill&&!shade&&m.F.length){ if(m.round){ const hull=hull2(VP); if(hull.length>2) h+=poly(hull,'face'); } else m.F.forEach((f,i)=>{ if(vis[i]) h+=poly(f.map(v=>VP[v]),'face'); }); }
   // F-D1: mặt được tô (mặt khuất nhạt hơn); khi dùng công cụ Tô mặt thì mặt nào cũng bấm được
   if(!m.round) m.F.forEach((f,i)=>{ const key='b:'+f.join(','), c=so.paint[key]; if(c!=null) h+=poly(f.map(v=>VP[v]),'paintf',' style="fill:'+PAINT3[c%PAINT3.length]+';fill-opacity:'+(vis[i]?0.35:0.18)+'"'); });
   const fHits=so.tool==='paint'&&!m.round?m.F.map((f,i)=>({i:i,f:f,v:vis[i]})).sort((a,b)=>a.v-b.v).map(o=>poly(o.f.map(v=>VP[v]),'fhit',' data-pf="b:'+o.f.join(',')+'"')).join(''):'';
@@ -296,7 +315,7 @@ function solidDraw(){
     else if(f.type==='pyr'){ const base=ps.slice(1), Q=base.map(pr); h+=poly(Q,'uface'); base.forEach((p,i)=>{ h+=seg3s(p,base[(i+1)%base.length],'usf'); h+=seg3s(ps[0],p,'us'); }); hits+=poly(Q,'fhit',' data-o="'+f.id+'"'); base.forEach(p=>{ hits+=seg(pr(ps[0]),pr(p),'ohit',' data-o="'+f.id+'"'); }); if(so.pick===f.id){ pk+=poly(Q,'uface pk'); base.forEach(p=>{ pk+=seg(pr(ps[0]),pr(p),'us pk'); }); } }
     else { const Q=ps.map(pr); h+=poly(Q,'uface'); ps.forEach((p,i)=>{ h+=seg3(p,ps[(i+1)%ps.length],'usf'); }); hits+=poly(Q,'fhit',' data-o="'+f.id+'"'); if(so.pick===f.id) pk+=poly(Q,'uface pk'); }
   });
-  if((zb||uo)&&axes) h+=axesOver3(X3,L,loC);
+  if((zb||uo)&&axes) h+=axesOver3(X3,LA,loC);
   /* Q1 (phiên bản 118): cạnh thấy được của khối có sẵn bị khối tự dựng đứng trước che thì phần đó nét đứt; không có khối tự dựng thì vẽ như cũ */
   const eSeg=e=>uo?segParts(m.V[e.a],m.V[e.b],uo,Math.hypot(VP[e.b][0]-VP[e.a][0],VP[e.b][1]-VP[e.a][1])).map(s=>s.h&&!showH?'':seg(pr(s.a),pr(s.b),s.h?'eh':'e')).join(''):seg(VP[e.a],VP[e.b],'e');
   m.E.forEach(e=>{ if(e.smooth){ if(vis[e.f[0]]!==vis[e.f[1]]) h+=eSeg(e); } else if(e.f.some(i=>vis[i])) h+=eSeg(e); });
@@ -310,9 +329,9 @@ function solidDraw(){
   // F-D1: mặt, thiết diện tự dựng được tô
   so.uf.forEach(f=>{ const c=so.paint[f.id]; if(c==null||hid(f.id)) return; const Q=facePoly3(f,M); if(Q&&Q.length>2) h+=poly(Q.map(pr),'paintf',' style="fill:'+PAINT3[c%PAINT3.length]+';fill-opacity:.35"'); });
   h+=pk;
-  const C2=pr(so.c);
+  const C2=pr(so.c), LP=labels&&labPlace3?labPlace3(h,pts.filter(o=>!hid(o.id)),P,C2):{};
   pts.forEach(o=>{ if(hid(o.id)) return;
-    const p=P[o.id], dx=p[0]-C2[0], dy=p[1]-C2[1], d=Math.hypot(dx,dy), ox=d>1?dx/d*17:12, oy=d>1?dy/d*17:-12;
+    const p=P[o.id], dx=p[0]-C2[0], dy=p[1]-C2[1], d=Math.hypot(dx,dy), lp=LP[o.id], ox=lp?lp[0]:d>1?dx/d*17:12, oy=lp?lp[1]:d>1?dy/d*17:-12;
     h+='<circle class="v'+(o.user?' up':'')+(so.sel.indexOf(o.id)>=0||so.pick===o.id?' sel':'')+'" cx="'+f1(p[0])+'" cy="'+f1(p[1])+'" r="4.5"/>';
     const fz=so.fsz[o.id]||so.lab||15; if(labels) h+='<text'+(o.user?' class="upt"':'')+' x="'+f1(p[0]+ox)+'" y="'+f1(p[1]+oy+fz/3)+'" text-anchor="middle"'+(fz!==15?' style="font-size:'+fz+'px"':'')+'>'+esc(o.name)+'</text>';
   });
@@ -346,7 +365,7 @@ function hull2(P){ const p=P.map(q=>q.slice()).sort((a,b)=>a[0]-b[0]||a[1]-b[1])
 /* ----- mô tả đối tượng (danh sách, đối tượng đang chọn) ----- */
 function eqStr(n,d){
   const nz=n.map(Math.abs).filter(v=>v>1e-9); if(!nz.length) return 'không xác định';
-  const m=Math.min.apply(null,nz); let c=n.map(v=>v/m).concat([d/m]); if(c.find(v=>Math.abs(v)>1e-9)<0) c=c.map(v=>-v);
+  const A=n.concat([d]), g=A.every(v=>Number.isInteger(v))?A.reduce((p,q)=>gcdI(p,q),0):0, m=g||Math.min.apply(null,nz); let c=n.map(v=>v/m).concat([d/m]); /* hệ số nguyên thì giữ nguyên tối giản */ if(c.find(v=>Math.abs(v)>1e-9)<0) c=c.map(v=>-v);
   let s=''; ['x','y','z',''].forEach((t,i)=>{ const v=+c[i].toFixed(3); if(!v) return; const a=Math.abs(v), body=(t&&a===1?'':fmt(a,3))+t; s+=s?(v<0?' − ':' + ')+body:(v<0?'−':'')+body; });
   return s.replace(/([xyz])/g,'<i>$1</i>')+' = 0';
 }
@@ -358,13 +377,14 @@ function ptNote(u,M){ const ids=depsOf(u), nm=i=>M[i]?esc(M[i].name):'?', j=a=>a
   if(u.t==='int') return 'giao của '+j(ids.slice(0,2))+' và '+(ids.length===5?'('+j(ids.slice(2))+')':j(ids.slice(2)));
   if(u.t==='proj') return 'hình chiếu của '+nm(ids[0])+' trên '+(ids.length===4?'('+j(ids.slice(1))+')':j(ids.slice(1)));
   return ''; }
-function objDesc(id,M){
+function objDesc(id,M){ return noEq3(objDesc0(id,M)); }
+function objDesc0(id,M){
   const o=M[id];
   if(o) return 'Điểm <b>'+esc(o.name)+'</b>'+c3(o.p)+(o.u&&o.u.t!=='xyz'?' <span class="hint">'+ptNote(o.u,M)+'</span>':'');
   const u=so.us.find(x=>x.id===id); if(u){ if(!M[u.a]||!M[u.b]) return null; const nm=esc(M[u.a].name)+esc(M[u.b].name); const d=V3.sub(M[u.b].p,M[u.a].p);
     return u.k==='line'?'Đường thẳng <b>'+nm+'</b> <span class="hint">vectơ chỉ phương '+c3(d)+'</span>':'Đoạn <b>'+nm+'</b> = '+fe(V3.len(d)); }
   const f=so.uf.find(x=>x.id===id); if(f){ if(EXT3[f.type]) return descExt3(f,M); if(!f.ids.every(i=>M[i])) return null; const ps=f.ids.map(i=>M[i].p), j=f.ids.map(i=>esc(M[i].name)).join('');
-    if(f.type==='plane'){ const n=nrmOf(ps[0],ps[1],ps[2]); return 'Mặt phẳng <b>('+j+')</b>: '+eqStr(n,-V3.dot(n,ps[0])); }
+    if(f.type==='plane'){ const n=nrmOf(ps[0],ps[1],ps[2]); return 'Mặt phẳng <b>('+j+')</b>: '+planeEq3(n,ps[0]); }
     if(f.type==='pyr'){ const base=ps.slice(1), av=areaVec(base,base.map((_,i)=>i)), S=V3.len(av), hg=S?Math.abs(V3.dot(av,V3.sub(ps[0],base[0])))/S:0; return 'Hình chóp <b>'+esc(M[f.ids[0]].name)+'.'+f.ids.slice(1).map(i=>esc(M[i].name)).join('')+'</b>: <i>V</i> = '+fe(S*hg/3)+' ;  <i>S</i><sub>đáy</sub> = '+fe(S)+' ;  <i>h</i> = '+fe(hg); }
     if(f.type==='sph'){ const s=sphOf(f,M); if(!s) return null; const c=s.c, sg=v=>v<0?' + '+fmt(-v,2):' − '+fmt(v,2), t=(x,v)=>Math.abs(v)<1e-9?'<i>'+x+'</i>²':'(<i>'+x+'</i>'+sg(v)+')²';
       return 'Mặt cầu tâm <b>'+esc(M[f.ids[0]].name)+'</b>, <i>R</i> = '+fe(s.r)+': '+t('x',c[0])+' + '+t('y',c[1])+' + '+t('z',c[2])+' = '+fe(s.r*s.r); }
@@ -375,10 +395,13 @@ function objDesc(id,M){
   return null;
 }
 const eyeSvg=on=>'<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/>'+(on?'<circle cx="10" cy="10" r="2.4"/>':'<path d="M4 16L16 4"/>')+'</svg>';
-function solidRes(){
+/* diện tích toàn phần hình nón: πrl + πr² = (r² + rl)π, viết gọn khi cùng mẫu: (25 + 5√89)π/4 */
+function conStp3(r,l){ const a=exactForm(r*r), b=exactForm(r*l), v=PI_*r*(l+r); if(!a||!b||b.indexOf('√')<0) return fePi(v); const s=x=>x.split('/'), [p,q]=s(a), [u,w]=s(b); return (q===w?'('+p+' + '+u+')π'+(q?'/'+q:''):'('+a+' + '+b+')π')+' ≈ '+fmt(v,3); }
+function solidRes(){ return noEq3(solidRes0()); }
+function solidRes0(){
   const m=so.m, def=SOL[so.kind], d=so.d, ex=def.exact?def.exact(d):null;
   if(m.sphere) return '<span>Thể tích khối cầu <i>V</i> = <sup>4</sup>⁄<sub>3</sub>π<i>R</i>³ = <b>'+fePi(ex.V)+'</b></span><span>Diện tích mặt cầu <i>S</i> = 4π<i>R</i>² = <b>'+fePi(ex.S)+'</b></span>';
-  if(so.kind==='cone') return '<span>Đường sinh <i>l</i> = '+fe(ex.l)+' ;  thể tích <i>V</i> = <sup>1</sup>⁄<sub>3</sub>π<i>r</i>²<i>h</i> = <b>'+fePi(ex.V)+'</b></span><span><i>S</i><sub>xq</sub> = π<i>rl</i> = '+fePi(ex.Sxq)+' ;  <i>S</i><sub>tp</sub> = '+fePi(ex.Stp)+'</span>';
+  if(so.kind==='cone') return '<span>Đường sinh <i>l</i> = '+fe(ex.l)+' ;  thể tích <i>V</i> = <sup>1</sup>⁄<sub>3</sub>π<i>r</i>²<i>h</i> = <b>'+fePi(ex.V)+'</b></span><span><i>S</i><sub>xq</sub> = π<i>rl</i> = '+fePi(ex.Sxq)+' ;  <i>S</i><sub>tp</sub> = '+conStp3(d.r,ex.l)+'</span>';
   if(so.kind==='cyl') return '<span>Thể tích <i>V</i> = π<i>r</i>²<i>h</i> = <b>'+fePi(ex.V)+'</b></span><span><i>S</i><sub>xq</sub> = 2π<i>rh</i> = '+fePi(ex.Sxq)+' ;  <i>S</i><sub>tp</sub> = '+fePi(ex.Stp)+'</span>';
   if(!m.V.length) return '<span class="hint">Chưa có khối nào. Thêm điểm theo tọa độ hoặc gõ lệnh, rồi dùng công cụ để nối đoạn, dựng mặt phẳng, hình chóp.</span>';
   return '<span>Thể tích <i>V</i> = <b>'+fe(ex?ex.V:m.vol)+'</b> ;  diện tích toàn phần <i>S</i><sub>tp</sub> = <b>'+fe(m.area)+'</b></span><span>Số đỉnh: '+m.V.length+' ;  số cạnh: '+m.E.length+' ;  số mặt: '+m.F.length+'</span>';
@@ -390,7 +413,7 @@ function solidInfo(){
   const T=ST[so.tool]; $('#solidHint').textContent=T.h;
   const s=so.sel.filter(i=>M[i]), d=$('#solidDist');
   if(so.tool!=='sel'&&s.length) d.innerHTML='<span>Đã chọn: <b>'+s.map(i=>esc(M[i].name)).join(', ')+'</b>. '+(T.k?'Còn '+(T.k-s.length)+' điểm nữa.':'Bấm tiếp các điểm khác, xong thì bấm Hoàn tất.')+'</span>';
-  else d.innerHTML=so.res||'';
+  else d.innerHTML=noEq3(so.res||'');
   $('#solidDone').hidden=!(T.multi&&s.length>=T.multi);
   // danh sách
   const box=$('#solidList'); let h='', n=0;
@@ -477,7 +500,7 @@ function solidApply(tool,ids,name){
   if(tool==='int'){ if(u.length!==5&&u.length!==4) return 'Cần hai điểm của đường thẳng và ba điểm của mặt phẳng (hoặc hai điểm của đường thẳng thứ hai).'; if(u.length===5&&!noCol(P_(u.slice(2)))) return 'Ba điểm của mặt phẳng thẳng hàng.'; return addPoint('int',u,null,name); }
   if(tool==='proj'||tool==='projl'){ if(u.length!==4&&u.length!==3) return 'Cần một điểm và ba điểm của mặt phẳng (hoặc hai điểm của đường thẳng).'; if(u.length===4&&!noCol(P_(u.slice(1)))) return 'Ba điểm của mặt phẳng thẳng hàng.'; return addPoint('proj',u,null,name); }
   if(tool==='poly'){ if(u.length<3) return 'Cần ít nhất ba điểm khác nhau.'; const f={id:nid('f'),type:'poly',ids:u}; so.uf.push(f); so.pick=f.id; return ''; }
-  if(tool==='plane'||tool==='sec'){ if(u.length<3) return 'Mặt phẳng cần ba điểm.'; const q=u.slice(0,3); if(!noCol(P_(q))) return 'Ba điểm thẳng hàng nên không xác định được mặt phẳng.'; if(tool==='sec'&&!sectionOf(P_(q))) return so.m.V.length?'Mặt phẳng này không cắt khối ban đầu.':'Cần có khối ban đầu để lấy thiết diện.'; const f={id:nid('f'),type:tool,ids:q}; so.uf.push(f); so.pick=f.id; return ''; }
+  if(tool==='plane'||tool==='sec'){ if(u.length<3) return 'Mặt phẳng cần ba điểm.'; const q=u.slice(0,3); if(u.length>3&&noCol(P_(q))){ const n=nrmOf(...P_(q)); if(u.slice(3).some(i=>Math.abs(V3.dot(n,V3.sub(M[i].p,M[q[0]].p)))>1e-6*V3.len(n))) return 'Mặt phẳng chỉ cần ba điểm; các điểm đã nhập không cùng nằm trên một mặt phẳng.'; } if(!noCol(P_(q))) return 'Ba điểm thẳng hàng nên không xác định được mặt phẳng.'; if(tool==='sec'&&!sectionOf(P_(q))) return so.m.V.length?'Mặt phẳng này không cắt khối ban đầu.':'Cần có khối ban đầu để lấy thiết diện.'; const f={id:nid('f'),type:tool,ids:q}; so.uf.push(f); so.pick=f.id; return ''; }
   if(tool==='pyr'){ if(u.length<4) return 'Hình chóp cần một đỉnh và ít nhất ba điểm đáy.'; const f={id:nid('f'),type:'pyr',ids:u}; so.uf.push(f); so.pick=f.id; return ''; }
   if(tool==='sph'){ if(u.length!==2) return 'Cần tâm và một điểm trên mặt cầu.'; const f={id:nid('f'),type:'sph',ids:u}; so.uf.push(f); so.pick=f.id; return ''; }
   if(tool==='dpl'){ if(u.length!==4) return 'Cần một điểm và ba điểm của mặt phẳng.'; if(!noCol(P_(u.slice(1)))) return 'Ba điểm của mặt phẳng thẳng hàng.'; return addMeasure('dist',[u[0]],u.slice(1)); }
@@ -531,11 +554,13 @@ const SC=[
   [['TheTich','Volume'],'TheTich(S, ABCD)','Thể tích khối chóp (đỉnh, các đỉnh đáy); tứ diện: TheTich(A, B, C, D).',a=>solidApply('vol',flat3(a))],
   [['DienTich','Area'],'DienTich(A, B, C)','Diện tích tam giác, đa giác.',a=>{ const p=flat3(a); if(p.length<3) throw new Error('Cần ít nhất ba điểm.'); return addMeasure('area',p); }]
 ];
+/* lệnh nhận một số và số đối số nhiều nhất của lệnh đó */
+const NUMCMD3={MatCau:4,DiemChia:3,HinhTru:3,HinhNon:3,Quay:3,LangTru:2};
 const findCmd=w=>{ const k=unacc(w).toLowerCase(); return SC.find(c=>c[0].some(x=>x.toLowerCase()===k)); };
 function coordsOf(body){ const parts=body.indexOf(';')>=0?body.split(';'):splitArgs3(body); if(parts.length!==3) return null; const v=parts.map(t=>val(String(t).trim().replace(/(\d),(\d)/g,'$1.$2'))); return v.every(isFinite)&&v.every(x=>Math.abs(x)<=1000)?v:null; }
 function cleanName(n){ if(!n) return ''; n=n.trim().replace(/['’`]/g,PRIME); if(!/^[A-Za-z][0-9₀-₉′]*$/.test(n)) throw new Error('Tên điểm là một chữ cái, có thể kèm số hoặc dấu phẩy trên, ví dụ M, A1, A′.'); n=n[0].toUpperCase()+n.slice(1); if(usedNames().has(n.toUpperCase())) throw new Error('Tên “'+n+'” đã được dùng.'); return n; }
 function runSolid(s){
-  s=s.trim(); let name='', m;
+  s=s.trim(); so.msg=''; let name='', m;
   if(tryEq3(s)) return;
   if((m=s.match(/^\(?([A-Za-zα-ωΔ][A-Za-z0-9₀-₉'′’]{0,3})\)?\s*=\s*(.+)$/))&&/^[A-Za-zÀ-ỹ]+\s*\(/.test(m[2].trim())&&findCmd(m[2].trim().match(/^[A-Za-zÀ-ỹ]+/)[0])){ name=m[1]; s=m[2].trim(); }
   else if((m=s.match(/^([A-Za-z][0-9₀-₉'′’]*)\s*=\s*(.+)$/))){ name=m[1]; s=m[2].trim(); }
@@ -544,14 +569,17 @@ function runSolid(s){
   const C=findCmd(m[1]); if(!C) throw new Error('Không có lệnh “'+m[1]+'”. Gõ vài chữ cái đầu để xem gợi ý.');
   if(!C[3]){ const p=coordsOf(m[2]); if(!p) throw new Error('Cú pháp: Diem(x, y, z).'); const n=cleanName(name)||solidName(); so.up.push({id:nid('u'),name:n,t:'xyz',p:p}); so.pick='u'+so.uid; so.res='<span>Đã thêm điểm <b>'+esc(n)+'</b>'+c3(p)+'.</span>'; return; }
   if(C.raw){ const e=C[3](m[2],name); if(e) throw new Error(e); return; }
-  const args=splitArgs3(m[2]).map(argOf3); const e=C[3](args,OBJCMD3.indexOf(C[0][0])>=0?objNameOk3(name):cleanName(name)); if(e) throw new Error(e);
+  const args=splitArgs3(m[2]).map(argOf3), key=C[0][0];
+  /* số đứng trong danh sách điểm, hoặc thừa đối số, là lỗi: báo cú pháp chứ không bỏ qua */
+  if(!NUMCMD3[key]&&args.some(x=>x.num!=null)||NUMCMD3[key]&&(args.length>NUMCMD3[key]||args.filter(x=>x.num!=null).length>1)) throw new Error('Cú pháp: '+C[1]+'. Viết số thập phân thì ngăn các đối số bằng dấu chấm phẩy, ví dụ MatCau(A; 2,5).');
+  const e=C[3](args,OBJCMD3.indexOf(C[0][0])>=0?objNameOk3(name):cleanName(name)); if(e) throw new Error(e);
 }
 function solidSuggest(){ const inp=$('#solidCmd'), s=inp.value, box=$('#solidSug'), full=s.match(/(?:^|=\s*)([A-Za-z]+)\s*\(/), mm=s.match(/(?:^|=\s*)([A-Za-z]+)$/);
   if(full){ const C=findCmd(full[1]); box.innerHTML=''; if(C) smsg(C[1]+' — '+C[2]); return; }
   if(!mm){ box.innerHTML=''; return; } const q=mm[1].toLowerCase(), L=SC.filter(c=>c[0].some(x=>x.toLowerCase().indexOf(q)===0)).slice(0,8);
   box.innerHTML=L.map(c=>{ const k=c[0].find(x=>x.toLowerCase().indexOf(q)===0); return '<button type="button" data-sc="'+k+'" title="'+esc(c[2])+'">'+esc(c[1].replace(/^[A-Za-z]+/,k))+'</button>'; }).join(''); }
 function smsg(s,bad){ const el=$('#solidMsg'); el.textContent=s||''; el.style.color=bad?'var(--bad,#c0392b)':''; }
-function solidRun(){ const inp=$('#solidCmd'), s=inp.value.trim(); if(!s) return; const n0=so.undo.length; solidSnap(); try{ runSolid(s); inp.value=''; $('#solidSug').innerHTML=''; const M=solidPts().map, t=so.pick?objDesc(so.pick,M):''; smsg(t?'Đã dựng: '+t.replace(/<[^>]+>/g,''):'Đã thực hiện.'); refresh3(); }catch(e){ so.undo.length=n0; smsg(e.message,true); } }
+function solidRun(){ const inp=$('#solidCmd'), s=inp.value.trim(); if(!s) return; const n0=so.undo.length; solidSnap(); try{ runSolid(s); inp.value=''; $('#solidSug').innerHTML=''; const M=solidPts().map, t=so.pick?objDesc(so.pick,M):''; smsg(so.msg?so.msg:t?'Đã dựng: '+t.replace(/<[^>]+>/g,''):'Đã thực hiện.'); refresh3(); }catch(e){ so.undo.length=n0; smsg(e.message,true); } }
 
 /* ----- trạng thái: hoàn tác, lưu ----- */
 const SKEY='toanpad.solid';
@@ -562,15 +590,17 @@ function solidLoad(j){ const d=JSON.parse(j); if(!d||!SOL[d.kind]) return false;
 const save3=()=>{ clearTimeout(refresh3.t); refresh3.t=0; try{ localStorage.setItem(SKEY,ser3()); }catch(e){} };
 function refresh3(){ solidInfo(); solidDraw(); netDraw3(); if(window.TPDE) TPDE.changed('solid'); if(typeof solidLab3==='function') solidLab3(); clearTimeout(refresh3.t); refresh3.t=setTimeout(save3,400); }
 window.addEventListener('pagehide',()=>{ if(refresh3.t) save3(); });
+const dimVal3=s=>{ const t=String(s).trim().replace(',','.'); return t?(/^[+-]?[\d.]+$/.test(t)?+t:val(t)):NaN; };
+function dimErr3(){ const bad=$$('#solidDims [aria-invalid="true"]'); let p=$('#solidDimErr'); if(!p){ p=document.createElement('p'); p.id='solidDimErr'; p.className='hint'; p.setAttribute('role','alert'); p.style.color='var(--bad,#c0392b)'; p.style.gridColumn='1 / -1'; } $('#solidDims').appendChild(p); p.hidden=!bad.length; p.textContent=bad.length?'Kích thước phải là số dương (không quá 1 000 000). Hình đang giữ kích thước hợp lệ gần nhất.':''; }
 function renderDims(){
   const sel=$('#solidKind'); if(!sel.options.length) sel.innerHTML=Object.keys(SOL).map(k=>'<option value="'+k+'">'+esc(SOL[k].t)+'</option>').join(''); sel.value=so.kind;
   const box=$('#solidDims'); box.innerHTML='';
   SOL[so.kind].dims.forEach(dm=>{
     if(!(so.d[dm[0]]>0)) so.d[dm[0]]=dm[2];
     const l=document.createElement('label'); l.className='lab'; l.htmlFor='sd_'+dm[0]; l.textContent=dm[1]+' =';
-    const i=document.createElement('input'); i.type='number'; i.className='num'; i.id='sd_'+dm[0]; i.value=so.d[dm[0]]; i.min='0.1'; i.step='0.5';
+    const i=document.createElement('input'); i.type=GDM?'text':'number'; if(GDM) i.inputMode='decimal'; i.className='num'; i.id='sd_'+dm[0]; i.value=GDM?String(so.d[dm[0]]).replace('.',','):so.d[dm[0]]; i.min='0.1'; i.step='0.5';
     i.addEventListener('focus',solidSnap);
-    i.addEventListener('input',()=>{ const v=parseFloat(i.value); if(v>0){ so.d[dm[0]]=v; solidModel(); refresh3(); } });
+    i.addEventListener('input',()=>{ const v=dimVal3(i.value), ok=v>0&&v<=1e6; i.setAttribute('aria-invalid',String(!ok)); dimErr3(); if(ok){ so.d[dm[0]]=v; solidModel(); refresh3(); } });
     box.appendChild(l); box.appendChild(i);
   });
 }
@@ -585,10 +615,10 @@ function solidSet(kind){
   svg.addEventListener('pointerdown',e=>{ const t=e.target&&e.target.dataset?e.target.dataset:{}; drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,hit:t.i,obj:t.o,pf:t.pf,ed:t.e};
     const u=t.i&&so.tool==='sel'?so.up.find(q=>q.id===t.i&&q.t==='xyz'):null; if(u){ drag.mv=u; drag.p0=u.p.slice(); drag.snap=ser3(); }
     try{ svg.setPointerCapture(e.pointerId); }catch(_){} });
-  svg.addEventListener('pointermove',e=>{ if(!drag) return;
-    if(drag.mv){ if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<=4&&!drag.moving) return; drag.moving=true; draft3(); const r=svg.getBoundingClientRect(), sc=600/r.width; drag.mv.p=dragPoint3(drag.p0,(e.clientX-drag.x0)*sc,(e.clientY-drag.y0)*sc,e.shiftKey); $('#solidDist').innerHTML='<span>Điểm <b>'+esc(drag.mv.name)+'</b>'+c3(drag.mv.p)+'</span>'; solidDraw(); netDraw3(); return; }
+  svg.addEventListener('pointermove',e=>{ if(!drag) return; so.kz=GDM&&drag.moving?so.k:0;
+    if(drag.mv){ if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<=4&&!drag.moving) return; drag.moving=true; draft3(); const r=svg.getBoundingClientRect(), sc=GDM?Math.max(600/r.width,450/r.height):600/r.width; drag.mv.p=dragPoint3(drag.p0,(e.clientX-drag.x0)*sc,(e.clientY-drag.y0)*sc,e.shiftKey); $('#solidDist').innerHTML='<span>Điểm <b>'+esc(drag.mv.name)+'</b>'+c3(drag.mv.p)+'</span>'; solidDraw(); netDraw3(); return; }
     so.yaw+=(e.clientX-drag.x)*0.01; so.pitch=Math.max(-PI_/2,Math.min(PI_/2,so.pitch+(e.clientY-drag.y)*0.01)); drag.x=e.clientX; drag.y=e.clientY; $('#solidView').value='std'; draft3(); solidDraw(); });
-  svg.addEventListener('pointerup',e=>{ if(!drag) return; if(drag.moving){ const sn=drag.snap; drag=null; if(so.undo[so.undo.length-1]!==sn){ so.undo.push(sn); so.redo=[]; } refresh3(); return; } const moved=Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>6, hit=drag.hit, obj=drag.obj, pf=drag.pf, ed=drag.ed; drag=null;
+  svg.addEventListener('pointercancel',()=>{ so.kz=0; }); svg.addEventListener('pointerup',e=>{ so.kz=0; if(!drag) return; if(drag.moving){ const sn=drag.snap; drag=null; if(so.undo[so.undo.length-1]!==sn){ so.undo.push(sn); so.redo=[]; } refresh3(); return; } const moved=Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>6, hit=drag.hit, obj=drag.obj, pf=drag.pf, ed=drag.ed; drag=null;
     if(moved) return;
     if(so.tool==='paint'&&(pf||obj!==undefined)){ paintToggle3(pf||obj); return; }
     if((so.tool==='mid'||so.tool==='div')&&ed&&hit===undefined){ so.sel=ed.split(','); solidFinish(); refresh3(); return; }

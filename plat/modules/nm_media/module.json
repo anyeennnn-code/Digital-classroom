@@ -19,7 +19,8 @@
         "tests/t_notemath.js",
         "tests/t_notemath_gd6.js",
         "tests/t_notemath_gd7.js",
-        "tests/t_pdfjs.js"
+        "tests/t_pdfjs.js",
+        "tests/t_notemath_loi.js"
     ],
     "kem": [
         "pdfjs"

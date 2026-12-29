@@ -65,11 +65,11 @@ if(T.gauge&&N){ T.gauge.spec='0 – 250 kPa, vạch chia 5 kPa'; T.gauge.ownShad
 /* ---- lực kế lò xo (bàn Tĩnh học): ống kim loại có vạch 0,1 N (TT39 Vật lí mục 11: lực kế 5 N, ĐCNN 0,1 N), con trỏ đỏ, móc ---- */
 const L=P.lever;
 if(T.sbal&&L){ T.sbal.spec='GHĐ 5 N, ĐCNN 0,1 N'; T.sbal.draw=function(c,o,s){ const lv=s&&L.one(s,'tinh','lever'); if(lv&&o.p.hole!=null&&!o.icon){ const q=L.holeW(s,lv,o.p.hole); c.strokeStyle='#3A3F45'; c.lineWidth=1.2; c.beginPath(); c.moveTo(0,48); c.lineTo(q[0]-o.x,q[1]-o.y); c.stroke(); }
-  const F=o.p.F||0, v=window.MEAS&&s&&!o.icon?L.LK(s,F,'lv'+L.solve(s).F.findIndex(f=>f.o===o)).v:F;
+  const F=o.p.F||0, v=window.MEAS&&s&&!o.icon?L.LK(s,F,'lv'+(L.solve(s)||{F:[]}).F.findIndex(f=>f.o===o)).v:F;
   A.metal(c,-12,-50,24,92,true); c.fillStyle='#F4F1E6'; c.fillRect(-7,-44,14,80); c.strokeStyle='#2A2E33'; c.lineWidth=0.5;
   for(let i=0;i<=100;i++){ const y=-40+i*0.72; if(i%2) continue; c.beginPath(); c.moveTo(-7,y); c.lineTo(i%20===0?0:i%10===0?-2:-4,y); c.stroke(); if(i%20===0&&!o.icon) txt(c,String(i/20),4,y,{s:5,w:600,a:'left'}); }
   c.fillStyle='#B3261E'; c.fillRect(-9,-40+Math.min(76,(v||0)*14.4)-1,18,2.2); A.metal(c,-2,42,4,8,true); c.strokeStyle='#3A3F45'; c.lineWidth=1.4; c.beginPath(); c.arc(0,52,3.5,PI*1.2,PI*2.9); c.stroke(); A.metal(c,-3,-58,6,8,true); };
-  T.sbal.zoom={kind:'vscale',value(s,o){ const F=o.p.F||0, v=window.MEAS?L.LK(s,F,'lv'+L.solve(s).F.findIndex(f=>f.o===o)).v:F; return {v:v||0,lo:0,hi:5,div:0.1,unit:'N',maj:10,mid:5,ldec:0,dir:1,pointer:true,span:9,par:0.9}; }}; }
+  T.sbal.zoom={kind:'vscale',value(s,o){ const F=o.p.F||0, v=window.MEAS?L.LK(s,F,'lv'+(L.solve(s)||{F:[]}).F.findIndex(f=>f.o===o)).v:F; return {v:v||0,lo:0,hi:5,div:0.1,unit:'N',maj:10,mid:5,ldec:0,dir:1,pointer:true,span:9,par:0.9}; }}; }
 /* ---- bàn Phòng thực hành: dụng cụ đo dùng màn LCD 7 đoạn, thêm ô Cận cảnh ---- */
 const PT=window.PTN;
 if(PT){ const thermZ={kind:'vscale',value(s,o){ if(o.p.tool==='dig') return null; const r=PT.read(s,o), sp=PT.spec(o); return {v:r.v==null?sp.range[0]:r.v,lo:sp.range[0],hi:sp.range[1],div:sp.div,unit:'°C',maj:sp.div<1?10:10,mid:5,ldec:0,dir:-1,fill:'rgba(212,42,42,.85)',edge:'#8E1B1B',span:8,par:0.8}; }};

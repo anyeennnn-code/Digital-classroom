@@ -7,7 +7,7 @@ const G=window.GOPY_LOGIC;
 /* chữ của module: bản dịch riêng window.GOPY_EN (en.js) trước, không có thì I18N chung; hộp, nút, lời mời đều data-noi18n nên không bị dịch hai lần */
 const T=(s,v)=>{ let r=s; if(window.I18N&&I18N.lang()==='en'){ const L=window.GOPY_EN||{}; r=L[s]!=null?L[s]:I18N.t(s); }
   return v?String(r).replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m):r; };
-const NAMES={notemath:'NoteMath','soan-de':'Soạn đề','mo-phong':'Mô phỏng','phan-tu':'Cấu trúc phân tử','thi-nghiem':'Thí nghiệm ảo',stem:'Thí nghiệm STEM',toan:'ToánPad',video:'Video, bài mẫu','may-tinh':'Giả lập máy tính',khac:'Chung / Khác'};
+const NAMES={notemath:'NoteMath','soan-de':'Soạn đề','mo-phong':'Mô phỏng','phan-tu':'Cấu trúc phân tử','thi-nghiem':'Thí nghiệm ảo',stem:'Thí nghiệm STEM',toan:'ToánPad',video:'Video bài giảng','may-tinh':'Giả lập máy tính',khac:'Chung / Khác'};
 const ROLE_L={gv:'Giáo viên',hs:'Học sinh'};
 const TYPE_L={loi:'Báo lỗi','de-xuat':'Đề xuất tính năng','noi-dung':'Nội dung chưa đúng',khen:'Khen ngợi'};
 const STAR_L=['','Rất chưa hài lòng','Chưa hài lòng','Bình thường','Hài lòng','Rất hài lòng'];
@@ -62,7 +62,7 @@ const errLine=(e,id)=>e?'<p class="fb-err" id="'+id+'">'+esc(T(MSG[e.f==='grade'
 const gradeName=g=>g==='khac'?T('Khác'):g==='thcs'?T('THCS'):g==='thpt'?T('THPT'):T('Lớp {n}',{n:g});
 const starStr=n=>n?'★'.repeat(n)+'☆'.repeat(5-n):'';
 
-function itemOpen(it,i){ const used=S.draft.items.filter((x,j)=>j!==i).map(x=>x.view), opts=G.VIEWS.filter(v=>used.indexOf(v)<0);
+function itemOpen(it,i){ const used=S.draft.items.filter((x,j)=>j!==i).map(x=>x.view), opts=G.VIEWS.filter(v=>used.indexOf(v)<0&&(v==='khac'||document.getElementById('v-'+v)));
   const eV=errOf('view',i), eS=errOf('stars',i), eT=errOf('type',i), eX=errOf('text',i), id='fbI'+i;
   let h='<section class="fb-item open" data-i="'+i+'"><div class="fb-ih"><b>'+esc(T('Mục {n}',{n:i+1}))+'</b>';
   if(S.draft.items.length>1) h+='<button type="button" class="fb-x" data-del="'+i+'" aria-label="'+esc(T('Xóa mục {name}',{name:it.view?T(NAMES[it.view]):(i+1)}))+'">✕</button>';
@@ -239,6 +239,7 @@ function watchEmu(){ document.addEventListener('load',e=>{ try{ hideEmuFb(e.targ
 
 /* ----- khởi động ----- */
 function start(){ dlg=$('#fbDlg'); mountButton(); watchEmu(); if(!dlg) return;
+  if(window.GX) GX.auto('#fbDlg'); /* giao diện mới: ô chọn kiểu mới */
   dlg.addEventListener('click',PHS.guard('gopy',onClick,'hộp góp ý')); dlg.addEventListener('change',PHS.guard('gopy',onChange,'hộp góp ý'));
   dlg.addEventListener('input',PHS.guard('gopy',onInput,'hộp góp ý')); dlg.addEventListener('keydown',PHS.guard('gopy',onKey,'hộp góp ý'));
   dlg.addEventListener('mouseover',PHS.guard('gopy',onHover,'hộp góp ý')); dlg.addEventListener('mouseout',PHS.guard('gopy',onOut,'hộp góp ý'));

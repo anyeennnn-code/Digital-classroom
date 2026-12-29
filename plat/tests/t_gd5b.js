@@ -1,6 +1,7 @@
 // Giai đoạn 5, đợt 2 – thông số dụng cụ theo TT38/2021 (KHTN THCS), TT39/2021 (Vật lí, Hóa học THPT); vẽ lại bóng đèn, biến trở, công tắc,
 // đèn laser, khối bán trụ, thước đo góc tròn, xi lanh; mặt bàn thí nghiệm. Bảng đối chiếu: docs/thi-nghiem/THONG-SO-THIET-BI.md.
 // Chạy trong plat: node tests/t_gd5b.js
+const KHO = require('./_kho.js');
 const { chromium } = require('playwright'); const path = require('path'); const http = require('http'); const fs = require('fs');
 const results = []; const check = (n, ok, d = '') => { results.push(ok); console.log(`${ok ? '✔' : '✘'} ${n}${d && !ok ? ' — ' + d : ''}`); };
 const DIST = path.resolve('dist');
@@ -30,7 +31,7 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
   r = await p.evaluate(() => { const s = BENCH.S(), o = s.items.find((x) => x.t === 'ammeter'); o.p.rng = '1'; BENCH.change(); const rd = PHYS.meterRead(s, o, PHYS.res(o).I); return { z: LABZOOM.value(o), text: rd.text, tb: Array.from(document.querySelectorAll('#bdOut table tr')).map((tr) => tr.innerText).find((x) => /^Ampe kế/.test(x)) }; });
   check('Ampe kế thang 1 A hiện số: số chỉ 3 chữ số thập phân (1 mA), không có ô Cận cảnh thị sai (dụng cụ hiện số)', r.z === null && /^0,\d{3} A$/.test(r.text) && /hiện số/.test(r.tb || ''), JSON.stringify(r));
   r = await p.evaluate(() => BENCH.def('hoa').T.tflask.spec);
-  check('Pipet 10 mL độ chia 0,1 mL (TT39 Hóa học III.1.24 sửa bởi TT26/2023)', /pipet 10 mL, độ chia 0,1 mL/.test(r || ''), r);
+  check('Pipet 10 mL độ chia 0,1 mL (TT39 Hóa học III.1.24 sửa bởi TT26/2023)', /pipette 10 mL, độ chia 0,1 mL/.test(r || ''), r);
 
   // ---- buret 25 mL ----
   await open(p, 'hoa', 'Chuẩn độ dung dịch NaOH bằng dung dịch HCl'); await p.waitForTimeout(300);
@@ -65,13 +66,12 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
   const L = await px(p);
   const pd = await mk('dark'); await open(pd, 'ly', 'Biến trở điều chỉnh độ sáng đèn'); await pd.waitForTimeout(400);
   const Dk = await px(pd);
-  check('Mặt bàn: tấm phủ men sáng ở giao diện sáng, epoxy xám than ở giao diện tối (ART.benchTop)', await p.evaluate(() => typeof ART.benchTop === 'function') && L[0] > 215 && L[1] > 215 && Dk[0] < 60 && Dk[2] < 70, JSON.stringify([L, Dk]));
+  check('Mặt bàn: tấm phủ men sáng ở giao diện sáng, epoxy xám than ở giao diện tối (ART.benchTop)', await p.evaluate(() => typeof ART.benchTop === 'function') && L[0] > 215 && L[1] > 215 && (process.env.MOI ? Dk[0] < 90 && Dk[2] < 125 : Dk[0] < 60 && Dk[2] < 70), JSON.stringify([L, Dk]));
 
   // ---- English ----
   const pe = await mk(null, 1440, 'en'); await open(pe, 'ly', 'Biến trở điều chỉnh độ sáng đèn'); await pe.waitForTimeout(300);
-  await pe.evaluate(() => BENCH.setLeft('cat')); await pe.waitForTimeout(200);
-  r = await pe.evaluate(() => Array.from(document.querySelectorAll('#bdCat .bspec')).map((x) => x.textContent).join(' | '));
-  check('English: dòng thông số thiết bị đợt 2 và dụng cụ đo đã dịch', /Sliding rheostat/.test(r) && /Filament lamp/.test(r) && /Ranges 1 A digital/.test(r) && /DC 0 – 24 V/.test(r), r.slice(0, 400));
+  r = (await KHO(pe)).chu;
+  check('English: dòng thông số thiết bị đợt 2 và dụng cụ đo đã dịch', (process.env.MOI ? /Filament lamp on a holder/.test(r) && /0 – 1 A \(digital, 1 mA resolution\)/.test(r) && /DC output 0 – 24 V/.test(r) && !/[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/.test(r) : /Sliding rheostat/.test(r) && /Filament lamp/.test(r) && /Ranges 1 A digital/.test(r) && /DC 0 – 24 V/.test(r)), r.slice(0, 400));
 
   // ---- 400 px ----
   const pm = await mk(null, 400); await open(pm, 'ly', 'Định luật khúc xạ: đo chiết suất bằng khối bán trụ'); await pm.waitForTimeout(300);

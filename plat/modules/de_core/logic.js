@@ -34,12 +34,42 @@ function blankOptions(n){ const r=[]; for(let i=0;i<(n||4);i++) r.push({ id:uid(
 function question(qtype,stem,opts){ const q={ id:uid('q'), kind:'question', qtype:qtype||'essay', stem:norm(stem||[]), figures:[], tables:[], options:[], optionLayout:'auto', answer:'', solution:[], points:null };
   if(q.qtype==='mc'||q.qtype==='tf'){ q.options=blankOptions(4); (opts||[]).slice(0,4).forEach((c,i)=>{ q.options[i].content=norm(c); }); }
   if(q.qtype==='essay') delete q.answer; return q; }
-/** Đổi loại câu, giữ nội dung phương án nếu chuyển giữa mc và tf. */
-function setQtype(q,t){ if(QTYPES.indexOf(t)<0) return q; q.qtype=t;
-  if(t==='mc'||t==='tf'){ const old=q.options||[]; q.options=blankOptions(4).map((o,i)=>old[i]?Object.assign(o,{id:old[i].id,content:old[i].content,correct:null}):o); }
+/** Đổi loại câu, giữ nội dung phương án nếu chuyển giữa mc và tf. Đổi sang loại không có phương án thì cất phương án (kèm đáp án) vào q.optKeep, đáp số vào
+   q.ansKeep; đổi lại thì lấy ra dùng tiếp. Hai trường này chỉ nằm trong đề trên máy: bản học sinh và tệp .phsde không có. */
+function setQtype(q,t){ if(QTYPES.indexOf(t)<0) return q; const cu=q.qtype, old=q.options||[], co=a=>(a||[]).some(o=>ilen(o.content)); q.qtype=t;
+  if((cu==='mc'||cu==='tf')&&t!=='mc'&&t!=='tf'&&co(old)) q.optKeep={qtype:cu,options:old}; if(cu==='sa'&&t!=='sa'&&String(q.answer||'').trim()) q.ansKeep=q.answer;
+  if(t==='mc'||t==='tf'){ if(old.length) q.options=blankOptions(4).map((o,i)=>old[i]?Object.assign(o,{id:old[i].id,content:old[i].content,correct:null}):o);
+    else if(q.optKeep){ const k=q.optKeep; q.options=blankOptions(4).map((o,i)=>k.options[i]?Object.assign(o,{content:k.options[i].content,correct:k.qtype===t&&k.options[i].correct!=null?k.options[i].correct:null}):o); }
+    else q.options=blankOptions(4); delete q.optKeep; }
   else q.options=[];
-  if(t==='sa'){ if(typeof q.answer!=='string') q.answer=''; } else if(t==='essay') delete q.answer; else q.answer=q.answer||'';
+  if(t==='sa'){ if(q.ansKeep&&!String(cu==='sa'?q.answer:'').trim()) q.answer=q.ansKeep; else if(typeof q.answer!=='string'||cu!=='sa') q.answer=cu==='sa'?q.answer||'':''; delete q.ansKeep; } else if(t==='essay') delete q.answer; else q.answer='';
   return q; }
+/** Bỏ phần cất tạm của câu (khi lưu ra tệp, làm bản học sinh). */
+function dropKeep(doc){ (doc.blocks||[]).forEach(b=>{ delete b.optKeep; delete b.ansKeep; }); return doc; }
+
+/* ---------- thêm, xóa, đổi chỗ câu (F-A1) ---------- */
+const trong=b=>b.kind==='paragraph'&&!plain(b.content).trim();
+/** Chuyển khối lên (dir −1) hoặc xuống (1) một khối, bỏ qua đoạn trống; qua được cả tiêu đề phần. Trả về true nếu có đổi. */
+function moveBlock(doc,id,dir){ const B=doc.blocks, i=B.findIndex(b=>b.id===id); if(i<0) return false; let j=i+dir; while(B[j]&&trong(B[j])) j+=dir; if(!B[j]) return false; const x=B.splice(i,1)[0]; B.splice(j,0,x); return true; }
+/** Đặt khối id ngay trước khối beforeId (null: cuối đề). */
+function moveBefore(doc,id,beforeId){ const B=doc.blocks, i=B.findIndex(b=>b.id===id); if(i<0||id===beforeId) return false; const x=B.splice(i,1)[0]; let j=beforeId?B.findIndex(b=>b.id===beforeId):B.length; if(j<0) j=B.length; B.splice(j,0,x); return j!==i; }
+/** Bản sao của câu, mọi id mới (ảnh dùng chung). */
+function cloneQuestion(q){ const c=clone(q); c.id=uid('q'); (c.options||[]).forEach(o=>{ o.id=uid('o'); }); (c.figures||[]).forEach(f=>{ f.id=uid('fg'); }); (c.tables||[]).forEach(t=>{ t.id=uid('tb'); }); (c.solution||[]).forEach(p=>{ p.id=uid('b'); if(p.figure) p.figure.id=uid('fg'); }); delete c.optKeep; delete c.ansKeep; return c; }
+function insertAfter(doc,id,blk){ const i=doc.blocks.findIndex(b=>b.id===id); doc.blocks.splice(i<0?doc.blocks.length:i+1,0,blk); return blk; }
+function deleteBlock(doc,id){ const i=doc.blocks.findIndex(b=>b.id===id); if(i<0) return false; doc.blocks.splice(i,1); if(!doc.blocks.length) doc.blocks.push(para([])); return true; }
+/** Loại câu của phần chứa khối thứ i (theo tiêu đề phần gần nhất phía trên): 'tf' | 'essay' | 'sa' | 'mc' | null. */
+function partOf(doc,i){ for(let k=i;k>=0;k--) if(doc.blocks[k]&&doc.blocks[k].kind==='part') return L.partKind?L.partKind(plain(doc.blocks[k].content)):null; return null; }
+/** Câu hỏi → các khối rời, không bỏ phần nào: đề bài, bảng, hình, phương án, dòng "Đáp án: …", lời giải (cả hình). */
+function questionToParas(q){ const out=[para(q.stem)], ds=(q.options||[]).map(o=>o.correct), T=s=>({t:'text',s:s,b:false,i:false,u:false});
+  (q.tables||[]).forEach(t=>out.push({id:uid('b'),kind:'table',table:t})); (q.figures||[]).forEach(f=>out.push({id:uid('b'),kind:'figure',figure:f}));
+  (q.options||[]).forEach((o,i)=>{ if(plain(o.content).trim()) out.push(para([T(q.qtype==='tf'?'abcd'[i]+') ':'ABCD'[i]+'. ')].concat(o.content))); });
+  if(q.qtype==='mc'&&ds.indexOf(true)>=0) out.push(para(txt('Đáp án: '+'ABCD'[ds.indexOf(true)]))); if(q.qtype==='tf'&&ds.some(x=>x!=null)) out.push(para(txt('Đáp án: '+ds.map((x,i)=>'abcd'[i]+') '+(x===true?'Đ':x===false?'S':'—')).join(' '))));
+  if(q.qtype==='sa'&&q.answer) out.push(para(txt('Đáp án: '+q.answer)));
+  let dau=true; (q.solution||[]).forEach(p=>{ if(p.kind==='figure') return out.push({id:uid('b'),kind:'figure',figure:p.figure}); out.push(para(dau?[T('Lời giải: ')].concat(p.content||[]):p.content)); dau=false; }); return out; }
+/** Đề → các dòng chữ thuần (chép cả đề): câu có số, phương án có nhãn, công thức trong $…$. */
+function docToLines(doc){ const num=numberQuestions(doc.blocks,doc.numbering), lb=(doc.numbering&&doc.numbering.label)||'Câu', out=[], P=c=>{ let cur=[]; (c||[]).forEach(x=>{ if(x.t==='br'){ out.push(cur); cur=[]; } else cur.push(x); }); out.push(cur); };
+  doc.blocks.forEach(b=>{ if(b.kind==='table') return out.push({table:b.table}); if(b.kind==='paragraph'||b.kind==='part') return P(b.content); if(b.kind!=='question') return;
+    const ps=questionToParas(b); ps[0].content=[{t:'text',s:lb+' '+num.get(b.id)+'. ',b:true,i:false,u:false}].concat(ps[0].content); ps.forEach(p=>{ if(p.kind==='table') out.push({table:p.table}); else if(p.kind==='paragraph') P(p.content); }); }); return out.map(l=>l.table?l:norm(l)); }
 
 /** F-A1: số thứ tự câu tính ra. Trả về Map id → k. */
 function numberQuestions(blocks,numbering){ const m=new Map(); let k=0; const restart=!numbering||numbering.restartEachPart!==false;
@@ -85,7 +115,7 @@ function fixTable(t){ t=t||{}; let rows=Array.isArray(t.rows)&&t.rows.length?t.r
   return { id:t.id||uid('tb'), rows:rows, header:t.header!==false, align:al, border:t.border!==false }; }
 /** F-A8: bản học sinh – bản sao không còn đáp án, đáp số, lời giải, ghi chú giáo viên. Không đụng đề gốc. */
 function studentCopy(doc){ const d=clone(doc); const walk=bs=>(bs||[]).forEach(b=>{ if(b.kind==='question'){ (b.options||[]).forEach(o=>{ o.correct=null; }); if(b.answer!==undefined) b.answer=''; b.solution=[]; delete b.note; } delete b.teacherNote; });
-  walk(d.blocks); delete d.teacherNote; return gcAssets(d); }
+  walk(d.blocks); dropKeep(d); delete d.teacherNote; return gcAssets(d); }
 /** F-A3: bảng "Kiểm tra đề". Trả về [{id, k, msg}] theo thứ tự câu. */
 function checkExam(doc){ const num=numberQuestions(doc.blocks,doc.numbering), out=[]; let partNo=0;
   doc.blocks.forEach(b=>{ if(b.kind==='part') partNo++; if(b.kind!=='question') return; const k=num.get(b.id), at={id:b.id,k:k,part:partNo};
@@ -155,6 +185,8 @@ function parseTSV(text){ const s=String(text||'').replace(/\r\n?/g,'\n'), rows=[
   while(rows.length&&rows[rows.length-1].every(x=>!x.trim())) rows.pop(); return rows; }
 /** Có phải vùng ô (≥ 2 hàng, hàng nào cũng có Tab) không. */
 function isTSV(text){ const raw=String(text||'').replace(/\r\n?/g,'\n').replace(/\n+$/,''); if(raw.indexOf('\t')<0||raw.indexOf('\n')<0) return false;
+  /* "A. 1 [Tab] B. 2" là phương án ngăn bằng Tab, "Câu 1. … [Tab] …" là đề: không phải bảng */
+  if(/^\s*(\*?A\s*[.)]|\*?a\s*\)|câu\s*\d+\s*[.:)(])/i.test(raw)&&/^\s*(\*?[Aa]\s*[.)]\s*\S|câu)/i.test(raw)) return false;
   const rows=parseTSV(raw); return rows.length>=2&&rows.every(r=>r.length>=2); }
 const cellInl=s=>norm(L.parseInline?L.parseInline(String(s).replace(/[\n\t]+/g,' ').trim()):[{t:'text',s:String(s).trim()}]);
 /** Vùng ô → Table (null nếu không phải vùng ô). Dòng thiếu ô được bù ô trống. */
@@ -184,11 +216,38 @@ function insertTable(doc,sel,t){ const B=sel&&sel.blockId?doc.blocks.find(b=>b.i
   else { at=doc.blocks.length; doc.blocks.push(blk); }
   const k=doc.blocks.indexOf(blk), nx=doc.blocks[k+1]; if(!nx||nx.kind!=='paragraph') doc.blocks.splice(k+1,0,para([]));
   return {table:t,blockId:blk.id}; }
-Object.assign(L,{ ALIGNS:ALIGNS, TMAXR:TMAXR, TMAXC:TMAXC, newTable:newTable, parseTSV:parseTSV, isTSV:isTSV, tableFromTSV:tableFromTSV, fillTable:fillTable, addRow:addRow, addCol:addCol, delRow:delRow, delCol:delCol,
+/**
+ * Dán nhiều dòng vào ô (b, f) đang có con trỏ. left, right: chữ trước, sau con trỏ của ô (vùng đang chọn đã bỏ). Trả về {b, f, off} – chỗ đặt con trỏ sau khi dán.
+ *  - Lời giải, đầu đề, ô bảng: mọi dòng vào chính ô đó.
+ *  - Đề bài, phương án: dòng đầu nối vào chữ đang có, các dòng sau nhận dạng tiếp vào câu này (A. B. C. D., Đáp án, Lời giải, câu mới).
+ *  - Đoạn trống ngay sau một câu mà chữ dán bắt đầu bằng A. / a) / Đáp án / Lời giải: ghép vào câu đó. Đoạn đang có chữ: nối hai đầu.
+ */
+function pasteLines(doc,b,f,left,right,lines){ const PL=x=>L.lineInl(x), flat=()=>{ const o=[]; lines.forEach(x=>{ if(x&&x.table) x.table.rows.forEach(r=>o.push(r.reduce((a,c,i)=>a.concat(i?txt(' | '):[],c.content),[]))); else { const c=PL(x); if(plain(c).trim()) o.push(c); } }); return o; };
+  if(b==='_header'){ const k=f.slice(2), t=(plain(left)+flat().map(c=>plain(c).trim()).join('\n')), all=t+plain(right); doc.header[k]=all.split('\n'); return {b:b,f:f,off:t.length}; }
+  if(f==='sol'){ const q=doc.blocks.find(x=>x.id===b), t=flat().reduce((a,c,i)=>a.concat(i?[{t:'br'}]:[],c),left.slice()), ps=[[]]; t.concat(right).forEach(x=>{ if(x.t==='br') ps.push([]); else ps[ps.length-1].push(x); });
+    q.solution=ps.filter(p=>p.length).map(p=>para(p)).concat((q.solution||[]).filter(x=>x.kind==='figure')); return {b:b,f:f,off:ilen(norm(t))}; }
+  const i=doc.blocks.findIndex(x=>x.id===b), B=doc.blocks[i]; if(!B) throw new Error('Không thấy khối '+b);
+  const cuoi=k=>{ return k.kind==='question'?{b:k.id,f:(k.options||[]).length?'opt:3':(k.solution||[]).length?'sol':'stem',off:null}:k.kind==='table'?{b:k.id,f:'tc:'+k.table.id+':0:0',off:0}:{b:k.id,f:'para',off:null}; };
+  if(B.kind==='question'){ const o=f.indexOf('opt:')===0?+f.slice(4):-1, first=lines.findIndex(x=>x&&(x.table||plain(PL(x)).trim())), q=clone(B), trongCau=!ilen(left)&&!ilen(right)&&o<0&&!(q.options||[]).some(x=>ilen(x.content))&&!q.figures.length&&!(q.tables||[]).length&&!q.solution.length;
+    if(o<0) q.stem=norm(left); else q.options[o].content=norm(left);
+    const bs=L.parsePasted(lines,{into:{q:q,mode:o<0?'stem':'opt',last:o<0?null:(q.qtype==='tf'?'abcd':'ABCD')[o]},part:partOf(doc,i)}); if(first<0) return {b:b,f:f,off:ilen(left)};
+    if(trongCau&&bs.length>1&&!ilen(bs[0].stem)&&!(bs[0].options||[]).length) bs.shift(); /* câu đang trống mà dán nguyên các câu: thay câu trống */
+    const q0=bs[0].id===b?bs[0]:null; let r; if(q0&&bs.length===1&&(o>=0||(ilen(q0.stem)&&!(!(B.options||[]).length&&(q0.options||[]).length))))r={b:b,f:f,off:ilen(o<0?q0.stem:q0.options[o].content)}; else r=cuoi(bs[bs.length-1]);
+    if(q0&&ilen(right)){ if(o<0) q0.stem=norm(q0.stem.concat(right)); else if(q0.options[o]) q0.options[o].content=norm(q0.options[o].content.concat(right)); }
+    doc.blocks.splice(i,1,...bs); return r; }
+  const prev=doc.blocks[i-1]; if(B.kind==='paragraph'&&!ilen(left)&&prev&&prev.kind==='question'&&L.startsInQuestion(lines)){ const q=clone(prev);
+    const bs=L.parsePasted(lines,{into:{q:q,mode:'stem',last:null},part:partOf(doc,i)}); const keep=ilen(right)?[Object.assign(B,{content:norm(right)})]:[]; doc.blocks.splice(i-1,2,...bs.concat(keep)); return cuoi(bs[bs.length-1]); }
+  const bs=L.parsePasted(lines,{part:partOf(doc,i)}); if(!bs.length) return {b:b,f:f,off:ilen(left)};
+  let r=null; if(ilen(left)){ if(bs[0].kind==='paragraph'){ B.content=norm(left.concat(bs.shift().content)); } else B.content=norm(left); r={b:b,f:'para',off:ilen(B.content)}; bs.unshift(B); } else if(bs[0].kind==='paragraph'){ bs[0].align=B.align||'left'; }
+  const e=bs[bs.length-1]; r=e===B?r:cuoi(e); if(ilen(right)){ if(e.kind==='paragraph'||e.kind==='part'){ r={b:e.id,f:'para',off:ilen(e.content)}; e.content=norm(e.content.concat(right)); } else bs.push(para(right)); }
+  if(e.kind==='table'&&!(doc.blocks[i+1]&&doc.blocks[i+1].kind==='paragraph')&&e===bs[bs.length-1]) bs.push(para([]));
+  doc.blocks.splice(i,1,...bs); return r; }
+Object.assign(L,{ pasteLines:pasteLines, ALIGNS:ALIGNS, TMAXR:TMAXR, TMAXC:TMAXC, newTable:newTable, parseTSV:parseTSV, isTSV:isTSV, tableFromTSV:tableFromTSV, fillTable:fillTable, addRow:addRow, addCol:addCol, delRow:delRow, delCol:delCol,
   findTable:findTable, removeTable:removeTable, allTables:allTables, insertTable:insertTable, fixTable:fixTable });
 
 Object.assign(L,{ defaultWidth:defaultWidth, clampWidth:clampWidth, figureFrom:figureFrom, resolveDrop:resolveDrop, insertFigure:insertFigure, findFigure:findFigure, removeFigure:removeFigure, allFigures:allFigures });
 Object.assign(L,{ FORMAT:FORMAT, VERSION:VERSION, QTYPES:QTYPES, uid:uid, clone:clone, txt:txt, plain:plain, ilen:ilen, splitInl:splitInl, norm:norm, ltrim:ltrim, rtrim:rtrim, trim:trim,
+  dropKeep:dropKeep, moveBlock:moveBlock, moveBefore:moveBefore, cloneQuestion:cloneQuestion, insertAfter:insertAfter, deleteBlock:deleteBlock, partOf:partOf, questionToParas:questionToParas, docToLines:docToLines,
   newDoc:newDoc, para:para, part:part, question:question, blankOptions:blankOptions, setQtype:setQtype, numberQuestions:numberQuestions, chooseLayout:chooseLayout,
   validate:validate, gcAssets:gcAssets, upgrade:upgrade, studentCopy:studentCopy, checkExam:checkExam, answerTooLong:answerTooLong, slug:slug });
 })(typeof window!=='undefined'?window:globalThis);

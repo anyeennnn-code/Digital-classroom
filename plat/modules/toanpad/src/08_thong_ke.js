@@ -6,13 +6,22 @@ const num=t=>parseFloat(String(t).replace(',','.'));
 const vn=v=>String(v).replace('.',',');
 function median(s){ const n=s.length; return n?(n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2):NaN; }
 let mode1='table', mode2='table', rows1=[], rows2=[];
-function parse1(){ return $('#st1').value.split(/[\s;]+/).filter(Boolean).map(num).filter(isFinite); }
-function parse2(){ return $('#st2').value.split(/\n+/).map(l=>l.trim().split(/\s*;\s*|\s+/).map(num)).filter(p=>p.length>=2&&isFinite(p[0])&&isFinite(p[1])).map(p=>[p[0],p[1]]); }
+/* một số viết đúng dạng (dấu phẩy hoặc chấm thập phân); chữ, “7,8,6” là không đọc được và được nêu tên chứ không bỏ qua im lặng */
+const numS=t=>{ const s=String(t).trim().replace(/[−–]/g,'-').replace(/,$/,''); return /^[+-]?(\d+([.,]\d*)?|[.,]\d+)(e[+-]?\d+)?$/i.test(s)?num(s):NaN; };
+const toks=s=>String(s||'').split(/[\s;]+/).filter(Boolean), badToks=s=>toks(s).filter(t=>!isFinite(numS(t)));
+const badMsg=L=>'Không đọc được: '+L.slice(0,6).join(' · ')+(L.length>6?' …':'')+'. Ngăn các số bằng dấu chấm phẩy hoặc dấu cách; dấu phẩy là dấu thập phân.';
+function stBad(id,anchor,msg){ let p=$('#'+id); if(!p){ p=document.createElement('p'); p.id=id; p.className='err'; p.setAttribute('role','status'); const a=$(anchor); a.parentNode.insertBefore(p,a); } p.textContent=msg; p.hidden=!msg; }
+function bad1(){ if(mode1==='list'){ const b=badToks($('#st1').value); return b.length?badMsg(b):''; }
+  const L=[]; rows1.forEach((r,i)=>{ const a=String(r[0]).trim(), b=String(r[1]).trim(); if(!a) return; if(!isFinite(numS(a))) L.push('dòng '+(i+1)+': không đọc được “'+a+'”'); else if(b&&!/^\d+$/.test(b)) L.push('dòng '+(i+1)+': tần số phải là số tự nhiên'); }); return L.length?'Chưa tính '+L.slice(0,4).join('; ')+'.':''; }
+function bad2(){ const L=[]; if(mode2==='list') $('#st2').value.split(/\n/).forEach((l,i)=>{ l=l.trim(); if(!l) return; const p=l.split(/\s*;\s*|\s+/).map(numS); if(p.length!==2||!p.every(isFinite)) L.push('dòng '+(i+1)+' “'+l.slice(0,20)+'”'); });
+  else rows2.forEach((r,i)=>{ const a=r.map(t=>String(t).trim()); if(a.every(t=>!t)) return; if(!a.every(t=>isFinite(numS(t)))) L.push('dòng '+(i+1)); }); return L.length?'Chưa tính '+L.slice(0,4).join('; ')+': mỗi dòng cần hai số x; y.':''; }
+function parse1(){ return toks($('#st1').value).map(numS).filter(isFinite); }
+function parse2(){ return $('#st2').value.split(/\n+/).map(l=>l.trim().split(/\s*;\s*|\s+/).map(numS)).filter(p=>p.length>=2&&isFinite(p[0])&&isFinite(p[1])).map(p=>[p[0],p[1]]); }
 function data1(){
   if(mode1==='list') return parse1();
-  const xs=[]; rows1.forEach(r=>{ const x=num(r[0]), k=Math.round(num(r[1])); if(isFinite(x)&&k>0) for(let j=0;j<Math.min(k,5000);j++) xs.push(x); }); return xs;
+  const xs=[]; rows1.forEach(r=>{ const x=numS(r[0]), k=/^\s*\d+\s*$/.test(r[1])?+r[1]:0; if(isFinite(x)&&k>0) for(let j=0;j<Math.min(k,5000);j++) xs.push(x); }); return xs;
 }
-function data2(){ return mode2==='list'?parse2():rows2.map(r=>[num(r[0]),num(r[1])]).filter(p=>isFinite(p[0])&&isFinite(p[1])); }
+function data2(){ return mode2==='list'?parse2():rows2.map(r=>[numS(r[0]),numS(r[1])]).filter(p=>isFinite(p[0])&&isFinite(p[1])); }
 function editTable(sel,heads,rows,onchg){
   const t=$(sel);
   function draw(){
@@ -42,18 +51,18 @@ function setMode2(m){
 function oneVar(xs){
   const n=xs.length, s=xs.slice().sort((a,b)=>a-b), sum=xs.reduce((a,b)=>a+b,0), sum2=xs.reduce((a,b)=>a+b*b,0), mean=sum/n, v=xs.reduce((a,b)=>a+(b-mean)*(b-mean),0)/n;
   const h=Math.floor(n/2), q1=n>1?median(s.slice(0,h)):s[0], q3=n>1?median(s.slice(n-h)):s[0], me=median(s), dq=q3-q1;
-  const cnt=new Map(); s.forEach(x=>cnt.set(x,(cnt.get(x)||0)+1)); const mf=Math.max.apply(null,Array.from(cnt.values())), modes=Array.from(cnt).filter(e=>e[1]===mf).map(e=>e[0]);
+  const cnt=new Map(); s.forEach(x=>cnt.set(x,(cnt.get(x)||0)+1)); const mf=Math.max.apply(null,Array.from(cnt.values())), mo=Array.from(cnt).filter(e=>e[1]===mf).map(e=>e[0]), modes=mo.length>1&&mo.length===cnt.size?[]:mo; /* mọi giá trị cùng tần số: không có mốt */
   const lo=q1-1.5*dq, hi=q3+1.5*dq, outl=s.filter(x=>x<lo-1e-12||x>hi+1e-12);
   return {n:n,s:s,sum:sum,sum2:sum2,mean:mean,v:v,sd:Math.sqrt(v),sv:n>1?v*n/(n-1):NaN,ssd:n>1?Math.sqrt(v*n/(n-1)):NaN,min:s[0],max:s[n-1],q1:q1,me:me,q3:q3,dq:dq,cnt:cnt,modes:modes,mf:mf,outl:outl,lo:lo,hi:hi};
 }
 function stat1(){
-  const xs=data1(), n=xs.length;
+  const xs=data1(), n=xs.length; stBad('st1Bad','#st1Out',bad1());
   if(!n){ $('#st1Out').innerHTML='<span class="hint">Chưa có số liệu.</span>'; $('#st1Svg').innerHTML=''; return; }
   const o=oneVar(xs), f3=v=>fmt(v,3);
   const items=[['Cỡ mẫu <i>n</i>',String(n)],['Số trung bình <i>x̄</i>',f3(o.mean)],['Tổng Σ<i>x</i>',fmt(o.sum,4)],['Tổng bình phương Σ<i>x</i>²',fmt(o.sum2,4)],
     ['Phương sai <i>s</i>² (chia <i>n</i>)',f3(o.v)],['Độ lệch chuẩn <i>s</i> = σ<sub><i>x</i></sub>',f3(o.sd)],['Phương sai hiệu chỉnh (chia <i>n</i> − 1)',f3(o.sv)],['Độ lệch chuẩn mẫu <i>s<sub>x</sub></i>',f3(o.ssd)],
     ['Giá trị nhỏ nhất',fmt(o.min,3)],['Tứ phân vị <i>Q</i><sub>1</sub>',f3(o.q1)],['Trung vị <i>M<sub>e</sub></i>',f3(o.me)],['Tứ phân vị <i>Q</i><sub>3</sub>',f3(o.q3)],['Giá trị lớn nhất',fmt(o.max,3)],
-    ['Khoảng biến thiên <i>R</i>',fmt(o.max-o.min,3)],['Khoảng tứ phân vị <i>Δ<sub>Q</sub></i>',f3(o.dq)],['Mốt <i>M<sub>o</sub></i>',o.modes.map(v=>fmt(v,3)).join(' ; ')],['Số mốt',String(o.modes.length)],['Tần số của mốt',String(o.mf)],
+    ['Khoảng biến thiên <i>R</i>',fmt(o.max-o.min,3)],['Khoảng tứ phân vị <i>Δ<sub>Q</sub></i>',f3(o.dq)],['Mốt <i>M<sub>o</sub></i>',o.modes.length?o.modes.map(v=>fmt(v,3)).join(' ; '):'không có mốt'],['Số mốt',String(o.modes.length)],['Tần số của mốt',o.modes.length?String(o.mf):'—'],
     ['Giá trị ngoại lai',o.outl.length?o.outl.map(v=>fmt(v,3)).join(' ; '):'không có']];
   $('#st1Out').innerHTML=items.map(i=>'<div><span>'+i[0]+'</span><b>'+i[1]+'</b></div>').join('');
   st1Chart(o);
@@ -145,7 +154,7 @@ function regEq(k,cf){ const c={}; cf.forEach(p=>{ c[p[0]]=p[1]; }); const d=4, F
   return 'y = '+F(c.c)+'/(1 + '+F(c.a)+'·e^(−'+F(c.b)+'x))'; }
 let regSel=new Set(['lin']), st2Fix=null, reg=null;
 function stat2(){
-  const P=data2(), n=P.length, out=$('#st2Out'); reg=null;
+  const P=data2(), n=P.length, out=$('#st2Out'); reg=null; stBad('st2Bad','#st2Stats',bad2());
   if(n<2){ out.innerHTML='<span class="hint">Cần ít nhất hai cặp số liệu.</span>'; $('#st2Stats').innerHTML=''; $('#st2Svg').innerHTML=''; predict(); return; }
   const X=P.map(p=>p[0]), Y=P.map(p=>p[1]), ox=oneVar(X), oy=oneVar(Y), sxy=P.reduce((a,p)=>a+p[0]*p[1],0);
   $('#st2Stats').innerHTML=[['<i>n</i>',String(n)],['<i>x̄</i>',fmt(ox.mean,4)],['Σ<i>x</i>',fmt(ox.sum,4)],['Σ<i>x</i>²',fmt(ox.sum2,4)],['σ<sub><i>x</i></sub>',fmt(ox.sd,4)],['<i>s<sub>x</sub></i>',fmt(ox.ssd,4)],
@@ -220,7 +229,7 @@ function contPlot(pdf,x0,x1,shade){ return {pdf:pdf,x0:x0,x1:x1,shade:shade}; }
 function discPlot(pmf,k0,k1,inS){ return {pmf:pmf,k0:k0,k1:k1,inS:inS}; }
 function nRange(m,s){ return [m-4*s,m+4*s]; }
 function tailShade(cond,stat,sym){ return cond==='lt'?[[-Infinity,stat]]:cond==='gt'?[[stat,Infinity]]:sym?[[-Infinity,-Math.abs(stat)],[Math.abs(stat),Infinity]]:null; }
-function listOf(s){ return String(s||'').split(/[\s;]+/).filter(Boolean).map(num).filter(isFinite); }
+function listOf(s){ return toks(s).map(numS).filter(isFinite); }
 const DIST=[], TEST=[], CI=[];
 const dd=(id,name,fields,run)=>DIST.push({id:id,name:name,fields:fields,run:run});
 const F_=(k,l,d,t)=>({k:k,l:l,d:d,t:t});
@@ -231,7 +240,7 @@ const CONT=[['n','Chuẩn',[F_('m','Trung bình μ','0'),F_('s','Độ lệch ch
   ['f','Fisher F',[F_('a','Bậc tự do tử df₁','5'),F_('b','Bậc tự do mẫu df₂','10')],null,(x,v)=>PD.fPdf(x,v.a,v.b),(x,v)=>PD.fCdf(x,v.a,v.b),v=>[0,Math.max(4,invCont(x=>PD.fCdf(x,v.a,v.b),0.995,0,10))],v=>v.a>0&&v.b>0]];
 CONT.forEach(C=>{ const [k,nm,par,,pdf,cdf,rg,ok]=C;
   dd(k+'pd',nm+': mật độ tại x',[F_('x','x',k==='c'||k==='f'?'2':'1')].concat(par),v=>{ if(!ok(v)) return 'Tham số chưa hợp lệ.'; const r=rg(v); return {rows:[['Mật độ f(x)',pdf(v.x,v)]],plot:contPlot(x=>pdf(x,v),Math.min(r[0],v.x),Math.max(r[1],v.x),null),mark:v.x}; });
-  dd(k+'cd',nm+': xác suất trong khoảng',[F_('lo','Cận dưới',k==='c'||k==='f'?'0':'-1'),F_('hi','Cận trên','1')].concat(par),v=>{ if(!ok(v)) return 'Tham số chưa hợp lệ.'; if(!(v.lo<=v.hi)) return 'Cận dưới phải nhỏ hơn cận trên.'; const p=cdf(v.hi,v)-cdf(v.lo,v), r=rg(v); const rows=[['P(cận dưới ≤ X ≤ cận trên)',p]]; if(k==='n'){ rows.push(['z cận dưới',(v.lo-v.m)/v.s],['z cận trên',(v.hi-v.m)/v.s]); } return {rows:rows,plot:contPlot(x=>pdf(x,v),r[0],r[1],[[v.lo,v.hi]])}; });
+  dd(k+'cd',nm+': xác suất trong khoảng',[F_('lo','Cận dưới (để trống: −∞)',k==='c'||k==='f'?'0':'-1','inf-'),F_('hi','Cận trên (để trống: +∞)','1','inf+')].concat(par),v=>{ if(!ok(v)) return 'Tham số chưa hợp lệ.'; if(!(v.lo<=v.hi)) return 'Cận dưới phải nhỏ hơn cận trên.'; const p=cdf(v.hi,v)-cdf(v.lo,v), r=rg(v); const rows=[['P(cận dưới ≤ X ≤ cận trên)',p]]; if(k==='n'){ if(isFinite(v.lo)) rows.push(['z cận dưới',(v.lo-v.m)/v.s]); if(isFinite(v.hi)) rows.push(['z cận trên',(v.hi-v.m)/v.s]); } return {rows:rows,plot:contPlot(x=>pdf(x,v),r[0],r[1],[[v.lo,v.hi]])}; });
   dd(k+'inv',nm+': tìm cận từ xác suất',[F_('p','Xác suất','0.95'),F_('tail','Phía',k==='n'?'left':'left','tail'+(k==='n'?'3':''))].concat(par),v=>{ if(!ok(v)) return 'Tham số chưa hợp lệ.'; if(!(v.p>0&&v.p<1)) return 'Xác suất phải nằm trong (0 ; 1).'; const r=rg(v), c=x=>cdf(x,v), lo=k==='c'||k==='f'?0:r[0]-10, hi=r[1]+10;
     if(v.tail==='left'){ const x=invCont(c,v.p,lo,hi); return {rows:[['Cận trên x: P(X ≤ x) = p',x]],plot:contPlot(t=>pdf(t,v),r[0],Math.max(r[1],x),[[-Infinity,x]])}; }
     if(v.tail==='right'){ const x=invCont(c,1-v.p,lo,hi); return {rows:[['Cận dưới x: P(X ≥ x) = p',x]],plot:contPlot(t=>pdf(t,v),r[0],Math.max(r[1],x),[[x,Infinity]])}; }
@@ -244,7 +253,7 @@ const DISC=[['b','Nhị thức',[F_('n','Số phép thử n','10'),F_('p','Xác 
 DISC.forEach(C=>{ const [k,nm,par,pmf,rg,ok]=C, cdf=(x,v)=>{ const r=rg(v); let s=0; for(let t=r[0];t<=Math.min(x,r[1]+2000);t++) s+=pmf(t,v); return Math.min(1,s); };
   const plot=(v,inS)=>{ const r=rg(v); return discPlot(x=>pmf(x,v),r[0],Math.min(r[1],r[0]+120),inS); };
   dd(k+'pd',nm+': P(X = x)',[F_('x','x',k==='g'?'2':'3')].concat(par),v=>{ if(!ok(v)) return 'Tham số chưa hợp lệ.'; return {rows:[['P(X = x)',pmf(v.x,v)]],plot:plot(v,t=>t===v.x)}; });
-  dd(k+'cd',nm+': P(cận dưới ≤ X ≤ cận trên)',[F_('lo','Cận dưới',k==='g'?'1':'0'),F_('hi','Cận trên','4')].concat(par),v=>{ if(!ok(v)) return 'Tham số chưa hợp lệ.'; if(!(v.lo<=v.hi)) return 'Cận dưới phải nhỏ hơn hoặc bằng cận trên.'; const p=cdf(Math.floor(v.hi),v)-cdf(Math.ceil(v.lo)-1,v); return {rows:[['Xác suất',p]],plot:plot(v,t=>t>=v.lo&&t<=v.hi)}; });
+  dd(k+'cd',nm+': P(cận dưới ≤ X ≤ cận trên)',[F_('lo','Cận dưới (để trống: −∞)',k==='g'?'1':'0','inf-'),F_('hi','Cận trên (để trống: +∞)','4','inf+')].concat(par),v=>{ if(!ok(v)) return 'Tham số chưa hợp lệ.'; if(!(v.lo<=v.hi)) return 'Cận dưới phải nhỏ hơn hoặc bằng cận trên.'; const p=cdf(Math.floor(v.hi),v)-cdf(Math.ceil(v.lo)-1,v); return {rows:[['Xác suất',p]],plot:plot(v,t=>t>=v.lo&&t<=v.hi)}; });
   dd(k+'inv',nm+': số nhỏ nhất x để P(X ≤ x) ≥ q',[F_('q','Xác suất tích lũy q','0.9')].concat(par),v=>{ if(!ok(v)) return 'Tham số chưa hợp lệ.'; if(!(v.q>0&&v.q<=1)) return 'Xác suất phải nằm trong (0 ; 1].'; const r=rg(v); let s=0, x=r[0]; for(;x<=r[1]+5000;x++){ s+=pmf(x,v); if(s>=v.q-1e-12) break; } return {rows:[['x nhỏ nhất',x],['P(X ≤ x)',Math.min(1,s)]],plot:plot(v,t=>t<=x)}; }); });
 // kiểm định
 const tt=(id,name,fields,run)=>TEST.push({id:id,name:name,fields:fields,run:run});
@@ -307,6 +316,16 @@ function stPlot(svgSel,pl,mark){
   ks.forEach((k,i)=>{ const y=F.Y(ps[i]); h+='<rect x="'+cf1(F.X(k)-bw/2)+'" y="'+cf1(y)+'" width="'+cf1(bw)+'" height="'+cf1(F.Y(0)-y)+'" fill="'+(pl.inS(k)?CCOL[1]:CCOL[0])+'" fill-opacity="'+(pl.inS(k)?'.9':'.45')+'"/>'; });
   svg.innerHTML=h;
 }
+/* kiểm tra tham số của kiểm định, khoảng tin cậy trước khi tính (Phân phối đã tự kiểm tra) */
+function stCheck(D,v){ const int=x=>x===Math.floor(x), has=k=>D.fields.some(f=>f.k===k), tk=/^(t1|t2|f2)$/.test(D.id);
+  if(has('cl')){ if(v.cl>=50&&v.cl<100) v.cl/=100; if(!(v.cl>0&&v.cl<1)) return 'Độ tin cậy phải nằm giữa 0 và 1, ví dụ 0,95 (hoặc nhập 95 cho 95 %).'; }
+  for(const k of ['n','n1','n2']) if(has(k)){ if(!(v[k]>=1&&int(v[k]))) return 'Cỡ mẫu phải là số nguyên dương.'; if(tk&&v[k]<2) return 'Cỡ mẫu phải từ 2 trở lên thì mới có phương sai mẫu.'; }
+  for(const k of ['sig','s','s1','s2']) if(has(k)&&!(v[k]>0)) return 'Độ lệch chuẩn phải là số dương.';
+  if(has('p0')&&!(v.p0>0&&v.p0<1)) return 'Tỉ lệ p₀ phải nằm giữa 0 và 1.';
+  for(const [x,n] of [['x','n'],['x1','n1'],['x2','n2']]) if(has(x)&&!(v[x]>=0&&v[x]<=v[n]&&int(v[x]))) return 'Số lần “thành công” phải là số nguyên từ 0 đến cỡ mẫu.';
+  for(const f of D.fields) if(f.t==='list'||f.t==='mat'){ const b=badToks(String(v[f.k]).replace(/\|/g,' ')); if(b.length) return badMsg(b); if((D.id==='gof'||D.id==='chi')&&toks(v[f.k]).some(t=>numS(t)<0)) return 'Tần số không được âm.'; }
+  return ''; }
+const stNum=(l,x)=>/^p( |$)/.test(l)&&x>=0&&x<1e-6?' &lt; <b>0,000001</b>':' = <b>'+(x===Infinity?'+∞':x===-Infinity?'−∞':fmt(+x.toPrecision(12),l==='df'&&x%1?3:6))+'</b>';
 function stForm(box,defs,svgSel,kind){
   const B=$(box); B.innerHTML='<select class="stsel" aria-label="Chọn loại">'+defs.map(d=>'<option value="'+d.id+'">'+esc(d.name)+'</option>').join('')+'</select><div class="group stf"></div><div class="row stbtn"><button class="btn primary" data-go>Tính</button></div><div class="res sto"></div><span class="err ste" hidden></span>';
   const sel=B.querySelector('.stsel'), fb=B.querySelector('.stf'), ob=B.querySelector('.sto'), eb=B.querySelector('.ste'), bb=B.querySelector('.stbtn');
@@ -317,19 +336,19 @@ function stForm(box,defs,svgSel,kind){
       else if(f.t&&f.t.startsWith('tail')) inp='<select id="'+id+'" data-k="'+f.k+'"><option value="left"'+(v==='left'?' selected':'')+'>Bên trái: P(X ≤ x) = p</option><option value="right"'+(v==='right'?' selected':'')+'>Bên phải: P(X ≥ x) = p</option>'+(f.t==='tail3'?'<option value="center"'+(v==='center'?' selected':'')+'>Ở giữa, đối xứng quanh μ</option>':'')+'</select>';
       else if(f.t==='pool') inp='<select id="'+id+'" data-k="'+f.k+'"><option value="yes"'+(v==='yes'?' selected':'')+'>Gộp (coi hai phương sai bằng nhau)</option><option value="no"'+(v==='no'?' selected':'')+'>Không gộp (Welch)</option></select>';
       else if(f.t==='list'||f.t==='mat') inp='<textarea id="'+id+'" data-k="'+f.k+'" rows="'+(f.t==='mat'?4:2)+'">'+esc(v)+'</textarea>';
-      else inp='<input type="text" id="'+id+'" data-k="'+f.k+'" value="'+esc(v)+'" inputmode="decimal">';
+      else inp='<input type="text" id="'+id+'" data-k="'+f.k+'" value="'+esc(GDM?String(v).replace('.',','):v)+'" inputmode="decimal"'+(f.t==='inf-'?' placeholder="−∞"':f.t==='inf+'?' placeholder="+∞"':'')+'>';
       return '<div class="ffield" style="grid-template-columns:minmax(0,1fr) minmax(0,'+(f.t==='list'||f.t==='mat'||f.t==='cond'||f.t==='pool'||(f.t&&f.t.startsWith('tail'))?'260px':'150px')+')"><label for="'+id+'">'+esc(f.l)+'</label>'+inp+'</div>'; }).join('');
     const hasData=D.fields.some(f=>f.k==='n')&&D.fields.some(f=>f.k==='m')&&(kind==='test'||kind==='ci');
     bb.innerHTML='<button class="btn primary" data-go>Tính</button>'+(hasData?'<button class="btn" data-fill title="Điền n, x̄, sₓ từ mẫu số liệu một biến">Lấy n, x̄, sₓ từ số liệu một biến</button>':''); wait('Nhập đủ tham số rồi bấm Tính.'); }
   function wait(msg,st){ eb.hidden=true; ob.dataset.st=st||'init'; ob.innerHTML='<span class="hint">'+msg+'</span>'; stPlot(svgSel,null); }
   function go(){ const D=defs.find(d=>d.id===sel.value), v={}; let bad=null;
     D.fields.forEach(f=>{ const el=fb.querySelector('[data-k="'+f.k+'"]'), raw=el?el.value:f.d; vals[D.id][f.k]=raw;
-      if(f.t==='cond'||f.t==='pool'||f.t==='list'||f.t==='mat'||(f.t&&f.t.startsWith('tail'))) v[f.k]=raw; else { const x=val(String(raw).replace(/(\d),(\d)/g,'$1.$2')); if(!isFinite(x)&&f.t!=='opt') bad=f.l; v[f.k]=x; } });
+      if(f.t==='cond'||f.t==='pool'||f.t==='list'||f.t==='mat'||(f.t&&f.t.startsWith('tail'))) v[f.k]=raw; else { const x=/^inf/.test(f.t||'')&&!String(raw).trim()?(f.t==='inf-'?-Infinity:Infinity):val(String(raw).replace(/−/g,'-').replace(/(\d),(\d)/g,'$1.$2')); if(!isFinite(x)&&!/^inf/.test(f.t||'')&&f.t!=='opt'||x!==x&&/^inf/.test(f.t||'')) bad=f.l; v[f.k]=x; } });
     eb.hidden=true; ob.innerHTML='';
     if(bad){ eb.textContent='Chưa nhập đúng: '+bad+'.'; eb.hidden=false; stPlot(svgSel,null); return; }
-    let r; try{ r=D.run(v); }catch(e){ r='Không tính được với các số đã nhập.'; }
+    let r; try{ r=(kind!=='dist'&&stCheck(D,v))||D.run(v); }catch(e){ r='Không tính được với các số đã nhập.'; }
     if(typeof r==='string'){ eb.textContent=r; eb.hidden=false; stPlot(svgSel,null); return; }
-    let h=r.rows.map(q=>'<span>'+esc(q[0])+' = <b>'+(typeof q[1]==='number'?fmt(q[1],q[0]==='df'&&q[1]%1?3:6):esc(q[1]))+'</b></span>').join('');
+    let h=r.rows.map(q=>'<span>'+esc(q[0])+(typeof q[1]==='number'?stNum(q[0],q[1]):' = <b>'+esc(q[1])+'</b>')+'</span>').join('');
     if(r.h1) h='<span class="hint">Giả thuyết đối H₁: '+esc(r.h1)+'</span>'+h;
     if(r.note) h+='<span>'+esc(r.note)+'</span>';
     if(r.p!=null&&isFinite(r.p)) h+='<span>'+(r.p<0.05?'Với mức ý nghĩa α = 0,05: <b>bác bỏ H₀</b> (p &lt; 0,05).':'Với mức ý nghĩa α = 0,05: <b>chưa đủ cơ sở bác bỏ H₀</b> (p ≥ 0,05).')+'</span>';
@@ -339,7 +358,7 @@ function stForm(box,defs,svgSel,kind){
   const stale=()=>{ if(ob.dataset.st==='done'||!eb.hidden) wait('Tham số đã thay đổi, bấm Tính để tính lại.','stale'); };
   fb.addEventListener('input',stale); fb.addEventListener('change',stale);
   fb.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.tagName==='INPUT'){ e.preventDefault(); go(); } });
-  bb.addEventListener('click',e=>{ if(e.target.closest('[data-go]')) go(); if(e.target.closest('[data-fill]')){ const xs=data1(); if(xs.length<2){ eb.textContent='Phần Một biến chưa có đủ số liệu.'; eb.hidden=false; return; } const o=oneVar(xs); [['n',o.n],['m',o.mean],['s',o.ssd]].forEach(q=>{ const el=fb.querySelector('[data-k="'+q[0]+'"]'); if(el) el.value=String(+q[1].toPrecision(8)); }); wait('Đã điền n, x̄, sₓ từ số liệu một biến. Bấm Tính để tính.'); } });
+  bb.addEventListener('click',e=>{ if(e.target.closest('[data-go]')) go(); if(e.target.closest('[data-fill]')){ const xs=data1(); if(xs.length<2){ eb.textContent='Phần Một biến chưa có đủ số liệu.'; eb.hidden=false; return; } const o=oneVar(xs); [['n',o.n],['m',o.mean],['s',o.ssd]].forEach(q=>{ const el=fb.querySelector('[data-k="'+q[0]+'"]'); if(el) el.value=GDM?vn(+q[1].toPrecision(8)):String(+q[1].toPrecision(8)); }); wait('Đã điền n, x̄, sₓ từ số liệu một biến. Bấm Tính để tính.'); } });
   fields();
 }
 function stShow(v){ $$('#stTabs [data-sv]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.sv===v))); $$('#pane-stat .stv').forEach(s=>{ s.hidden=s.dataset.v!==v; }); }
@@ -355,7 +374,10 @@ $('#st2Reg').addEventListener('change',e=>{ const k=e.target.dataset.rg; if(!k) 
 $('#stTabs').addEventListener('click',e=>{ const b=e.target.closest('[data-sv]'); if(b) stShow(b.dataset.sv); });
 INIT.stat=function(){ regBoxes(); setMode1('table'); setMode2('table'); stForm('#stdForm',DIST,'#stdSvg','dist'); stForm('#sttForm',TEST,'#sttSvg','test'); stForm('#stcForm',CI,'#stcSvg','ci'); };
 /* ----- nhận số liệu từ Giả lập máy tính (BITEX EduHub, lệnh {toanpad:'stat'}): kind 'one' (x, tần số) hoặc 'two' (x, y, tần số) và dạng hồi quy ----- */
-function statImport(d){
+/* dòng ghi nguồn số liệu ở đầu cột nhập: lúc mới mở là “Số liệu ví dụ…”, nhận số liệu thì ghi nơi gửi (lưu cùng thẻ, 16_luu.js) */
+let stSrc={one:'',two:''}; const ST_EG={one:(document.getElementById('st1Src')||{}).textContent,two:(document.getElementById('st2Src')||{}).textContent};
+function stSource(k,src){ const e=document.getElementById(k==='two'?'st2Src':'st1Src'); if(!e) return; stSrc[k]=src; e.textContent=src?'Số liệu nhận từ '+src+'.':ST_EG[k]; }
+function statImport(d){ stSource(d.kind==='two'?'two':'one',String(d.src||'phân hệ khác của trang').slice(0,60));
   const rep=r=>{ const k=Math.round(+r[2]); return isFinite(k)?Math.max(0,Math.min(5000,k)):1; };
   const rows=(d.rows||[]).filter(r=>r&&isFinite(r[0])&&r[0]!==null&&(d.kind!=='two'||(isFinite(r[1])&&r[1]!==null)));
   /* nhãn hai cột (Mô phỏng, Thí nghiệm ảo gửi {lab:{x,y}}): dòng chú thích trên bảng hai biến; nhập số liệu mới không có nhãn thì bỏ dòng cũ */

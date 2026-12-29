@@ -137,7 +137,7 @@ Kiểm trên trang thật sau khi xuất bản: artifact claude.ai và `bitexedu
 
 `supabase/functions/feedback/logic.js` dòng 68: `clientIp` lấy **phần tử đầu** của `X-Forwarded-For`, với giả định “Vercel ghi đè tiêu đề này”.
 
-`supabase/migrations/20261209000001_gop_y.sql`, hàm `feedback_submit`:
+`supabase/migrations/20261209085425_gop_y.sql`, hàm `feedback_submit`:
 - Dòng 59–60: phiếu trùng `batch_id` → `dup`.
 - Dòng 62–68: khóa dòng thiết bị (`FOR UPDATE`), kiểm số lượt trong ngày và khoảng cách 30 giây.
 - Dòng 70–77: khóa dòng IP, kiểm 600 lượt/ngày và 1 giây, rồi tăng bộ đếm IP.

@@ -229,6 +229,7 @@ function render(ctx){
   by('T').forEach(o=>txt(ctx,o.d.s,X(o.val.lx),Y(o.val.ly),hot.has(o.id)?acc:colOf(o),14));
   /* xem trước khi đang dựng */
   if(S.sel.length&&S.hover&&S.tool!=='move'){ const l=O(S.sel[S.sel.length-1]); if(l&&l.c==='P'&&l.val){ ctx.strokeStyle=acc; ctx.lineWidth=1.3; ctx.setLineDash([5,5]); ctx.beginPath(); if(S.tool==='poly'){ S.sel.forEach((id,i)=>{ const q=O(id).val; if(i) ctx.lineTo(X(q.x),Y(q.y)); else ctx.moveTo(X(q.x),Y(q.y)); }); } else ctx.moveTo(X(l.val.x),Y(l.val.y)); ctx.lineTo(S.hover[0],S.hover[1]); if(S.tool==='circ'&&S.sel.length===1){ ctx.moveTo(X(l.val.x)+hyp(S.hover[0]-X(l.val.x),S.hover[1]-Y(l.val.y)),Y(l.val.y)); ctx.arc(X(l.val.x),Y(l.val.y),hyp(S.hover[0]-X(l.val.x),S.hover[1]-Y(l.val.y)),0,TAU); } ctx.stroke(); ctx.setLineDash([]); } }
+  P.segs=[]; by('LGCA').forEach(o=>{ const v=o.val; if(o.c==='L'){ const e=lineEnds(v); if(e) P.segs.push([X(e[0]),Y(e[1]),X(e[2]),Y(e[3])]); } else { const Q=o.c==='G'?v.pts:Array.from({length:40},(_,i)=>[v.cx+v.r*Math.cos(i*TAU/40),v.cy+v.r*Math.sin(i*TAU/40)]); Q.forEach((q,i)=>{ const z=Q[(i+1)%Q.length]; P.segs.push([X(q[0]),Y(q[1]),X(z[0]),Y(z[1])]); }); } });
   by('P').forEach(o=>{ const v=o.val, x=X(v.x), y=Y(v.y); if(x<-30||x>P.W+30||y<-30||y>P.H+30) return; if(hot.has(o.id)){ ctx.beginPath(); ctx.arc(x,y,10,0,TAU); ctx.fillStyle=acc; ctx.globalAlpha=.25; ctx.fill(); ctx.globalAlpha=1; }
     const free=o.t==='pt'||o.t==='on'; gDot(ctx,P,v.x,v.y,colOf(o),S.names&&o.lab!==false?nm(o)+(o.sv?'('+f2(v.x)+' ; '+f2(v.y)+')':''):'',false,free?4.5:3.6); });
 }
@@ -262,7 +263,10 @@ function edgeSeg(g,e){ const n=g.p.length; return add('seg',[g.p[e],g.p[(e+1)%n]
 /* ----- công cụ ----- */
 const pl=ids=>O(ids[0]).c==='P'&&!(O(ids[1]).c==='P')?ids:[ids[1],ids[0]];
 const num=k=>{ const t=String(S.opt[k]).replace(',','.').replace('°',''), x=evx(t); if(x){ PENDX.push(x); return x.v; } return val(t); };
-function mkTf(k,src,refs,d){ const one=id=>add('tf',[id].concat(refs),Object.assign({k:k},d)).id;
+function mkTf(k,src,refs,d){
+  /* ảnh của cả hình mang cùng số dấu phẩy: A′B′C′; đã có B′ thì cả hình là A″B″C″ */
+  const base=src.p.map(i=>(O(i)||{n:'A'}).n.replace(/'+$/,'')), used=new Set(S.objs.map(x=>x.n)); let mk=''; for(const q of ["'","''","'''"]) if(base.every((b,i)=>!used.has(b+q)&&base.indexOf(b)===i)){ mk=q; break; }
+  const one=(id,i)=>add('tf',[id].concat(refs),Object.assign({k:k},d),mk?{n:base[i]+mk}:null).id;
   if(src.t==='poly') return add('poly',src.p.map(one),{},{col:1}); if(['seg','line','ray','vec'].indexOf(src.t)>=0) return add(src.t,src.p.map(one),{},{col:1}); return add('tf',[src.id].concat(refs),Object.assign({k:k},d)); }
 function triIds(ids){ if(ids.length===3) return ids; const g=O(ids[0]); return g.p.length===3?g.p.slice():null; }
 const MK={
@@ -277,7 +281,7 @@ const MK={
   circ:ids=>add('circ',ids,{}), circr:(ids,r)=>{ if(r===undefined) r=num('circr'); return r>0?add('circr',ids,{r:r}):'Bán kính phải là số dương.'; }, circ3:ids=>add('circ3',ids,{}), comp:ids=>add('comp',ids,{}),
   semi:ids=>add('semi',ids,{}), arc:ids=>add('arc',ids,{}), sector:ids=>add('sector',ids,{},{col:4}),
   incirc:ids=>{ const t=triIds(ids); return t?add('incirc',t,{}):'Hãy chọn một tam giác.'; },
-  ell:ids=>add('ell',ids,{}), hyp:ids=>add('hyp',ids,{}), par:ids=>add('par',pl(ids),{}),
+  ell:ids=>add('ell',ids,{}), hyp:ids=>add('hyp',ids,{}), par:ids=>{ const o=add('par',pl(ids),{}); if(!o.val){ removeObj(o.id); return 'Tiêu điểm không được nằm trên đường chuẩn.'; } return o; },
   cent:ids=>{ const t=triIds(ids); return t?add('tc',t,{k:'cent'}):'Hãy chọn một tam giác.'; }, ortho:ids=>{ const t=triIds(ids); return t?add('tc',t,{k:'ortho'}):'Hãy chọn một tam giác.'; },
   circc:ids=>{ const t=triIds(ids); return t?add('tc',t,{k:'circ'}):'Hãy chọn một tam giác.'; }, inc:ids=>{ const t=triIds(ids); return t?add('tc',t,{k:'inc'}):'Hãy chọn một tam giác.'; },
   refl:ids=>mkTf('refl',O(ids[0]),[ids[1]],{}), reflp:ids=>mkTf('reflp',O(ids[0]),[ids[1]],{}),
@@ -457,14 +461,15 @@ function fit(){ let x0=1e18,x1=-1e18,y0=1e18,y1=-1e18; const ex=(x,y)=>{ if(!isF
 /* ----- nhập bằng lệnh ----- */
 const NAMEOK=n=>/^[A-Za-z][A-Za-z0-9_']*$/.test(n)&&n!=='x'&&n!=='y';
 const byName=n=>S.objs.find(o=>o.n===n);
-function splitArgs(s){ const r=[]; let d=0, cur=''; for(const ch of s){ if(ch==='('||ch==='[') d++; if(ch===')'||ch===']') d--; if((ch===','||ch===';')&&d===0){ r.push(cur.trim()); cur=''; } else cur+=ch; } if(cur.trim()) r.push(cur.trim()); return r; }
+/* tách đối số: có dấu “;” thì chỉ tách theo “;” và dấu phẩy giữa hai chữ số là dấu thập phân (D = (1,5; 2,5)); không có thì tách theo “,” như trước */
+const splitArgs=splitArgs3;
 function argOf(s){ const o=byName(s); if(o&&o.c!=='N') return o; const xs=evx(s); if(xs){ PENDX.push(xs); return {num:xs.v}; } if(o) return {num:o.d.v}; const pts=S.objs.filter(x=>x.c==='P').sort((a,b)=>b.n.length-a.n.length); let rest=s; const got=[]; while(rest&&got.length<=8){ const p=pts.find(q=>rest.indexOf(q.n)===0); if(!p) break; got.push(p); rest=rest.slice(p.n.length); }
-  if(!rest&&got.length===2){ const ex=S.objs.find(x=>x.c==='L'&&x.p.length===2&&['seg','line','ray','vec'].indexOf(x.t)>=0&&((x.p[0]===got[0].id&&x.p[1]===got[1].id)||(x.t!=='ray'&&x.t!=='vec'&&x.p[0]===got[1].id&&x.p[1]===got[0].id))); return ex||add('seg',[got[0].id,got[1].id],{}); }
+  if(!rest&&got.length===2&&got[0]===got[1]) throw new Error('Cần các điểm khác nhau: các điểm đã chọn trùng nhau.'); if(!rest&&got.length===2){ const ex=S.objs.find(x=>x.c==='L'&&x.p.length===2&&['seg','line','ray','vec'].indexOf(x.t)>=0&&((x.p[0]===got[0].id&&x.p[1]===got[1].id)||(x.t!=='ray'&&x.t!=='vec'&&x.p[0]===got[1].id&&x.p[1]===got[0].id))); return ex||add('seg',[got[0].id,got[1].id],{}); }
   if(!rest&&got.length>=3){ const ids=got.map(g=>g.id), ex=S.objs.find(x=>x.t==='poly'&&x.p.length===ids.length&&ids.every(i=>x.p.indexOf(i)>=0)); return ex||add('poly',ids,{}); }
   const v=val(s.replace(/°/g,'')); if(isFinite(v)) return {num:v}; throw new Error('Không hiểu “'+s+'”. Hãy dùng tên đối tượng đã có hoặc một số.'); }
 const ids=a=>a.map(o=>o.id);
 const GC=[
-  ['Point','Point(đường)','Điểm chạy trên một đường','Point(c1)',[['O',a=>{ const v=a[0].val, o=add('on',[a[0].id],{t:.3,x:0,y:0}); if(a[0].c==='K'&&v.sh.t!=='gen'){ const sh=v.sh; o.d.x=sh.t==='par'?sh.vx:sh.cx+sh.a*Math.cos(sh.th); o.d.y=sh.t==='par'?sh.vy:sh.cy+sh.a*Math.sin(sh.th); } return o; }]]],
+  ['Point','Point(đường) hoặc Point(x, y)','Điểm chạy trên một đường; hoặc điểm theo tọa độ','Point(c1)',[['NN',a=>add('pt',[],{x:a[0].num,y:a[1].num})],['O',a=>{ const v=a[0].val, o=add('on',[a[0].id],{t:.3,x:0,y:0}); if(a[0].c==='K'&&v.sh.t!=='gen'){ const sh=v.sh; o.d.x=sh.t==='par'?sh.vx:sh.cx+sh.a*Math.cos(sh.th); o.d.y=sh.t==='par'?sh.vy:sh.cy+sh.a*Math.sin(sh.th); } return o; }]]],
   ['Midpoint','Midpoint(A, B)','Trung điểm của hai điểm hoặc của đoạn thẳng','Midpoint(A, B)',[['PP',a=>MK.mid(ids(a))],['S',a=>MK.mid(ids(a))]]],
   ['Intersect','Intersect(đường 1, đường 2)','Giao điểm của hai đường','Intersect(d1, c1)',[['OO',a=>MK.int(ids(a))]]],
   ['Foot','Foot(A, d)','Hình chiếu vuông góc của điểm trên đường thẳng','Foot(A, BC)',[['PL',a=>MK.foot(ids(a))]]],
@@ -504,6 +509,12 @@ const GC=[
   ['Slider','Slider(min, max) hoặc Slider(min, max, bước)','Thanh trượt số; tên thanh trượt dùng được trong lệnh khác, kéo để hình thay đổi','a = Slider(0, 5)',[['NN',a=>mkSlider(a[0].num,a[1].num)],['NNN',a=>mkSlider(a[0].num,a[1].num,a[2].num)]]],
   ['Delete','Delete(tên)','Xóa một đối tượng','Delete(A)',[['X',a=>{ removeObj(a[0].id); return []; }],['M',a=>{ removeObj(a[0].id); return []; }]]]
 ];
+/* tên lệnh tiếng Việt (không dấu hoặc có dấu) như ở Hình không gian */
+const GVN={Diem:'Point',TrungDiem:'Midpoint',GiaoDiem:'Intersect',HinhChieu:'Foot',Tam:'Center',TrongTam:'Centroid',TrucTam:'Orthocenter',TamNgoaiTiep:'Circumcenter',TamNoiTiep:'Incenter',DoanThang:'Segment',DuongThang:'Line',Tia:'Ray',Vecto:'Vector',DuongVuongGoc:'Perpendicular',DuongSongSong:'Parallel',DuongTrungTruc:'PerpendicularBisector',TrungTruc:'PerpendicularBisector',PhanGiac:'AngleBisector',TiepTuyen:'Tangent',DaGiac:'Polygon',DuongTron:'Circle',DuongTronNoiTiep:'Incircle',Compa:'Compass',NuaDuongTron:'Semicircle',CungTron:'Arc',HinhQuat:'Sector',Elip:'Ellipse',Hypebol:'Hyperbola',Parabol:'Parabola',DoiXung:'Reflect',Quay:'Rotate',TinhTien:'Translate',ViTu:'Dilate',Goc:'Angle',KhoangCach:'Distance',DienTich:'Area',HeSoGoc:'Slope',QuyTich:'Locus',ThanhTruot:'Slider',Xoa:'Delete'};
+const gfind=w=>{ const k=unacc(w).toLowerCase(), v=Object.keys(GVN).find(x=>x.toLowerCase()===k), t=(v?GVN[v]:k).toLowerCase(); return GC.find(c=>c[0].toLowerCase()===t); };
+/* hình suy biến: các đỉnh phải là những điểm khác nhau (khác cả vị trí với những điểm cố định) */
+const GDIST=new Set(['Midpoint','Segment','Line','Ray','Vector','PerpendicularBisector','AngleBisector','Polygon','Circle','Incircle','Semicircle','Arc','Sector','Ellipse','Hyperbola','Angle','Centroid','Orthocenter','Circumcenter','Incenter']);
+function gdistinct(C,a){ if(!GDIST.has(C[0])) return; const p=a.filter(x=>x.c==='P'); if(p.some((x,i)=>p.indexOf(x)!==i||p.slice(0,i).some(y=>x.t==='pt'&&y.t==='pt'&&x.d.x===y.d.x&&x.d.y===y.d.y))) throw new Error('Cần các điểm khác nhau: các điểm đã chọn trùng nhau.'); }
 function fitsArg(ch,a){ if(ch==='N') return a.num!==undefined; if(a.num!==undefined) return false; if(ch==='M') return true; return fits(ch,a); }
 function sigArgs(sig,a){ if(sig==='P+') return a.length>=3&&a.every(x=>fitsArg('P',x)); return sig.length===a.length&&a.every((x,i)=>fitsArg(sig[i],x)); }
 function mkSlider(lo,hi,st,v){ if(!(hi>lo)) return 'Giá trị lớn nhất phải lớn hơn giá trị nhỏ nhất.'; st=st>0?st:niceStep((hi-lo)/100); if(v===undefined) v=Math.min(hi,Math.max(lo,1)); return add('num',[],{v:v,min:lo,max:hi,step:st}); }
@@ -513,8 +524,8 @@ function runGeo(src){ let s=src.trim(), name=null, m; if(!s) return null;
   if(name&&byName(name)) throw new Error('Tên “'+name+'” đã được dùng. Hãy chọn tên khác hoặc xóa đối tượng cũ.');
   let res;
   if(name&&!/[xy]/.test(s)&&isFinite(val(s))&&!evx(s)){ const v=val(s), lo=Math.min(-5,Math.floor(v)), hi=Math.max(5,Math.ceil(v)); res=mkSlider(lo,hi,(hi-lo)>20?niceStep((hi-lo)/100):.1,v); }
-  else if((m=s.match(/^([A-Za-z]+)\s*\((.*)\)$/))&&GC.some(c=>c[0].toLowerCase()===m[1].toLowerCase())){ const C=GC.find(c=>c[0].toLowerCase()===m[1].toLowerCase()), a=splitArgs(m[2]).map(argOf), v=C[4].find(x=>sigArgs(x[0],a)); if(!v) throw new Error('Cú pháp: '+C[1]); res=v[1](a); }
-  else if((m=s.match(/^([A-Z][A-Za-z0-9_']*)?\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)$/))&&!/=/.test(s)){ const a=splitArgs(m[2]); const ex=[evx(a[0]||''),evx(a[1]||'')], x=ex[0]?ex[0].v:val(a[0]||''), y=ex[1]?ex[1].v:val(a[1]||''); if(m[1]&&m[1].length>2&&!(isFinite(x)&&isFinite(y))) throw new Error('Không có lệnh “'+m[1]+'”. Gõ vài chữ cái đầu để xem gợi ý.'); if(a.length!==2) throw new Error('Điểm cần hai tọa độ, ví dụ A = (1, 2).'); if(!isFinite(x)||!isFinite(y)) throw new Error('Tọa độ chưa hợp lệ.'); if(m[1]){ if(name||byName(m[1])) throw new Error('Tên “'+m[1]+'” đã được dùng.'); name=m[1]; } res=add('pt',[],{x:x,y:y}); if(ex[0]||ex[1]){ res.ex={}; res.dep=[]; ['x','y'].forEach((f,i)=>{ if(ex[i]){ res.ex[f]=ex[i].ex; res.dep=res.dep.concat(ex[i].dep); } }); res.lock=true; } }
+  else if((m=s.match(/^([A-Za-zÀ-ỹ]+)\s*\((.*)\)$/))&&gfind(m[1])){ const C=gfind(m[1]), a=splitArgs(m[2]).map(argOf), v=C[4].find(x=>sigArgs(x[0],a)); if(!v) throw new Error('Cú pháp: '+C[1]); gdistinct(C,a); res=v[1](a); }
+  else if((m=s.match(/^([A-Z][A-Za-z0-9_']*)?\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)$/))&&!/=/.test(s)){ const a=splitArgs(m[2]); const ex=[evx(a[0]||''),evx(a[1]||'')], x=ex[0]?ex[0].v:val(a[0]||''), y=ex[1]?ex[1].v:val(a[1]||''); if(m[1]&&m[1].length>2&&!(isFinite(x)&&isFinite(y))) throw new Error('Không có lệnh “'+m[1]+'”. Gõ vài chữ cái đầu để xem gợi ý.'); if(a.length!==2) throw new Error('Điểm cần hai tọa độ, ví dụ A = (1; 2) hoặc A = (1,5; 2,5).'); if(!isFinite(x)||!isFinite(y)) throw new Error('Tọa độ chưa hợp lệ.'); if(m[1]){ if(name||byName(m[1])) throw new Error('Tên “'+m[1]+'” đã được dùng.'); name=m[1]; } res=add('pt',[],{x:x,y:y}); if(ex[0]||ex[1]){ res.ex={}; res.dep=[]; ['x','y'].forEach((f,i)=>{ if(ex[i]){ res.ex[f]=ex[i].ex; res.dep=res.dep.concat(ex[i].dep); } }); res.lock=true; } }
   else if(/=/.test(s)&&!/[<>]/.test(s)){ const k=s.indexOf('='), lhs=s.slice(0,k), rhs=s.slice(k+1); let F; try{ const fa=compileF(parse(lhs),['x','y']), fb=compileF(parse(rhs),['x','y']); F=(x,y)=>{ const v=fa([x,y])-fb([x,y]); return typeof v==='number'?v:NaN; }; }catch(e){ throw new Error('Không đọc được phương trình.'); }
     const q=quadFit(F); if(!q.every(isFinite)) throw new Error('Không đọc được phương trình.'); for(const p of [[.37,1.91],[-2.3,.77],[3.1,-1.4],[-1.7,-2.9]]){ const a=F(p[0],p[1]), b=qv(q,p[0],p[1]); if(!(Math.abs(a-b)<=1e-7*(1+Math.abs(a)))) throw new Error('Chỉ nhận phương trình bậc nhất hoặc bậc hai theo x, y (đường thẳng, đường tròn, conic).'); }
     const z=v=>Math.abs(v)<1e-10; if(z(q[0])&&z(q[1])&&z(q[2])){ if(z(q[3])&&z(q[4])) throw new Error('Phương trình không chứa x, y.'); res=add('lineq',[],{a:q[3],b:q[4],c:q[5]}); }
@@ -524,10 +535,10 @@ function runGeo(src){ let s=src.trim(), name=null, m; if(!s) return null;
   if(typeof res==='string') throw new Error(res);
   const main=Array.isArray(res)?res[0]:res; if(name&&main){ if(Array.isArray(res)&&res.length>1) res.forEach((o,i)=>{ o.n=name+(i?i+1:''); }); else main.n=name; }
   return res; }
-function geoSuggest(){ const inp=$('#geoCmd'), s=inp.value, m=s.match(/(?:^|[=:]\s*)([A-Za-z]+)$/), box=$('#geoSug'), full=s.match(/(?:^|[=:]\s*)([A-Za-z]+)\s*\(/);
-  if(full){ const C=GC.find(c=>c[0].toLowerCase()===full[1].toLowerCase()); box.innerHTML=''; if(C) gmsg(C[1]+' — '+C[2]); return; }
-  if(!m||m[1].length<1){ box.innerHTML=''; return; } const q=m[1].toLowerCase(), L=GC.filter(c=>c[0].toLowerCase().indexOf(q)===0).concat(GC.filter(c=>c[0].toLowerCase().indexOf(q)>0)).slice(0,8);
-  box.innerHTML=L.map(c=>'<button type="button" data-gc="'+c[0]+'" title="'+esc(c[2])+'">'+esc(c[1])+'</button>').join(''); }
+function geoSuggest(){ const inp=$('#geoCmd'), s=inp.value, m=s.match(/(?:^|[=:]\s*)([A-Za-zÀ-ỹ]+)$/), box=$('#geoSug'), full=s.match(/(?:^|[=:]\s*)([A-Za-zÀ-ỹ]+)\s*\(/);
+  if(full){ const C=gfind(full[1]); box.innerHTML=''; if(C) gmsg(C[1]+' — '+C[2]); return; }
+  if(!m||m[1].length<1){ box.innerHTML=''; return; } const q=unacc(m[1]).toLowerCase(), en=GC.filter(c=>c[0].toLowerCase().indexOf(q)===0).map(c=>[c,c[0]]), vi=Object.keys(GVN).filter(k=>k.toLowerCase().indexOf(q)===0).map(k=>[gfind(k),k]), L=en.concat(vi.filter(x=>!en.some(y=>y[0]===x[0])),GC.filter(c=>c[0].toLowerCase().indexOf(q)>0).map(c=>[c,c[0]])).slice(0,8);
+  box.innerHTML=L.map(x=>{ const c=x[0]; return '<button type="button" data-gc="'+x[1]+'" title="'+esc(c[2])+'">'+esc(c[1].split(c[0]+'(').join(x[1]+'('))+'</button>'; }).join(''); }
 function gmsg(s,bad){ const el=$('#geoMsg'); el.textContent=s||''; el.style.color=bad?'var(--bad,#c0392b)':''; }
 function geoRun(){ const inp=$('#geoCmd'), s=inp.value.trim(); if(!s) return; snap(); stepOff(); const from=S.seq; CURG=from; PENDX=[]; try{ const r=runGeo(s); bindPend(from); CURG=null; recalc(); const main=Array.isArray(r)?r[0]:r; if(main&&main.id!==undefined&&S.tool==='move') S.cur=main.id; refresh(); inp.value=''; $('#geoSug').innerHTML=''; const row=main&&main.id!==undefined?$('#geoList [data-id="'+main.id+'"] .t'):null; gmsg(row?'Đã dựng: '+row.textContent:'Đã thực hiện.'); }catch(e){ CURG=null; PENDX=[]; recalc(); refresh(); gmsg(e.message,true); } }
 

@@ -2,12 +2,16 @@
     "id": "thinghiem",
     "name": "Thí nghiệm ảo",
     "order": 30,
-    "desc": "Phân hệ Thí nghiệm ảo: đầu phân hệ, chọn môn, chỗ gắn bàn #tnaHost, kịch bản Hóa học (LABSCEN). Bàn thí nghiệm nằm ở module labcore; module này lỗi thì chỉ Thí nghiệm ảo dừng, STEM và Mô phỏng vẫn chạy.",
+    "desc": "Phân hệ Thí nghiệm ảo: đầu phân hệ, chọn môn, chỗ gắn bàn #tnaHost. Bàn thí nghiệm nằm ở module labcore; module này lỗi thì chỉ Thí nghiệm ảo dừng, STEM và Mô phỏng vẫn chạy.",
     "view": "thi-nghiem",
     "html": "view.html",
     "files": [
+        "en_yc.js",
         "labtabs.js",
-        "scenario.js"
+        "danh_muc.js"
+    ],
+    "kem": [
+        "anh-thi-nghiem"
     ],
     "deps": [
         "core",
@@ -20,6 +24,6 @@
         "tests/t_thinghiem_yc.js",
         "tests/t_gd3.js",
         "tests/t_gd4.js",
-        "tests/t_gd7.js"
+        "tests/t_gd7.js", "tests/t_danhmuc.js", "tests/t_khoa.js", "tests/t_tulap.js", "tests/t_quytrinh.js", "tests/t_yc_ct.js", "tests/t_tach_lop.js"
     ]
 }

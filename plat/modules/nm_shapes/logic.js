@@ -120,6 +120,27 @@ function edgePoint(r, tx, ty, gap = 4) {
   return { x: cx + dx * Math.min(k, 1), y: cy + dy * Math.min(k, 1) };
 }
 
+/** Ngắt dòng theo bề rộng: đo(chuỗi) trả về bề rộng; giữ chỗ xuống dòng có sẵn, từ dài hơn một dòng thì ngắt theo chữ. */
+function wrapLines(text, maxW, width) {
+  const out = [];
+  for (const para of String(text ?? '').split('\n')) {
+    if (width(para) <= maxW) { out.push(para); continue; }
+    let cur = '';
+    for (const w of para.split(/(?<=\s)/)) {
+      if (width((cur + w).trimEnd()) <= maxW) { cur += w; continue; }
+      if (cur.trim()) out.push(cur.trimEnd());
+      cur = w;
+      while (width(cur.trimEnd()) > maxW && [...cur].length > 1) {
+        const ch = [...cur]; let k = 1;
+        while (k < ch.length - 1 && width(ch.slice(0, k + 1).join('')) <= maxW) k++;
+        out.push(ch.slice(0, k).join('')); cur = ch.slice(k).join('');
+      }
+    }
+    out.push(cur.trimEnd());
+  }
+  return out;
+}
+
 /** Bảng (mục 19): chữ "a | b | c" mỗi dòng một hàng → mảng ô; số cột = hàng dài nhất. */
 function parseTable(text) {
   const rows = String(text || '').split('\n').map((r) => r.split('|').map((c) => c.trim()));
@@ -134,7 +155,7 @@ function emptyTable(rows, cols) { return Array.from({ length: Math.max(1, rows) 
  * Tô vùng kín (mục 26): loang từ (sx, sy) trên ảnh RGBA (w × h) qua các điểm ảnh "trống" (gần trắng).
  * Trả về { mask (Uint8Array, 1 = thuộc vùng), x0, y0, x1, y1, area } hoặc { open: true } nếu vùng chạm mép trang (chưa khép kín).
  */
-function floodRegion(px, w, h, sx, sy, { tol = 40, maxArea = Infinity } = {}) {
+function floodRegion(px, w, h, sx, sy, { tol = 40 } = {}) {
   sx = Math.round(sx); sy = Math.round(sy);
   if (sx < 0 || sy < 0 || sx >= w || sy >= h) return { open: true };
   const empty = (i) => px[i * 4 + 3] < 20 || (px[i * 4] > 255 - tol && px[i * 4 + 1] > 255 - tol && px[i * 4 + 2] > 255 - tol);
@@ -148,12 +169,11 @@ function floodRegion(px, w, h, sx, sy, { tol = 40, maxArea = Infinity } = {}) {
     const i = stack.pop(), x = i % w, y = (i - x) / w;
     if (x === 0 || y === 0 || x === w - 1 || y === h - 1) return { open: true };
     area++;
-    if (area > maxArea) return { open: true };
     if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
     for (const j of [i - 1, i + 1, i - w, i + w]) if (!mask[j] && empty(j)) { mask[j] = 1; stack.push(j); }
   }
   return { mask, x0, y0, x1, y1, area };
 }
 
-Object.assign(__exp, { SHAPE_KINDS, shapeVertices, niceStep, sampleFunction, GRAPH_COLORS, splitFunctions, LINE_KINDS, linePath, edgePoint, parseTable, tableText, emptyTable, floodRegion });
+Object.assign(__exp, { SHAPE_KINDS, shapeVertices, niceStep, sampleFunction, GRAPH_COLORS, splitFunctions, LINE_KINDS, linePath, edgePoint, wrapLines, parseTable, tableText, emptyTable, floodRegion });
 });

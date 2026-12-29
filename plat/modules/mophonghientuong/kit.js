@@ -1,10 +1,13 @@
 /* ===== Mô phỏng viết mới – bộ công cụ vẽ, tính dùng chung cho các tệp sims_*.js (window.MPK) ===== */
 (function(){
 if(!window.MPS2) return;
+const vn=MPS2.vn;
 const PI=Math.PI, T=(s,v)=>I18N.t(s,v);
 const K={ T:T, PI:PI, D2R:PI/180,
   ink:()=>css('--ink'), mut:()=>css('--muted'), acc:()=>css('--accent'), line:()=>css('--line'), col:i=>css('--c'+i), panel:()=>css('--panel'),
   txt(c,t,x,y,o){ o=o||{}; c.fillStyle=o.c||K.ink(); c.font=(o.w||500)+' '+(o.s||12)+'px '+css('--f-body'); c.textAlign=o.a||'left'; c.textBaseline=o.b||'middle'; c.fillText(t,x,y); },
+  /* chữ tự xuống dòng trong bề rộng w (dòng đầu ở y); o.up: khối chữ kết thúc ở y. Trả về y của dòng tiếp theo */
+  wtxt(c,t,x,y,w,o){ o=o||{}; const s=o.s||11, L=['']; c.font=(o.w||500)+' '+s+'px '+css('--f-body'); String(t).split(' ').forEach(wd=>{ const i=L.length-1, tt=L[i]?L[i]+' '+wd:wd; if(L[i]&&c.measureText(tt).width>w) L.push(wd); else L[i]=tt; }); let yy=o.up?y-(L.length-1)*s*1.3:y; L.forEach(l=>{ K.txt(c,l,x,yy,o); yy+=s*1.3; }); return yy; },
   arrow(c,x1,y1,x2,y2,col,w,hd){ const L=Math.hypot(x2-x1,y2-y1); if(L<2) return; const a=Math.atan2(y2-y1,x2-x1), h=hd||9; c.strokeStyle=col; c.fillStyle=col; c.lineWidth=w||2; c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke(); c.beginPath(); c.moveTo(x2,y2); c.lineTo(x2-h*Math.cos(a-0.4),y2-h*Math.sin(a-0.4)); c.lineTo(x2-h*Math.cos(a+0.4),y2-h*Math.sin(a+0.4)); c.closePath(); c.fill(); },
   rr(c,x,y,w,h,r){ c.beginPath(); if(c.roundRect) c.roundRect(x,y,w,h,r); else c.rect(x,y,w,h); },
   dot(c,x,y,r,col,stroke){ c.fillStyle=col; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); if(stroke){ c.strokeStyle=stroke; c.lineWidth=1.2; c.stroke(); } },
@@ -25,6 +28,8 @@ const K={ T:T, PI:PI, D2R:PI/180,
   simpson(f,a,b,n){ n=n||400; if(n%2) n++; const h=(b-a)/n; let s=f(a)+f(b); for(let i=1;i<n;i++) s+=(i%2?4:2)*f(a+i*h); return s*h/3; },
   gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a; },
   C(n,k){ if(k<0||k>n) return 0; let r=1; for(let i=1;i<=k;i++) r=r*(n-k+i)/i; return r; },
+  /* nhãn đặt sau công thức nằm ngoài yêu cầu cần đạt của lớp */
+  mr:()=>' <span class="mpb ext">'+esc(T('Mở rộng'))+'</span>',
   /* thẻ mô hình: các dòng chữ / công thức */
   card(lines){ return lines.map(l=>'<p>'+l+'</p>').join(''); },
   bars(c,W,H,vals,labs,o){ o=o||{}; const n=vals.length, mx=o.max||Math.max(1e-9,...vals), top=o.top||30, bh=H-top-30, gap=(W-30)/n, bw=gap*0.66;

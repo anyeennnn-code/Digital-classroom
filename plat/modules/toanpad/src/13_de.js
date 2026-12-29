@@ -9,7 +9,7 @@ const TPDE=(function(){
   const SV=1, inFrame=window.parent!==window; let linked=null, on=false, chT=0;
   const post=m=>{ if(inFrame) try{ window.parent.postMessage(m,'*'); }catch(e){} };
   const curTab=()=>{ const p=$$('.pane').find(x=>!x.hidden); return p?p.id.replace('pane-',''):null; };
-  const OPT3=['solidAxes','solidGrid','solidHidden','solidFill','solidLabels'];
+  const OPT3=['solidAxes','solidGrid','solidHidden','solidFill','solidLabels'].concat(GDM?['solidShade']:[]);
   function getScene(){ const tab=curTab(), st={ version:SV, tab:tab };
     if(inited.graph) st.graph={ funcs:funcs.map(f=>({ expr:f.expr, ci:f.ci, vis:f.vis!==false, want:f.want||null })), view:pl&&pl.v?{ x0:pl.v.x0, x1:pl.v.x1, y0:pl.v.y0, y1:pl.v.y1 }:null };
     if(inited.geo&&window.TPGEO) st.geo=TPGEO.get();
@@ -26,7 +26,8 @@ const TPDE=(function(){
     show(tab); return true; }
   /** Ảnh nền trong suốt của hình đang xem + trạng thái (FigurePayload, mục F-B2) */
   function payload(){ if(!window.TPSnapshot) return Promise.reject(new Error('Chưa sẵn sàng.'));
-    return window.TPSnapshot(false).then(r=>new Promise(res=>{ const im=new Image(); im.onload=()=>res({ png:r.dataURL, svg:null, natural:{ w:im.naturalWidth, h:im.naturalHeight },
+    const flat=curTab()==='solid'&&$('#solidShade')&&$('#solidShade').checked; if(flat){ so.noShade=true; solidDraw(); } let sn; try{ sn=window.TPSnapshot(false); }finally{ if(flat){ so.noShade=false; solidDraw(); } }
+    return sn.then(r=>new Promise(res=>{ const im=new Image(); im.onload=()=>res({ png:r.dataURL, svg:null, natural:{ w:im.naturalWidth, h:im.naturalHeight },
       source:{ app:'toanpad', link:'live', ref:{ tab:curTab(), state:getScene() } } }); im.onerror=()=>res({ png:r.dataURL, svg:null, natural:{ w:Math.round(r.w*2), h:Math.round(r.h*2) }, source:{ app:'toanpad', link:'live', ref:{ tab:curTab(), state:getScene() } } }); im.src=r.dataURL; })); }
   /** hình đang liên kết với đề: sau mỗi lần đổi hình (gộp trong 300 ms) gửi ảnh mới */
   function changed(){ if(!linked||!inFrame) return; clearTimeout(chT); const id=linked; chT=setTimeout(()=>{ if(linked!==id) return; payload().then(p=>post({ de:'scene-changed', figureId:id, payload:p })).catch(()=>{}); },300); }

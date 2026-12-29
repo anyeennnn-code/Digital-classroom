@@ -4,6 +4,8 @@ Phiên bản, commit và cấu hình của gói: `PHIEN-BAN.txt`. Gói có chữ
 
 ## 1. Trong gói có gì
 
+Trong hướng dẫn này, `public_html` là **thư mục gốc của @MIEN@** (thư mục mà địa chỉ này trỏ vào), không phải thư mục của website khác trên cùng máy chủ.
+
 | Đường dẫn | Đặt ở đâu | Nội dung |
 |---|---|---|
 | `public_html/` | Thư mục `public_html` của hosting | Toàn bộ trang, tệp ẩn `.htaccess`, `api/feedback.php` nhận góp ý |
@@ -13,9 +15,10 @@ Phiên bản, commit và cấu hình của gói: `PHIEN-BAN.txt`. Gói có chữ
 
 ## 2. Yêu cầu
 
-- Apache hoặc LiteSpeed có đọc `.htaccess`; tên miền trỏ thẳng vào `public_html`; đã có chứng chỉ SSL (`.htaccess` tự chuyển sang https và bỏ `www`).
+- Apache hoặc LiteSpeed có đọc `.htaccess`; địa chỉ trang trỏ thẳng vào `public_html`; đã có chứng chỉ SSL (`.htaccess` tự chuyển sang https và bỏ `www`).
 - PHP 7.4 trở lên có `pdo_mysql`; nên có thêm `intl`. MySQL 5.7 hoặc MariaDB 10.3 trở lên. Không cần Node.js, không cần cron.
-- Khoảng 20 MB ổ đĩa.
+- Khoảng 30 MB ổ đĩa.
+- Chung máy chủ với website khác: dùng thư mục gốc và CSDL **riêng**, thư mục gốc nên nằm ngoài thư mục của website chính. Nếu buộc phải nằm trong (ví dụ `public_html/hub`) thì tệp cấu hình ở bước 4 đặt vào `api/` cạnh `feedback.php`; `.htaccess` của gói đã chặn đọc tệp này. Khi cài lại nhớ giữ tệp đó.
 
 ## 3. Cài đặt
 
@@ -56,18 +59,17 @@ bash kiem_tra.sh https://@MIEN@
 
 Sau đó thử trên trình duyệt:
 
-- [ ] Mở đủ 9 phân hệ; Console không có lỗi đỏ.
+- [ ] Mở Trang chủ và đủ 8 phân hệ (bản này không có Video); Console không có lỗi đỏ.
 - [ ] NoteMath: nhập một tệp PDF nhiều trang; viết, tải lại trang, sổ vẫn còn.
 - [ ] Soạn đề: gõ một công thức, tải Word và PDF.
 - [ ] Giả lập máy tính: tính một phép tính, bấm **Gửi sang ToánPad**.
-- [ ] Video: danh sách hiện ra.
 - [ ] Góp ý: gửi một phiếu thử, thấy phiếu trong bảng `gop_y`.
 - [ ] Trang quyền riêng tư mở được từ hộp Góp ý và ghi đúng đơn vị.
 - [ ] Mở trên điện thoại hoặc iPad.
 
 ## 5. Cài lại, cập nhật
 
-Xóa nội dung `public_html` rồi chép bản mới. **Giữ nguyên CSDL và `eduhub-cau-hinh.php`**: góp ý không mất. Sổ, đề của người dùng nằm trong trình duyệt của họ nên cũng không mất, miễn là không đổi tên miền.
+Xóa nội dung thư mục gốc của @MIEN@ (**không đụng tới thư mục của website khác**) rồi chép bản mới. **Giữ nguyên CSDL và `eduhub-cau-hinh.php`**: góp ý không mất. Sổ, đề của người dùng nằm trong trình duyệt của họ nên cũng không mất, miễn là không đổi tên miền.
 
 ## 6. Vận hành
 
@@ -75,4 +77,4 @@ Xóa nội dung `public_html` rồi chép bản mới. **Giữ nguyên CSDL và 
 - Bảng `gop_y_han_muc` là bộ đếm, tự dọn. Nhận xét quá 24 tháng tự xóa, như trang quyền riêng tư đã ghi.
 - Nhật kí truy cập của hosting có địa chỉ IP: giữ tối đa **14 ngày**, đúng như trang quyền riêng tư. Hosting giữ lâu hơn thì báo lại để sửa trang này.
 - Sao lưu CSDL định kì. Không sửa tay tệp trong `public_html`; cần đổi thì yêu cầu bản dựng mới.
-- Danh sách video vẫn đọc từ Supabase; thư viện công thức, hình học và phông chữ tải từ cdnjs, jsDelivr, Google Fonts. Trình duyệt của người dùng tự tải, hosting không cần cấu hình.
+- Bản này không có phân hệ Video và không dùng Supabase. Thư viện hình học và phông chữ tải từ jsDelivr, cdnjs, Google Fonts; bộ vẽ công thức nằm sẵn trong gói. Trình duyệt của người dùng tự tải, hosting không cần cấu hình.

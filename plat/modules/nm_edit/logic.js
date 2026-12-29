@@ -40,6 +40,11 @@ function mapRect(r, from, to) {
   const sy = from.h ? to.h / from.h : 1;
   return { x: to.x + (r.x - from.x) * sx, y: to.y + (r.y - from.y) * sy, w: Math.max(1, r.w * sx), h: Math.max(1, r.h * sy) };
 }
+/** Độ dời (dx, dy) sao cho khung b còn ít nhất keep đơn vị nằm trong trang W × H; khung đang ở ngoài sẵn thì chỉ cho dời vào. */
+function clampMove(b, dx, dy, W, H, keep = 24) {
+  const one = (p, s, d, S) => { const k = Math.min(keep, s), lo = Math.min(p, k - s), hi = Math.max(p, S - k); return Math.min(hi, Math.max(lo, p + d)) - p; };
+  return { dx: one(b.x, b.w, dx, W), dy: one(b.y, b.h, dy, H) };
+}
 /** Điểm nằm trong đa giác (khoanh vùng tự do, mục 28). poly = [x0, y0, x1, y1, ...] */
 function pointInPolygon(x, y, poly) {
   let inside = false;
@@ -71,5 +76,5 @@ function snapToLine(y1, lines) {
   const k = Math.max(0, Math.round((y1 - lines.from) / lines.step));
   return lines.from + k * lines.step - y1;
 }
-Object.assign(__exp, { HANDLES, selectionBox, handlePoints, handleAt, resizeBox, mapRect, pointInPolygon, paperLines, groupWords, snapToLine });
+Object.assign(__exp, { clampMove, HANDLES, selectionBox, handlePoints, handleAt, resizeBox, mapRect, pointInPolygon, paperLines, groupWords, snapToLine });
 });

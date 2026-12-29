@@ -1,5 +1,7 @@
 /* ================= THẺ TÍNH TOÁN: LỆNH KÝ HIỆU VÀ GIAO DIỆN ================= */
 let lastRaw='';
+/* các lệnh đã chạy (để 16_luu.js mở lại): [lệnh, đang tính theo độ]; lệnh chạy quá 1,5 giây thì không ghi */
+let casLog=[];
 const eqML=(l,r,op)=>MATH(mrow(typeof l==='string'?l:mml(l),mo(op||'='),typeof r==='string'?r:mml(r)));
 const txtLine=(t,h)=>'<span class="lbl">'+esc(t)+'</span> '+(h||'');
 function toSrc(a){
@@ -16,7 +18,11 @@ function toSrc(a){
   throw uerr('Không chuyển được biểu thức.');
 }
 function plotOf(a){ try{ if(a.t==='r'||a.t==='l'||a.t==='txt'||a.t==='ml') return null; const fv=freeVars(a); if(fv.size!==1||!fv.has('x')) return null; const s=toSrc(a); compile(s); return s; }catch(e){ return null; } }
+/* cú pháp, ví dụ hiện trên trang: ngăn đối số bằng ";", số thập phân dùng dấu phẩy */
+const synV=s=>GDM?String(s).replace(/,\s*/g,'; '):String(s), exV=s=>GDM?synV(s).replace(/(\d)\.(?=\d)/g,'$1,'):String(s), decS=s=>GDM?decNorm(s):String(s), SEP=GDM?'; ':', ';
+let ambNote='';
 function emit(o){
+  if(ambNote) o.note=(o.note?o.note+' · ':'')+ambNote;
   const div=document.createElement('div'); div.className='entry'+(o.bad?' bad':''); const raw=lastRaw;
   div.innerHTML='<span class="op">'+esc(o.title)+'</span>'+(o.lines||[]).map(l=>'<div class="a">'+l+'</div>').join('')+(o.note?'<div class="n">'+esc(o.note)+'</div>':'');
   const row=document.createElement('div'); row.className='row';
@@ -30,7 +36,8 @@ function sameFn(a,b){
     for(let i=0;i<pts.length&&ok<4;i++){ const X=vs.map((_,j)=>pts[(i+j*3)%pts.length]+j*0.113), ya=fa(X), yb=fb(X); if(!isFinite(ya)||!isFinite(yb)) continue; if(Math.abs(ya-yb)>1e-6*Math.max(1,Math.abs(ya))) return false; ok++; }
     return ok>=2; }catch(e){ return false; }
 }
-function nerdSym(cmd,orig){ try{ const r=fromNerd(nerdEval(cmd)); if(!orig||sameFn(orig,r)) return r; }catch(e){} return null; }
+const NOSYM=/\b(abs|sign|floor|ceil|mod|min|max|round)\(/; /* thư viện kí hiệu có thể chạy mãi không dừng với các hàm này */
+function nerdSym(cmd,orig){ if(NOSYM.test(cmd)) return null; try{ const r=fromNerd(nerdEval(cmd)); if(junkQ(r)) return null; if(!orig||sameFn(orig,r)) return r; }catch(e){} return null; }
 const autoVar=(a,pref)=>{ const fv=Array.from(freeVars(a)).sort(); if(pref&&fv.indexOf(pref)>=0) return pref; if(fv.indexOf('x')>=0) return 'x'; return fv[0]||'x'; };
 const need=(a,lo,hi,name)=>{ if(a.length<lo||a.length>hi) throw uerr('Sai số lượng đối số. Cú pháp: '+(SYN[name]||name)); };
 const varArg=(a,i,dflt)=>{ if(!a[i]) return dflt; if(a[i].t!=='v') throw uerr('Đối số thứ '+(i+1)+' phải là tên biến, ví dụ x.'); return a[i].n; };
@@ -59,10 +66,17 @@ function ratSimplify(inl){ /* trả về cây đã rút gọn nếu là phân th
     let g2=0n; un.concat(ud).forEach(q=>{ g2=bgcd(g2,q.n); }); if(g2>1n){ const s2=qm(1n,g2); un=un.map(q=>qmul(q,s2)); ud=ud.map(q=>qmul(q,s2)); }
     return Nb('/',uniAST(un,v),uniAST(ud,v)); }
   if(pd.size===1&&pd.has('')) return polyAST(pmul(pn,pconst(qdiv(Q1,pd.get('').c))));
+  try{ const g=pgcd(pn,pd); if(pdeg(g)>0){ const a=pdivx(pn,g), b=pdivx(pd,g); if(a&&b){ pn=a; pd=b; } } }catch(e){}
+  if(pd.size===1&&pd.has('')) return polyAST(pmul(pn,pconst(qdiv(Q1,pd.get('').c))));
+  { let L=1n, g=0n; [pn,pd].forEach(p=>p.forEach(t=>{ L=L*t.c.d/bgcd(L,t.c.d); })); [pn,pd].forEach(p=>p.forEach(t=>{ g=bgcd(g,t.c.n*(L/t.c.d)); })); let s=qm(L,g||1n); const ld=polyAST(pd); if(ld.t==='neg'||(ld.t==='b'&&/[-+]/.test(ld.op)&&/^\{"t":"neg"/.test(jkey((function f(u){ return u.t==='b'&&/[-+]/.test(u.op)?f(u.l):u; })(ld))))) s=qneg(s); pn=pscale(pn,s); pd=pscale(pd,s); }
   return Nb('/',polyAST(pn),polyAST(pd));
 }
+/* tổng các lũy thừa (kể cả số mũ âm): xếp bậc giảm dần, viết x⁻² thành 1/x² */
+function laurent(inl){ const f=fracOf(inl); let n=null, d=null; try{ n=polyOf(f.n); d=polyOf(f.d); }catch(e){ return null; } if(!n||!d||d.size!==1||d.has('')) return null; const D=Array.from(d.values())[0], T=[]; n.forEach(t=>{ const e=Object.assign({},t.e); for(const k in D.e){ e[k]=(e[k]||0)-D.e[k]; if(!e[k]) delete e[k]; } T.push({c:qdiv(t.c,D.c),e:e}); });
+  const tot=t=>Object.keys(t.e).reduce((s,k)=>s+t.e[k],0), vs=Object.keys(Object.assign({},...T.map(t=>t.e))).sort(); T.sort((a,b)=>tot(b)-tot(a)||vs.reduce((s,k)=>s||(b.e[k]||0)-(a.e[k]||0),0)); let res=null;
+  T.forEach(t=>{ const P=sg=>vs.filter(k=>sg*(t.e[k]||0)>0).reduce((r,k)=>{ const m=Math.abs(t.e[k]), z=m===1?Nv(k):Nb('^',Nv(k),Ni(m)); return r?Nb('*',r,z):z; },null), a=P(1), b=P(-1), c=qabs(t.c); let x=a?withCoef(qm(c.n),a):Ni(c.n); const q=b?(c.d===1n?b:Nb('*',Ni(c.d),b)):c.d===1n?null:Ni(c.d); if(q) x=Nb('/',x,q); const neg=t.c.n<0n; res=res?Nb(neg?'-':'+',res,x):neg?Ng(x):x; }); return res; }
 function symSimplify(src){
-  const inl=inlineDefs(src); let p=null; try{ p=polyOf(inl); }catch(e){ if(e.user&&/chia cho 0/.test(e.message)) throw e; }
+  const inl=inlineDefs(src); if(!freeVars(inl).size){ const s=srdAST(srdOf(inl)); if(s) return s; } let p=null; try{ p=polyOf(inl); }catch(e){ if(e.user&&/chia cho 0/.test(e.message)) throw e; }
   if(p){ const sm=simp(inl); if(sm.t==='b'&&sm.op==='/'&&isNum(sm.r)&&Array.from(p.values()).some(t=>t.c.d!==1n)){ let pt=null; try{ pt=polyOf(sm.l); }catch(e){} if(pt) return Nb('/',polyAST(pt),sm.r); } return polyAST(p); }
   const r=ratSimplify(inl); if(r) return r;
   const own=simp(inl), nd=nerdSym('simplify('+toNerd(inl)+')',inl);
@@ -98,6 +112,7 @@ function intAST(a,x){
 }
 function intRules(a,x){
   const has=u=>hasVar(u,x), X=Nv(x);
+  { const u=a.t==='c'&&a.n==='sqrt'?uniP(a.a[0],x):null; /* √(c − ax²) */ if(u&&u.length===3&&u[1].n===0n&&u[2].n<0n&&u[0].n>0n){ const A=qneg(u[2]), C=u[0]; return Nb('+',Nb('/',Nb('*',X,a),Ni(2)),Nb('*',Nb('/',Nn(C),Nb('*',Ni(2),valAST(sqrtV(A)))),Nc('asin',[simp(Nb('/',Nb('*',valAST(sqrtV(A)),X),valAST(sqrtV(C))))]))); } }
   switch(a.t){
     case 'neg': { const r=intAST(a.e,x); return r&&Ng(r); }
     case 'b': {
@@ -112,7 +127,7 @@ function intRules(a,x){
         return parts(a.l,a.r)||parts(a.r,a.l); }
       if(a.op==='/'){
         if(!has(a.r)){ const l=intAST(a.l,x); return l&&Nb('/',l,a.r); }
-        { const rp=ratParts(a,x); if(rp&&rp.ud.length>2){ const pf=partFrac(rp.un,rp.ud,x); if(pf) return partFracAST(pf,x,true);
+        { const rp=ratParts(a,x); if(rp&&(rp.ud.length>2||rp.un.length>1)){ const pf=partFrac(rp.un,rp.ud,x); if(pf) return partFracAST(pf,x,true);
             if(rp.ud.length===3&&rp.un.length===1){ const A=rp.ud[2], B=rp.ud[1], C=rp.ud[0], D=qsub(qmul(B,B),qmul(qm(4),qmul(A,C))); if(D.n<0n){ const sq=valAST(sqrtV(qneg(D))), inner0=Nb('/',uniAST([B,qmul(qm(2),A)],x),sq); let inner=inner0; try{ inner=ratSimplify(inner0)||simp(inner0); }catch(e){} return Nb('*',Nb('/',Nn(qmul(qm(2),rp.un[0])),sq),Nc('atan',[inner])); } } } }
         if(!has(a.l)){ const lin=linOf(a.r,x); if(lin) return Nb('*',Nb('/',a.l,lin.a),Nc('ln',[Nc('abs',[a.r])]));
           if(a.r.t==='b'&&a.r.op==='^'&&!has(a.r.r)){ const r=intAST(Nb('^',a.r.l,simp(Ng(a.r.r))),x); return r&&Nb('*',a.l,r); }
@@ -138,39 +153,28 @@ function intRules(a,x){
 function antiderivative(inl,v){
   let F=null; try{ F=intAST(inl,v); if(F){ F=simp(F); const d=simp(dAST(F,v)); if(!sameFn(d,inl)) F=null; } }catch(e){ F=null; }
   if(!F){ const r=nerdSym('integrate('+toNerd(inl)+','+v+')',null); if(r){ try{ if(sameFn(simp(dAST(r,v)),inl)) F=r; }catch(e){} } }
+  /* ln u → ln|u| khi u có thể âm (trừ lôgarit có sẵn trong hàm dưới dấu tích phân) */
+  if(F){ const own=new Set(); mapA(inl,a=>{ if(a.t==='c'&&a.n==='ln') own.add(jkey(a)); return null; }); const G=mapA(F,a=>{ if(a.t!=='c'||a.n!=='ln'||own.has(jkey(a))||!hasVar(a.a[0],v)||a.a[0].t==='c') return null; const u=uniP(a.a[0],v); if(!u||(u.length%2===1&&!polyRoots(u).roots.length)) return null; return Nc('ln',[Nc('abs',a.a)]); }); if(jkey(G)!==jkey(F)){ try{ if(sameFn(simp(dAST(G,v)),inl)) F=G; }catch(e){} } }
   return F;
 }
 function isFlatPoly(a){ const mono=u=>u.t==='n'||u.t==='v'||(u.t==='neg'&&mono(u.e))||(u.t==='b'&&(u.op==='*'||u.op==='/')&&mono(u.l)&&mono(u.r))||(u.t==='b'&&u.op==='^'&&u.l.t==='v'&&u.r.t==='n');
   const fl=u=>mono(u)||(u.t==='neg'&&fl(u.e))||(u.t==='b'&&(u.op==='+'||u.op==='-')&&fl(u.l)&&fl(u.r)); let p=null; try{ p=polyOf(a); }catch(e){} return !!p&&fl(a); }
 function tidyFrac(a){ if(a.t==='neg') return Ng(tidyFrac(a.e)); if(a.t==='b'&&a.op==='/'){ let p=null; try{ p=polyOf(a.l); }catch(e){} if(p){ const n=polyAST(p); if(n.t==='neg') return Ng(Nb('/',n.e,a.r)); return Nb('/',n,a.r); } } return a; }
 function derive(inl,v,n){ let r=inl; for(let i=0;i<n;i++){ let d; try{ d=tidyFrac(simp(dAST(r,v))); }catch(e){ if(!e.user) throw e; const nd=nerdSym('diff('+toNerd(r)+','+v+')',null); if(!nd) throw e; d=nd; } r=d; } if(isFlatPoly(inl)) r=canon(r); return r; }
-/* ----- bất phương trình một ẩn (phương pháp số) ----- */
-function solveIneqF(g,less,strict){
-  const st=x=>{ const v=g(x); return isFinite(v)?(v>0?1:v<0?-1:0):9; }, test=x=>{ const v=g(x); return isFinite(v)&&(less?v<0:v>0); };
-  const A=-50,B=50,n=4000,bps=[]; let px=A,ps=st(A);
-  for(let i=1;i<=n;i++){
-    const x=A+(B-A)*i/n, s=st(x);
-    if(s!==ps){ let lo=px,hi=x; for(let k=0;k<60;k++){ const m=(lo+hi)/2; if(st(m)===ps) lo=m; else hi=m; }
-      const r=Math.round(hi*1e9)/1e9, gv=g(r), root=isFinite(gv)&&Math.abs(gv)<1e-6;
-      if(!bps.length||Math.abs(bps[bps.length-1].x-r)>1e-7) bps.push({x:r,inc:root?!strict:test(r)}); }
-    px=x;ps=s;
-  }
-  if(bps.length>60) throw uerr('Biểu thức đổi dấu quá nhiều lần trong đoạn [−50 ; 50].');
-  const K=bps.length, segIn=[]; for(let i=0;i<=K;i++){ const lo=i?bps[i-1].x:A, hi=i<K?bps[i].x:B; segIn.push(test((lo+hi)/2)); }
-  const ivs=[],pts=[]; let cur=null;
-  for(let i=0;i<=K;i++){
-    if(segIn[i]){ if(!cur) cur={lo:i?bps[i-1].x:-Infinity,loC:i?bps[i-1].inc:false};
-      if(i===K){ cur.hi=Infinity; cur.hiC=false; ivs.push(cur); cur=null; }
-      else if(!(segIn[i+1]&&bps[i].inc)){ cur.hi=bps[i].x; cur.hiC=bps[i].inc; ivs.push(cur); cur=null; } }
-    if(i<K&&bps[i].inc&&!segIn[i]&&!segIn[i+1]) pts.push({x:bps[i].x,open:false});
-  }
-  return {ivs:ivs,pts:pts};
-}
-function ineqParts(src){ const a=typeof src==='string'?parse(src):src; if(a.t!=='r'||!/^(<|>|<=|>=)$/.test(a.op)) throw uerr('Cần có dấu <, >, <= hoặc >=');
-  const g=inlineDefs(Nb('-',a.l,a.r)), fv=Array.from(freeVars(g)); if(fv.length>1) throw uerr('Bất phương trình chỉ được có một ẩn.'); const v=fv[0]||'x', f=compileF(g,[v]);
-  return {g:g,v:v,f:x=>{ const y=f([x]); return typeof y==='number'&&isFinite(y)?y:NaN; },less:a.op[0]==='<',strict:a.op.length===1,ast:a}; }
-function solveIneq(src){ const q=ineqParts(src); if(q.v!=='x') throw new Error('Chỉ dùng biến x'); return solveIneqF(q.f,q.less,q.strict); }
-function niceEnd(x,exacts){ const h=exacts&&exacts.find(r=>Math.abs(r.f-x)<1e-7); if(h) return mml(h.ast); const q=qfromFloat(x,10000); if(q&&Math.abs(qnum(q)-x)<1e-9) return mml(Nn(q)); return mlFloat(Number(x.toPrecision(6))); }
+/* ----- bất phương trình, hệ bất phương trình một ẩn (thuật toán: solveSet trong 02b_giai.js) ----- */
+const INEQ=/^(<|>|<=|>=|!=)$/;
+function ineqRels(a,out){ out=out||[]; if(a.t!=='r') throw uerr('Cần có dấu <, >, <=, >= hoặc !='); if(a.op==='and'){ ineqRels(a.l,out); ineqRels(a.r,out); } else out.push(a); return out; }
+function ineqVar(rels){ const fv=new Set(); rels.forEach(r=>freeVars(r).forEach(x=>fv.add(x))); if(fv.size>1) throw uerr('Bất phương trình chỉ được có một ẩn.'); return Array.from(fv)[0]||'x'; }
+const ineqSet=(rels,v)=>solveSet(rels.map(r=>({g:inlineDefs(Nb('-',r.l,r.r)),op:r.op})),v);
+/* chuỗi gõ ở Trục số: một bất phương trình, bất phương trình kép 1<x<3 hoặc hệ x>=1; x<5 */
+function solveIneq(src){ const s=decS(src), parts=s.split(';').map(t=>t.trim()).filter(Boolean); if(!parts.length) throw uerr('Chưa nhập bất phương trình.'); let rels=[]; parts.forEach(t=>{ rels=ineqRels(parse(t),rels); }); if(!rels.some(r=>INEQ.test(r.op))) throw uerr('Cần có dấu <, >, <=, >= hoặc !='); if(ineqVar(rels)!=='x') throw uerr('Chỉ dùng biến x'); return ineqSet(rels,'x'); }
+const endML=a=>mml(a);
+function setML(r){ const P=r.per, kp=a=>{ if(!P) return endML(a); const z=isZero(a)?'':endML(a), t=mrow(mi('k'),mml(P)); return z?mrow(z,mo('+'),t):t; };
+  if(r.ivs.length===1&&!r.ivs[0].loA&&!r.ivs[0].hiA&&!r.pts.length) return mlSet({ivs:[{lo:null,hi:null}],pts:[]});
+  /* ℝ trừ một số điểm: viết ℝ \\ {…} */
+  const n=r.ivs.length; if(!P&&n>1&&!r.pts.length&&!r.ivs[0].loA&&!r.ivs[n-1].hiA&&r.ivs.every((z,i)=>!z.loC&&!z.hiC&&(!i||z.lo===r.ivs[i-1].hi))) return mrow('<mi mathvariant="normal">ℝ</mi>',mo('\\'),mo('{'),r.ivs.slice(1).map(z=>endML(z.loA)).join(mo(';')),mo('}'));
+  if(P&&n===1&&!r.pts.length&&!r.ivs[0].loC&&!r.ivs[0].hiC&&Math.abs(r.ivs[0].hi-r.ivs[0].lo-r.perF)<1e-7) return mrow('<mi mathvariant="normal">ℝ</mi>',mo('\\'),mo('{'),kp(r.ivs[0].loA),mo('}'),'<mspace width="0.8em"/>',mpar(mrow(mi('k'),mo('∈'),'<mi mathvariant="normal">ℤ</mi>')));
+  const S=mlSet({ivs:r.ivs.map(z=>({lo:z.loA?kp(z.loA):null,hi:z.hiA?kp(z.hiA):null,loC:z.loC,hiC:z.hiC})),pts:r.pts.map(z=>kp(z.ast))}); return P&&(n||r.pts.length)?mrow(S,'<mspace width="0.8em"/>',mpar(mrow(mi('k'),mo('∈'),'<mi mathvariant="normal">ℤ</mi>'))):S; }
 /* ----- giới hạn ----- */
 function limNum(f,a,side){ /* side: 1 phải, -1 trái; a có thể là ±Infinity */
   let vals; if(!isFinite(a)){ const s=a>0?1:-1; vals=[1e2,1e3,1e4,1e5,1e6,1e7,1e8].map(t=>f(s*t)); } else vals=[1e-2,1e-3,1e-4,1e-5,1e-6,1e-7].map(h=>f(a+side*h));
@@ -196,19 +200,21 @@ function limitCmd(a,side){
   need(a,2,3,'lim'); const f=a[0], v=a.length===3?varArg(a,1,'x'):autoVar(f), aA=simp(inlineDefs(a[a.length-1])), inl=inlineDefs(f);
   let aVal; try{ aVal=toF(ev(aA,{})); }catch(e){ throw uerr('Điểm lấy giới hạn phải là một số hoặc inf.'); }
   const fn=compileF(inl,[v]), g=x=>{ const y=fn([x]); return typeof y==='number'?y:NaN; };
-  const R=!isFinite(aVal)?limNum(g,aVal,1):null, rp=R||(side<0?null:limNum(g,aVal,1)), lp=R||(side>0?null:limNum(g,aVal,-1));
+  const LN=s=>{ const r=limNum(g,aVal,s); return r.none?limNum2(inl,v,aA,aVal,s):r; }, R=!isFinite(aVal)?LN(1):null, rp=R||(side<0?null:LN(1)), lp=R||(side>0?null:LN(-1));
   const toML=isFinite(aVal)?(side>0?msup(mml(aA),mo('+')):side<0?msup(mml(aA),mo('−')):mml(aA)):mrow(mo(aVal>0?'+':'−'),mi('∞'));
   const lhs=mlLim(v,toML,f); let res=null, note='';
   const pick=side>0?rp:side<0?lp:(R||null);
   const one=r=>r.v!==undefined?mlFloat(Number(r.v.toPrecision(7))):r.inf?mrow(mo(r.inf>0?'+':'−'),mi('∞')):null;
   let num=pick; if(!num&&rp&&lp){ if(rp.v!==undefined&&lp.v!==undefined&&Math.abs(rp.v-lp.v)<1e-5*Math.max(1,Math.abs(rp.v))) num={v:(rp.v+lp.v)/2}; else if(rp.inf&&lp.inf&&rp.inf===lp.inf) num={inf:rp.inf}; else if(!rp.none&&!lp.none){ emit({title:'Giới hạn',lines:[MATH(mrow(lhs,mtext(' không tồn tại'))),txtLine('Giới hạn bên trái:',MATH(one(lp)))+' &nbsp; '+txtLine('bên phải:',MATH(one(rp)))],note:'Hai giới hạn một bên khác nhau (ước lượng bằng số).'}); return; } }
-  let ex=null; try{ ex=limExact(inl,v,aA,aVal); }catch(e){ ex=null; }
-  if(!ex){ const nd=nerdSym('limit('+toNerd(inl)+','+v+','+toNerd(aA)+')',null); if(nd&&!freeVars(nd).has(v)) ex=nd; }
+  let ex=null; const iS=side&&hasFn(inl,/^abs$/)?unAbs(inl,v,aVal+side*1e-6*Math.max(1,Math.abs(aVal))):R&&hasFn(inl,/^abs$/)?unAbs(inl,v,aVal>0?1e7:-1e7):inl; try{ const s=iS===inl?inl:(ratSimplify(iS)||simp(iS)); ex=hasVar(s,v)?limExact(s,v,aA,aVal):s; }catch(e){ ex=null; }
+  if(!ex&&R&&inl.t==='b'&&inl.op==='/'){ const s=aVal>0?1:-1, n=expLead(inl.l,v,s), d=expLead(inl.r,v,s); if(n&&d&&qcmp(n.b,d.b)===0) ex=Nn(qdiv(n.c,d.c)); }
+  if(!ex&&!(num&&num.inf)){ const nd=nerdSym('limit('+toNerd(inl)+','+v+','+toNerd(aA)+')',null); if(nd&&!freeVars(nd).has(v)) ex=nd; }
+  if(ex&&!isFinite(numOf(ex))) ex=null; if(ex&&num&&num.v===0&&Math.abs(numOf(ex))<1e-14) ex=Ni(0); if(ex&&/"inf"/.test(jkey(ex))) ex=num&&num.v===0?Ni(0):null;
   if(ex&&num&&num.v!==undefined){ let evx=NaN; try{ evx=toF(ev(ex,{})); }catch(e){} if(!(Math.abs(evx-num.v)<1e-4*Math.max(1,Math.abs(num.v)))) ex=null; }
   else if(ex&&num&&num.inf){ let evx=NaN; try{ evx=toF(ev(ex,{})); }catch(e){} if(isFinite(evx)) ex=null; }
-  else if(ex&&(!num||num.none)){ if(side!==0||!isFinite(aVal)) ex=null; }
+  else if(ex&&(!num||num.none)){ if(side!==0||!isFinite(aVal)||(rp&&rp.none&&!lp)||(rp&&lp&&(rp.none||lp.none))&&!isFinite(numOf(substAST(inl,{[v]:aA})))) ex=null; }
   if(ex){ res=eqML(lhs,ex); let dv=NaN; try{ const z=ev(ex,{}); if(!(isQ(z)&&qint(z))) dv=toF(z); }catch(e){} if(isFinite(dv)) note='≈ '+fmt(dv,8); }
-  else if(num&&num.v!==undefined){ const q=qfromFloat(num.v,1000); const nice=q&&Math.abs(qnum(q)-num.v)<1e-6; res=MATH(mrow(lhs,mo('≈'),nice?mml(Nn(q)):mlFloat(Number(num.v.toPrecision(7))))); note='Giá trị ước lượng bằng phương pháp số.'; }
+  else if(num&&num.v!==undefined){ const q=qfromFloat(num.v,1000); const nice=q&&Math.abs(qnum(q)-num.v)<1e-6; if(num.v===0) res=eqML(lhs,Ni(0)); else res=MATH(mrow(lhs,mo('≈'),nice?mml(Nn(q)):mlFloat(Number(num.v.toPrecision(7))))); note='Giá trị ước lượng bằng phương pháp số.'; }
   else if(num&&num.inf) res=MATH(mrow(lhs,mo('='),mo(num.inf>0?'+':'−'),mi('∞')));
   else { emit({title:'Giới hạn',lines:[MATH(mrow(lhs,mtext(' không tồn tại hoặc chưa xác định được')))]}); return; }
   emit({title:'Giới hạn',lines:[res],note:note});
@@ -218,23 +224,24 @@ function definite(f,v,loA,hiA,title){
   const inl=inlineDefs(f), lo=evNum(loA), hi=evNum(hiA), lf=toF(lo), hf=toF(hi); if(!isFinite(lf)||!isFinite(hf)) throw uerr('Bản này chưa tính tích phân có cận vô cực.');
   const fn=compileF(inl,[v]), g=x=>{ const y=fn([x]); return typeof y==='number'&&isFinite(y)?y:NaN; };
   const A=Math.min(lf,hf), B=Math.max(lf,hf); if(A<B){ const st=study(g,A,B); if(st.va.length||st.dom.length!==1||Math.abs(st.dom[0][0]-A)>1e-9||Math.abs(st.dom[0][1]-B)>1e-9) throw uerr('Hàm số không xác định hoặc không bị chặn trên đoạn lấy tích phân.'); }
-  const numV=lf===hf?0:simpson(g,lf,hf), lhs=mlInt(f,v,mml(loA),mml(hiA)), F=antiderivative(inl,v); let lines, note='';
+  const numV=quadA(g,lf,hf,gapsIn(inl,v,lf,hf)), lhs=mlInt(f,v,mml(loA),mml(hiA)), F=antiderivative(inl,v); let lines, note='';
   if(F){ const diffA=simp(Nb('-',substAST(F,{[v]:simp(inlineDefs(hiA))}),substAST(F,{[v]:simp(inlineDefs(loA))}))); let val=null; try{ val=ev(diffA,{}); }catch(e){}
-    if(val!==null&&Math.abs(toF(val)-numV)<1e-4*Math.max(1,Math.abs(numV))){ const exact=isQ(val)||isS(val)?valAST(val):diffA; lines=[eqML(lhs,exact)]; if(!(isQ(val)&&qint(val))) note='≈ '+fmt(toF(val),8); }
+    if(val!==null&&Math.abs(toF(val)-numV)<1e-4*Math.max(1,Math.abs(numV))){ const sd=srdAST(srdOf(diffA)), exact=isQ(val)||isS(val)?valAST(val):sd||piForm(toF(val))||logSum(diffA)||diffA; lines=[eqML(lhs,exact)]; if(!(isQ(val)&&qint(val))) note='≈ '+fmt(toF(val),8); }
   }
-  if(!lines){ lines=[MATH(mrow(lhs,mo('≈'),mlFloat(Number(numV.toPrecision(9)))))]; note='Tính bằng phương pháp số.'; }
+  if(!lines){ lines=[MATH(mrow(lhs,mo('≈'),mlFloat(Number(numV.toPrecision(9)))))]; note='Tính bằng phương pháp số.'; if(!isFinite(numV)) throw uerr('Hàm số không xác định hoặc không bị chặn trên đoạn lấy tích phân.'); }
   emit({title:title||'Tích phân',lines:lines,note:note});
 }
 /* ----- hiển thị giá trị ----- */
 const RESLAB={mean:'<mover><mi>x</mi><mo>¯</mo></mover>',median:msub(mi('M'),mi('e')),mode:msub(mi('M'),mi('o')),variance:msup(mi('s'),mn('2')),stdev:mi('s'),svariance:msup(mover('s'),mn('2')),sstdev:mover('s'),q1:msub(mi('Q'),mn('1')),q3:msub(mi('Q'),mn('3')),range:mi('R'),correlation:mi('r')};
 function mover(s){ return '<mover><mi>'+s+'</mi><mo>^</mo></mover>'; }
-const MATHFN={sqrt:1,cbrt:1,root:1,exp:1,ln:1,log:1,log10:1,sin:1,cos:1,tan:1,cot:1,asin:1,acos:1,atan:1,sinh:1,cosh:1,tanh:1,abs:1,factorial:1,ncr:1,npr:1,gcd:1,lcm:1};
+const MATHFN={sqrt:1,cbrt:1,root:1,exp:1,ln:1,log:1,log10:1,sin:1,cos:1,tan:1,cot:1,asin:1,acos:1,atan:1,acot:1,sinh:1,cosh:1,tanh:1,abs:1,factorial:1,ncr:1,npr:1,gcd:1,lcm:1};
 CMDLAB.gcd='ƯCLN'; CMDLAB.lcm='BCNN';
 function showValue(ast,v,title,force){
+  if(ast.t==='c'&&ast.n==='mode'&&!defs.f.mode&&isL(v)&&!v.length){ emit({title:'Mốt',lines:[txtLine('Không có mốt')],note:'Mọi giá trị có cùng tần số.'}); return; }
   const isEx=x=>isQ(x)||isS(x)||typeof x==='boolean'||(typeof x==='number'&&Number.isInteger(x))||(isL(x)&&x.every(isEx)), va=valAST(v), exact=isEx(v);
   const cmd=ast.t==='c'&&!defs.f[ast.n]&&!MATHFN[ast.n]&&!(ast.a.length===4&&(ast.n==='sum'||ast.n==='product'));
   const regs=cmd?REG.filter(r=>r.name.toLowerCase()===ast.n):[], reg=regs.find(r=>r.syn.replace(/\[.*?\]/g,'').split(',').length===ast.a.length)||regs[0]||null; let lines, note='';
-  const hasDec=/\d\.\d/.test(lastRaw);
+  const hasDec=/\d\.\d|%/.test(decS(lastRaw));
   const decV=x=>isL(x)?Object.assign(x.map(decV),x.vec?{vec:true}:{}):(isQ(x)&&!qint(x)?cleanF(qnum(x)):x);
   let shown=va; if(hasDec&&!(cmd&&/^(tofrac|propfrac)$/.test(ast.n))&&(isL(v)||(isQ(v)&&!qint(v)))){ shown=valAST(decV(v)); }
   if(cmd){ const lab=RESLAB[ast.n]; lines=[MATH(lab?mrow(lab,mo(exact?'=':'≈'),mml(shown)):mml(shown))]; title=force?title:(reg?reg.d.replace(/\s*\(.*$/,''):title); }
@@ -247,6 +254,8 @@ function generic(ast){
   if(ast.t==='r'&&freeVars(ast).size){ throw uerr('Để giải phương trình hoặc bất phương trình, hãy dùng lệnh solve, ví dụ: solve('+lastRaw+')'); }
   let v; try{ v=ev(ast,{}); }catch(e){ if(!e.free) throw e;
     const res=symSimplify(ast); emit({title:'Rút gọn',lines:[eqML(ast,res)],plot:plotOf(res)}); return; }
+  if(typeof v==='number'&&v!==v) throw uerr('Biểu thức không xác định (trên tập số thực).');
+  if(typeof v==='number'&&!/\d\.\d/.test(decS(lastRaw))&&!(ast.t==='c'&&!MATHFN[ast.n])){ const inl=inlineDefs(ast), s=logSum(inl)||srdAST(srdOf(inl)); if(s&&jkey(s)!==jkey(inl)){ const z=numOf(s); if(Math.abs(z-v)<1e-9*Math.max(1,Math.abs(v))){ if(s.t==='n'){ showValue(ast,s.q); return; } emit({title:'Tính',lines:[eqML(ast,s)],note:'≈ '+fmt(v,10)}); return; } } }
   if(typeof v==='number'&&!/\d\.\d/.test(lastRaw)){ let sm=null; try{ sm=simp(inlineDefs(ast)); }catch(e){ sm=null; }
     if(sm&&sm.t==='n'&&Math.abs(qnum(sm.q)-v)<1e-9*Math.max(1,Math.abs(v))){ showValue(ast,sm.q); return; }
     if(sm&&sm.t!=='f'&&!(ast.t==='c'&&!MATHFN[ast.n])&&jkey(sm).length<jkey(inlineDefs(ast)).length){ let z=NaN; try{ z=toF(ev(sm,{})); }catch(e){} if(Math.abs(z-v)<1e-9*Math.max(1,Math.abs(v))){ emit({title:'Tính',lines:[eqML(ast,sm)],note:'≈ '+fmt(v,10)}); return; } } }
@@ -258,16 +267,16 @@ function generic(ast){
 const SPEC={
   simplify:a=>{ need(a,1,1,'simplify'); const r=symSimplify(a[0]); emit({title:'Rút gọn',lines:[eqML(a[0],r)],plot:plotOf(r)}); },
   collect:a=>{ need(a,1,2,'collect'); const r=canon(inlineDefs(a[0])); emit({title:'Thu gọn',lines:[eqML(a[0],r)],plot:plotOf(r)}); },
-  expand:a=>{ need(a,1,2,'expand'); const inl=inlineDefs(a[0]); let p=null; try{ p=polyOf(inl); }catch(e){ if(e.user) throw e; } const r=p?polyAST(p):(nerdSym('expand('+toNerd(inl)+')',inl)||simp(inl)); emit({title:'Khai triển',lines:[eqML(a[0],r)],plot:plotOf(r)}); },
+  expand:a=>{ need(a,1,2,'expand'); const inl=inlineDefs(a[0]); let p=null; try{ p=polyOf(inl); }catch(e){ if(e.user) throw e; } const r=p?polyAST(p):(laurent(inl)||nerdSym('expand('+toNerd(inl)+')',inl)||simp(inl)); emit({title:'Khai triển',lines:[eqML(a[0],r)],plot:plotOf(r)}); },
   combine:a=>{ need(a,1,1,'combine'); const inl=inlineDefs(a[0]), r=ratSimplify(inl)||nerdSym('simplify('+toNerd(inl)+')',inl); if(!r) throw uerr('Chưa quy đồng được biểu thức này.'); emit({title:'Quy đồng mẫu',lines:[eqML(a[0],r)],plot:plotOf(r)}); },
   partfrac:a=>{ need(a,1,2,'partfrac'); const inl=inlineDefs(a[0]), v=varArg(a,1,autoVar(inl)); let r=null; const rp=ratParts(inl,v), pf=rp&&partFrac(rp.un,rp.ud,v); if(pf) r=partFracAST(pf,v,false); if(!r) r=nerdSym('partfrac('+toNerd(inl)+','+v+')',inl); if(!r) throw uerr('Chưa tách được phân thức này. Bản này tự tách khi mẫu có các nghiệm hữu tỉ phân biệt.'); emit({title:'Tách phân thức',lines:[eqML(a[0],r)]}); },
   factor:a=>factorCmd(a,false), rfactor:a=>factorCmd(a,true),
   solve:a=>solveCmd(a),
   root:a=>{ if(a.length===2) return generic(Nc('root',a)); need(a,1,1,'zeros'); solveCmd([a[0].t==='r'?a[0]:Nr('=',a[0],Ni(0))],'Nghiệm'); },
   zeros:a=>{ need(a,1,1,'zeros'); solveCmd([a[0].t==='r'?a[0]:Nr('=',a[0],Ni(0))],'Nghiệm'); },
-  intersect:a=>{ need(a,2,2,'intersect'); const v=autoVar(Nb('-',a[0],a[1])), res=solveOne(Nr('=',a[0],a[1]),v); if(!res.roots) throw uerr('Chưa tìm được giao điểm.');
-    if(!res.roots.length){ emit({title:'Giao điểm',lines:[txtLine('Hai đồ thị không cắt nhau'+(res.approx?' trong đoạn [−50 ; 50].':'.'))]}); return; }
-    const pts=res.roots.map(r=>{ let y; try{ y=valAST(ev(inlineDefs(a[0]),{[v]:r.q||r.f})); }catch(e){ y=Nf(NaN); } return mpar(mml(r.ast)+mo(';')+mml(y)); });
+  intersect:a=>{ need(a,2,2,'intersect'); const v=autoVar(Nb('-',a[0],a[1])), res=solveOne(Nr('=',a[0],a[1]),v); if(!res.roots) throw uerr('Chưa tìm được giao điểm.'); if(res.all) throw uerr('Hai đồ thị trùng nhau.'); if(res.trig) throw uerr('Hai đồ thị có vô số giao điểm. Hãy dùng solve để xem hoành độ các giao điểm.');
+    if(!res.roots.length){ emit({title:'Giao điểm',lines:[txtLine('Hai đồ thị không cắt nhau'+(res.numeric?' trong đoạn '+SCANT+'.':'.'))]}); return; }
+    const pts=res.roots.map(r=>{ let y; try{ y=(r.exact&&!r.q&&srdAST(srdOf(substAST(inlineDefs(a[0]),{[v]:r.ast}))))||valAST(ev(inlineDefs(a[0]),{[v]:r.q||r.f})); }catch(e){ y=Nf(NaN); } return mpar(mml(r.ast)+mo(';')+mml(y)); });
     emit({title:'Giao điểm',lines:[MATH(pts.join(mo(',')+'<mspace width="0.6em"/>'))],note:res.approx?'Có giá trị gần đúng.':''}); },
   getleft:a=>{ need(a,1,1,'getleft'); if(a[0].t!=='r') throw uerr('Cần một phương trình.'); emit({title:'Vế trái',lines:[MATH(mml(a[0].l))]}); },
   getright:a=>{ need(a,1,1,'getright'); if(a[0].t!=='r') throw uerr('Cần một phương trình.'); emit({title:'Vế phải',lines:[MATH(mml(a[0].r))]}); },
@@ -292,7 +301,7 @@ const SPEC={
   area:a=>{ need(a,4,4,'area'); const d=inlineDefs(Nb('-',a[0],a[1])), v=autoVar(d), lo=toF(evNum(a[2])), hi=toF(evNum(a[3])); if(!(hi>lo)) throw uerr('Cận trên phải lớn hơn cận dưới.');
     const fn=compileF(d,[v]), g=x=>{ const y=fn([x]); return typeof y==='number'&&isFinite(y)?y:NaN; }; let exact=null;
     try{ const p=polyOf(d), u=p&&puni(p,v), ql=evNum(a[2]), qh=evNum(a[3]); if(u&&isQ(ql)&&isQ(qh)){ const cuts=polyRoots(u).roots.filter(r=>r.f>lo+1e-12&&r.f<hi-1e-12); if(cuts.every(r=>r.q)){ const F=uinteg(u), xs=[ql].concat(cuts.map(r=>r.q),[qh]); let s=Q0; for(let i=1;i<xs.length;i++) s=qadd(s,qabs(qsub(ueval(F,xs[i]),ueval(F,xs[i-1])))); exact=s; } } }catch(e){ exact=null; }
-    const numV=simpson(x=>Math.abs(g(x)),lo,hi); if(!isFinite(numV)) throw uerr('Hàm số không xác định trên đoạn đã cho.');
+    const numV=quadA(x=>Math.abs(g(x)),lo,hi,gapsIn(d,v,lo,hi).concat(roots(g,lo,hi))); if(!isFinite(numV)) throw uerr('Hàm số không xác định trên đoạn đã cho.');
     const lhs=mrow(mi('S'),mo('='),'<msubsup><mo>∫</mo>'+mrow(mml(a[2]))+mrow(mml(a[3]))+'</msubsup>',mrow('<mo fence="true" lspace="0" rspace="0">|</mo>',mml(d),'<mo fence="true" lspace="0" rspace="0">|</mo>'),'<mspace width="0.17em"/>',mi('d'),mi(v));
     emit({title:'Diện tích hình phẳng',lines:[exact?eqML(lhs,Nn(exact)):MATH(mrow(lhs,mo('≈'),mlFloat(Number(numV.toPrecision(9)))))],note:exact?(qint(exact)?'':'≈ '+fmt(qnum(exact),8)):'Tính bằng phương pháp số.'}); },
   lim:a=>limitCmd(a,0), limabove:a=>limitCmd(a,1), limbelow:a=>limitCmd(a,-1),
@@ -307,26 +316,28 @@ const SPEC={
     res=res||Ni(0); emit({title:'Đa thức Taylor bậc '+N,lines:[MATH(mrow(mml(f),mo('≈'),mml(res)))],plot:v==='x'?plotOf(res):null,note:'Khai triển quanh '+v+' = '+(isZero(cS)?'0':toSrc(cS).replace(/[()]/g,''))+'.'}); },
   tanline:a=>lineAt(a,false),
   normal:a=>{ if(a.length===3&&a[1].t==='v'&&hasVar(a[0],a[1].n)) return lineAt(a,true); const c=Nc('normal',a); showValue(c,evNum(c),'Xác suất P(X ≤ x) của phân phối chuẩn',true); },
-  extremum:a=>{ need(a,1,3,'extremum'); const f=inlineDefs(a[0]), v=autoVar(f), lines=[]; let note='';
+  extremum:a=>{ need(a,1,4,'extremum'); if(a[1]&&a[1].t==='v') a=[a[0]].concat(a.slice(2)); const f=inlineDefs(a[0]), v=autoVar(f), lines=[]; let note='';
     let u=null; try{ const p=polyOf(f); u=p&&puni(p,v); }catch(e){}
-    if(u&&a.length===1){ const d1=uderiv(u), d2=uderiv(d1); polyRoots(d1).roots.forEach(r=>{ const s2=uevalF(d2,r.f), l=uevalF(d1,r.f-1e-4), rr=uevalF(d1,r.f+1e-4); const kind=l>0&&rr<0?'Cực đại':l<0&&rr>0?'Cực tiểu':null; if(!kind) return; const y=r.q?Nn(ueval(u,r.q)):Nf(cleanF(Number(uevalF(u,r.f).toPrecision(9)))); if(!r.q) note='Có giá trị gần đúng.'; lines.push(txtLine(kind+':',MATH(mpar(mml(r.ast)+mo(';')+mml(y))))); }); }
+    if(u&&a.length===1){ const d1=uderiv(u), d2=uderiv(d1); polyRoots(d1).roots.forEach(r=>{ const s2=uevalF(d2,r.f), l=uevalF(d1,r.f-1e-4), rr=uevalF(d1,r.f+1e-4); const kind=l>0&&rr<0?'Cực đại':l<0&&rr>0?'Cực tiểu':null; if(!kind) return; const ye=r.q?Nn(ueval(u,r.q)):r.exact?srdAST(srdOf(substAST(f,{[v]:r.ast}))):null, y=ye||Nf(cleanF(Number(uevalF(u,r.f).toPrecision(9)))); if(!ye) note='Có giá trị gần đúng.'; lines.push(txtLine(kind+':',MATH(mpar(mml(r.ast)+mo(';')+mml(y))))); }); }
+    else if(!u&&a.length===1&&ratExt(f,v,lines)){}
     else { const lo=a[1]?toF(evNum(a[1])):-10, hi=a[2]?toF(evNum(a[2])):10, fn=compileF(f,[v]), st=study(x=>{ const y=fn([x]); return typeof y==='number'&&isFinite(y)?y:NaN; },lo,hi);
-      st.ext.forEach(e=>lines.push(txtLine((e.k==='max'?'Cực đại':'Cực tiểu')+':',MATH(mpar(mlFloat(Number(e.x.toPrecision(7)))+mo(';')+mlFloat(Number(e.y.toPrecision(7))))))));
+      const sn=snapPt(f,v,x=>nd1(z=>fn([z]),x)); st.ext.forEach(e=>{ const p=sn(e.x,e.y,7); lines.push(txtLine((e.k==='max'?'Cực đại':'Cực tiểu')+':',MATH(mpar(p[0]+mo(';')+p[1])))); });
       note='Tìm bằng phương pháp số trong đoạn ['+fmt(lo,2)+' ; '+fmt(hi,2)+'].'; }
-    if(!lines.length) lines.push(txtLine('Hàm số không có cực trị'+(u&&a.length===1?'.':' trong đoạn đã xét.')));
+    if(!lines.length) lines.push(txtLine('Hàm số không có cực trị'+(!note&&a.length===1?'.':' trong đoạn đã xét.')));
     emit({title:'Cực trị',lines:lines,note:note,plot:v==='x'?plotOf(f):null,plotLabel:'Vẽ đồ thị hàm số'}); },
-  inflection:a=>{ need(a,1,3,'inflection'); const f=inlineDefs(a[0]), v=autoVar(f), lines=[]; let note=''; let u=null; try{ const p=polyOf(f); u=p&&puni(p,v); }catch(e){}
-    if(u&&a.length===1){ const d2=uderiv(uderiv(u)); polyRoots(d2).roots.forEach(r=>{ if(uevalF(d2,r.f-1e-4)*uevalF(d2,r.f+1e-4)>=0) return; const y=r.q?Nn(ueval(u,r.q)):Nf(cleanF(Number(uevalF(u,r.f).toPrecision(9)))); lines.push(MATH(mpar(mml(r.ast)+mo(';')+mml(y)))); }); }
-    else { const lo=a[1]?toF(evNum(a[1])):-10, hi=a[2]?toF(evNum(a[2])):10, fn=compileF(f,[v]), st=study(x=>{ const y=fn([x]); return typeof y==='number'&&isFinite(y)?y:NaN; },lo,hi); st.infl.forEach(e=>lines.push(MATH(mpar(mlFloat(Number(e.x.toPrecision(6)))+mo(';')+mlFloat(Number(e.y.toPrecision(6))))))); note='Tìm bằng phương pháp số trong đoạn ['+fmt(lo,2)+' ; '+fmt(hi,2)+'].'; }
+  inflection:a=>{ need(a,1,4,'inflection'); if(a[1]&&a[1].t==='v') a=[a[0]].concat(a.slice(2)); const f=inlineDefs(a[0]), v=autoVar(f), lines=[]; let note=''; let u=null; try{ const p=polyOf(f); u=p&&puni(p,v); }catch(e){}
+    if(u&&a.length===1){ const d2=uderiv(uderiv(u)); polyRoots(d2).roots.forEach(r=>{ if(uevalF(d2,r.f-1e-4)*uevalF(d2,r.f+1e-4)>=0) return; const y=r.q?Nn(ueval(u,r.q)):r.exact&&srdAST(srdOf(substAST(f,{[v]:r.ast})))||Nf(cleanF(Number(uevalF(u,r.f).toPrecision(9)))); lines.push(MATH(mpar(mml(r.ast)+mo(';')+mml(y)))); }); }
+    else { const lo=a[1]?toF(evNum(a[1])):-10, hi=a[2]?toF(evNum(a[2])):10, fn=compileF(f,[v]), st=study(x=>{ const y=fn([x]); return typeof y==='number'&&isFinite(y)?y:NaN; },lo,hi); const sn=snapPt(f,v,x=>nd2(z=>fn([z]),x)); st.infl.forEach(e=>{ const p=sn(e.x,e.y,6); lines.push(MATH(mpar(p[0]+mo(';')+p[1]))); }); note='Tìm bằng phương pháp số trong đoạn ['+fmt(lo,2)+' ; '+fmt(hi,2)+'].'; }
     emit({title:'Điểm uốn',lines:lines.length?[lines.join(' &nbsp; ')]:[txtLine('Đồ thị không có điểm uốn'+(u&&a.length===1?'.':' trong đoạn đã xét.'))],note:note}); },
-  asymptote:a=>{ need(a,1,1,'asymptote'); const f=inlineDefs(a[0]), v=autoVar(f), fn=compileF(f,[v]), st=study(x=>{ const y=fn([x]); return typeof y==='number'&&isFinite(y)?y:NaN; },-50,50), lines=[];
+  asymptote:a=>{ need(a,1,2,'asymptote'); const f=inlineDefs(a[0]), v=a[1]?varArg(a,1):autoVar(f), VA=vertAsym(f,v), fn=compileF(f,[v]), st=study(x=>{ const y=fn([x]); return typeof y==='number'&&isFinite(y)?y:NaN; },-50,50), lines=[];
     const nice=x=>{ const q=qfromFloat(x,1000); return q&&Math.abs(qnum(q)-x)<1e-6?Nn(q):Nf(Number(x.toPrecision(6))); };
-    st.va.forEach(x=>lines.push(txtLine('Tiệm cận đứng:',MATH(mrow(mi(v),mo('='),mml(nice(x)))))));
+    if(VA) VA.forEach(z=>lines.push(txtLine('Tiệm cận đứng:',MATH(z.per?mrow(mi(v),mo('='),isZero(z.x0)?'':mml(z.x0)+mo('+'),mi('k'),mml(z.per),'<mspace width="0.8em"/>',mpar(mrow(mi('k'),mo('∈'),'<mi mathvariant="normal">ℤ</mi>'))):mrow(mi(v),mo(z.exact?'=':'≈'),mml(z.ast)))))); else st.va.forEach(x=>lines.push(txtLine('Tiệm cận đứng:',MATH(mrow(mi(v),mo('='),mml(nice(x)))))));
     const seen=[]; st.oa.forEach(o=>{ const k=o.m+'|'+o.c; const h=seen.find(z=>z.k===k); if(h) h.both=true; else seen.push({k:k,m:o.m,c:o.c,sg:o.sg}); });
     seen.forEach(o=>{ const rhs=canon(Nb('+',Nb('*',nice(o.m),Nv(v)),nice(o.c))); lines.push(txtLine(o.m===0?'Tiệm cận ngang:':'Tiệm cận xiên:',MATH(mrow(mi('y'),mo('='),mml(rhs)))+(o.both?'':' <span class="lbl">(khi '+v+' → '+(o.sg>0?'+∞':'−∞')+')</span>'))); });
-    emit({title:'Tiệm cận',lines:lines.length?lines:[txtLine('Không phát hiện đường tiệm cận nào.')],note:'Tìm bằng phương pháp số (tiệm cận đứng trong đoạn [−50 ; 50]).',plot:v==='x'?plotOf(f):null,plotLabel:'Vẽ đồ thị hàm số'}); },
-  arclen:a=>{ need(a,4,4,'arclen'); const f=inlineDefs(a[0]), v=varArg(a,1), lo=toF(evNum(a[2])), hi=toF(evNum(a[3])), fn=compileF(f,[v]), g=x=>{ const y=fn([x]); return typeof y==='number'&&isFinite(y)?y:NaN; }, L=simpson(x=>Math.sqrt(1+Math.pow(nd1(g,x),2)),lo,hi); if(!isFinite(L)) throw uerr('Hàm số không xác định trên đoạn đã cho.');
-    emit({title:'Độ dài cung',lines:[MATH(mrow(mi('l'),mo('≈'),mlFloat(Number(L.toPrecision(8)))))],note:'Tính bằng phương pháp số.'}); },
+    emit({title:'Tiệm cận',lines:lines.length?lines:[txtLine('Không phát hiện đường tiệm cận nào.')],note:VA?'':'Tìm bằng phương pháp số (tiệm cận đứng trong đoạn [−50 ; 50]).',plot:v==='x'?plotOf(f):null,plotLabel:'Vẽ đồ thị hàm số'}); },
+  arclen:a=>{ need(a,4,4,'arclen'); const f=inlineDefs(a[0]), v=varArg(a,1), lo=toF(evNum(a[2])), hi=toF(evNum(a[3])), fn=compileF(f,[v]), g=x=>{ const y=fn([x]); return typeof y==='number'&&isFinite(y)?y:NaN; }, gp=gapsIn(f,v,lo,hi), st=study(g,Math.min(lo,hi),Math.max(lo,hi)), un=unbounded(g,Math.min(lo,hi),Math.max(lo,hi),st)||gp.some(x=>[1,-1].some(s=>{ const y=g(x+s*1e-9); return x+s*1e-9>lo&&x+s*1e-9<hi&&(!isFinite(y)||Math.abs(y)>1e7); })); if(un) throw uerr('Độ dài cung không tồn tại: hàm số gián đoạn (không bị chặn) trên đoạn đã cho.');
+    let d1=null; try{ d1=realF(derive(f,v,1),v); }catch(e){} const L=quadA(x=>{ const k=d1?d1(x):nd1(g,x); return Math.sqrt(1+k*k); },lo,hi,gp); if(!isFinite(L)) throw uerr('Hàm số không xác định trên đoạn đã cho.'); const pf=piForm(L);
+    emit({title:'Độ dài cung',lines:[MATH(mrow(mi('l'),mo('≈'),mlFloat(Number(L.toPrecision(8)))))],note:'Tính bằng phương pháp số'+(pf?'; giá trị này trùng với '+plainA(pf):'')+'.'}); },
   fmin:a=>extCmd(a,false), fmax:a=>extCmd(a,true),
   division:a=>divCmd(a,'both'),
   div:a=>{ if(a.some(x=>freeVars(x).size)) return divCmd(a,'q'); return generic(Nc('div',a)); },
@@ -338,6 +349,16 @@ const SPEC={
     const A=u[2], h=qdiv(u[1],qmul(qm(2),A)), k=qsub(u[0],qdiv(qmul(u[1],u[1]),qmul(qm(4),A))), inner=h.n===0n?Nv(v):Nb(h.n<0n?'-':'+',Nv(v),Nn(qabs(h))), sq=Nb('^',inner,Ni(2));
     let t=A.n===1n&&A.d===1n?sq:A.n===-1n&&A.d===1n?Ng(sq):Nb('*',Nn(A),sq); if(k.n!==0n) t=Nb(k.n<0n?'-':'+',t,Nn(qabs(k))); emit({title:'Viết dưới dạng bình phương',lines:[eqML(a[0],t)]}); }
 };
+/* cực trị của hàm phân thức: nghiệm đúng của tử f′ */
+function ratExt(f,v,lines){ const fr=fracOf(f), n=uniP(fr.n,v), d=uniP(fr.d,v); if(!n||!d) return false; const D=uniP(Nb('-',Nb('*',uniAST(uderiv(n),v),uniAST(d,v)),Nb('*',uniAST(n,v),uniAST(uderiv(d),v))),v), fn=realF(f,v), g=x=>uevalF(D,x);
+  const R=polyRoots(D).roots, all=R.map(r=>r.f).concat(polyRoots(d).roots.map(r=>r.f)).sort((a,b)=>a-b); R.forEach(r=>{ if(Math.abs(uevalF(d,r.f))<1e-9) return; const i=all.findIndex(x=>Math.abs(x-r.f)<1e-9), l=i?(all[i-1]+r.f)/2:r.f-1, h=i+1<all.length?(all[i+1]+r.f)/2:r.f+1, a=g(l), b=g(h), kind=a>0&&b<0?'Cực đại':a<0&&b>0?'Cực tiểu':null; if(!kind) return;
+    const y=(r.exact&&srdAST(srdOf(substAST(f,{[v]:r.ast}))))||Nf(Number(fn(r.f).toPrecision(9))); lines.push(txtLine(kind+':',MATH(mpar(mml(r.exact?r.ast:Nf(Number(r.f.toPrecision(9))))+mo(';')+mml(y))))); }); return true; }
+/* làm gọn tọa độ tìm bằng số: về 0, phân số đơn giản hoặc bội của π khi thế lại đúng */
+function snapPt(f,v,d){ const fn=realF(f,v), trig=!angDeg&&hasFn(f,/^(sin|cos|tan|cot)$/); return (x,y,k)=>{ const ok=t=>Math.abs(t-x)<2e-5*Math.max(1,Math.abs(x))&&isFinite(fn(t))&&Math.abs(d(t))<1e-6*Math.max(1,Math.abs(y)); let a=null, t=x; if(ok(0)){ a=Ni(0); t=0; } else { const q=qfromFloat(Number(x.toPrecision(5)),60); if(q&&ok(qnum(q))){ a=Nn(q); t=qnum(q); } else if(trig){ const p=qfromFloat(Number((x/Math.PI).toPrecision(5)),24); if(p&&ok(qnum(p)*Math.PI)){ a=simp(Nb('*',Nn(p),Nv('pi'))); t=qnum(p)*Math.PI; } } }
+    let Y=null; if(a){ try{ const z=ev(substAST(f,{[v]:a}),{}); Y=isQ(z)||isS(z)?valAST(z):null; }catch(e){} } const yv=a?fn(t):y, yy=Math.abs(yv)<1e-9*Math.max(1,Math.abs(x))?0:yv; return [a?mml(a):mlFloat(Number(x.toPrecision(k))),Y?mml(Y):mlFloat(Number(yy.toPrecision(k)))]; }; }
+/* tiệm cận đứng trên cả ℝ; null: chưa xác định đủ, dùng cách dò số */
+function vertAsym(f,v){ let S=null; try{ S=singPts(f,v); }catch(e){ return null; } if(S.some(s=>!s.z.exact)) return null; const fn=realF(f,v), big=x=>[1,-1].some(s=>{ const h=Math.max(1,Math.abs(x)), w=[1e-3,1e-5,1e-7].map(t=>Math.abs(fn(x+s*t*h))); return w.every(z=>z===z)&&w[2]>w[1]&&w[1]>w[0]&&w[2]-w[1]>0.5*(w[1]-w[0]); }), out=[];
+  S.forEach(s=>{ s.z.roots.forEach(r=>{ if(!out.some(o=>Math.abs(o.f-r.f)<1e-9)&&big(r.f)) out.push({f:r.f,ast:r.exact?r.ast:Nf(Number(r.f.toPrecision(8))),exact:r.exact}); }); (s.z.fam||[]).forEach(q=>{ if(!out.some(o=>o.per&&Math.abs(o.f-q.f)<1e-9)&&big(q.f)) out.push({f:q.f,x0:q.x0,per:q.per,exact:true}); }); }); return out.sort((a,b)=>a.f-b.f); }
 function uniOf(f,v){ let p=null; try{ p=polyOf(f); }catch(e){} const u=p&&puni(p,v); if(!u) throw uerr('Biểu thức phải là đa thức một biến '+v+'.'); return utrim(u); }
 function factorCmd(a,real){
   need(a,1,2,real?'rfactor':'factor'); const src=a[0], inl=inlineDefs(src);
@@ -390,6 +411,8 @@ function bigCmd(a,kind){
   if(a.length!==4) return generic(Nc(kind,a)); const k=varArg(a,1), lhs=mlBig(kind==='sum'?'∑':'∏',k,mml(a[2]),mml(a[3]),a[0]); let v=null;
   try{ v=ev(Nc(kind,a),{}); }catch(e){ if(!e.free&&!/nguyên/.test(e.message)) throw e; }
   if(v!==null){ emit({title:kind==='sum'?'Tổng':'Tích',lines:[eqML(lhs,valAST(v),isQ(v)?'=':'≈')],note:isQ(v)&&!qint(v)?'≈ '+fmt(qnum(v),10):''}); return; }
+  if(kind==='sum'){ let r=null; try{ r=sumForm(a[0],k,a[2],a[3]); }catch(e){ r=null; } if(r&&r.div) throw uerr('Tổng vô hạn này không hữu hạn (chuỗi phân kì).'); if(r){ let w=NaN; try{ w=toF(ev(r.ast,{})); }catch(e){} emit({title:'Tổng',lines:[eqML(lhs,r.ast)],note:r.geo?'Cấp số nhân lùi vô hạn: số hạng đầu '+plainA(Nn(r.geo.a))+', công bội '+plainA(Nn(r.geo.r))+'.':''}); return; }
+    if(a[3].t==='v'&&a[3].n==='inf') throw uerr('Tổng vô hạn: bản này chỉ tính được cấp số nhân lùi vô hạn.'); }
   const nd=nerdSym(kind+'('+toNerd(inlineDefs(a[0]))+','+k+','+toNerd(inlineDefs(a[2]))+','+toNerd(inlineDefs(a[3]))+')',null); if(!nd||nd.t==='c'&&nd.n===kind) throw uerr('Chưa tính được '+(kind==='sum'?'tổng':'tích')+' này: cận phải là số nguyên cụ thể.');
   emit({title:kind==='sum'?'Tổng':'Tích',lines:[eqML(lhs,nd)],note:'Kết quả dạng ký hiệu, chưa được kiểm chứng bằng số.'});
 }
@@ -428,11 +451,10 @@ function solveOne(eq,v){ /* trả về {roots:[{ast,f,q?}], approx, all, none, D
   const tg=trigGeneral(eq,v); if(tg) return tg.none?{roots:[]}:{roots:[],trig:tg.sols};
   const fv=freeVars(g); fv.delete(v);
   if(fv.size){ let arr=null; try{ arr=[].concat(nerdamer.solveEquations(toNerd(eq.l)+'='+toNerd(eq.r),v)).map(s=>fromNerd(s.toString())); }catch(e){} if(!arr||!arr.length) return {roots:null}; return {roots:arr.map(r=>({ast:r,f:NaN})),literal:true,unchecked:true}; }
-  const fn=compileF(g,[v]), f=x=>{ const y=fn([x]); return typeof y==='number'&&isFinite(y)?y:NaN; }, per=/"(sin|cos|tan|cot)"/.test(jkey(g)), num=roots(f,per?-10:-50,per?10:50), out=[]; let exact=[];
-  try{ if(typeof nerdamer!=='undefined') exact=[].concat(nerdamer.solveEquations(toNerd(inlineDefs(eq.l))+'='+toNerd(inlineDefs(eq.r)),v)).map(s=>{ const r=fromNerd(s.toString()); return {ast:r,f:toF(ev(r,{}))}; }).filter(r=>isFinite(r.f)&&Math.abs(f(r.f))<1e-6); }catch(e){ exact=[]; }
-  num.forEach(x=>{ const h=exact.find(r=>Math.abs(r.f-x)<1e-6); if(h){ if(out.indexOf(h)<0) out.push(h); } else { const q=qfromFloat(x,1000); if(q&&Math.abs(qnum(q)-x)<1e-10&&Math.abs(f(qnum(q)))<1e-9) out.push({ast:Nn(q),f:qnum(q),q:q}); else out.push({ast:Nf(Number(x.toPrecision(8))),f:x,num:true}); } });
-  exact.forEach(r=>{ if(out.indexOf(r)<0&&(r.f<-50||r.f>50)) out.push(r); });
-  out.sort((a,b)=>a.f-b.f); return {roots:out,approx:out.some(r=>r.num),numeric:true,periodic:/"(sin|cos|tan|cot)"/.test(jkey(g))};
+  const z=zerosOf(g,v); if(z.all) return {all:true,roots:[]}; if(z.fam) return {roots:[],trig:z.fam};
+  if(z.exact) return {roots:z.roots,approx:z.approx,range:false}; let R=z.roots;
+  if(!NOSYM.test(toNerd(g))&&R.some(r=>r.num)&&!z.periodic){ let ex=[]; try{ ex=[].concat(nerdamer.solveEquations(toNerd(inlineDefs(eq.l))+'='+toNerd(inlineDefs(eq.r)),v)).map(s=>{ const r=fromNerd(s.toString()); return {ast:r,f:toF(ev(r,{}))}; }).filter(r=>isFinite(r.f)&&!junkQ(r.ast)&&jkey(r.ast).length<160&&isRootOf(g,v,r)); }catch(e){ ex=[]; } R=R.map(r=>r.num&&ex.find(q=>Math.abs(q.f-r.f)<1e-9*Math.max(1,Math.abs(r.f)))||r); }
+  return {roots:R,approx:R.some(r=>r.num),numeric:true,periodic:z.periodic};
 }
 function trigGeneral(eq,v){
   let c=eq.l, k=eq.r; const isT=z=>z.t==='c'&&/^(sin|cos|tan|cot)$/.test(z.n)&&z.a.length===1; if(!isT(c)){ c=eq.r; k=eq.l; } if(!isT(c)||hasVar(k,v)) return null;
@@ -451,10 +473,8 @@ function solveCmd(a,title){
   const flatA=[]; a.forEach(x=>{ if(x.t==='l') x.a.forEach(y=>flatA.push(y)); else flatA.push(x); });
   if(!flatA.length) throw uerr('Cú pháp: '+SYN.solve);
   const rels=flatA.filter(x=>x.t==='r'), others=flatA.filter(x=>x.t!=='r');
-  if(rels.length&&rels[0].op==='and') throw uerr('Hãy tách thành hai bất phương trình riêng.');
-  if(rels.length&&/^(<|>|<=|>=)$/.test(rels[0].op)){ const q=ineqParts(rels[0]), r=solveIneqF(q.f,q.less,q.strict); let exacts=null; try{ const p=polyOf(q.g), u=p&&puni(p,q.v); if(u) exacts=polyRoots(u).roots.filter(z=>z.exact); }catch(e){}
-    const set={ivs:r.ivs.map(z=>({lo:isFinite(z.lo)?niceEnd(z.lo,exacts):null,hi:isFinite(z.hi)?niceEnd(z.hi,exacts):null,loC:z.loC,hiC:z.hiC})),pts:r.pts.map(z=>niceEnd(z.x,exacts))};
-    emit({title:'Giải bất phương trình',lines:[MATH(mrow(mml(rels[0]),mo('⇔'),mi(q.v),mo('∈'),mlSet(set))),txtLine('Tập nghiệm:',MATH(mrow(mi('S'),mo('='),mlSet(set))))],note:exacts?'':'Các đầu mút tìm bằng phương pháp số trong đoạn [−50 ; 50].'}); return; }
+  if(rels.length&&rels.some(r=>r.op==='and'||INEQ.test(r.op))){ let L=[]; rels.forEach(r=>{ L=ineqRels(r,L); }); const v=ineqVar(L), r=ineqSet(L,v), S=setML(r), one=rels.length===1, hd=one?mml(rels[0]):mlCases(rels.map(mml),'{');
+    emit({title:one?'Giải bất phương trình':'Giải hệ bất phương trình',lines:[MATH(mrow(hd,mo('⇔'),mi(v),mo('∈'),S)),txtLine('Tập nghiệm:',MATH(mrow(mi('S'),mo('='),S)))],note:r.limited?'Các đầu mút tìm bằng phương pháp số trong đoạn '+SCANT+'.':r.ivs.some(z=>[z.loA,z.hiA].some(a=>a&&a.t==='f'))||r.pts.some(z=>z.ast.t==='f')?'Có giá trị gần đúng.':''}); return; }
   const vars=others.filter(x=>x.t==='v').map(x=>x.n), exprs=others.filter(x=>x.t!=='v');
   let eqs=rels.slice(); if(!eqs.length){ if(exprs.length) eqs=exprs.map(e=>Nr('=',e,Ni(0))); else if(others.length){ eqs=[Nr('=',others[0],Ni(0))]; vars.shift(); } }
   if(eqs.some(e=>e.op!=='=')) throw uerr('Chỉ giải được phương trình (dấu =) hoặc bất phương trình một ẩn.');
@@ -462,10 +482,10 @@ function solveCmd(a,title){
   const eq=eqs[0], v=vars[0]||autoVar(Nb('-',eq.l,eq.r)), res=solveOne(eq,v), lines=[]; let note='';
   if(res.all){ emit({title:title||'Giải phương trình',lines:[MATH(mml(eq)),txtLine('Phương trình nghiệm đúng với mọi '+v+'.')]}); return; }
   if(res.roots===null) throw uerr('Chưa giải được phương trình này.');
-  if(res.trig){ const dg=angDeg?mo('°'):'', rows=res.trig.map(z=>mrow(mi(v),mo('='),isZero(z.x0)?'':mml(z.x0)+dg+mo('+'),mi('k'),mml(z.per),dg));
-    emit({title:title||'Giải phương trình',lines:[MATH(mrow(mml(eq),mo('⇔'),rows.length===1?rows[0]:mlCases(rows,'['),'<mspace width="0.8em"/>',mpar(mrow(mi('k'),mo('∈'),'<mi mathvariant="normal">ℤ</mi>'))))],note:angDeg?'Các góc tính bằng độ.':''}); return; }
+  if(res.trig){ const dg=angDeg?mo('°'):'', rows=res.trig.map(z=>mrow(mi(v),mo(z.num?'≈':'='),isZero(z.x0)?'':mml(z.x0)+dg+mo('+'),mi('k'),mml(z.per),dg));
+    emit({title:title||'Giải phương trình',lines:[MATH(mrow(mml(eq),mo('⇔'),rows.length===1?rows[0]:mlCases(rows,'['),'<mspace width="0.8em"/>',mpar(mrow(mi('k'),mo('∈'),'<mi mathvariant="normal">ℤ</mi>'))))],note:(angDeg?'Các góc tính bằng độ.':'')+(res.trig.some(z=>z.num)?(angDeg?' ':'')+'Có giá trị gần đúng.':'')}); return; }
   if(res.DA) lines.push(MATH(mrow(mi('Δ'),mo('='),mml(res.DA))));
-  if(!res.roots.length){ lines.unshift(MATH(mml(eq))); lines.push(txtLine(res.numeric?'Không tìm thấy nghiệm thực trong đoạn [−50 ; 50].':'Phương trình vô nghiệm (trên tập số thực).')+' '+MATH(mrow(mi('S'),mo('='),mo('∅')))); emit({title:title||'Giải phương trình',lines:lines,plot:v==='x'?plotOf(inlineDefs(Nb('-',eq.l,eq.r))):null,plotLabel:'Vẽ đồ thị để kiểm tra'}); return; }
+  if(!res.roots.length){ lines.unshift(MATH(mml(eq))); lines.push(txtLine(res.numeric?'Không tìm thấy nghiệm thực trong đoạn '+(res.periodic?'[−10 ; 10]':SCANT)+'.':'Phương trình vô nghiệm (trên tập số thực).')+' '+MATH(mrow(mi('S'),mo('='),mo('∅')))); emit({title:title||'Giải phương trình',lines:lines,plot:v==='x'?plotOf(inlineDefs(Nb('-',eq.l,eq.r))):null,plotLabel:'Vẽ đồ thị để kiểm tra'}); return; }
   const shown=res.roots.slice(0,12), rel=r=>mrow(mi(v),mo(r.num||r.exact===false?'≈':'='),mml(r.ast));
   const alt=shown.length===1?rel(shown[0]):mlCases(shown.map(rel),'[');
   lines.unshift(MATH(mrow(mml(eq),mo('⇔'),alt)));
@@ -473,7 +493,7 @@ function solveCmd(a,title){
   const dec=shown.filter(r=>!r.num&&r.exact!==false&&!(r.q&&qint(r.q))&&isFinite(r.f)); if(dec.length) note='≈ '+dec.map(r=>fmt(r.f,6)).join(' ; ');
   if(res.literal&&res.cond) note='Với điều kiện '+toSrc(res.cond).replace(/[()]/g,'')+' ≠ 0.';
   if(res.unchecked) note='Kết quả dạng ký hiệu, chưa được kiểm chứng bằng số.';
-  if(res.numeric) note=(note?note+' ':'')+(res.periodic?'Chỉ liệt kê nghiệm gần đúng trong đoạn [−10 ; 10]; phương trình lượng giác có thể còn vô số nghiệm khác.':'Đã tìm nghiệm trong đoạn [−50 ; 50].');
+  if(res.numeric) note=(note?note+' ':'')+(res.periodic?'Chỉ liệt kê nghiệm gần đúng trong đoạn [−10 ; 10]; phương trình lượng giác có thể còn vô số nghiệm khác.':'Đã dò nghiệm trong đoạn '+SCANT+'.');
   if(res.roots.length>12) note=(note?note+' ':'')+'Chỉ hiển thị 12 nghiệm đầu trong '+res.roots.length+' nghiệm tìm được.';
   if(res.approx&&!res.numeric) note=(note?note+' ':'')+'Nghiệm có dấu ≈ là giá trị gần đúng.';
   emit({title:title||'Giải phương trình',lines:lines,note:note,plot:v==='x'?plotOf(inlineDefs(Nb('-',eq.l,eq.r))):null,plotLabel:'Vẽ đồ thị để xem nghiệm'});
@@ -486,36 +506,45 @@ function solveSystem(eqs,vars){
     if(R.rank<vs.length){ emit({title:'Giải hệ phương trình',lines:[MATH(sysML),txtLine('Hệ phương trình có vô số nghiệm.')]}); return; }
     const sol=vs.map((v,i)=>R.A[i][vs.length]);
     emit({title:'Giải hệ phương trình',lines:[MATH(mrow(sysML,mo('⇔'),mlCases(vs.map((v,i)=>mrow(mi(v),mo('='),mml(Nn(sol[i])))),'{'))),txtLine('Nghiệm:',MATH(mrow(mpar(vs.map(mi).join(mo(';'))),mo('='),mpar(sol.map(q=>mml(Nn(q))).join(mo(';'))))))]}); return; }
+  { const vs=vars.length===2?vars:Array.from(new Set([].concat.apply([],ps.map(p=>p?pvars(p):['?'])))).sort(); if(ps.length===2&&ps.every(p=>p)&&vs.length===2){ let r=null; try{ r=solveSys2(ps,vs); }catch(e){ r=null; }
+    if(r&&r.inf){ emit({title:'Giải hệ phương trình',lines:[MATH(sysML),txtLine('Hệ phương trình có vô số nghiệm.')]}); return; }
+    if(r&&!r.sol.length){ emit({title:'Giải hệ phương trình',lines:[MATH(sysML),txtLine('Hệ phương trình vô nghiệm (trên tập số thực).')]}); return; }
+    if(r){ const S=r.sol.sort((a,b)=>a[0].f-b[0].f||a[1].f-b[1].f), e=r.exact?'=':'≈'; emit({title:'Giải hệ phương trình',lines:[MATH(mrow(sysML,mo('⇔'),S.length===1?mrow(mpar(vs.map(mi).join(mo(';'))),mo(e),mpar(S[0].map(z=>mml(z.ast)).join(mo(';')))):mlCases(S.map(s=>mrow(mpar(vs.map(mi).join(mo(';'))),mo(e),mpar(s.map(z=>mml(z.ast)).join(mo(';'))))),'['))),txtLine('Hệ có '+S.length+' nghiệm.')],note:r.exact?'':'Có giá trị gần đúng.'}); return; } } }
   let pairs=null; try{ pairs=[].concat(nerdamer.solveEquations(eqs.map(e=>toNerd(inlineDefs(e.l))+'='+toNerd(inlineDefs(e.r))))).map(p=>[String(p[0]),fromNerd(String(p[1]))]); }catch(e){ pairs=null; }
   if(!pairs||!pairs.length) throw uerr('Chưa giải được hệ này. Bản này tự giải chính xác hệ phương trình bậc nhất; hệ phi tuyến cần thư viện ký hiệu.');
   let ok=true; try{ const env={}; pairs.forEach(p=>{ env[p[0]]=ev(p[1],{}); }); ok=eqs.every(e=>Math.abs(toF(ev(e.l,env))-toF(ev(e.r,env)))<1e-6); }catch(e){ ok=false; }
-  emit({title:'Giải hệ phương trình',lines:[MATH(mrow(sysML,mo('⇔'),mlCases(pairs.map(p=>mrow(mi(p[0]),mo(ok?'=':'≈'),mml(p[1]))),'{')))],note:ok?'Hệ phi tuyến: chỉ đưa ra một nghiệm tìm được.':'Kết quả chưa kiểm chứng được bằng số.'});
+  emit({title:'Giải hệ phương trình',lines:[MATH(sysML),txtLine('Một nghiệm:',MATH(mlCases(pairs.map(p=>mrow(mi(p[0]),mo(ok?'=':'≈'),mml(p[1]))),'{')))],note:ok?'Hệ phi tuyến: chỉ đưa ra một nghiệm tìm được, hệ có thể còn nghiệm khác.':'Kết quả chưa kiểm chứng được bằng số.'});
 }
 /* ----- điều phối ----- */
 const SYN={};
-REG.forEach(r=>{ const k=r.name.toLowerCase(); if(/[^a-z0-9]/.test(k)) return; SYN[k]=SYN[k]?SYN[k]+'   hoặc   '+r.syn:r.syn; });
+REG.forEach(r=>{ const k=r.name.toLowerCase(); if(/[^a-z0-9]/.test(k)) return; SYN[k]=SYN[k]?SYN[k]+'   hoặc   '+synV(r.syn):synV(r.syn); });
 const RESERVED=()=>Object.keys(CONSTV);
-function runCmd(raw){
-  const t=String(raw).trim(); if(!t) return; lastRaw=t; let m;
+function runCmd(raw){ const t0=performance.now(), s=String(raw).trim(), g=angDeg; try{ runCmd0(raw); }finally{ if(s&&performance.now()-t0<1500){ casLog.push([s,g]); if(casLog.length>60) casLog.splice(0,30); } } }
+function runCmd0(raw){
+  const t=String(raw).trim(); if(!t) return; lastRaw=t; let m; const nt=decNorm(t); ambNote=GDM&&decAmb&&!/^nerd/.test(t)&&/(^|[^A-Za-z0-9_.])\d+,\d/.test(nt.replace(/\b(C|A|nCr|nPr)\s*\([^()]*\)/gi,''))?'Dấu phẩy trong ngoặc đang được hiểu là dấu ngăn cách. Nếu là số thập phân, hãy ngăn các số bằng dấu chấm phẩy, ví dụ [1,5; 2].':'';
   try{
-    if((m=t.match(/^([A-Za-z][A-Za-z0-9]*)\s*\(\s*([A-Za-z](?:\s*,\s*[A-Za-z])*)\s*\)\s*:=\s*(.+)$/))){
+    if((m=t.match(/^([A-Za-z][A-Za-z0-9]*)\s*\(\s*([A-Za-z](?:\s*[,;]\s*[A-Za-z])*)\s*\)\s*:=\s*(.+)$/))){
       const nm=m[1]; if(FNAMES.has(nm.toLowerCase())||CANON[nm.toLowerCase()]) throw uerr('Tên "'+nm+'" đã là tên lệnh hoặc hàm có sẵn. Hãy chọn tên khác.');
-      const params=m[2].split(',').map(x=>x.trim()); delete defs.f[nm]; const body=parse(m[3]); if(body.t==='r'||body.t==='l') throw uerr('Vế phải phải là một biểu thức.');
+      const params=m[2].split(/[,;]/).map(x=>x.trim()); delete defs.f[nm]; const body=parse(m[3]); if(body.t==='r'||body.t==='l') throw uerr('Vế phải phải là một biểu thức.');
       defs.f[nm]={params:params,body:body,src:m[3].trim()}; renderDefs();
-      emit({title:'Định nghĩa hàm',lines:[MATH(mrow(mi(nm),AF,mpar(params.map(mi).join(mo(','))),mo('='),mml(body)))],note:'Đã lưu. Dùng được trong các lệnh sau, ví dụ '+nm+'(2) hoặc diff('+nm+'(x), x).',plot:params.length===1&&params[0]==='x'?plotOf(inlineDefs(body)):null,plotLabel:'Vẽ đồ thị hàm này'}); return; }
+      emit({title:'Định nghĩa hàm',lines:[MATH(mrow(mi(nm),AF,mpar(params.map(mi).join(mo(','))),mo('='),mml(body)))],note:'Đã lưu. Dùng được trong các lệnh sau, ví dụ '+nm+'(2) hoặc diff('+nm+'(x)'+SEP+'x).',plot:params.length===1&&params[0]==='x'?plotOf(inlineDefs(body)):null,plotLabel:'Vẽ đồ thị hàm này'}); return; }
     if((m=t.match(/^([A-Za-z][A-Za-z0-9_]*)\s*:=\s*(.+)$/))){
       const nm=m[1]; if(FNAMES.has(nm.toLowerCase())||CANON[nm.toLowerCase()]||nm in CONSTV) throw uerr('Tên "'+nm+'" đã được dùng sẵn. Hãy chọn tên khác.');
       delete defs.v[nm]; let v; try{ v=ev(parse(m[2]),{}); }catch(e){ if(e.free) throw uerr('Vế phải còn chứa biến '+e.free+'. Để đặt tên một hàm số, hãy viết '+nm+'('+e.free+') := ...'); throw e; }
-      defs.v[nm]=v; defs.vsrc=defs.vsrc||{}; defs.vsrc[nm]=m[2].trim(); renderDefs(); emit({title:'Gán giá trị',lines:[eqML(mlId(nm),valAST(v))],note:'Đã lưu.'}); return; }
+      defs.v[nm]=v; defs.vsrc=defs.vsrc||{}; defs.vsrc[nm]=m[2].trim(); renderDefs(); emit({title:'Gán giá trị',lines:[eqML(mlId(nm),valAST(v))],note:/^[xyzt]$/.test(nm)?'Đã lưu. Từ đây '+nm+' trong biểu thức được thay bằng giá trị này; bấm × ở mục Đã định nghĩa để bỏ gán.':'Đã lưu.'}); return; }
     let ast;
-    if((m=t.match(/^(.*)\|\s*([A-Za-z][A-Za-z0-9]*\s*=[^|]+)$/))&&!/\|\s*$/.test(m[1])){ const conds=parse('['+m[2]+']').a, args=[parse(m[1])]; conds.forEach(c=>{ if(c.t!=='r'||c.op!=='='||c.l.t!=='v') throw uerr('Sau dấu | cần dạng biến = giá trị.'); args.push(c.l,c.r); }); ast=Nc('subst',args); }
+    if((m=t.match(/^(.*)\|\s*([A-Za-z][A-Za-z0-9]*\s*=[^|]+)$/))&&!/\|\s*$/.test(m[1])){ const conds=parse('['+decS(m[2])+']').a, args=[parse(m[1])]; conds.forEach(c=>{ if(c.t!=='r'||c.op!=='='||c.l.t!=='v') throw uerr('Sau dấu | cần dạng biến = giá trị.'); args.push(c.l,c.r); }); ast=Nc('subst',args); }
     else ast=parse(t);
+    const kp=keepVars(ast); if(kp){ freeKeep={}; kp.forEach(n=>{ freeKeep[n]=1; }); ambNote=(ambNote?ambNote+' · ':'')+'Biến '+kp.map(n=>n+' đang được gán '+n+' = '+plainA(valAST(defs.v[n]))).join(', ')+'; trong lệnh này '+kp.join(', ')+' vẫn là biến.'; }
     if(ast.t==='c'&&SPEC[ast.n]&&!defs.f[ast.n]) SPEC[ast.n](ast.a); else generic(ast);
   }catch(err){
     emit({title:'Lỗi',bad:true,lines:[esc(err&&err.user?err.message:err&&err.free?'Biến '+err.free+' chưa có giá trị.':'Không thực hiện được lệnh này. Kiểm tra lại cú pháp trong Danh mục lệnh.')]});
     if(!(err&&(err.user||err.free))) console.error(err);
-  }
+  }finally{ freeKeep=null; }
 }
+/* biến của lệnh (ẩn của solve, biến của diff, integral, lim…) đang được gán giá trị: giữ là biến trong lệnh đó */
+const KEEPCMD=/^(solve|zeros|root|intersect|diff|impdiff|integral|integralbetween|area|lim|limabove|limbelow|taylor|tanline|normal|extremum|inflection|asymptote|arclen|fmin|fmax|sum|product|seq|nint|nderiv|nsolve|factor|rfactor|expand|collect|partfrac|coefficients|degree|division|completesquare)$/;
+function keepVars(ast){ if(ast.t!=='c'||!KEEPCMD.test(ast.n)||defs.f[ast.n]) return null; const S=new Set(); mapA(ast,a=>{ if(a.t==='v'&&defs.v[a.n]!==undefined) S.add(a.n); return null; }); if(!S.size) return null; const ex=ast.a.slice(1).filter(a=>a.t==='v'&&S.has(a.n)).map(a=>a.n); if(ex.length) return Array.from(new Set(ex)); if(/^(sum|product|seq|factor)$/.test(ast.n)||freeVars(ast).size) return null; return [S.has('x')?'x':Array.from(S)[0]]; }
 function renderDefs(){
   const box=$('#defs'); box.innerHTML='';
   const row=(h,del)=>{ const r=document.createElement('div'); r.className='item'; r.innerHTML='<span class="t">'+h+'</span><button class="x" aria-label="Xóa định nghĩa">×</button>'; r.querySelector('.x').addEventListener('click',()=>{ del(); renderDefs(); }); box.appendChild(r); };
@@ -524,14 +553,14 @@ function renderDefs(){
   if(!box.children.length) box.innerHTML='<span class="hint">Chưa có. Gõ f(x):=x^2+1 hoặc a:=5 để định nghĩa.</span>';
 }
 /* ----- gợi ý lệnh ----- */
-const ACL=REG.filter(r=>!/[^A-Za-z0-9]/.test(r.name)).map(r=>[r.name,r.syn,r.d]);
+const ACL=REG.filter(r=>!/[^A-Za-z0-9]/.test(r.name)).map(r=>[r.name,synV(r.syn),r.d]);
 let acItems=[], acIdx=-1, acDrop=false;
 function acToken(){ const i=$('#casIn'), pos=i.selectionStart==null?i.value.length:i.selectionStart, m=i.value.slice(0,pos).match(/[A-Za-z][A-Za-z0-9]*$/); return m?{w:m[0],start:pos-m[0].length,end:pos}:null; }
 function acHide(){ acItems=[]; acIdx=-1; acDrop=false; const b=$('#casAc'); b.hidden=true; b.innerHTML=''; $('#casChips').innerHTML=''; }
 function acPaint(){ $$('#casAc button').forEach((b,k)=>{ b.setAttribute('aria-selected',String(k===acIdx)); if(k===acIdx&&b.scrollIntoView) b.scrollIntoView({block:'nearest'}); }); }
 function acUpdate(kb){
   const t=acToken(); if(!t){ acHide(); return; }
-  const w=t.w.toLowerCase(), all=ACL.concat(Object.keys(defs.f).filter(k=>!defs.f[k].auto).map(k=>[k,k+'('+defs.f[k].params.join(', ')+')','Hàm bạn đã định nghĩa']));
+  const w=t.w.toLowerCase(), all=ACL.concat(Object.keys(defs.f).filter(k=>!defs.f[k].auto).map(k=>[k,k+'('+defs.f[k].params.join(SEP)+')','Hàm bạn đã định nghĩa']));
   acItems=all.filter(c=>c[0].toLowerCase().indexOf(w)===0).slice(0,40); acIdx=-1;
   const box=$('#casAc'); if(!acItems.length){ acHide(); return; }
   if(kb){ acDrop=false; box.hidden=true; box.innerHTML=''; const seen=new Set(); $('#casChips').innerHTML=acItems.map((c,k)=>{ if(seen.has(c[0])) return ''; seen.add(c[0]); return '<button type="button" data-k="'+k+'" title="'+esc(c[1]+': '+c[2])+'">'+esc(c[0])+'(</button>'; }).join(''); return; }
@@ -548,7 +577,7 @@ function synHint(){
   const i=$('#casIn'), pos=i.selectionStart==null?i.value.length:i.selectionStart, str=i.value.slice(0,pos); let d=0, name='';
   for(let k=str.length-1;k>=0;k--){ if(str[k]===')') d++; else if(str[k]==='('){ if(d>0) d--; else { const m=str.slice(0,k).match(/[A-Za-z][A-Za-z0-9]*$/); if(m){ name=m[0]; break; } } } }
   const fn=defs.f[name], key=name?fnName(name):null;
-  $('#casSyn').textContent=fn?name+'('+fn.params.join(', ')+') := '+(fn.src||''):key&&SYN[key]?'Cú pháp: '+SYN[key]:'';
+  $('#casSyn').textContent=fn?name+'('+fn.params.join(SEP)+') := '+(fn.src||''):key&&SYN[key]?'Cú pháp: '+SYN[key]:'';
 }
 /* Bàn phím: mỗi phím là [nhãn, chuỗi chèn, lớp, chú thích] */
 const K=(lab,ins,cls,tip)=>({lab:lab,ins:ins===undefined?lab:ins,cls:cls||'',tip:tip||''});
@@ -557,16 +586,16 @@ const KB=[
    K('7'),K('8'),K('9'),K('÷','/','o','Chia'),K('('),K(')'),
    K('4'),K('5'),K('6'),K('×','*','o','Nhân'),K('xʸ','^','o','Lũy thừa'),K('x²','^2','o','Bình phương'),
    K('1'),K('2'),K('3'),K('−','-','o','Trừ'),K('√','sqrt(','o','Căn bậc hai'),K('π','pi','','Số pi'),
-   K('0'),K('.','.','','Dấu thập phân'),K(',',',','','Ngăn cách đối số'),K('+','+','o','Cộng'),K('=','=','o'),K('x','x','l')]}]},
+   K('0'),GDM?K(',',',','','Dấu thập phân'):K('.','.','','Dấu thập phân'),GDM?K(';','; ','','Ngăn cách đối số'):K(',',',','','Ngăn cách đối số'),K('+','+','o','Cộng'),K('=','=','o'),K('x','x','l')]}]},
  {name:'Hàm',sec:[{cols:6,keys:[
    K('sin','sin(','w'),K('cos','cos(','w'),K('tan','tan(','w'),K('sin⁻¹','asin(','w','arcsin'),K('cos⁻¹','acos(','w','arccos'),K('tan⁻¹','atan(','w','arctan'),
    K('ln','ln(','w','Lôgarit tự nhiên'),K('log','log(','w','Lôgarit thập phân'),K('eˣ','e^(','','Hàm mũ cơ số e'),K('10ˣ','10^(','','Lũy thừa của 10'),K('|x|','abs(','','Giá trị tuyệt đối'),K('n!','!','','Giai thừa'),
    K('x²','^2'),K('x³','^3'),K('x⁻¹','^(-1)','','Nghịch đảo'),K('√','sqrt(','','Căn bậc hai'),K('ⁿ√','^(1/','','Căn bậc n: gõ tiếp n rồi đóng ngoặc'),K('e','e','l','Số e'),
    K('nCr','nCr(','w','Số tổ hợp'),K('nPr','nPr(','w','Số chỉnh hợp'),K('gcd','gcd(','w','Ước chung lớn nhất'),K('lcm','lcm(','w','Bội chung nhỏ nhất'),K('mod','mod(','w','Số dư'),K('∞','inf','','Vô cực')]}]},
- {name:'abc',sec:[{cols:6,keys:'abcdefghijklmnopqrstuvwxyz'.split('').map(c=>K(c,c,'l')).concat([K('('),K(')'),K(','),K(':=',':=','w','Định nghĩa')])}]},
+ {name:'abc',sec:[{cols:6,keys:'abcdefghijklmnopqrstuvwxyz'.split('').map(c=>K(c,c,'l')).concat([K('('),K(')'),GDM?K(';','; '):K(','),K(':=',':=','w','Định nghĩa')])}]},
  {name:'Lệnh',sec:[
    {cols:3,keys:['solve','factor','expand','simplify','subst','approx','diff','integral','lim','sum','product'].map(c=>K(c,c+'(','w')).concat([K(':=',':=','w','Định nghĩa hàm hoặc gán giá trị')])},
-   {cols:6,keys:[K('<','<','o'),K('>','>','o'),K('≤','<=','o'),K('≥','>=','o'),K('=','=','o'),K(',',','),K('{'),K('}'),K('('),K(')'),K('∞','inf','','Vô cực'),K('x','x','l')]}]}
+   {cols:6,keys:[K('<','<','o'),K('>','>','o'),K('≤','<=','o'),K('≥','>=','o'),K('=','=','o'),GDM?K(';','; '):K(',',','),K('{'),K('}'),K('('),K(')'),K('∞','inf','','Vô cực'),K('x','x','l')]}]}
 ];
 let kbTab=0;
 function kbIns(text){
@@ -604,8 +633,8 @@ $('#casChips').addEventListener('pointerdown',e=>{ const b=e.target.closest?e.ta
 function renderCatalog(q){
   const box=$('#catalog'); box.innerHTML=''; q=(q||'').trim().toLowerCase();
   const rowsOf=list=>{ const c=document.createElement('div'); c.className='cat';
-    list.forEach(r=>{ const d=document.createElement('div'); d.innerHTML='<code>'+esc(r.syn)+'</code><span class="d">'+esc(r.d)+'</span>';
-      const b=document.createElement('button'); b.className='btn key'; b.textContent='Thử'; b.title=r.ex; b.addEventListener('click',()=>{ $('#casIn').value=r.ex; synHint(); runCmd(r.ex); });
+    list.forEach(r=>{ const d=document.createElement('div'); d.innerHTML='<code>'+esc(synV(r.syn))+'</code><span class="d">'+esc(r.d)+'</span>';
+      const b=document.createElement('button'); b.className='btn key'; b.textContent='Thử'; const ex=exV(r.ex); b.title=ex; b.addEventListener('click',()=>{ $('#casIn').value=ex; synHint(); runCmd(ex); });
       c.appendChild(d); c.appendChild(b); }); return c; };
   if(q){ const hits=REG.filter(r=>(r.name+' '+r.syn+' '+r.d+' '+r.al+' '+r.g).toLowerCase().indexOf(q)>=0); if(!hits.length){ box.innerHTML='<span class="hint">Không có lệnh nào khớp với "'+esc(q)+'".</span>'; return; } box.appendChild(rowsOf(hits)); return; }
   const groups=[]; REG.forEach(r=>{ let g=groups.find(z=>z.g===r.g); if(!g){ g={g:r.g,l:[]}; groups.push(g); } g.l.push(r); });
@@ -628,7 +657,7 @@ $('#casIn').addEventListener('keydown',e=>{
 $('#casIn').addEventListener('blur',()=>{ setTimeout(acHide,180); });
 $('#casAc').addEventListener('pointerdown',e=>{ const b=e.target.closest?e.target.closest('button'):null; if(b){ e.preventDefault(); acPick(+b.dataset.k); } });
 $('#casGo').addEventListener('click',()=>{ acHide(); runCmd($('#casIn').value); });
-$('#casClear').addEventListener('click',()=>{ $('#hist').innerHTML=''; });
+$('#casClear').addEventListener('click',()=>{ $('#hist').innerHTML=''; casLog.length=0; });
 INIT.cas=function(){
   renderDefs(); synHint();
   runCmd('integral(x^2, x, 0, 3)');

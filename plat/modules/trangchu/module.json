@@ -1,0 +1,12 @@
+{
+ "id": "trangchu",
+ "name": "Trang chủ",
+ "order": 99,
+ "desc": "Trang chủ của giao diện mới (docs/giao-dien/SPEC-GIAO-DIEN-MOI.md mục 5b), chỉ có khi cờ PHS_FLAGS.giao_dien_moi bật: phần mở đầu, thẻ các phân hệ theo nhóm, từ số liệu đến kết luận, chân trang. Phân hệ tắt hoặc lỗi thì thẻ tự ẩn. Hình ở trang-chu/ (hai bộ sáng, tối; cách tạo: docs/giao-dien/ban-chot/trangchu/tao-hinh/).",
+ "view": "trang-chu",
+ "html": "view.html",
+ "files": ["trangchu.js", "en.js"],
+ "deps": ["core", "giao_dien"],
+ "kem": ["trang-chu"],
+ "tests": ["tests/t_trangchu.js"]
+}

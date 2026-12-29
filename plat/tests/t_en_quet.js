@@ -54,11 +54,9 @@ const COLLECT = () => { const VI = /[àáạảãâầấậẩẫăằắặẳ
         await clickAll(); await grab('tn/' + sj + '/' + bk + '/' + li);
         await p.evaluate(() => { const d = document.querySelector('#bdDone'); if (d && d.offsetParent) d.click(); }); await grab('tn/' + sj + '/' + bk + '/' + li + '/xong');
         await p.evaluate(() => { const d = document.querySelector('#bdDone'); if (d && d.offsetParent) d.click(); }); } } }
-  // STEM: hai cấp, các thẻ
+  // STEM: hai cấp
   for (const lv of ['thcs', 'thpt']) { await p.evaluate((lv) => { store.set('stem.lv', lv); }, lv); await go('stem', 1200);
-    for (const tb of await p.evaluate(() => [...document.querySelectorAll('#stemTab [data-k]')].map((x) => x.dataset.k))) { await p.evaluate((tb) => document.querySelector('#stemTab [data-k="' + tb + '"]').click(), tb); await p.waitForTimeout(500); await grab('stem/' + lv + '/' + tb);
-      if (tb === 'proj') for (const k of await p.evaluate(() => [...document.querySelectorAll('#v-stem .simb')].map((_, i) => i))) { await p.evaluate((k) => document.querySelectorAll('#v-stem .simb')[k].click(), k); await p.waitForTimeout(300); await grab('stem/' + lv + '/proj/' + k); } }
-    await p.evaluate(() => { const t = document.querySelector('#stemTab [data-k="shop"]'); if (t) t.click(); }); await p.waitForTimeout(400);
+    await grab('stem/' + lv);
     const T = await p.evaluate(() => BENCH.def('stem').templates.length);
     for (let i = 0; i < T; i++) { const ok = await p.evaluate((i) => { const T = BENCH.def('stem').templates; try { BENCH.loadTpl(i); return true; } catch (e) { return false; } }, i); if (!ok) continue; await p.waitForTimeout(150); await clickAll(); await grab('stem/' + lv + '/tpl' + i); } }
   const VI = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;

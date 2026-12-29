@@ -8,9 +8,10 @@
 import os, sys, json, subprocess, shutil, hashlib, zipfile
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 run = lambda *a: subprocess.run(a, check=True, capture_output=True, text=True).stdout.strip()
-print(run(sys.executable, 'build.py').splitlines()[-1]); print(run(sys.executable, 'dich_web.py', '--dich', 'congty'))
+cfg = json.load(open('dich/congty.json', encoding='utf-8')); bo = cfg.get('bo_module', [])
+print(run(sys.executable, 'build.py', *(['--bo', ','.join(bo)] if bo else [])).splitlines()[-1]); print(run(sys.executable, 'dich_web.py', '--dich', 'congty'))
+if bo: run(sys.executable, 'build.py')   # trả dist/ về bản đủ module cho kiểm thử, bản web
 
-cfg = json.load(open('dich/congty.json', encoding='utf-8'))
 commit = run('git', 'rev-parse', 'HEAD'); ngay = run('git', 'show', '-s', '--format=%cd', '--date=format:%d/%m/%Y %H:%M', 'HEAD')
 thieu = [t for k, t in (('origins', 'tên miền chính thức'), ('don_vi', 'đơn vị vận hành'), ('lien_he', 'đầu mối liên hệ'), ('ngay_rieng_tu', 'ngày của trang quyền riêng tư')) if not cfg.get(k)]
 if run('git', 'status', '--porcelain'): thieu.append('commit (còn thay đổi chưa commit)')
@@ -25,15 +26,15 @@ mien = cfg['origins'][0].split('//')[1] if cfg['origins'] else 'TEN-MIEN'
 open(goc + '/HUONG-DAN.md', 'w', encoding='utf-8').write(open('dich/congty/HUONG-DAN.md', encoding='utf-8').read().replace('@MIEN@', mien))
 open(goc + '/PHIEN-BAN.txt', 'w', encoding='utf-8').write('\n'.join([
     'BITEX EduHub – ' + ten, 'Phiên bản trang: ' + cfg['version'], 'Commit: ' + commit, 'Ngày commit: ' + ngay,
-    'Tên miền: ' + (', '.join(cfg['origins']) or '(chưa có)'), 'Góp ý lưu tại: ' + cfg['gop_y'],
+    'Tên miền: ' + (', '.join(cfg['origins']) or '(chưa có)'), 'Góp ý lưu tại: ' + cfg['gop_y'], 'Không gồm phân hệ: ' + (', '.join(bo) or '(đủ)'),
     'CHƯA ĐỦ, còn thiếu: ' + '; '.join(thieu) if thieu else 'Bản phát hành', '']))
 
 ds = sorted(os.path.relpath(os.path.join(d, f), goc).replace(os.sep, '/') for d, _, fs in os.walk(goc) for f in fs)
 open(goc + '/SHA256SUMS.txt', 'w', encoding='utf-8').write(''.join('%s  %s\n' % (hashlib.sha256(open(os.path.join(goc, f), 'rb').read()).hexdigest(), f) for f in ds))
-z = goc + '.zip'
+z = goc + '.zip'; gio = tuple(map(int, run('git', 'show', '-s', '--format=%cd', '--date=format:%Y %m %d %H %M %S', 'HEAD').split()))
 with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as o:
     for f in ds + ['SHA256SUMS.txt']:
-        i = zipfile.ZipInfo(f, (2026, 1, 1, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED
+        i = zipfile.ZipInfo(f, gio); i.compress_type = zipfile.ZIP_DEFLATED   # giờ tệp theo commit: máy chủ dựa vào giờ và cỡ tệp để báo trình duyệt có bản mới
         i.external_attr = (0o755 if f.endswith('.sh') else 0o644) << 16
         o.writestr(i, open(os.path.join(goc, f), 'rb').read())
 print('%s: %d tệp, %.1f MB\nSHA-256: %s' % (z, len(ds) + 1, os.path.getsize(z) / 1e6, hashlib.sha256(open(z, 'rb').read()).hexdigest()))

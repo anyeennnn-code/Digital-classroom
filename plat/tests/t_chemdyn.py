@@ -20,16 +20,16 @@ TESTS=[
  [['tpl','Kim loại kiềm'],['drop',0,'Li'],['drop',1,'Na'],['drop',2,'Kk'],['log',3]],
  [['tpl','Lưu huỳnh tác dụng'],['lamp'],['wait',1500],['log',2]],
  [['tpl','phèn chua'],['drop',0,'alum'],['log',1]],
- [['tpl','Etilen'],['drop',0,'C2H4'],['drop',1,'C2H4'],['drop',2,'Hex'],['drop',3,'C2H2'],['log',4]],
- [['tpl','Glixerol'],['drop',0,'Gly'],['drop',1,'EtOH'],['log',2]],
+ [['tpl','Ethylene'],['drop',0,'C2H4'],['drop',1,'C2H4'],['drop',2,'Hex'],['drop',3,'C2H2'],['log',4]],
+ [['tpl','Glycerol'],['drop',0,'Gly'],['drop',1,'EtOH'],['log',2]],
  [['tpl','tráng bạc'],['drop',0,'CH3CHO'],['lamp'],['wait',1500],['log',2]],
  [['tpl','iodoform'],['drop',0,'I2'],['drop',0,'I2'],['log',1]],
- [['tpl','etyl axetat'],['drop',0,'H2SO4d'],['lamp'],['wait',1500],['log',2]],
+ [['tpl','ethyl acetate'],['drop',0,'H2SO4d'],['lamp'],['wait',1500],['log',2]],
  [['tpl','Phenol'],['drop',0,'Br2w'],['drop',1,'NaOH'],['log',2]],
  [['tpl','Xà phòng'],['lamp'],['wait',1500],['log',1]],
- [['tpl','Glucozơ và saccarozơ'],['drop',0,'Glu'],['drop',1,'Sac'],['log',2]],
- [['tpl','Protein'],['drop',0,'NaOH'],['drop',0,'CuSO4'],['drop',1,'HNO3'],['drop',2,'HCl'],['log',4]],
- [['tpl','metylamin'],['drop',0,'FeCl3'],['drop',1,'Br2w'],['log',2]],
+ [['tpl','Glucose và saccharose'],['drop',0,'Glu'],['drop',1,'Sac'],['log',2]],
+ [['tpl','Protein'],['drop',0,'NaOH'],['drop',0,'CuSO4'],['drop',1,'HNO3d'],['drop',2,'HCl'],['log',4]],
+ [['tpl','methylamine'],['drop',0,'FeCl3'],['drop',1,'Br2w'],['log',2]],
  [['tpl','Chuẩn độ dung dịch HCl'],['click','#tiAuto'],['wait',4000],['click','#tiAuto'],['out',260]],
  [['tpl','Fe²⁺'],['click','#tiAuto'],['wait',4000],['out',200]],
  [['tpl','Yếu tố ảnh hưởng'],['click','#rtGo'],['wait',6000],['out',200]],
@@ -42,7 +42,7 @@ async def main():
         b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1440,'height':950})
         errs=[]; pg.on('pageerror',lambda e:errs.append('PE:'+str(e)))
         await pg.route('**/*',lambda r: r.continue_() if r.request.url.startswith('file') else r.abort())
-        await pg.goto('file://'+D+'/w.html'); await pg.wait_for_timeout(400)
+        await pg.goto('file://'+D+'/w_cu.html'); await pg.wait_for_timeout(400)
         await pg.evaluate("location.hash='thi-nghiem'"); await pg.wait_for_timeout(300)
         await pg.click('#bdSubj [data-k=hoa]'); await pg.wait_for_timeout(300)
         for t in TESTS:

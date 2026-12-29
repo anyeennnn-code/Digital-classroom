@@ -1,3 +1,10 @@
+<style>
+/* giao diện mới: hàng 8 thẻ bên trong khung là đầu phân hệ; đầu phân hệ của trang chỉ hiện khi có nút Quay lại */
+html.gdm #main>#v-toan{padding:0}
+html.gdm #main>#v-toan>.vhead{margin:10px 10px 0}
+html.gdm #main>#v-toan>.vhead:not(:has(.phs-back)){display:none}
+html.gdm #v-toan .tpframe{display:block;margin:0}
+</style>
 <section class="view" id="v-toan" hidden>
   <div class="vhead">
     <div><h1>ToánPad</h1><p>Tính toán ký hiệu, đồ thị, hình học phẳng và không gian, trục số, dãy số, thống kê. Các phân hệ khác gửi hàm số và phép tính sang đây.</p></div>

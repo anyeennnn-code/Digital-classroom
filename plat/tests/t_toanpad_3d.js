@@ -2,13 +2,16 @@
 // và nút tải hình ở mọi thẻ có hình (đứng riêng và trong BITEX EduHub). Chạy trong plat sau python3 build.py:  node tests/t_toanpad_3d.js
 // Không có mạng: đặt JSXGRAPH_FILE=…/jsxgraphcore.js để thẻ Dãy số, Thống kê có bảng vẽ (bỏ qua các kiểm tra đó nếu thiếu).
 const { chromium } = require('playwright');
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), http = require('http');
 const D = path.resolve('dist'), JSX = process.env.JSXGRAPH_FILE && fs.existsSync(process.env.JSXGRAPH_FILE) ? fs.readFileSync(process.env.JSXGRAPH_FILE, 'utf8') : null;
 (async () => {
   const results = [];
   const check = (name, pass, detail = '') => { results.push(pass); console.log(`${pass ? '✔' : '✘'} ${name}${detail && !pass ? ' — ' + detail : ''}`); };
   const browser = await chromium.launch();
-  const route = (r) => { const u = r.request().url(); if (u.startsWith('file')) return r.continue(); if (JSX && /jsxgraphcore\.js/.test(u)) return r.fulfill({ body: JSX, contentType: 'text/javascript' }); return r.abort(); };
+  // chạy qua máy chủ cục bộ: Chrome đôi khi làm trống localStorage khi tải lại trang file:// (mục Mở lại trang chập chờn, không phải lỗi của ToánPad)
+  const srv = http.createServer((q, r) => { const f = path.join(D, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(D) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': /\.html$/.test(f) ? 'text/html; charset=utf-8' : /\.m?js$/.test(f) ? 'text/javascript' : /\.css$/.test(f) ? 'text/css' : 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const BASE = 'http://127.0.0.1:' + srv.address().port;
+  const route = (r) => { const u = r.request().url(); if (u.startsWith(BASE)) return r.continue(); if (JSX && /jsxgraphcore\.js/.test(u)) return r.fulfill({ body: JSX, contentType: 'text/javascript' }); return r.abort(); };
   try {
     const ctx = await browser.newContext({ viewport: { width: 1300, height: 1000 }, acceptDownloads: true });
     const page = await ctx.newPage();
@@ -17,7 +20,7 @@ const D = path.resolve('dist'), JSX = process.env.JSXGRAPH_FILE && fs.existsSync
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('net::') && (JSX || !m.text().includes('JXG is not defined'))) errors.push(m.text()); });   // không có JSXGraph: ToánPad ghi lỗi bảng vẽ ra Console (đã có từ trước)
     await page.route('**/*', route);
-    await page.goto('file://' + D + '/toanpad.html#hinh-khong-gian');
+    await page.goto(BASE + '/toanpad.html#hinh-khong-gian');
     await page.evaluate(() => localStorage.removeItem('toanpad.solid'));
     await page.reload(); await page.waitForTimeout(600);
     const run = async (c) => { await page.fill('#solidCmd', c); await page.press('#solidCmd', 'Enter'); await page.waitForTimeout(60); return page.textContent('#solidMsg'); };
@@ -131,7 +134,7 @@ const D = path.resolve('dist'), JSX = process.env.JSXGRAPH_FILE && fs.existsSync
     // ===== trong BITEX EduHub: tải qua trang chính, gửi sang NoteMath giữ màu =====
     const p2 = await ctx.newPage(); await p2.route('**/*', route);
     p2.on('pageerror', (e) => errors.push('PHS: ' + e.message));
-    await p2.goto('file://' + D + '/index.html#toan');
+    await p2.goto(BASE + '/index.html#toan');
     let fr = null; for (let i = 0; i < 40 && !fr; i++) { await p2.waitForTimeout(250); fr = p2.frame({ url: /toanpad\.html/ }); }
     await fr.waitForSelector('#solidSvg', { state: 'attached' }); await p2.waitForTimeout(800);
     await fr.click('.tab[data-tab=solid]'); await fr.waitForTimeout(300);

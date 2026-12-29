@@ -2,29 +2,15 @@ import asyncio,os,sys
 from playwright.async_api import async_playwright
 D=os.path.abspath('dist')
 async def main():
-    open(D+'/w.html','w',encoding='utf-8').write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>'+open(D+'/index.html',encoding='utf-8').read()+'</body></html>')
+    open(D+'/w_cu.html','w',encoding='utf-8').write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><script>window.PHS_FLAGS={giao_dien_moi:false};</script>'+open(D+'/index.html',encoding='utf-8').read()+'</body></html>')
     async with async_playwright() as p:
         b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1360,'height':900})
         errs=[]; pg.on('pageerror',lambda e:errs.append('PE:'+str(e))); pg.on('console',lambda m: errs.append('C:'+m.text[:200]) if m.type=='error' and 'net::' not in m.text else None)
         await pg.route('**/*',lambda r: r.continue_() if r.request.url.startswith('file') else r.abort())
-        await pg.goto('file://'+D+'/w.html'); await pg.wait_for_timeout(500)
+        await pg.goto('file://'+D+'/w_cu.html'); await pg.wait_for_timeout(500)
         go=lambda h: pg.evaluate(f"location.hash='{h}'")
-        # STEM
-        await go('stem'); await pg.wait_for_timeout(500); await pg.click('#stemTab [data-k=proj]'); await pg.wait_for_timeout(300)
-        for k in ['box','rocket','fruit']:
-            await pg.click(f'#stemPick [data-pj={k}]'); await pg.wait_for_timeout(300)
-            root=f'#stemBody>[data-pb={k}]'
-            await pg.click(root+' [data-sample]'); await pg.click(root+' [data-st="0"]'); await pg.wait_for_timeout(300)
-            print('STEM',k,(await pg.inner_text(root+' .kv')).replace('\n',' '),'|',await pg.inner_text(root+' [data-tbn]'))
-            await pg.screenshot(path=f's_stem_{k}.png',full_page=True)
         # VIDEO
         await go('video'); await pg.wait_for_timeout(400)
-        for i in range(3):
-            await pg.click(f'#lsList [data-l="{i}"]'); await pg.wait_for_timeout(300)
-            for s in range(6):
-                await pg.click('#lsNext'); await pg.wait_for_timeout(120)
-            await pg.screenshot(path=f's_vid{i}.png',clip=await (await pg.query_selector('.player')).bounding_box())
-        await pg.click('#lsList [data-l="0"]'); await pg.wait_for_timeout(5500)
         await pg.screenshot(path='s_video.png',full_page=True)
         await pg.click('#vaBox summary'); await pg.fill('#vaT','Định lí Viète'); await pg.fill('#vaU','https://www.youtube.com/watch?v=abc'); await pg.click('#vaGo'); await pg.wait_for_timeout(300)
         print('VID lib:',(await pg.inner_text('#vdList')).replace('\n',' | ')[:200], await pg.inner_text('#vdMode'))

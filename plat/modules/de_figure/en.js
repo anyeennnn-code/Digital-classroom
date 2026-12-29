@@ -6,3 +6,5 @@ I18N.add({'Bảng ⇄ Đề':'Board ⇄ Exam','Soạn song song: bảng vẽ bê
 'Đối tượng gốc của hình đã bị xóa: hình giữ ảnh cuối cùng.':'The original objects were deleted: the figure keeps its last image.',
 'Sổ NoteMath chứa hình đang không mở. Mở sổ đó trong NoteMath rồi bấm lại.':'The NoteMath notebook with this figure is not open. Open it in NoteMath and try again.',
 'Hình này không có nguồn để mở lại.':'This figure has no source to open.'});
+
+I18N.add({'Chèn ảnh':'Insert image','Chèn ảnh từ máy (dán, thả ảnh vào đề cũng được)':'Insert an image from this device (you can also paste or drop one)','Không đọc được ảnh':'Could not read the image'});

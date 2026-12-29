@@ -4,12 +4,12 @@
    Hàm thuần cho kiểm thử: MPS2.KM3 (tests/t_gd6d.js). */
 (function(){
 if(!window.MPS2||!window.MPK) return;
-const K=MPK, T=K.T, PI=Math.PI, sin=Math.sin, cos=Math.cos, sqrt=Math.sqrt, abs=Math.abs, exp=Math.exp;
+const vn=MPS2.vn, K=MPK, T=K.T, PI=Math.PI, sin=Math.sin, cos=Math.cos, sqrt=Math.sqrt, abs=Math.abs, exp=Math.exp;
 const R=o=>MPS2.reg(o), KM3={}, F=96485, VM=24.79;
 function wtxt(c,t,x,y,w,o){ o=o||{}; const s=o.s||11; c.font=(o.w||500)+' '+s+'px '+css('--f-body'); const ws=String(t).split(' '); let line='', yy=y; ws.forEach(wd=>{ const tt=line?line+' '+wd:wd; if(c.measureText(tt).width>w&&line){ K.txt(c,line,x,yy,o); line=wd; yy+=s*1.3; } else line=tt; }); if(line){ K.txt(c,line,x,yy,o); yy+=s*1.3; } return yy; }
 
 /* ================= 1. Pin Galvani ================= */
-const MET={Mg:{l:'Magie (Mg)',E:-2.37,n:2,M:24.31,ion:'Mg²⁺',col:'#CED4DA'},Al:{l:'Nhôm (Al)',E:-1.66,n:3,M:26.98,ion:'Al³⁺',col:'#DEE2E6'},Zn:{l:'Kẽm (Zn)',E:-0.76,n:2,M:65.38,ion:'Zn²⁺',col:'#ADB5BD'},
+const MET={Mg:{l:'Magnesium (Mg)',E:-2.37,n:2,M:24.31,ion:'Mg²⁺',col:'#CED4DA'},Al:{l:'Nhôm (Al)',E:-1.66,n:3,M:26.98,ion:'Al³⁺',col:'#DEE2E6'},Zn:{l:'Kẽm (Zn)',E:-0.76,n:2,M:65.38,ion:'Zn²⁺',col:'#ADB5BD'},
   Fe:{l:'Sắt (Fe)',E:-0.44,n:2,M:55.85,ion:'Fe²⁺',col:'#868E96'},Pb:{l:'Chì (Pb)',E:-0.13,n:2,M:207.2,ion:'Pb²⁺',col:'#6C757D'},Cu:{l:'Đồng (Cu)',E:0.34,n:2,M:63.55,ion:'Cu²⁺',col:'#C8783C'},Ag:{l:'Bạc (Ag)',E:0.80,n:1,M:107.87,ion:'Ag⁺',col:'#E9ECEF'}};
 const RIN=5;
 KM3.pin=(a,b,cau,Rn)=>{ if(a===b||!cau) return {E:a===b?0:abs(MET[a].E-MET[b].E),I:0,an:MET[a].E<=MET[b].E?a:b,ca:MET[a].E<=MET[b].E?b:a}; const an=MET[a].E<MET[b].E?a:b, ca=an===a?b:a, E=MET[ca].E-MET[an].E; return {E:E,I:E/(Rn+RIN),an:an,ca:ca}; };
@@ -87,9 +87,9 @@ R({ id:'hoa.dh.dien-phan', time:'cont', tscale:1, tunit:'phút',
       wtxt(c,T('Ion dương đi về cực âm, ion âm đi về cực dương'),24,H-26,W-48,{s:10,c:K.mut()}); } },
   card:(p,d,lv,ctx)=>K.card(['n<sub>e</sub> = I · t / F; m = M · I · t / (n · F)',p.dd==='cuso4'?'(−) Cu²⁺ + 2e → Cu · (+) 2H₂O → O₂ + 4H⁺ + 4e':'(−) 2H₂O + 2e → H₂ + 2OH⁻ · (+) 2Cl⁻ → Cl₂ + 2e']),
   explain(st,p,d,lv,ctx){ if(st.t<=0) return [{t:T('Bấm Chạy để cho dòng điện một chiều đi qua dung dịch.')}]; const L=[];
-    if(p.dd==='cuso4'){ L.push({t:T('Ở cực âm, ion Cu²⁺ nhận electron thành đồng bám lên điện cực ({m}); màu xanh của dung dịch nhạt dần.',{m:ctx.f('mCu',d.mCu)})}); L.push({t:T('Ở cực dương (trơ), nước bị oxi hóa giải phóng khí O₂ ({v}); dung dịch có thêm ion H⁺ nên tính axit tăng.',{v:ctx.f('VA',d.VA)})}); if(d.VC>0) L.push({t:T('Cu²⁺ đã hết: ở cực âm nước bị khử, bắt đầu có khí H₂.'),warn:true}); }
-    else { L.push({t:T('Ở cực dương, ion Cl⁻ nhường electron thành khí Cl₂ màu vàng lục; ở cực âm, nước bị khử giải phóng khí H₂ ({v}) và tạo ion OH⁻ (phenolphtalein hóa hồng).',{v:ctx.f('VC',d.VC)})}); L.push({t:T('Màng ngăn giữ Cl₂ không tác dụng với NaOH, nên thu được dung dịch NaOH – cách sản xuất xút trong công nghiệp.')}); if(d.nO2>0) L.push({t:T('Cl⁻ đã hết: ở cực dương nước bị oxi hóa, có thêm khí O₂.'),warn:true}); }
-    L.push({t:T('Lượng chất sinh ra tỉ lệ với điện lượng I · t (định luật Faraday): {n} mol electron đã trao đổi.',{n:ctx.f('ne',d.ne)})});
+    if(p.dd==='cuso4'){ L.push({t:T('Ở cực âm, ion Cu²⁺ nhận electron thành đồng bám lên điện cực ({m}); màu xanh của dung dịch nhạt dần.',{m:ctx.f('mCu',d.mCu)})}); L.push({t:T('Ở cực dương (trơ), nước bị oxi hóa giải phóng khí O₂ ({v}); dung dịch có thêm ion H⁺ nên tính acid tăng.',{v:ctx.f('VA',d.VA)})}); if(d.VC>0) L.push({t:T('Cu²⁺ đã hết: ở cực âm nước bị khử, bắt đầu có khí H₂.'),warn:true}); }
+    else { L.push({t:T('Ở cực dương, ion Cl⁻ nhường electron thành khí Cl₂ màu vàng lục; ở cực âm, nước bị khử giải phóng khí H₂ ({v}) và tạo ion OH⁻ (phenolphthalein hóa hồng).',{v:ctx.f('VC',d.VC)})}); L.push({t:T('Màng ngăn giữ Cl₂ không tác dụng với NaOH, nên thu được dung dịch NaOH – cách sản xuất xút trong công nghiệp.')}); if(d.nO2>0) L.push({t:T('Cl⁻ đã hết: ở cực dương nước bị oxi hóa, có thêm khí O₂.'),warn:true}); }
+    L.push({t:T('Lượng chất sinh ra tỉ lệ với điện lượng I · t (định luật Faraday): {n} electron đã trao đổi.',{n:ctx.f('ne',d.ne)})});
     return L; },
   poe:[{q:'Điện phân dung dịch CuSO₄ bằng điện cực trơ. Chất gì bám lên cực âm?',opts:[['cu','Đồng (Cu)'],['s','Lưu huỳnh (S)'],['h2','Khí H₂']],ans:'cu',need:1,why:'Ion Cu²⁺ đi về cực âm và nhận electron: Cu²⁺ + 2e → Cu.',mis:'Ion SO₄²⁻ bị khử ở cực âm.'}],
   apply:{t:'Mạ đồng một vật bằng dòng điện 2 A (theo định luật Faraday).',table:{cols:['Thời gian (phút)','Khối lượng Cu (g)'],rows:[10,20,30,60].map(m=>[m,vn(63.55*2*m*60/(2*F),3)])},
@@ -121,13 +121,13 @@ R({ id:'hoa.dh.an-mon', time:'cont', tscale:1, tunit:'ngày',
     second(c,W,H,st,p,d){ if(p.env==='kk'){ wtxt(c,T('Không khí khô: không có dung dịch chất điện li nên không hình thành pin điện hóa, sắt hầu như không gỉ.'),12,24,W-24,{s:12}); return; }
       const an=p.gh==='zn'?'Zn':'Fe', ca=p.gh==='cu'?'Cu':p.gh==='zn'?'Fe':'Fe (C)'; c.fillStyle=an==='Zn'?'#ADB5BD':'#868E96'; c.fillRect(20,40,W/2-30,24); c.fillStyle=p.gh==='cu'?'#C8783C':'#868E96'; c.fillRect(W/2+10,40,W/2-30,24);
       K.txt(c,T('Cực âm')+': '+an,W/4,30,{a:'center',s:11,w:700}); K.txt(c,T('Cực dương')+': '+ca,W*0.75,30,{a:'center',s:11,w:700,c:'#E03131'});
-      if(p.gh==='son'){ wtxt(c,T('Lớp sơn ngăn sắt tiếp xúc với dung dịch và oxi nên không hình thành pin điện hóa.'),12,90,W-24,{s:12}); return; }
+      if(p.gh==='son'){ wtxt(c,T('Lớp sơn ngăn sắt tiếp xúc với dung dịch và oxygen nên không hình thành pin điện hóa.'),12,90,W-24,{s:12}); return; }
       const ph=(st.t*0.8)%1; for(let i=0;i<5;i++) K.dot(c,30+(W-60)*((ph+i/5)%1),52,3,'#1C7ED6'); K.arrow(c,W/2-30,80,W/2+30,80,'#1C7ED6',1.5,6); K.txt(c,'e⁻',W/2,92,{a:'center',s:11,w:700,c:'#1C7ED6'});
       wtxt(c,an+' → '+(an==='Zn'?'Zn²⁺':'Fe²⁺')+' + 2e',12,H-40,W/2-20,{s:11,w:700}); wtxt(c,'O₂ + 2H₂O + 4e → 4OH⁻',W/2+6,H-40,W/2-14,{s:11,w:700,c:'#E03131'}); } },
   card:(p,d,lv,ctx)=>K.card([esc(T('Ăn mòn điện hóa cần: hai điện cực khác nhau, tiếp xúc với nhau và cùng tiếp xúc dung dịch chất điện li')),esc(T('Kim loại hoạt động mạnh hơn là cực âm và bị ăn mòn'))]),
   explain(st,p,d,lv,ctx){ const L=[];
     if(p.env==='kk') L.push({t:T('Không khí khô: không có dung dịch chất điện li, sắt hầu như không bị ăn mòn.')});
-    else if(p.gh==='khong') L.push({t:p.env==='muoi'?T('Trong nước muối, sắt và tạp chất (cacbon) tạo vô số pin nhỏ; nước muối dẫn điện tốt nên sắt bị ăn mòn nhanh gấp khoảng 4 lần trong nước cất – vì vậy đồ sắt gần biển gỉ nhanh.'):T('Trong nước, sắt và tạp chất tạo các pin điện hóa nhỏ nên sắt bị ăn mòn dần.')});
+    else if(p.gh==='khong') L.push({t:p.env==='muoi'?T('Trong nước muối, sắt và tạp chất (carbon) tạo vô số pin nhỏ; nước muối dẫn điện tốt nên sắt bị ăn mòn nhanh gấp khoảng 4 lần trong nước cất – vì vậy đồ sắt gần biển gỉ nhanh.'):T('Trong nước, sắt và tạp chất tạo các pin điện hóa nhỏ nên sắt bị ăn mòn dần.')});
     if(p.env!=='kk'&&p.gh==='cu') L.push({t:T('Sắt tiếp xúc với đồng trong dung dịch tạo pin điện hóa Fe – Cu: sắt (hoạt động mạnh hơn) là cực âm, bị ăn mòn nhanh hơn nhiều so với sắt riêng.')});
     if(p.env!=='kk'&&p.gh==='zn') L.push({t:T('Kẽm hoạt động mạnh hơn sắt nên kẽm là cực âm, bị ăn mòn thay cho sắt; sắt được bảo vệ (phương pháp điện hóa – gắn kẽm vào vỏ tàu biển).')});
     if(p.env!=='kk'&&p.gh==='son') L.push({t:T('Sơn phủ cách li sắt với môi trường (phương pháp bảo vệ bề mặt) nên sắt gần như không bị ăn mòn.')});
@@ -136,7 +136,7 @@ R({ id:'hoa.dh.an-mon', time:'cont', tscale:1, tunit:'ngày',
   apply:{t:'Lượng sắt bị ăn mòn sau 30 ngày trong nước muối (mô hình, mg).',table:{cols:['Cách xử lí','Sắt bị ăn mòn (mg)','Kẽm bị ăn mòn (mg)'],rows:Object.keys(GHEP).map(k=>{ const r=KM3.ram('muoi',k,30); return [GHEP[k].l,vn(r.fe,0),vn(r.zn,0)]; })},
     q:'Vì sao người ta gắn các khối kẽm vào phần vỏ tàu ngâm dưới nước biển?',opts:[['a','Kẽm bị ăn mòn thay cho vỏ tàu bằng thép'],['b','Kẽm làm tàu nặng hơn, chạy êm hơn'],['c','Kẽm làm nước biển bớt mặn']],ans:'a',
     why:'Kẽm hoạt động mạnh hơn sắt nên là cực âm của pin Zn – Fe, bị oxi hóa thay cho sắt; các khối kẽm được thay định kì.'},
-  limits:['Tốc độ ăn mòn là số liệu tương đối của mô hình, chỉ dùng để so sánh','Bỏ qua nhiệt độ, độ pH và lượng oxi hòa tan']
+  limits:['Tốc độ ăn mòn là số liệu tương đối của mô hình, chỉ dùng để so sánh','Bỏ qua nhiệt độ, độ pH và lượng oxygen hòa tan']
 });
 
 /* ================= 4. Cảm ứng điện từ ================= */
@@ -201,7 +201,7 @@ R({ id:'ly.co.toc-do-phanh', time:'cont', tscale:1,
   qty:{t:{l:'Thời gian',u:'s',dec:2},v:{l:'Tốc độ',u:'km/h',dec:1},s:{l:'Quãng đường đã đi',u:'m',dec:1},dpu:{l:'Quãng đường phản ứng',u:'m',dec:1},dph:{l:'Quãng đường phanh',u:'m',dec:1},d:{l:'Quãng đường dừng xe',u:'m',dec:1},a:{l:'Độ lớn gia tốc khi phanh',u:'m/s²',dec:2}},
   show:['v','s','dpu','dph','d'], rec:{cols:['v0','tr','dpu','dph','d']}, sweep:{k:'v0',vals:[30,45,60,75,90,105,120],l:'Quét tốc độ 30 – 120 km/h'},
   keepState(){ },
-  model:{ init(){ return {t:0,hist:[[0,0,0]]}; }, step(st,p,dt){ const r=KM3.stop(p.v0,p.tr,ROAD[p.mat].mu); if(st.t>=r.ts+0.5) return; st.t+=dt; const q=carAt(p,st.t), H=st.hist; if(st.t-H[H.length-1][0]>=0.05) H.push([st.t,q.s,q.v]); },
+  model:{ init(p){ return {t:0,hist:[[0,0,p.v0/3.6]]}; }, step(st,p,dt){ const r=KM3.stop(p.v0,p.tr,ROAD[p.mat].mu); if(st.t>=r.ts+0.5) return; st.t+=dt; const q=carAt(p,st.t), H=st.hist; if(st.t-H[H.length-1][0]>=0.05) H.push([st.t,q.s,q.v]); },
     derived(st,p){ const r=KM3.stop(p.v0,p.tr,ROAD[p.mat].mu), q=carAt(p,st.t); return {valid:true,t:st.t,v:q.v*3.6,s:q.s,dpu:r.dpu,dph:r.dph,d:r.d,a:r.a,ts:r.ts,hit:r.d>p.D}; },
     done(st,p){ const r=KM3.stop(p.v0,p.tr,ROAD[p.mat].mu); return st.t>=r.ts+0.5; } },
   views:{ secondName:'Đồng hồ tốc độ',
@@ -219,7 +219,7 @@ R({ id:'ly.co.toc-do-phanh', time:'cont', tscale:1,
   graph(st,p,recs,lv){ const Hh=st.hist, t1=Math.max(2,KM3.stop(p.v0,p.tr,ROAD[p.mat].mu).ts+0.5);
     if(lv&&lv.k==='VL10') return {x0:0,x1:t1,y0:0,series:[{pts:Hh.map(q=>[q[0],q[2]]),w:2.2,color:K.col(2)}],xlab:T('Thời gian t (s)'),ylab:T('Vận tốc v (m/s)'),vlines:[{x:p.tr,t:T('bắt đầu phanh')}]};
     return {x0:0,x1:t1,y0:0,series:[{pts:Hh.map(q=>[q[0],q[1]]),w:2.2}],xlab:T('Thời gian t (s)'),ylab:T('Quãng đường s (m)'),vlines:[{x:p.tr,t:T('bắt đầu phanh')}]}; },
-  card:(p,d,lv,ctx)=>K.card([esc(T('Tốc độ'))+' v = s / t; 1 m/s = 3,6 km/h',esc(T('Quãng đường dừng xe'))+' = v · t<sub>pư</sub> + v² / (2a) = '+ctx.f('d',d.d)].concat(lv.k==='VL10'?['a = μ · g = '+ctx.f('a',d.a)+'; '+esc(T('độ dốc của đồ thị v – t là gia tốc, diện tích dưới đồ thị là độ dịch chuyển'))]:[])),
+  card:(p,d,lv,ctx)=>K.card([esc(T('Tốc độ'))+' v = s / t; 1 m/s = 3,6 km/h',esc(T('Quãng đường dừng xe'))+' = v · t<sub>'+esc(T('pư'))+'</sub> + v² / (2a) = '+ctx.f('d',d.d)].concat(lv.k==='VL10'?['a = μ · g = '+ctx.f('a',d.a)+'; '+esc(T('độ dốc của đồ thị v – t là gia tốc, diện tích dưới đồ thị là độ dịch chuyển'))]:[])),
   explain(st,p,d,lv,ctx){ const L=[];
     L.push({t:T('Trong thời gian phản ứng ({tr}) xe vẫn chạy đều nên đi thêm {a}; sau đó phanh thêm {b} mới dừng: tổng cộng {d}.',{tr:vn(p.tr,1)+' s',a:ctx.f('dpu',d.dpu),b:ctx.f('dph',d.dph),d:ctx.f('d',d.d)})});
     L.push({t:T('Quãng đường phản ứng tỉ lệ với tốc độ, còn quãng đường phanh tỉ lệ với bình phương tốc độ: chạy nhanh gấp đôi thì quãng đường phanh dài gấp bốn.')});
@@ -254,9 +254,9 @@ R({ id:'ly.tv.trang-nhat-nguyet-thuc', time:'cont', tscale:2, tunit:'ngày',
     derived(st,p){ const m=moonState(p,st.t); return Object.assign({valid:true,t:st.t,pn:KM3.pname(m.th),nN:st.ev.filter(e=>e.k==='nhat').length,nG:st.ev.filter(e=>e.k==='nguyet').length},m,{k:m.k*100}); } },
   views:{ secondName:'Mặt Trăng nhìn từ Trái Đất',
     macro(c,W,H,st,p,d,ctx){ const cx=W*0.58, cy=H/2, Ro=Math.min(W*0.32,H*0.4), sa=-d.lamS*PI/180;
-      c.fillStyle='rgba(255,212,59,.18)'; c.fillRect(0,0,W*0.08,H); K.txt(c,T('Ánh sáng Mặt Trời'),6,14,{s:10,c:K.mut()}); for(let i=0;i<5;i++) K.arrow(c,8,30+i*(H-50)/4,W*0.08+14,30+i*(H-50)/4,'#F59F00',1.4,6);
+      c.fillStyle='rgba(255,212,59,.18)'; c.fillRect(0,0,W*0.08,H); K.txt(c,T('Ánh sáng Mặt Trời'),6,14,{s:10,c:K.mut()}); K.txt(c,T('Nhìn từ phía cực Bắc'),W-12,H-14,{a:'right',s:10,c:K.mut()}); for(let i=0;i<5;i++) K.arrow(c,8,30+i*(H-50)/4,W*0.08+14,30+i*(H-50)/4,'#F59F00',1.4,6);
       c.strokeStyle=K.line(); c.setLineDash([4,4]); c.beginPath(); c.arc(cx,cy,Ro,0,2*PI); c.stroke(); c.setLineDash([]);
-      const MX=cx+Ro*cos(PI-d.th*PI/180), MY=cy-Ro*sin(PI-d.th*PI/180), rot=Math.atan2(MY-cy,MX-cx), tb=0.25*(d.tide-0.54);
+      const MX=cx+Ro*cos(PI-d.th*PI/180), MY=cy+Ro*sin(PI-d.th*PI/180), rot=Math.atan2(MY-cy,MX-cx), tb=0.25*(d.tide-0.54);
       c.fillStyle='rgba(116,192,252,.35)'; c.beginPath(); c.ellipse(cx,cy,22*(1+tb),22*(1-tb*0.5),rot,0,2*PI); c.fill();
       K.dot(c,cx,cy,18,'#1C7ED6'); c.fillStyle='rgba(0,0,0,.45)'; c.beginPath(); c.arc(cx,cy,18,-PI/2,PI/2); c.fill(); K.txt(c,T('Trái Đất'),cx,cy+32,{a:'center',s:10,w:700});
       K.dot(c,MX,MY,10,'#DEE2E6',K.ink()); c.fillStyle='rgba(0,0,0,.55)'; c.beginPath(); c.arc(MX,MY,10,-PI/2,PI/2); c.fill();
@@ -275,7 +275,7 @@ R({ id:'ly.tv.trang-nhat-nguyet-thuc', time:'cont', tscale:2, tunit:'ngày',
     else { if(d.ecl==='nhat') L.push({t:T('Trăng mới nằm đúng giữa Mặt Trời và Trái Đất, gần giao điểm của hai quỹ đạo: bóng Mặt Trăng rơi xuống Trái Đất – nhật thực.'),warn:true});
       else if(d.ecl==='nguyet') L.push({t:T('Trăng tròn đi vào bóng của Trái Đất (Mặt Trời, Trái Đất, Mặt Trăng thẳng hàng): nguyệt thực, Mặt Trăng có màu đỏ đồng.'),warn:true});
       else L.push({t:T('Quỹ đạo Mặt Trăng nghiêng {i} so với quỹ đạo Trái Đất nên lúc Trăng mới, Trăng tròn thường lệch lên trên hoặc xuống dưới (β = {b}) – không xảy ra nhật thực, nguyệt thực.',{i:vn(p.inc,1)+'°',b:ctx.f('b',d.b)})});
-      L.push({t:T('Trong 365 ngày đã có {a} lần nhật thực và {b} lần nguyệt thực (mô hình). Biên độ thủy triều hiện bằng {c} lần trung bình: lớn nhất (triều cường) lúc Trăng mới, Trăng tròn; nhỏ nhất (triều kém) lúc thượng huyền, hạ huyền.',{a:d.nN,b:d.nG,c:ctx.n('tide',d.tide)})}); }
+      L.push({t:T('Sau {t} ngày đã có {a} lần nhật thực và {b} lần nguyệt thực (mô hình). Biên độ thủy triều hiện bằng {c} lần trung bình: lớn nhất (triều cường) lúc Trăng mới, Trăng tròn; nhỏ nhất (triều kém) lúc thượng huyền, hạ huyền.',{t:vn(d.t,1),a:d.nN,b:d.nG,c:ctx.n('tide',d.tide)})}); }
     return L; },
   poe:[{q:'Mỗi tháng đều có Trăng mới. Vì sao không phải tháng nào cũng có nhật thực?',opts:[['a','Quỹ đạo Mặt Trăng nghiêng so với quỹ đạo Trái Đất'],['b','Mặt Trăng quá nhỏ'],['c','Mây che khuất']],ans:'a',need:3,why:'Quỹ đạo Mặt Trăng nghiêng khoảng 5° nên thường đi phía trên hoặc phía dưới đường nối Mặt Trời – Trái Đất; chỉ khi Trăng mới xảy ra gần giao điểm quỹ đạo mới có nhật thực.',mis:'Cứ Trăng mới là có nhật thực.'}],
   apply:{t:'Biên độ thủy triều so với trung bình theo pha Mặt Trăng (mô hình).',table:{cols:['Pha Mặt Trăng','Biên độ triều (lần)'],rows:[[0,'Trăng mới'],[90,'Thượng huyền'],[180,'Trăng tròn'],[270,'Hạ huyền']].map(r=>[r[1],vn(KM3.tide(r[0]),2)])},
@@ -294,7 +294,7 @@ R({ id:'sinh.tdc.trao-doi-nuoc', time:'cont', tscale:0.5, tunit:'giờ',
   levels:[{k:'K7',l:'KHTN 7',thcs:true},{k:'S11',l:'Sinh học 11'}],
   params:[{k:'L',l:'Cường độ ánh sáng',u:'µmol/(m²·s)',min:0,max:1500,step:50,def:800,dec:0},{k:'rh',l:'Độ ẩm không khí',u:'%',min:30,max:100,step:5,def:60,dec:0},{k:'Tc',l:'Nhiệt độ không khí',u:'°C',min:10,max:40,step:1,def:28,dec:0},
     {k:'gio',l:'Gió',opts:Object.keys(WIND).map(k=>[+k,WIND[k].l]),def:0},{k:'dat',l:'Độ ẩm của đất',opts:Object.keys(SOIL).map(k=>[k,SOIL[k].l]),def:'am'}],
-  qty:{vpd:{l:'Độ thiếu hụt hơi nước của không khí',u:'kPa',dec:2},op:{l:'Độ mở khí khổng',u:'%',dec:0},E:{l:'Cường độ thoát hơi nước',u:'mmol/(m²·s)',dec:2},W:{l:'Lượng nước thoát mỗi giờ',u:'g/m² lá',dec:0},Wt:{l:'Tổng lượng nước đã thoát',u:'g/m² lá',dec:0}},
+  qty:{vpd:{l:'Độ thiếu hụt hơi nước của không khí (mở rộng)',u:'kPa',dec:2},op:{l:'Độ mở khí khổng',u:'%',dec:0},E:{l:'Cường độ thoát hơi nước',u:'mmol/(m²·s)',dec:2},W:{l:'Lượng nước thoát mỗi giờ',u:'g/m² lá',dec:0},Wt:{l:'Tổng lượng nước đã thoát',u:'g/m² lá',dec:0}},
   show:['op','E','W','Wt'], rec:{cols:['L','rh','Tc','op','E']}, sweep:{k:'rh',vals:[40,50,60,70,80,90],l:'Quét độ ẩm không khí 40 – 90 %'},
   keepState(st){ },
   model:{ init(){ return {t:0,Wt:0}; }, step(st,p,dt){ st.t+=dt; st.Wt+=KM3.tx(p.L,p.rh,p.Tc,p.gio,p.dat).W*dt; },
@@ -319,7 +319,7 @@ R({ id:'sinh.tdc.trao-doi-nuoc', time:'cont', tscale:0.5, tunit:'giờ',
     if(!th) L.push({t:T('Thoát hơi nước ở lá tạo lực hút kéo cột nước lên (động lực chính); áp suất rễ đẩy nước từ dưới lên; lực liên kết giữa các phân tử nước và với thành mạch gỗ giữ cho cột nước liên tục.')});
     L.push({t:p.L===0?T('Trong tối khí khổng đóng, cây thoát hơi nước rất ít (chủ yếu qua lớp cutin).'):p.dat==='kho'?T('Đất khô: cây thiếu nước, tế bào hạt đậu mất nước nên khí khổng đóng bớt để giữ nước; cây thoát hơi nước ít và có thể héo.'):T('Có ánh sáng, khí khổng mở {o}: nước thoát ra {w} mỗi giờ.',{o:ctx.f('op',d.op),w:ctx.f('W',d.W)})});
     if(p.L>0&&p.dat!=='kho'){ if(p.rh>=85) L.push({t:T('Không khí ẩm: chênh lệch hơi nước giữa lá và không khí nhỏ nên thoát hơi nước chậm.')}); else if(p.Tc>=32) L.push({t:T('Trời nóng, không khí khô: thoát hơi nước mạnh – vì vậy cần tưới đủ nước cho cây vào mùa nắng.')}); if(+p.gio>0) L.push({t:T('Gió mang hơi nước ra khỏi bề mặt lá nên thoát hơi nước nhanh hơn.')}); }
-    if(d.gut) L.push({t:T('Ban đêm, đất ẩm, không khí bão hòa hơi nước: khí khổng đóng nhưng áp suất rễ vẫn đẩy nước lên, nước ứ thành giọt ở mép lá (hiện tượng ứ giọt) – bằng chứng của lực đẩy của rễ.')});
+    if(d.gut) L.push({ext:1,t:T('Ban đêm, đất ẩm, không khí bão hòa hơi nước: khí khổng đóng nhưng áp suất rễ vẫn đẩy nước lên, nước ứ thành giọt ở mép lá (hiện tượng ứ giọt) – bằng chứng của lực đẩy của rễ.')});
     return L; },
   poe:[{q:'Cùng một cây, khi độ ẩm không khí tăng từ 50 % lên 90 % (các điều kiện khác giữ nguyên) thì thoát hơi nước thế nào?',opts:[['giam','Giảm mạnh'],['tang','Tăng'],['same','Không đổi']],ans:'giam',need:2,why:'Không khí càng ẩm thì chênh lệch nồng độ hơi nước giữa trong lá và không khí càng nhỏ nên hơi nước thoát ra càng chậm.',mis:'Không khí ẩm làm lá ướt nên cây thoát nhiều nước hơn.'}],
   apply:{t:'Lượng nước một lá thoát ra mỗi giờ (g/m² lá) ở 28 °C, đất ẩm, lặng gió (mô hình).',table:{cols:['Thời điểm','Ánh sáng','Độ ẩm (%)','Nước thoát (g/m²·giờ)'],rows:[['Sáng sớm',200,85],['Trưa',1500,50],['Chiều',600,65],['Đêm',0,90]].map(r=>[r[0],r[1],r[2],vn(KM3.tx(r[1],r[2],28,0,'am').W,0)])},
@@ -329,4 +329,5 @@ R({ id:'sinh.tdc.trao-doi-nuoc', time:'cont', tscale:0.5, tunit:'giờ',
 });
 
 MPS2.KM3=KM3;
+MPS2.X=Object.assign(MPS2.X||{},{MODE,MET,ENV,GHEP});
 })();

@@ -1,15 +1,11 @@
 {
- "_ghi_chu": "Cấu hình bản cho máy chủ công ty (python3 tools/dong_goi_congty.py). CHỈ ghi giá trị công khai, không bao giờ ghi khóa bí mật. Mục còn trống thì gói dựng ra mang chữ CHUA-DU và không mở cho người dùng.",
+ "_ghi_chu": "Cấu hình bản cho máy chủ công ty (python3 tools/dong_goi_congty.py). CHỈ ghi giá trị công khai, không bao giờ ghi khóa bí mật. Mục còn trống thì gói dựng ra mang chữ CHUA-DU và không mở cho người dùng. origins: địa chỉ đầu là địa chỉ chính thức, sau đó là nơi chạy thử. bo_module: module không ghép vào bản này.",
  "target": "congty",
- "version": "127",
- "origins": ["https://bitexeduhub.com"],
+ "version": "148",
+ "origins": ["https://hub.bitexedu.com", "https://appp2026.bitex.vn"],
  "frameAncestors": [],
  "feedback": { "endpoint": "/api/feedback.php", "enabled": true, "privacyUrl": "rieng-tu.html" },
- "video": {
-  "backend": "supabase",
-  "url": "https://gqqshneyvxltjayhtzzd.supabase.co",
-  "key": "sb_publishable_3psgCe9nGvuwLy9N8kFN1Q_cl_XywRd"
- },
+ "bo_module": ["video"],
  "gop_y": "mysql",
  "don_vi": "",
  "lien_he": "",

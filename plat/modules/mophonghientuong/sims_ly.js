@@ -1,7 +1,7 @@
 /* ===== Mô phỏng viết mới, đợt 1b – Vật lí (10 mục). Hằng số theo SGK: e = 1,6·10⁻¹⁹ C, mₑ = 9,1·10⁻³¹ kg, k = 9·10⁹ N·m²/C². Ca vàng: tests/t_gd6b.js. */
 (function(){
 if(!window.MPS2||!window.MPK) return;
-const K=MPK, T=K.T, PI=Math.PI, D2R=PI/180, sin=Math.sin, cos=Math.cos, sqrt=Math.sqrt, abs=Math.abs;
+const vn=MPS2.vn, K=MPK, T=K.T, PI=Math.PI, D2R=PI/180, sin=Math.sin, cos=Math.cos, sqrt=Math.sqrt, abs=Math.abs;
 const R=o=>MPS2.reg(o);
 const E=(v,d)=>{ if(v===0) return '0'; const e=Math.floor(Math.log10(abs(v))), m=v/Math.pow(10,e); return vn(m,d==null?2:d)+'·10'+String(e).replace('-','⁻').replace(/\d/g,x=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[x]); };
 const QE=1.6e-19, ME=9.1e-31, KC=9e9, MU0=4*PI*1e-7, KB=1.38e-23;
@@ -10,7 +10,7 @@ const QE=1.6e-19, ME=9.1e-31, KC=9e9, MU0=4*PI*1e-7, KB=1.38e-23;
 const sd=p=>{ const lam=p.v/p.f, n=2*p.L/lam, nr=Math.round(n), res=nr>=1&&abs(n-nr)<0.04; return {lam,n,nr,res,f1:p.v/(2*p.L)}; };
 R({ id:'ly.song.song-dung', time:'cont', tscale:0.02, q:'Vì sao dây đàn chỉ rung mạnh ở một số tần số nhất định?',
   params:[{k:'L',l:'Chiều dài dây',u:'m',min:0.4,max:2,step:0.05,def:1.2,dec:2},{k:'v',l:'Tốc độ truyền sóng trên dây',u:'m/s',min:4,max:24,step:1,def:12,dec:0},{k:'f',l:'Tần số máy phát',u:'Hz',min:1,max:60,step:0.5,def:15,dec:1}],
-  qty:{lam:{l:'Bước sóng λ',u:'m',dec:3},n:{l:'Số bó sóng 2L/λ',dec:2},f1:{l:'Tần số nhỏ nhất tạo sóng dừng',u:'Hz',dec:2},nb:{l:'Số nút',dec:0}}, show:['lam','n','f1'], rec:{cols:['f','lam','n']}, sweep:{k:'f',vals:[5,10,15,20,25],l:'Quét f = 5 – 25 Hz'},
+  qty:{lam:{l:'Bước sóng λ',u:'m',dec:3},n:{l:'Số bó sóng 2L/λ (mở rộng)',dec:2},f1:{l:'Tần số nhỏ nhất tạo sóng dừng (mở rộng)',u:'Hz',dec:2},nb:{l:'Số nút',dec:0}}, show:['lam','n','f1'], rec:{cols:['f','lam','n']}, sweep:{k:'f',vals:[5,10,15,20,25],l:'Quét f = 5 – 25 Hz'},
   keepState(){},
   model:{ init(){ return {t:0}; }, step(st,p,dt){ st.t+=dt; }, derived(st,p){ return Object.assign({valid:true},sd(p),{nb:sd(p).res?sd(p).nr+1:null}); } },
   views:{ macro(c,W,H,st,p,d){ const m=40, x0=m, x1=W-m, cy=H/2, A=d.res?H*0.32:H*0.32/(1+40*Math.pow(d.n-d.nr,2)*4), w=2*PI*p.f, k=2*PI/d.lam;
@@ -20,8 +20,8 @@ R({ id:'ly.song.song-dung', time:'cont', tscale:0.02, q:'Vì sao dây đàn ch�
       if(d.res){ for(let j=0;j<=d.nr;j++){ const xx=x0+(x1-x0)*j/d.nr; K.dot(c,xx,cy,4.5,K.col(2)); } for(let j=0;j<d.nr;j++){ K.txt(c,T('bụng'),x0+(x1-x0)*(j+0.5)/d.nr,cy+A+14,{a:'center',s:10,c:K.col(3)}); } K.txt(c,T('Nút (đỏ): luôn đứng yên'),12,16,{s:11,w:700,c:K.col(2)}); }
       else K.txt(c,T('Chưa có sóng dừng: dây rung yếu, không ổn định'),12,16,{s:11,w:700,c:K.mut()});
       K.txt(c,'L = '+vn(p.L,2)+' m',W/2,H-14,{a:'center',s:11,c:K.mut()}); } },
-  card:(p,d,lv,ctx)=>K.card(['λ = v / f = '+ctx.f('lam',d.lam),esc(T('Hai đầu cố định'))+': L = n · λ/2 (n = 1, 2, 3…)','fₙ = n · v / (2L), f₁ = '+ctx.f('f1',d.f1)]),
-  explain(st,p,d,lv,ctx){ return [{t:d.res?T('L = {n} · λ/2: sóng tới và sóng phản xạ chồng lên nhau tạo {n} bó sóng, {b} nút đứng yên.',{n:d.nr,b:d.nr+1}):T('2L/λ = {n} không phải số nguyên: sóng tới và sóng phản xạ không khớp nên dây rung yếu. Hãy chỉnh f gần bội của {f}.',{n:ctx.n('n',d.n),f:ctx.f('f1',d.f1)})},{t:T('Khoảng cách giữa hai nút liên tiếp bằng nửa bước sóng.')}]; },
+  card:(p,d,lv,ctx)=>K.card(['λ = v / f = '+ctx.f('lam',d.lam),esc(T('Hai đầu cố định'))+': L = n · λ/2 (n = 1, 2, 3…)'+K.mr(),'fₙ = n · v / (2L), f₁ = '+ctx.f('f1',d.f1)+K.mr()]),
+  explain(st,p,d,lv,ctx){ return [{ext:1,t:d.res?T('L = {n} · λ/2: sóng tới và sóng phản xạ chồng lên nhau tạo {n} bó sóng, {b} nút đứng yên.',{n:d.nr,b:d.nr+1}):T('2L/λ = {n} không phải số nguyên: sóng tới và sóng phản xạ không khớp nên dây rung yếu. Hãy chỉnh f gần bội của {f}.',{n:ctx.n('n',d.n),f:ctx.f('f1',d.f1)})},{t:T('Khoảng cách giữa hai nút liên tiếp bằng nửa bước sóng.')}]; },
   poe:[{q:'Tăng tần số máy rung lên gấp đôi (vẫn có sóng dừng) thì số bó sóng thay đổi thế nào?',opts:[['x2','Gấp đôi'],['same','Không đổi'],['half','Giảm một nửa']],ans:'x2',need:2,why:'n = 2Lf/v tỉ lệ với f.',mis:'Tần số chỉ làm dây rung nhanh hơn, hình dạng giữ nguyên.'}],
   apply:{t:'Dây đàn ghi-ta dài 0,65 m, sóng truyền trên dây với tốc độ 286 m/s. Bảng dưới là các tần số tạo sóng dừng theo mô hình.',table:{cols:['n','fₙ (Hz)'],rows:[1,2,3,4].map(n=>[n,vn(n*286/1.3,0)])},q:'Bấm phím ở giữa cần đàn (dây dài còn một nửa) thì âm cơ bản thay đổi thế nào?',opts:[['a','Tần số gấp đôi – cao hơn một quãng tám'],['b','Tần số giảm một nửa'],['c','Không đổi']],ans:'a',why:'f₁ = v / (2L): L giảm một nửa thì f₁ gấp đôi.'},
   limits:['Dây không dãn, hai đầu cố định','Bỏ qua ma sát và sự tắt dần'], scale:p=>T('Chuyển động chậm 50 lần để thấy dây rung') });
@@ -49,7 +49,7 @@ R({ id:'ly.song.giao-thoa-young', q:'Khoảng vân giao thoa phụ thuộc vào 
 /* 3. Giao thoa sóng nước */
 R({ id:'ly.song.giao-thoa-song-nuoc', time:'cont', tscale:0.25, q:'Hai nguồn sóng nước dao động giống nhau tạo ra những vân giao thoa như thế nào?',
   params:[{k:'d',l:'Khoảng cách hai nguồn S₁S₂',u:'cm',min:2,max:12,step:0.5,def:8,dec:1},{k:'f',l:'Tần số',u:'Hz',min:5,max:30,step:1,def:10,dec:0},{k:'v',l:'Tốc độ truyền sóng',u:'cm/s',min:10,max:60,step:2,def:30,dec:0}],
-  qty:{lam:{l:'Bước sóng λ',u:'cm',dec:2},nmax:{l:'Số cực đại trên S₁S₂',dec:0},nmin:{l:'Số cực tiểu trên S₁S₂',dec:0}}, show:['lam','nmax','nmin'], rec:{cols:['d','f','lam','nmax']},
+  qty:{lam:{l:'Bước sóng λ',u:'cm',dec:2},nmax:{l:'Số cực đại trên S₁S₂ (mở rộng)',dec:0},nmin:{l:'Số cực tiểu trên S₁S₂ (mở rộng)',dec:0}}, show:['lam','nmax','nmin'], rec:{cols:['d','f','lam','nmax']},
   keepState(){},
   model:{ init(){ return {t:0}; }, step(st,p,dt){ st.t+=dt; }, derived(st,p){ const lam=p.v/p.f; let a=0,b=0; for(let k=-50;k<=50;k++){ if(abs(k*lam)<p.d-1e-9) a++; if(abs((k+0.5)*lam)<p.d-1e-9) b++; } return {valid:true,lam:lam,nmax:a,nmin:b}; } },
   views:{ macro(c,W,H,st,p,d){ const nx=110, ny=70, cw=W/nx, ch=H/ny, sc=Math.min(W,H)/(Math.max(p.d,6)*2.2), cx=W/2, cy=H/2, s1=[cx-p.d/2*sc,cy], s2=[cx+p.d/2*sc,cy], k=2*PI/(d.lam*sc), w=2*PI*p.f;
@@ -57,8 +57,8 @@ R({ id:'ly.song.giao-thoa-song-nuoc', time:'cont', tscale:0.25, q:'Hai nguồn s
       [s1,s2].forEach((s,i)=>{ K.dot(c,s[0],s[1],5,'#fff',K.ink()); K.txt(c,'S'+(i+1),s[0],s[1]+16,{a:'center',s:11,w:700,c:'#fff'}); }); },
     secondName:'Biên độ trên đoạn S₁S₂',
     second(c,W,H,st,p,d){ const F=K.frame(c,W,H,{x0:-p.d/2,x1:p.d/2,y0:0,y1:2.3},{m:26,xl:'x (cm)',yl:'A',grid:false}); K.plot(c,F,x=>2*abs(cos(PI*(2*x)/(2*d.lam))),-p.d/2,p.d/2,{n:400}); } },
-  card:(p,d,lv,ctx)=>K.card(['λ = v / f = '+ctx.f('lam',d.lam),esc(T('Cực đại'))+': d₂ − d₁ = kλ',' '+esc(T('Cực tiểu'))+': d₂ − d₁ = (k + ½)λ']),
-  explain(st,p,d,lv,ctx){ return [{t:T('Những điểm có hiệu đường đi bằng số nguyên lần bước sóng dao động mạnh nhất (vân sáng sẫm); hiệu đường đi bằng số bán nguyên lần bước sóng gần như đứng yên.')},{t:T('Trên đoạn S₁S₂ có {a} cực đại, {b} cực tiểu; hai cực đại liền kề cách nhau λ/2.',{a:d.nmax,b:d.nmin})}]; },
+  card:(p,d,lv,ctx)=>K.card(['λ = v / f = '+ctx.f('lam',d.lam),esc(T('Cực đại'))+': d₂ − d₁ = kλ'+K.mr(),esc(T('Cực tiểu'))+': d₂ − d₁ = (k + ½)λ'+K.mr()]),
+  explain(st,p,d,lv,ctx){ return [{ext:1,t:T('Những điểm có hiệu đường đi bằng số nguyên lần bước sóng dao động mạnh nhất (vân sáng sẫm); hiệu đường đi bằng số bán nguyên lần bước sóng gần như đứng yên.')},{ext:1,t:T('Trên đoạn S₁S₂ có {a} cực đại, {b} cực tiểu; hai cực đại liền kề cách nhau λ/2.',{a:d.nmax,b:d.nmin})}]; },
   poe:[{q:'Tăng tần số của hai nguồn thì số vân cực đại giữa hai nguồn thay đổi thế nào?',opts:[['up','Tăng'],['dn','Giảm'],['same','Không đổi']],ans:'up',need:2,why:'λ = v/f giảm nên trên cùng đoạn S₁S₂ có nhiều cực đại hơn.',mis:'Số vân chỉ phụ thuộc khoảng cách hai nguồn.'}],
   limits:['Hai nguồn cùng pha, cùng biên độ','Biên độ giảm dần theo khoảng cách (gần đúng)'], scale:()=>T('Chuyển động chậm 4 lần') });
 
@@ -80,7 +80,7 @@ R({ id:'ly.truong.duong-suc-dien', q:'Đường sức điện của hai điện 
 
 /* 5. Chùm êlectron lệch trong tụ điện */
 const tuM=p=>{ const a=QE*p.U/(ME*p.d*1e-2), t=p.L*1e-2/(p.v0*1e6), y=0.5*a*t*t; return {a,t,y:y*100,hit:y*100>p.d/2,vy:a*t}; };
-R({ id:'ly.truong.electron-trong-tu', time:'cont', tscale:1e-9, q:'Êlectron bay vào giữa hai bản tụ điện thì quỹ đạo có dạng gì?',
+R({ id:'ly.truong.electron-trong-tu', time:'cont', tscale:1e-9, q:'Electron bay vào giữa hai bản tụ điện thì quỹ đạo có dạng gì?',
   params:[{k:'U',l:'Hiệu điện thế giữa hai bản',u:'V',min:0,max:200,step:5,def:60,dec:0},{k:'v0',l:'Vận tốc ban đầu (×10⁶)',u:'m/s',min:10,max:50,step:1,def:20,dec:0},{k:'L',l:'Chiều dài bản tụ',u:'cm',min:2,max:10,step:0.5,def:5,dec:1},{k:'d',l:'Khoảng cách hai bản',u:'cm',min:1,max:4,step:0.5,def:2,dec:1}],
   qty:{y:{l:'Độ lệch khi ra khỏi tụ',u:'cm',dec:3},a:{l:'Gia tốc',u:'m/s²',dec:0},t:{l:'Thời gian bay trong tụ',u:'s',dec:0}}, show:['y'], rec:{cols:['U','v0','y']}, sweep:{k:'U',vals:[20,40,60,80,100],l:'Quét U = 20 – 100 V'},
   model:{ init(){ return {t:0,x:0,y:0,done:false}; }, step(st,p,dt){ if(st.done) return; const m=tuM(p); st.t+=dt; const tt=Math.min(st.t,m.t*1.6); st.x=p.v0*1e6*tt*100; const inside=st.x<=p.L; const tin=Math.min(tt,m.t); st.y=0.5*m.a*tin*tin*100+(tt>m.t?m.vy*(tt-m.t)*100:0); if(st.y>p.d/2&&st.x<=p.L){ st.done=true; st.hit=true; } if(tt>=m.t*1.6) st.done=true; },
@@ -88,32 +88,34 @@ R({ id:'ly.truong.electron-trong-tu', time:'cont', tscale:1e-9, q:'Êlectron bay
   views:{ macro(c,W,H,st,p,d){ const m=tuM(p), sx=(W-80)/(p.L*1.6), sy=Math.min(sx*3,(H-60)/(p.d*1.5)), X=x=>40+x*sx, Y=y=>H/2+y*sy;
       c.fillStyle='#E03131'; c.fillRect(X(0),Y(-p.d/2)-6,p.L*sx,6); c.fillStyle='#1C7ED6'; c.fillRect(X(0),Y(p.d/2),p.L*sx,6); K.txt(c,'−',X(0)-12,Y(-p.d/2)-3,{w:700,s:16,c:'#E03131'}); K.txt(c,'+',X(0)-12,Y(p.d/2)+3,{w:700,s:16,c:'#1C7ED6'});
       c.strokeStyle=K.col(5); c.lineWidth=2; c.beginPath(); for(let i=0;i<=100;i++){ const x=st.x*i/100, tt=x/100/(p.v0*1e6), tin=Math.min(tt,m.t), y=0.5*m.a*tin*tin*100+(tt>m.t?m.vy*(tt-m.t)*100:0); i?c.lineTo(X(x),Y(Math.min(y,p.d/2))):c.moveTo(X(0),Y(0)); } c.stroke(); K.dot(c,X(st.x),Y(Math.min(st.y,p.d/2)),5,K.col(5)); K.txt(c,'e⁻',X(st.x)+8,Y(Math.min(st.y,p.d/2))-8,{w:700,c:K.col(5)});
-      K.seg(c,X(0),Y(0),X(p.L*1.6),Y(0),K.mut(),1,[4,4]); if(st.hit) K.txt(c,T('Êlectron đập vào bản dương'),W/2,24,{a:'center',w:700,c:K.col(2)}); } },
+      K.seg(c,X(0),Y(0),X(p.L*1.6),Y(0),K.mut(),1,[4,4]); if(st.hit) K.txt(c,T('Electron đập vào bản dương'),W/2,24,{a:'center',w:700,c:K.col(2)}); } },
   card:(p,d,lv,ctx)=>K.card(['F = eE = eU/d '+esc(T('hướng về bản dương'))+'; a = eU/(md)','x = v₀t; y = ½at² ⇒ '+esc(T('quỹ đạo parabol')),'y = eUL² / (2mdv₀²)']),
-  explain(st,p,d,lv,ctx){ return [{t:T('Lực điện không đổi vuông góc với vận tốc ban đầu (như trọng lực trong chuyển động ném ngang) nên quỹ đạo trong tụ là một nhánh parabol.')},{t:d.hit?T('Độ lệch lớn hơn nửa khoảng cách hai bản: êlectron đập vào bản dương. Giảm U hoặc tăng v₀.'):T('Ra khỏi tụ, êlectron lệch {y} về phía bản dương rồi chuyển động thẳng.',{y:ctx.f('y',d.y)})}]; },
+  explain(st,p,d,lv,ctx){ return [{t:T('Lực điện không đổi vuông góc với vận tốc ban đầu (như trọng lực trong chuyển động ném ngang) nên quỹ đạo trong tụ là một nhánh parabol.')},{t:d.hit?T('Độ lệch lớn hơn nửa khoảng cách hai bản: electron đập vào bản dương. Giảm U hoặc tăng v₀.'):T('Ra khỏi tụ, electron lệch {y} về phía bản dương rồi chuyển động thẳng.',{y:ctx.f('y',d.y)})}]; },
   poe:[{q:'Tăng hiệu điện thế giữa hai bản gấp đôi thì độ lệch thay đổi thế nào?',opts:[['x2','Gấp đôi'],['x4','Gấp bốn'],['same','Không đổi']],ans:'x2',need:2,why:'y = eUL²/(2mdv₀²) tỉ lệ thuận với U.',mis:'Độ lệch tỉ lệ với bình phương U.'}],
-  limits:['Điện trường đều trong tụ, bằng 0 ngoài tụ','Bỏ qua trọng lực của êlectron (rất nhỏ so với lực điện)'] });
+  limits:['Điện trường đều trong tụ, bằng 0 ngoài tụ','Bỏ qua trọng lực của electron (rất nhỏ so với lực điện)'] });
 
 /* 6. Êlectron chuyển động tròn trong từ trường */
+/* góc trên màn hình (trục y hướng xuống): B hướng ra ngoài, điện tích âm nên êlectron quay ngược chiều kim đồng hồ, góc giảm dần; vận tốc (sin a, −cos a) */
+const gocE=(t,T0)=>-2*PI*t/T0;
 const etM=p=>{ const B=p.B*1e-3, r=ME*p.v*1e6/(QE*B), Tp=2*PI*ME/(QE*B); return {r:r*100,T:Tp,f:1/Tp}; };
-R({ id:'ly.truong.electron-tu-truong', time:'cont', tscale:1e-8, q:'Êlectron bay vuông góc với đường sức từ thì chuyển động thế nào?',
-  params:[{k:'B',l:'Cảm ứng từ B',u:'mT',min:0.5,max:5,step:0.1,def:1,dec:1},{k:'v',l:'Tốc độ êlectron (×10⁶)',u:'m/s',min:1,max:20,step:0.5,def:10,dec:1}],
+R({ id:'ly.truong.electron-tu-truong', time:'cont', tscale:1e-8, q:'Electron bay vuông góc với đường sức từ thì chuyển động thế nào?',
+  params:[{k:'B',l:'Cảm ứng từ B',u:'mT',min:0.5,max:5,step:0.1,def:1,dec:1},{k:'v',l:'Tốc độ electron (×10⁶)',u:'m/s',min:1,max:20,step:0.5,def:10,dec:1}],
   qty:{r:{l:'Bán kính quỹ đạo',u:'cm',dec:2},T:{l:'Chu kì',u:'s',dec:0}}, show:['r'], rec:{cols:['B','v','r']}, sweep:{k:'B',vals:[0.5,1,2,3,4,5],l:'Quét B = 0,5 – 5 mT'},
   keepState(st){ },
   model:{ init(){ return {t:0}; }, step(st,p,dt){ st.t+=dt; }, derived(st,p){ return Object.assign({valid:true},etM(p)); } },
   views:{ macro(c,W,H,st,p,d){ const sc=Math.min(W,H)*0.42/Math.max(d.r,6), cx=W/2, cy=H/2+d.r*sc*0.0; 
       for(let i=24;i<W;i+=36) for(let j=24;j<H;j+=36){ K.dot(c,i,j,1.6,K.mut()); c.strokeStyle=K.mut(); c.beginPath(); c.arc(i,j,5,0,7); c.stroke(); } K.txt(c,T('B⃗ hướng ra khỏi mặt phẳng hình'),12,12,{s:11,c:K.mut()});
-      const R0=d.r*sc, ang=2*PI*st.t/d.T; c.strokeStyle=K.col(5); c.lineWidth=1.6; c.setLineDash([5,4]); c.beginPath(); c.arc(cx,cy,R0,0,7); c.stroke(); c.setLineDash([]);
-      const ex=cx+R0*cos(ang), ey=cy+R0*sin(ang); K.dot(c,ex,ey,6,K.col(5)); K.arrow(c,ex,ey,ex-34*sin(ang),ey+34*cos(ang),K.col(1),2); K.arrow(c,ex,ey,ex+(cx-ex)*0.35,ey+(cy-ey)*0.35,K.col(2),2); K.txt(c,'v⃗',ex-38*sin(ang),ey+38*cos(ang),{w:700,c:K.col(1)}); K.txt(c,'F⃗',ex+(cx-ex)*0.4,ey+(cy-ey)*0.4,{w:700,c:K.col(2)}); K.seg(c,cx,cy,cx+R0,cy,K.mut(),1); K.txt(c,'r = '+vn(d.r,2)+' cm',cx+R0/2,cy-10,{a:'center',s:11}); } },
-  card:(p,d,lv,ctx)=>K.card(['F = |e|vB (lực Lorentz) ⊥ v⃗','|e|vB = mv²/r ⇒ r = mv/(|e|B)','T = 2πm/(|e|B) = '+E(d.T)+' s']),
-  explain(st,p,d,lv,ctx){ return [{t:T('Lực Lorentz luôn vuông góc với vận tốc nên chỉ đổi hướng chuyển động, không đổi tốc độ: êlectron chuyển động tròn đều.')},{t:T('Chu kì T = 2πm/(|e|B) không phụ thuộc tốc độ: êlectron nhanh hơn đi vòng lớn hơn nhưng mất cùng thời gian.')}]; },
-  poe:[{q:'Tăng tốc độ êlectron gấp đôi (giữ B) thì chu kì quay thay đổi thế nào?',opts:[['x2','Gấp đôi'],['half','Giảm một nửa'],['same','Không đổi']],ans:'same',need:2,why:'r tăng gấp đôi, quãng đường gấp đôi, tốc độ gấp đôi: thời gian một vòng không đổi.',mis:'Chạy nhanh hơn thì quay một vòng nhanh hơn.'}],
+      const R0=d.r*sc, ang=gocE(st.t,d.T); c.strokeStyle=K.col(5); c.lineWidth=1.6; c.setLineDash([5,4]); c.beginPath(); c.arc(cx,cy,R0,0,7); c.stroke(); c.setLineDash([]);
+      const ex=cx+R0*cos(ang), ey=cy+R0*sin(ang); K.dot(c,ex,ey,6,K.col(5)); K.arrow(c,ex,ey,ex+34*sin(ang),ey-34*cos(ang),K.col(1),2); K.arrow(c,ex,ey,ex+(cx-ex)*0.35,ey+(cy-ey)*0.35,K.col(2),2); K.txt(c,'v⃗',ex+38*sin(ang),ey-38*cos(ang),{w:700,c:K.col(1)}); K.txt(c,'F⃗',ex+(cx-ex)*0.4,ey+(cy-ey)*0.4,{w:700,c:K.col(2)}); K.seg(c,cx,cy,cx+R0,cy,K.mut(),1); K.txt(c,'r = '+vn(d.r,2)+' cm',cx+R0/2,cy-10,{a:'center',s:11}); } },
+  card:(p,d,lv,ctx)=>K.card(['F = |e|vB ('+esc(T('lực Lorentz'))+') ⊥ v⃗','|e|vB = mv²/r ⇒ r = mv/(|e|B)','T = 2πm/(|e|B) = '+E(d.T)+' s']),
+  explain(st,p,d,lv,ctx){ return [{t:T('Lực Lorentz luôn vuông góc với vận tốc nên chỉ đổi hướng chuyển động, không đổi tốc độ: electron chuyển động tròn đều.')},{t:T('Chu kì T = 2πm/(|e|B) không phụ thuộc tốc độ: electron nhanh hơn đi vòng lớn hơn nhưng mất cùng thời gian.')}]; },
+  poe:[{q:'Tăng tốc độ electron gấp đôi (giữ B) thì chu kì quay thay đổi thế nào?',opts:[['x2','Gấp đôi'],['half','Giảm một nửa'],['same','Không đổi']],ans:'same',need:2,why:'r tăng gấp đôi, quãng đường gấp đôi, tốc độ gấp đôi: thời gian một vòng không đổi.',mis:'Chạy nhanh hơn thì quay một vòng nhanh hơn.'}],
   limits:['Từ trường đều, vận tốc vuông góc với B','Bỏ qua bức xạ và hiệu ứng tương đối tính'] });
 
 /* 7. Từ phổ nam châm thẳng và ống dây */
 R({ id:'ly.truong.tu-pho', q:'Từ phổ của ống dây có dòng điện giống từ phổ của nam châm thẳng ở điểm nào?',
   params:[{k:'t',l:'Vật tạo từ trường',opts:[['nc','Nam châm thẳng'],['od','Ống dây có dòng điện']],def:'od'},{k:'N',l:'Số vòng dây',min:100,max:2000,step:100,def:500,dec:0,hide:p=>p.t==='nc'},{k:'l',l:'Chiều dài ống dây',u:'cm',min:10,max:50,step:5,def:25,dec:0,hide:p=>p.t==='nc'},{k:'I',l:'Cường độ dòng điện',u:'A',min:-3,max:3,step:0.5,def:2,dec:1,hide:p=>p.t==='nc'}],
-  qty:{B:{l:'Cảm ứng từ trong lòng ống dây',u:'mT',dec:3}}, show:['B'], rec:{cols:['N','l','I','B']},
+  qty:{B:{l:'Cảm ứng từ trong lòng ống dây (mở rộng)',u:'mT',dec:3}}, show:['B'], rec:{cols:['N','l','I','B']},
   model:{ init(){ return {}; }, derived(st,p){ if(p.t==='od'&&p.I===0) return {valid:true,B:0}; return {valid:true,B:p.t==='od'?abs(MU0*p.N/(p.l/100)*p.I)*1e3:null}; } },
   views:{ macro(c,W,H,st,p,d){ const cx=W/2, cy=H/2, hl=W*0.16, hw=26, dir=p.t==='nc'?1:Math.sign(p.I)||0, mono=[[cx+hl*dir,1],[cx-hl*dir,-1]];
       const B=(x,y)=>{ let bx=0,by=0; mono.forEach(m=>{ const dx=x-m[0], dy=y-cy, r3=Math.pow(dx*dx+dy*dy,1.5)+1; bx+=m[1]*dx/r3; by+=m[1]*dy/r3; }); return [bx,by]; };
@@ -121,23 +123,23 @@ R({ id:'ly.truong.tu-pho', q:'Từ phổ của ống dây có dòng điện gi�
         for(let i=-1;i<=1;i+=2){ for(let y=-hw*0.6;y<=hw*0.6;y+=hw*0.6){ } } for(let gx=40;gx<W;gx+=W/6) for(let gy=30;gy<H;gy+=H/4){ if(abs(gy-cy)<hw+8&&abs(gx-cx)<hl+8) continue; const b=B(gx,gy), a=Math.atan2(b[1],b[0]); c.save(); c.translate(gx,gy); c.rotate(a); c.fillStyle='#E03131'; c.beginPath(); c.moveTo(10,0); c.lineTo(0,-3.5); c.lineTo(0,3.5); c.fill(); c.fillStyle='#ADB5BD'; c.beginPath(); c.moveTo(-10,0); c.lineTo(0,-3.5); c.lineTo(0,3.5); c.fill(); c.restore(); } }
       if(p.t==='nc'){ c.fillStyle='#E03131'; c.fillRect(cx,cy-hw,hl,2*hw); c.fillStyle='#1C7ED6'; c.fillRect(cx-hl,cy-hw,hl,2*hw); K.txt(c,'N',cx+hl/2,cy,{a:'center',s:18,w:700,c:'#fff'}); K.txt(c,'S',cx-hl/2,cy,{a:'center',s:18,w:700,c:'#fff'}); }
       else { c.strokeStyle='#B87333'; c.lineWidth=2.2; for(let i=0;i<=14;i++){ const x=cx-hl+2*hl*i/14; c.beginPath(); c.ellipse(x,cy,5,hw,0,0,2*PI); c.stroke(); } if(dir){ K.txt(c,dir>0?'N':'S',cx+hl+14,cy-hw-8,{s:14,w:700,c:dir>0?'#E03131':'#1C7ED6'}); K.txt(c,dir>0?'S':'N',cx-hl-14,cy-hw-8,{s:14,w:700,c:dir>0?'#1C7ED6':'#E03131'}); } else K.txt(c,T('Không có dòng điện: không có từ trường'),cx,cy+hw+24,{a:'center',w:700,c:K.mut()}); } } },
-  card:(p,d,lv,ctx)=>K.card(p.t==='od'?['B = 4π·10⁻⁷ · (N/l) · I = '+ctx.f('B',d.B),esc(T('Quy tắc nắm tay phải: bốn ngón theo chiều dòng điện, ngón cái chỉ chiều đường sức trong lòng ống (cực Bắc)'))]:[esc(T('Đường sức đi ra từ cực Bắc (N), đi vào cực Nam (S)'))]),
-  explain(st,p,d,lv,ctx){ return [{t:p.t==='od'?T('Bên ngoài, từ phổ của ống dây có dòng điện giống từ phổ của nam châm thẳng; trong lòng ống, các đường sức gần như song song (từ trường đều).'):T('Đường sức từ của nam châm thẳng là những đường cong khép kín: bên ngoài nam châm đi ra ở cực Bắc, đi vào ở cực Nam; gần hai cực đường sức dày nhất nên từ trường mạnh nhất.')},{t:p.t==='od'?T('Đổi chiều dòng điện thì hai cực của ống dây đổi chỗ, kim nam châm thử quay ngược lại.'):T('Kim nam châm thử nằm dọc theo đường sức, cực Bắc của kim chỉ theo chiều đường sức.')}]; },
+  card:(p,d,lv,ctx)=>K.card(p.t==='od'?['B = 4π·10⁻⁷ · (N/l) · I = '+ctx.f('B',d.B)+K.mr(),esc(T('Quy tắc nắm tay phải: bốn ngón theo chiều dòng điện, ngón cái chỉ chiều đường sức trong lòng ống (cực Bắc)'))]:[esc(T('Đường sức đi ra từ cực Bắc (N), đi vào cực Nam (S)'))]),
+  explain(st,p,d,lv,ctx){ return [{ext:p.t==='od',t:p.t==='od'?T('Bên ngoài, từ phổ của ống dây có dòng điện giống từ phổ của nam châm thẳng; trong lòng ống, các đường sức gần như song song (từ trường đều).'):T('Đường sức từ của nam châm thẳng là những đường cong khép kín: bên ngoài nam châm đi ra ở cực Bắc, đi vào ở cực Nam; gần hai cực đường sức dày nhất nên từ trường mạnh nhất.')},{t:p.t==='od'?T('Đổi chiều dòng điện thì hai cực của ống dây đổi chỗ, kim nam châm thử quay ngược lại.'):T('Kim nam châm thử nằm dọc theo đường sức, cực Bắc của kim chỉ theo chiều đường sức.')}]; },
   poe:[{q:'Đổi chiều dòng điện trong ống dây thì từ phổ thay đổi thế nào?',opts:[['same','Hình dạng giữ nguyên, chiều đường sức đổi ngược'],['gone','Từ phổ biến mất'],['shape','Hình dạng đổi hẳn']],ans:'same',need:1,why:'Độ lớn không đổi, chỉ chiều của từ trường đổi nên hai cực đổi chỗ.',mis:'Đổi chiều dòng điện làm mất từ trường.'}],
   limits:['Ống dây dài, vòng dây quấn sít','Hình vẽ đường sức là gần đúng (mô hình hai cực từ)'] });
 
 /* 8. Từ trường của dòng điện thẳng */
-R({ id:'ly.truong.tu-truong-dong-thang', q:'Cảm ứng từ quanh dây dẫn thẳng thay đổi thế nào khi ra xa dây?',
+R({ id:'ly.truong.tu-truong-dong-thang', graphExt:'Công thức B = 2·10⁻⁷ I / r không có trong yêu cầu cần đạt của Vật lí 12.', q:'Cảm ứng từ quanh dây dẫn thẳng thay đổi thế nào khi ra xa dây?',
   params:[{k:'I',l:'Cường độ dòng điện',u:'A',min:-20,max:20,step:1,def:10,dec:0},{k:'r',l:'Khoảng cách từ điểm M tới dây',u:'cm',min:1,max:20,step:0.5,def:5,dec:1}],
-  qty:{B:{l:'Cảm ứng từ tại M',u:'μT',dec:2}}, show:['B'], rec:{cols:['I','r','B']}, sweep:{k:'r',vals:[2,4,6,8,10,15,20],l:'Quét r = 2 – 20 cm'},
+  qty:{B:{l:'Cảm ứng từ tại M (mở rộng)',u:'μT',dec:2}}, show:['B'], rec:{cols:['I','r','B']}, sweep:{k:'r',vals:[2,4,6,8,10,15,20],l:'Quét r = 2 – 20 cm'},
   model:{ init(){ return {}; }, derived(st,p){ return {valid:true,B:2e-7*abs(p.I)/(p.r/100)*1e6}; } },
   views:{ macro(c,W,H,st,p,d){ const cx=W/2, cy=H/2, sc=Math.min(W,H)/2/22; for(let r=3;r<=21;r+=3){ c.strokeStyle=K.col(1); c.globalAlpha=Math.max(0.15,1-r/24); c.lineWidth=1.4; c.beginPath(); c.arc(cx,cy,r*sc,0,7); c.stroke(); c.globalAlpha=1; if(p.I){ const a=-PI/4; const x=cx+r*sc*cos(a), y=cy+r*sc*sin(a); K.arrow(c,x,y,x+(p.I>0?1:-1)*(-sin(a))*8,y+(p.I>0?1:-1)*cos(a)*8,K.col(1),1.4,6); } }
       K.dot(c,cx,cy,9,K.panel(),K.ink()); if(p.I>0) K.dot(c,cx,cy,3,K.ink()); else if(p.I<0){ K.seg(c,cx-5,cy-5,cx+5,cy+5,K.ink(),2); K.seg(c,cx-5,cy+5,cx+5,cy-5,K.ink(),2); }
       K.txt(c,p.I>0?T('Dòng điện hướng ra khỏi mặt phẳng hình'):p.I<0?T('Dòng điện hướng vào mặt phẳng hình'):T('Không có dòng điện'),12,14,{s:11,c:K.mut()});
       const mx=cx+p.r*sc; K.dot(c,mx,cy,4,K.col(2)); K.txt(c,'M',mx+6,cy+12,{w:700,c:K.col(2)}); if(p.I){ const L=Math.min(60,d.B/2+10); K.arrow(c,mx,cy,mx,cy+(p.I>0?-1:1)*L,K.col(2),2.4); } } },
   graph(st,p,recs){ const pts=[]; for(let r=1;r<=20;r+=0.25) pts.push([r,2e-7*abs(p.I)/(r/100)*1e6]); return {x0:0,x1:20,series:[{pts:pts,w:1.6,dash:true}].concat(recs.length?[{type:'dot',pts:recs.map(q=>[q.r,q.B]),color:K.col(2)}]:[]),xlab:'r (cm)',ylab:'B (μT)',legend:[['B = 2·10⁻⁷ I / r',K.col(1)]]}; },
-  card:(p,d,lv,ctx)=>K.card(['B = 2·10⁻⁷ · I / r = '+ctx.f('B',d.B),esc(T('Đường sức là các đường tròn đồng tâm; chiều theo quy tắc nắm tay phải'))]),
-  explain(st,p,d,lv,ctx){ return [{t:T('B tỉ lệ thuận với I và tỉ lệ nghịch với r: ra xa gấp đôi thì cảm ứng từ còn một nửa.')},{t:T('Đổi chiều dòng điện thì chiều đường sức đổi ngược.')}]; },
+  card:(p,d,lv,ctx)=>K.card(['B = 2·10⁻⁷ · I / r = '+ctx.f('B',d.B)+K.mr(),esc(T('Đường sức là các đường tròn đồng tâm; chiều theo quy tắc nắm tay phải'))]),
+  explain(st,p,d,lv,ctx){ return [{ext:1,t:T('B tỉ lệ thuận với I và tỉ lệ nghịch với r: ra xa gấp đôi thì cảm ứng từ còn một nửa.')},{t:T('Đổi chiều dòng điện thì chiều đường sức đổi ngược.')}]; },
   poe:[{q:'Ra xa dây gấp đôi thì cảm ứng từ thay đổi thế nào?',opts:[['half','Còn một nửa'],['quarter','Còn một phần tư'],['same','Không đổi']],ans:'half',need:3,why:'B = 2·10⁻⁷ I / r tỉ lệ nghịch với r (không phải r²).',mis:'Giảm theo bình phương khoảng cách như điện trường của điện tích điểm.'}],
   limits:['Dây dẫn thẳng, dài vô hạn','Môi trường là không khí (μ ≈ 1)'] });
 
@@ -175,5 +177,6 @@ R({ id:'ly.hn.phan-ra', time:'gen', rate:4, q:'Không biết hạt nhân nào s�
   poe:[{q:'Sau 2 chu kì bán rã, còn lại khoảng bao nhiêu phần số hạt nhân ban đầu?',opts:[['0','Không còn hạt nào'],['14','Khoảng một phần tư'],['12','Khoảng một nửa']],ans:'14',need:2,why:'Mỗi chu kì còn một nửa: ½ · ½ = ¼.',mis:'Hai lần “mất một nửa” là mất hết.'}],
   limits:['Các hạt nhân phân rã độc lập, xác suất không đổi theo thời gian','Thời gian xét theo từng phút'] });
 
-MPS2.KL={sd,efield,tuM,etM,brD,QE,ME,KC};
+MPS2.KL={sd,efield,tuM,etM,gocE,brD,QE,ME,KC};
+MPS2.X=Object.assign(MPS2.X||{},{lamRGB});
 })();

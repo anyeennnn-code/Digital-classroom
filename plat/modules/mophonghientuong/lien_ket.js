@@ -6,6 +6,7 @@
    Khóa hồi quy ToánPad (REGS của 08_thong_ke.js): lin, quad, log, exp, abexp, pow, inv. Biểu thức ToánPad viết dấu nhân, dấu chấm thập phân. */
 (function(){
 if(!window.MPS2) return;
+const vn=MPS2.vn;
 const R=MPS2.REG, set=(id,o)=>{ if(R[id]) Object.assign(R[id],o); };
 const n=v=>String(+(+v).toPrecision(12));                 /* số trong biểu thức ToánPad */
 const sg=v=>(v<0?'-':'+')+n(Math.abs(v));                 /* hạng tử kèm dấu */
@@ -75,9 +76,9 @@ set('toan.tc.quy-hoach-tuyen-tinh',{ toanpad:()=>[G('2*x+y<=10'),G('x+3*y<=15'),
 set('toan.tc.khau-phan',{ toanpad:()=>[G('2*x+y>=8'),G('x+2*y>=6'),G('x>=0'),G('y>=0')] });
 /* hình đang xem → đúng mẫu khối của ToánPad, cùng kích thước (R5 của docs/ve-3d/SPEC.md) */
 const SOLK={hhcn:'box',lt3:'prism',chop4:'pyr',chop3:'pyr3',tru:'cyl',non:'cone',cau:'sph'};
-set('toan.hh.lang-tru-chop',{ toanpad:p=>[{toanpad:'solid',kind:SOLK[p.t],d:p.t==='hhcn'?{a:p.a,b:p.b,c:p.h}:{a:p.a,h:p.h}}] });
-set('toan.hh.tru-non-cau',{ toanpad:p=>[{toanpad:'solid',kind:SOLK[p.t],d:p.t==='cau'?{r:p.r}:{r:p.r,h:p.h}}] });
+set('toan.hh.lang-tru-chop',{ tpNut:'Xem hình 3D', toanpad:p=>[{toanpad:'solid',kind:SOLK[p.t],d:p.t==='hhcn'?{a:p.a,b:p.b,c:p.h}:{a:p.a,h:p.h}}] });
+set('toan.hh.tru-non-cau',{ tpNut:'Xem hình 3D', toanpad:p=>[{toanpad:'solid',kind:SOLK[p.t],d:p.t==='cau'?{r:p.r}:{r:p.r,h:p.h}}] });
 const nums=s=>String(s).split(/[;\s]+/).map(x=>x.replace(',','.').replace('−','-')).filter(x=>x!=='').map(Number);
-set('toan.tk.ngoai-le',{ toanpad:p=>{ const a=nums(p.s); return a.length&&a.every(isFinite)?[{toanpad:'stat',kind:'one',rows:a.map(v=>[v,0,1])}]:null; },
+set('toan.tk.ngoai-le',{ toanpad:p=>{ const a=nums(p.s); return a.length&&a.every(isFinite)?[{toanpad:'stat',kind:'one',rows:a.map(v=>[v,0,1]),src:'phân hệ Mô phỏng'}]:null; },
   casio:p=>{ const a=nums(p.s); return a.length>=4&&a.every(isFinite)?{kind:'stat',title:'Giá trị ngoại lệ',cols:['x'],rows:a.map(v=>[v]),reg:'1var',ask:'So số trung bình và độ lệch chuẩn khi có và khi bỏ giá trị khác thường. Giá trị ngoại lệ ảnh hưởng tới số đặc trưng nào nhiều hơn?'}:null; } });
 })();

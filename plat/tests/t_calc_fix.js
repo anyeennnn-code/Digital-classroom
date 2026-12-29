@@ -56,7 +56,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
 
   // khung bên cạnh NoteMath
   p = await open(); await p.evaluate(() => { location.hash = 'notemath'; }); await p.waitForTimeout(1500);
-  await p.click('[data-id="formula.dock-calc"]'); f = await ready(p);
+  await p.click((process.env.MOI ? '#v-notemath [data-nut="dock-calc"]' : '[data-id="formula.dock-calc"]')); f = await ready(p);
   await f.evaluate(() => { engine.inputDigit('5'); engine.inputOperator('÷'); engine.inputDigit('0'); engine.equals(); });
   await p.click('#emuFixBtn'); await p.waitForTimeout(500); t = await fixText(p);
   check('NoteMath – khung Máy tính: nút chạy, “Chia cho 0”, tô ◀', /Chia cho 0/.test(t.text) && JSON.stringify(await lit(f)) === '["cursor-left"]', t.text);

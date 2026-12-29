@@ -31,7 +31,7 @@ window.GOPY_EN={
   'Thí nghiệm ảo':'Virtual lab',
   'Thí nghiệm STEM':'STEM lab',
   'ToánPad':'MathPad',
-  'Video, bài mẫu':'Videos, sample lessons',
+  'Video bài giảng':'Lesson videos',
   'Giả lập máy tính':'Calculator emulator',
   'Chung / Khác':'General / Other',
   'Mức hài lòng':'Rating',

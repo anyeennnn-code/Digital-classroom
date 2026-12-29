@@ -6,45 +6,63 @@
    trừ khi localStorage 'phs.tour.test' = '1'. API: window.TOUR = {start(view), stop(), reset(), steps, active}. */
 (function(){
 const t=s=>(window.I18N?I18N.t(s):s);
+const MOI=!!(window.PHS_FLAGS&&PHS_FLAGS.giao_dien_moi); /* giao diện mới: vài câu tả màu nút khác */
 const STEPS={
   'notemath':[
+    ['html.gdm #v-notemath .gm-mid .seg','Bốn thẻ công cụ','Viết, Chèn, Trang và sổ, Tệp: bấm thẻ nào thì hàng dưới hiện công cụ của thẻ đó.'],
     ['#nm-toolbar','Thanh công cụ','Chọn bút, chữ, đường kẻ, công thức, sơ đồ tư duy… theo từng nhóm.'],
     ['#nm-tool-options','Thanh tùy chọn','Đổi màu, cỡ nét, loại bút của công cụ đang chọn.'],
     ['#nm-stage','Trang giấy','Viết, vẽ trực tiếp bằng chuột, bút cảm ứng hoặc ngón tay; lăn chuột để cuộn, kéo hai ngón để phóng to.'],
-    ['[data-id="formula.dock-toan"],[data-id="core.dock-toan"]','ToánPad, Máy tính bên cạnh','Mở ToánPad hoặc Giả lập máy tính ở khung bên phải mà vẫn viết tiếp trong sổ.']],
+    ['html.gdm #v-notemath [data-nut="dock-toan"],html:not(.gdm) [data-id="formula.dock-toan"],html:not(.gdm) [data-id="core.dock-toan"]','ToánPad, Máy tính bên cạnh','Mở ToánPad hoặc Giả lập máy tính ở khung bên phải mà vẫn viết tiếp trong sổ.']],
   'soan-de':[
+    ['html.gdm #v-soan-de .de-teb','Tệp đề','Tạo đề mới, mở đề đã lưu trên máy, mở hoặc lưu tệp đề.'],
+    ['html.gdm #v-soan-de .de-ct','Cấu trúc đề','Danh sách phần và câu, chấm xanh là câu đã có đáp án. Bấm một câu để tới câu đó.'],
     ['#deTitle','Tên đề','Đặt tên đề. Đề tự lưu trên máy sau mỗi lần gõ.'],
     ['#dePages','Trang đề','Gõ như trong Word: “Câu 1.” tự đánh số, “A. … B. … C. … D. …” tự thẳng cột, công thức viết trong $…$.'],
     ['#deCheck','Kiểm tra đề','Tìm câu thiếu đáp án, phương án trùng trước khi in hoặc phát.'],
-    ['#deExp','Tải và phát đề','Tải PDF, Word bản giáo viên hoặc học sinh, hoặc phát cho học sinh làm trực tuyến.']],
+    ['html.gdm #deExp .btn,html:not(.gdm) #deExp','Tải và phát đề','Tải PDF, Word bản giáo viên hoặc học sinh, hoặc phát cho học sinh làm trực tuyến.']],
   'mo-phong':[
+    ['html.gdm #v-mo-phong .gc-fil','Tìm, lọc mô phỏng','Gõ tên hiện tượng, hoặc chọn môn, lớp, chủ đề. Lớp 6–9 gồm cả các mục KHTN.'],
+    ['html.gdm #v-mo-phong .gc-cd','Danh mục mô phỏng','Mỗi thẻ là một hiện tượng kèm yêu cầu cần đạt: bấm thẻ để mở.'],
+    ['html.gdm #v-mo-phong #mp2Scr','Ba bước học','Quan sát hiện tượng, xem giải thích rồi vận dụng vào tình huống mới.'],
     ['#mpSubj','Chọn môn','KHTN (lớp 6–9), Vật lí, Hóa học, Sinh học hoặc Toán.'],
     ['#v-mo-phong #mp2Lib || #v-mo-phong #bdLib','Danh sách mô phỏng','Mỗi mục là một hiện tượng: bấm để mở, đổi từng đại lượng rồi quan sát.'],
-    ['#v-mo-phong #mpZ2 || #v-mo-phong #bdMain:not([hidden]) #bdCv || #v-mo-phong #simHost','Vùng mô phỏng','Hiện tượng diễn ra ở đây; số liệu và nhận xét ở khung bên cạnh.']],
+    ['#v-mo-phong #mpZ2 || #v-mo-phong #bdMain:not([hidden]) #bdCv || #v-mo-phong #simHost','Vùng mô phỏng','Hiện tượng diễn ra ở đây. Bấm Chạy hoặc phím cách để chạy, dừng.'],
+    ['#v-mo-phong #mpZ4','Bảng điều khiển','Đổi từng đại lượng, mỗi lần một đại lượng, rồi xem hiện tượng thay đổi thế nào.'],
+    ['#v-mo-phong #mpRec','Ghi trạng thái','Mỗi lần bấm thêm một hàng vào bảng. Có số liệu rồi thì vẽ đồ thị hoặc xử lí trên máy tính.'],
+    ['#v-mo-phong #mp2Mode','Dự đoán trước','Chọn dự đoán, khảo sát rồi kiểm tra xem dự đoán có đúng không.']],
   'phan-tu':[
-    ['#ptTopics','Chủ đề','Chọn chủ đề bài học: liên kết hóa học, VSEPR, đồng phân, hydrocarbon…'],
+    ['html.gdm #v-phan-tu .pt-cd || #ptTopics','Chủ đề','Chọn chủ đề bài học: liên kết hóa học, VSEPR, đồng phân, hydrocarbon…'],
     ['#v-phan-tu .pt-lib','Thư viện theo bài','Phân tử xếp theo bài học của chương trình Hóa học 2018; bấm để mở.'],
-    ['#ptCv','Mô hình 3D','Kéo để xoay, lăn chuột để phóng to; bấm nguyên tử để xem kiểu VSEPR, bấm thêm để đo góc.'],
+    ['#ptCv','Mô hình 3D','Kéo để xoay, lăn chuột để phóng to; bấm nguyên tử để xem kiểu VSEPR, chọn Đo để đo độ dài và góc.'],
     ['#v-phan-tu .pt-bar','Kiểu mô hình, nhãn','Đổi que – bi / đặc / que, hiện nhãn, cặp electron không liên kết.']],
   'thi-nghiem':[
     ['#bdSubj','Chọn môn','Vật lý, Hóa học hoặc Sinh học.'],
     ['#bdBench','Chọn chủ đề','Mỗi chủ đề là một bàn thí nghiệm có thiết bị riêng.'],
     ['#bdLib','Thư viện bài','Bấm một bài để mở ngay; thẻ Thiết bị để tự lắp thí nghiệm.'],
+    /* giao diện mới (labcore/danh_muc.js): danh mục, rồi bàn */
+    ['.dm .gc-fil','Tìm bài','Lọc theo môn, lớp, chủ đề hoặc gõ tên bài.'],
+    ['.dm .gc-cd','Bài dựng sẵn','Mỗi thẻ ghi yêu cầu cần đạt. Bấm thẻ để vào bài.'],
+    ['[data-dm=tu]','Tự lắp thí nghiệm','Chọn môn, chủ đề rồi lấy thiết bị từ kho.'],
+    ['.dm #bdLeft','Thiết bị, hóa chất, quy trình','Bấm Thông tin trên thẻ để xem mục đích và thông số.'],
+    ['[data-dm=them]','Lắp thêm thiết bị','Bài dựng sẵn khóa phần lắp ráp. Bấm nút này để thêm thiết bị, nối lại dây.'],
     ['#bdNM','Ghi bài','Chụp bàn thí nghiệm và số liệu sang NoteMath.']],
   'stem':[
     ['#stemLv','Cấp học','Chọn THCS hoặc THPT: mỗi cấp có bộ bài riêng.'],
-    ['#stemTab','Nội dung','Xưởng thiết kế, Danh mục thiết bị theo Thông tư 86, Dự án mẫu.'],
-    ['#v-stem #bdLib','Bài mẫu','Chọn bài, chỉnh thông số rồi chạy thử; kết quả Đạt / Chưa đạt hiện bên dưới bàn.']],
+    ['#v-stem #bdLib','Bài mẫu','Chọn bài, chỉnh thông số rồi chạy thử; kết quả Đạt / Chưa đạt hiện bên dưới bàn.'],
+    /* giao diện mới (stem/danh_muc.js) */
+    ['#v-stem.dm .gc-fil','Tìm thí nghiệm','Lọc theo cấp học, nhóm hoạt động, loại bài hoặc gõ tên thí nghiệm.'],
+    ['#v-stem.dm .gc-cd','Thí nghiệm dựng sẵn','Mỗi thẻ ghi mục tiêu. Bấm thẻ để vào bàn; thêm, bớt thiết bị được ngay.'],
+    ['[data-st=tu]','Tự lắp thí nghiệm','Chọn cấp học, nhóm hoạt động, ghi mục đích rồi lấy thiết bị từ kho.']],
   'toan':[ // '@#tpFrame|bộ chọn' = vùng bên trong khung ToánPad (cùng nguồn gốc với trang)
-    ['@#tpFrame|.tabs || #tpFrame','Chọn thẻ','8 thẻ: Tính toán, Đồ thị, Hình học, Hình không gian, Trục số, Dãy số, Thống kê, Tài chính. Thẻ đang mở tô màu xanh.'],
+    ['@#tpFrame|.tabs || #tpFrame','Chọn thẻ',MOI?'8 thẻ: Tính toán, Đồ thị, Hình học, Hình không gian, Trục số, Dãy số, Thống kê, Tài chính. Thẻ đang mở có nền trắng.':'8 thẻ: Tính toán, Đồ thị, Hình học, Hình không gian, Trục số, Dãy số, Thống kê, Tài chính. Thẻ đang mở tô màu xanh.'],
     ['@#tpFrame|.pane:not([hidden]) > .panel','Nhập liệu','Gõ lệnh, nhập hàm số hoặc số liệu ở cột bên trái; kết quả và hình hiện bên phải.'],
     ['@#tpFrame|.pane:not([hidden]) .tpbar','Thanh công cụ trên hình','Các nút trên vùng kết quả hoặc hình vẽ: danh mục lệnh, nhóm công cụ (Điểm, Đường, Mặt, khối…), ví dụ. Bấm để mở danh sách. Ở Hình học, Hình không gian, dải xanh bên dưới nói bước tiếp theo.'],
     ['@#tpFrame|.pane:not([hidden]) .tpgear','Hiển thị, cài đặt','Nút bánh răng: trục, lưới, nét khuất, đơn vị góc và các tùy chọn khác của thẻ đang mở.'],
-    ['@#tpFrame|.tp-send-nm','Gửi sang NoteMath','Nút xanh lá đưa hình đang xem vào trang NoteMath.']],
+    ['@#tpFrame|.tp-send-nm','Gửi sang NoteMath',MOI?'Đưa hình đang xem vào trang NoteMath.':'Nút xanh lá đưa hình đang xem vào trang NoteMath.']],
   'video':[
-    ['#lsList','Bài giảng hình động','Chọn bài rồi bấm Phát; chỉnh tốc độ, xem từng bước.'],
     ['#vdList','Thư viện video','Video của lớp: bấm để xem, sửa hoặc xóa.'],
-    ['#vaT','Thêm video','Dán liên kết hoặc tải tệp MP4, WebM (tối đa 20 MB).']],
+    ['html.gdm #v-video .vd-them,html:not(.gdm) #vaT','Thêm video','Dán liên kết hoặc tải tệp MP4, WebM (tối đa 20 MB).']],
   'may-tinh':[
     ['#emuModel','Model máy tính','Chọn model; bản giả lập do BITEX cung cấp.'],
     ['#emuFrame','Máy tính','Bấm phím bằng chuột hoặc gõ bàn phím như máy thật.'],
@@ -105,12 +123,15 @@ function go(i,dir){ if(!cur) return; const L=cur.list;
   box.querySelector('.tour-next').textContent=t(i>=L.length-1?'Xong':'Tiếp');
   box.hidden=false; ring.hidden=false; requestAnimationFrame(place); setTimeout(place,250);
   box.querySelector('.tour-next').focus({preventScroll:true}); }
-function start(v,force,tries){ v=v||curView; const list=STEPS[v]; if(!list) return false;
+/* giao diện mới: thanh tiêu đề chỉ còn một dòng phụ ngắn nên lời giới thiệu phân hệ là bước đầu của hướng dẫn */
+function stepsOf(v){ const moi=window.GD&&GD.on, L=STEPS[v]&&STEPS[v].filter(s=>moi||!/^html\.gdm [^,]*$/.test(s[0])), g=window.GD&&GD.on&&GD.loi&&GD.loi[v]; if(!L||!g) return L; const a=document.querySelector('#side a[data-v="'+v+'"]'); return [['#v-'+v+'>.vhead',a?a.textContent.trim():'Giới thiệu',g]].concat(L); }
+function start(v,force,tries){ v=v||curView; const list=stepsOf(v); if(!list) return false;
   if(!force&&seen()[v]) return false;
   const by=framed(list); if(Object.keys(by).length&&!(tries<0)){ // hỏi vị trí các vùng trong khung trước (khung chưa nạp xong thì thử lại, tối đa ~8 giây)
     refresh(list).then(ok=>{ if(curView!==v) return; const any=ok.some(Boolean)&&Object.keys(RECT).some(k=>RECT[k]);
       if(!any&&(tries||0)<16){ setTimeout(()=>start(v,force,(tries||0)+1),500); return; } start(v,force,-1); }); return true; }
-  if(!force&&seen()[v]) return false; stop(false); ui(); cur={v:v,list:list,i:0,el:null}; go(0,1); return !!cur; }
+  if(!force&&seen()[v]) return false; stop(false); const thay=list.filter(st=>find(st[0])); if(!thay.length){ markSeen(v); return false; } /* L14: chỉ đếm các bước chỉ được vào một vùng đang hiện */
+  ui(); cur={v:v,list:thay,i:0,el:null}; go(0,1); return !!cur; }
 function stop(done){ if(cur&&done) markSeen(cur.v); cur=null; if(box){ box.hidden=true; ring.hidden=true; } }
 function auto(){ if(navigator.webdriver){ try{ if(localStorage.getItem('phs.tour.test')!=='1') return; }catch(e){ return; } }
   const v=curView; setTimeout(()=>{ if(curView===v&&!cur) start(v,false); },700); }
@@ -130,6 +151,6 @@ const st=document.createElement('style'); st.textContent=
 +'.tour-again{align-self:flex-start}'
 +'@media (prefers-reduced-motion:reduce){.tour-ring{transition:none}}';
 document.head.appendChild(st);
-window.TOUR={ count:v=>{ const L=STEPS[v]||[]; return refresh(L).then(()=>L.filter(st=>find(st[0])).length); }, start:start, stop:()=>stop(false), reset:()=>store.set('tour.seen',{}), steps:STEPS, get active(){ return cur?{view:cur.v,i:cur.i,n:cur.list.length}:null; } };
+window.TOUR={ count:v=>{ const L=stepsOf(v)||[]; return refresh(L).then(()=>L.filter(st=>find(st[0])).length); }, start:start, stop:()=>stop(false), reset:()=>store.set('tour.seen',{}), steps:STEPS, get active(){ return cur?{view:cur.v,i:cur.i,n:cur.list.length}:null; } };
 if(document.readyState==='complete') auto(); else addEventListener('load',auto);
 })();

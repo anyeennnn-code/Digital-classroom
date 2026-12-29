@@ -2,21 +2,33 @@
     "id": "stem",
     "name": "Thí nghiệm STEM",
     "order": 60,
-    "desc": "Danh mục Thông tư 86/2026, Xưởng thiết kế 4 bàn (dùng khung bàn của module thinghiem), dự án mẫu; dự án mẫu trình bày theo Khung kế hoạch bài dạy (Phụ lục IV, CV 5512), tải KHBD dạng Word.",
+    "desc": "52 thí nghiệm STEM dựng sẵn, chỉnh thông số và tự lắp thí nghiệm trên 4 nhóm bàn (dùng khung bàn của module labcore). Danh mục TT86 và Dự án mẫu bỏ từ phiên bản 140, mã lưu ở _luu_tru/stem_tt86_du_an.",
     "view": "stem",
     "html": "view.html",
     "files": [
-        "tt86.js",
         "b_stem.js",
         "thiet_bi.js",
         "san_pham.js",
-        "stem_khbd.js",
-        "stem.js",
+        "ve_stem.js",
         "stem_shop.js",
         "yc.js",
         "phan_loai.js",
         "ban_ve.js",
-        "en.js"
+        "thu.js",
+        "an_toan.js",
+        "hoan_tac.js",
+        "kiem_tra.js",
+        "khai_bao.js",
+        "thu_so.js",
+        "danh_muc.js",
+        "en.js",
+        "en_mau.js",
+        "en_bai.js",
+        "muc_dich.js",
+        "en_kho.js"
+    ],
+    "kem": [
+        "anh-stem"
     ],
     "deps": [
         "core",
@@ -27,6 +39,10 @@
         "tests/t_stem.py thpt",
         "tests/t_stemdyn.py",
         "tests/t_stemui.py",
-        "tests/t_gd7.js"
+        "tests/t_gd7.js",
+        "tests/t_stem_moi.js",
+        "tests/t_stem_tulap.js",
+        "tests/t_stem_moc.js",
+        "tests/t_stem_en.js"
     ]
 }

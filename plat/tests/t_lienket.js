@@ -45,7 +45,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   let p = await open();
   await openItem(p, 'toan.ds.ham-bac-hai');
   let r = await p.evaluate(() => ({ tp: !!document.querySelector('#mp2TP'), cs: !!document.querySelector('#mp2CS'), msgs: MPS2.tpMsgs() }));
-  check('Mục Toán (hàm bậc hai): có nút Mở trong ToánPad, Xử lí trên máy tính CASIO; tin nhắn là đồ thị theo tham số đang chọn', r.tp && r.cs && r.msgs.length === 1 && r.msgs[0].expr === 'x^2-2*x-3', JSON.stringify(r));
+  check('Mục Toán (hàm bậc hai): có nút Xem đồ thị, Xử lí số liệu; tin nhắn là đồ thị theo tham số đang chọn', r.tp && r.cs && r.msgs.length === 1 && r.msgs[0].expr === 'x^2-2*x-3', JSON.stringify(r));
   await p.click('#mp2TP'); let t = await tpFrame(p);
   r = await t.evaluate(() => [...document.querySelectorAll('#flist input[type=text]')].map((i) => i.value));
   check('ToánPad nhận đồ thị y = x² − 2x − 3', r.some((x) => x.replace(/\s/g, '') === 'x^2-2*x-3'), JSON.stringify(r));
@@ -55,16 +55,16 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   // ===== 2. Mô phỏng Lý (chất khí) → ToánPad: thống kê hai biến có nhãn, Quay lại giữ các lần ghi =====
   await openItem(p, 'ly.nhiet.khi-ap-suat');
   r = await p.evaluate(() => { document.querySelector('#mp2TP').click(); return { h: location.hash, toast: (document.getElementById('toast') || {}).textContent }; });
-  check('Chưa đủ 3 lần ghi: báo “Cần ít nhất 3 lần ghi”, không chuyển trang', r.h === '#mo-phong' && /ít nhất 3/.test(r.toast), JSON.stringify(r));
+  check('Chưa đủ 3 lần ghi: báo “Cần ít nhất 3 lần ghi”, không chuyển trang', /^#mo-phong(\/|$)/.test(r.h) && /ít nhất 3/.test(r.toast), JSON.stringify(r));
   const n = await rec(p, 'V', [1, 1.5, 2, 3]);
   r = await p.evaluate(() => { const o = document.querySelector('#mpZ5 .mp2-out'); return { tp: !!(o && o.querySelector('#mp2TP')), cs: !!(o && o.querySelector('#mp2CS')), copy: !!(o && o.querySelector('.mp2-copy')), head: !!document.querySelector('.mp2-head #mp2TP, .mp2-head #mp2CS') }; });
-  check('Nút Mở trong ToánPad, Xử lí trên máy tính CASIO nằm cạnh nút Sao chép bảng (vùng 5), không còn ở đầu mục', r.tp && r.cs && r.copy && !r.head, JSON.stringify(r));
+  check('Nút Xem đồ thị, Xử lí số liệu nằm cạnh nút Sao chép bảng (vùng 5), không còn ở đầu mục', r.tp && r.cs && r.copy && !r.head, JSON.stringify(r));
   await p.click('#mp2TP'); t = await tpFrame(p); await p.waitForTimeout(300);
   r = await t.evaluate(() => ({ rows: document.querySelectorAll('#st2Tbl tbody tr').length || document.querySelectorAll('#st2Tbl tr').length, reg: [...document.querySelectorAll('#st2Reg input:checked')].map((x) => x.dataset.rg), lab: (document.getElementById('st2Lab') || {}).textContent || '', st2: document.getElementById('st2').value.split('\n').length }));
   check('Chất khí, 4 lần ghi → ToánPad thống kê hai biến: 4 dòng, hồi quy nghịch đảo, dòng nhãn x: Thể tích (L) · y: Áp suất p (kPa)', n === 4 && r.st2 === 4 && r.reg.indexOf('inv') >= 0 && /Thể tích \(L\)/.test(r.lab) && /kPa/.test(r.lab), JSON.stringify(r));
   await p.click('#v-toan .phs-back'); await p.waitForTimeout(400);
   r = await p.evaluate(() => ({ h: location.hash, id: MPS2.cur, recs: MPS2.state.recs.length, back: !!document.querySelector('.phs-back') }));
-  check('Bấm Quay lại: về đúng mục Chất khí, còn đủ 4 lần ghi, nút Quay lại biến mất', r.h === '#mo-phong' && r.id === 'ly.nhiet.khi-ap-suat' && r.recs === 4 && !r.back, JSON.stringify(r));
+  check('Bấm Quay lại: về đúng mục Chất khí, còn đủ 4 lần ghi, nút Quay lại biến mất', /^#mo-phong(\/|$)/.test(r.h) && r.id === 'ly.nhiet.khi-ap-suat' && r.recs === 4 && !r.back, JSON.stringify(r));
 
   // ===== 3. Khung máy tính bên phải (1920×1080), Ohm, fx-580VN X =====
   await openItem(p, 'ly.dien.dinh-luat-ohm'); await rec(p, 'U', [2, 4, 6]);
@@ -73,7 +73,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   await p.click('#mp2CS'); let f = await sideFrame(p);
   r = await p.evaluate(() => { const s = document.getElementById('calcSide'), mt = document.querySelector('#mpTask'), main = document.getElementById('main'), cv = document.getElementById('mpCvA');
     return { side: !!s && getComputedStyle(s).display !== 'none', w: s && Math.round(s.getBoundingClientRect().width), h: location.hash, task: mt && !mt.hidden && mt.querySelectorAll('.ct-tbl tbody tr').length, stage: Math.round(cv.getBoundingClientRect().width), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }; });
-  check('1920×1080: máy hiện ở khung bên phải rộng 430–460 px, không chuyển trang, bảng nhiệm vụ 3 dòng ngay trong Mô phỏng', r.side && r.w >= 430 && r.w <= 460 && r.h === '#mo-phong' && r.task === 3, JSON.stringify(r));
+  check('1920×1080: máy hiện ở khung bên phải rộng 430–460 px, không chuyển trang, bảng nhiệm vụ 3 dòng ngay trong Mô phỏng', r.side && r.w >= 430 && r.w <= 460 && /^#mo-phong(\/|$)/.test(r.h) && r.task === 3, JSON.stringify(r));
   check('1920×1080 có khung: sân khấu Mô phỏng ≥ 500 px, không cuộn ngang', r.stage >= 500 && r.sw <= r.cw, JSON.stringify(r));
   r = await f.evaluate(() => { const k = document.querySelector('#keypad'), d = document.querySelector('.calculator,.device'); const a = d.getBoundingClientRect(); return { b: a.bottom <= innerHeight + 1, r: a.right <= innerWidth + 1 }; });
   check('Máy nằm trọn trong khung bên phải', r.b && r.r, JSON.stringify(r));
@@ -121,10 +121,10 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   const key = (r.find((k) => /co_hk/.test(k)) || 'nb_co_hk').slice(3);
   await p.evaluate((key) => { const s = BENCH.S(); [[1, 0.012], [2, 0.025], [3, 0.036]].forEach((v) => NOTEBOOK.add(s, key, { m: v[0] * 0.05, dl: v[1] })); BENCH.change(); }, key); await p.waitForTimeout(300);
   r = await p.evaluate(() => ({ tp: !!document.querySelector('#v-thi-nghiem [data-nb-tp]'), cs: !!document.querySelector('#v-thi-nghiem [data-nb-cs]') }));
-  check('Thí nghiệm ảo (Hooke), 3 lần đo: sổ thí nghiệm có nút Mở trong ToánPad và Xử lí trên máy tính CASIO', r.tp && r.cs, JSON.stringify(r));
+  check('Thí nghiệm ảo (Hooke), 3 lần đo: sổ thí nghiệm có nút Xem đồ thị và Xử lí số liệu', r.tp && r.cs, JSON.stringify(r));
   await p.click('#v-thi-nghiem [data-nb-cs]'); f = await sideFrame(p);
   r = await p.evaluate(() => { const s = document.getElementById('calcSide'), cv = document.getElementById('bdCv'); return { w: Math.round(s.getBoundingClientRect().width), bench: cv ? Math.round(cv.getBoundingClientRect().width) : 0, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, task: document.querySelectorAll('#nbTask .ct-tbl tbody tr').length }; });
-  check('1366×768: khung bên phải rộng 340–360 px, bàn Thí nghiệm ảo ≥ 580 px, không cuộn ngang, bảng nhiệm vụ 3 dòng dưới khung kết quả', r.w >= 340 && r.w <= 360 && r.bench >= 580 && r.sw <= r.cw && r.task === 3, JSON.stringify(r));
+  check('1366×768: khung bên phải rộng 340–360 px, bàn Thí nghiệm ảo đủ rộng (≥ 580 px; giao diện mới có cột kết quả bên cạnh: ≥ 500 px), không cuộn ngang, bảng nhiệm vụ 3 dòng dưới khung kết quả', r.w >= 340 && r.w <= 360 && r.bench >= (process.env.MOI ? 500 : 580) && r.sw <= r.cw && r.task === 3, JSON.stringify(r));
   r = await f.evaluate(() => { const d = document.querySelector('.calculator,.device').getBoundingClientRect(); return d.bottom <= innerHeight + 1 && d.right <= innerWidth + 1; });
   check('Máy nằm trọn trong khung bên phải ở 1366×768', r);
   await p.click('#v-thi-nghiem [data-nb-tp]'); t = await tpFrame(p);
@@ -146,13 +146,13 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   check('fx-880BTG PLUS: nhập bằng phím của 880 → Kiểm tra ✓ cả 3 dòng', r.ok === 3, JSON.stringify(r));
   await p.click('#v-may-tinh .phs-back'); await p.waitForTimeout(400);
   r = await p.evaluate(() => ({ h: location.hash, id: MPS2.cur, recs: MPS2.state.recs.length }));
-  check('Quay lại từ Giả lập: về Mô phỏng Ohm, còn 3 lần ghi', r.h === '#mo-phong' && r.id === 'ly.dien.dinh-luat-ohm' && r.recs === 3, JSON.stringify(r));
+  check('Quay lại từ Giả lập: về Mô phỏng Ohm, còn 3 lần ghi', /^#mo-phong(\/|$)/.test(r.h) && r.id === 'ly.dien.dinh-luat-ohm' && r.recs === 3, JSON.stringify(r));
   await p.close();
 
   // ===== 6. Tắt cờ: không còn dấu vết =====
   p = await open({ off: true });
   await openItem(p, 'ly.dien.dinh-luat-ohm'); await rec(p, 'U', [2, 4, 6]); await openItem(p, 'toan.ds.ham-bac-hai');
-  r = await p.evaluate(() => ({ b: document.querySelectorAll('#mp2TP,#mp2CS,[data-nb-tp],[data-nb-cs],#calcSide:not([hidden])').length, txt: /ToánPad|CASIO|Giả lập máy tính/.test(document.querySelector('#v-mo-phong .mp2').innerText) }));
+  r = await p.evaluate(() => ({ b: document.querySelectorAll('#mp2TP,#mp2CS,[data-nb-tp],[data-nb-cs],#calcSide:not([hidden])').length, txt: /ToánPad|CASIO|Xem đồ thị|Xử lí số liệu|Giả lập máy tính/.test(document.querySelector('#v-mo-phong .mp2').innerText) }));
   await p.evaluate(() => { location.hash = 'thi-nghiem'; }); await p.waitForTimeout(300);
   await p.evaluate(() => { const i = BENCH.def('ly').templates.findIndex((t) => /Hooke/.test(t[0])); BENCH.loadTpl(i); const s = BENCH.S(); const k = Object.keys(s.x).find((x) => /^nb_co_hk/.test(x)) || 'nb_co_hk'; [[1, 0.012], [2, 0.025]].forEach((v) => NOTEBOOK.add(s, k.slice(3), { m: v[0] * 0.05, dl: v[1] })); BENCH.change(); }); await p.waitForTimeout(300);
   const r3 = await p.evaluate(() => ({ nb: document.querySelectorAll('[data-nb-tp],[data-nb-cs]').length, bitex: window.__bitex, tp: window.__tpMsg }));
@@ -164,10 +164,10 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   p = await open({ lang: 'en', dark: true, vp: { width: 400, height: 860 } });
   await openItem(p, 'ly.dien.dinh-luat-ohm'); await rec(p, 'U', [2, 4, 6]);
   r = await p.evaluate(() => ({ tp: (document.querySelector('#mp2TP') || {}).textContent, cs: (document.querySelector('#mp2CS') || {}).textContent, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
-  check('English, tối, 400 px: nút dịch sang tiếng Anh, không cuộn ngang', /MathPad/.test(r.tp) && /calculator/i.test(r.cs) && r.sw <= r.cw, JSON.stringify(r));
+  check('English, tối, 400 px: nút dịch sang tiếng Anh, không cuộn ngang', r.tp === 'View graph' && r.cs === 'Process data' && r.sw <= r.cw, JSON.stringify(r));
   await p.click('#mp2CS'); await p.waitForTimeout(600);
   r = await p.evaluate(() => ({ h: location.hash, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, t: (document.querySelector('#emuTask h3') || {}).textContent }));
-  check('400 px: nhiệm vụ máy tính chuyển trang, không cuộn ngang, tiêu đề tiếng Anh', r.h === '#may-tinh' && r.sw <= r.cw && /calculator/i.test(r.t), JSON.stringify(r));
+  check('400 px: nhiệm vụ máy tính chuyển trang, không cuộn ngang, tiêu đề tiếng Anh', r.h === '#may-tinh' && r.sw <= r.cw && /Process data/.test(r.t), JSON.stringify(r));
   await p.close();
 
   // ===== 8. Phiên bản 112: nhóm A (có hồi quy), nhóm C (chỉ ToánPad), bảng đếm phóng xạ, lực kế giữ thanh =====
@@ -236,6 +236,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   for (const [id, prm, kind, dims] of R5) {
     await openItem(p, id);
     const V = await p.evaluate(([id, prm]) => { Object.assign(MPS2.state.p, prm); return MPS2.run(id, MPS2.state.p).d.V; }, [id, prm]);
+    if (kind === 'box' || kind === 'cyl') { const n = (await p.textContent('#mp2TP')).trim(); check('Mục hình khối: nút ghi “Xem hình 3D”, không ghi “Xem đồ thị”', n === 'Xem hình 3D', n); }
     await p.click('#mp2TP'); const f = await tpSolid(); if (!f) { check('R5: mở ToánPad cho ' + kind, false, 'không thấy khung ToánPad'); continue; }
     await f.waitForTimeout(300);
     const g = await f.evaluate(() => { const D = {}; document.querySelectorAll('#solidDims input').forEach((i) => { D[i.previousElementSibling ? i.previousElementSibling.textContent.trim() : i.id] = +String(i.value).replace(',', '.'); }); return { kind: document.querySelector('#solidKind').value, dims: Object.values(D), res: ([...document.querySelectorAll('#solidRes span')].map((x) => x.textContent).find((t) => /hể tích/.test(t)) || ''), tab: !document.querySelector('#pane-solid').hidden }; });
@@ -249,7 +250,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
     // Quay lại về đúng mục, tham số giữ nguyên
     if (kind === 'pyr3' || kind === 'sph') { await p.click('#v-toan .vhead .phs-back'); await p.waitForTimeout(400);
       const b = await p.evaluate(() => ({ h: location.hash, id: MPS2.cur, p: Object.assign({}, MPS2.state.p) }));
-      check('R5: Quay lại về đúng mục Mô phỏng, tham số giữ nguyên (' + prm.t + ')', b.h === '#mo-phong' && b.id === id && Object.keys(prm).every((k) => b.p[k] === prm[k]), JSON.stringify(b)); }
+      check('R5: Quay lại về đúng mục Mô phỏng, tham số giữ nguyên (' + prm.t + ')', /^#mo-phong\//.test(b.h) && b.id === id && Object.keys(prm).every((k) => b.p[k] === prm[k]), JSON.stringify(b)); }
   }
   await p.close();
   p = await open({ off: true }); await openItem(p, 'toan.hh.tru-non-cau');

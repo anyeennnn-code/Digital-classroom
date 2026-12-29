@@ -58,17 +58,109 @@ function isScrollable(text) {
   // A 10-digit mantissa plus a two-digit exponent fits the LCD: raised
   // exponent digits are narrower than ordinary cells, not three full cells.
   if (typeof text === 'string' && /^[−-]?\d(?:[.,]\d{1,9})?×10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+$/.test(text)) return false;
+  // [GE] K56 (R17): kết quả số phức có ×10ⁿ: khối ×10 rộng 22 điểm, chữ số mũ 9 điểm, còn lại 11 điểm; vừa 192 điểm thì không cuộn.
+  if (typeof text === 'string' && text.includes('i') && /×10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(text)) {
+    return (text.replace(/×10⁻?([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (all, digits) => '#'.repeat(22 + 9 * digits.length + 2)).replace(/[^#]/g, '#'.repeat(11))).length > 192;
+  }
   return typeof text === 'string' && text.length > SCREEN_COLUMNS;
 }
 
+// [GE] K56 (C106; ảnh B5, B5_ket_qua, B5_menu_ky_hieu): máy vẽ 11 ký hiệu kỹ thuật bằng chữ đậm, khác biến `M`, `E`…
+// Mã U+E050–E05A của phông Numerals nằm ở data-lcd-cum để lcd-font.css hiện; chữ của phần tử giữ nguyên.
+const ENGINEER_GLYPHS = Object.fromEntries([...'mμnpfkMGTPE'].map((ch, i) => [ch, String.fromCharCode(0xE050 + i)]));
+function engineerSymbolSpan(symbol) {
+  const span = document.createElement('span');
+  span.className = 'lcd-ky-hieu-kt';
+  if (span.dataset) span.dataset.lcdCum = ENGINEER_GLYPHS[symbol];
+  span.textContent = symbol;
+  return span;
+}
+
+// [GE] K56 (đợt R): chữ lớn có hình riêng ở dòng tính (`°` của độ phút giây, `P C` tổ hợp đậm, `⁻¹` sau tên hàm, `e` của
+// eˣ, `i` số ảo…; ảnh R38, R47, R50, R65, R69, R70). Mã hình nằm ở data-lcd-cum, lcd-font.css hiện; chữ không đổi.
+const LINE_GLYPHS = { '°': '\uE060', P: '\uE061', C: '\uE062', '⁻¹': '\uE063', 'x̂': '\uE064', 'ŷ': '\uE065', 'x̄': '\uE066', 'ȳ': '\uE067', e: '\uE05B', i: '\uE037', '▶': '►' };
+const ANGLE_SUFFIX_GLYPHS = { '°': '\uE068', r: '\uE069', g: '\uE06A' };
+function lineGlyphSpan(text, glyph = LINE_GLYPHS[text]) {
+  const span = document.createElement('span');
+  span.className = 'lcd-chu';
+  if (span.dataset) span.dataset.lcdCum = glyph;
+  span.textContent = text;
+  return span;
+}
+// [GE] C111 (R37): chữ `i` trong `sin(`, `sinh(` là chữ thường, không phải số ảo.
+const isFunctionNameI = (nodes, i) => nodes[i].ch === 'i' && nodes[i - 1]?.ch === 's' && nodes[i + 1]?.ch === 'n';
+// Phần có hình riêng của một ký tự ở dòng nhập, biểu thức: [chữ, mã] nối nhau, hoặc null khi cả chữ dùng phông thường.
+function lineGlyphParts(node, text, inFunctionName = false) {
+  if (node.combinatoric || text === '°') return [[text, LINE_GLYPHS[text]]];
+  if (node.complexOutput) return [...text].map(ch => [ch, ch === '▶' || ch === 'i' ? LINE_GLYPHS[ch] : '']);
+  if (text === 'i' && !inFunctionName && engine.getCalcMode() === 'complex') return [[text, LINE_GLYPHS.i]];
+  const match = text.match(/^(.*[a-z])(⁻¹)(\(?)$/) || text.match(/^(.*?)(x̂|ŷ|x̄|ȳ)(.*)$/);
+  return match ? [[match[1], ''], [match[2], LINE_GLYPHS[match[2]]], [match[3], '']].filter(part => part[0]) : null;
+}
+// `⁻¹` của tên hàm ngược (`sin⁻¹(`) nằm ở hai node liền nhau; phím x⁻¹ thì không đứng sau tên hàm.
+function isInverseSuffix(nodes, i) {
+  const ch = (k) => (nodes[k] && nodes[k].type === 'char' ? nodes[k].ch : ' ');
+  return ch(i) === '⁻' && ch(i + 1) === '¹' && /(sin|cos|tan)h?$/.test([4, 3, 2, 1].map(k => ch(i - k)).join(''));
+}
+function appendLineGlyphs(parent, parts) {
+  for (const [text, glyph] of parts) parent.appendChild(glyph ? lineGlyphSpan(text, glyph) : document.createTextNode(text));
+  return parent;
+}
+
+// [GE] K56 (C106; ảnh B5_ket_qua, B2_o_g, J1_con_tro_o_dau, J1_con_tro_o_1e89, J2): số ×10ⁿ ở dòng chữ lớn dùng đúng khối
+// `×10` / `×10⁻` rộng 22 điểm và chữ số mũ bước 9 điểm của ô chữ menu (C69), phông `Simulator LCD Menu Exp`. Mã khối và
+// số mũ nằm ở data-lcd-cum, lcd-font.css hiện; chữ của phần tử giữ nguyên.
+function appendBigExponent(parent, clusterText, exponentText, superscripts) {
+  const cluster = document.createElement('span');
+  cluster.className = 'lcd-cum-lon';
+  cluster.textContent = clusterText;
+  const exponent = document.createElement('span');
+  exponent.className = 'scientific-result-exponent lcd-mu-lon';
+  exponent.textContent = exponentText;
+  if (cluster.dataset && exponent.dataset) {
+    cluster.dataset.lcdCum = superscripts[0] === '⁻' ? '\uE001' : '\uE000';
+    exponent.dataset.lcdCum = superscripts.replace('⁻', '');
+  }
+  parent.appendChild(cluster);
+  parent.appendChild(exponent);
+}
+
+// [GE] K56 (C106; ảnh B2_o_g): dòng giá trị của Bảng và bộ nhập Thống kê; chữ của dòng (textContent) không đổi.
+function setDataValue(line, text) {
+  const match = String(text).match(/^(.*\d)(×10⁻?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/);
+  if (!match) { line.textContent = text; markUnaryMinus(line, true); return; } // [GE] K56 (C107): dấu âm ngắn như I5, I7
+  line.textContent = '';
+  line.appendChild(document.createTextNode(match[1]));
+  appendBigExponent(line, match[2], match[3], (match[2].endsWith('⁻') ? '⁻' : '') + match[3]);
+  markUnaryMinus(line, true);
+}
+
 function appendNumberResult(parent, text) {
-  const match = String(text).match(/^([−-]?\d+(?:[.,]\d+)?×10)([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/);
+  const match = String(text).match(/^([−-]?\d+(?:[.,]\d+)?)×10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/);
+  const engineer = match ? null : String(text).match(/^(.*\d)([mμnpfkMGTPE])$/); // [GE] K56 (C106): `2G`, `1.024M`
+  if (engineer) {
+    parent.appendChild(document.createTextNode(engineer[1]));
+    parent.appendChild(engineerSymbolSpan(engineer[2]));
+    return;
+  }
   if (!match) { parent.appendChild(document.createTextNode(text)); return; }
   parent.appendChild(document.createTextNode(match[1]));
-  const exponent = document.createElement('span');
-  exponent.className = 'scientific-result-exponent';
-  exponent.textContent = [...match[2]].map(ch => ch === '⁻' ? '−' : String('⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(ch))).join('');
-  parent.appendChild(exponent);
+  appendBigExponent(parent, '×10', [...match[2]].map(ch => ch === '⁻' ? '−' : String('⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(ch))).join(''), match[2]); // [GE] K56 (C106)
+}
+
+// [GE] K56 (đợt PC, A2): kết quả tràn màn hình lúc chưa cuộn đứng sát trái; ký tự kế tiếp hiện một phần tới cột 181, mũi tên
+// ở cột 183–190. Tách `▸` ra thẻ riêng để lcd-font.css đặt chỗ; chữ của dòng không đổi.
+function markScrollStart(line) {
+  const last = line.lastChild;
+  const text = last && last.nodeType === 3 && line.childNodes.length === 1 ? last.textContent : '';
+  if (!text.endsWith('▸') || text.startsWith('◂') || resultScrollText === null) return;
+  const arrow = document.createElement('span');
+  arrow.className = 'lcd-mui-ten-phai';
+  arrow.textContent = '▸';
+  if (arrow.dataset) arrow.dataset.ke = resultScrollText[text.length - 1] || '';
+  last.textContent = text.slice(0, -1);
+  line.classList.add('lcd-chua-cuon');
+  line.appendChild(arrow);
 }
 
 // Mép phải nhỏ nhất: lúc chưa cuộn, chữ chiếm 16 ô rồi tới ▸.
@@ -148,7 +240,6 @@ const MODE_LIST = [
   { key: 'B', name: 'Verify', id: 'verify' },
   { key: 'C', name: 'Ratio', id: 'ratio' }
 ];
-
 // ĐÃ XÁC NHẬN 2026-09-29 trực tiếp trên MENU của CASIO tiếng Việt.
 // Giữ MODE_LIST làm nguồn tên tiếng Anh/ID duy nhất; lớp này chỉ đổi chữ hiển thị.
 const MODE_LABELS_VI = {
@@ -156,7 +247,7 @@ const MODE_LABELS_VI = {
   'Complex': 'Số phức',
   'Base-N': 'Hệ đếm cơ số N',
   'Matrix': 'Ma trận',
-  'Vector': 'Vecto',
+  'Vector': 'Vectơ', // [GE] K56 (R18)
   'Statistics': 'Thống kê',
   'Distribution': 'Phân phối',
   'Table': 'Bảng giá trị',
@@ -234,9 +325,15 @@ const CONTRAST_MIN = 0;
 const CONTRAST_MAX = 6;
 const CALCULATOR_MEMORY_KEY = 'fx580.calculator-memory.v1';
 let lastSavedCalculatorMemory = null;
+// Nằm trong hệ thống khác thì KHÔNG giữ bộ nhớ tính (Ans, biến, SETUP) giữa các lần mở: phòng máy
+// dùng chung, người sau không được thấy số liệu của người trước (An Yênnn, 27/12/2026). Chỉ giữ
+// ngôn ngữ và tương phản, ở khoá riêng. Tên khung 'bitex-keep-memory' dành cho các trang kiểm thử.
+const EMBEDDED = typeof window !== 'undefined' && !!window.parent && window.parent !== window &&
+  window.name !== 'bitex-keep-memory';
+const MEMORY_STORAGE_KEY = EMBEDDED ? 'fx580.embedded-preferences.v1' : CALCULATOR_MEMORY_KEY;
 try {
-  const stored = JSON.parse(localStorage.getItem(CALCULATOR_MEMORY_KEY));
-  if (stored && engine.restorePersistentState(stored.engine)) {
+  const stored = JSON.parse(localStorage.getItem(MEMORY_STORAGE_KEY));
+  if (stored && (EMBEDDED || engine.restorePersistentState(stored.engine))) {
     if (['en', 'vi'].includes(stored.language)) uiLanguage = stored.language;
     if (Number.isInteger(stored.contrast) && stored.contrast >= CONTRAST_MIN && stored.contrast <= CONTRAST_MAX) contrastLevel = stored.contrast;
     adjustContrast(0);
@@ -245,9 +342,9 @@ try {
 
 function saveCalculatorMemory() {
   try {
-    const snapshot = JSON.stringify({ engine: engine.exportPersistentState(), language: uiLanguage, contrast: contrastLevel });
+    const snapshot = JSON.stringify({ ...(EMBEDDED ? {} : { engine: engine.exportPersistentState() }), language: uiLanguage, contrast: contrastLevel });
     if (snapshot !== lastSavedCalculatorMemory) {
-      localStorage.setItem(CALCULATOR_MEMORY_KEY, snapshot);
+      localStorage.setItem(MEMORY_STORAGE_KEY, snapshot);
       lastSavedCalculatorMemory = snapshot;
     }
   } catch (unavailableStorage) { /* The calculator also works when storage is denied/full. */ }
@@ -363,6 +460,32 @@ function openMenu(overlayEl, listEl, pages, title, options = {}) {
   drawMenuPage();
 }
 
+// [GE] K56 (C107): chữ menu có hình riêng trên máy: `e` hằng số trong `y=a·e^(bx)` (B6_chon_kieu, D5_trang2), `▸` và `i`
+// số ảo trong `▸r∠θ`, `▸a+bi` (D2, D4 trang 2). Mã hình nằm ở data-lcd-cum; chữ của mục không đổi.
+const MENU_ITEM_GLYPHS = { 'y=a·e^(bx)': { e: '\uE05B' }, '▶r∠θ': { '▶': '►' }, '▶a+bi': { '▶': '►', i: '\uE037' },
+  // [GE] C118 (ảnh W17, W20, W27, W30): `i` số ảo, `x` biến là chữ nghiêng.
+  'a+bi': { i: '\uE037' }, 'f(x)': { x: 'x' }, 'f(x),g(x)': { x: 'x' } };
+// Đợt R: `⁻¹` (R51), `x̂ ŷ x̄` (R55, R56) là một ô chữ; đơn vị góc `° r g` (R50) là chữ nâng cao.
+const MENU_TOKEN_GLYPHS = { '⁻¹': LINE_GLYPHS['⁻¹'], 'x̂': LINE_GLYPHS['x̂'], 'ŷ': LINE_GLYPHS['ŷ'], 'x̄': LINE_GLYPHS['x̄'] };
+function markMenuGlyphs(li, angleUnit, chu) {
+  const text = li.textContent;
+  const at = text.indexOf(':') + 1;
+  const glyphs = chu || MENU_ITEM_GLYPHS[text.slice(at).trim()] || (angleUnit ? ANGLE_SUFFIX_GLYPHS : MENU_TOKEN_GLYPHS);
+  li.textContent = '';
+  let plain = '';
+  for (const ch of text.match(/⁻¹|.\u0302|.\u0304|[^]/gu) || []) {
+    if (!glyphs[ch]) { plain += ch; continue; }
+    if (plain) li.appendChild(document.createTextNode(plain));
+    plain = '';
+    const span = document.createElement('span');
+    span.className = 'lcd-chu-menu';
+    span.textContent = ch;
+    if (span.dataset) span.dataset.lcdCum = glyphs[ch];
+    li.appendChild(span);
+  }
+  if (plain) li.appendChild(document.createTextNode(plain));
+}
+
 function drawMenuPage() {
   const { overlayEl, listEl } = openMenuEls;
   listEl.innerHTML = '';
@@ -373,7 +496,10 @@ function drawMenuPage() {
     const disabled = !item.onSelect;
     li.dataset.disabled = String(disabled);
     li.textContent = item.key + (openMenuCompactLabels ? ':' : ': ') + (item.constant ? '' : item.name);
+    if(item.engineer) { li.textContent = ''; li.appendChild(document.createTextNode(item.key + (openMenuCompactLabels ? ':' : ': '))); li.appendChild(engineerSymbolSpan(item.name)); } // [GE] K56 (C106, B5_menu_ky_hieu)
+    if(!item.constant && !item.engineer) markMenuGlyphs(li, item.angleSuffix); // [GE] K56 (C107)
     if(item.constant) li.appendChild(renderScientificSymbol(item.constant));
+    if(item.constant && item.key==='x') markListVariable(li); // [GE] K56 (đợt PC, DS5)
     if (item.hint) li.title = item.hint;
     if (!disabled) {
       li.addEventListener('click', () => runMenuItem(item));
@@ -386,6 +512,68 @@ function drawMenuPage() {
     li.textContent = pendingDigitPrompt.label;
     listEl.appendChild(li);
   }
+  markMenuScroll(overlayEl); // [GE] K56 (C79)
+}
+
+// [GE] K56 (C79, ĐT A.23; ảnh B3, B4, B7, D1–D5, E10, E12, E13, G5, I12, I20, I21, L3c_menu_OPTN): menu nhiều trang có
+// thanh cuộn ở cột 188–191 như danh sách Thống kê (C59): trang k trên P trang chiếm hàng floor(63k/P) … floor(63(k+1)/P) − 1.
+// [GE] K56 (C83, ĐT A.23; ảnh K4a, K6a, L5c, L5f): máy canh giữa tử, mẫu trong phân số theo phần nguyên (làm tròn
+// xuống): K6a gạch 131–191, mẫu `6` lệch 23 điểm chứ không 23,5; L5c, L5f cũng vậy. Trình duyệt để toạ độ lẻ x,5 và vẽ
+// lệch phải 1 cột. Sau mỗi lần vẽ, phần tử nào có độ lệch canh giữa lẻ thì thêm 1 điểm đệm phải để về phần nguyên; phân
+// số ngoài cùng của dòng có đỉnh ở hàng lẻ thì dời về hàng nguyên gần nhất.
+function canPhanSoNguyen(root) {
+  if (!root || typeof root.querySelectorAll !== 'function' || typeof document.createRange !== 'function') return; // DOM giả
+  const box = root.getBoundingClientRect();
+  const cs = getComputedStyle(root);
+  const dot = (box.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / 192;
+  if (!(dot > 0)) return;
+  root.querySelectorAll('.frac > .frac-num, .frac > .frac-den').forEach((el) => {
+    if (el.dataset.lcdCan) { el.style.paddingRight = ''; delete el.dataset.lcdCan; }
+  });
+  // Phân số ngoài cùng của dòng: đỉnh về hàng nguyên (K6a: phân số có căn ở tử cao 37,77 điểm, canh giữa dòng thì đỉnh
+  // ở hàng 27,28 và chữ trong căn thấp hơn lưới khoảng 0,3 điểm).
+  const y0 = box.top + parseFloat(cs.paddingTop);
+  root.querySelectorAll('.screen-line > .frac').forEach((el) => {
+    if (el.dataset.lcdDoc) { el.style.position = ''; el.style.top = ''; delete el.dataset.lcdDoc; }
+    const v = (el.getBoundingClientRect().top - y0) / dot;
+    const lech = Math.round(v) - v;
+    if (Math.abs(lech) > 0.02) {
+      el.style.position = 'relative';
+      el.style.top = (lech * dot) + 'px';
+      el.dataset.lcdDoc = '1';
+    }
+  });
+  root.querySelectorAll('.frac > .frac-num, .frac > .frac-den').forEach((el) => {
+    const c = getComputedStyle(el);
+    const content = (el.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight)) / dot;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const inner = range.getBoundingClientRect().width / dot;
+    const du = Math.round(content - inner);
+    if (du > 0 && du % 2 === 1) {
+      el.style.paddingRight = 'calc(' + c.paddingRight + ' + ' + dot + 'px)';
+      el.dataset.lcdCan = '1';
+    }
+  });
+}
+if (typeof MutationObserver === 'function' && typeof screenEl !== 'undefined' && screenEl && typeof screenEl.querySelectorAll === 'function') {
+  new MutationObserver(() => canPhanSoNguyen(screenEl)).observe(screenEl, { childList: true, subtree: true, characterData: true }); // [GE] K56 (C83)
+}
+
+function markMenuScroll(overlayEl) {
+  if (!overlayEl || typeof overlayEl.querySelector !== 'function') return; // DOM giả của run-tests.js
+  const old = overlayEl.querySelector(':scope > .lcd-menu-scroll');
+  if (old && typeof old.remove === 'function') old.remove();
+  if (typeof overlayEl.appendChild !== 'function' || typeof document.createElement !== 'function') return;
+  const pages = openMenuPages ? openMenuPages.length : 0;
+  if (pages < 2) return;
+  const bar = document.createElement('div');
+  bar.className = 'lcd-menu-scroll';
+  bar.setAttribute('aria-hidden', 'true');
+  const top = Math.floor(63 * openMenuPageIndex / pages);
+  bar.style.setProperty('--tren', String(top));
+  bar.style.setProperty('--cao', String(Math.floor(63 * (openMenuPageIndex + 1) / pages) - top));
+  overlayEl.appendChild(bar);
 }
 
 function moveMenuPage(step) {
@@ -440,7 +628,8 @@ function openModeOverlay() {
   const items = MODE_LIST.map((mode) => ({
     key: mode.key,
     name: uiLanguage === 'vi' ? MODE_LABELS_VI[mode.name] : mode.name,
-    onSelect: () => enterCalcMode(mode.id)
+    // [GE] K37: ô khoá không có onSelect.
+    onSelect: mode.id ? () => enterCalcMode(mode.id) : null
   }));
   openMenu(modeOverlayEl, modeListEl, [items], '', { hideTitle: true, globalKeys: true });
   modeMenuActive = true;
@@ -559,6 +748,7 @@ function openEngineerSymbolPicker() {
   openMenu(optnOverlayEl, optnListEl, [ENGINEER_SYMBOL_MENU.map((item) => ({
     key: item.key,
     name: item.symbol,
+    engineer: true, // [GE] K56 (C106)
     hint: item.symbol + ' = ×10' + toSuperscript(ENGINEER_SYMBOL_EXPONENTS[item.symbol]),
     onSelect: () => engine.inputEngineerSymbol(item.symbol)
   }))], uiText('OPTN — Engineer Symbol', 'OPTN — Ký hiệu kĩ thuật'), { kind: 'engineering', layouts: ['three-column'], onBack: reopenCommonOptnPage });
@@ -591,7 +781,8 @@ function openDistributionTypeOverlay() {
     .filter((type) => type.page === page)
     .map((type) => ({
       key: type.key,
-      name: type.ready ? distributionTypeLabel(type) : type.label + ' (chưa làm)',
+      name: type.ready ? (uiLanguage === 'vi' && type.id === 'binomial-cd' ? 'Pp tlũy nhịthức' : distributionTypeLabel(type)) : // [GE] C118 (W56): dòng menu viết liền cho vừa 17 ô
+        type.label + ' (chưa làm)',
       onSelect: type.ready ? () => {
         if (type.needsInputMethod) openDistributionInputOverlay(type.id);
         else engine.setDistributionType(type.id);
@@ -607,7 +798,7 @@ function openDistributionTypeOverlay() {
 const DISTRIBUTION_LABELS_VI = {
   'normal-pd': 'Mđộ xsuất chuẩn',
   'normal-cd': 'Pp tlũy chuẩn',
-  'inverse-normal': 'Ngược pptl chuẩn',
+  'inverse-normal': 'Ngược pptlchuẩn',
   'binomial-pd': 'Xsuất nhị thức',
   'binomial-cd': 'Pp tlũy nhị thức',
   'poisson-pd': 'Xsuất Poisson',
@@ -700,20 +891,21 @@ function openHyperbolicOverlay() {
 // đơn vị mặc định). Manual tr.56 dùng đúng ba ký hiệu °, r, g.
 function openAngleUnitInputOverlay() {
   openMenu(optnOverlayEl, optnListEl, [[
-    { key: '1', name: '°', onSelect: () => engine.inputAngleUnit('deg') },
-    { key: '2', name: 'r', onSelect: () => engine.inputAngleUnit('rad') },
-    { key: '3', name: 'g', onSelect: () => engine.inputAngleUnit('grad') }
+    { key: '1', name: '°', angleSuffix: true, onSelect: () => engine.inputAngleUnit('deg') },
+    { key: '2', name: 'r', angleSuffix: true, onSelect: () => engine.inputAngleUnit('rad') },
+    { key: '3', name: 'g', angleSuffix: true, onSelect: () => engine.inputAngleUnit('grad') }
   ]], uiText('OPTN — Angle Unit', 'OPTN — Đơn vị góc'), { layouts: ['two-column'], onBack: reopenCommonOptnPage });
 }
 
 // OPTN đổi nội dung theo mode đang chọn (Excel SYS-016: "Functions depend on
 // mode"). Mode chưa làm thì phím OPTN để mờ, xem syncModeChrome().
 // RESET không thay đổi Engine trước dấu bằng trên màn xác nhận.
+// [GE] C108: chữ menu tiếng Việt theo ảnh máy E8, E9b, E12, G2b, I20–I22.
 const RESET_KINDS = ['setup', 'memory', 'all'];
 function resetKindLabel(kind) {
   const index = RESET_KINDS.indexOf(kind);
   return uiLanguage === 'vi'
-    ? ['Thiết lập dữ liệu', 'Bộ nhớ', 'Khởi tạo tất cả'][index]
+    ? ['Thiết lập dliệu', 'Bộ nhớ', 'Khởi tạo tất cả'][index]
     : ['Setup Data', 'Memory', 'Initialize All'][index];
 }
 
@@ -739,9 +931,26 @@ function drawResetDialog(kind, phase) {
   lines.forEach((text, index) => {
     const li = document.createElement('li');
     li.className = 'reset-line';
-    li.textContent = text || '\u00a0';
+    // [GE] K56 (C57): nhãn phím `[=] `, `[AC] ` trong thẻ riêng để lcd-font.css cho rộng 6 ô, dấu ':' rơi vào ô 6
+    // như máy (ảnh I17 `[=]   :Yes`, I22_xac_nhan `[AC]  :Hủy`). Chữ của dòng không đổi (`[=] :Có`).
+    const key = phase === 'confirm' && /^(\[[^\]]+\] )(:.*)$/.exec(text || '');
+    if (key) {
+      const name = document.createElement('span');
+      name.className = 'reset-key';
+      name.textContent = key[1];
+      li.appendChild(name);
+      li.appendChild(document.createTextNode(key[2]));
+    } else li.textContent = text || '\u00a0';
     if (phase === 'done' && index === 2) li.className += ' reset-finish';
     optnListEl.appendChild(li);
+  });
+  // [GE] K56 (C57): dòng căn giữa đặt ở cột floor((192 − 11·n)/2) như máy (ảnh I22 `Đã cài đặt lại!` cột 13,
+  // `Nhấn phím [AC]` cột 19; I17 `Reset OK?` cột 46), không để trình duyệt căn giữa lệch nửa điểm khi n lẻ.
+  const title = optnOverlayEl.querySelector('.overlay-title');
+  [title, optnListEl.querySelector('.reset-finish')].forEach(el => {
+    if (!el) return;
+    el.classList.add('lcd-giua-may');
+    el.style.setProperty('--lech-giua', Math.max(0, Math.floor((192 - 11 * [...el.textContent].length) / 2)) / 16 + 'em');
   });
 }
 
@@ -813,23 +1022,23 @@ function openOptnOverlay() {
   const commonPage=[
     {key:'1',name:uiText('Hyperbolic Func','Hàm Hyperbolic'),onSelect:openHyperbolicOverlay},
     {key:'2',name:uiText('Angle Unit','Đơn vị góc'),onSelect:openAngleUnitInputOverlay},
-    {key:'3',name:uiText('Engineer Symbol','Ký hiệu kĩ thuật'),onSelect:openEngineerSymbolPicker}
+    {key:'3',name:uiText('Engineer Symbol','Ký hiệu kthuật'),onSelect:openEngineerSymbolPicker}
   ];
   if (calcMode === 'vector') {
     const state = engine.getState();
     if (state.mode === 'vector' && state.screen === 'editor') {
       openMenu(optnOverlayEl, optnListEl, [[
-        { key: '1', name: uiText('Define Vector', 'Tạo vecto'), onSelect: () => engine.vectorCommand('define') },
-        { key: '2', name: uiText('Edit Vector', 'Sửa vecto'), onSelect: () => engine.vectorCommand('edit') },
-        { key: '3', name: uiText('Vector Calc', 'Tính toán vecto'), onSelect: () => engine.vectorCommand('calc') }
-      ],commonPage], uiText('OPTN — Vector', 'OPTN — Vecto'));
+        { key: '1', name: uiText('Define Vector', 'Tạo vectơ'), onSelect: () => engine.vectorCommand('define') },
+        { key: '2', name: uiText('Edit Vector', 'Sửa vectơ'), onSelect: () => engine.vectorCommand('edit') },
+        { key: '3', name: uiText('Vector Calc', 'Tính toán vectơ'), onSelect: () => engine.vectorCommand('calc') }
+      ],commonPage], uiText('OPTN — Vector', 'OPTN — Vectơ'));
       return;
     }
     if (state.mode === 'vector') return;
     openMenu(optnOverlayEl, optnListEl, [
       [
-        { key: '1', name: uiText('Define Vector', 'Tạo vecto'), onSelect: () => engine.vectorCommand('define') },
-        { key: '2', name: uiText('Edit Vector', 'Sửa vecto'), onSelect: () => engine.vectorCommand('edit') },
+        { key: '1', name: uiText('Define Vector', 'Tạo vectơ'), onSelect: () => engine.vectorCommand('define') },
+        { key: '2', name: uiText('Edit Vector', 'Sửa vectơ'), onSelect: () => engine.vectorCommand('edit') },
         { key: '3', name: 'VctA', onSelect: () => engine.inputVectorToken('VctA') },
         { key: '4', name: 'VctB', onSelect: () => engine.inputVectorToken('VctB') },
         { key: '5', name: 'VctC', onSelect: () => engine.inputVectorToken('VctC') },
@@ -838,10 +1047,10 @@ function openOptnOverlay() {
       [
         { key: '1', name: 'VctAns', onSelect: () => engine.inputVectorToken('VctAns') },
         { key: '2', name: uiText('Dot Product', 'Tích vô hướng'), onSelect: () => engine.inputVectorDot() },
-        { key: '3', name: uiText('Angle', 'Góc giữa 2vecto'), onSelect: () => engine.inputVectorFunction('Angle') },
-        { key: '4', name: uiText('Unit Vector', 'Vecto đơn vị'), onSelect: () => engine.inputVectorFunction('UnitV') }
+        { key: '3', name: uiText('Angle', 'Góc giữa 2vectơ'), onSelect: () => engine.inputVectorFunction('Angle') },
+        { key: '4', name: uiText('Unit Vector', 'Vectơ đơn vị'), onSelect: () => engine.inputVectorFunction('UnitV') }
       ],commonPage
-    ], uiText('OPTN — Vector', 'OPTN — Vecto'), { layouts: ['matrix', 'list'] });
+    ], uiText('OPTN — Vector', 'OPTN — Vectơ'), { layouts: ['matrix', 'list'] });
     return;
   }
   if (calcMode === 'matrix') {
@@ -874,6 +1083,7 @@ function openOptnOverlay() {
     return;
   }
   if (calcMode === 'complex') {
+    // [GE] C108 (ảnh D2, D4 trang 3): trang 3 là trang chung.
     const actions = [
       [
         () => engine.inputFunction('Arg('),
@@ -889,7 +1099,7 @@ function openOptnOverlay() {
     const pages = uiLanguage === 'vi' ? COMPLEX_OPTN_PAGES_VI : COMPLEX_OPTN_PAGES;
     openMenu(optnOverlayEl, optnListEl, pages.map((page, pageIndex) =>
       page.map((name, i) => ({ key: String(i + 1), name, onSelect: actions[pageIndex][i] }))
-    ), uiText('OPTN — Complex', 'OPTN — Số phức'));
+    ).concat([commonPage]), uiText('OPTN — Complex', 'OPTN — Số phức'));
     return;
   }
   if (calcMode === 'distribution') {
@@ -972,13 +1182,13 @@ function openOptnOverlay() {
       ? [
           { key: '1', name: uiText('Summation', 'Phép tính tổng'), onSelect: () => openStatTokenOverlay(STAT_TWOVAR_SUMMATION_MENU, uiText('OPTN — Summation', 'OPTN — Phép tính tổng')) },
           { key: '2', name: uiText('Variable', 'Biến thống kê'), onSelect: () => openStatTokenOverlay(statVariablePages(), uiText('OPTN — Variable', 'OPTN — Biến thống kê')) },
-          { key: '3', name: uiText('Min/Max', 'Nhỏ nhất/Lớn nhất'), onSelect: () => openStatTokenOverlay(STAT_TWOVAR_MINMAX_MENU, uiText('OPTN — Min/Max', 'OPTN — Nhỏ nhất/Lớn nhất')) },
+          { key: '3', name: uiText('Min/Max', 'Nhỏnhất/Lớnnhất'), onSelect: () => openStatTokenOverlay(STAT_TWOVAR_MINMAX_MENU, uiText('OPTN — Min/Max', 'OPTN — Nhỏ nhất/Lớn nhất')) },
           { key: '4', name: uiText('Regression', 'Hồi quy'), onSelect: () => openStatTokenOverlay(type && type.id === 'quad' ? STAT_QUAD_REGRESSION_MENU : STAT_REGRESSION_MENU, uiText('OPTN — Regression', 'OPTN — Hồi quy')) }
         ]
       : [
           { key: '1', name: uiText('Summation', 'Phép tính tổng'), onSelect: () => openStatTokenOverlay(STAT_SUMMATION_MENU, uiText('OPTN — Summation', 'OPTN — Phép tính tổng')) },
           { key: '2', name: uiText('Variable', 'Biến thống kê'), onSelect: () => openStatTokenOverlay(STAT_VARIABLE_MENU, uiText('OPTN — Variable', 'OPTN — Biến thống kê')) },
-          { key: '3', name: uiText('Min/Max', 'Nhỏ nhất/Lớn nhất'), onSelect: () => openStatTokenOverlay(STAT_MINMAX_MENU, uiText('OPTN — Min/Max', 'OPTN — Nhỏ nhất/Lớn nhất')) },
+          { key: '3', name: uiText('Min/Max', 'Nhỏnhất/Lớnnhất'), onSelect: () => openStatTokenOverlay(STAT_MINMAX_MENU, uiText('OPTN — Min/Max', 'OPTN — Nhỏ nhất/Lớn nhất')) },
           { key: '4', name: uiText('Norm Dist', 'Phân phối chuẩn'), onSelect: openNormDistOverlay }
         ];
     openMenu(optnOverlayEl, optnListEl, [page1, page2, commonPage],
@@ -1030,11 +1240,11 @@ function openOptnOverlay() {
     VERIFY_OPTN_PAGE2.map((name, i) => ({
       key: String(i + 1),
       name: uiLanguage === 'vi'
-        ? ['Hàm Hyperbolic', 'Đơn vị góc', 'Ký hiệu kĩ thuật'][i]
+        ? ['Hàm Hyperbolic', 'Đơn vị góc', 'Ký hiệu kthuật'][i] /* [GE] C108 (E8) */
         : name,
       onSelect: verifyPage2Actions[i]
     }))
-  ], uiText('OPTN — Verify', 'OPTN — Đúng/Sai'), { layouts: ['two-column', 'list'] });
+  ], uiText('OPTN — Verify', 'OPTN — Đúng/Sai'), { kind: 'verify', layouts: ['two-column', 'list'] }); // [GE] K56 (C107): cột 2 ở ô 8 (B4_menu_OPTN)
 }
 
 function openRecallOverlay() {
@@ -1044,6 +1254,8 @@ function openRecallOverlay() {
     const li = document.createElement('li');
     li.dataset.disabled = 'true';
     li.textContent = name + '=' + localizedNumberText(variables[name]);
+    markListVariable(li); // [GE] K56 (đợt PC, M4_SHIFT_RECALL)
+    markSmallExponent(li);
     recallListEl.appendChild(li);
   });
   closeOverlays();
@@ -1138,6 +1350,8 @@ function localizeModeCorner(lines) {
   return lines.map((line) => ({
     'Statistics': 'Thống kê',
     'Verify': 'Đúng/Sai',
+    'Matrix': 'Ma trận', // [GE] C118 (ảnh W2, W4)
+    'Vector': 'Vectơ',
     '1-Variable': 'Tính tkê 1-biến'
   })[line] || line);
 }
@@ -1292,7 +1506,7 @@ function openRecurringDecimalOverlay() {
   openMenu(setupOverlayEl, setupListEl, [[
     { key: '1', name: uiText('On', 'Mở'), onSelect: () => engine.setRecurringDecimal(true) },
     { key: '2', name: uiText('Off', 'Tắt'), onSelect: () => engine.setRecurringDecimal(false) }
-  ]], uiText('Recurring Dec?', 'BẬT số tp hoàn?'), {
+  ]], uiText('Recurring Dec?', 'BẬT số tp thoàn?') /* [GE] C119: chữ máy ảnh V1 */, {
     compactLabels: true
   });
 }
@@ -1315,7 +1529,7 @@ function openDigitSeparatorOverlay() {
   openMenu(setupOverlayEl, setupListEl, [[
     { key: '1', name: uiText('On', 'Mở'), onSelect: () => engine.setDigitSeparator(true) },
     { key: '2', name: uiText('Off', 'Tắt'), onSelect: () => engine.setDigitSeparator(false) }
-  ]], uiText('Digit Separator?', 'BẬT dcách 3 chữ?'), {
+  ]], uiText('Digit Separator?', 'BẬT dcách 3 chsố?') /* [GE] C118: ảnh W22 */, {
     compactLabels: true
   });
 }
@@ -1338,18 +1552,25 @@ function openContrastOverlay() {
   closeOverlays();
   contrastAdjusting = true;
   setupOverlayEl.querySelector('.overlay-title').style.display = '';
-  setupOverlayEl.querySelector('.overlay-title').textContent = uiText('Contrast', 'Sáng/tối M.hình');
+  setupOverlayEl.querySelector('.overlay-title').textContent = uiText('Contrast', 'Sáng/tối Mhình');
   setupListEl.classList.add('contrast-list');
   setupListEl.innerHTML = '';
   const li = document.createElement('li');
   li.dataset.disabled = 'true';
   const light = document.createElement('span');
-  light.textContent = uiText('Light [◀]', 'Sáng [◀]');
+  // [GE] C118 (ảnh W23, W33): chữ ở dòng 3, phím ở dòng 4.
+  const phim = (el, chu, ky) => {
+    el.appendChild(document.createTextNode(chu));
+    const key = document.createElement('span');
+    key.className = 'lcd-phim'; key.textContent = ky; el.appendChild(key);
+  };
+  phim(light, uiText('Light', 'Sáng'), '[◀]');
   const dark = document.createElement('span');
-  dark.textContent = uiText('Dark [▶]', 'Tối [▶]');
+  phim(dark, uiText('Dark', 'Tối'), '[▶]');
   li.appendChild(light);
   li.appendChild(dark);
   setupListEl.appendChild(li);
+  markMenuScroll(setupOverlayEl); // [GE] C118: bỏ thanh cuộn của menu trước
   setupOverlayEl.hidden = false;
 }
 
@@ -1402,8 +1623,36 @@ function renderScientificSymbol(id) {
   const span=document.createElement('span');span.className='scientific-symbol';
   const parts=SCIENTIFIC_SYMBOL_PARTS[id];
   span.textContent=parts?parts[0]:SCIENTIFIC_CONSTANTS[id].symbol;
-  if(parts){const sub=document.createElement('sub');sub.textContent=parts[1];span.appendChild(sub);}
+  if(LIST_CONSTANT_GLYPHS[id] && span.dataset){const main=document.createElement('span');main.className='lcd-hang-so';main.dataset.lcdCum=LIST_CONSTANT_GLYPHS[id];main.textContent=span.textContent;span.textContent='';span.appendChild(main);} // [GE] K56 (đợt R)
+  if(parts){const sub=document.createElement('sub');sub.textContent=parts[1];markSubscript(sub);span.appendChild(sub);}
   return span;
+}
+
+// [GE] K56 (đợt PC): chỉ số dưới của hằng số và biến nghiêng x, y, z của chữ nhỏ cao 9 (ảnh I19, DS5, M4_SHIFT_RECALL) nằm ở
+// mã riêng của phông `Simulator LCD List`; ở dòng nhập, `₀` theo I19_dong_nhap (U+E038), `₁ ₂ ₙ` theo chữ menu đã duyệt. Mã
+// ghi vào data-*, lcd-font.css hiện bằng ::before; chữ của phần tử không đổi. Chỉ số chưa có ảnh máy giữ phông cũ.
+const LIST_SUB_GLYPHS = Object.fromEntries([...[...'0Ppneμc∞τ'].map((ch, i) => [ch, String.fromCharCode(0xE043 + i)]),
+  ...[...'NBJKAm12-9'].map((ch, i) => [ch, String.fromCharCode(0xE070 + i)])]); // đợt R (R1–R3)
+const LIST_CONSTANT_GLYPHS = { F: '\uE07A', phi0: '\uE07B' }; // hằng số Faraday, lượng tử từ thông (R1, R2)
+const LINE_SUB_GLYPHS = { 0: '\uE038', 1: '₁', 2: '₂', n: 'ₙ' };
+const LIST_VAR_GLYPHS = { x: '\uE040', y: '\uE041', z: '\uE042' };
+function markSubscript(sub) {
+  if (!sub.dataset) return;
+  const chars = [...sub.textContent];
+  if (chars.every(ch => LIST_SUB_GLYPHS[ch])) sub.dataset.lcdCum = chars.map(ch => LIST_SUB_GLYPHS[ch]).join('');
+  if (chars.every(ch => LINE_SUB_GLYPHS[ch])) sub.dataset.lcdDong = chars.map(ch => LINE_SUB_GLYPHS[ch]).join('');
+}
+// Chữ đầu của `el` là biến x, y, z: tách ra thẻ riêng mang mã chữ nghiêng.
+function markListVariable(el) {
+  const first = el.firstChild;
+  const text = first && first.nodeType === 3 ? first.textContent : '';
+  const glyph = LIST_VAR_GLYPHS[text[0]];
+  if (!glyph || typeof el.insertBefore !== 'function') return; // DOM giả của run-tests.js
+  const span = document.createElement('span');
+  span.textContent = text[0];
+  span.dataset.lcdCum = glyph;
+  first.textContent = text.slice(1);
+  el.insertBefore(span, first);
 }
 
 // Vẽ góc dưới-phải của dấu phân số, không phụ thuộc glyph fallback.
@@ -1413,12 +1662,12 @@ function appendLineText(parent, value) {
     if (index) {
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       svg.setAttribute('class', 'line-fraction-separator');
-      svg.setAttribute('viewBox', '0 0 9 17');
+      svg.setAttribute('viewBox', '0 0 11 16');
       svg.setAttribute('aria-label', 'phân số');
       const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
       title.textContent = '┘'; svg.appendChild(title);
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('d', 'M1 13H7V7H8V14H1Z');
+      path.setAttribute('d', 'M2 11H9V3H10V12H2Z'); // [GE] K56 (đợt R): đo trên R27, R34
       path.setAttribute('fill', 'currentColor'); svg.appendChild(path); parent.appendChild(svg);
     }
     if (part) parent.appendChild(document.createTextNode(part));
@@ -1501,12 +1750,17 @@ function renderLineNodes(nodes, cursorList, cursorIndex) {
         text('d/dx('); child(node.body); text(')|x='); child(node.point);
         break;
       case 'angle':
-        child(node.arg); text(ANGLE_UNIT_SYMBOLS[node.unit]);
+        child(node.arg); frag.appendChild(lineGlyphSpan(ANGLE_UNIT_SYMBOLS[node.unit], ANGLE_SUFFIX_GLYPHS[ANGLE_UNIT_SYMBOLS[node.unit]])); // [GE] K56 (R50)
         break;
       default:
         if(node.constant) frag.appendChild(renderScientificSymbol(node.constant));
         else if(node.negative) frag.appendChild(renderUnaryNegative(node));
-        else text(mathCharacterText(node));
+        else if(node.eng) frag.appendChild(engineerSymbolSpan(node.ch)); // [GE] K56 (C106)
+        else if (isInverseSuffix(nodes, i)) { frag.appendChild(lineGlyphSpan('⁻¹')); i++; } // [GE] K56 (R69)
+        else {
+          const parts = lineGlyphParts(node, mathCharacterText(node), isFunctionNameI(nodes, i)); // [GE] K56 (đợt R)
+          if (parts) appendLineGlyphs(frag, parts); else text(mathCharacterText(node));
+        }
     }
   }
   return frag;
@@ -1526,7 +1780,7 @@ function appendTouchPoint(frag, list, index, cursorList) {
   touchPositions.set(point, {list, index}); frag.appendChild(point);
 }
 function renderNodes(nodes, cursorList, cursorIndex) {
-  if (renderMathNodeDepth === 0 && usesLineInput()) {
+  if (renderMathNodeDepth === 0 && engine.usesLineEntry()) { // [GE] C131
     return renderLineNodes(nodes, cursorList, cursorIndex);
   }
   renderMathNodeDepth++;
@@ -1567,8 +1821,17 @@ function renderUnaryNegative(node) {
   return sign;
 }
 
-function renderMathCharacter(node) {
+function renderMathCharacter(node, inFunctionName = false) { // [GE] C111: inFunctionName, xem isFunctionNameI
   const text = mathCharacterText(node);
+  if (node.eng) return engineerSymbolSpan(text); // [GE] K56 (C106)
+  if (node.conversion) { // [GE] K56 (đợt PC, I18_dong_nhap): `▸` của phép đổi đơn vị là hình chữ menu, khác mũi tên cuộn
+    const span = document.createElement('span');
+    span.className = 'lcd-doi-don-vi';
+    span.textContent = text;
+    return span;
+  }
+  const parts = lineGlyphParts(node, text, inFunctionName); // [GE] K56 (đợt R)
+  if (parts) return appendLineGlyphs(document.createDocumentFragment(), parts);
   const superscripts = {'²':'2', '³':'3', '⁻':'−', '¹':'1'};
   if (![...text].some(ch => superscripts[ch])) return document.createTextNode(text);
   const frag = document.createDocumentFragment();
@@ -1633,9 +1896,11 @@ function renderMathNodes(nodes, cursorList, cursorIndex) {
       frag.appendChild(renderRadical(node, cursorList, cursorIndex));
     } else if (node.type === 'abs') {
       const wrap = document.createElement('span');
-      wrap.appendChild(document.createTextNode('|'));
+      wrap.className = 'lcd-tri-tuyet-doi'; // [GE] K56 (R63): hai vạch 2 × 15 điểm
+      const bar = () => { const el = document.createElement('span'); el.className = 'lcd-vach'; el.textContent = '|'; return el; };
+      wrap.appendChild(bar());
       wrap.appendChild(renderNodes(node.arg, cursorList, cursorIndex));
-      wrap.appendChild(document.createTextNode('|'));
+      wrap.appendChild(bar());
       frag.appendChild(wrap);
     } else if (node.type === 'sup') {
       frag.appendChild(renderSuperscript(node, cursorList, cursorIndex));
@@ -1658,14 +1923,17 @@ function renderMathNodes(nodes, cursorList, cursorIndex) {
     } else if (node.type === 'angle') {
       const wrap = document.createElement('span');
       wrap.appendChild(renderNodes(node.arg, cursorList, cursorIndex));
-      wrap.appendChild(document.createTextNode(ANGLE_UNIT_SYMBOLS[node.unit]));
+      wrap.appendChild(lineGlyphSpan(ANGLE_UNIT_SYMBOLS[node.unit], ANGLE_SUFFIX_GLYPHS[ANGLE_UNIT_SYMBOLS[node.unit]])); // [GE] K56 (R50)
       frag.appendChild(wrap);
     } else if(node.constant) {
       frag.appendChild(renderScientificSymbol(node.constant));
     } else if(node.negative) {
       frag.appendChild(renderUnaryNegative(node));
+    } else if (isInverseSuffix(nodes, i)) { // [GE] K56 (R69)
+      frag.appendChild(lineGlyphSpan('⁻¹'));
+      i++;
     } else {
-      frag.appendChild(renderMathCharacter(node));
+      frag.appendChild(renderMathCharacter(node, isFunctionNameI(nodes, i)));
     }
   }
 
@@ -1696,6 +1964,7 @@ function renderMixed(node, cursorList, cursorIndex) {
   wrap.className = 'mixed';
 
   const intPart = document.createElement('span');
+  intPart.className = 'lcd-phan-nguyen'; // [GE] K56 (R49, R62)
   intPart.appendChild(renderNodes(node.int, cursorList, cursorIndex));
   wrap.appendChild(intPart);
 
@@ -1746,6 +2015,7 @@ function renderIteratedOperation(node, symbolText, cursorList, cursorIndex) {
   const symbol = document.createElement('span');
   symbol.className = 'calc-op-symbol';
   symbol.textContent = symbolText;
+  if (symbol.dataset) symbol.dataset.kyHieu = symbolText; // [GE] K56 (đợt PC): Σ vẽ theo DS4
 
   const lower = document.createElement('span');
   lower.className = 'calc-op-lower';
@@ -1757,12 +2027,18 @@ function renderIteratedOperation(node, symbolText, cursorList, cursorIndex) {
   stack.appendChild(lower);
   wrap.appendChild(stack);
 
-  wrap.appendChild(document.createTextNode('('));
+  const bracket = (ch, name) => { // [GE] K56 (R11): thân có số mũ thì ngoặc cao 16 điểm
+    const el = document.createElement('span');
+    el.className = 'calc-op-ngoac ' + name;
+    el.textContent = ch;
+    return el;
+  };
+  wrap.appendChild(bracket('(', 'mo'));
   const body = document.createElement('span');
   body.className = 'calc-op-body';
   body.appendChild(renderNodes(node.body, cursorList, cursorIndex));
   wrap.appendChild(body);
-  wrap.appendChild(document.createTextNode(')'));
+  wrap.appendChild(bracket(')', 'dong'));
 
   return wrap;
 }
@@ -1829,12 +2105,15 @@ function renderDerivative(node, cursorList, cursorIndex) {
   fraction.appendChild(denominator);
   wrap.appendChild(fraction);
 
-  wrap.appendChild(document.createTextNode('('));
+  const bracket = (ch, name) => { // [GE] C118 (ảnh W99): thân có số mũ thì ngoặc cao 16 điểm như Σ (R11)
+    const el = document.createElement('span'); el.className = 'calc-op-ngoac ' + name; el.textContent = ch; return el;
+  };
+  wrap.appendChild(bracket('(', 'mo'));
   const body = document.createElement('span');
   body.className = 'derivative-body';
   body.appendChild(renderNodes(node.body, cursorList, cursorIndex));
   wrap.appendChild(body);
-  wrap.appendChild(document.createTextNode(')'));
+  wrap.appendChild(bracket(')', 'dong'));
 
   const at = document.createElement('span');
   at.className = 'derivative-at';
@@ -1886,6 +2165,7 @@ function renderResultFraction(fraction) {
     const mixed = document.createElement('span');
     mixed.className = 'mixed';
     const integer = document.createElement('span');
+    integer.className = 'lcd-phan-nguyen';
     integer.textContent = fraction.int;
     mixed.appendChild(integer);
     mixed.appendChild(wrap);
@@ -1932,6 +2212,30 @@ function buildSurdNodes(surd) {
     nodes.push({ type: 'frac', num: numNodes, den: charNodes(surd.coeffDen) });
   }
   return nodes;
+}
+
+// [GE] K56 (R46): số mũ của phân tích thừa số là chữ số cao 9 nâng lên như số mũ của dòng nhập.
+function renderFactorization(text) {
+  const frag = document.createDocumentFragment();
+  for (const part of text.match(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+|[^⁰¹²³⁴⁵⁶⁷⁸⁹]+/g) || []) {
+    if (!'⁰¹²³⁴⁵⁶⁷⁸⁹'.includes(part[0])) { frag.appendChild(document.createTextNode(part)); continue; }
+    const sup = document.createElement('span');
+    sup.className = 'sup lcd-mu-thua-so';
+    sup.textContent = part;
+    if (sup.dataset) sup.dataset.lcdCum = [...part].map(ch => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(ch)).join('');
+    frag.appendChild(sup);
+  }
+  return frag;
+}
+// [GE] K56 (R17, R39, R41): kết quả số phức viết trên một dòng: `i` đậm nghiêng, số dạng ×10ⁿ dùng khối của C106.
+function appendComplexResult(line, text) {
+  for (const part of text.match(/×10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+|i|(?:(?!×10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹])[^i])+/g) || []) {
+    if (part === 'i') line.appendChild(lineGlyphSpan('i'));
+    else if (/^×10[⁻⁰-⁹¹²³]/.test(part)) {
+      const power = part.slice(3);
+      appendBigExponent(line, '×10', [...power].map(ch => ch === '⁻' ? '−' : String('⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(ch))).join(''), power);
+    } else line.appendChild(document.createTextNode(part));
+  }
 }
 
 function buildComplexResultNodes(text) {
@@ -2088,7 +2392,18 @@ function renderPowPrefix(node, cursorList, cursorIndex) {
 
   const base = document.createElement('span');
   base.textContent = node.type === 'pow10' ? '10' : node.type === 'times10' ? '×10' : 'e';
+  if (node.type === 'epow' && base.dataset) { base.className = 'lcd-chu'; base.dataset.lcdCum = LINE_GLYPHS.e; } // [GE] K56 (R70)
   wrap.appendChild(base);
+  if (node.type === 'times10') { // [GE] K56 (R17): máy viết khối ×10 rồi chữ số mũ cùng hàng, cỡ thường; ô trống không vẽ khung
+    base.className = 'lcd-cum-lon';
+    if (base.dataset) base.dataset.lcdCum = '\uE002';
+    wrap.className += ' lcd-nhan-10';
+    const flat = document.createElement('span');
+    flat.className = 'lcd-so-mu-10';
+    flat.appendChild(renderNodes(node.exp, cursorList, cursorIndex));
+    wrap.appendChild(flat);
+    return wrap;
+  }
 
   const sup = document.createElement('span');
   sup.className = 'sup';
@@ -2108,8 +2423,13 @@ function keepCursorVisible(lineEl) {
   // The caret may be positioned inside a radical/exponent, and the whole
   // calculator can be scaled. Compare viewport coordinates before scrolling.
   const scale = viewport.width / lineEl.offsetWidth;
-  const overflowRight = (bounds.right - viewport.right) / scale + 8;
-  const overflowLeft = (bounds.left - viewport.left) / scale - 8;
+  // [GE] K56 (C107; ảnh A6_dong_nhap_mui_trai): dòng nhập chính dừng khi mép phải con trỏ (rộng 3 điểm) ở cột 181, chừa
+  // các cột cuối cho `▷` và 11 cột đầu cho `◀`; thêm khoảng trống cuối dòng để cuộn được tới đó.
+  const main = lineEl.parentNode === screenEl && lineEl.classList.contains('math-input');
+  const dot = lineEl.clientWidth / 192;
+  if (main) lineEl.classList.add('lcd-dong-nhap');
+  const overflowRight = main ? (bounds.left - viewport.left) / scale - 179 * dot : (bounds.right - viewport.right) / scale + 8;
+  const overflowLeft = (bounds.left - viewport.left) / scale - (main ? 11 * dot : 8);
   if (overflowRight > 0) {
     lineEl.scrollLeft += overflowRight;
   } else if (overflowLeft < 0) {
@@ -2119,8 +2439,12 @@ function keepCursorVisible(lineEl) {
 
 function updateExpressionOverflow(line) {
   if (line.parentNode !== screenEl || !line.clientWidth) return;
+  // [GE] K56 (C107): 13 điểm đệm cuối dòng nhập (.lcd-dong-nhap::after) không phải nội dung.
+  const dot = line.clientWidth / 192;
   const left = line.scrollLeft > 2;
-  const right = line.scrollWidth - line.clientWidth - line.scrollLeft > 2;
+  const right = line.scrollWidth - (line.classList.contains('lcd-dong-nhap') ? 13 * dot : 0) - line.clientWidth - line.scrollLeft > 2;
+  line.classList.toggle('lcd-con-trai', left);
+  line.classList.toggle('lcd-con-phai', right);
   let indicator = screenEl.querySelector('.expression-overflow');
   if (!left && !right) {
     indicator?.remove();
@@ -2134,7 +2458,16 @@ function updateExpressionOverflow(line) {
   }
   indicator.style.left = line.offsetLeft + 'px';
   indicator.style.width = line.offsetWidth + 'px';
-  indicator.style.top = (line.offsetTop + line.offsetHeight / 2) + 'px';
+  // [GE] K56 (C107): mũi tên nằm cùng hàng chữ của dòng (A6: hàng 2–9), kể cả khi dòng có phân số cao hơn.
+  const plain = Array.from(line.childNodes).find((node) => node.nodeType === 3 && node.nodeValue.trim());
+  let top = Math.max(0, line.offsetHeight / 2 - 8 * dot);
+  if (plain) {
+    const range = document.createRange();
+    range.selectNode(plain);
+    const box = line.getBoundingClientRect();
+    top = (range.getBoundingClientRect().top - box.top) * line.offsetWidth / box.width;
+  }
+  indicator.style.top = (line.offsetTop + top) + 'px';
   indicator.dataset.left = String(left);
   indicator.dataset.right = String(right);
 }
@@ -2176,7 +2509,7 @@ function renderCalc(state) {
   const field = document.createElement('div');
   field.className = 'screen-line calc-field math-field';
   const label = document.createElement('span');
-  label.textContent = state.variable + '=';
+  label.textContent = state.variable + ' ='; // [GE] K56 (R43): máy chừa một ô trước dấu =
   field.appendChild(label);
   const value = document.createElement('span');
   const hasDraft = state.draftNodes && state.draftNodes.length > 0;
@@ -2220,6 +2553,7 @@ function renderSolve(state) {
     const value = document.createElement('span');
     value.className = 'calc-value';
     value.textContent = text;
+    markUnaryMinus(value, true); // [GE] K56 (R10)
     field.appendChild(name);
     field.appendChild(value);
     screenEl.appendChild(field);
@@ -2255,6 +2589,7 @@ function renderStatisticsEditor(state) {
   head.className = 'stat-row stat-head';
   head.appendChild(makeCell('stat-index', ''));
   columns.forEach((col) => head.appendChild(makeCell('stat-cell', col.label)));
+  markTableHead(head, 'stat'); // [GE] K56 (C59)
   table.appendChild(head);
 
   const top = Math.max(0, state.cursor - (STAT_EDITOR_VISIBLE_ROWS - 1));
@@ -2264,8 +2599,8 @@ function renderStatisticsEditor(state) {
     row.appendChild(makeCell('stat-index', String(top + i + 1)));
     columns.forEach((col) => {
       const cell = col.cells[top + i];
-      row.appendChild(makeCell('stat-cell' + (cell && cell.selected ? ' stat-selected' : ''),
-        cell ? (cell.compactText ?? cell.text) : ''));
+      row.appendChild(wrapCellExponent(makeCell('stat-cell' + (cell && cell.selected ? ' stat-selected' : ''),
+        cell ? (cell.compactText ?? cell.text) : ''))); // [GE] K56 (C59)
     });
     table.appendChild(row);
   }
@@ -2278,7 +2613,7 @@ function renderStatisticsEditor(state) {
     bottom.classList.add('screen-input', 'data-draft');
     bottom.appendChild(renderNodes(state.draftNodes, state.cursorList, state.cursorIndex));
   } else {
-    bottom.textContent = state.selectedText;
+    setDataValue(bottom, state.selectedText); // [GE] K56 (C106)
   }
   screenEl.appendChild(bottom);
   keepCursorVisible(bottom);
@@ -2287,6 +2622,7 @@ function renderStatisticsEditor(state) {
 // Distribution List dùng cùng editor bốn dòng với Statistics, nhưng có thêm
 // tên loại phân phối ở mép phải như bản giả lập chính thức. Cột P bị xoá toàn
 // bộ ngay khi sửa x; engine chịu trách nhiệm trạng thái đó, UI chỉ vẽ dữ liệu.
+const DISTRIBUTION_LIST_TITLES_VI = { 'Binomial PD': 'Nhị thức MĐXS', 'Binomial CD': 'Nhị thức PPTL', 'Poisson PD': 'Poisson MĐXS', 'Poisson CD': 'Poisson PPTL' };
 function renderDistributionList(state) {
   renderStatisticsEditor(state);
   const table = screenEl.querySelector('.stat-table');
@@ -2294,7 +2630,10 @@ function renderDistributionList(state) {
 
   const title = document.createElement('div');
   title.className = 'distribution-list-title';
-  title.textContent = localizeDistributionTypeLabel(state.typeLabel);
+  // [GE] C108: tiêu đề màn danh sách khác chữ ở menu (ảnh J9b, J10b: "Nhị thức" / "MĐXS").
+  // Đợt R (R21–R23): ba phân phối còn lại cũng có chữ riêng.
+  title.textContent = uiLanguage === 'vi' && DISTRIBUTION_LIST_TITLES_VI[state.typeLabel]
+    || localizeDistributionTypeLabel(state.typeLabel);
   screenEl.appendChild(title);
 }
 
@@ -2316,6 +2655,7 @@ function appendSelectedDataValue(parent, state) {
     // row, even with MathI/MathO. No second stacked fraction in this row.
     appendLineText(parent, (f.negative ? '−' : '') + (f.int ? f.int + '┘' : '') + f.num + '┘' + f.den);
   } else appendNumberResult(parent, localizedNumberText(state.selectedText));
+  markUnaryMinus(parent, true); // [GE] K56 (C107; ảnh I5, I7_con_tro_o_cuoi): dấu âm ngắn
 }
 
 // Matrix M1+M2: các màn chọn MatA-D/kích thước, editor và lưới kết quả 4x4.
@@ -2352,10 +2692,10 @@ function renderMatrix(state) {
     grid.className = 'matrix-grid';
     grid.style.gridTemplateColumns = `repeat(${state.cols}, minmax(0, 1fr))`;
     (state.displayValues || state.values).forEach((row, rowIndex) => row.forEach((value, colIndex) => {
-      grid.appendChild(makeCell(
+      grid.appendChild(wrapCellExponent(makeCell(
         'matrix-cell' + (rowIndex === state.cursor.row && colIndex === state.cursor.col ? ' matrix-cell-selected' : ''),
         localizedNumberText(value)
-      ));
+      ))); // [GE] K56 (C59)
     }));
     wrap.appendChild(grid);
     screenEl.appendChild(wrap);
@@ -2375,8 +2715,8 @@ function renderMatrix(state) {
 function localizeVectorText(text) {
   if (uiLanguage !== 'vi') return text;
   return ({
-    'Define Vector': 'Tạo vecto',
-    'Edit Vector': 'Sửa vecto',
+    'Define Vector': 'Tạo vectơ',
+    'Edit Vector': 'Sửa vectơ',
     'Dimension?': 'Kích thước?',
     'Select 2~3': 'Chọn 2~3'
   })[text] || text;
@@ -2415,10 +2755,10 @@ function renderVector(state) {
     grid.className = 'matrix-grid vector-grid';
     grid.style.gridTemplateColumns = 'minmax(0, 1fr)';
     (state.displayValues || state.values).forEach((value, index) => {
-      grid.appendChild(makeCell(
+      grid.appendChild(wrapCellExponent(makeCell(
         'matrix-cell vector-cell' + (index === state.cursor ? ' matrix-cell-selected' : ''),
         localizedNumberText(value)
-      ));
+      ))); // [GE] K56 (C59)
     });
     wrap.appendChild(grid);
     screenEl.appendChild(wrap);
@@ -2445,6 +2785,58 @@ function localizedNumberText(value) {
   return text;
 }
 
+// [GE] K56 (C59): cụm `×10` / `×10⁻` của ô Ma trận, Vectơ bọc trong `.lcd-cum` để lcd-font.css hiện bằng glyph cụm
+// của chữ nhỏ cao 7 (rộng 2 ô chữ như máy, ảnh I5, I5_them_3x3); chữ của ô (textContent) không đổi.
+function wrapCellExponent(cell) {
+  const text = cell.textContent;
+  const at = text.indexOf('×10');
+  if (at < 0) return cell;
+  const negative = text.charAt(at + 3) === '⁻';
+  const cluster = document.createElement('span');
+  cluster.className = 'lcd-cum' + (negative ? ' lcd-cum-am' : '');
+  cluster.textContent = text.slice(at, at + (negative ? 4 : 3));
+  cell.textContent = text.slice(0, at);
+  cell.appendChild(cluster);
+  cell.appendChild(document.createTextNode(text.slice(at + (negative ? 4 : 3))));
+  return cell;
+}
+
+// [GE] K56 (C69): số trong ô giá trị chữ menu (Table Range, nhập Phân phối). Cụm `×10` / `×10⁻`
+// bọc trong `.lcd-cum-menu` (khối rộng 2 ô chữ menu), chữ số mũ trong `.lcd-mu-menu` (bước 9 điểm), lcd-font.css hiện
+// bằng phông `Simulator LCD Menu Exp` (ảnh U1–U5, ĐT A.21). Chữ của ô (textContent) không đổi.
+function setMenuNumber(el, text) {
+  el.textContent = text;
+  const at = text.indexOf('×10');
+  if (at < 0) markUnaryMinus(el, true); // [GE] K56 (C107; ảnh U4_them_2): dấu âm ngắn
+  if (at < 0 || typeof el.appendChild !== 'function') return el;
+  const negative = text.charAt(at + 3) === '⁻';
+  const end = at + (negative ? 4 : 3);
+  const cluster = document.createElement('span');
+  cluster.className = 'lcd-cum-menu' + (negative ? ' lcd-cum-am' : '');
+  cluster.textContent = text.slice(at, end);
+  const exponent = document.createElement('span');
+  exponent.className = 'lcd-mu-menu';
+  exponent.textContent = text.slice(end);
+  el.textContent = '';
+  el.appendChild(document.createTextNode(text.slice(0, at)));
+  el.appendChild(cluster);
+  el.appendChild(exponent);
+  markUnaryMinus(el, true); // [GE] K56 (C107)
+  return el;
+}
+
+// [GE] K56 (C59): tiêu đề cột của Bảng (`x`, `f(x)`, `g(x)`) và bộ nhập Thống kê (`x`, `y`) là cụm riêng của chữ nhỏ
+// cao 7 (máy đặt không theo bước 6, ảnh A1, I11, B3_co_du_lieu); ghi mã cụm vào data-lcd-cum để lcd-font.css hiện bằng
+// ::before. Tiêu đề khác (`Freq`) giữ chữ. Chữ của ô không đổi.
+const TABLE_HEAD_GLYPHS = { table: { x: '\uE002', 'f(x)': '\uE003', 'g(x)': '\uE004' }, stat: { x: '\uE005', y: '\uE006', Freq: '\uE007', P: '\uE008', 'uᵢ≤': '\uE009', '<uᵢ₊₁': '\uE00A', n: '\uE00B' } }; // Freq, P: ảnh J7–J10 (C61); lưới ghép nhóm X4 (C102)
+function markTableHead(head, kind) {
+  if (typeof head.querySelectorAll !== 'function') return; // DOM giả của run-tests.js
+  head.querySelectorAll('.stat-cell').forEach((cell) => {
+    const glyph = TABLE_HEAD_GLYPHS[kind][cell.textContent];
+    if (glyph) cell.dataset.lcdCum = glyph;
+  });
+}
+
 function makeCell(className, text) {
   const el = document.createElement('div');
   el.className = className;
@@ -2465,7 +2857,7 @@ function renderTable(state) {
 
   if (state.screen === 'func') {
     const line = document.createElement('div');
-    line.className = 'screen-line screen-input';
+    line.className = 'screen-line screen-input math-input'; // [GE] K56 (đợt PC, A3_f, A3_g): chữ lớn như dòng tính
     const label = document.createElement('span');
     label.className = 'table-fn-prompt';
     label.textContent = state.prompt;
@@ -2492,14 +2884,22 @@ function renderTable(state) {
       const localizedLabel = uiLanguage === 'vi'
         ? ({ Start: 'Bđầu', End: 'Kthúc', Step: 'Bước' }[field.label] || field.label)
         : field.label;
-      row.appendChild(makeCell('table-range-label', localizedLabel + ':'));
+      // [GE] K56 N4 (C45): tên nhãn nằm trong thẻ riêng để lcd-font.css cho rộng 5 ô, dấu ':' rơi vào ô 6 như máy
+      // (ảnh C7: `End  :5`). Chữ của ô không đổi (`End:`), nên ca kiểm thử theo textContent giữ nguyên.
+      const labelCell = makeCell('table-range-label', '');
+      const labelName = document.createElement('span');
+      labelName.className = 'table-range-name';
+      labelName.textContent = localizedLabel;
+      labelCell.appendChild(labelName);
+      labelCell.appendChild(document.createTextNode(':'));
+      row.appendChild(labelCell);
       const valueCell = document.createElement('div');
       valueCell.className = 'table-range-value';
       // Ô đang chọn mà có gõ dở thì hiện cây node đang gõ; ngược lại hiện giá trị.
       if (i === state.active && state.draftNodes && state.draftNodes.length > 0) {
         valueCell.appendChild(renderNodes(state.draftNodes, state.cursorList, state.cursorIndex));
       } else {
-        valueCell.textContent = field.text;
+        setMenuNumber(valueCell, field.compactText ?? field.text); // [GE] K56 (C69)
       }
       row.appendChild(valueCell);
       box.appendChild(row);
@@ -2517,6 +2917,7 @@ function renderTable(state) {
   head.className = 'stat-row stat-head';
   head.appendChild(makeCell('stat-index', ''));
   columns.forEach((col) => head.appendChild(makeCell('stat-cell', col.label)));
+  markTableHead(head, 'table'); // [GE] K56 (C59)
   table.appendChild(head);
 
   const top = Math.max(0, state.cursor - (TABLE_VISIBLE_ROWS - 1));
@@ -2528,7 +2929,7 @@ function renderTable(state) {
     row.appendChild(makeCell('stat-index', rowIndex < state.rowCount ? String(rowIndex + 1) : ''));
     columns.forEach((col) => {
       const cell = col.cells[rowIndex];
-      row.appendChild(makeCell('stat-cell' + (cell?.selected ? ' stat-selected' : ''), cell?.text ?? ''));
+      row.appendChild(wrapCellExponent(makeCell('stat-cell' + (cell?.selected ? ' stat-selected' : ''), cell?.text ?? ''))); // [GE] K56 (C59)
     });
     table.appendChild(row);
   }
@@ -2542,10 +2943,37 @@ function renderTable(state) {
     bottom.classList.add('screen-input', 'data-draft');
     bottom.appendChild(renderNodes(state.draftNodes, state.cursorList, state.cursorIndex));
   } else {
-    bottom.textContent = state.selectedText;
+    setDataValue(bottom, state.selectedText); // [GE] K56 (C106)
   }
   screenEl.appendChild(bottom);
   keepCursorVisible(bottom);
+}
+
+// [GE] K56 (C72, C78; ĐT A.22, A.23): máy vẽ chữ số Hex `A–F` bằng chữ đậm, ở dòng kết quả (K18, L4b) và dòng nhập
+// (L4a). Bọc chữ trong span mang mã U+E031–E036 ở data-lcd-cum để lcd-font.css hiện. Chỉ tách các nút chữ, giữ nguyên
+// con trỏ và các thẻ khác của dòng.
+const HEX_GLYPHS = { A: '\uE031', B: '\uE032', C: '\uE033', D: '\uE034', E: '\uE035', F: '\uE036' };
+function markHexLetters(line) {
+  if (typeof line.querySelectorAll !== 'function' || !/[A-F]/.test(line.textContent)) return; // DOM giả của run-tests.js
+  const nodes = [];
+  const walk = (el) => { for (const n of el.childNodes) { if (n.nodeType === 3) nodes.push(n); else if (n.nodeType === 1 && !n.classList.contains('cursor')) walk(n); } };
+  walk(line);
+  for (const node of nodes) {
+    if (typeof node.nodeValue !== 'string' || !/[A-F]/.test(node.nodeValue)) continue;
+    const frag = document.createDocumentFragment();
+    let buf = '';
+    for (const ch of node.nodeValue) {
+      if (!HEX_GLYPHS[ch]) { buf += ch; continue; }
+      if (buf) { frag.appendChild(document.createTextNode(buf)); buf = ''; }
+      const span = document.createElement('span');
+      span.className = 'lcd-hex';
+      span.dataset.lcdCum = HEX_GLYPHS[ch];
+      span.textContent = ch;
+      frag.appendChild(span);
+    }
+    if (buf) frag.appendChild(document.createTextNode(buf));
+    node.parentNode.replaceChild(frag, node);
+  }
 }
 
 // Màn hình Base-N: chỉ báo cơ số + dòng nhập/kết quả. Kết quả nhị phân dài
@@ -2562,18 +2990,21 @@ function renderBaseN(state, baseN) {
     const exprLine = document.createElement('div');
     exprLine.className = 'screen-line screen-line-expr';
     exprLine.appendChild(renderNodes(state.expressionNodes || [], null, -1));
+    markHexLetters(exprLine); // [GE] K56 (C78): Hex đậm cả ở dòng nhập (ảnh L4b)
     screenEl.appendChild(exprLine);
 
     const resultLine = document.createElement('div');
     resultLine.className = 'screen-line screen-line-result basen-result';
     resultLine.textContent = state.result;
+    markHexLetters(resultLine); // [GE] K56 (C72)
     screenEl.appendChild(resultLine);
     return;
   }
 
   const inputLine = document.createElement('div');
-  inputLine.className = 'screen-line screen-input';
+  inputLine.className = 'screen-line screen-input basen-input'; // [GE] K56 (C78): dòng nhập hàng 14 (ảnh L3a–L4a)
   inputLine.appendChild(renderNodes(state.nodes, state.cursorList, state.cursorIndex));
+  markHexLetters(inputLine); // [GE] K56 (C78)
   screenEl.appendChild(inputLine);
   keepCursorVisible(inputLine);
 }
@@ -2590,7 +3021,47 @@ function renderStatisticsList(state) {
     line.appendChild(makeCell('stat-list-value', '=' + row.text));
     list.appendChild(line);
   });
+  markStatisticsList(list, state); // [GE] K56 (C59)
   screenEl.appendChild(list);
+}
+
+// [GE] K56 (C59; đợt PC dùng chung cho RECALL): số ×10ⁿ của chữ nhỏ cao 9. Nút chữ cuối của `value` là số.
+function markSmallExponent(value) {
+  const last = value.lastChild;
+  if (!last || last.nodeType !== 3 || typeof value.append !== 'function') return; // DOM giả của run-tests.js
+  const m = /^(.*?)×10(⁻?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/.exec(last.textContent);
+  if (!m) return;
+  const cluster = document.createElement('span');
+  cluster.textContent = '×10' + m[2];
+  cluster.dataset.lcdCum = m[2] ? '\uE012' : '\uE011';
+  const power = document.createElement('span');
+  power.textContent = m[3];
+  power.dataset.lcdCum = [...m[3]].map(ch => String.fromCharCode(0xE020 + '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(ch))).join('');
+  last.textContent = m[1];
+  value.append(cluster, power);
+}
+
+// [GE] K56 (C59): kết quả Thống kê theo ảnh I12, I12_trang2, I12_trang3, B7, C2a–C2c (FE 6.17 mục 4).
+// - Nhãn `x̄` (x + U+0304) hiện bằng cụm U+E010 của chữ nhỏ cao 9 qua ::before; chữ của nhãn không đổi.
+// - Thanh cuộn ở cột 188–191: trang k trên P trang chiếm hàng floor(63k/P) … floor(63(k+1)/P) − 1.
+function markStatisticsList(list, state) {
+  if (typeof list.querySelectorAll !== 'function') return; // DOM giả của run-tests.js
+  list.classList.add('lcd-stat-list');
+  list.querySelectorAll('.stat-list-label').forEach((label) => {
+    if (label.textContent === 'x̄') label.dataset.lcdCum = '\uE010';
+  });
+  // Số dạng ×10ⁿ (ảnh C2a–C2c): cụm ×10 / ×10⁻ (U+E011, U+E012) rồi chữ số mũ nhỏ (U+E020–E029).
+  list.querySelectorAll('.stat-list-value').forEach(markSmallExponent);
+  const pages = Math.ceil(state.rows.length / STAT_ROWS_PER_PAGE);
+  if (pages < 2) return;
+  const page = Math.floor(state.statsTop / STAT_ROWS_PER_PAGE);
+  const bar = document.createElement('div');
+  bar.className = 'lcd-stat-scroll';
+  bar.setAttribute('aria-hidden', 'true');
+  const top = Math.floor(63 * page / pages);
+  bar.style.setProperty('--tren', String(top));
+  bar.style.setProperty('--cao', String(Math.floor(63 * (page + 1) / pages) - top));
+  list.appendChild(bar);
 }
 
 // Màn hình `Regression Calc` của kiểu hai biến: dòng tiêu đề "y=a+bx" rồi ba
@@ -2600,9 +3071,12 @@ function renderStatisticsRegression(state) {
   const header = document.createElement('div');
   header.className = 'stat-list-row';
   header.appendChild(makeCell('stat-list-label', state.header));
+  header.classList.add('lcd-stat-reg-head'); // [GE] K56 (C59): ảnh B6
+  // [GE] C118 (ảnh W84): `·` và `e` hằng số của tiêu đề hồi quy có hình riêng ở chữ cao 9.
+  if (header.dataset && /·/.test(state.header)) markMenuGlyphs(header.firstChild, false, { '·': '\uE015', ...(/e\^/.test(state.header) ? { e: '\uE016' } : {}) });
   screenEl.appendChild(header);
   const list = document.createElement('div');
-  list.className = 'stat-list';
+  list.className = 'stat-list lcd-stat-reg'; // [GE] K56 (C59)
   state.rows.forEach((row) => {
     const line = document.createElement('div');
     line.className = 'stat-list-row';
@@ -2655,10 +3129,14 @@ function renderDistributionForm(state) {
   for(const cell of state.cells.slice(first,last)) {
     const row=document.createElement('div');row.className='distribution-field'+(cell.selected && !hasDraft?' distribution-field-selected':'');
     const label=document.createElement('span');label.className='lcd-text';
-    label.textContent=(uiLanguage==='vi'?({Lower:'Ldưới',Upper:'Ltrên'}[cell.label]||cell.label):cell.label)+':';
+    // [GE] K56 N4: tên nhãn nằm trong thẻ riêng để lcd-font.css cho rộng 5 ô, dấu ':' rơi vào ô 6 như máy
+    // (ảnh H4a: `σ    :1`), cùng cách Table Range (C45). Chữ của nhãn không đổi (`σ:`), textContent giữ nguyên.
+    const labelName=document.createElement('span');labelName.className='distribution-field-name';
+    labelName.textContent=uiLanguage==='vi'?({Lower:'Ldưới',Upper:'Ltrên',Area:'Vùng'}[cell.label]||cell.label):cell.label;
+    label.appendChild(labelName);label.appendChild(document.createTextNode(':'));
     const value=document.createElement('span');value.className='distribution-field-value';
     if(cell.selected && hasDraft) {value.className+=' screen-input';value.appendChild(renderNodes(state.draftNodes,state.cursorList,state.cursorIndex));}
-    else value.textContent=localizedNumberText(cell.text);
+    else setMenuNumber(value,localizedNumberText(cell.compactText ?? cell.text)); // [GE] K56 (C69)
     row.appendChild(label);row.appendChild(value);box.appendChild(row);
   }
   screenEl.appendChild(box);keepCursorVisible(box);
@@ -2815,6 +3293,7 @@ function renderInequality(state) {
   const content = document.createElement('span');
   content.className = 'inequality-scroll-content';
   content.appendChild(renderNodes(buildInequalitySolutionNodes(result.segments), null, -1));
+  markUnaryMinus(content); // [GE] K56 (C72)
   viewport.appendChild(content); line.appendChild(viewport);
   screenEl.appendChild(header);
   screenEl.appendChild(line);
@@ -2880,7 +3359,166 @@ function buildTemplateBlock(state) {
   const block = document.createElement('div');
   block.className = 'coef-block' + (state.braced ? ' coef-block-braced' : '');
   state.template.forEach((row) => block.appendChild(buildTemplateLine(state, row)));
+  layoutTemplateBlock(block, state); // [GE] K56 (C72)
   return block;
+}
+
+// [GE] K56 (C72, ĐT A.22): màn nhập hệ số xếp theo lưới điểm của máy, chữ nhỏ cao 9 (ảnh K1–K3, K9, K10, K14).
+// Hệ phương trình, đa thức: ô giá trị thứ c ở cột 9 + 62c, rộng 42, số canh phải tới mép ô; chữ ẩn ở mép ô + 2;
+// dấu `+`/`−` ở mép ô + 15; `=` sau chữ ẩn 7 điểm, ô hằng số bắt đầu ngay sau `=`. Hàng cách 12 điểm (hệ: hàng 2,
+// 14, 26, 38; đa thức: hàng 14, 26 dưới tiêu đề). Ô chọn tô ngược cao 10. Màn hiện 3 cột: chọn tới cột thứ 4 trở đi
+// thì cuộn (K3_cuon_phai: chọn cột 5, màn bắt đầu từ cột 3, ngoặc ẩn); dấu đứng trước cột đầu màn, hoặc đầu hàng
+// (đa thức dòng 2), vẽ trong ô, cách mép trái 1 điểm. Tỉ lệ A:B=X:D: ô rộng 36 ở cột 9, 51, 147, gạch chân hàng
+// dưới ô; `:` ở cột 46, `=` 94, `X:` 136 (K14). Chữ của dòng không đổi: phần tử chỉ được đặt chỗ (--x, --y, --w).
+// Hệ 3 ẩn theo ảnh D8 (ngoặc 3 dòng, C74).
+// [GE] K56 (C78, ĐT A.23): Tỉ lệ A:B=C:X: ô C ở cột 105, `:` 142, `X` 178 (L1a, L1b). Màn nhập Bất phương trình cùng
+// lưới đa thức (L2a–L2c); `> 0` sau ô cuối: `>` ở chỗ của dấu (mép ô + 15), `0` cách 10 điểm (L2c dòng 2); không đủ
+// chỗ thì canh phải: `>` cột 178, `0` cột 186 (L2a). Ô đang chọn có dấu đứng trước thì vùng tô ngược phủ cả dấu, từ
+// cột dấu − 1 (L2b; ảnh 799 K21c cùng luật); áp cho cả Phương trình, Hệ phương trình (C79).
+const COEF_LUOI = { x0: 9, buoc: 62, rong: 42, an: 2, dau: 15, hang: 12, hienCot: 3 };
+function layoutTemplateBlock(block, state) {
+  if (typeof block.querySelectorAll !== 'function' || !block.style || typeof block.style.setProperty !== 'function') return; // DOM giả của run-tests.js
+  const ratio = state.mode === 'ratio';
+  if (!ratio && state.mode !== 'equation' && state.mode !== 'inequality') return;
+  // Dấu cách đầu chữ (` + `, ` − `) chiếm một ô 6 điểm: lùi lại để mực của chữ đúng cột đo.
+  const at = (el, x, w) => {
+    if (w === undefined && !el.dataset.lcdCum) x -= 6 * (el.textContent.length - el.textContent.trimStart().length);
+    el.style.setProperty('--x', x);
+    if (w !== undefined) el.style.setProperty('--w', w);
+  };
+  block.classList.add('coef-lcd');
+  if (ratio) {
+    block.classList.add('coef-lcd-ratio');
+    const line = block.firstChild;
+    const slots = Array.from(line.querySelectorAll('.coef-slot'));
+    const abcx = state.typeLabel === 'A:B=C:X';
+    (abcx ? [9, 51, 105] : [9, 51, 147]).forEach((x, i) => slots[i] && at(slots[i], x, 36));
+    const texts = line.querySelectorAll('.coef-text');
+    if (texts[0]) { at(texts[0], 46); texts[0].dataset.lcdCum = '\uE014'; }
+    if (abcx) {
+      // ` = ` ở cột 94; `:X` tách thành `:` (142) và `X` (178).
+      if (texts[1]) at(texts[1], 94);
+      if (texts[2]) {
+        texts[2].textContent = '';
+        [[':', 142, '\uE014'], ['X', 178]].forEach(([ch, x, cum]) => {
+          const s = document.createElement('span');
+          s.className = 'coef-text';
+          s.textContent = ch;
+          if (cum) s.dataset.lcdCum = cum;
+          at(s, x);
+          texts[2].appendChild(s);
+        });
+        texts[2].className = 'coef-text-group';
+      }
+    } else if (texts[1]) {
+      // ` = X:` tách thành ba chữ đặt riêng (cột 94, 136, 142); chữ của dòng không đổi.
+      texts[1].textContent = '';
+      [['=', 94], ['X', 136], [':', 142, '\uE014']].forEach(([ch, x, cum]) => {
+        const s = document.createElement('span');
+        s.className = 'coef-text';
+        s.textContent = ch;
+        if (cum) s.dataset.lcdCum = cum;
+        at(s, x);
+        texts[1].appendChild(s);
+      });
+      texts[1].className = 'coef-text-group';
+    }
+    return;
+  }
+  // Cột của ô đang chọn quyết định chỗ cuộn.
+  const selected = block.querySelector('.coef-slot-selected');
+  let selCol = 0;
+  Array.from(block.children).forEach((line) => {
+    let c = -1;
+    Array.from(line.children).forEach((el) => {
+      if (el.classList.contains('coef-slot')) c += 1;
+      if (el === selected) selCol = c;
+    });
+  });
+  const k = Math.max(0, selCol - (COEF_LUOI.hienCot - 1));
+  if (k > 0) block.classList.add('coef-lcd-cuon');
+  block.style.setProperty('--hang-dau', state.braced ? 2 : 14);
+  Array.from(block.children).forEach((line, r) => {
+    line.style.setProperty('--y', r * COEF_LUOI.hang);
+    let c = -1;
+    let x = 0;
+    let after = 'start';   // phần tử trước: start | slot | text | sign
+    let pendingSign = null;
+    let lastSign = null;   // dấu vừa đặt giữa hai ô: [phần tử, cột]
+    let lastSlotRight = 0;
+    Array.from(line.children).forEach((el) => {
+      if (el.classList.contains('coef-slot')) {
+        c += 1;
+        const left = COEF_LUOI.x0 + COEF_LUOI.buoc * (c - k);
+        const right = left + COEF_LUOI.rong;          // mép phải (không tính)
+        let start = after === 'eq' ? x : left;
+        if (after === 'sign' && lastSign && el.classList.contains('coef-slot-selected')) {
+          start = lastSign[1] - 1;   // C78 (L2b), C79: vùng chọn phủ cả dấu đứng trước
+          lastSign[0].classList.add('coef-sign-chon');
+        }
+        at(el, start, right - start);
+        lastSlotRight = right - 1;
+        if (c < k || c - k >= COEF_LUOI.hienCot) el.classList.add('coef-an');
+        if (pendingSign) {
+          at(pendingSign, left + 1);
+          pendingSign.classList.add('coef-sign-trong');
+          if (el.classList.contains('coef-slot-selected')) pendingSign.classList.add('coef-sign-chon');
+          if (c < k || c - k >= COEF_LUOI.hienCot) pendingSign.classList.add('coef-an');
+          pendingSign = null;
+        }
+        x = right - 1 + COEF_LUOI.an;   // mép ô (cột cuối, tính cả) + 2
+        after = 'slot';
+        return;
+      }
+      const hidden = c < k || c - k >= COEF_LUOI.hienCot;
+      if (el.classList.contains('coef-sign')) {
+        if (el.textContent.trim() === '−') el.dataset.lcdCum = '\uE013';
+        // Dấu đầu hàng hoặc trước cột đầu màn: vẽ trong ô kế tiếp (đặt khi gặp ô).
+        if (after === 'start' || c + 1 === k) { pendingSign = el; return; }
+        const signX = COEF_LUOI.x0 + COEF_LUOI.buoc * (c - k) + COEF_LUOI.rong - 1 + COEF_LUOI.dau;
+        at(el, signX);
+        lastSign = [el, signX];
+        if (hidden || c + 1 - k >= COEF_LUOI.hienCot) el.classList.add('coef-an');
+        after = 'sign';
+        return;
+      }
+      // Chữ: ẩn ngay sau ô (mép + 2), `=` sau chữ ẩn 1 điểm trống thêm.
+      const text = el.textContent.replace(/ /g, '');
+      // C78: `> 0` (`< 0`, `≥ 0`, `≤ 0`) của Bất phương trình (ảnh L2a, L2c).
+      if (state.mode === 'inequality' && /^[<>≤≥]0$/.test(text)) {
+        let gx = lastSlotRight + COEF_LUOI.dau;
+        if (gx + 10 + 5 > 191) gx = 178;
+        el.textContent = '';
+        [[text[0], 0], ['0', gx + 10 > 186 ? 186 - gx : 10]].forEach(([ch, dx]) => {
+          const s = document.createElement('span');
+          s.className = 'coef-text';
+          s.textContent = ch;
+          at(s, gx + dx);
+          el.appendChild(s);
+        });
+        el.className = 'coef-text-group';
+        if (hidden) el.classList.add('coef-an');
+        after = 'text';
+        return;
+      }
+      if (!text) return;
+      if (after === 'text' && text.startsWith('=')) x += 1;
+      at(el, x);
+      // `=` đi cùng ô hằng số: ô đó ngoài màn thì `=` cũng ẩn (D8: hệ 3 ẩn, màn đầu hiện `0z` không có `=`).
+      if (hidden || text.startsWith('=') && c + 1 - k >= COEF_LUOI.hienCot) el.classList.add('coef-an');
+      x += 6 * text.length;
+      after = text.startsWith('=') ? 'eq' : 'text';
+      if (after === 'eq') x -= 1;   // ô hằng số bắt đầu ngay sau mực của `=` (K3_cuon_phai: `=` 121–125, ô từ 126)
+    });
+  });
+}
+
+// [GE] K56 (C72): chữ cố định và dấu của mẫu nằm trong thẻ riêng (lcd-font.css đặt chỗ theo lưới máy); chữ không đổi.
+function templateText(className, text) {
+  const span = document.createElement('span');
+  span.className = className;
+  span.textContent = text;
+  return span;
 }
 
 // Một mục của mẫu inline: chữ cố định, ô hệ số, hoặc dấu ± lấy từ dấu của ô.
@@ -2889,14 +3527,14 @@ function buildTemplateLine(state, row) {
   line.className = 'screen-line coef-template';
   row.forEach((item) => {
     if (item.text !== undefined) {
-      line.appendChild(document.createTextNode(item.text));
+      line.appendChild(templateText('coef-text', item.text)); // [GE] K56 (C72): chữ trong thẻ riêng để đặt chỗ
       return;
     }
     const cell = state.cells[item.signOf !== undefined ? item.signOf : item.cell];
     if (item.signOf !== undefined) {
       // Hệ số âm biến dấu thành toán tử: `3x − 1`, không phải `3x + −1`.
       // Đang gõ dở thì chưa biết dấu cuối cùng, giữ "+" cho khỏi nhảy chữ.
-      line.appendChild(document.createTextNode(cell.negative ? ' − ' : ' + '));
+      line.appendChild(templateText('coef-sign', cell.negative ? ' − ' : ' + ')); // [GE] K56 (C72)
       return;
     }
     const cellEl = document.createElement('span');
@@ -2941,6 +3579,7 @@ function buildCellValueLine(state) {
   const line = document.createElement('div');
   line.className = 'screen-line screen-line-result';
   line.textContent = cell.text;
+  markUnaryMinus(line, true); // [GE] K56 (C107): cùng dòng giá trị với I5
   return line;
 }
 
@@ -2956,6 +3595,49 @@ function buildDraftLine(state) {
 
 // Dòng kết quả: Ratio trả về một chuỗi số, Equation trả về một object nghiệm
 // (hoặc thông báo hệ suy biến).
+// [GE] K56 (C72, ĐT A.22): máy vẽ dấu âm của số ngắn hơn dấu trừ (ảnh K7 `−2i`, K4b `−3/5`: rộng 6 điểm; K6b
+// `1−√13`: dấu trừ rộng 10). Bọc dấu `−` đứng đầu số trong `.lcd-am` để lcd-font.css hiện bằng mã U+E030; chữ của dòng
+// không đổi. Đầu số: đầu dòng, đầu tử, mẫu, thân căn, hoặc sau `( < ≤ > ≥ , =`. Chữ `i` số ảo bọc trong `.lcd-i`
+// (máy vẽ bằng chữ `i (số ảo)`, ảnh K7, D2; mã U+E037).
+function markUnaryMinus(line, chiDauAm = false) { // [GE] K56 (C78): chiDauAm cho dòng kết quả mode Tính toán, dấu `-` cũng tính
+  if (!line || typeof line.querySelectorAll !== 'function') return; // DOM giả của run-tests.js
+  const starts = '(<≤>≥,=';
+  let prev = '';
+  const walk = (el) => {
+    Array.from(el.childNodes).forEach((node) => {
+      if (node.nodeType === 3) {
+        const text = node.nodeValue;
+        if (typeof text !== 'string') return;
+        if (text.indexOf('−') < 0 && text.indexOf('-') < 0 && (chiDauAm || text.indexOf('i') < 0)) { if (text.trim()) prev = text.trim().slice(-1); return; }
+        const frag = document.createDocumentFragment();
+        let buf = '';
+        for (const ch of text) {
+          const unary = (ch === '−' || (ch === '-' && chiDauAm)) && (prev === '' || starts.includes(prev));
+          if (unary || (ch === 'i' && !chiDauAm)) {
+            if (buf) frag.appendChild(document.createTextNode(buf));
+            buf = '';
+            const am = document.createElement('span');
+            am.className = unary ? 'lcd-am' : 'lcd-i';
+            am.textContent = ch;
+            frag.appendChild(am);
+          } else buf += ch;
+          if (ch.trim()) prev = ch;
+        }
+        if (buf) frag.appendChild(document.createTextNode(buf));
+        node.parentNode.replaceChild(frag, node);
+        return;
+      }
+      if (node.nodeType !== 1 || !node.classList) return;
+      if (node.classList.contains('lcd-am') || node.classList.contains('lcd-i')) { prev = node.textContent; return; }
+      const fresh = ['frac-num', 'frac-den', 'radical-body'].some((c) => node.classList.contains(c));
+      if (fresh) prev = '';
+      walk(node);
+      if (fresh || node.classList.contains('frac') || node.classList.contains('radical')) prev = '0';
+    });
+  };
+  walk(line);
+}
+
 function buildCoefficientResultLine(state) {
   const line = document.createElement('div');
   line.className = 'screen-line screen-line-result';
@@ -2978,6 +3660,7 @@ function buildCoefficientResultLine(state) {
     } else {
       line.appendChild(document.createTextNode(state.result));
     }
+    markUnaryMinus(line); // [GE] K56 (C72)
     return line;
   }
   if (state.result.kind === 'message') {
@@ -2995,6 +3678,7 @@ function buildCoefficientResultLine(state) {
   }
 
   line.appendChild(renderNodes(buildRootNodes(state.result), null, -1));
+  markUnaryMinus(line); // [GE] K56 (C72)
   // KHÔNG có chỉ báo thứ tự nghiệm. ĐÃ XÁC NHẬN 2026-08-17 trên bản giả lập:
   // màn hình nghiệm của 2x²+3x−1=0 chỉ có nhãn "x₁="/"x₂=" và chỉ báo cuộn
   // ▼/▼▲/▲ ở góc phải trên — chỉ báo "1/2" là do ta tự nghĩ ra.
@@ -3167,7 +3851,7 @@ function render() {
   angleUnitBadgeEl.dataset.unit = angleUnitBadgeEl.textContent;
   // LineI không hiện chỉ báo MathI. ĐÃ XÁC NHẬN 2026-09-29 khi chuyển cả
   // Dòng vào/ra và Dòng vào/Stp ra trên CASIO chính thức.
-  ioBadgeEl.textContent = usesLineInput() ? '' : '√▸';
+  ioBadgeEl.textContent = engine.usesLineEntry() ? '' : '√▸'; // [GE] C131
   // ĐÃ XÁC NHẬN 2026-08-21: bật Fix thì thanh trạng thái hiện chữ FIX, bật
   // Sci thì hiện SCI, Norm thì không hiện gì. Cả hai đứng SAU ô đơn vị góc.
   const fmt = engine.getNumberFormat();
@@ -3201,6 +3885,7 @@ function render() {
   modeCornerEl.textContent = corner && state.mode !== 'statistics' && emptyCalcScreen
     ? localizeModeCorner(corner).join('\n')
     : '';
+  if (modeCornerEl.textContent.includes('e^(')) markMenuGlyphs(modeCornerEl, false, MENU_ITEM_GLYPHS['y=a·e^(bx)']); // [GE] C118 (W10)
 
   // Chỉ báo cuộn lịch sử ở góc trên bên PHẢI. Engine đã quyết định hai cờ,
   // đây chỉ dịch ra ký tự. Màn hình lỗi không có cờ nào nên tự động trống —
@@ -3331,7 +4016,7 @@ function render() {
     if (state.coordinateResult && state.coordinateResult.layout==='rows') {
       screenEl.appendChild(exprLine);
       state.coordinateResult.labels.forEach((label,i)=>{
-        const row=document.createElement('div');row.className='screen-line calc-field solve-field';
+        const row=document.createElement('div');row.className='screen-line calc-field math-field lcd-hai-dong';
         const name=document.createElement('span');name.textContent=label+'=';
         const value=document.createElement('span');value.className='calc-value';value.textContent=state.coordinateResult.values[i];
         row.appendChild(name);row.appendChild(value);screenEl.appendChild(row);
@@ -3342,7 +4027,7 @@ function render() {
       screenEl.appendChild(exprLine);
       const pair=state.remainderResult;
       for(const [label,text] of [['',pair.quotient],['R=',pair.remainder]]) {
-        const row=document.createElement('div');row.className='screen-line calc-field remainder-field';
+        const row=document.createElement('div');row.className='screen-line calc-field math-field lcd-hai-dong';
         const name=document.createElement('span');name.textContent=label;
         const value=document.createElement('span');value.className='calc-value';value.textContent=text;
         row.appendChild(name);row.appendChild(value);screenEl.appendChild(row);
@@ -3350,13 +4035,13 @@ function render() {
       return;
     }
     const resultLine = document.createElement('div');
-    resultLine.className = 'screen-line screen-line-result math-result';
+    resultLine.className = 'screen-line screen-line-result math-result' + (state.complexResult ? ' lcd-so-phuc' : '');
     // Mode Verify: dòng kết quả là chữ thay cho số; CASIO đổi cả kết quả
     // True/False khi SETUP Language chuyển sang Tiếng Việt.
     if (state.verifyResult !== undefined) {
       resultLine.textContent = localizeVerifyResult(state.verifyResult);
     } else if (state.factorization !== undefined) {
-      resultLine.textContent = scrollWindow(state.factorization);
+      resultLine.appendChild(renderFactorization(scrollWindow(state.factorization))); // [GE] K56 (R46)
     } else if (state.dmsResult !== undefined) {
       resultLine.textContent = state.dmsResult;
     } else if (state.exactFraction) {
@@ -3370,11 +4055,16 @@ function render() {
     } else if (state.recurringDecimal) {
       resultLine.textContent = scrollWindow(state.recurringDecimal);
     } else {
-      appendNumberResult(resultLine, scrollWindow(state.result));
+      const shown = scrollWindow(state.remainderResult ? state.result.replace(', R=', ',R=') : state.result); // [GE] K56 (R45)
+      if (state.complexResult && !/▸|◂/.test(shown)) appendComplexResult(resultLine, shown); // [GE] K56 (R17, R39)
+      else appendNumberResult(resultLine, shown);
     }
+    markScrollStart(resultLine); // [GE] K56 (đợt PC, A2)
+    if (state.verifyResult === undefined) markUnaryMinus(resultLine, true); // [GE] K56 (C78): dấu âm ngắn (ảnh L5a–L5d)
 
     screenEl.appendChild(exprLine);
     screenEl.appendChild(resultLine);
+    watchExpressionOverflow(exprLine); // [GE] K56 (C107; ảnh A6_dong_nhap_mui_phai_rong): `▷` khi biểu thức tràn
     return;
   }
 
@@ -3521,189 +4211,24 @@ const ALPHA_ACTIONS = {
 const MODIFIER_CONTROL_ACTIONS = new Set(['clear','delete','on','menu','sto',
   'alpha','equals','cursor-left','cursor-right','cursor-up','cursor-down']);
 
-const keylogButton = document.getElementById('keylog-button');
-const keylogPanel = document.getElementById('keylog-panel');
-const keylogPreview = document.getElementById('keylog-preview');
-const keylogStatus = document.getElementById('keylog-status');
-const keylogCount = document.getElementById('keylog-count');
-const keylogList = document.getElementById('keylog-keys');
-const keylogEmpty = document.getElementById('keylog-empty');
-const keylogCopy = document.getElementById('keylog-copy');
-const keylogImage = document.getElementById('keylog-image');
-const keylogDownload = document.getElementById('keylog-download');
-const keylogClear = document.getElementById('keylog-clear');
-const KEYLOG_LIMIT = 500;
-const calculatorKeylog = [];
-let calculatorKeyCount = 0;
-
-// Store only calculator controls that passed through the keypad. Page
-// navigation, form inputs, and browser shortcuts never reach this handler.
-function recordCalculatorKey(button) {
-  const key = button.dataset.digit ?? button.dataset.action;
-  if (!key) return;
-  const entry = {
-    step: ++calculatorKeyCount,
-    key,
-    label: button.querySelector('.key-face')?.textContent || key,
-    mode: engine.getCalcMode(),
-    modifier: pendingVariableMode || (shiftActive ? 'shift' : null)
-  };
-  calculatorKeylog.push(entry);
-  const overLimit = calculatorKeylog.length > KEYLOG_LIMIT;
-  if (overLimit) calculatorKeylog.shift();
-  if (!keylogPanel || keylogPanel.hidden) return;
-  const follow = keylogIsAtLatest();
-  if (overLimit) keylogList.firstElementChild?.remove();
-  keylogList.append(createKeylogItem(entry));
-  updateKeylogControls();
-  if (keylogStatus.textContent) keylogStatus.textContent = '';
-  if (follow) keylogPreview.scrollTop = keylogPreview.scrollHeight;
-}
-
-function createKeylogItem({ label, step }) {
-  const item = document.createElement('li');
-  item.textContent = label;
-  item.title = `Bước ${step}`;
-  return item;
-}
-
-function updateKeylogControls() {
-  const empty = calculatorKeylog.length === 0;
-  keylogList.hidden = empty;
-  keylogEmpty.hidden = !empty;
-  keylogCopy.disabled = keylogImage.disabled = keylogDownload.disabled = keylogClear.disabled = empty;
-  keylogCount.textContent = `${calculatorKeylog.length} phím` + (calculatorKeyCount > KEYLOG_LIMIT ? ' gần nhất' : '');
-}
-
-function keylogIsAtLatest() {
-  return keylogPreview.scrollHeight - keylogPreview.clientHeight - keylogPreview.scrollTop < 8;
-}
-
-function showKeylogStatus(message) {
-  const follow = keylogIsAtLatest();
-  keylogStatus.textContent = message;
-  if (follow) keylogPreview.scrollTop = keylogPreview.scrollHeight;
-}
-
-function toggleKeylogPanel() {
-  const showing = keylogPanel.hidden;
-  keylogPanel.hidden = !showing;
-  keylogButton.setAttribute('aria-expanded', String(showing));
-  if (!showing) return;
-  keylogStatus.textContent = '';
-  keylogList.replaceChildren(...calculatorKeylog.map(createKeylogItem));
-  updateKeylogControls();
-  keylogPreview.scrollTop = keylogPreview.scrollHeight;
-}
-
-keylogButton?.addEventListener('click', () => {
-  toggleKeylogPanel();
-  document.getElementById('utility-dialog').close('keylog');
+// Presentation/export controller; computation and physical key dispatch stay here.
+const calculatorKeylog = initializeKeylog580({
+  getMode: () => engine.getCalcMode(),
+  getModifier: () => pendingVariableMode || (shiftActive ? 'shift' : null)
 });
-document.getElementById('keylog-close')?.addEventListener('click', () => {
-  toggleKeylogPanel();
-  document.querySelector('#device-stage .calculator').focus({ preventScroll: true });
-});
-keylogClear?.addEventListener('click', () => {
-  calculatorKeylog.length = 0;
-  calculatorKeyCount = 0;
-  keylogList.replaceChildren();
-  updateKeylogControls();
-  showKeylogStatus('Đã xóa nhật ký phím.');
-  document.querySelector('#device-stage .calculator').focus({ preventScroll: true });
-});
+function recordCalculatorKey(button) { calculatorKeylog.record(button); }
 
-keylogCopy?.addEventListener('click', async () => {
-  if (!calculatorKeylog.length) return;
-  const sequence = calculatorKeylog.map(({ label }) => `[${label}]`).join(' ');
-  try {
-    await navigator.clipboard.writeText(sequence);
-    showKeylogStatus('Đã sao chép. Có thể dán vào tài liệu hoặc phiếu góp ý.');
-  } catch {
-    showKeylogStatus('Trình duyệt không cho sao chép. Bạn có thể tải ảnh PNG hoặc tệp JSON.');
-  }
-});
-
-function downloadCalculatorKeylog(blob, timestamp, extension) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = '580vnx-keylog-' + timestamp.slice(0, 19).replace(/:/g, '-') + '.' + extension;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+// [GE] C105 (An Yênnn thử máy 580 thật 23/12/2026; ngoại lệ của K7): màn lỗi bỏ qua phím nhập và phím mở
+// danh sách để chèn (OPTN, ALPHA, STO, RECALL, CONST, CONV); mã gốc gõ số là mất màn lỗi.
+// [DEL], [▲][▼] cũng đứng yên (An Yênnn xác nhận với 1÷0). Phím điều khiển giữ như cũ.
+const ERROR_SCREEN_ACTIONS = new Set(['clear','on','menu','setup','equals','simulator-off','cursor-left','cursor-right']);
+function errorScreenIgnores(button) {
+  if (engine.getState().mode !== 'error' || isOverlayOpen() || button.dataset.action === 'shift') return false;
+  const action = (shiftActive && button.dataset.shiftAction) || button.dataset.action;
+  if (ERROR_SCREEN_ACTIONS.has(action)) return false;
+  setShiftActive(false);
+  return true;
 }
-
-keylogImage?.addEventListener('click', () => {
-  if (!calculatorKeylog.length) return;
-  const timestamp = new Date().toISOString();
-  const columns = 12;
-  const padding = 16;
-  const cellWidth = 48;
-  const cellHeight = 34;
-  const gridTop = 76;
-  const width = Math.max(340, Math.min(columns, calculatorKeylog.length) * cellWidth + padding * 2);
-  const height = gridTop + Math.ceil(calculatorKeylog.length / columns) * cellHeight + padding;
-  const scale = 2;
-  const canvas = document.createElement('canvas');
-  canvas.width = width * scale;
-  canvas.height = height * scale;
-  const context = canvas.getContext('2d');
-  const failure = 'Không tạo được ảnh. Bạn có thể tải tệp JSON hoặc thử lại.';
-  if (!context) {
-    showKeylogStatus(failure);
-    return;
-  }
-
-  context.scale(scale, scale);
-  context.fillStyle = '#e6eee4';
-  context.fillRect(0, 0, width, height);
-  context.fillStyle = '#142820';
-  context.font = '700 20px system-ui, sans-serif';
-  context.fillText('Nhật ký phím · fx-580VN X', padding, 32);
-  const firstStep = calculatorKeylog[0].step;
-  const omitted = firstStep > 1 ? ` · Bước ${firstStep}–${calculatorKeyCount}` : '';
-  context.font = '14px system-ui, sans-serif';
-  context.fillText(`${calculatorKeylog.length} phím${omitted}`, padding, 56);
-
-  context.textAlign = 'center';
-  context.textBaseline = 'middle';
-  context.font = '650 14px system-ui, sans-serif';
-  context.strokeStyle = '#405b49';
-  calculatorKeylog.forEach(({ label }, index) => {
-    const x = padding + index % columns * cellWidth;
-    const y = gridTop + Math.floor(index / columns) * cellHeight;
-    context.strokeRect(x, y, cellWidth - 6, cellHeight - 6);
-    context.fillText(label, x + (cellWidth - 6) / 2, y + (cellHeight - 6) / 2, cellWidth - 12);
-  });
-
-  canvas.toBlob(blob => {
-    if (!blob) {
-      showKeylogStatus(failure);
-      return;
-    }
-    downloadCalculatorKeylog(blob, timestamp, 'png');
-    showKeylogStatus('Đã tạo ảnh PNG để gửi kèm phiếu góp ý.');
-  }, 'image/png');
-});
-
-keylogDownload?.addEventListener('click', () => {
-  if (!calculatorKeylog.length) return;
-  const timestamp = new Date().toISOString();
-  const report = {
-    schema: 1,
-    calculator: 'fx-580VN X',
-    version: document.getElementById('release-version')?.textContent,
-    exportedAt: timestamp,
-    omitted: calculatorKeyCount - calculatorKeylog.length,
-    keys: calculatorKeylog
-  };
-  const blob = new Blob([JSON.stringify(report, null, 2) + '\n'], { type: 'application/json' });
-  downloadCalculatorKeylog(blob, timestamp, 'json');
-  showKeylogStatus('Đã tạo tệp JSON để gửi kèm phiếu góp ý.');
-});
-
 function handleKeyPress(button) {
     const primaryAction = button.dataset.action;
     hideEquationStoreNotice();
@@ -3714,6 +4239,7 @@ function handleKeyPress(button) {
       if (shiftActive) { setShiftActive(false); return; }
     }
     if (handleResetDialogAction(primaryAction, button)) return;
+    if (errorScreenIgnores(button)) { render(); return; } // [GE] C105
 
     if (primaryAction === 'shift') {
       // SHIFT replaces ALPHA/STO; neither the badge nor the engine may

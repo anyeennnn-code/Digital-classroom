@@ -1,0 +1,21 @@
+{
+ "id": "gdc",
+ "name": "Giao diện C – Thí nghiệm ảo",
+ "order": 97,
+ "desc": "Giao diện C – Thí nghiệm ảo",
+ "view": null,
+ "files": [
+  "du_lieu.js",
+  "muc_dich.js",
+  "dieu_khien.js",
+  "kho.js",
+  "gdc.js"
+ ],
+ "deps": [
+  "core",
+  "labcore",
+  "thinghiem"
+ ],
+ "tests": [],
+ "html": "view.html"
+}

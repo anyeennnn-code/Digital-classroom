@@ -1,0 +1,17 @@
+{
+ "id": "trangchu",
+ "name": "Trang chủ",
+ "order": 98,
+ "desc": "Trang chủ",
+ "view": "trang-chu",
+ "files": [
+  "anh.js",
+  "trangchu.js"
+ ],
+ "deps": [
+  "core",
+  "gdc"
+ ],
+ "tests": [],
+ "html": "view.html"
+}

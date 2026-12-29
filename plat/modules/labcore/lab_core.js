@@ -33,6 +33,11 @@ function run(m){ const d=DEF[cur], f=d&&d[m]; if(typeof f!=='function') return; 
 function acc(t,o,s){ const tp=T(o.t); if(!tp||!tp.accepts) return false; try{ return tp.accepts(t,o,s); }catch(e){ fault(cur,'accepts',e); return false; } }
 function fresh(k){ const d=DEF[k]; return {subj:k,bench:d.benches?d.benches[0][0]:'',items:[],wires:[],sel:null,selW:null,log:[],time:0,x:{}}; }
 function T(t){ return DEF[cur].T[t]; }
+/* bài đổi tên ngày 27/12/2026 (danh pháp Chương trình 2018): tên cũ → tên mới. Bài đã lưu, hình chụp NoteMath và liên kết giữ tên cũ vẫn mở được */
+const TEN_CU={stem:{"Hộp cách âm: định luật khối lượng, giảm 30 dB": "Hộp cách âm: định luật khối lượng, giảm 35 dB"},ly:{"Đường đặc trưng I – U của điốt": "Đường đặc trưng I – U của diode", "Chỉnh lưu cả chu kì bằng cầu điốt": "Chỉnh lưu cả chu kì bằng cầu diode", "Quy tắc momen lực (đòn bẩy cân bằng)": "Quy tắc moment lực (đòn bẩy cân bằng)"},hoa:{"Kẽm tác dụng với axit, thử khí bằng que đóm": "Kẽm tác dụng với acid, thử khí bằng que đóm", "Nhận biết axit, bazơ bằng chất chỉ thị": "Nhận biết acid, base bằng chất chỉ thị", "Nhiệt phân thuốc tím (điều chế oxi)": "Nhiệt phân thuốc tím (điều chế oxygen)", "Etilen, axetilen làm mất màu nước brom và thuốc tím": "Ethylene, acetylene làm mất màu nước bromine và thuốc tím", "Glixerol tác dụng với Cu(OH)₂": "Glycerol tác dụng với Cu(OH)₂", "Phản ứng tráng bạc của anđehit, glucozơ": "Phản ứng tráng bạc của aldehyde, glucose", "Phản ứng iodoform của axeton": "Phản ứng iodoform của acetone", "Điều chế etyl axetat": "Điều chế ethyl acetate", "Phenol tác dụng với nước brom và NaOH": "Phenol tác dụng với nước bromine và NaOH", "Glucozơ và saccarozơ với Cu(OH)₂": "Glucose và saccharose với Cu(OH)₂", "Tính bazơ của metylamin, phản ứng của anilin": "Tính base của methylamine, phản ứng của aniline", "Chiết iot bằng hexan": "Chiết iodine bằng hexane", "Chuẩn độ axit yếu CH₃COOH": "Chuẩn độ acid yếu CH₃COOH (mở rộng)", "Tính chất của amoniac": "Tính chất của ammonia"}};
+const tenMoi=(k,n)=>(TEN_CU[k]&&TEN_CU[k][n])||n;
+const TEN_GOC={}; Object.values(TEN_CU).forEach(m=>Object.keys(m).forEach(a=>{ TEN_GOC[m[a]]=a; }));
+function doiTen(k,x){ Object.keys(x||{}).forEach(i=>{ if(/^(tpl|title)_/.test(i)) x[i]=tenMoi(k,x[i]); }); return x; }
 const tkey=s=>'title_'+(DEF[cur].benches?s.bench:'');
 /* ---- hình học trên bàn (tọa độ logic 1000 × 600) ---- */
 function bbox(o){ const tp=T(o.t), r=o.rot%180!==0; const w=r?tp.h:tp.w, h=r?tp.w:tp.h; return {x0:o.x-w/2,y0:o.y-h/2,x1:o.x+w/2,y1:o.y+h/2}; }
@@ -71,11 +76,11 @@ function act(o,a,l){ const s=S(); if(!DEF[cur].act||!o) return; const ev={k:'act
 /* đổi thông số của thiết bị: ghi nhật kí; heavy=false (thanh trượt) thì chỉ tính lại, lớp trên tự vẽ và hẹn lưu */
 function setProp(o,pr,v,vs){ const s=S(); o.p[pr.k]=v; const ev={k:'prop',id:o.id,t:o.t,key:pr.k,l:pr.l,v:v,vs:vs}; PRE(s,ev); FL(s,ev); }
 function note(m,cls){ const s=S(); s.log.unshift({m:m,t:s.time,cls:cls||''}); if(s.log.length>60) s.log.pop(); }
-function change(noSave){ const s=S(); run('sim',s); emit('change',!!noSave); if(!noSave) save(); }
+function change(noSave){ const s=S(); run('fix',s); run('sim',s); emit('change',!!noSave); if(!noSave) save(); }
 function save(){ const s=S(); store.set(SK+cur,{bench:s.bench,items:s.items,wires:s.wires,x:s.x}); }
 /* ---- chọn môn, bàn, mẫu, bài đã lưu ---- */
 /* bài đã lưu có thể chứa thiết bị mà môn không còn (hoặc phần đó đang lỗi): bỏ đi để không làm hỏng cả bàn */
-function known(k,s){ const TT=DEF[k].T||{}; s.items=s.items.filter(o=>o&&TT[o.t]); return s; }
+function known(k,s){ doiTen(k,s.x); const TT=DEF[k].T||{}; s.items=s.items.filter(o=>o&&TT[o.t]); if(DEF[k].fix) try{ DEF[k].fix(s); }catch(e){} return s; } /* D.fix(s): đưa thông số của bài đã lưu về khoảng hiện nay */
 /* đặt môn đang dùng; lần đầu nạp trạng thái đã lưu hoặc mẫu đầu tiên; trả về bàn hợp lệ của môn */
 function select(k){ cur=k; HALT=false; if(!ST[k]){ ST[k]=fresh(k); const sv=store.get(SK+k,null);
     try{ if(sv&&Array.isArray(sv.items)){ Object.assign(ST[k],{bench:sv.bench||ST[k].bench,items:sv.items,wires:sv.wires||[],x:sv.x||{}}); } else { const t0=(DEF[k].templates||[]).find(t=>keep({k:'tpl',n:t[0]})); if(t0){ if(t0[2]) ST[k].bench=t0[2]; t0[1](ST[k]); ST[k].x['title_'+(t0[2]||'')]=t0[0]; } } known(k,ST[k]); if(DEF[k].init) DEF[k].init(ST[k]); }
@@ -89,9 +94,18 @@ function applyTpl(i){ const tpl=DEF[cur].templates[+i]; let s; HALT=false;
   delete s.x[finKey(s)]; FAULT[cur]={}; try{ tpl[1](s); }catch(e){ fault(cur,'mẫu “'+tpl[0]+'”',e); } s.x['title_'+(tpl[2]||'')]=tpl[0]; s.x['tpl_'+(tpl[2]||'')]=tpl[0]; run('init',s); return tpl; }
 function clearBench(){ HALT=false; const s=S(); s.items=s.items.filter(o=>o.bench!==s.bench); s.wires=s.wires.filter(w=>w.bench!==s.bench); s.sel=null; s.log=[]; if(DEF[cur].clearBench) run('clearBench',s,s.bench); else s.x={}; delete s.x[tkey(s)]; delete s.x[finKey(s)]; FAULT[cur]={}; run('init',s); change(); }
 const savedList=()=>store.get(SAVED,[]);
-function saveAs(nm){ const s=S(), all=savedList(); all.unshift({n:nm,subj:cur,at:Date.now(),d:{bench:s.bench,items:s.items,wires:s.wires,x:s.x}}); store.set(SAVED,all.slice(0,40)); s.x[tkey(s)]=nm; }
+/* tối đa MAXS bài cho mọi môn. Đủ chỗ mới lưu, không tự bỏ bài cũ: trả về 'day' (đã đủ bài) hoặc 'loi' (trình duyệt không ghi được), lưu được thì true. de: số thứ tự bài bị ghi đè */
+/* D.giuBan (STEM): bài đã lưu chỉ gồm bàn của nhóm đó; mở ra thì giữ bàn của các nhóm còn lại. xBan: các khóa '<tên>_<bàn>' của s.x thuộc bàn b (dung=true) hoặc thuộc phần còn lại */
+function xBan(k,x,b,dung){ const O={}; Object.keys(x||{}).forEach(i=>{ const cua=(DEF[k].benches.find(a=>i.endsWith('_'+a[0]))||[b])[0]; if((cua===b)===dung) O[i]=x[i]; }); return O; }
+const MAXS=40, ghiS=all=>{ store.set(SAVED,all); return JSON.stringify(savedList())===JSON.stringify(all); };
+function saveAs(nm,de){ const s=S(), all=savedList(); if(de!=null) all.splice(de,1); if(all.length>=MAXS) return 'day';
+  const rieng=DEF[cur].giuBan, B=o=>!rieng||o.bench===s.bench; all.unshift({n:nm,subj:cur,at:Date.now(),d:{bench:s.bench,items:s.items.filter(B),wires:s.wires.filter(B),x:rieng?xBan(cur,s.x,s.bench,true):s.x}}); if(!ghiS(all)) return 'loi'; s.x[tkey(s)]=nm; return true; }
+function delSaved(i){ const all=savedList(); if(!all[+i]) return false; all.splice(+i,1); return ghiS(all); }
+function renSaved(i,nm){ const all=savedList(); if(!all[+i]) return false; all[+i].n=nm; return ghiS(all); }
 /* mở bài đã lưu thứ i (dựng trạng thái của môn trong bài); trả về bài, lớp trên gọi select(môn) để hiện */
-function loadSaved(i){ const it=savedList()[+i]; if(!it) return null; const s=fresh(it.subj); Object.assign(s,JSON.parse(JSON.stringify(it.d))); known(it.subj,s); ST[it.subj]=s; s.x['title_'+(DEF[it.subj].benches?s.bench:'')]=it.n; run('init',s); return it; }
+function loadSaved(i){ const it=savedList()[+i]; if(!it) return null; const s=fresh(it.subj); Object.assign(s,JSON.parse(JSON.stringify(it.d))); known(it.subj,s);
+  if(DEF[it.subj].giuBan){ if(cur!==it.subj) select(it.subj); const c=ST[it.subj], b=s.bench, K=o=>o.bench!==b, G=o=>o.bench===b; s.items=c.items.filter(K).concat(s.items.filter(G)); s.wires=c.wires.filter(K).concat(s.wires.filter(G)); s.x=Object.assign(xBan(it.subj,c.x,b,false),xBan(it.subj,s.x,b,true)); }
+  ST[it.subj]=s; s.x['title_'+(DEF[it.subj].benches?s.bench:'')]=tenMoi(it.subj,it.n); run('init',s); return it; }
 const title=()=>{ const s=S(); return s?s.x[tkey(s)]||null:null; };
 /* ---- thư viện bài: mẫu lắp trên bàn + mô phỏng hoàn chỉnh (module mophong) ---- */
 const SIMB={pend:'song',proj:'co',titr:'td',bal:'pu',mend:'dt',pop:'st',prob:'xs',pi:'xs'};
@@ -110,10 +124,10 @@ function addRaw(s,t,x,y,p){ const tp=DEF[s.subj].T[t]; const o={id:uid(),t:t,x:x
 function wireRaw(s,a,ka,b,kb){ s.wires.push({id:uid(),a:[a.id,ka],b:[b.id,kb],bench:s.bench}); }
 return { LW:LW, LH:LH, on:on, reg:(k,d)=>{ DEF[k]=d; }, def:k=>DEF[k], get cur(){ return cur; }, S:S, get ST(){ return ST; }, T:T, tkey:tkey, title:title,
   mp:m=>{ MPS=m||null; }, isMP:isMP, keep:keep, yc:(k,m)=>{ YC[k]=Object.assign(YC[k]||{},m); }, ycOf:(k,t)=>(YC[k]||{})[t]||null,
-  isDone:isDone, canFinish:canFinish, finKey:finKey, setDone:setDone, locked:locked, FL:FL, PRE:PRE, run:run, fault:fault,
+  tenMoi:tenMoi, tenGoc:n=>TEN_GOC[n]||n, isDone:isDone, canFinish:canFinish, finKey:finKey, setDone:setDone, locked:locked, FL:FL, PRE:PRE, run:run, fault:fault,
   bbox:bbox, itemAt:itemAt, terms:terms, termAt:termAt, byId:byId, wirePts:wirePts, wireCol:wireCol, wireAt:wireAt,
   addItem:addItem, drop:drop, connect:connect, move:move, rotate:rotate, del:del, act:act, setProp:setProp, note:note, change:change, save:save,
-  select:select, setBench:setBench, applyTpl:applyTpl, clearBench:clearBench, savedList:savedList, saveAs:saveAs, loadSaved:loadSaved,
+  select:select, setBench:setBench, applyTpl:applyTpl, clearBench:clearBench, savedList:savedList, saveAs:saveAs, delSaved:delSaved, renSaved:renSaved, MAXS:MAXS, loadSaved:loadSaved,
   libEntries:libEntries, benchList:benchList, subjects:subjects, tick:tick, halt:halt, get halted(){ return HALT; }, addRaw:addRaw, wireRaw:wireRaw };
 })();
 window.LabCore=LabCore;

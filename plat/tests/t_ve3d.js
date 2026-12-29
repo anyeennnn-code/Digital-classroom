@@ -5,7 +5,7 @@
 // Ghi lại mốc hình của khối có sẵn (chỉ khi cố ý đổi hình):   node tests/t_ve3d.js --ghi
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), http = require('http');
-const D = path.resolve('dist'), FX = path.resolve('tests/fixtures/ve3d-svg');
+const D = path.resolve('dist'), FX = path.resolve('tests/fixtures/ve3d-svg' + (process.env.MOI ? '-moi' : '')); // giao diện mới (node -r ./tests/_moi.js): cỡ khối, chỗ đặt tên điểm khác nên có bộ mốc riêng
 const GHI = process.argv.includes('--ghi');
 const KINDS = ['box', 'cube', 'pyr', 'pyr3', 'pyrSA4', 'pyrSA3', 'prism', 'prism6', 'tet', 'oct', 'frustum', 'cone', 'cyl', 'sph', 'free'];
 const VIEWS = ['std', 'top', 'front', 'side'];

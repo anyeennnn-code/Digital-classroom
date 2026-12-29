@@ -54,8 +54,11 @@ const paste = (page, sel, text) => page.evaluate(([sel, text]) => { const el = d
   // Câu đúng – sai
   await page.click('.de-oc[data-f="opt:3"]'); await page.keyboard.press('End'); await page.keyboard.press('Enter');
   await page.keyboard.type('Câu 2. Xét tính đúng sai'); await page.keyboard.press('Enter'); await page.keyboard.type('a) Ý một'); await page.waitForTimeout(150);
+  // Từ phiên bản 130 (lỗi L18): “a) ” đơn lẻ giữ là đoạn văn (câu tự luận cũng có ý a, b); gõ đủ bốn ý a) – d) thì cả bốn thành câu Đúng – Sai.
+  check('L18 mới gõ “a) ” thì câu chưa đổi thành Đúng – Sai', (await state(page))[1].qt === 'essay');
+  for (const x of ['b) Ý hai', 'c) Ý ba', 'd) Ý bốn']) { await page.keyboard.press('Enter'); await page.keyboard.type(x); } await page.waitForTimeout(150);
   s = await state(page);
-  check('F-A1 câu thứ hai đánh số 2, “a) ” thành câu Đúng – Sai', s[1] && s[1].qt === 'tf' && s[1].o[0] === 'Ý một' && (await page.$$eval('.de-q .de-lbl', x => x.map(e => e.textContent.trim()))).join() === 'Câu 1.,Câu 2.', JSON.stringify(s[1]));
+  check('F-A1 câu thứ hai đánh số 2, đủ “a) – d) ” thành câu Đúng – Sai', s[1] && s[1].qt === 'tf' && s[1].o.join('|') === 'Ý một|Ý hai|Ý ba|Ý bốn' && (await page.$$eval('.de-q .de-lbl', x => x.map(e => e.textContent.trim()))).join() === 'Câu 1.,Câu 2.', JSON.stringify(s[1]));
   await page.click('.de-q[data-qt="tf"] [data-tf="0"]'); await page.click('.de-q[data-qt="tf"] [data-tf="1"]'); await page.click('.de-q[data-qt="tf"] [data-tf="1"]');
   s = await state(page);
   check('F-A3 nút Đ/S ba trạng thái (chưa chọn → Đúng → Sai)', s[1].c[0] === true && s[1].c[1] === false && s[1].c[2] === null, JSON.stringify(s[1].c));
@@ -101,8 +104,11 @@ const paste = (page, sel, text) => page.evaluate(([sel, text]) => { const el = d
   check('F-A6 gõ rồi tải lại trang ngay (chưa tới lúc tự lưu) vẫn giữ chữ vừa gõ', /^Vừa gõ /.test(fast.s), JSON.stringify(fast));
   await page.waitForTimeout(1800);
   // Đề của tôi
-  await page.click('#deNew'); await page.waitForTimeout(200); await page.evaluate(() => DE.saveNow()); await page.waitForTimeout(300);
-  await page.click('#deMine'); await page.waitForFunction(() => document.querySelectorAll('#deSide .de-mine li').length >= 2, null, { timeout: 5000 }).catch(() => {});
+  // giao diện mới (MOI=1): bốn nút tệp nằm trong danh sách Tệp đề, ô chọn có nút kiểu mới thay ô gốc
+  const tep = async (q) => { if (process.env.MOI) await page.click('.de-teb'); return page.click(q); };
+  const chon = (q, v) => process.env.MOI ? page.$eval(q, (e, x) => { e.value = x; e.dispatchEvent(new Event('change', { bubbles: true })); }, v) : page.selectOption(q, v);
+  await tep('#deNew'); await page.waitForTimeout(200); await page.evaluate(() => DE.saveNow()); await page.waitForTimeout(300);
+  await tep('#deMine'); await page.waitForFunction(() => document.querySelectorAll('#deSide .de-mine li').length >= 2, null, { timeout: 5000 }).catch(() => {});
   check('F-A6 Đề của tôi có cả hai đề', (await page.$$('#deSide .de-mine li')).length >= 2);
   await page.click(`#deSide li[data-id="${id1}"] [data-m="dup"]`); await page.waitForTimeout(300);
   check('F-A6 Nhân bản đề', (await page.$$('#deSide .de-mine li')).length >= 3 && /bản sao/.test(await page.textContent('#deSide')));
@@ -111,12 +117,12 @@ const paste = (page, sel, text) => page.evaluate(([sel, text]) => { const el = d
   const dupId = await page.$eval('#deSide .de-mine li:not(.cur)', x => [...document.querySelectorAll('#deSide .de-mine li')].find(l => /bản sao/.test(l.textContent)).dataset.id);
   await page.click(`#deSide li[data-id="${dupId}"] [data-m="del"]`); await page.click(`#deSide li[data-id="${dupId}"] [data-m="del"]`); await page.waitForTimeout(300);
   check('F-A6 Xóa đề (bấm hai lần)', !(await page.$(`#deSide li[data-id="${dupId}"]`)));
-  await page.click('#deMine');
+  await tep('#deMine');
   // Lưu tệp .phsde rồi mở lại
-  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }).catch(() => null), page.click('#deSaveF')]);
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }).catch(() => null), tep('#deSaveF')]);
   let phsde = null; if (dl) { const p = await dl.path(); phsde = JSON.parse(fs.readFileSync(p, 'utf8')); }
   check('F-A6 Lưu tệp .phsde', !!dl && /\.phsde$/.test(dl.suggestedFilename()) && phsde && phsde.blocks.length > 0, dl ? dl.suggestedFilename() : 'không tải');
-  await page.click('#deNew'); await page.waitForTimeout(100);
+  await tep('#deNew'); await page.waitForTimeout(100);
   if (dl) { await page.setInputFiles('#deFile', await dl.path()); await page.waitForTimeout(400); }
   check('F-A6 Mở tệp .phsde', await page.evaluate(() => DE.doc().title === 'Đề thử nghiệm gõ' && DE.doc().blocks.filter(b => b.kind === 'question').length === 3));
   // Hoàn tác 200 bước, gõ liền được gộp
@@ -138,19 +144,19 @@ const paste = (page, sel, text) => page.evaluate(([sel, text]) => { const el = d
   check('F-A1 “như câu trên” giữa câu không tách câu mới', qs.some(q => /như câu trên/.test(q.stem)));
   check('F-A3 dán: đáp án trắc nghiệm, Đ/S, trả lời ngắn đã điền', qs.filter(q => q.qt === 'mc').every(q => q.c.filter(c => c === true).length === 1) && qs.filter(q => q.qt === 'tf').every(q => q.c.every(c => c !== null)) && qs.filter(q => q.qt === 'sa').every(q => q.a));
   check('Đề mẫu hợp lệ (bất biến)', await page.evaluate(() => DE.validate(DE.doc()).length === 0));
-  await page.click('#deNum'); await page.selectOption('#deNum', 'all'); await page.waitForTimeout(200);
+  await chon('#deNum', 'all'); await page.waitForTimeout(200);
   check('Đánh số liên tục: câu cuối là Câu 22.', await page.evaluate(() => { const l = [...document.querySelectorAll('.de-q .de-lbl')]; return l[l.length - 1].textContent.trim() === 'Câu 22.'; }));
-  await page.selectOption('#deNum', 'part'); await page.waitForTimeout(200);
+  await chon('#deNum', 'part'); await page.waitForTimeout(200);
   // trang
   const pg = await page.evaluate(() => { const ps = [...document.querySelectorAll('#dePages .de-page')]; return { n: ps.length, num: ps.map(p => (p.querySelector('.de-foot') || {}).textContent || ''), split: ps.some(p => { const b = p.querySelector('.de-body'); return [...b.querySelectorAll(':scope > .de-q')].some(q => q.getBoundingClientRect().bottom > b.getBoundingClientRect().bottom + 1 && !q.classList.contains('tall')); }) }; });
   check('F-A5 đề dài chia nhiều trang A4, có số trang', pg.n >= 2 && pg.num.every((t, i) => t.includes(String(i + 1))), JSON.stringify(pg));
   check('F-A5 không câu nào tràn khỏi trang (câu, phương án đi cùng nhau)', !pg.split);
-  await page.selectOption('#deFont', '13'); await page.waitForTimeout(300);
+  await chon('#deFont', '13'); await page.waitForTimeout(300);
   const n13 = await page.$$eval('#dePages .de-page', x => x.length);
-  await page.selectOption('#deFont', '11'); await page.waitForTimeout(300);
+  await chon('#deFont', '11'); await page.waitForTimeout(300);
   const n11 = await page.$$eval('#dePages .de-page', x => x.length);
   check('F-A5 cỡ chữ 11/13 pt đổi số trang theo', n13 >= n11 && n13 > 0, `${n11} / ${n13}`);
-  await page.selectOption('#deFont', '12'); await page.waitForTimeout(300);
+  await chon('#deFont', '12'); await page.waitForTimeout(300);
   // tiêu đề trang sửa được
   await page.click('.de-f[data-f="h:left"]'); await page.keyboard.press('End'); await page.keyboard.type(' ABC'); await page.waitForTimeout(100);
   check('F-A5 phần đầu đề sửa được', await page.evaluate(() => DE.doc().header.left.join(' ').includes('ABC')));
@@ -204,6 +210,8 @@ const paste = (page, sel, text) => page.evaluate(([sel, text]) => { const el = d
 
   // ===== 3. Không mạng: công thức hiện dạng chữ =====
   ({ ctx, page, errs } = await openPage(b, 'index.html', {}));
+  // Từ phiên bản 130 bộ vẽ công thức nằm ngay trên máy chủ của trang (thư mục mathjax/) nên phải chặn cả bản này mới là “không tải được”.
+  await page.route('**/mathjax/**', (r) => r.abort());
   await page.evaluate(() => { DE.newDoc(); DE.open(Object.assign(DE.doc(), { blocks: [DE_LOGIC.question('essay', DE_LOGIC.parseInline('Tính $\\sqrt{2}$'))] })); }); await page.waitForTimeout(1500);
   check('F-A4 không mạng: công thức hiện dạng LaTeX, không lỗi', await page.evaluate(() => { const m = document.querySelector('#dePages .m'); return !!m && /sqrt/.test(m.textContent) && !m.classList.contains('m-err'); }) && errs.length === 0, errs.join(' | '));
   await ctx.close();
@@ -219,8 +227,12 @@ const paste = (page, sel, text) => page.evaluate(([sel, text]) => { const el = d
   await page.screenshot({ path: path.join(DIST, '_soande_dark_en.png') });
   await ctx.close();
   ({ ctx, page, errs } = await openPage(b, 'index.html', { viewport: { width: 400, height: 800 } }));
+  // Từ phiên bản 130 (lỗi L23) màn hẹp mở ở chế độ Dòng chảy: chữ 16 px, không thu nhỏ; nút Xem trang A4 đưa về trang thu nhỏ như trước.
+  const dc = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, z: +document.querySelector('#dePages').style.zoom || 1 }));
+  check('400 px: mở ở chế độ Dòng chảy, không cuộn ngang, không thu nhỏ chữ', dc.sw <= dc.cw + 1 && dc.z === 1, JSON.stringify(dc));
+  await page.evaluate(() => document.querySelector('#deFlow').click()); await page.waitForTimeout(200);
   const mob = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, z: +document.querySelector('#dePages').style.zoom || 1 }));
-  check('400 px: không cuộn ngang, trang thu nhỏ vừa khung', mob.sw <= mob.cw + 1 && mob.z < 1, JSON.stringify(mob));
+  check('400 px, xem trang A4: không cuộn ngang, trang thu nhỏ vừa khung', mob.sw <= mob.cw + 1 && mob.z < 1, JSON.stringify(mob));
   await page.screenshot({ path: path.join(DIST, '_soande_400.png') });
   check('Không lỗi JS (tối, English, 400 px)', errs.length === 0, errs.join(' | '));
   await ctx.close();

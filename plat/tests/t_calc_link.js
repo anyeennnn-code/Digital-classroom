@@ -151,7 +151,7 @@ const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split
 
   // ===== khung bên cạnh NoteMath =====
   p = await open(); await p.evaluate(() => { location.hash = 'notemath'; }); await p.waitForTimeout(1500);
-  await p.click('[data-id="formula.dock-calc"]'); f = await ready(p);
+  await p.click((process.env.MOI ? '#v-notemath [data-nut="dock-calc"]' : '[data-id="formula.dock-calc"]')); f = await ready(p);
   await f.evaluate(() => { const en = engine; en.setCalcMode('table'); en.inputDigit('2'); en.inputXVariable(); en.equals(); en.equals(); en.equals(); en.equals(); });
   await p.click('#emuSend'); await p.waitForTimeout(2500);
   const nt = await tpFrame(p, '#nmTpFrame');

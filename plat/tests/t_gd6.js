@@ -56,7 +56,7 @@ const IDS = ['ly.co.nem-xien', 'ly.song.con-lac-don', 'hoa.ts.can-bang-no2', 'to
     document.querySelector('#mpSweep').click(); await w(300); out.rows = document.querySelectorAll('#mpZ5 table tbody tr').length;
     out.stamp = document.querySelector('.mp2-stamp')?.textContent; document.querySelector('#mpZ3 .seg button:last-child')?.click(); await w(50); out.stamp2 = document.querySelector('.mp2-stamp')?.textContent;
     document.querySelector('#mp2Scr [data-k=exp]').click(); await w(100); out.exp = { z6: getComputedStyle(document.querySelector('#mpZ6')).display, second: document.querySelector('.mp2').dataset.second, card: document.querySelector('#mpZ6').textContent };
-    document.querySelector('#mp2Scr [data-k=app]').click(); await w(100); out.app = { q: document.querySelector('#mpZ1').textContent, tbl: document.querySelectorAll('#mpZ5 table tbody tr').length, opts: document.querySelectorAll('#mpZ7 input[name=mpApp]').length };
+    document.querySelector('#mp2Scr [data-k=app]')?.click(); await w(100); out.app = { q: document.querySelector('#mpZ1').textContent, tbl: document.querySelectorAll('#mpZ5 table tbody tr').length, opts: document.querySelectorAll('#mpZ7 input[name=mpApp]').length };
     const a = document.querySelector('#mpZ7 input[name=mpApp][value=a]'); a.click(); a.dispatchEvent(new Event('change')); await w(50); out.appOk = /Dự đoán đúng/.test(document.querySelector('#mpZ7').textContent) || /msg good/.test(document.querySelector('#mpZ7').innerHTML);
     return out; });
   check('Ném xiên: Chạy làm thời gian tăng; ghi trạng thái; quét góc 15° – 75° thêm ≥ 5 dòng', r.t0 !== r.t1 && r.rows >= 6, JSON.stringify(r));
@@ -80,7 +80,7 @@ const IDS = ['ly.co.nem-xien', 'ly.song.con-lac-don', 'hoa.ts.can-bang-no2', 'to
   // Lưu cấu hình, mở lại
   await go(p, IDS[0]);
   r = await p.evaluate(async () => { const w = (t) => new Promise((o) => setTimeout(o, t)); const a = document.querySelector('#mpZ4 input[data-k=a]'); a.value = 30; a.dispatchEvent(new Event('input')); a.dispatchEvent(new Event('change')); await w(50);
-    document.querySelector('#mp2Save').click(); await w(80); const L = store.get('mophong.saved', []);
+    document.querySelector('#mp2Save').click(); document.querySelector('.mp-dlg .pri').click(); await w(80); const L = store.get('mophong.saved', []);
     MOPHONG.openItem(MOPHONG.items.find((x) => x.id === 'hoa.ts.can-bang-no2')); await w(150); document.querySelector('#mpSubj [data-k=ly]').click(); await w(150);
     const btn = document.querySelector('#v-mo-phong [data-lk=saved][data-v2="1"]');
     btn && btn.click(); await w(200); return { n: L.length, v2: L[0]?.v2, cfg: L[0]?.cfg, found: !!btn, title: document.querySelector('#mp2Title')?.textContent, a: document.querySelector('#mpZ4 input[data-k=a]')?.value }; });

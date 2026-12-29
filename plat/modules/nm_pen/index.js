@@ -26,6 +26,7 @@ const EN = {
   'Bấm lại cây bút đang chọn để đổi loại, màu, độ dày; cây bút nhớ mãi': 'Each pen remembers its type, colour and width',
   'Bút nháp': 'Scratch pen', 'Nét nháp mờ, không lưu; đổi công cụ là tự mất': 'Faint scratch strokes, not saved; they disappear when you switch tools',
   'Giữ nét tới khi đổi công cụ': 'Keep until tool change', 'Mờ dần sau khi viết': 'Fade after writing', 'Màu laser': 'Laser colour', 'Theo màu bút': 'Pen colour', 'Độ chói': 'Glow',
+  'Laser đỏ': 'Red laser', 'Laser xanh lá': 'Green laser', 'Laser xanh dương': 'Blue laser',
   'Tẩy từng đoạn': 'Erase part', 'Đã tự kẻ thẳng': 'Straightened', 'Đã thành hình: {k}': 'Shape: {k}',
   'đường tròn': 'circle', 'elip': 'ellipse', 'tam giác': 'triangle', 'hình chữ nhật': 'rectangle', 'tứ giác': 'quadrilateral', 'đa giác': 'polygon',
 };
@@ -124,13 +125,14 @@ __exp.default = {
     });
 
     ctx.renderers.registerType('stroke', {
+      ownOpacity: true,
       draw: (g, o) => drawPoints(g, o.data.points, o.style, o.data.pressure),
       hitTest: (o, lp, r) => distToPolyline(o.data.points, lp.x, lp.y) <= r + o.style.width / 2,
     });
 
     // --- tiện ích dựng thanh tuỳ chọn ---
     const colorRow = (colors, cur, set, big = false) => colors.map((c) => h('button', {
-      class: 'dot' + (big ? ' big' : '') + (c === cur ? ' sel' : ''), type: 'button', style: `--c:${c}`, title: c,
+      class: 'dot' + (big ? ' big' : '') + (c === cur ? ' sel' : ''), type: 'button', style: `--c:${c}`, title: ui.colorName(c), 'aria-label': ui.colorName(c),
       onclick: () => { set(c); ctx.tools.refreshOptions(); },
     }));
     const sizeRow = (sizes, cur, set) => sizes.map((s) => h('button', {
@@ -198,16 +200,20 @@ __exp.default = {
     const cur = () => st.slots[st.slot];
     const saveSlots = () => ctx.settings.set('penSlots', st.slots.map((x) => ({ ...x })));
     const penStyle = () => ({ color: cur().color, width: cur().size, penType: cur().type });
+    /* hình cây bút (mũi bút tại gốc tọa độ, thân hướng lên) kèm nét viết mẫu */
+    const { PEN_ART } = __req('core/pointer'), { MOI } = __req('core/fonts');
+    const PEN_LINE = { ball: 1.6, felt: 3.4, fountain: 2.2, pencil: 1.5, brush: 3.8 };
+    const penArt = (type) => { const s = document.createElement('span'); s.className = 'pen-art'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = `<svg viewBox="0 0 48 40" width="48" height="40"><path d="M11 34.500c5-3.500 7 2.500 12 0s7-2 11-.5 6 .5 10-1" fill="none" stroke="var(--c)" stroke-width="${PEN_LINE[type] || 2}" stroke-linecap="round"${type === 'pencil' ? ' stroke-dasharray="1.6 1.1"' : ''}/><g transform="translate(11 34) rotate(42)" stroke-linejoin="round"><path d="M${({felt:5.4,fountain:4.8,pencil:4.4,brush:3.2})[type]||3.8} -11V-36" stroke="#3E5265" stroke-width="1.4"/><path d="M-${({felt:5.4,fountain:4.8,pencil:4.4,brush:3.2})[type]||3.8} -11V-36" stroke="#3E5265" stroke-width="1.4"/>${PEN_ART[type] || PEN_ART.ball}</g></svg>`; return s; };
     const TYPE_MARK = { ball: 'bi', felt: 'dạ', fountain: 'máy', pencil: 'chì', brush: 'lông' };
     ctx.tools.register({
-      id: 'pen', icon: '✒️', label: 'Bút', feature: 'pen', shortcut: 'P', cursor: 'crosshair',
+      id: 'pen', icon: '✒️', label: 'Bút', feature: 'pen', shortcut: 'P', cursor: 'crosshair', tip: () => ({ k: cur().type, c: cur().color }),
       ...freehand('pen', penStyle, 'pen'),
       renderOptions(el) {
         const slotBtns = st.slots.map((sl, k) => h('button', {
           class: 'pen-slot' + (k === st.slot ? ' sel' : ''), type: 'button', dataset: { slot: String(k) },
           title: `${t('Bút {n}', { n: k + 1 })}: ${t(PEN_TYPES.find((x) => x.value === sl.type)?.label || '')}`,
           style: `--c:${sl.color}`, onclick: () => { st.slot = k; ctx.tools.refreshOptions(); },
-        }, h('i'), h('small', { text: t(TYPE_MARK[sl.type] || '') })));
+        }, MOI ? penArt(sl.type) : h('i'), h('small', { text: t(TYPE_MARK[sl.type] || '') })));
         const set = (k, v) => { cur()[k] = v; saveSlots(); };
         el.append(...slotBtns, sep(),
           h('span', { class: 'opt-label', text: t('Loại bút') }),
@@ -227,10 +233,13 @@ __exp.default = {
     ctx.commands.register('setMode', (k) => { st.mode = k; ctx.settings.set('penMode', k); }, { feature: 'pen' });
     ctx.keys.register('p', () => ctx.tools.activate('pen'), { feature: 'pen', description: 'Bút' });
 
+    // Khôi phục mặc định ở Cài đặt: năm cây bút và chế độ viết cũng về ban đầu
+    ctx.bus.on('settings:changed', ({ key }) => { if (key !== '*') return; st.slots = DEFAULT_SLOTS.map((x) => ({ ...x })); st.slot = 0; st.mode = 'hand'; ctx.tools.refreshOptions(); });
+
     // ===== F2. Bút dạ quang =====
     const hlStyle = () => ({ color: st.hl, width: st.hlSize, opacity: 0.45, composite: 'multiply' });
     ctx.tools.register({
-      id: 'highlighter', icon: '🖍️', label: 'Bút dạ quang', feature: 'highlighter', shortcut: 'K',
+      id: 'highlighter', icon: '🖍️', label: 'Bút dạ quang', feature: 'highlighter', shortcut: 'K', tip: () => ({ c: st.hl }),
       ...freehand('highlighter', hlStyle, 'highlighter'),
       renderOptions(el) {
         el.append(h('span', { class: 'opt-label', text: t('Màu') }), ...colorRow(HL_COLORS, st.hl, (c) => { st.hl = c; }, true), sep(),
@@ -243,7 +252,7 @@ __exp.default = {
     const DASHES = { dash: [14, 9], dot: [2, 8], dashdot: [14, 7, 2, 7] };
     const dashStyle = () => ({ color: st.dashColor, width: st.dashSize, dash: DASHES[st.dashKind].map((v) => v * Math.max(1, st.dashSize / 3)) });
     ctx.tools.register({
-      id: 'dashed', icon: '┄', label: 'Nét đứt', feature: 'dashed', shortcut: 'D',
+      id: 'dashed', icon: '┄', label: 'Nét đứt', feature: 'dashed', shortcut: 'D', tip: () => ({ c: st.dashColor }),
       ...freehand('dashed', dashStyle, 'dashed'),
       renderOptions(el) {
         el.append(h('span', { class: 'opt-label', text: t('Kiểu nét') }),
@@ -265,12 +274,14 @@ __exp.default = {
       id: 'draft', icon: '✎', label: 'Bút nháp', feature: 'draft', cursor: 'crosshair',
       onDown(p) { draftPts = [p.x, p.y]; },
       onMove(p) { if (draftPts) { draftPts.push(p.x, p.y); ctx.canvas.invalidate(); } },
-      onUp() { if (draftPts && draftPts.length >= 4) drafts.push(draftPts); draftPts = null; ctx.canvas.invalidate(); },
+      onUp() { if (draftPts && draftPts.length >= 4) drafts.push(draftPts); draftPts = null; ctx.canvas.invalidate(); ctx.bus.emit('draft:changed', { n: drafts.length }); },
       onCancel() { draftPts = null; },
-      onDeactivate() { drafts.length = 0; draftPts = null; ctx.canvas.invalidate(); },
+      onDeactivate() { drafts.length = 0; draftPts = null; ctx.canvas.invalidate(); ctx.bus.emit('draft:changed', { n: 0 }); },
       drawOverlay(g) { for (const d of drafts) drawPoints(g, d, draftStyle()); if (draftPts) drawPoints(g, draftPts, draftStyle()); },
       renderOptions(el) { el.append(h('span', { class: 'opt-hint', text: t('Nét nháp mờ, không lưu; đổi công cụ là tự mất') })); },
     });
+    // Hoàn tác khi đang dùng Bút nháp: bỏ nét nháp cuối trước, hết nét nháp mới tới nét thật
+    ctx.commands.register('undoDraft', () => { if (!drafts.length) return false; drafts.pop(); ctx.canvas.invalidate(); ctx.bus.emit('draft:changed', { n: drafts.length }); return true; }, { feature: 'draft' });
     ctx.commands.register('draftCount', () => drafts.length, { feature: 'draft' });
 
     // ===== F4. Bút laser =====
@@ -319,7 +330,7 @@ __exp.default = {
           class: 'btn small' + (st.laserMode === k ? ' on' : ''), type: 'button', text: t(l), onclick: () => { st.laserMode = k; if (k === 'fade' && !animating && trail.length) { animating = true; requestAnimationFrame(animate); } ctx.tools.refreshOptions(); },
         })), sep(), h('span', { class: 'opt-label', text: t('Màu laser') }),
         h('button', { class: 'btn small' + (st.laserColor === 'pen' ? ' on' : ''), type: 'button', text: t('Theo màu bút'), onclick: () => { st.laserColor = 'pen'; ctx.tools.refreshOptions(); } }),
-        ...Object.keys(LASER_COLORS).map((k) => h('button', { class: 'dot' + (st.laserColor === k ? ' sel' : ''), type: 'button', style: `--c:rgb(${LASER_COLORS[k].join(',')})`, onclick: () => { st.laserColor = k; ctx.tools.refreshOptions(); } })), sep(),
+        ...Object.keys(LASER_COLORS).map((k) => h('button', { class: 'dot' + (st.laserColor === k ? ' sel' : ''), type: 'button', title: t({ red: 'Laser đỏ', green: 'Laser xanh lá', blue: 'Laser xanh dương' }[k]), 'aria-label': t({ red: 'Laser đỏ', green: 'Laser xanh lá', blue: 'Laser xanh dương' }[k]), style: `--c:rgb(${LASER_COLORS[k].join(',')})`, onclick: () => { st.laserColor = k; ctx.tools.refreshOptions(); } })), sep(),
         h('label', { class: 'opt-label' }, t('Độ chói'), h('input', { type: 'range', min: '0', max: '1', step: '0.05', value: String(st.laserGlow), oninput: (e) => { st.laserGlow = Number(e.target.value); ctx.canvas.invalidate(); } })), sep(),
         h('span', { class: 'opt-hint', text: t('Bút laser: chỉ trỏ, nét tự mờ và không lưu vào sổ') }));
       },
@@ -339,8 +350,9 @@ __exp.default = {
       const changes = [];
       for (const o of pg.objects) {
         if (o.type !== 'stroke' || o.x > x1 + r || o.y > y1 + r || o.x + o.w < x0 - r || o.y + o.h < y0 - r) continue;
-        const runs = eraseFromPolyline(absPoints(o), path, r + (o.style.width || 2) / 2);
-        if (runs) changes.push({ id: o.id, add: runs.map((pts) => objectFromPoints('stroke', pts, { ...o.style }, { kind: o.data.kind })) });
+        const pr = Array.isArray(o.data.pressure) && o.data.pressure.length * 2 === o.data.points.length ? o.data.pressure : null;
+        const runs = eraseFromPolyline(absPoints(o), path, r + (o.style.width || 2) / 2, pr);
+        if (runs) changes.push({ id: o.id, add: runs.map((x) => objectFromPoints('stroke', pr ? x.points : x, { ...o.style }, { kind: o.data.kind, ...(pr ? { pressure: x.pressure } : {}) })) });
       }
       if (!changes.length) return;
       store.commitDoc((d) => {

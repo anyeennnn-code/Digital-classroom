@@ -8,6 +8,7 @@
     "files": [
         "logic.js",
         "mau.js",
+        "phuc_hoi.js",
         "index.js",
         "dangky.js"
     ],
@@ -19,6 +20,7 @@
         "tests/t_notemath.mjs",
         "tests/t_notemath.js",
         "tests/t_notemath_gd4.js",
-        "tests/t_notemath_gd7.js"
+        "tests/t_notemath_gd7.js",
+        "tests/t_notemath_loi.js"
     ]
 }

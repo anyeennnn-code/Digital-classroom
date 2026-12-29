@@ -52,7 +52,7 @@ Mỗi dụng cụ được mô tả bằng các trường sau:
 - **Đồ thị:** đồng bộ với bảng. Học sinh tự chọn trục ngang, trục đứng (cả cột tính) và vùng khớp đường thẳng (từ lần … đến lần …). Kết quả khớp ghi y = a + b·x và r.
 - **Các nút khác:** Xóa lần đo cuối, Xóa bảng (bấm hai lần), **Sao chép bảng** (chữ cách nhau bằng tab, dán được vào Excel, Word, NoteMath).
   - Sau khi kết thúc bài, nút Sao chép bảng và ô chọn trục vẫn dùng được (vùng `data-keep`).
-- **Giả lập máy tính, ToánPad** (phiên bản 111, `docs/lien-ket/SPEC.md` F8): sổ thí nghiệm có nút “Mở trong ToánPad” (cờ `thinghiem_toanpad`) và “Xử lí trên máy tính CASIO” (cờ `thinghiem_casio`) khi có ít nhất 2 lần đo, trừ mức KHTN 6. Chỉ gửi số đo học sinh đã ghi theo trục đang chọn, không có đường lí thuyết.
+- **Giả lập máy tính, ToánPad** (phiên bản 111, `docs/lien-ket/SPEC.md` F8): sổ thí nghiệm có nút “Xem đồ thị” (cờ `thinghiem_toanpad`) và “Xử lí số liệu” (cờ `thinghiem_casio`) khi có ít nhất 2 lần đo, trừ mức KHTN 6. Chỉ gửi số đo học sinh đã ghi theo trục đang chọn, không có đường lí thuyết.
 - **Dữ liệu:** `s.x['nb_<khóa>'] = {rows, calc, ax, fit}`, lưu cùng trạng thái bàn.
 
 ## 3. Các bài đã áp dụng (đợt 1)

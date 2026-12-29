@@ -41,8 +41,12 @@ I18N.add({
 "Đeo kính bảo hộ": "Put on safety goggles",
 "Tháo kính bảo hộ": "Take off safety goggles",
 "Phương án của bạn (mỗi dòng một bước)": "Your plan (one step per line)",
-"Các bước chuẩn của bài hiện trong bảng kiểm của báo cáo. Các vi phạm an toàn vẫn được ghi lại.": "The standard steps appear in the report checklist. Safety violations are still recorded.",
-"Bài này chưa có các bước chuẩn. Nhật kí thao tác và vi phạm an toàn vẫn được ghi để đưa vào báo cáo.": "This experiment has no standard steps yet. The action log and safety violations are still recorded for the report.",
+"Chọn Làm theo hướng dẫn để xem lại các bước của bài. Các vi phạm an toàn vẫn được ghi lại.": "Choose Follow the guide to see the steps again. Safety violations are still recorded.",
+"Cách thực hiện": "What to do",
+"Lắp thêm thiết bị": "Add equipment",
+"Kết quả cần ghi nhận": "Results to record",
+"Dời": "Move",
+"Bài tự lắp không có sẵn các bước. Chọn Tự thiết kế phương án để viết các bước của bạn. Các vi phạm an toàn vẫn được ghi lại.": "Your own set-up has no ready-made steps. Choose Design your own to write your steps. Safety violations are still recorded.",
 "Đánh dấu đã làm bước này": "Mark this step as done",
 "Câu hỏi": "Question",
 "Kết quả của bạn": "Your result",
@@ -162,7 +166,7 @@ I18N.add({
 "Tải tệp kịch bản (.json)": "Download scenario (.json)",
 "Sau bước số": "After step",
 "Các lựa chọn (ngăn bằng dấu ;)": "Choices (separated by ;)",
-"Lựa chọn đúng (số thứ tự)": "Correct choice (number)",
+"Đáp án số": "Correct choice (number)",
 "Viết ít nhất một bước cho kịch bản.": "Write at least one step for the scenario.",
 "Đã lưu kịch bản": "Saved scenario",
 "Đã mở kịch bản": "Opened scenario",
@@ -195,3 +199,22 @@ I18N.add({
 });
 /* Phiên bản 111: sổ thí nghiệm sang Giả lập máy tính */
 I18N.add({'Hệ số b của y = a + bx là độ dốc của đồ thị {y} theo {x}. Đại lượng nào của thí nghiệm được suy ra từ b?':'The coefficient b of y = a + bx is the slope of the graph of {y} against {x}. Which quantity of the experiment can be found from b?'});
+/* giao diện mới: danh mục bài, khóa lắp ráp, kho thiết bị (danh_muc.js, kho.js) */
+if(window.KHO){
+I18N.add({'Thiết bị đã nối dây thì đứng yên.':'Wired equipment stays in place.','Bấm vào thiết bị để chỉnh thông số ở cột phải.':'Click a device to adjust it in the right column.','Chọn môn, chủ đề':'Choose subject, topic','Lắp và đo':'Build and measure','Về bàn thí nghiệm':'Back to the bench','Tự lắp thí nghiệm':'Build your own','Thí nghiệm tự lắp':'Your own experiment','Lắp thêm thiết bị':'Add equipment','Thoát':'Exit','Chọn môn':'Choose a subject','Chọn chủ đề':'Choose a topic','Chọn môn trước':'Choose a subject first','Hóa chất':'Chemicals','Không có hóa chất':'No chemicals','Không có thiết bị':'No equipment','Không tìm thấy. Hãy đổi từ khóa.':'Nothing found. Try another keyword.','Thiết bị trong bài':'Equipment in this lesson','Thông tin':'Info','Mục đích':'Purpose','Thông số kỹ thuật':'Specifications','Cách dùng':'How to use','Đặc điểm':'Description','An toàn':'Safety','Không có thông số điều chỉnh.':'No adjustable settings.','lựa chọn':'options','Quay lại':'Back','Đặt lên bàn':'Place on bench','Chọn trên bàn':'Select on bench','Cho vào dụng cụ':'Add to vessel','Làm lại từ đầu':'Restart','Về bài gốc':'Back to the lesson','Bấm lần nữa để xóa số liệu':'Click again to clear the data','Chọn bài thí nghiệm':'Choose an experiment','Ví dụ: chuẩn độ, thấu kính':'E.g. titration, lens','Chủ đề':'Topic','Tất cả chủ đề':'All topics','Bài đã lưu trên máy này':'Saved on this device','Quy trình':'Procedure','Kéo để xoay hình':'Drag to rotate',
+'Chọn xong thì kho thiết bị mở ở cột trái.':'The equipment store then opens in the left column.','Đổi chủ đề thì bàn của chủ đề cũ vẫn được giữ trong lần tự lắp này.':'If you change the topic, the bench of the previous topic is kept during this session.','Bàn thí nghiệm đang trống':'The bench is empty','Chọn môn và chủ đề ở phía trên để lấy thiết bị.':'Choose a subject and topic above to get equipment.','Chọn môn và chủ đề ở phía trên để mở kho thiết bị.':'Choose a subject and topic above to open the equipment store.','Tìm hóa chất…':'Search chemicals…',
+'Bài dựng sẵn chỉ đo và chỉnh thông số. Bấm “Lắp thêm thiết bị” nếu muốn thay đổi bộ thí nghiệm.':'In a ready-made lesson you can only measure and adjust settings. Click “Add equipment” to change the setup.','Đã mở phần lắp ráp: thêm, xóa thiết bị và nối dây được. Số liệu đã ghi vẫn giữ.':'Assembly is unlocked: you can add or remove equipment and wire it. Recorded data are kept.','Bài dựng sẵn':'Ready-made lesson','Đang lắp thêm':'Adding equipment'});
+I18N.addP([[/^Thí nghiệm ảo · (\d+) bài$/,'Virtual lab · $1 experiments']]);
+}
+
+I18N.add({'Theo danh mục thiết bị':'In the official equipment list','Khoảng chỉnh trong mô phỏng':'Adjustable in the simulation'});
+I18N.add({'Đáp án số':'Answer no.'});
+I18N.add({'Xem mặt sau: thông tin':'See the back: information'});
+/* chữ vẽ trên bàn và trục đồ thị (giao diện mới, đợt 7) */
+if(window.GD&&GD.on){
+I18N.add({'t (phút)':'t (min)','t (giờ)':'t (h)','Nhiệt độ (°C)':'Temperature (°C)','Ánh sáng (lux)':'Light (lux)','Hiệu điện thế (V)':'Voltage (V)','Cường độ dòng điện (A)':'Current (A)','Âm thanh (dB)':'Sound (dB)','Độ dẫn điện (µS/cm)':'Conductivity (µS/cm)','Nồng độ CO₂ (ppm)':'CO₂ concentration (ppm)','Nồng độ O₂ (%)':'O₂ concentration (%)','Khoảng cách, chuyển động (cm)':'Distance, motion (cm)','lệch khỏi vạch (cm)':'offset from the line (cm)',
+ 'V phần cất (mL)':'Distillate V (mL)','V khí (mL)':'Gas V (mL)','chưa lắc':'not shaken','đang lắc':'shaking','LiCl: đỏ tía':'LiCl: crimson','BaCl₂: lục vàng':'BaCl₂: yellow-green','H₂SO₄đ':'conc. H₂SO₄','Fe trong dầu':'Fe in oil',
+ 'vảy hành':'onion epidermis','niêm mạc':'cheek cells','Hạt sống':'Live seed','Hạt đã luộc':'Boiled seed','chưa ủ':'not incubated','quá dày (không đếm được)':'too many to count','Lá tươi':'Fresh leaf','Che băng giấy đen, để trong tối 2 ngày':'Covered with black paper, kept in the dark for 2 days','Hạt khô':'Dry seeds','Hạt nảy mầm':'Germinating seeds','thân':'stem','rễ':'root','Thể tích phổi (mL)':'Lung volume (mL)','Nghiền mẫu với nước muối':'Grind the sample with salt water','Thêm nước rửa bát, khuấy nhẹ 5 phút':'Add dish soap, stir gently for 5 min','Sẵn sàng':'Ready','Đối chứng':'Control','mặt dưới':'lower side','mặt trên':'upper side','nhịp/phút':'beats/min'});
+I18N.addP([[/^Kênh (\d)$/,'Channel $1'],[/^I lớn nhất ở (.+)$/,'I max at $1'],[/^Cổng (\d): (.+)$/,'Gate $1: $2'],[/^Âm: (.+)$/,'Sound: $1'],[/^(.+)\/ô$/,'$1/div'],[/^Đã hứng: (.+)$/,'Collected: $1'],[/^Ngày thứ (\d+)$/,'Day $1'],[/^(\d+) nhịp\/phút$/,'$1 beats/min'],[/^(\d+) khuẩn lạc$/,'$1 colonies'],[/^Chu kì (\d+)\/(\d+)$/,'Cycle $1/$2']]);
+}
+if(window.GD&&GD.on) I18N.add({'H₂SO₄ đ':'conc. H₂SO₄'});

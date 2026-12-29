@@ -70,7 +70,7 @@ function hitBody(I, p, edgeBand) {
 function handles(I) {
   const s = I.size;
   if (I.type === 'compass') { const leg = toPage(I, { x: s, y: 0 }); return { center: { x: I.x, y: I.y }, pencil: leg, hinge: toPage(I, { x: s / 2, y: -s * 0.9 }) }; }
-  const loc = { ruler: { x: s / 2 - 8 * MM, y: 0 }, setsquare: { x: s / 3 * 2 - 14 * MM, y: s * Math.tan(Math.PI / 6) / 3 - 5 * MM }, protractor: { x: 0, y: -s * 0.55 }, circle: { x: s + 4 * MM, y: 0 }, parabola: { x: 0, y: s * 0.18 } }[I.type];
+  const loc = { ruler: { x: s / 2 - 8 * MM, y: 3.6 * MM }, setsquare: { x: -s / 3 + 7 * MM, y: -s * Math.tan(Math.PI / 6) / 6 } /* tránh hàng số đo */, protractor: { x: 0, y: -s * 0.55 }, circle: { x: s + 4 * MM, y: 0 }, parabola: { x: 0, y: s * 0.18 } }[I.type];
   return { rotate: toPage(I, loc), ...(I.type === 'circle' ? { resize: toPage(I, { x: 0, y: s + 4 * MM }) } : {}) };
 }
 /** Góc (độ, 0–180) đọc trên thước đo độ cho điểm p. */

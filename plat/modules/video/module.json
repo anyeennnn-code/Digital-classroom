@@ -1,13 +1,14 @@
 {
     "id": "video",
-    "name": "Video, bài mẫu",
+    "name": "Video bài giảng",
     "order": 80,
-    "desc": "Bài giảng hình động tự chạy và thư viện video (thêm bằng liên kết hoặc tải tệp MP4/WebM, sửa, xóa); bản web đọc thư viện từ Supabase, chỉ xem (store.js).",
+    "desc": "Thư viện video bài giảng (thêm bằng liên kết hoặc tải tệp MP4/WebM, sửa, xóa); bản web đọc thư viện từ Supabase, chỉ xem (store.js).",
     "view": "video",
     "html": "view.html",
     "files": [
         "store.js",
         "video.js",
+        "bo_cuc.js",
         "en.js"
     ],
     "deps": [

@@ -29,9 +29,10 @@ function distToSeg(px, py, ax, ay, bx, by) {
 }
 
 /** Lấy lại điểm cách đều nhau `step` dọc theo nét. */
-function resample(p, step) {
-  if (p.length < 4) return p.slice();
-  const out = [p[0], p[1]];
+/** pr (tùy chọn): lực nhấn từng điểm; có thì trả về { points, pressure } nội suy theo vị trí. */
+function resample(p, step, pr = null) {
+  if (p.length < 4) return pr ? { points: p.slice(), pressure: pr.slice() } : p.slice();
+  const out = [p[0], p[1]], q = pr ? [pr[0]] : null;
   let carry = 0;
   for (let i = 2; i < p.length; i += 2) {
     let ax = p[i - 2], ay = p[i - 1];
@@ -41,13 +42,14 @@ function resample(p, step) {
       const t = (step - carry) / seg;
       ax += (bx - ax) * t; ay += (by - ay) * t;
       out.push(ax, ay);
+      if (q) { const L = dist(p[i - 2], p[i - 1], bx, by) || 1, u = Math.min(1, dist(p[i - 2], p[i - 1], ax, ay) / L), a = pr[i / 2 - 1] ?? 0.5, b = pr[i / 2] ?? a; q.push(a + (b - a) * u); }
       seg = dist(ax, ay, bx, by); carry = 0;
     }
     carry += seg;
   }
   const n = out.length;
-  if (out[n - 2] !== p[p.length - 2] || out[n - 1] !== p[p.length - 1]) out.push(p[p.length - 2], p[p.length - 1]);
-  return out;
+  if (out[n - 2] !== p[p.length - 2] || out[n - 1] !== p[p.length - 1]) { out.push(p[p.length - 2], p[p.length - 1]); if (q) q.push(pr[p.length / 2 - 1] ?? q[q.length - 1]); }
+  return q ? { points: out, pressure: q } : out;
 }
 
 /** Ramer–Douglas–Peucker: giữ các điểm góc. Trả về chỉ số điểm (theo cặp) được giữ. */
@@ -155,9 +157,10 @@ function recognizeShape(p0) {
 /**
  * Tẩy từng đoạn: bỏ mọi điểm của nét nằm trong vòng tẩy (bán kính r quanh từng điểm của đường tẩy).
  * Trả về các đoạn còn lại (mỗi đoạn là mảng điểm, ít nhất 2 điểm) — hoặc null nếu nét không bị chạm.
+ * Có pr (lực nhấn từng điểm) thì mỗi đoạn là { points, pressure }, độ đậm nhạt giữ nguyên.
  */
-function eraseFromPolyline(pts, path, r) {
-  const p = resample(pts, Math.max(1, r / 3));
+function eraseFromPolyline(pts, path, r, pr = null) {
+  const rs = resample(pts, Math.max(1, r / 3), pr), p = pr ? rs.points : rs, q = pr ? rs.pressure : null;
   const n = p.length / 2;
   const hit = new Uint8Array(n);
   let any = false;
@@ -168,11 +171,12 @@ function eraseFromPolyline(pts, path, r) {
   }
   if (!any) return null;
   const runs = [];
-  let cur = [];
+  let cur = [], cq = [];
+  const cut = () => { if (cur.length >= 4) runs.push(q ? { points: cur, pressure: cq } : cur); cur = []; cq = []; };
   for (let i = 0; i < n; i++) {
-    if (hit[i]) { if (cur.length >= 4) runs.push(cur); cur = []; } else cur.push(p[2 * i], p[2 * i + 1]);
+    if (hit[i]) cut(); else { cur.push(p[2 * i], p[2 * i + 1]); if (q) cq.push(q[i]); }
   }
-  if (cur.length >= 4) runs.push(cur);
+  cut();
   return runs;
 }
 

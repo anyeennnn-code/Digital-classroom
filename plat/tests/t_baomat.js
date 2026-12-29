@@ -2,7 +2,7 @@
 // 1. Hàm esc thoát đủ & < > " '.
 // 2. Công thức không tạo được liên kết / thuộc tính chạy mã: \href{javascript:…}, \class, \style, \cssId, \bbox[url(…)] ở Soạn đề và ô xem trước công thức NoteMath
 //    (gói html của TeX đã gỡ + bước gỡ liên kết, on…, url(…) sau khi vẽ); công thức thường vẫn vẽ đúng. Cần MathJax: có mạng (cdnjs) hoặc MATHJAX_FILE=<tex-svg-full.js của mathjax@3.2.2>.
-// 3. Tệp người khác gửi có mọi chuỗi bị thay bằng mã độc (đề .phsde, sổ .nmath, kịch bản .json, tệp phân tử): mở xong, tải lại trang – không mã nào chạy, không phần tử nguy hiểm.
+// 3. Tệp người khác gửi có mọi chuỗi bị thay bằng mã độc (đề .phsde, sổ .nmath, bài thí nghiệm đã lưu có kịch bản, tệp phân tử): mở xong, tải lại trang – không mã nào chạy, không phần tử nguy hiểm.
 // 4. Trang lạ (khác địa chỉ) nhúng index.html, toanpad.html: trang ẩn nội dung, chỉ hiện liên kết mở thẻ mới; trang chính nhúng ToánPad vẫn bình thường.
 // 5. ToánPad chỉ nhận lệnh từ trang đã nhúng nó: cửa sổ khác gửi lệnh thì bỏ qua.
 // Chạy trong thư mục plat sau khi dựng: node tests/t_baomat.js
@@ -95,16 +95,14 @@ const SCAN = () => { const hits = []; const walk = (doc, where) => { doc.querySe
   const de = mutate(doc); de.format = doc.format; const q1 = de.blocks.find((x) => x.kind === 'question'); if (q1 && Array.isArray(q1.stem)) q1.stem.push({ t: 'math', tex: TEX, display: false });
   fs.writeFileSync(path.join(tmp, 'de.phsde'), JSON.stringify(de)); await p.setInputFiles('#deFile', path.join(tmp, 'de.phsde')); await p.waitForTimeout(3000);
   await go('thi-nghiem'); await p.evaluate(() => { const b = document.querySelector('#bdSubj [data-k="hoa"]'); if (b) b.click(); }); await p.waitForTimeout(1200);
-  fs.writeFileSync(path.join(tmp, 'kb.json'), JSON.stringify({ app: 'phs-kich-ban-thi-nghiem', v: 1, subj: 'hoa', bench: 'td', n: PAY, tpl: PAY, allow: [PAY], ppe: true, hid: PAY, steps: [PAY, PAY], check: [PAY], gates: [{ after: 0, q: PAY, opts: [PAY, PAY], ok: 0 }], ans: { l: PAY, u: PAY, val: '1', tol: '2' } }));
-  const kbBtn = await p.$('button:has-text("Kịch bản")'); let kbOpen = false;
-  if (kbBtn) { await kbBtn.click(); await p.waitForTimeout(600); const inp = await p.$('.lks input[type=file][data-file]'); if (inp) { await inp.setInputFiles(path.join(tmp, 'kb.json')); kbOpen = true; await p.waitForTimeout(2000); } }
-  await p.evaluate(() => { const x = document.querySelector('.lrep-scrim [data-x]'); if (x) x.click(); });
+  /* nút Kịch bản đã bỏ (27/12/2026) nên không còn đường mở tệp .json; bài đã lưu trên máy vẫn có thể mang kịch bản cũ, khung Quy trình phải thoát mọi chuỗi của nó */
+  const kbOpen = await p.evaluate((PAY) => { const D = BENCH.def('hoa'); BENCH.loadTpl(D.templates.findIndex((t) => t[2] === 'td')); const s = BENCH.S(); s.x.kb_td = { app: 'phs-kich-ban-thi-nghiem', v: 1, subj: 'hoa', bench: 'td', n: PAY, tpl: PAY, allow: [], ppe: true, steps: [PAY, PAY], check: [PAY], gates: [{ after: 0, q: PAY, o: [PAY, PAY], a: 0 }], ans: { l: PAY, u: PAY, val: 1, tol: 2 } }; s.x.title_td = PAY; BENCH.change(); BENCH.save(); const f = document.getElementById('bdFlow'), b = f && f.querySelector('[data-lfs="0"]'); if (b) b.click(); return !!f && f.querySelectorAll('.lf-steps li').length === 2; }, PAY); await p.waitForTimeout(600);
   await go('phan-tu');
   fs.writeFileSync(path.join(tmp, 'a.phantu.json'), JSON.stringify({ v: 1, kind: 'phantu', name: PAY, lib: null, mol: { atoms: [['C', 0, 0, 0, 0], ['O', 1.2, 0, 0, 0]], bonds: [[0, 1, 2, 0]] } }));
   fs.writeFileSync(path.join(tmp, 'b.phantu.json'), JSON.stringify({ v: 1, kind: 'phantu', name: PAY, complex: { geom: PAY, center: PAY, ligands: [PAY] }, crystal: { type: PAY, n: 1 } }));
   await p.setInputFiles('#ptFile', path.join(tmp, 'a.phantu.json')); await p.waitForTimeout(1200); await p.setInputFiles('#ptFile', path.join(tmp, 'b.phantu.json')); await p.waitForTimeout(1200);
   let hits = await p.evaluate(SCAN), ran = await p.evaluate((n) => window.__xssRun.slice(n), before);
-  check('Mở tệp độc (sổ .nmath ' + nOpen + ' trang, đề .phsde, kịch bản .json' + (kbOpen ? '' : ' – không mở được') + ', 2 tệp phân tử): không mã nào chạy, không phần tử nguy hiểm', kbOpen && typeof nOpen === 'number' && !ran.length && !hits.length, JSON.stringify({ ran, hits }));
+  check('Mở tệp độc (sổ .nmath ' + nOpen + ' trang, đề .phsde, bài thí nghiệm đã lưu có kịch bản' + (kbOpen ? '' : ' – không mở được') + ', 2 tệp phân tử): không mã nào chạy, không phần tử nguy hiểm', kbOpen && typeof nOpen === 'number' && !ran.length && !hits.length, JSON.stringify({ ran, hits }));
   await p.reload(); await p.waitForTimeout(2500); hits = [];
   for (const v of ['notemath', 'soan-de', 'thi-nghiem', 'phan-tu', 'mo-phong', 'toan', 'video']) { await go(v); hits.push(...(await p.evaluate(SCAN)).map((h) => v + ': ' + h)); }
   ran = await p.evaluate(() => window.__xssRun.slice());

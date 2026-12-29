@@ -14,7 +14,7 @@ Cập nhật ngày 01/12/2026, sau phiên bản 110 (tắt Phiếu học tập),
 | D | 3.4 Dùng thử trên iPad, Safari, bút cảm ứng | Trung bình | Thấp với em | Cần giáo viên thử trên máy thật; em chỉ có Chromium |
 | E | 4.4 Đo hiệu năng Soạn đề với đề lớn | Trung bình | Cao | Sinh đề 50 câu, 20 hình, 200 công thức rồi đo |
 | F | 4.1 `build.ps1` chưa chạy thử | Thấp (giáo viên đang dựng bằng em) | Trung bình | Cần cài PowerShell trong máy dựng |
-| G | Quy trình bước chuẩn cho các bài Thí nghiệm ảo còn lại, luật an toàn Sinh học (`QUY-TRINH-AN-TOAN-BAO-CAO.md` mục 9) | Trung bình | Trung bình (nhiều bài, cần giáo viên duyệt nội dung) | Làm theo từng môn |
+| G | Luật an toàn Sinh học (`QUY-TRINH-AN-TOAN-BAO-CAO.md` mục 9); quy trình cho 131 bài đã viết ở phiên bản 138, đã sửa 21 lỗi theo bảng kiểm tra 27/12/2026 và trang “Góp ý thêm” | Trung bình | Trung bình | Sửa câu trong `quy_trinh.js` của từng môn |
 | H | Kết nối STEM với Giả lập, ToánPad (mục B của `KE-HOACH.md`) | Thấp – trung bình | Cao sau việc A | Đợt sau theo kế hoạch |
 | I | Bản vẽ kĩ thuật bánh răng, tấm pin, hộp giữ nhiệt | Thấp | Trung bình | Cần giáo viên chọn kích thước mô hình |
 | J | Đối chiếu số trang PDF: YCCĐ Boyle / Charles, bàn Phòng thực hành | Thấp | Cao khi có PDF | Cần tệp chương trình |
@@ -25,8 +25,30 @@ Cập nhật ngày 01/12/2026, sau phiên bản 110 (tắt Phiếu học tập),
 | O | 4.5, 4.6 Dự phòng đề nhiều ảnh, số mục kiểm thử ghi lệch | Thấp | Cao | Việc nhỏ |
 | P | T08 – kiểm thử hồi quy lỗ hổng PDF bằng mẫu được IT phê duyệt (`van-hanh/SPEC-PDFJS-GOPY.md`) | Trung bình | Cao khi có mẫu | Chờ IT gửi mẫu, môi trường cô lập |
 | Q | Góp ý: chưa tự gửi cảnh báo khi chạm 80 %, 100 % hạn mức (F13); lượt gọi thẳng Supabase không qua Firewall của Vercel (G4.3) | Thấp (sắp chuyển hosting công ty) | Trung bình | Bản trên hosting công ty ghi thẳng MySQL, không qua Supabase nên G4.3 hết; F13 chưa có |
+| S | Mô phỏng: 59 mục chưa có tình huống Vận dụng (nút 3 đang ẩn) | Trung bình | Cao (nội dung cần duyệt) | An Yênnn sẽ chỉnh sau (27/12/2026), chưa làm; `docs/mo-phong/TIEN-DO.md`, mục Phiên bản 136 |
+| R | Giao diện mới cho toàn hệ thống (`docs/giao-dien/SPEC-GIAO-DIEN-MOI.md`, An Yênnn chốt bản mẫu 24/12/2026; mã bản mẫu ở `docs/giao-dien/ban-chot/`) | Cao | Cao (7 đợt) | 25/12/2026: đã chốt giao diện Trang chủ và mọi phân hệ; đã quyết định M1 – M14; chỉ còn chờ lệnh bắt đầu đợt 1. Tiến độ từng việc: `docs/giao-dien/ROADMAP.md` |
+| S | Thí nghiệm STEM theo phương án mới: đợt 2, kiến thức – yêu cầu cần đạt – mở rộng, cách chấm, tiếng Anh đã phát hành ngày 29/12/2026, phiên bản 142 (`docs/stem/ROADMAP.md`); đợt 3 (Tự lắp, `docs/stem/SPEC-TU-LAP.md`) đã phát hành ngày 29/12/2026, phiên bản 146; L24 đã xong ở phiên bản 145 | Cao | Cao |
 
 Không còn cần làm vì đã tắt Phiếu học tập (phiên bản 110): 3.3 (phát đề cho lớp thật), 4.3 (đáp án trong dữ liệu phiếu), nộp bài qua `submissions` (`QUY-TRINH-AN-TOAN-BAO-CAO.md` mục 9).
+
+## Thí nghiệm ảo: việc còn lại sau phiên bản 138 (27/12/2026)
+
+- Đã sửa 21 lỗi của bảng kiểm tra quy trình (27/12/2026). Trang “Góp ý thêm” cũng đã làm; ba nhãn còn chờ đã sửa ngày 28/12/2026 theo văn bản chương trình (`References/`): Mạch RLC thuộc Chuyên đề 12.1 Dòng điện xoay chiều, hai bài PCR thuộc Chuyên đề 12.1 Sinh học phân tử.
+- Đối chiếu nhãn và yêu cầu cần đạt của 131 bài với `References/` (28/12/2026): **xong**, An Yênnn đã duyệt; sửa 39 bài, bỏ 11 bài không có trong yêu cầu cần đạt, còn 120 bài. Tách 6 bài theo lớp, thêm môn KHTN (29/12/2026): **xong**, 126 bài, phiên bản 143; đã chụp lại ảnh danh mục, còn phải tạo lại tệp PDF hướng dẫn (đang ghi 120 bài). Chưa đối chiếu STEM, Mô phỏng, Cấu trúc phân tử.
+- Chờ An Yênnn quyết định nút “Kết thúc và xem đáp án”: giữ, bỏ hẳn, hay chỉ giữ ở bài có đáp án.
+- Lỗi của đợt kiểm tra 26/12/2026 chưa sửa. Mức Cao: L01 máy tính bảng để dọc (768 – 834 px) bàn chỉ còn khoảng 214 px và nằm cuối trang; L02 bấm lại thẻ của bài đang làm thì mất số đo; L03 phím Delete xóa thiết bị khi bàn đang bị che; L04 chỉ giữ 40 bài lưu gần nhất mà không báo; L07 “Mở lại” từ NoteMath ghi sai môn. L16 – L18, L24 thuộc Kịch bản, Báo cáo nên không còn.
+
+## Giả lập máy tính: việc còn lại sau phiên bản 135 (27/12/2026)
+
+Từ 27/12/2026 bản giả lập lấy từ `anyeennnn-code/580vnx`, `anyeennnn-code/880btgplus`; các việc 1.1, 1.3, 1.5 bên dưới thuộc repo cũ, chỉ để tra cứu.
+
+| Mã | Việc | Nơi sửa |
+|---|---|---|
+| L17, L25 | QR và mục Bắt đầu của 880 chưa có chức năng; chữ MENU, ON trên vỏ hồng của 580 khó đọc | Repo giả lập |
+| L19 | Điện thoại cầm ngang không thấy cả LCD và phím (phần cầm dọc đã sửa ở phiên bản 135; trang có dòng nhắc xoay dọc) | Repo giả lập |
+| L11 | Gửi phương trình và nghiệm của SOLVE sang ToánPad: cổng `exportData()` chỉ trả `unsupported` khi máy ở SOLVE (EduHub đã báo rõ lí do) | Repo giả lập, rồi `calc/link.js` |
+
+Phiên bản 135 đã sửa L01, L02, L03, L06, L09 – L15, L23 và phần cầm dọc của L19.
 
 ## 1. Đang chờ BITEX
 
@@ -59,14 +81,18 @@ Không còn cần làm vì đã tắt Phiếu học tập (phiên bản 110): 3.
 | 4.3 | Đáp án nằm trong dữ liệu phiếu (`sheets`) | Bỏ: Phiếu học tập tắt từ phiên bản 110 |
 | 4.4 | Chưa đo hiệu năng Soạn đề với đề lớn (50 câu, 20 hình, 200 công thức; đặc tả: Word < 5 giây, PDF < 10 giây) | Trung bình |
 | 4.5 | Bản dự phòng khi tải lại trang của Soạn đề không chứa nổi đề rất nhiều ảnh (quá dung lượng localStorage) | Thấp |
-| 4.6 | Số mục kiểm thử ghi trong CLAUDE.md lệch thực tế vài chỗ (vd. `t_video.js` ghi 21, chạy ra 18, đều đạt) | Thấp |
+| 4.6 | Tải Word kiểu MathType (phiên bản 130) mới đọc lại bằng công cụ độc lập và LibreOffice: cần mở trên Microsoft Word có cài MathType, nhấn đúp vài công thức | Cao |
+| 4.7 | Gõ tiếng Việt trên trang đề (lỗi L01) mới giả lập bộ gõ trong Chromium: cần thử trên máy thật (macOS, iPad, điện thoại Android, bộ gõ Windows) | Cao |
+| 4.8 | Soạn đề: dán từ Word chưa lấy được Equation và ảnh nằm trong đoạn; chưa kéo chuột chọn được nhiều đoạn (chỉ Ctrl+A hai lần); `\underbrace`, `\mathcal` chưa có dạng MathType | Trung bình |
+| 4.6 | Số mục kiểm thử ghi trong `docs/LICH-SU-PHIEN-BAN.md` lệch thực tế vài chỗ (vd. `t_video.js` ghi 21, chạy ra 18, đều đạt) | Thấp |
 
 ## 5. Tính năng còn thiếu một phần
 
 | # | Việc | Ưu tiên |
 |---|---|---|
 | 5.3 | PDF chữ thật: chép chữ trong công thức còn bị tách (“x 2”, “vớ i”); chữ thường chép đủ | Thấp |
-| 5.4 | Tiếng Anh: **đã làm phiên bản 116** (module `dich_en`, `I18N.addP`, `tests/t_en_quet.js`); còn chữ vẽ trên canvas bàn thí nghiệm (quét DOM không thấy) | Thấp |
+| 5.4 | Tiếng Anh: **đã làm phiên bản 116** (module `dich_en`, `I18N.addP`, `tests/t_en_quet.js`); còn chữ vẽ trên canvas bàn thí nghiệm (quét DOM không thấy). Quét lại 29/12/2026: còn 142 câu tiếng Việt (Thí nghiệm ảo 127, phần lớn là nhãn nút Giảm, Tăng cho trình đọc màn hình; NoteMath và khung chung 9, STEM 5, ToánPad 1); Mô phỏng 0 | Thấp |
+| 5.5 | ToánPad: `lim(e^x; x; -inf)` ra đúng 0 nhưng còn ghi “Giá trị ước lượng bằng phương pháp số” (`t_toanpad_loi` T11 hỏng, có từ trước phiên bản 141) | Thấp |
 
 ## 6. ToánPad – Hình không gian: mặt cong và khối theo thiết diện (giáo viên duyệt 18/11/2026, làm lần lượt, xuất bản sau mỗi bước để giáo viên xem)
 
@@ -106,6 +132,7 @@ Mục tiêu: vẽ được các hình tính thể tích của Toán 12 (khối t
 | # | Việc | Hiện trạng | Ưu tiên |
 |---|---|---|---|
 | 8.1 | Đợt 1 – khung phân hệ, thư viện 53 phân tử, chế độ Xem, PNG, tệp, NoteMath | Xong (phiên bản 102, nhánh `phan-tu-3d`), chờ giáo viên duyệt | Cao |
+| 8.0 | Gộp chế độ Xem với VSEPR; vào Dựng thì khung trống, có nút Thêm từ danh sách | Xong (phiên bản 133) | — |
 | 8.2 | Màu, tên phân hệ | Xong: màu như Phiếu học tập (#E64980), tên “Cấu trúc phân tử”, thêm thanh chủ đề, bỏ dòng trích dẫn chương trình (giáo viên yêu cầu 25/11/2026) | — |
 | 8.3 | Đợt 2 – dựng, sửa phân tử | Xong (phiên bản 103, đã gộp và xuất bản 28/11/2026) | — |
 | 8.4 | Đợt 3 – chế độ VSEPR, σ / π, cis/trans, nút mở từ Mô phỏng | Xong (phiên bản 106, giáo viên duyệt 30/11/2026); bài “dự đoán – dựng – kiểm tra” giáo viên bỏ 30/11/2026 | Trung bình |
@@ -145,4 +172,4 @@ Mục tiêu: vẽ được các hình tính thể tích của Toán 12 (khối t
 
 ## Tài liệu cho người dùng
 
-- Hướng dẫn sử dụng (16/11/2026): artifact riêng `https://claude.ai/artifact/Vnd4XBbkX1eQevnPQmYwxJ`, bản sao `docs/huong-dan/index.html` + `docs/huong-dan/img/`, bản PDF `docs/huong-dan/Huong-dan-Phong-Hoc-So.pdf` (18 trang, in từ trang bằng Playwright, phông Inter). Ảnh chụp bằng `plat/tools/chup_huong_dan.js` (cần bản MathJax, JSXGraph cục bộ; sửa đường dẫn đầu tệp). Thêm hoặc đổi tính năng lớn thì cập nhật hướng dẫn.
+- Hướng dẫn sử dụng theo giao diện mới viết xong 26/12/2026 (`docs/huong-dan/index.html`, PDF); đã cập nhật artifact cùng ngày. Bản cũ (16/11/2026, nay ở `docs/huong-dan/ban-cu/`): artifact riêng `https://claude.ai/artifact/Vnd4XBbkX1eQevnPQmYwxJ`, bản sao `docs/huong-dan/index.html` + `docs/huong-dan/img/`, bản PDF `docs/huong-dan/Huong-dan-Phong-Hoc-So.pdf` (18 trang, in từ trang bằng Playwright, phông Inter). Ảnh chụp bằng `plat/tools/chup_huong_dan.js` (cần bản MathJax, JSXGraph cục bộ; sửa đường dẫn đầu tệp). Thêm hoặc đổi tính năng lớn thì cập nhật hướng dẫn.

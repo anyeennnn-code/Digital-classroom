@@ -1,0 +1,1 @@
+{"id":"gdm","name":"Giao diện C – các phân hệ còn lại","order":99,"desc":"Giao diện C – các phân hệ còn lại","view":null,"files":["anh_dm.js","gdm.js"],"deps":["core","gdc","trangchu"],"tests":[],"html":"view.html"}

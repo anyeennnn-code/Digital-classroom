@@ -6,6 +6,7 @@
     "view": "mo-phong",
     "html": "view.html",
     "files": [
+        "yc_ct.js",
         "catalog.js",
         "shell.js",
         "kit.js",
@@ -18,15 +19,30 @@
         "sims_moi_2.js",
         "sims_moi_3.js",
         "sims_moi_4.js",
+        "ve_mp.js",
         "lien_ket.js",
+        "tach_noi_dung.js",
+        "tach_lop_2.js",
+        "tach_lop_3.js",
+        "tach_lop.js",
         "mp.js",
-        "en.js"
+        "danh_muc.js",
+        "en.js",
+        "en_yc.js",
+        "en_tach.js"
+    ],
+    "kem": [
+        "anh-mo-phong"
     ],
     "deps": [
         "core"
     ],
     "tests": [
         "tests/t_mophong.js",
+        "tests/t_mophong_moi.js",
+        "tests/t_mophong_loi.js",
+        "tests/t_mophong_ct.js",
+        "tests/t_mophong_tach.js",
         "tests/t_gd6.js",
         "tests/t_gd6b.js",
         "tests/t_gd6c.js",

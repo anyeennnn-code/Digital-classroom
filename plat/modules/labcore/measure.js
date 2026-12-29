@@ -17,14 +17,16 @@ const rng=key=>mulberry(hash(device()+'|'+key));
 function gauss(r){ const u=Math.max(1e-12,r()), v=r(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
 function benchKey(s){ return s&&s.bench!=null?String(s.bench):''; }
 function title(s){ const b=benchKey(s); return (s&&s.x&&s.x['title_'+b])||(s&&s.x&&s.x['title_'])||'tự lắp'; }
+/* tên dùng để gieo số ngẫu nhiên: bài đã đổi tên vẫn gieo theo tên gốc nên số đo của bài đã lưu không đổi */
+const gieo=s=>window.LabCore?LabCore.tenGoc(title(s)):title(s);
 function counter(s){ return (s&&s.x&&s.x['rn_'+benchKey(s)])||0; }
 function quiet(s){ return !!(s&&s.x&&s.x['quiet_'+benchKey(s)]); }
 /* nguồn sai số hệ thống ẩn: mỗi bài 0 hoặc 1 nguồn. Có nguồn hay không quyết định theo mã máy + tên bài (40 % không có);
    nếu có, dụng cụ được đọc đầu tiên trong bài mang nguồn đó: kim / vạch số 0 lệch 1 ĐCNN. Lưu ở s.x['sys_<bàn>'] để mở lại vẫn như cũ. */
 function sysOffset(s,kind,inst){ if(!s||!s.x) return 0; const k='sys_'+benchKey(s); let c=s.x[k];
-  if(c===undefined){ const r=rng('sys|'+title(s)); c=s.x[k]=r()<0.4?'':null; }
+  if(c===undefined){ const r=rng('sys|'+gieo(s)); c=s.x[k]=r()<0.4?'':null; }
   if(c==='') return 0;
-  if(c===null){ const r=rng('sys|'+title(s)+'|'+kind); c=s.x[k]={kind:kind,off:r()<0.5?-1:1,name:inst.name||''}; }
+  if(c===null){ const r=rng('sys|'+gieo(s)+'|'+kind); c=s.x[k]={kind:kind,off:r()<0.5?-1:1,name:inst.name||''}; }
   return c.kind===kind?c.off*inst.div:0; }
 function sysInfo(s){ const c=s&&s.x&&s.x['sys_'+benchKey(s)]; if(!c) return I18N.t('Bài này không có nguồn sai số hệ thống ẩn.'); return I18N.t('Nguồn sai số hệ thống ẩn')+': '+I18N.t(c.name||c.kind)+' '+I18N.t(c.off>0?'chỉ lớn hơn giá trị thật':'chỉ nhỏ hơn giá trị thật')+' '+Math.abs(c.off)+' '+I18N.t('độ chia nhỏ nhất (lệch vạch số 0)')+'.'; }
 function round(v,div){ const k=Math.round(v/div); return +(k*div).toFixed(Math.max(0,-Math.floor(Math.log10(div))+1)); }
@@ -37,7 +39,7 @@ function read(inst,val,ctx){ ctx=ctx||{}; const s=ctx.s, key=ctx.key||inst.unit|
   if(val==null||!isFinite(val)) return {v:null,text:'—',inst:inst};
   const lo=inst.range[0], hi=inst.range[1], err=inst.err!=null?inst.err:inst.div/2, sd=inst.noise!=null?inst.noise:0.3*inst.div;
   let v=val+sysOffset(s,ctx.kind||key,inst);
-  if(!quiet(s)){ const r=rng('n|'+title(s)+'|'+key+'|'+counter(s)); v+=gauss(r)*sd; }
+  if(!quiet(s)){ const r=rng('n|'+gieo(s)+'|'+key+'|'+counter(s)); v+=gauss(r)*sd; }
   let over=false;
   if(v<lo&&val>=lo-3*inst.div) v=lo; /* giá trị thật ở sát số 0, nhiễu / lệch số 0 đẩy xuống dưới thang: dụng cụ chỉ 0 chứ không báo vượt thang */
   if(v>hi||v<lo){ over=true; const ov=inst.overrange||'pin';

@@ -12,6 +12,26 @@
 const R={flow:{},rules:{}}, t=x=>I18N.t(x);
 const bk=s=>{ const d=s&&BENCH.def(s.subj); return d&&d.benches?String(s.bench):''; };
 const K=(s,k)=>k+'_'+bk(s);
+/* nhãn trong { }: tên nút, thông số, hóa chất trên trang, dịch theo ngôn ngữ đang chọn */
+const L=x=>t(x).replace(/\{([^}]*)\}/g,(m,a)=>'“'+t(a)+'”');
+/* LABFLOW.quyTrinh(môn, chữ): cách thực hiện và kết quả cần ghi nhận của từng bài, viết kèm tiếng Anh.
+     # Tên bài
+     - bước || English || điều kiện tự đánh dấu (bỏ trống: học sinh tự đánh dấu)
+     = kết quả cần ghi nhận (đại lượng, đơn vị, đọc ở đâu; không nêu đáp án) || English
+   Điều kiện: b:id nút · l:nhãn nút · a:thao tác thiết bị · p:thiết bị.thông số · d:hóa chất · m:thiết bị (dời chỗ) – thêm *n là đủ n lần; r>=n số dòng của sổ vừa ghi ·
+   w nối dây · lit đèn cồn đang cháy · V đã nhỏ dung dịch từ burette · ppe đeo kính. Ngăn bằng & (và), dấu phẩy (hoặc). Bài đã có quy trình riêng thì chỉ thêm dòng “=”. */
+const TK='(?=(?:[blapdm]:|r>=|w$|w&|lit|V$|V&|ppe))';
+function rowsNow(s){ const j=J(s); for(let i=j.length-1;i>=0;i--) if(j[i].k==='rec') return window.NOTEBOOK?NOTEBOOK.state(s,j[i].key).rows.length:0; return 0; }
+function mot(q){ let m=/^r>=(\d+)$/.exec(q); if(m) return s=>rowsNow(s)>=+m[1]; if(q==='ppe') return s=>ppe(s); if(q==='w') return s=>J(s).some(e=>e.k==='wire');
+  if(q==='lit') return s=>s.items.some(o=>o.bench===s.bench&&o.t==='lamp'&&o.p.lit); if(q==='V') return s=>!!(s.x.ti_td&&s.x.ti_td.V>0);
+  m=/^([blapdm]):(.+?)(?:\*(\d+))?$/.exec(q); if(!m) throw new Error('điều kiện bước “'+q+'”'); const v=m[2], n=+m[3]||1, d=v.split('.');
+  const f={b:e=>e.k==='btn'&&e.id===v,l:e=>e.k==='btn'&&(e.l.indexOf(v)===0||e.l.indexOf(t(v))===0),a:e=>e.k==='act'&&e.a===v,p:e=>e.k==='prop'&&e.t===d[0]&&(!d[1]||e.key===d[1]),d:e=>e.k==='drop'&&e.t===v,m:e=>e.k==='move'&&e.t===v}[m[1]];
+  return s=>J(s).filter(f).length>=n; }
+function dk(q){ const A=q.split(new RegExp(','+TK)).map(x=>x.split(new RegExp('&'+TK)).map(mot)); return s=>A.some(B=>B.every(f=>f(s))); }
+function quyTrinh(m,txt){ const F=R.flow[m]||(R.flow[m]={}), E={}; let c=null;
+  txt.split('\n').forEach(l=>{ const k=l[0], x=l.slice(2).split('||').map(y=>y.trim()); if(k==='#'){ const n=x[0], cu=F[n]; c=F[n]=cu||{steps:[]}; c.kq=[]; c.rieng=!!cu; return; } if(k!=='-'&&k!=='=') return; E[x[0]]=x[1];
+    if(k==='=') c.kq.push(x[0]); else if(!c.rieng) c.steps.push(Object.assign({id:'q'+c.steps.length,l:x[0],dk:x[2]||''},x[2]?{check:dk(x[2])}:{manual:true})); });
+  if(window.I18N) I18N.add(E); }
 function active(s){ return !!s&&BENCH.mode==='tna'&&s.subj!=='stem'&&BENCH.cur===s.subj; }
 function key(s){ return s.x[K(s,'tpl')]||s.x[K(s,'title')]||''; }
 function J(s){ const k=K(s,'jr'); return s.x[k]||(s.x[k]=[]); }
@@ -33,17 +53,17 @@ function evalSteps(s){ const d=def(s); if(!d||!d.steps) return; const st=FS(s), 
   d.steps.forEach(p=>{ if(st[p.id]||p.manual) return; let ok=false; try{ ok=!!(p.check&&p.check(s,j,c)); }catch(e){ PHS.err('labcore',e,'bước “'+p.l+'”'); }
     if(!ok) return; st[p.id]={n:n}; const miss=(p.after||[]).filter(a=>!st[a]); if(miss.length){ st[p.id].order=miss;
       const ml=miss.map(a=>(d.steps.find(q=>q.id===a)||{}).l).filter(Boolean);
-      vio(s,{id:'order_'+p.id,kind:'order',l:p.l,m:t('Làm sai thứ tự')+': “'+t(p.l)+'” '+t('trước khi')+' “'+ml.map(t).join('”, “')+'”.',why:p.why||''}); } }); }
+      vio(s,{id:'order_'+p.id,kind:'order',l:p.l,m:t('Làm sai thứ tự')+': “'+L(p.l)+'” '+t('trước khi')+' “'+ml.map(L).join('”, “')+'”.',why:p.why||''}); } }); }
 function log(s,ev){ if(!active(s)) return; const j=J(s), L=j[j.length-1]; ev.n=(L?L.n:0)+1;
   if(ev.k==='prop'&&L&&L.k==='prop'&&L.id===ev.id&&L.key===ev.key){ L.v=ev.v; L.m=ev.m; } else { j.push(ev); if(j.length>400) j.shift(); }
   evalSteps(s); }
 /* câu mô tả thao tác cho nhật kí và mục Các bước của báo cáo */
 function say(s,ev){ const N=tp=>lc(nm(s,tp));
   switch(ev.k){ case 'add': return t('Đặt')+' '+N(ev.t)+' '+t('lên bàn'); case 'del': return t('Bỏ')+' '+N(ev.t)+' '+t('khỏi bàn');
-   case 'drop': return t('Cho')+' '+N(ev.t)+' '+t('vào')+' '+N(ev.tt); case 'wire': return t('Nối dây dẫn'); case 'delwire': return t('Tháo một dây dẫn');
+   case 'drop': return t('Cho')+' '+N(ev.t)+' '+t('vào')+' '+N(ev.tt); case 'move': return t('Dời')+' '+N(ev.t); case 'wire': return t('Nối dây dẫn'); case 'delwire': return t('Tháo một dây dẫn');
    case 'prop': return t('Chỉnh')+' '+lc(t(ev.l||ev.key))+' '+t('của')+' '+N(ev.t)+': '+ev.vs; case 'act': return t(ev.l||ev.a);
    case 'rec': return t('Ghi một lần đo vào sổ thí nghiệm'); case 'btn': return t('Bấm')+' “'+t(ev.l)+'”'; case 'ppe': return t(ev.v?'Đeo kính bảo hộ':'Tháo kính bảo hộ');
-   case 'step': return t('Tự đánh dấu đã làm')+': '+t(ev.l); case 'read': return t(ev.l||'Đọc dụng cụ'); case 'done': return t('Kết thúc bài và xem đáp án'); default: return ev.m||ev.k; } }
+   case 'step': return t('Tự đánh dấu đã làm')+': '+L(ev.l); case 'read': return t(ev.l||'Đọc dụng cụ'); case 'done': return t('Kết thúc bài và xem đáp án'); default: return ev.m||ev.k; } }
 function vio(s,v){ const L=V(s); if(L.some(x=>x.id===v.id)) return false; v.n=(J(s).slice(-1)[0]||{n:0}).n; L.push(v); BENCH.note((v.kind==='order'?'':t('Sự cố an toàn')+': ')+v.m+(v.why?' '+v.why:''),'bad'); if(v.kind!=='order') alarm(v); return true; }
 /* trước khi thao tác có hiệu lực: chạy luật an toàn của môn. Trả về câu cảnh báo (nếu có) */
 function pre(s,ev){ if(!active(s)) return ''; const rs=R.rules[s.subj]||[], c=cx(s); let out='';
@@ -77,7 +97,7 @@ function onClick(e){ const s=BENCH.S(); if(!s) return; const b=e.target.closest(
   if(b.dataset.lfm){ s.x[K(s,'fm')]=b.dataset.lfm; BENCH.change(true); return; }
   if(b.dataset.lfs!=null){ if(BENCH.done(s)) return; const d=def(s), p=d&&d.steps[+b.dataset.lfs]; if(!p||!p.manual) return; const st=FS(s); if(st[p.id]) return;
     const g=gate(s); if(g&&+b.dataset.lfs>+g.after){ toast(t('Trả lời câu hỏi ở thanh Quy trình trước khi làm tiếp.')); return; }
-    log(s,{k:'step',l:p.l}); const n=J(s).slice(-1)[0].n; st[p.id]={n:n,manual:true}; const miss=(p.after||[]).filter(a=>!st[a]); if(miss.length){ st[p.id].order=miss; vio(s,{id:'order_'+p.id,kind:'order',l:p.l,m:t('Làm sai thứ tự')+': “'+t(p.l)+'” '+t('trước khi')+' “'+miss.map(a=>t((d.steps.find(q=>q.id===a)||{}).l||'')).join('”, “')+'”.'}); }
+    log(s,{k:'step',l:p.l}); const n=J(s).slice(-1)[0].n; st[p.id]={n:n,manual:true}; const miss=(p.after||[]).filter(a=>!st[a]); if(miss.length){ st[p.id].order=miss; vio(s,{id:'order_'+p.id,kind:'order',l:p.l,m:t('Làm sai thứ tự')+': “'+L(p.l)+'” '+t('trước khi')+' “'+miss.map(a=>L((d.steps.find(q=>q.id===a)||{}).l||'')).join('”, “')+'”.'}); }
     BENCH.change(); return; }
   if(b.dataset.lfg!=null){ const g=gate(s); if(!g) return; if(+b.dataset.lfg===+g.a){ const ok=s.x[K(s,'gt')]||(s.x[K(s,'gt')]={}); ok[g.i]=1; BENCH.note(t('Trả lời đúng câu hỏi')+': '+g.q,'good'); BENCH.change(); } else { toast(t('Chưa đúng. Đọc lại bước vừa làm rồi chọn lại.')); } return; } }
 let iT=0; function onInput(e){ const s=BENCH.S(); if(!s) return; const el=e.target; if(el.id==='lfAns') s.x[K(s,'ans')]=el.value; else if(el.id==='lfPlan') s.x[K(s,'pa')]=el.value; else return; clearTimeout(iT); iT=setTimeout(()=>{ BENCH.save(); evalSteps(s); },500); }
@@ -87,18 +107,19 @@ function render(){ const s=BENCH.S(), h=ensure(); if(!h) return; const show=acti
   let o='<div class="lf-head"><b>'+esc(t('Quy trình'))+'</b>'+(d&&d.scen?'<span class="tag">'+esc(t('Kịch bản của giáo viên'))+': '+esc(scen(s).n||'')+'</span>':'')+
     '<div class="seg lf-mode" role="group" aria-label="'+esc(t('Chế độ'))+'"><button class="btn sm" data-lfm="guide" aria-pressed="'+(mode==='guide')+'">'+esc(t('Làm theo hướng dẫn'))+'</button><button class="btn sm" data-lfm="design" aria-pressed="'+(mode==='design')+'">'+esc(t('Tự thiết kế phương án'))+'</button></div>'+
     '<button class="btn sm lf-ppe" data-lf="ppe" aria-pressed="'+ppe(s)+'"'+dis+'>'+esc(t(ppe(s)?'Đã đeo kính bảo hộ':'Chưa đeo kính bảo hộ'))+'</button></div>';
-  if(mode==='design') o+='<label class="lf-plan"><span>'+esc(t('Phương án của bạn (mỗi dòng một bước)'))+'</span><textarea id="lfPlan" rows="3"'+dis+'>'+esc(s.x[K(s,'pa')]||'')+'</textarea></label><p class="hint lf-note">'+esc(t('Các bước chuẩn của bài hiện trong bảng kiểm của báo cáo. Các vi phạm an toàn vẫn được ghi lại.'))+'</p>';
+  if(mode==='design') o+='<label class="lf-plan"><span>'+esc(t('Phương án của bạn (mỗi dòng một bước)'))+'</span><textarea id="lfPlan" rows="3"'+dis+'>'+esc(s.x[K(s,'pa')]||'')+'</textarea></label><p class="hint lf-note">'+esc(t('Chọn Làm theo hướng dẫn để xem lại các bước của bài. Các vi phạm an toàn vẫn được ghi lại.'))+'</p>';
   else if(d&&d.steps&&d.steps.length){ const nowI=d.steps.findIndex(p=>!st[p.id]);
-    o+='<ol class="lf-steps">'+d.steps.map((p,i)=>{ const x=st[p.id], cls=x?(x.order?'bad':'ok'):i===nowI?'now':''; return '<li class="'+cls+'">'+(p.manual&&!x&&!done?'<button class="lf-tick" data-lfs="'+i+'" title="'+esc(t('Đánh dấu đã làm bước này'))+'">'+(i+1)+'</button>':'<i>'+(x?(x.order?'!':'✓'):i+1)+'</i>')+'<span>'+esc(t(p.l))+'</span></li>'; }).join('')+'</ol>'; }
-  else o+='<p class="hint lf-note">'+esc(t('Bài này chưa có các bước chuẩn. Nhật kí thao tác và vi phạm an toàn vẫn được ghi để đưa vào báo cáo.'))+'</p>';
+    o+=(d.scen?'':'<h4 class="lf-h">'+esc(t('Cách thực hiện'))+'</h4>')+'<ol class="lf-steps">'+d.steps.map((p,i)=>{ const x=st[p.id], cls=x?(x.order?'bad':'ok'):i===nowI?'now':'', rq=!x&&/r>=(\d+)/.exec(p.dk||''), so=rq&&+rq[1]>1?Math.min(rowsNow(s),+rq[1])+'/'+rq[1]:''; return '<li class="'+cls+'">'+(p.manual&&!x&&!done?'<button class="lf-tick" data-lfs="'+i+'" title="'+esc(t('Đánh dấu đã làm bước này'))+'">'+(i+1)+'</button>':'<i>'+(x?(x.order?'!':'✓'):i+1)+'</i>')+'<span>'+esc(L(p.l))+(so?' <b class="lf-n">'+so+'</b>':'')+'</span></li>'; }).join('')+'</ol>'; }
+  else o+='<p class="hint lf-note">'+esc(t('Bài tự lắp không có sẵn các bước. Chọn Tự thiết kế phương án để viết các bước của bạn. Các vi phạm an toàn vẫn được ghi lại.'))+'</p>';
   if(g&&!done) o+='<div class="lf-gate"><b>'+esc(t('Câu hỏi'))+'</b><p>'+esc(g.q)+'</p><div class="row">'+(g.o||[]).map((x,i)=>'<button class="btn sm" data-lfg="'+i+'">'+esc(x)+'</button>').join('')+'</div></div>';
+  if(d&&d.kq&&d.kq.length) o+='<div class="lf-kq"><h4 class="lf-h">'+esc(t('Kết quả cần ghi nhận'))+'</h4><ul>'+d.kq.map(x=>'<li>'+esc(L(x))+'</li>').join('')+'</ul></div>';
   if(d&&d.answer){ const a=d.answer; o+='<div class="lf-ans"><label for="lfAns">'+esc(t('Kết quả của bạn'))+': '+esc(t(a.l))+'</label><input id="lfAns" inputmode="decimal" autocomplete="off" value="'+esc(String(s.x[K(s,'ans')]||''))+'"'+dis+'><span>'+esc(a.u||'')+'</span></div>';
     if(done){ const gr=grade(s); if(gr) o+='<p class="msg '+(gr.none?'':gr.ok?'good':'bad')+'">'+esc(gradeText(gr))+'</p>'; } else o+='<p class="hint lf-note">'+esc(t('Kết quả được so với ẩn số của máy này sau khi bấm Kết thúc và xem đáp án.'))+'</p>'; }
   if(vis.length) o+='<ul class="lf-vio">'+vis.map(v=>'<li>'+esc(v.kind==='order'?v.m:t('Sự cố an toàn')+': '+t(v.m))+(v.why?' <small>'+esc(t(v.why))+'</small>':'')+'</li>').join('')+'</ul>';
   if(done&&window.MEAS) o+='<p class="hint lf-note">'+esc(MEAS.sysInfo(s))+'</p>';
   const ae=document.activeElement, fid=ae&&h.contains(ae)?ae.id:'', pos=fid&&ae.selectionStart;
   h.innerHTML=o; if(fid){ const f=h.querySelector('#'+fid); if(f){ f.focus(); try{ f.setSelectionRange(pos,pos); }catch(e){} } } }
-window.LABFLOW={ flow:(k,m)=>{ R.flow[k]=Object.assign(R.flow[k]||{},m); }, rules:(k,a)=>{ R.rules[k]=(R.rules[k]||[]).concat(a); }, def:def, pre:pre, ev:log, say:say, blocked:blocked, allowed:allowed, render:render,
+window.LABFLOW={ quyTrinh:quyTrinh, nhan:L, ds:m=>R.flow[m]||{}, flow:(k,m)=>{ R.flow[k]=Object.assign(R.flow[k]||{},m); }, rules:(k,a)=>{ R.rules[k]=(R.rules[k]||[]).concat(a); }, def:def, pre:pre, ev:log, say:say, blocked:blocked, allowed:allowed, render:render,
   journal:J, violations:V, steps:FS, checklist:checklist, grade:grade, gradeText:gradeText, ppe:ppe, key:K, active:active, scen:scen, evalSteps:evalSteps,
   setPpe:(s,v)=>{ if(v) s.x[K(s,'ppe')]=1; else delete s.x[K(s,'ppe')]; log(s,{k:'ppe',v:!!v}); } };
 })();

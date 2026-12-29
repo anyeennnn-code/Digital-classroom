@@ -98,7 +98,7 @@ Gợi ý trong ô nhận xét đổi theo loại:
 | `thi-nghiem` | Thí nghiệm ảo | Virtual lab |
 | `stem` | Thí nghiệm STEM | STEM lab |
 | `toan` | ToánPad | MathPad |
-| `video` | Video, bài mẫu | Videos, sample lessons |
+| `video` | Video bài giảng | Lesson videos |
 | `may-tinh` | Giả lập máy tính | Calculator emulator |
 | `khac` | Chung / Khác | General / Other |
 

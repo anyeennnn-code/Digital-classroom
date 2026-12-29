@@ -37,13 +37,13 @@ const scr = (page, x, y) => page.evaluate(([x, y]) => { const c = document.getEl
   check('Thanh công cụ có nút ToánPad, Máy tính', !!(await page.$('[data-id="formula.dock-toan"]')) && !!(await page.$('[data-id="formula.dock-calc"]')));
   await page.click('[data-id="formula.dock-toan"]'); await page.waitForTimeout(600);
   let w = await W();
-  check('Bấm ToánPad: mở khung bên phải, vẫn ở NoteMath', w.cur === 'toan' && w.hash === '#notemath' && (await page.getAttribute('#nmTpFrame', 'src')) === 'toanpad.html', JSON.stringify(w));
+  check('Bấm ToánPad: mở khung bên phải, vẫn ở NoteMath', w.cur === 'toan' && w.hash === '#notemath' && (await page.getAttribute('#nmTpFrame', 'src')).split('#')[0] === 'toanpad.html', JSON.stringify(w));
   check('Khung bên phải chiếm khoảng 1/3, NoteMath khoảng 2/3', Math.abs(w.dock / (w.dock + w.app) - 1 / 3) < 0.04, JSON.stringify(w));
   check('Nút ToánPad trên thanh công cụ sáng lên', await page.evaluate(() => document.querySelector('[data-id="formula.dock-toan"]').classList.contains('on')));
   await page.click('[data-id="formula.dock-calc"]'); await page.waitForTimeout(400);
   check('Bấm Máy tính: khung chuyển sang Giả lập máy tính có sẵn', await page.evaluate(() => NOTEMATH.dock.current === 'calc' && !!document.querySelector('#nmDockCalc #v-may-tinh #emuFrame') && !document.getElementById('v-may-tinh').hidden));
   // bản giả lập chạy trong khung riêng; bấm phím, kết quả kiểm ở tests/t_calc_emu.js (cần máy chủ http)
-  await page.click('#nmDock .nm-dockbar', { position: { x: 3, y: 3 } }); await page.keyboard.press('Escape'); await page.keyboard.type('12*3'); await page.waitForTimeout(150);
+  await page.click('#nmDock .nm-dockbar', { position: { x: 24, y: 4 } }); await page.keyboard.press('Escape'); await page.keyboard.type('12*3'); await page.waitForTimeout(150);
   const objs0 = await page.evaluate(() => NOTEMATH.app.store.currentPage().objects.length);
   check('Gõ phím trong khung không làm NoteMath đổi công cụ hay thêm nét', objs0 === 0);
   check('Khung Máy tính chỉ có máy tính (không có thẻ chuyển sang ToánPad)', await page.evaluate(() => !document.querySelector('#nmDock [data-dock]') && document.getElementById('nmTpFrame').hidden && document.getElementById('nmDockTitle').textContent === 'Giả lập máy tính'));

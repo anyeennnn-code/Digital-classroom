@@ -5,11 +5,11 @@ I18N.add({
   'Bản minh họa':'Demo',
   'Nền tảng học tập GDPT 2018':'K-12 learning platform', 'Ngôn ngữ':'Language', 'Giao diện':'Theme', 'Tự động':'Auto', 'Sáng':'Light', 'Tối':'Dark',
   'Mở danh sách phân hệ':'Open the module list', 'Giao diện sáng hoặc tối':'Light or dark theme',
-  'Thí nghiệm, toán học, soạn đề và video bài mẫu trên một nền tảng':'Experiments, mathematics, test writing and sample lessons on one platform',
+  'Thí nghiệm, toán học, soạn đề và video bài giảng trên một nền tảng':'Experiments, mathematics, test writing and lesson videos on one platform',
   'Ngôn ngữ giao diện':'Interface language',
   'Phân hệ':'Modules', 'Soạn đề':'Exam editor', 'Học và làm':'Learn and do', 'Công cụ':'Tools',
   'Thí nghiệm ảo':'Virtual lab', 'Thí nghiệm STEM':'STEM lab', 
-  'Video, bài mẫu':'Videos, sample lessons', 'Giả lập máy tính':'Calculator', 'Phiếu học tập':'Worksheets',
+  'Video bài giảng':'Lesson videos', 'Giả lập máy tính':'Calculator', 'Phiếu học tập':'Worksheets',
   // môn, lớp
   'Toán':'Mathematics', 'Vật lý':'Physics', 'Hóa học':'Chemistry', 'Sinh học':'Biology', 'STEM':'STEM',
   'Toán 8':'Mathematics 8', 'Toán 9':'Mathematics 9', 'Toán 10':'Mathematics 10', 'Toán 11':'Mathematics 11', 'Toán 12':'Mathematics 12',
@@ -24,7 +24,7 @@ I18N.add({
 
 I18N.add({'Cài đặt':'Settings','Ngôn ngữ, giao diện sáng hoặc tối':'Language, light or dark theme','Hướng dẫn':'Guide'});
 /* Phiên bản 111: liên kết sang ToánPad, Giả lập máy tính (dùng chung cho Mô phỏng, Thí nghiệm ảo) */
-I18N.add({'Quay lại':'Back','Quay lại bài đang làm':'Back to the task in progress','Mở trong ToánPad':'Open in MathPad','Xử lí trên máy tính CASIO':'Work on the CASIO calculator',
+I18N.add({'Quay lại':'Back','Quay lại bài đang làm':'Back to the task in progress','Xem đồ thị':'View graph','Xem hình 3D':'View 3D figure','Xử lí số liệu':'Process data',
   'Cần ít nhất {n} lần ghi.':'At least {n} records are needed.','Chưa có số liệu để gửi.':'There is no data to send yet.','Chưa có số liệu để đưa sang máy tính.':'There is no data to take to the calculator yet.','Cần ít nhất 2 lần đo.':'At least 2 measurements are needed.'});
 I18N.add({ 'phút':'min', 'giờ':'h', 'năm':'years', 'ngày':'days', 'giây':'s', '/năm':'/year', '/ngày':'/day', '/giờ':'/h', 'mg/phút':'mg/min', 'mL/phút':'mL/min', 'lần':'times', 'thế hệ':'generations', 'tháng':'months', 'tuần':'weeks' });
 /* Câu ghép từ nhiều phần đã có bản dịch (mô tả – thông số, môn · chương trình, số đo có số liệu): dịch từng phần (I18N.addP, phiên bản 115). */

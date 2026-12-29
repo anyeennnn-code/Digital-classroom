@@ -72,7 +72,7 @@ Cập nhật lại ngày 06/11/2026, sau giai đoạn 3–7 (phiên bản 15–1
 | 48 | iPad, iPhone, Android | Có | Kiểm thử bằng mô phỏng, chưa thử trên máy thật |
 | 49 | Bài thực hành mẫu | Có | Sổ mẫu 6 bài (`nm_notebook/mau.js`) |
 | 50 | Bảng phím tắt | Có | |
-| 51 | Xử lý sự cố | Có | Sheet Xử lý sự cố trong sổ mẫu, nút Kiểm tra module |
+| 51 | Xử lý sự cố | Có | Sheet Xử lý sự cố trong sổ mẫu, nút Kiểm tra hoạt động |
 
 Tổng (theo dòng bảng): **Có** 34 · **Một phần** 2 · **Chưa** 0 · thuộc phân hệ khác: mục 21–24, 37–45 và phần công cụ môn học của mục 25 · không áp dụng: mục 2.
 
@@ -80,7 +80,7 @@ Bảng trước khi cập nhật (sau phiên bản 14, ngày 04/11/2026) ghi Có
 
 ## 3. Lộ trình trong NoteMath
 
-Mỗi giai đoạn kết thúc bằng: kiểm thử (`node --test tests/t_notemath.mjs`, `node tests/t_notemath.js`, bổ sung ca mới), bản dịch tiếng Anh cho chữ mới, xuất bản lên artifact, ghi lại vào `CLAUDE.md`. Cỡ việc: S nhỏ (vài giờ), M vừa (khoảng một ngày), L lớn (nhiều ngày).
+Mỗi giai đoạn kết thúc bằng: kiểm thử (`node --test tests/t_notemath.mjs`, `node tests/t_notemath.js`, bổ sung ca mới), bản dịch tiếng Anh cho chữ mới, ghi lại vào `docs/LICH-SU-PHIEN-BAN.md`. Cỡ việc: S nhỏ (vài giờ), M vừa (khoảng một ngày), L lớn (nhiều ngày).
 
 ### Giai đoạn 3 – Viết tay như sổ thật — ĐÃ XONG (phiên bản 15, 04/11/2026)
 Đã làm: 5 loại bút, 5 cây bút nhớ riêng, tẩy từng đoạn, bút nháp, laser giữ nét / mờ dần / màu / độ chói, giữ yên bút để kẻ thẳng, chế độ tự kẻ thẳng và tự thành hình (tròn, elip, tam giác, chữ nhật, tứ giác, đa giác), khổ giấy A0–A8 / Letter / Legal / Tabloid và hướng trang, bảng mức phóng; kèm việc của GĐ7: xuất PNG, PDF theo trang chọn, PDF đúng khổ giấy. Kiểm thử: `tests/t_notemath_gd3.js`.
@@ -173,3 +173,12 @@ Lý do: giáo viên dùng NoteMath chủ yếu để viết; đây là khác bi�
 - **Sơ đồ tư duy** (phân hệ con `nm_mindmap`, phím M): cả sơ đồ là một đối tượng `mindmap`; 5 hình khung (chữ nhật, bo góc, elip, lục giác, đám mây); Tab nhánh con, Enter cùng cấp, F2 sửa chữ, Delete xóa, kéo để dời cả nhánh; định dạng nền, viền, chữ, cỡ, đậm, nghiêng, nét đứt, độ dày viền, màu nhánh cho một nút hoặc cả nhánh con; nhánh cong/thẳng, độ dày nhánh, tự sắp xếp hai bên nút gốc.
 - Phiên bản 36: khung bên cạnh chỉ hiện đúng công cụ được bấm (không có thẻ chuyển); định dạng sơ đồ tư duy ở thanh nổi cạnh nhánh đang chọn; chèn ảnh, xuất PNG chọn có nền / không nền.
 
+## Phiên bản 129 (26/12/2026): sửa 38 lỗi sau đợt kiểm tra
+
+Mã lỗi L01 – L38 dùng chung với `plat/tests/t_notemath_loi.js`. Thay đổi đáng nhớ khi làm tính năng mới:
+
+- Loại đối tượng khai báo `styles` (nút nào của thanh chọn có tác dụng), `ownOpacity` (tự vẽ độ mờ), `setColor`, `setWidth` trong `registerType`.
+- Sao chép cụm đối tượng dùng `cloneObjects` (giữ liên kết mũi tên – khung), không lặp `cloneObject`.
+- `ui.dialog` nhận `validate(giá trị)` (trả về câu báo lỗi thì hộp còn mở), `after` (phần tử thêm dưới các ô), `setup({form, inputs})`.
+- Bản khôi phục: `nm_notebook/phuc_hoi.js`; khóa IndexedDB `draft.<phiên>`, localStorage `phs.notemath.draft.<phiên>`.
+- Bảng có `data.rh` (chiều cao từng hàng), chữ có `data.wrap`, `data.lines`; sổ cũ không có các khóa này vẫn vẽ như trước.

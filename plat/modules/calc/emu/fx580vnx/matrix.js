@@ -55,6 +55,8 @@ function matrixMap(value, mapper) {
 }
 
 function matrixCombine(left, right, mapper) {
+  // [GE] C111 (ảnh R57): cộng, trừ số với ma trận là Math ERROR; hai ma trận khác cỡ mới là Dimension ERROR.
+  if (isMatrixValue(left) !== isMatrixValue(right)) throw new EngineError('Math ERROR');
   if (!isMatrixValue(left) || !isMatrixValue(right) ||
       left.rows !== right.rows || left.cols !== right.cols) {
     throw new EngineError('Dimension ERROR');
@@ -359,6 +361,9 @@ function evaluateMatrixExpression(expression, memory, numberFormat = DEFAULT_NUM
 }
 
 function createMatrixHandler(memory) {
+  // [GE] C108 (ảnh I5_them_3x3, I9): ô nào của ma trận/vectơ được nhập bằng số thập phân,
+  // kèm giá trị lúc nhập; giá trị đã đổi ở nơi khác thì dấu này hết hiệu lực.
+  const decimalEntries = new WeakMap();
   const matrices = memory || createMatrixMemory();
   let screen = 'select'; // select | rows | cols | edit-select | editor | calc | result
   let activeName = null;
@@ -433,12 +438,15 @@ function createMatrixHandler(memory) {
   return {
     handleDigit,
 
-    commitValue(value) {
+    commitValue(value, entry) {
       const matrix = selectedMatrix();
       if (screen !== 'editor' || !matrix || !Number.isFinite(value)) {
         throw new EngineError('Math ERROR');
       }
       matrix.values[cursorRow][cursorCol] = value;
+      // [GE] C108
+      if (!decimalEntries.has(matrix)) decimalEntries.set(matrix, new Map());
+      decimalEntries.get(matrix).set(cursorRow + ',' + cursorCol, entry && entry.decimalLiteral ? value : null);
       advanceCell();
     },
 
@@ -481,9 +489,11 @@ function createMatrixHandler(memory) {
       return screen;
     },
 
-    showResult(value) {
+    showResult(value, decimal = false) {
       if (!isMatrixValue(value)) throw new EngineError('Math ERROR');
       matrices.MatAns = cloneMatrixValue(value);
+      // [GE] C118 (ảnh W96): biểu thức có số thập phân (`0.5MatA`) thì ô của MatAns hiện `0.5`, không đổi ra phân số.
+      if (decimal) decimalEntries.set(matrices.MatAns, new Map(value.values.flatMap((row, r) => row.map((v, c) => [r + ',' + c, v]))));
       activeName = 'MatAns';
       cursorRow = 0;
       cursorCol = 0;
@@ -501,6 +511,7 @@ function createMatrixHandler(memory) {
     copyTo(name) {
       if (!copyPending || !MATRIX_NAMES.includes(name) || !selectedMatrix()) return false;
       const copied = cloneMatrixValue(selectedMatrix());
+      decimalEntries.set(copied, new Map(decimalEntries.get(selectedMatrix()))); // [GE] C108
       matrices[name] = copied;
       openEditor(name);
       return true;
@@ -556,6 +567,8 @@ function createMatrixHandler(memory) {
           cols: matrix.cols,
           values: matrix.values.map((row) => row.slice()),
           cursor: { row: cursorRow, col: cursorCol },
+          // [GE] C108; C110 (ảnh R29): MatAns có ô trùng ô nhập thập phân cùng chỗ của MatA–MatD thì cũng hiện thập phân.
+          decimalEntry: (screen === 'editor' ? [matrix] : Object.values(matrices)).some((m) => m && decimalEntries.get(m)?.get(cursorRow + ',' + cursorCol) === matrix.values[cursorRow][cursorCol]),
           selectedText: String(matrix.values[cursorRow][cursorCol])
         };
       }

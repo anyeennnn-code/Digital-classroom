@@ -79,7 +79,7 @@ function buildSample() {
       ['Không nhập được PDF', 'Cần mạng để tải bộ đọc PDF. File Word: lưu thành PDF rồi nhập.'],
       ['Bấm Lưu ra file không thấy gì', 'Trên claude.ai, trình duyệt hỏi cho phép lưu tệp: bấm đồng ý.'],
       ['Ngón tay không vẽ được', 'Cài đặt → Bút cảm ứng & ngón tay → chọn "Ngón tay vẽ".'],
-      ['Một nhóm nút biến mất', 'Cài đặt → Môn dạy & thanh công cụ → bật lại nút; nút Kiểm tra module xem phân hệ lỗi.'],
+      ['Một nhóm nút biến mất', 'Cài đặt → Môn dạy & thanh công cụ → bật lại nút; nút Kiểm tra hoạt động xem phần đang lỗi.'],
       ['Tô màu báo "chưa khép kín"', 'Vẽ kín các cạnh (có thể dùng chế độ Tự thành hình) rồi tô lại.'],
       ['Mất sổ khi đổi máy', 'Thư viện lưu trong trình duyệt: Lưu ra file .nmath để mang sang máy khác.'],
     ], { cw: 440 }),

@@ -72,10 +72,10 @@ re('osc',function(c,o,s){ A.casing(c,-120,-85,240,168,10,'dark');
   c.fillStyle='#07090C'; A.rr(c,-108,-74,216,128,5); c.fill(); c.fillStyle='#0B1A10'; A.rr(c,-104,-70,208,120,3); c.fill();
   c.strokeStyle='rgba(120,200,140,.18)'; c.lineWidth=1; for(let i=1;i<8;i++){ c.beginPath(); c.moveTo(-104+i*26,-70); c.lineTo(-104+i*26,50); c.stroke(); } for(let i=1;i<6;i++){ c.beginPath(); c.moveTo(-104,-70+i*20); c.lineTo(104,-70+i*20); c.stroke(); }
   c.strokeStyle='rgba(120,200,140,.4)'; c.beginPath(); c.moveTo(0,-70); c.lineTo(0,50); c.moveTo(-104,-10); c.lineTo(104,-10); c.stroke();
-  if(s&&!o.icon){ const W=X.oscWaves(s,o); W.forEach((w,i)=>{ if(!w) return; c.strokeStyle=i?'#5AC8FA':'#F9D84A'; c.lineWidth=1.8; c.beginPath(); w.pts.forEach((v,j)=>{ const x=-104+j/(w.pts.length-1)*208, y=-10-v/W.scale*55; j?c.lineTo(x,y):c.moveTo(x,y); }); c.stroke(); }); }
+  if(s&&!o.icon){ const W=X.oscWaves(s,o); W.forEach((w,i)=>{ if(!w) return; c.strokeStyle=i?'#5AC8FA':'#F9D84A'; c.lineWidth=1.8; c.beginPath(); X.oscScr(w,o).forEach((q,j)=>{ const x=-104+q[0]*208, y=-10-q[1]/W.scale*55; j?c.lineTo(x,y):c.moveTo(x,y); }); c.stroke(); }); c.fillStyle='rgba(7,12,9,.72)'; A.rr(c,-103,32,78,17,3); c.fill(); txt(c,I18N.t(X.tbT(X.tbOf(o))),-64,41,{s:13,w:700,c:'#9EF29A',f:'--f-mono'}); }
   [-100,-20,20,100].forEach((x,i)=>knob(c,x,66,6,-PI/2+i*0.6));
   bnc(c,-60,72); bnc(c,60,72); txt(c,'CH1',-38,72,{s:8,w:700,c:'#F9D84A'}); txt(c,'CH2',82,72,{s:8,w:700,c:'#5AC8FA'}); });
-spec('osc','Hai kênh, màn hình 8 × 6 ô');
+spec('osc','Hai kênh, màn hình 8 × 6 ô, thang thời gian 5 µs – 20 ms mỗi ô');
 
 /* ---------- động cơ và nguồn pin ---------- */
 re('motor',function(c,o,s){

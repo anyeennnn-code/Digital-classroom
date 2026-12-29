@@ -13,7 +13,7 @@ function createTools({ bus, store, ui }) {
   const api = {
     register(owner, def, h) {
       const id = `${owner}.${def.id}`;
-      const t = { id, owner, feature: def.feature, label: def.label, cursor: def.cursor || 'crosshair', isActive: () => h.isActive(def.feature) };
+      const t = { id, owner, feature: def.feature, label: def.label, cursor: def.cursor || 'crosshair', tip: def.tip || null, isActive: () => h.isActive(def.feature) };
       for (const k of HANDLERS) t[k] = typeof def[k] === 'function' ? h.guard(def[k].bind(def), `công cụ ${id}.${k}`, def.feature) : null;
       tools.set(id, t);
       if (def.button !== false && ui) {

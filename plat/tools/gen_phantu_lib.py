@@ -4,7 +4,8 @@
 Chạy một lần khi soạn thư viện (trang không cần RDKit, không cần mạng):
 
     pip install rdkit
-    python3 tools/gen_phantu_lib.py
+    python3 tools/gen_phantu_lib.py --chi khóa,khóa   # chỉ tính các mục này, mục khác giữ nguyên tọa độ đang có
+    python3 tools/gen_phantu_lib.py                   # tính lại tất cả (bản RDKit khác có thể cho cấu dạng khác)
 
 Hai cách dựng:
 - 'v' (VSEPR): phân tử vô cơ nhỏ dựng thẳng từ hình học lí tưởng và độ dài liên kết tham khảo (Å),
@@ -12,7 +13,7 @@ Hai cách dựng:
 - 's' (SMILES): phân tử hữu cơ nhúng 3D bằng ETKDG rồi tối ưu MMFF94 (RDKit), hạt giống cố định nên chạy lại ra cùng tọa độ.
 Mỗi mục: [khóa, cách, dữ liệu]. Tọa độ làm tròn 3 chữ số, đặt tâm hình học về gốc.
 """
-import json, math, os, sys
+import json, math, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'modules', 'phantu', 'lib_data.js')
@@ -73,11 +74,13 @@ V = {
     'SF6': lambda: vsepr('S', [('F', 1.56, 1)] * 6, OCT),
     'H2S': lambda: vsepr('S', [('H', 1.34, 1)] * 2, bent(92.1)),
     'HCN': lambda: ([['H', -1.07, 0, 0, 0], ['C', 0, 0, 0, 0], ['N', 1.16, 0, 0, 0]], [[0, 1, 1], [1, 2, 3]]),
+    # acetylene dựng thẳng tuyệt đối (trường lực cho 179,9°); độ dài thực nghiệm C–H 1,06 Å, C≡C 1,20 Å
+    'C2H2': lambda: ([['C', -0.6, 0, 0, 0], ['C', 0.6, 0, 0, 0], ['H', -1.66, 0, 0, 0], ['H', 1.66, 0, 0, 0]], [[0, 1, 3], [0, 2, 1], [1, 3, 1]]),
     'XeF4': lambda: vsepr('Xe', [('F', 1.95, 1)] * 4, SQP),
 }
 
 S = {
-    'C2H6': 'CC', 'C2H4': 'C=C', 'C2H2': 'C#C',
+    'C2H6': 'CC', 'C2H4': 'C=C',
     'C3H8': 'CCC', 'C4H10_n': 'CCCC', 'C4H10_i': 'CC(C)C',
     'but2en_cis': 'C/C=C\\C', 'but2en_trans': 'C/C=C/C', 'but1en': 'C=CCC',
     'dce_cis': 'Cl/C=C\\Cl', 'dce_trans': 'Cl/C=C/Cl',
@@ -89,6 +92,9 @@ S = {
     'glucose_a': 'OC[C@H]1O[C@H](O)[C@H](O)[C@@H](O)[C@@H]1O',
     'glucose_b': 'OC[C@H]1O[C@@H](O)[C@H](O)[C@@H](O)[C@@H]1O',
     'fructose_open': 'OCC(=O)[C@@H](O)[C@H](O)[C@H](O)CO',
+    # D-fructofuranose: vòng 5 cạnh do nhóm −OH ở C5 cộng vào nhóm C=O ở C2; α, β khác nhau ở vị trí nhóm −OH trên C2
+    'fructose_a': 'OC[C@H]1O[C@@](O)(CO)[C@@H](O)[C@@H]1O',
+    'fructose_b': 'OC[C@H]1O[C@](O)(CO)[C@@H](O)[C@@H]1O',
     'cyclohexane': 'C1CCCCC1',
     'vinyl_chloride': 'C=CCl', 'styrene': 'C=Cc1ccccc1',
 }
@@ -112,21 +118,32 @@ def center(atoms):
     return [[a[0], round(a[1] - c[0], 3) + 0.0, round(a[2] - c[1], 3) + 0.0, round(a[3] - c[2], 3) + 0.0, a[4]] for a in atoms]
 
 def main():
+    chi = set(sys.argv[sys.argv.index('--chi') + 1].split(',')) if '--chi' in sys.argv else None
+    cu = {}
+    if chi:
+        for ln in open(OUT, encoding='utf-8'):
+            r = re.match(r' ("[^"]+"):(\{.*\}),$', ln)
+            if r: cu[json.loads(r.group(1))] = r.group(2)
     out = {}
     for k, f in V.items():
+        if chi and k not in chi: continue
         a, b = f(); out[k] = {'a': center(a), 'b': b}
     for k, smi in S.items():
+        if chi and k not in chi: continue
         a, b = from_smiles(smi); out[k] = {'a': center(a), 'b': b}
     def row(a):
         s = '["%s",%s,%s,%s' % (a[0], fmt(a[1]), fmt(a[2]), fmt(a[3]))
         return s + (',%d]' % a[4] if a[4] else ']')
     lines = ['/* Tệp sinh tự động bằng tools/gen_phantu_lib.py – không sửa tay. Tọa độ Å; nguyên tử [nguyên tố, x, y, z, (điện tích)], liên kết [a, b, bậc]. */',
              'window.PT_LIBDATA={']
-    for k, v in out.items():
+    for k in [*V, *S]:
+        if k not in out:
+            lines.append(' %s:%s,' % (json.dumps(k), cu[k])); continue
+        v = out[k]
         lines.append(' %s:{a:[%s],b:%s},' % (json.dumps(k), ','.join(row(a) for a in v['a']), json.dumps(v['b'], separators=(',', ':'))))
     lines.append('};')
     with open(OUT, 'w', encoding='utf-8') as fh: fh.write('\n'.join(lines) + '\n')
-    print('Đã ghi', os.path.relpath(OUT), len(out), 'phân tử')
+    print('Đã ghi', os.path.relpath(OUT), len(lines) - 3, 'phân tử, tính mới', len(out))
 
 def fmt(x):
     s = ('%.3f' % x).rstrip('0').rstrip('.')

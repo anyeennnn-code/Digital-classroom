@@ -2,7 +2,8 @@
    Dựng PDF từ chính các trang in mà DE.layout.build đã dàn (cùng hàm với bản ảnh F-A7, nên bố cục giống hệt):
    - chữ: phông nhúng "PHS Serif" (fonts.js, bản cắt gọn của Liberation Serif – cùng số đo chữ với Times New Roman),
      mỗi từ đặt đúng vị trí trình duyệt đã dàn (Range.getClientRects), co giãn ngang (Tz) cho khớp bề rộng; có ToUnicode
-     nên chọn, chép, tìm được chữ (cả tiếng Việt);
+     nên chọn, chép, tìm được chữ (cả tiếng Việt); kí hiệu mà phông này không có (∈ ⊥ ∥ △ ℝ ⇌ ⁺ ℃…) lấy từ phông "PHS Symbol"
+     (bản cắt gọn của STIX Two Math); kí tự cả hai phông đều không có thì ném lỗi nêu rõ kí tự, bên gọi lùi về PDF ảnh nên không mất chữ;
    - công thức: SVG của MathJax đổi thành đường vectơ PDF (path, rect, text); hình nào không đổi được thì chèn ảnh của riêng công thức đó;
    - hình (img): ảnh JPEG đặt đúng khung; viền, nền, gạch dưới, vòng đáp án (box-shadow) vẽ bằng nét vectơ.
    Phần thuần (parseTTF, pathOps, parseTransform, mul) mở ở window.DE_TEXTPDF để kiểm thử trong node.
@@ -71,16 +72,18 @@ if(typeof document==='undefined') return;
 const enc=new TextEncoder();
 let FONTS=null;
 function fonts(){ if(FONTS) return FONTS; const F=G.DE_PDF_FONTS; if(!F) throw new Error('Thiếu phông nhúng (fonts.js).'); FONTS={};
-  ['r','b','i','bi'].forEach(k=>{ const s=atob(F[k]), b=new Uint8Array(s.length); for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i); FONTS[k]=parseTTF(b); FONTS[k].key=k; }); return FONTS; }
+  ['r','b','i','bi','s'].forEach(k=>{ const s=atob(F[k]), b=new Uint8Array(s.length); for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i); FONTS[k]=parseTTF(b); FONTS[k].key=k; }); return FONTS; }
 async function deflate(u8){ if(typeof CompressionStream==='undefined') return null; const cs=new CompressionStream('deflate'), w=cs.writable.getWriter(); w.write(u8); w.close();
   return new Uint8Array(await new Response(cs.readable).arrayBuffer()); }
 const hex4=n=>n.toString(16).padStart(4,'0');
 const rgbOf=s=>{ const m=/rgba?\(([^)]+)\)/.exec(s||''); if(!m) return null; const v=m[1].split(/[\s,\/]+/).filter(Boolean).map(Number); if(v.length>3&&v[3]===0) return null; return v.slice(0,3).map(x=>x/255); };
 const col=(c,op)=>c.map(nf).join(' ')+' '+op;
 
-async function make(pages,opts){ opts=opts||{}; const F=fonts(), used={r:new Map(),b:new Map(),i:new Map(),bi:new Map()}, images=[], streams=[], stats={words:0,math:0,mathRaster:0,images:0,missing:0};
-  const PW=595.28;
-  for(const page of pages){ const P=page.getBoundingClientRect(), k=PW/P.width, H=P.height*k, out=[];
+async function make(pages,opts){ opts=opts||{}; const F=fonts(), used={r:new Map(),b:new Map(),i:new Map(),bi:new Map(),s:new Map()}, images=[], streams=[], stats={words:0,math:0,mathRaster:0,images:0,missing:0};
+  const PW=595.28, lost=new Set(), SF=F.s, coKi=(fo,cp)=>!!fo.gid(cp), VO=/[\s\u200B-\u200F\u2060-\u2064\uFEFF\uFE00-\uFE0F]/;
+  for(const page of pages){ const P=page.getBoundingClientRect(), k=PW/P.width, H=P.height*k, nTo=+page.dataset.to||1, HT=H/nTo, outs=Array.from({length:nTo},()=>[]);
+    /* trang ghép nhiều tờ A4 (đoạn văn dài, DE.layout): mỗi tờ một trang PDF; lệnh vẽ của phần tử nằm vắt qua hai tờ ghi vào cả hai */
+    let tg=[0]; const out={push:s=>tg.forEach(i=>outs[i].push(s))}, vao=(a,b)=>{ if(nTo>1){ const f=y=>Math.max(0,Math.min(nTo-1,Math.floor((y-P.top)*k/HT))); tg=[]; for(let i=f(a);i<=f(b);i++) tg.push(i); } }, giua=r=>vao((r.top+r.bottom)/2,(r.top+r.bottom)/2);
     const X=px=>nf((px-P.left)*k), Y=py=>nf(H-(py-P.top)*k);
     const PG=[k,0,0,-k,-P.left*k,H+P.top*k]; // điểm màn hình → điểm PDF
     /* nền, viền, vòng đáp án */
@@ -88,7 +91,7 @@ async function make(pages,opts){ opts=opts||{}; const F=fonts(), used={r:new Map
     const rrPath=(x,y,w,h,r,K)=>{ if(r<=0.01) return X(x)+' '+Y(y+h)+' '+nf(w*k)+' '+nf(h*k)+' re';
       const p=(a,b)=>X(a)+' '+Y(b); return p(x+r,y)+' m '+p(x+w-r,y)+' l '+p(x+w-r+K,y)+' '+p(x+w,y+r-K)+' '+p(x+w,y+r)+' c '+p(x+w,y+h-r)+' l '+p(x+w,y+h-r+K)+' '+p(x+w-r+K,y+h)+' '+p(x+w-r,y+h)+' c '+p(x+r,y+h)+' l '+p(x+r-K,y+h)+' '+p(x,y+h-r+K)+' '+p(x,y+h-r)+' c '+p(x,y+r)+' l '+p(x,y+r-K)+' '+p(x+r-K,y)+' '+p(x+r,y)+' c h'; };
     page.querySelectorAll('*').forEach(el=>{ if(el.closest('svg')) return; const cs=getComputedStyle(el); if(cs.display==='none'||cs.visibility==='hidden') return;
-      const r=el.getBoundingClientRect(); if(!r.width||!r.height) return; const rad=parseFloat(cs.borderTopLeftRadius)||0;
+      const r=el.getBoundingClientRect(); if(!r.width||!r.height) return; vao(r.top,r.bottom); const rad=parseFloat(cs.borderTopLeftRadius)||0;
       const bg=rgbOf(cs.backgroundColor); if(bg&&!(bg[0]===1&&bg[1]===1&&bg[2]===1)&&el!==page) out.push('q '+col(bg,'rg')+' '+rrPath(r.left,r.top,r.width,r.height,rad,0.5523*Math.min(rad,r.width/2,r.height/2))+' f Q');
       const sides=['Top','Right','Bottom','Left'].map(s=>({w:parseFloat(cs['border'+s+'Width'])||0,c:rgbOf(cs['border'+s+'Color']),st:cs['border'+s+'Style']}));
       const all=sides.every(s=>s.w>0&&s.c&&s.st!=='none'&&s.w===sides[0].w);
@@ -98,12 +101,12 @@ async function make(pages,opts){ opts=opts||{}; const F=fonts(), used={r:new Map
         out.push('q '+col(s.c,'RG')+' '+nf(s.w*k)+' w '+(s.st==='dashed'?'['+nf(3*s.w*k)+'] 0 d ':s.st==='dotted'?'['+nf(s.w*k)+'] 0 d ':'')+X(a[0])+' '+Y(a[1])+' m '+X(b[0])+' '+Y(b[1])+' l S Q'); });
       const bs=cs.boxShadow; if(bs&&bs!=='none'){ const m=/(rgba?\([^)]*\))\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+(-?[\d.]+)px/.exec(bs); if(m&&+m[4]===0&&+m[5]>0){ const sp=+m[5], c=rgbOf(m[1]); if(c) strokeRR(r.left+(+m[2])-sp/2,r.top+(+m[3])-sp/2,r.width+sp,r.height+sp,rad+sp/2,sp,c); } } });
     /* hình */
-    for(const im of page.querySelectorAll('img')){ const r=im.getBoundingClientRect(); if(!r.width||!r.height||!im.complete||!im.naturalWidth) continue;
+    for(const im of page.querySelectorAll('img')){ const r=im.getBoundingClientRect(); if(!r.width||!r.height||!im.complete||!im.naturalWidth) continue; giua(r);
       const sc=Math.min(2,2400/Math.max(r.width,r.height)), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(r.width*sc*1.5)); c.height=Math.max(1,Math.round(r.height*sc*1.5)); const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height);
       const id=images.length; images.push({w:c.width,h:c.height,bytes:b64bytes(c.toDataURL('image/jpeg',0.92))}); stats.images++;
       out.push('q '+nf(r.width*k)+' 0 0 '+nf(r.height*k)+' '+X(r.left)+' '+nf(H-(r.bottom-P.top)*k)+' cm /Im'+id+' Do Q'); }
     /* công thức (SVG của MathJax) */
-    for(const svg of page.querySelectorAll('svg')){ if(svg.parentNode.closest('svg')) continue; const r=svg.getBoundingClientRect(); if(!r.width||!r.height) continue; stats.math++;
+    for(const svg of page.querySelectorAll('svg')){ if(svg.parentNode.closest('svg')) continue; const r=svg.getBoundingClientRect(); if(!r.width||!r.height) continue; giua(r); stats.math++;
       try{ const vb=(svg.getAttribute('viewBox')||'').split(/[\s,]+/).map(Number); const sx=vb.length===4&&vb[2]?r.width/vb[2]:1, sy=vb.length===4&&vb[3]?r.height/vb[3]:1;
         const M0=mul([sx,0,0,sy,r.left-(vb[0]||0)*sx,r.top-(vb[1]||0)*sy],PG), ops=[], seq=[]; drawSvg(svg,M0,ops,F,used,seq);
         /* co giãn chữ ẩn cho vừa tới ký tự kế tiếp cùng dòng để chép ra liền chữ */
@@ -120,13 +123,20 @@ async function make(pages,opts){ opts=opts||{}; const F=fonts(), used={r:new Map
       while((m=re.exec(s))){ const word=m[0], st=m.index, sp=s.slice(st+word.length).match(/^\s+/), rest=sp?' ':'';
         rg.setStart(tn,st); rg.setEnd(tn,st+word.length); const rects=[...rg.getClientRects()].filter(x=>x.width>0);
         if(!rects.length) continue; stats.words++;
-        const parts=rects.length===1?[[word+rest,rects[0]]]:[...word].map((ch,j)=>{ rg.setStart(tn,st+j); rg.setEnd(tn,st+j+1); const rr=rg.getClientRects()[0]; return rr?[ch,rr]:null; }).filter(Boolean);
-        for(const [txt,rr] of parts){ const cps=[...txt], gids=cps.map(ch=>{ const cp=ch.codePointAt(0), g=fo.gid(cp); if(!g&&!/\s/.test(ch)) stats.missing++; if(g&&!used[fk].has(g)) used[fk].set(g,ch); return g; });
-          const core=txt.replace(/\s+$/,''), nat=[...core].reduce((a,ch)=>a+fo.adv(fo.gid(ch.codePointAt(0))),0)*sizePx/fo.upem;
-          const tz=nat>0?Math.max(70,Math.min(130,rr.width/nat*100)):100, aR=Math.round(fo.asc*sizePx/fo.upem), dR=Math.round(-fo.desc*sizePx/fo.upem), base=Math.abs(rr.height-aR-dR)<0.6?rr.top+aR:rr.top+rr.height*fo.asc/(fo.asc-fo.desc) /* Chrome làm tròn ascent/descent ra px */, szPt=sizePx*k;
-          out.push('BT 0 Tr /F'+fk+' '+nf(szPt)+' Tf '+nf(tz)+' Tz '+col(c,'rg')+' 1 0 0 1 '+X(rr.left)+' '+Y(base)+' Tm <'+gids.map(hex4).join('')+'> Tj ET');
+        /* từ có kí hiệu ngoài phông chữ: tách thành các đoạn theo phông, mỗi đoạn đặt đúng chỗ trình duyệt đã dàn */
+        const ki=[]; for(let j=0;j<word.length;){ const cp=word.codePointAt(j), ch=String.fromCodePoint(cp), f=VO.test(ch)?null:coKi(fo,cp)?fk:coKi(SF,cp)?'s':'?'; if(f==='?') lost.add(ch); ki.push([j,ch,f]); j+=ch.length; }
+        const box=(a,b)=>{ rg.setStart(tn,st+a); rg.setEnd(tn,st+b); return rg.getClientRects()[0]; };
+        let parts; const thuan=ki.every(x=>x[2]===fk||x[2]===null);
+        if(rects.length===1&&thuan) parts=[[word+rest,rects[0],fk]];
+        else if(rects.length===1){ const ds=[]; ki.forEach(x=>{ const c=ds[ds.length-1], f=x[2]||(c?c[2]:fk); if(c&&c[2]===f) c[1]+=x[1]; else ds.push([x[0],x[1],f]); }); parts=ds.map((x,n)=>[x[1]+(n===ds.length-1?rest:''),box(x[0],x[0]+x[1].length),x[2]]).filter(x=>x[1]); }
+        else parts=ki.map(x=>[x[1],box(x[0],x[0]+x[1].length),x[2]||fk]).filter(x=>x[1]);
+        for(const [txt,rr,pk] of parts){ if(pk==='?') continue; const pf=F[pk], cps=[...txt].filter(ch=>pf.gid(ch.codePointAt(0))), gids=cps.map(ch=>{ const g=pf.gid(ch.codePointAt(0)); if(!used[pk].has(g)) used[pk].set(g,ch); return g; }); if(!gids.length) continue; giua(rr);
+          const core=txt.replace(/\s+$/,''), nat=[...core].reduce((a,ch)=>{ const g=pf.gid(ch.codePointAt(0)); return a+(g?pf.adv(g):0); },0)*sizePx/pf.upem;
+          const tz=nat>0?Math.max(pk==='s'?50:70,Math.min(pk==='s'?200:130,rr.width/nat*100)):100, aR=Math.round(fo.asc*sizePx/fo.upem), dR=Math.round(-fo.desc*sizePx/fo.upem), base=Math.abs(rr.height-aR-dR)<0.6?rr.top+aR:rr.top+rr.height*fo.asc/(fo.asc-fo.desc) /* Chrome làm tròn ascent/descent ra px */, szPt=sizePx*k;
+          out.push('BT 0 Tr /F'+pk+' '+nf(szPt)+' Tf '+nf(tz)+' Tz '+col(c,'rg')+' 1 0 0 1 '+X(rr.left)+' '+Y(base)+' Tm <'+gids.map(hex4).join('')+'> Tj ET');
           if(under) out.push('q '+col(c,'RG')+' '+nf(sizePx*0.06*k)+' w '+X(rr.left)+' '+Y(base+sizePx*0.12)+' m '+X(rr.left+rr.width)+' '+Y(base+sizePx*0.12)+' l S Q'); } } }
-    streams.push({w:PW,h:H,ops:out.join('\n')}); }
+    outs.forEach((o,i)=>streams.push({w:PW,h:HT,ops:nTo>1?'q 1 0 0 1 0 '+nf(-(H-(i+1)*HT))+' cm\n'+o.join('\n')+'\nQ':o.join('\n')})); }
+  stats.missing=lost.size; if(lost.size){ const e=new Error('kí tự không có trong phông: '+[...lost].join(' ')); e.lost=[...lost]; throw e; }
   return {blob:await writePdf(streams,images,used,F),stats:stats}; }
 function b64bytes(u){ const s=atob(u.split(',')[1]), b=new Uint8Array(s.length); for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i); return b; }
 function svgPng(svg,r){ return new Promise(res=>{ const c=svg.cloneNode(true); c.setAttribute('width',Math.ceil(r.width*3)); c.setAttribute('height',Math.ceil(r.height*3)); c.setAttribute('color','#000');
@@ -152,6 +162,7 @@ function drawSvg(node,M,ops,F,used,seq){ for(const el of node.children){ const t
     if(tag==='line'){ const sc=rgbOf(cs.stroke); const sw=parseFloat(el.getAttribute('stroke-width')||cs.strokeWidth)||0; if(!sc||!sw) continue; ops.push('q '+cm(m)+' '+col(sc,'RG')+' '+nf(sw)+' w '+nf(+el.getAttribute('x1')||0)+' '+nf(+el.getAttribute('y1')||0)+' m '+nf(+el.getAttribute('x2')||0)+' '+nf(+el.getAttribute('y2')||0)+' l S Q'); continue; }
     if(tag==='text'){ const s=el.textContent; if(!s.trim()) continue; const bold=/bold|[6-9]00/.test(el.getAttribute('font-weight')||cs.fontWeight), ital=/italic/.test(el.getAttribute('font-style')||''), fk=bold&&ital?'bi':bold?'b':ital?'i':'r', fo=F[fk];
       const size=parseFloat(el.getAttribute('font-size'))||parseFloat(cs.fontSize)||16, x=+el.getAttribute('x')||0, y=+el.getAttribute('y')||0;
+      if([...s].some(ch=>/\S/.test(ch)&&!fo.gid(ch.codePointAt(0)))) throw new Error('kí tự ngoài phông trong công thức');
       const gids=[...s].map(ch=>{ const g=fo.gid(ch.codePointAt(0)); if(g&&!used[fk].has(g)) used[fk].set(g,ch); return g; });
       const Tm=mul([1,0,0,-1,x,y],m); if(seq) seq.push({x:Tm[4],y:Tm[5]}); ops.push('BT 0 Tr 100 Tz /F'+fk+' '+nf(size)+' Tf '+(fill?col(fill,'rg'):'0 0 0 rg')+' '+Tm.map(nf).join(' ')+' Tm <'+gids.map(hex4).join('')+'> Tj ET'); continue; }
     if(tag==='foreignobject'||tag==='image'||tag==='circle'||tag==='ellipse'||tag==='polygon'||tag==='polyline') throw new Error('SVG có '+tag);
@@ -169,7 +180,7 @@ T.plainMath=plainMath;
 async function writePdf(pages,images,used,F){ const objs=[]; const add=v=>{ objs.push(v); return objs.length; };
   const stream=async(dict,u8,compress)=>{ let data=u8, filt=''; if(compress!==false){ const z=await deflate(u8); if(z&&z.length<u8.length){ data=z; filt=' /Filter /FlateDecode'; } } return add({dict:'<< '+dict+filt+' /Length '+data.length+' >>',data:data}); };
   const catalog=add(null), pagesId=add(null), fontRefs={};
-  for(const k of Object.keys(used)){ if(!used[k].size) continue; const f=F[k], gids=[...used[k].keys()].sort((a,b)=>a-b), sc=1000/f.upem, name='PHSSerif-'+({r:'Regular',b:'Bold',i:'Italic',bi:'BoldItalic'})[k];
+  for(const k of Object.keys(used)){ if(!used[k].size) continue; const f=F[k], gids=[...used[k].keys()].sort((a,b)=>a-b), sc=1000/f.upem, name=k==='s'?'PHSSymbol-Regular':'PHSSerif-'+({r:'Regular',b:'Bold',i:'Italic',bi:'BoldItalic'})[k];
     const ff=await stream('/Length1 '+f.bytes.length,f.bytes);
     const fd=add({dict:'<< /Type /FontDescriptor /FontName /'+name+' /Flags '+(k==='i'||k==='bi'?98:34)+' /FontBBox ['+f.bbox.map(v=>Math.round(v*sc)).join(' ')+'] /ItalicAngle '+nf(f.italic)+' /Ascent '+Math.round(f.asc*sc)+' /Descent '+Math.round(f.desc*sc)+' /CapHeight '+Math.round(f.cap*sc)+' /StemV '+(k==='b'||k==='bi'?140:80)+' /FontFile2 '+ff+' 0 R >>'});
     const W=gids.map(g=>g+' ['+Math.round(f.adv(g)*sc)+']').join(' ');

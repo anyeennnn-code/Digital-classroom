@@ -3,7 +3,7 @@
    (KHTN 8, Hóa 11), phiên mã – dịch mã (KHTN 9, Sinh 12). Hàm thuần cho kiểm thử: MPS2.KM4 (tests/t_gd6e.js). */
 (function(){
 if(!window.MPS2||!window.MPK) return;
-const K=MPK, T=K.T, PI=Math.PI, sin=Math.sin, cos=Math.cos, sqrt=Math.sqrt, abs=Math.abs, exp=Math.exp;
+const vn=MPS2.vn, K=MPK, T=K.T, PI=Math.PI, sin=Math.sin, cos=Math.cos, sqrt=Math.sqrt, abs=Math.abs, exp=Math.exp;
 const R=o=>MPS2.reg(o), KM4={};
 function wtxt(c,t,x,y,w,o){ o=o||{}; const s=o.s||11; c.font=(o.w||500)+' '+s+'px '+css('--f-body'); const ws=String(t).split(' '); let line='', yy=y; ws.forEach(wd=>{ const tt=line?line+' '+wd:wd; if(c.measureText(tt).width>w&&line){ K.txt(c,line,x,yy,o); line=wd; yy+=s*1.3; } else line=tt; }); if(line){ K.txt(c,line,x,yy,o); yy+=s*1.3; } return yy; }
 const heatCol=Tc=>{ const f=Math.max(0,Math.min(1,(Tc-25)/75)); return 'rgb('+Math.round(70+185*f)+','+Math.round(140-80*f)+','+Math.round(230-200*f)+')'; };
@@ -127,7 +127,7 @@ const SUBL={NaCl:'NaCl (muối ăn)',MgO:'MgO',KCl:'KCl',H2:'H₂',Cl2:'Cl₂',O
 KM4.lk=k=>{ const s=SUB[k], dEN=abs(ELN[s.a]-ELN[s.b]); const type=dEN>=1.7?'ion':dEN>=0.4?'phancuc':'kpc'; const sig=s.kind==='ion'?0:(s.n||1), pi=s.kind==='ion'?0:(s.ord-1)*(s.n||1); return {dEN:dEN,type:type,sig:sig,pi:pi,pairs:s.pairs||0,tr:s.tr||0,bp:s.bp,hb:!!s.hb}; };
 const LKS=['Các nguyên tử riêng rẽ','Electron dịch chuyển hoặc dùng chung','Liên kết hình thành'];
 R({ id:'hoa.nt.lien-ket', time:'stage', stages:LKS, tscale:1,
-  q:'Vì sao natri và clo “dính” chặt với nhau thành muối ăn rắn, còn hai nguyên tử hydrogen kết hợp thành khí H₂?',
+  q:'Vì sao natri và chlorine “dính” chặt với nhau thành muối ăn rắn, còn hai nguyên tử hydrogen kết hợp thành khí H₂?',
   levels:[{k:'K7',l:'KHTN 7'},{k:'H10',l:'Hóa học 10'}],
   params:[{k:'s',l:'Chất',opts:Object.keys(SUB).map(k=>[k,SUBL[k]]),def:'NaCl',reset:true}],
   qty:{dEN:{l:'Hiệu độ âm điện Δχ',dec:2},kind:{l:'Loại liên kết'},pairs:{l:'Số cặp electron dùng chung',dec:0},tr:{l:'Số electron nhường – nhận',dec:0},sp:{l:'Liên kết σ, π'},bp:{l:'Nhiệt độ sôi',u:'°C',dec:0}},
@@ -159,7 +159,7 @@ R({ id:'hoa.nt.lien-ket', time:'stage', stages:LKS, tscale:1,
     if(lv.k==='H10'){ L.push({t:T('Hiệu độ âm điện Δχ = {d}: {k}.',{d:vn(r.dEN,2),k:T(d.kind).toLowerCase()})}); if(s.kind!=='ion') L.push({t:T('Có {s} liên kết σ và {p} liên kết π: liên kết σ do các AO xen phủ trục, liên kết π do xen phủ bên.',{s:r.sig,p:r.pi})});
       L.push({t:s.kind==='ion'?T('Chất ion tạo mạng tinh thể, lực hút giữa các ion rất mạnh nên nhiệt độ nóng chảy, nhiệt độ sôi rất cao ({b}).',{b:ctx.f('bp',r.bp)}):r.hb?T('Giữa các phân tử có liên kết hydrogen nên nhiệt độ sôi ({b}) cao hơn hẳn các chất cùng cỡ phân tử.',{b:ctx.f('bp',r.bp)}):T('Giữa các phân tử chỉ có tương tác van der Waals yếu nên nhiệt độ sôi thấp ({b}).',{b:ctx.f('bp',r.bp)})}); }
     return L; },
-  poe:[{q:'Trong phân tử NaCl, giữa natri và clo có điều gì xảy ra với electron?',opts:[['nhuong','Na nhường 1 electron cho Cl'],['chung','Na và Cl dùng chung một cặp electron'],['khong','Không có electron nào dịch chuyển']],ans:'nhuong',need:0,why:'Na là kim loại có 1 electron lớp ngoài cùng, dễ nhường; Cl là phi kim có 7 electron lớp ngoài cùng, dễ nhận: tạo ion Na⁺ và Cl⁻ hút nhau.',mis:'Mọi liên kết đều là dùng chung electron.'}],
+  poe:[{q:'Khi tạo thành NaCl từ natri và chlorine, điều gì xảy ra với electron?',opts:[['nhuong','Na nhường 1 electron cho Cl'],['chung','Na và Cl dùng chung một cặp electron'],['khong','Không có electron nào dịch chuyển']],ans:'nhuong',need:0,why:'Na là kim loại có 1 electron lớp ngoài cùng, dễ nhường; Cl là phi kim có 7 electron lớp ngoài cùng, dễ nhận: tạo ion Na⁺ và Cl⁻ hút nhau.',mis:'Mọi liên kết đều là dùng chung electron.'}],
   apply:{t:'Nhiệt độ sôi của một số chất (°C).',table:{cols:['Chất','Loại liên kết','Nhiệt độ sôi (°C)'],rows:['NaCl','HCl','H2O','CH4','N2'].map(k=>[SUBL[k],KM4.lk(k).type==='ion'?T('ion'):T('cộng hóa trị'),vn(SUB[k].bp,0)])},
     q:'Vì sao nước (H₂O) sôi ở 100 °C còn methane (CH₄) có phân tử cùng cỡ lại sôi ở −161 °C?',opts:[['a','Giữa các phân tử nước có liên kết hydrogen'],['b','Phân tử nước nặng hơn rất nhiều'],['c','Nước là chất ion']],ans:'a',
     why:'Liên kết hydrogen giữa các phân tử H₂O mạnh hơn nhiều tương tác van der Waals giữa các phân tử CH₄ nên cần nhiều năng lượng hơn để tách các phân tử nước.'},
@@ -167,7 +167,7 @@ R({ id:'hoa.nt.lien-ket', time:'stage', stages:LKS, tscale:1,
 });
 
 /* ================= 5. Acid, base, thang pH, sự điện li ================= */
-const SOL={hcl:{l:'HCl (acid mạnh)',t:'sa'},ch3cooh:{l:'CH₃COOH (giấm, acid yếu)',t:'wa',K:1.75e-5},naoh:{l:'NaOH (base mạnh)',t:'sb'},nh3:{l:'NH₃ (base yếu)',t:'wb',K:1.8e-5},nacl:{l:'NaCl (muối)',t:'salt'},duong:{l:'Đường saccarozơ',t:'non'},nuoc:{l:'Nước cất',t:'water'}};
+const SOL={hcl:{l:'HCl (acid mạnh)',t:'sa'},ch3cooh:{l:'CH₃COOH (giấm, acid yếu)',t:'wa',K:1.75e-5},naoh:{l:'NaOH (base mạnh)',t:'sb'},nh3:{l:'NH₃ (base yếu)',t:'wb',K:1.8e-5},nacl:{l:'NaCl (muối)',t:'salt'},duong:{l:'Đường saccharose',t:'non'},nuoc:{l:'Nước cất',t:'water'}};
 const LAM={H:35,OH:19.8,Na:5,Cl:7.6,Ac:4.1,NH4:7.3};
 KM4.ab=(k,C)=>{ const s=SOL[k]; let H=1e-7, alpha=null, ions=0, kap=0;
   if(s.t==='sa'){ H=C; alpha=1; kap=C*(LAM.H+LAM.Cl); }
@@ -181,7 +181,7 @@ const pHcol=pH=>{ const st=[[0,[220,40,40]],[3,[245,120,30]],[5,[245,200,40]],[7
 R({ id:'hoa.td.acid-base-dien-li', q:'Vì sao giấm có vị chua và làm giấy chỉ thị chuyển đỏ? Vì sao dung dịch giấm dẫn điện yếu hơn dung dịch HCl, còn nước đường không dẫn điện?',
   levels:[{k:'K8',l:'KHTN 8'},{k:'H11',l:'Hóa học 11'}],
   params:[{k:'k',l:'Dung dịch',opts:Object.keys(SOL).map(k=>[k,SOL[k].l]),def:'ch3cooh'},{k:'C',l:'Nồng độ',opts:[[0.001,'0,001 M'],[0.01,'0,01 M'],[0.1,'0,1 M'],[1,'1 M']],def:0.1}],
-  qty:{C:{l:'Nồng độ',u:'mol/L',dec:3},pH:{l:'pH',dec:2},H:{l:'[H⁺]',u:'mol/L',dec:6},alpha:{l:'Độ điện li α',u:'%',dec:2},kap:{l:'Độ dẫn điện (tương đối)',dec:3},loai:{l:'Môi trường'}},
+  qty:{C:{l:'Nồng độ',u:'mol/L',dec:3},pH:{l:'pH',dec:2},H:{l:'[H⁺]',u:'mol/L',dec:6},alpha:{l:'Độ điện li α (mở rộng)',u:'%',dec:2},kap:{l:'Độ dẫn điện (tương đối)',dec:3},loai:{l:'Môi trường'}},
   show:['pH','loai','alpha','kap'], rec:{cols:['C','pH','alpha','kap']},
   model:{ init(){ return {}; }, derived(st,p){ const r=KM4.ab(p.k,p.C); return {valid:true,pH:r.pH,H:r.H,alpha:r.alpha==null?null:r.alpha*100,kap:r.kap,kind:r.kind,loai:r.pH<6.95?'Acid':r.pH>7.05?'Base':'Trung tính'}; } },
   views:{ secondName:'Các hạt trong dung dịch (vi mô)',
@@ -194,16 +194,19 @@ R({ id:'hoa.td.acid-base-dien-li', q:'Vì sao giấm có vị chua và làm gi�
       const sx=W*0.62, sw=W*0.32, sy=H*0.3; for(let i=0;i<=14;i++){ c.fillStyle=pHcol(i); c.fillRect(sx+i*sw/15,sy,sw/15+0.5,22); if(i%2===0) K.txt(c,String(i),sx+i*sw/15+sw/30,sy+34,{a:'center',s:10}); }
       const px=sx+Math.max(0,Math.min(14,d.pH))/14*(sw*14/15)+sw/30; K.arrow(c,px,sy-22,px,sy-2,K.ink(),2,7); K.txt(c,'pH '+ctx.f('pH',d.pH),px,sy-30,{a:'center',s:12,w:700});
       c.fillStyle=pHcol(d.pH); K.rr(c,sx+sw*0.35,sy+56,sw*0.3,60,4); c.fill(); K.txt(c,T('Giấy chỉ thị vạn năng'),sx+sw/2,sy+128,{a:'center',s:10,c:K.mut()}); },
-    second(c,W,H,st,p,d){ const s=SOL[p.k], r=K.rng(5), N=30, mol=(t,col,lab)=>{ const x=14+r()*(W-28), y=26+r()*(H-40); K.dot(c,x,y,7,col); K.txt(c,lab,x,y,{a:'center',s:7,w:700,c:'#fff'}); };
+    second(c,W,H,st,p,d,ctx){ const s=SOL[p.k], r=K.rng(5), N=30, ch=30, mol=(t,lab,col)=>{ const nho=lab.length<4, R=nho?9:7, x=14+r()*(W-28), y=30+r()*(H-30-ch); K.dot(c,x,y,R,col,'rgba(0,0,0,.35)'); if(nho) K.txt(c,lab,x,y,{a:'center',s:9,w:700,c:'#fff'}); };
+      /* N04: màu đậm đọc được trên nền sáng và nền tối; tên hạt dài ghi ở chú giải bên dưới */
       const a=d.alpha==null?0:d.alpha/100; const nI=Math.round(N*Math.max(a,s.t==='wa'||s.t==='wb'?0.08:a)), nM=N-nI;
-      const P={sa:[['H⁺','#E03131'],['Cl⁻','#2F9E44'],null],wa:[['H⁺','#E03131'],['CH₃COO⁻','#F08C00'],['CH₃COOH','#868E96']],sb:[['Na⁺','#5C7CFA'],['OH⁻','#1C7ED6'],null],wb:[['NH₄⁺','#AE3EC9'],['OH⁻','#1C7ED6'],['NH₃','#868E96']],salt:[['Na⁺','#5C7CFA'],['Cl⁻','#2F9E44'],null],non:[null,null,['C₁₂H₂₂O₁₁','#868E96']],water:[null,null,['H₂O','#ADB5BD']]}[s.t];
+      const P={sa:[['H⁺','#E03131'],['Cl⁻','#2B8A3E'],null],wa:[['H⁺','#E03131'],['CH₃COO⁻','#C2410C'],['CH₃COOH','#64748B']],sb:[['Na⁺','#4263EB'],['OH⁻','#1C7ED6'],null],wb:[['NH₄⁺','#9C36B5'],['OH⁻','#1C7ED6'],['NH₃','#64748B']],salt:[['Na⁺','#4263EB'],['Cl⁻','#2B8A3E'],null],non:[null,null,['C₁₂H₂₂O₁₁','#64748B']],water:[null,null,['H₂O','#4C7FA8']]}[s.t];
       if(P[0]) for(let i=0;i<nI;i++){ mol(0,...P[i%2]); }
       if(P[2]) for(let i=0;i<(P[0]?nM:N);i++) mol(0,...P[2]);
+      let lx=12; P.filter(Boolean).forEach(q=>{ K.dot(c,lx+6,H-13,6,q[1],'rgba(0,0,0,.35)'); K.txt(c,q[0],lx+16,H-13,{s:12,w:700}); lx+=c.measureText(q[0]).width+30; });
+      if(ctx&&ctx.lv.gon){ const g=s.t==='sa'||s.t==='wa'?'Acid tạo ra ion H⁺ trong dung dịch':s.t==='sb'||s.t==='wb'?'Base tạo ra ion OH⁻ trong dung dịch':'Không tạo ra ion H⁺ hay OH⁻'; K.txt(c,T(g),12,12,{s:12,w:700}); return; }
       K.txt(c,T(s.t==='wa'||s.t==='wb'?'Chỉ một phần nhỏ phân tử phân li thành ion':s.t==='non'?'Phân tử không phân li: không có ion':s.t==='water'?'Nước phân li rất ít':'Phân li hoàn toàn thành ion'),12,12,{s:11,c:K.mut()}); } },
-  card:(p,d,lv,ctx)=>K.card([esc(T('Acid tạo ra ion H⁺ trong nước; base tạo ra ion OH⁻'))+' · pH < 7: '+esc(T('acid'))+'; pH = 7: '+esc(T('trung tính'))+'; pH > 7: '+esc(T('base'))].concat(lv.k==='H11'?['pH = −lg[H⁺] = '+ctx.n('pH',d.pH),'α = '+esc(T('số phân tử phân li / tổng số phân tử'))+' = '+ctx.f('alpha',d.alpha)]:[])),
+  card:(p,d,lv,ctx)=>K.card([esc(T('Acid tạo ra ion H⁺ trong nước; base tạo ra ion OH⁻'))+' · pH < 7: '+esc(T('acid'))+'; pH = 7: '+esc(T('trung tính'))+'; pH > 7: '+esc(T('base'))].concat(lv.k==='H11'?['pH = −lg[H⁺] = '+ctx.n('pH',d.pH),'α = '+esc(T('số phân tử phân li / tổng số phân tử'))+' = '+ctx.f('alpha',d.alpha)+K.mr()]:[])),
   explain(st,p,d,lv,ctx){ const s=SOL[p.k], L=[];
     L.push({t:d.loai==='Acid'?T('Dung dịch có môi trường acid (pH = {p} < 7): trong nước tạo ra ion H⁺, làm giấy chỉ thị chuyển sang màu đỏ, cam.',{p:ctx.n('pH',d.pH)}):d.loai==='Base'?T('Dung dịch có môi trường base (pH = {p} > 7): trong nước tạo ra ion OH⁻, làm giấy chỉ thị chuyển sang màu xanh.',{p:ctx.n('pH',d.pH)}):T('Dung dịch trung tính (pH = 7): giấy chỉ thị màu xanh lục.')});
-    if(lv.k==='H11'){ L.push({t:{sa:T('HCl là chất điện li mạnh: phân li hoàn toàn thành H⁺ và Cl⁻, nhiều ion nên dẫn điện tốt.'),wa:T('CH₃COOH là chất điện li yếu: chỉ khoảng {a} phân tử phân li thành ion nên dẫn điện yếu, pH cao hơn HCl cùng nồng độ.',{a:ctx.f('alpha',d.alpha)}),sb:T('NaOH là chất điện li mạnh, phân li hoàn toàn thành Na⁺ và OH⁻.'),wb:T('NH₃ là base yếu: nhận H⁺ của nước (thuyết Brønsted – Lowry), chỉ khoảng {a} tạo thành ion NH₄⁺ và OH⁻.',{a:ctx.f('alpha',d.alpha)}),salt:T('NaCl là chất điện li mạnh nhưng không tạo H⁺ hay OH⁻: dung dịch trung tính mà vẫn dẫn điện.'),non:T('Saccarozơ là chất không điện li: tan trong nước nhưng không tạo ion nên không dẫn điện.'),water:T('Nước nguyên chất phân li rất ít ([H⁺] = 10⁻⁷ M) nên hầu như không dẫn điện.')}[s.t]});
+    if(lv.k==='H11'){ L.push({t:{sa:T('HCl là chất điện li mạnh: phân li hoàn toàn thành H⁺ và Cl⁻, nhiều ion nên dẫn điện tốt.'),wa:T('CH₃COOH là chất điện li yếu: chỉ khoảng {a} phân tử phân li thành ion nên dẫn điện yếu, pH cao hơn HCl cùng nồng độ.',{a:ctx.f('alpha',d.alpha)}),sb:T('NaOH là chất điện li mạnh, phân li hoàn toàn thành Na⁺ và OH⁻.'),wb:T('NH₃ là base yếu: nhận H⁺ của nước (thuyết Brønsted – Lowry), chỉ khoảng {a} tạo thành ion NH₄⁺ và OH⁻.',{a:ctx.f('alpha',d.alpha)}),salt:T('NaCl là chất điện li mạnh nhưng không tạo H⁺ hay OH⁻: dung dịch trung tính mà vẫn dẫn điện.'),non:T('Saccharose là chất không điện li: tan trong nước nhưng không tạo ion nên không dẫn điện.'),water:T('Nước nguyên chất phân li rất ít ([H⁺] = 10⁻⁷ M) nên hầu như không dẫn điện.')}[s.t]});
       if(s.t==='sa'||s.t==='wa') L.push({t:T('Theo thuyết Brønsted – Lowry, acid là chất cho proton H⁺.')}); }
     else L.push({t:d.kap>0.02?T('Dung dịch có ion nên dẫn điện, đèn sáng.'):T('Dung dịch không có (hoặc gần như không có) ion nên không dẫn điện.')});
     return L; },
@@ -245,9 +248,9 @@ R({ id:'sinh.dt.phien-ma-dich-ma', time:'stage', stages:PMS, tscale:1,
       K.txt(c,T(PMS[sg]),12,16,{s:13,w:700,c:K.col(2)}); },
     second(c,W,H,st,p,d){ const m=d.m, rows=Math.ceil(m.length/3); let y=20; K.txt(c,T('Bộ ba (codon)')+' → amino acid',12,y,{s:11,w:700}); y+=20;
       for(let i=0;i<rows&&y<H-10;i++){ const c3=m.slice(i*3,i*3+3); if(c3.length<3) break; const a=KM4.codon(c3); K.txt(c,c3,20,y,{s:12,w:700}); K.txt(c,a==='*'?T('kết thúc'):AAN[a],80,y,{s:12,c:a==='*'?K.col(2):K.ink()}); if(a==='*') break; y+=18; } } },
-  card:(p,d,lv,ctx)=>K.card([esc(T('Phiên mã: DNA (mạch mã gốc) → mRNA, theo nguyên tắc bổ sung A – U, T – A, G – X, X – G')),esc(T('Dịch mã: mỗi bộ ba trên mRNA quy định một amino acid; AUG mở đầu, UAA, UAG, UGA kết thúc'))]),
+  card:(p,d,lv,ctx)=>K.card([esc(T('Phiên mã: DNA (mạch mã gốc) → mRNA, theo nguyên tắc bổ sung A – U, T – A, G – C, C – G')),esc(T('Dịch mã: mỗi bộ ba trên mRNA quy định một amino acid; AUG mở đầu, UAA, UAG, UGA kết thúc'))]),
   explain(st,p,d,lv,ctx){ const sg=st.stage, L=[];
-    const S=[T('Gene là một đoạn DNA mang thông tin quy định một chuỗi polypeptide; thông tin nằm ở trình tự các nucleotide.'),T('Phiên mã: enzyme RNA polymerase tách hai mạch, dùng mạch mã gốc làm khuôn tổng hợp mRNA theo nguyên tắc bổ sung (A – U, T – A, G – X, X – G).'),T('mRNA mang thông tin di truyền từ nhân ra tế bào chất, tới ribosome.'),T('Dịch mã: ribosome trượt trên mRNA, đọc từng bộ ba; tRNA mang amino acid tương ứng tới, các amino acid nối với nhau thành chuỗi polypeptide.'),T('Gặp bộ ba kết thúc, ribosome tách khỏi mRNA; chuỗi polypeptide gồm {n} amino acid: {s}.',{n:d.tr.aa.length,s:d.full||'—'})];
+    const S=[T('Gene là một đoạn DNA mang thông tin quy định một chuỗi polypeptide; thông tin nằm ở trình tự các nucleotide.'),T('Phiên mã: enzyme RNA polymerase tách hai mạch, dùng mạch mã gốc làm khuôn tổng hợp mRNA theo nguyên tắc bổ sung (A – U, T – A, G – C, C – G).'),T('mRNA mang thông tin di truyền từ nhân ra tế bào chất, tới ribosome.'),T('Dịch mã: ribosome trượt trên mRNA, đọc từng bộ ba; tRNA mang amino acid tương ứng tới, các amino acid nối với nhau thành chuỗi polypeptide.'),T('Gặp bộ ba kết thúc, ribosome tách khỏi mRNA; chuỗi polypeptide gồm {n} amino acid: {s}.',{n:d.tr.aa.length,s:d.full||'—'})];
     L.push({t:S[sg]});
     if(p.m!=='khong'&&!lv.thcs){ L.push({t:{tn:T('Đột biến thay thế làm bộ ba GCT → GCC nhưng vẫn mã hóa Ala (mã di truyền có tính thoái hóa): protein không đổi.'),tt:T('Đột biến thay thế làm bộ ba AAA → AGA: amino acid Lys đổi thành Arg, protein chỉ khác một amino acid.'),kt:T('Đột biến thay thế làm bộ ba AAA → TAA (UAA trên mRNA) thành bộ ba kết thúc: chuỗi polypeptide bị ngắn lại, thường mất chức năng.'),mat:T('Mất một cặp nucleotide làm khung đọc dịch đi từ chỗ đột biến: mọi bộ ba phía sau đều thay đổi (đột biến dịch khung).'),them:T('Thêm một cặp nucleotide làm khung đọc dịch đi từ chỗ đột biến: mọi bộ ba phía sau đều thay đổi (đột biến dịch khung).')}[p.m],warn:p.m!=='tn'}); }
     if(lv.thcs&&p.m!=='khong'&&sg>=4) L.push({t:T('Gene bị đột biến (thay đổi cấu trúc) có thể làm thay đổi protein, từ đó làm thay đổi tính trạng.'),warn:true});
@@ -260,4 +263,5 @@ R({ id:'sinh.dt.phien-ma-dich-ma', time:'stage', stages:PMS, tscale:1,
 });
 
 MPS2.KM4=KM4;
+MPS2.X=Object.assign(MPS2.X||{},{heatCol,MATN,SAP,pHcol,PMS,SUB,SUBL,VAL,LKS,ELN4:ELN,AAN});
 })();

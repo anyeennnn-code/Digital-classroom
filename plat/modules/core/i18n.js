@@ -10,10 +10,10 @@ const I18N=(function(){
   const key=s=>String(s).replace(/\s+/g,' ').trim();
   function add(d){ Object.keys(d||{}).forEach(k=>{ EN[key(k)]=d[k]; }); if(lang==='en') apply(document.body); }
   /* câu có số liệu thay đổi: I18N.addP([[/^Lần (\d+): (.+)$/, 'Trial $1: $2'], …]) – nhóm $n được dịch tiếp nếu có bản dịch; thay bằng hàm (m, tr) nếu cần
-     (hàm trả null thì thử mẫu sau). Mẫu bắt đầu bằng hai kí tự cố định được xếp theo hai kí tự đó để tra nhanh. */
+     (hàm trả null thì thử mẫu sau). truoc = true: thử trước các mẫu đã có, dùng cho mẫu cụ thể. Mẫu bắt đầu bằng hai kí tự cố định được xếp theo hai kí tự đó để tra nhanh. */
   const PIX={}, META='\\()[]{}.*+?|^$';
-  function addP(list){ (list||[]).forEach(x=>{ if(!x||!(x[0] instanceof RegExp)) return; const src=x[0].source;
-      if(src[0]==='^'&&src.length>2&&META.indexOf(src[1])<0&&META.indexOf(src[2])<0&&!x[0].flags.includes('i')){ const k2=src.slice(1,3); (PIX[k2]=PIX[k2]||[]).push(x); } else PAT.push(x); });
+  function addP(list,truoc){ const p=[]; (list||[]).forEach(x=>{ if(!x||!(x[0] instanceof RegExp)) return; const src=x[0].source;
+      if(src[0]==='^'&&src.length>2&&META.indexOf(src[1])<0&&META.indexOf(src[2])<0&&!x[0].flags.includes('i')){ const k2=src.slice(1,3); PIX[k2]=PIX[k2]||[]; if(truoc) PIX[k2].unshift(x); else PIX[k2].push(x); } else p.push(x); }); if(truoc) PAT.unshift(...p); else PAT.push(...p);
     if(lang==='en') apply(document.body); }
   function look(k,d){ if(EN[k]!=null) return EN[k]; d=d||0; if(d>12) return null;
     const tr=s=>{ const v=look(key(s),d+1); return v==null?s:v; }, cand=(PIX[k.slice(0,2)]||[]).concat(PAT);

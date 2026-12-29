@@ -2,12 +2,14 @@
     "id": "de_docx",
     "name": "Soạn đề – xuất Word",
     "order": 90,
-    "desc": "Giai đoạn C: tải tệp .docx bản giáo viên / học sinh; công thức thành công thức gốc của Word (OMML), phương án là bảng không viền, hình trong dòng, bảng đáp án.",
+    "desc": "Giai đoạn C: tải tệp .docx bản giáo viên / học sinh; công thức thành công thức gốc của Word (Equation) hoặc công thức MathType, phương án là bảng không viền, hình trong dòng, bảng đáp án.",
     "view": "soan-de",
     "html": null,
     "files": [
         "zip.js",
         "omml.js",
+        "mtef.js",
+        "emf.js",
         "build.js",
         "docx.js",
         "en.js"
@@ -18,6 +20,7 @@
     ],
     "tests": [
         "node --test tests/t_soande_c.mjs",
-        "tests/t_soande_c.js"
+        "tests/t_soande_c.js",
+        "node --test tests/t_soande_mt.mjs"
     ]
 }

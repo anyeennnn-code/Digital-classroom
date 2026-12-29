@@ -76,16 +76,18 @@ const MJ = process.env.MATHJAX_FILE && fs.existsSync(process.env.MATHJAX_FILE) ?
     await page.keyboard.press('Escape');
 
     // ===== mục 19: bảng =====
+    // từ phiên bản 129 hộp bảng là lưới ô (L18: ô có |x| không bị tách), thay ô chữ ngăn bằng |
+    const dien = async (R) => { for (const [j, r] of R.entries()) for (const [i, v] of r.entries()) await page.fill(`dialog[open] [data-cell="${j}:${i}"]`, v); };
     await ev(() => window.NoteMath.tools.activate('shapes.table'));
     await page.mouse.click(box.x + 600, box.y + 120);
     await page.fill('dialog[open] input[name=rows]', '2'); await page.fill('dialog[open] input[name=cols]', '3');
-    await page.fill('dialog[open] textarea[name=text]', 'x | 1 | 2\ny | 3 | 5');
+    await dien([['x', '1', '2'], ['y', '3', '5']]);
     await ok();
     let tb = (await objs()).find((o) => o.type === 'table');
     check('Bảng: 2 hàng × 3 cột, có nội dung', tb && tb.data.cells.length === 2 && tb.data.cells[0].length === 3 && tb.data.cells[1][2] === '5', JSON.stringify(tb?.data));
     const tsc = await toScreen({ x: tb.x + 10, y: tb.y + 10 });
     await page.mouse.click(box.x + tsc.x, box.y + tsc.y);
-    await page.fill('dialog[open] textarea[name=text]', 'x | 1 | 2 | 3\ny | 3 | 5 | 7');
+    await page.fill('dialog[open] input[name=cols]', '4'); await dien([['x', '1', '2', '3'], ['y', '3', '5', '7']]);
     await ok();
     tb = (await objs()).find((o) => o.type === 'table');
     check('Sửa bảng: thêm cột', tb.data.cells[0].length === 4);

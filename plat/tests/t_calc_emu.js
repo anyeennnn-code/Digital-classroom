@@ -45,7 +45,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
 
   // khung bên cạnh của NoteMath
   await p.evaluate(() => { location.hash = 'notemath'; }); await p.waitForTimeout(1500);
-  await p.click('[data-id="formula.dock-calc"]'); await p.waitForTimeout(600);
+  await p.click((process.env.MOI ? '#v-notemath [data-nut="dock-calc"]' : '[data-id="formula.dock-calc"]')); await p.waitForTimeout(600);
   const d = await p.evaluate(() => ({ cur: NOTEMATH.dock.current, inDock: !!document.querySelector('#nmDockCalc #v-may-tinh #emuFrame'), h: document.getElementById('emuFrame').getBoundingClientRect().height, title: document.getElementById('nmDockTitle').textContent }));
   check('NoteMath – nút Máy tính: khung bên phải hiện bản giả lập', d.cur === 'calc' && d.inDock && d.h > 400 && d.title === 'Giả lập máy tính', JSON.stringify(d));
   // chuyển khung sang chỗ khác thì trình duyệt nạp lại bản giả lập: chờ nạp xong
@@ -53,7 +53,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   for (const k of ['clear', '9', 'multiply', '9', 'equals']) await tapIn(f2, key(k));
   check('Trong khung NoteMath bấm 9 × 9 = → 81', (await f2.evaluate(() => (document.querySelector('.math-result') || {}).textContent || '').then((s) => s.trim())) === '81');
   check('Bấm phím trong khung không thêm nét vào NoteMath', (await p.evaluate(() => NOTEMATH.app.store.currentPage().objects.length)) === 0);
-  await p.click('[data-id="formula.dock-calc"]'); await p.waitForTimeout(200);
+  await p.click((process.env.MOI ? '#v-notemath [data-nut="dock-calc"]' : '[data-id="formula.dock-calc"]')); await p.waitForTimeout(200);
   check('Đóng khung: phân hệ về chỗ cũ', await p.evaluate(() => !document.querySelector('#nmDockCalc #v-may-tinh') && !!document.getElementById('v-may-tinh')));
   check('Không lỗi JavaScript', errs.length === 0, errs.join(' | '));
 

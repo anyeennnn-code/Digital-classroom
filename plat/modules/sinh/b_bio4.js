@@ -34,6 +34,9 @@ Object.assign(T,{
    c.restore(); c.strokeStyle='#2A3341'; c.lineWidth=10; c.beginPath(); c.arc(0,0,R+5,0,7); c.stroke();
    if(!o.icon){ c.fillStyle=css('--muted'); c.font='12px '+css('--f-body'); c.textAlign='center'; c.fillText(LEAF[o.p.leaf][0]+' · '+(o.p.side==='up'?'mặt trên':'mặt dưới')+' · '+o.p.obj+'×',0,R+28); } }}
 });
+/* nhận xét ở khung kết quả bài Đo cường độ thoát hơi nước: đúng điều kiện, loại lá và mặt lá đang chọn */
+window.STOMATA=o=>{ const t=x=>I18N.t(x), L=LEAF[o.p.leaf], up=o.p.side==='up', a=up?L[1]:L[2], b=up?L[2]:L[1];
+  return '<h3>'+esc(t('Khí khổng')+' – '+t(L[0])+', '+t(up?'mặt trên':'mặt dưới'))+'</h3><p class="hint">'+esc(t(COND[o.p.cond][0]))+': '+esc(t({light:'tế bào hạt đậu trương nước, thành mỏng phía ngoài giãn nhiều hơn nên khí khổng mở.',dark:'tế bào hạt đậu mất nước nên khí khổng đóng, cây thoát hơi nước ít.',salt:'dung dịch ưu trương làm tế bào hạt đậu mất nước nên khí khổng đóng.'}[o.p.cond]))+' '+esc(t(a===0?'Mặt lá này không có khí khổng.':a>b?'Mặt lá này có nhiều khí khổng hơn mặt kia.':'Mặt lá này có ít khí khổng hơn mặt kia.'))+'</p>'; };
 H.kk={own:true,tip:'Đổi loại lá, mặt biểu bì, điều kiện và vật kính ở khung Thuộc tính; đếm khí khổng rồi bấm Ghi số đo.',
  panel(s,el,light){ if(light) return; const L=its(s,'kk','stoma'); if(!L.length){ el.innerHTML='<h3>Khí khổng</h3><p class="hint">Mở mẫu “Quan sát khí khổng”.</p>'; return; }
   const o=L[0], n=count(o), A=area(o.p.obj), rows=s.x.rows_kk||[];
@@ -48,4 +51,6 @@ H.kk={own:true,tip:'Đổi loại lá, mặt biểu bì, điều kiện và vậ
   const c2=el.querySelector('#kkClr'); if(c2) c2.onclick=()=>{ s.x.rows_kk=[]; BENCH.change(); }; }};
 D.cats.push({n:'Khí khổng',bench:'kk',items:['stoma']});
 D.templates.push(['Quan sát khí khổng',s=>{ s.bench='kk'; BENCH.addItem(s,'stoma',500,300,{leaf:'thai',side:'down',cond:'light',obj:40}); },'kk']);
+/* ----- vẽ sát thực tế (V3) ----- */
+if(window.V3){ const V=V3, f0=T.stoma.draw; T.stoma.ownShadow=true; T.stoma.draw=function(c,o,s){ const ic=o.icon; /* vi trường chỉ phụ thuộc thông số: vẽ một lần */ ART.cache(c,'stoma|'+seedOf(o)+JSON.stringify(o.p),470,480,c=>{ c.save(); c.shadowColor='rgba(20,40,65,.35)'; c.shadowBlur=16; c.shadowOffsetY=8; V.el(c,0,0,212,212); c.fillStyle='#2A3138'; c.fill(); c.restore(); f0.call(this,c,Object.assign({},o,{icon:true}),s); if(V.eye) V.eye(c,199); }); if(!ic) V.txt(c,I18N.t(LEAF[o.p.leaf][0])+' · '+I18N.t(o.p.side==='up'?'mặt trên':'mặt dưới')+' · '+o.p.obj+'×',0,232,{s:15}); }; }
 })();

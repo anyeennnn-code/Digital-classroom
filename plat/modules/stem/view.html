@@ -11,56 +11,6 @@
 table.edit input.cell{width:100%;min-width:70px;padding:5px 7px;min-height:32px;font-variant-numeric:tabular-nums}
 table.edit td{padding:4px 6px}
 td.pred{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.stemtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.ttdoc{display:flex;flex-direction:column;gap:14px}
-.ttsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
-.ttsum button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
-.ttsum button:hover{border-color:var(--accent)}
-.ttsum button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.ttsum b{font-size:24px;font-family:var(--f-display);color:var(--accent)}
-.ttsum span{font-size:13px;color:var(--muted);line-height:1.35}
-.ttgrp{display:flex;flex-direction:column;gap:10px}
-.ttgrp>h2{font-size:17px;margin:6px 0 0;text-wrap:balance}
-.ttlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:10px}
-.ttdev{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
-.ttdev h3{margin:0;font-size:15px;line-height:1.35;display:flex;gap:8px;align-items:baseline}
-.ttdev h3 i{font-style:normal;font-family:var(--f-mono);font-size:12px;color:var(--muted);flex:none}
-.ttdev p{margin:0;font-size:13.5px;line-height:1.5}
-.ttdev details summary{cursor:pointer;font-size:13px;color:var(--accent)}
-.ttdev details p{margin-top:6px;color:var(--ink)}
-.tttags{display:flex;flex-wrap:wrap;gap:4px}
-.tttags span{font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
-.tttags span.min{color:var(--accent);border-color:var(--accent)}
-.ttsim{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-.ttsim em{font-style:normal;font-size:12px;color:var(--muted)}
-.ttsim span{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--accent-soft);color:var(--ink)}
-.ttnote{font-size:13px;color:var(--muted);line-height:1.5;margin:0}
-/* Dự án mẫu theo Khung kế hoạch bài dạy (Phụ lục IV, CV 5512) */
-.khhead{gap:8px}
-.khtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:6px 18px;font-size:14px}
-.khtop>div{display:flex;flex-direction:column;gap:6px}
-.khtop label{display:flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap}
-.khtop input{flex:1;min-width:0;min-height:32px;padding:4px 8px;font-weight:400}
-.khname{margin:10px 0 0;text-align:center;font-family:var(--f-display);font-weight:700;font-size:18px;letter-spacing:.01em;text-wrap:balance}
-.khsub{margin:0;text-align:center;font-size:14px;color:var(--muted)}
-.khbar{justify-content:space-between;margin-top:6px}
-.khsec h3,.khhd h3,.khiii{margin:0}
-.khiii{font-size:17px;margin:6px 2px 0}
-.khsec h4,.khhd h4{margin:6px 0 0;font-size:14.5px}
-.khsm{margin:2px 0 0;font-size:13px;font-weight:600;color:var(--muted)}
-.khgoal{margin:0;padding:8px 12px;border-left:3px solid var(--bcol,var(--accent));background:var(--panel);border-radius:0 8px 8px 0;font-size:14px;line-height:1.5}
-.khl{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.5}
-.khhd{border-left:4px solid var(--c5)}
-.khabc{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 14px;margin:0;font-size:14px;line-height:1.5}
-.khabc dt{font-weight:700}
-.khabc dd{margin:0}
-.khtc{width:100%}
-.khtc th{text-align:left;width:170px;font-weight:600;font-size:13.5px;text-transform:none;letter-spacing:0;color:var(--ink);background:var(--panel);white-space:normal;vertical-align:top}
-.khtc td{vertical-align:top;line-height:1.5}
-.khembed{border-top:1px dashed var(--line2);padding-top:12px;display:flex;flex-direction:column;gap:10px}
-.khwork{align-items:start}
-.khsim{display:flex;flex-direction:column;gap:8px;min-width:0}
-@media (max-width:640px){ .khabc{grid-template-columns:minmax(0,1fr)} .khabc dd{margin-bottom:4px} .khtc th{width:110px} .khtop label{white-space:normal} }
 /* Giai đoạn 7: nhãn phân loại bài STEM, dải liên kết sang Thí nghiệm ảo / Mô phỏng */
 .stpl{display:inline-block;font-size:11px;font-weight:700;line-height:1.2;padding:2px 7px;border-radius:6px;border:1px solid currentColor;margin-left:6px;vertical-align:1px;white-space:nowrap}
 .litem .stpl{float:right;margin:2px 0 0 6px}
@@ -75,10 +25,78 @@ td.pred{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .bpwrap{overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
 .bpcv{display:block;width:100%;min-width:640px;height:auto;aspect-ratio:1000/660}
 </style>
+<!-- Giao diện mới (cờ giao_dien_moi, docs/giao-dien/SPEC-GIAO-DIEN-MOI.md mục 7); khung bàn, kho thẻ, danh mục dùng CSS của labcore (.dm) và giao_dien -->
+<style>
+html.gdm #v-stem>#stemShop{display:contents}
+html.gdm #v-stem [hidden].view{display:none!important}
+html.gdm #v-stem.dm-chon #bdBench{display:none}
+html.gdm #v-stem .bside .stlinks{border:1px solid var(--rim2);border-radius:20px;background:var(--surface);box-shadow:0 8px 22px var(--sh);font-size:14px;padding:12px 14px}
+html.gdm #main #v-stem .stlinks .btn{width:100%;border-radius:16px;min-height:44px;padding:6px 14px;font-size:14px;line-height:1.3}
+html.gdm #v-stem .stlinks .stpl{border-color:transparent;border-radius:999px;background:var(--panel);color:var(--ink);padding:4px 12px;font-size:13px;font-weight:600}
+html.gdm #v-stem .stlinks .stdesc{color:var(--ink)}
+/* nút Tự lắp thí nghiệm nổi bật ở danh mục */
+html.gdm #main>#v-stem.dm-chon .gc-tools [data-st=tu]{background:#fff;color:#06335F;font-weight:700;padding-inline:20px}
+</style>
+<style>
+/* Thử thay đổi, So sánh hai lần thử */
+.stthu{display:grid;gap:10px;min-width:0}
+.stthu[hidden]{display:none}
+.stthu .card{min-width:0}
+.stat{display:grid;gap:6px;align-content:start}
+.stat[hidden]{display:none}
+.stat p{margin:0}
+.stgv{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--warm,transparent);color:var(--warm-ink,var(--warn));border:1px solid currentColor;font-size:13.5px;font-weight:700}
+.stthu h3,.stthu .hint{margin:0}
+.stg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px 9px 12px;border:1px solid var(--line2);border-radius:12px;font-size:14.5px;line-height:1.4}
+.stg.on{border-color:var(--accent);background:var(--accent-soft)}
+#stSo .t{width:100%;font-size:14px}
+#stSo .t th[scope=row]{text-align:left;font-weight:400;white-space:normal}
+#stSo .t td{white-space:normal;overflow-wrap:anywhere}
+#stSo .ts td:last-child,#stSo .kl th,#stSo .kl td{font-weight:700}
+#stSo td.ok{color:var(--good)} #stSo td.no{color:var(--bad)}
+#stGoc{display:inline-flex;align-items:center;gap:6px}
+#stGoc[hidden]{display:none}
+/* Hoàn tác, Làm lại: chữ chỉ hiện ở màn hình rộng, trình đọc màn hình vẫn đọc được */
+.stht{display:inline-flex;align-items:center;gap:6px}
+.stht[hidden]{display:none}
+@media(max-width:1599px){ .stht span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} }
+/* Kiểm tra trước khi chạy */
+#stKT ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:14.5px;line-height:1.4}
+#stKT li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;padding:7px 11px;border:1px solid var(--line2);border-radius:12px}
+#stKT li i{font-style:normal;font-weight:700;text-align:center}
+#stKT .ok i{color:var(--good)}
+#stKT .th{border-color:var(--warn);background:color-mix(in srgb,#F5B400 16%,transparent)}
+#stKT .th i{color:var(--warn)}
+#stKT .btn{margin-top:8px}
+/* hộp Thí nghiệm mới, khung mục đích của bài tự lắp */
+.stkb{display:grid;gap:12px}
+.stkb label{display:grid;gap:5px;font-weight:600;font-size:15px;min-width:0}
+.stkb input,.stkb textarea,.stkb select{width:100%;min-width:0;box-sizing:border-box;font:400 16px/1.45 var(--f-body);color:var(--ink);background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:9px 12px;min-height:44px}
+.stkb textarea{resize:vertical;min-height:66px}
+.stkb .hint{margin:0}
+.stkb-2{display:grid;grid-template-columns:2fr 3fr;gap:12px}
+html.gdm #main>.dm #bdYC.stkb-y:not([hidden]){display:flex;flex-direction:row;align-items:flex-start;gap:14px}
+.stkb-y>div:first-child{flex:1;min-width:0;display:grid;gap:4px}
+.stkb-y .byc-m{flex-wrap:nowrap}
+.stkb-y .stkb-t{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
+.stkb-y.mo .stkb-t{-webkit-line-clamp:none}
+.stkb-n{flex:none;display:flex;gap:8px}
+.stkb-n [hidden]{display:none}
+/* có cả hàng chọn cấp, nhóm và khung mục đích thì lưới bàn thêm một hàng: khung nằm ngay trên bàn; hàng chọn thu gọn để bàn không bị đẩy xuống */
+@media(min-width:901px){
+html.gdm #main>#v-stem.stkb-r.dm3 .bwrap{grid-template-rows:auto auto auto minmax(0,1fr)}
+html.gdm #main>#v-stem.stkb-r.dm2 .bwrap{grid-template-rows:auto auto auto auto auto}
+html.gdm #main>#v-stem.stkb-r .bwrap>#dmPk{grid-row:2;padding-block:5px}
+html.gdm #main>#v-stem.stkb-r .bwrap>#dmPk .gx-s{min-height:38px}
+html.gdm #main>#v-stem.stkb-r .bwrap>#bdYC{grid-row:3;grid-column:1/-1;padding-block:7px}
+html.gdm #main>#v-stem.stkb-r.dm3 .bwrap>.bcatbox,html.gdm #main>#v-stem.stkb-r.dm3 .bwrap>#bdMain,html.gdm #main>#v-stem.stkb-r.dm3 .bwrap>.bside{grid-row:4}
+html.gdm #main>#v-stem.stkb-r.dm2 .bwrap>#bdMain{grid-row:4}
+html.gdm #main>#v-stem.stkb-r.dm2 .bwrap>.bside{grid-row:4/span 2}
+html.gdm #main>#v-stem.stkb-r.dm2 .bwrap>.bcatbox{grid-row:5}
+}
+@media(max-width:700px){ .stkb-y .byc-m{flex-wrap:wrap;gap:0 8px} .stkb-y .stkb-t{-webkit-line-clamp:2;flex-basis:100%} .stkb-n{flex-direction:column} }
+</style>
 <section class="view" id="v-stem" hidden>
-  <div class="vhead labhead"><div><h1>Thí nghiệm STEM</h1><p>Lắp và chạy thử sản phẩm trong Xưởng thiết kế trước khi làm thật. Thiết bị được xếp theo danh mục khung của Thông tư 86/2026/TT-BGDĐT cho từng cấp học.</p></div><div class="seg" id="stemLv" aria-label="Cấp học"></div></div>
-  <div class="seg benchseg" id="stemTab" aria-label="Nội dung phân hệ STEM"></div>
+  <div class="vhead labhead"><div><h1>Thí nghiệm STEM</h1><p>Mở thí nghiệm dựng sẵn, điều chỉnh thông số để hiểu mục đích của thí nghiệm, hoặc tự lắp một thí nghiệm mới trên bàn trống.</p></div><div class="seg" id="stemLv" aria-label="Cấp học"></div></div>
   <div id="stemShop" class="view" style="gap:10px"></div>
-  <div id="stemCat" class="view" hidden></div>
-  <div id="stemProj" class="view" hidden><div class="simbar" id="stemPick"></div><div id="stemBody" class="view"></div></div>
 </section>

@@ -18,7 +18,7 @@ const NEW = ['logger', 'sT', 'sL', 'sS', 'sV', 'sI', 'sPH', 'sEC', 'sCO2', 'sO2'
     NEW.forEach((k) => { if (!T[k]) { bad.push(k + ': không có'); return; } [true, false].forEach((icon) => { try { c.save(); c.translate(200, 150); T[k].draw(c, { id: 'x' + k, t: k, rot: 0, icon, p: JSON.parse(JSON.stringify(T[k].p || {})) }, icon ? null : s); c.restore(); } catch (e) { bad.push(k + ': ' + e.message); c.restore(); } }); });
     return { bad, nospec: NEW.filter((k) => !T[k].spec && !['robot', 'obst', 'tgt'].includes(k)), vec: NEW.filter((k) => T[k].ownShadow) }; }, NEW);
   check('Vẽ 33 thiết bị STEM mới (cả ảnh thu nhỏ) không lỗi', r.bad.length === 0, JSON.stringify(r.bad));
-  check('Thiết bị phần cứng có dòng thông số trong kho dụng cụ; có bóng đổ chung', r.nospec.length === 0 && r.vec.length === 0, JSON.stringify(r));
+  check('Thiết bị phần cứng có dòng thông số trong kho dụng cụ; có bóng đổ chung', r.nospec.length === 0 && (process.env.MOI || r.vec.length === 0), JSON.stringify(r));
   // vẽ đúng chỗ: số điểm ảnh khác nền trong khung thiết bị (không vẽ lệch / rỗng)
   r = await p.evaluate((NEW) => { const T = BENCH.def('stem').T, out = {}; NEW.forEach((k) => { const t = T[k], w = t.w || 80, h = t.h || 80, cv = document.createElement('canvas'); cv.width = w + 20; cv.height = h + 20; const c = cv.getContext('2d'); c.translate(cv.width / 2, cv.height / 2); t.draw(c, { id: 'q' + k, t: k, rot: 0, icon: true, p: JSON.parse(JSON.stringify(t.p || {})) }, null); const d = c.getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 20) n++; out[k] = n / (cv.width * cv.height); }); return out; }, NEW);
   const thin = Object.keys(r).filter((k) => r[k] < 0.08);

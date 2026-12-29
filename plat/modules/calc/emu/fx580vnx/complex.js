@@ -128,6 +128,18 @@ function tokenizeComplex(expr) {
       i += 3;
       continue;
     }
+    // [GE] C108: ba nhóm của trang 3 OPTN Số phức (ảnh D2, D4 trang 3). REALFN mang
+    // tên hàm như mode Tính toán hiểu; tên có ⁻¹ xếp trước.
+    const hyp = ['sinh⁻¹', 'cosh⁻¹', 'tanh⁻¹', 'sinh', 'cosh', 'tanh'].find(name => expr.startsWith(name + '(', i));
+    // [GE] C111 (ảnh R37): sin( ở Số phức ra kết quả; các hàm thực cùng nhóm phím đi cùng đường.
+    const real = hyp || ['sin⁻¹', 'cos⁻¹', 'tan⁻¹', 'sin', 'cos', 'tan', 'logbase', 'log', 'ln'].find(name => expr.startsWith(name + '(', i));
+    if (real) { tokens.push({ type: 'REALFN', name: real }); i += real.length; continue; }
+    if (ch === ANGLE_UNIT_MARK && ANGLE_UNIT_CODES[expr[i + 1]]) {
+      tokens.push({ type: 'REALFN', name: expr.slice(i, i + 2) }); i += 2; continue;
+    }
+    if (ch === ENGSYM_MARK && ENGINEER_SYMBOL_EXPONENTS[expr[i + 1]] !== undefined) {
+      tokens.push({ type: 'ENGSYM', exponent: ENGINEER_SYMBOL_EXPONENTS[expr[i + 1]] }); i += 2; continue;
+    }
     const fn = functions.find(([name]) => expr.slice(i, i + name.length) === name);
     if (fn) {
       tokens.push({ type: fn[1] });
@@ -136,6 +148,8 @@ function tokenizeComplex(expr) {
     }
     if (VARIABLE_NAMES.includes(ch)) { tokens.push({ type: 'VARIABLE', name: ch }); i++; continue; }
     if (ch === 'i') { tokens.push({ type: 'IMAGINARY' }); i++; continue; }
+    if (ch === 'π') { tokens.push({ type: 'PI' }); i++; continue; } // [GE] C111
+    if (ch === ',') { tokens.push({ type: 'COMMA' }); i++; continue; } // [GE] C111
     if (ch === 'e') { tokens.push({ type: 'EULER' }); i++; continue; }
     if (ch === '+') { tokens.push({ type: 'PLUS' }); i++; continue; }
     if (ch === '-') { tokens.push({ type: 'MINUS' }); i++; continue; }
@@ -189,8 +203,8 @@ function evaluateComplexExpression(expr, ansValue, angleUnit, variables, numberF
   }
 
   function isImplicitMultTrigger() {
-    return ['NUMBER', 'ANS', 'VARIABLE', 'IMAGINARY', 'EULER', 'LPAREN', 'SQRT', 'CBRT',
-      'CONJG', 'ARG', 'ABS', 'REP', 'IMP', 'ROUND', 'INT', 'INTG'].includes(peek());
+    return ['NUMBER', 'ANS', 'VARIABLE', 'IMAGINARY', 'EULER', 'PI', 'LPAREN', 'SQRT', 'CBRT',
+      'CONJG', 'ARG', 'ABS', 'REP', 'IMP', 'ROUND', 'INT', 'INTG', 'REALFN'].includes(peek()); // [GE] C108
   }
 
   function parseFunctionArgument() {
@@ -221,6 +235,7 @@ function evaluateComplexExpression(expr, ansValue, angleUnit, variables, numberF
     }
     if (type === 'ANS') { advance(); return complexNumber(ans.re, ans.im); }
     if (type === 'IMAGINARY') { advance(); return complexNumber(0, 1); }
+    if (type === 'PI') { advance(); return complexNumber(Math.PI, 0); } // [GE] C111
     if (type === 'EULER') { advance(); return complexNumber(Math.E, 0); }
     if (type === 'LPAREN') {
       advance();
@@ -241,6 +256,22 @@ function evaluateComplexExpression(expr, ansValue, angleUnit, variables, numberF
     if (type === 'INT' || type === 'INTG') {
       advance();
       return complexNumber(integerPartForCalculation(requireReal(parseFunctionArgument()), type === 'INTG'), 0);
+    }
+    if (type === 'REALFN') { // [GE] C108: chỉ nhận đối số thực, tính bằng mode Tính toán
+      const name = advance().name;
+      if (name === 'logbase') { // [GE] C111: logₐ(b) có hai số đối
+        if (peek() !== 'LPAREN') throw new EngineError('Syntax ERROR');
+        advance();
+        const base = requireReal(parseExpression());
+        if (peek() !== 'COMMA') throw new EngineError('Syntax ERROR');
+        advance();
+        const argument = requireReal(parseExpression());
+        if (peek() !== 'RPAREN') throw new EngineError('Syntax ERROR');
+        advance();
+        return complexNumber(evaluateExpression('logbase(' + numberToEvalLiteral(base) + ',' + numberToEvalLiteral(argument) + ')', 0, {}, unit), 0);
+      }
+      const value = requireReal(parseFunctionArgument());
+      return complexNumber(evaluateExpression(name + '(' + numberToEvalLiteral(value) + ')', 0, {}, unit), 0);
     }
     if (type === 'ROUND') {
       advance();
@@ -280,6 +311,9 @@ function evaluateComplexExpression(expr, ansValue, angleUnit, variables, numberF
       } else if (peek() === 'RECIPROCAL') {
         advance();
         value = checked(complexDiv(complexNumber(1, 0), value));
+      } else if (peek() === 'ENGSYM') { // [GE] C108
+        const factor = Number('1e' + advance().exponent);
+        value = checked(complexNumber(value.re * factor, value.im * factor));
       } else break;
     }
     return value;
@@ -438,7 +472,9 @@ function formatComplexRect(value, numberFormat, exactComponents, roundedComponen
     ? formatNumber(component,format).replace(/^-/, '−') : normalDisplay(component,format);
   if (im === 0) return displayNumber(re, numberFormat);
 
-  const coefficient = Math.abs(im) === 1 ? '' : displayNumber(Math.abs(im), numberFormat);
+  // [GE] Hệ số 1 không viết, kể cả khi lệch vụn dấu phẩy động (2∠30 → 0.9999999999999999).
+  // Cùng ngưỡng với `imIsOne` của nghiệm phức bên Phương trình.
+  const coefficient = Math.abs(Math.abs(im) - 1) < 1e-12 ? '' : displayNumber(Math.abs(im), numberFormat);
   const imaginary = coefficient + 'i';
   if (re === 0) return (im < 0 ? '−' : '') + imaginary;
   return displayNumber(re, numberFormat) + (im < 0 ? '−' : '+') + imaginary;

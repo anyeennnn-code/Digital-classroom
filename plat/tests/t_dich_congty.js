@@ -23,9 +23,10 @@ const xoa = () => sql('DELETE FROM gop_y; DELETE FROM gop_y_han_muc;', 'eduhub')
     check('Giải nén ra thẳng public_html, gói nguyên vẹn', fs.existsSync(G + '/public_html/.htaccess') && fs.existsSync(G + '/public_html/index.html') && spawnSync('sha256sum', ['-c', 'SHA256SUMS.txt', '--quiet'], { cwd: G }).status === 0);
     check('Không có khóa bí mật', spawnSync('grep', ['-rlE', 'sb_secret_[A-Za-z0-9_]{8}|eyJhbGciOi', G]).status === 1);
     check('Trong public_html không có tệp mật khẩu, tệp SQL', !execFileSync('find', [G + '/public_html', '-name', '*cau-hinh*', '-o', '-name', '*.sql'], { encoding: 'utf8' }));
-    const mien = fs.readFileSync('dich/congty.json', 'utf8').match(/"origins": \["([^"]*)"/);
-    check('Bản giả lập khai báo đúng tên miền', ['fx580vnx', 'fx880plus'].every((m) => fs.readFileSync(`${G}/public_html/emu/${m}/index.html`, 'utf8').includes(`bitex-export-origins" content="${mien ? mien[1] : ''}"`)));
-    for (const m of ['fx580vnx', 'fx880plus']) { const r = `public_html/emu/${m}/index.html`, f = `${G}/${r}`; fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/(bitex-export-origins"\s+content=")[^"]*/, '$1' + U));
+    const cj = JSON.parse(fs.readFileSync('dich/congty.json', 'utf8')), EMU = fs.readdirSync(G + '/public_html/emu');
+    check('Bản giả lập khai báo đúng các địa chỉ trong congty.json', EMU.length === 2 && EMU.every((m) => fs.readFileSync(`${G}/public_html/emu/${m}/index.html`, 'utf8').includes(`bitex-export-origins" content="${[...cj.origins].sort().join(' ')}"`)));
+    const tr0 = fs.readFileSync(G + '/public_html/index.html', 'utf8'); check('Gói không có phân hệ Video, không nhắc Supabase', !/id="v-video"/.test(tr0) && spawnSync('grep', ['-rli', 'supabase\\.co', G + '/public_html']).status === 1);
+    for (const m of EMU) { const r = `public_html/emu/${m}/index.html`, f = `${G}/${r}`; fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/(bitex-export-origins"\s+content=")[^"]*/, '$1' + U + ' https://hai.example'));
       const s = G + '/SHA256SUMS.txt'; fs.writeFileSync(s, fs.readFileSync(s, 'utf8').replace(new RegExp('^\\w+(?=  ' + r + '$)', 'm'), execFileSync('sha256sum', [f], { encoding: 'utf8' }).slice(0, 64))); }
 
     execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=localhost', '-keyout', T + '/k.pem', '-out', T + '/c.pem'], { stdio: 'ignore' });
@@ -37,6 +38,7 @@ const xoa = () => sql('DELETE FROM gop_y; DELETE FROM gop_y_han_muc;', 'eduhub')
     ap = spawn('apache2', ['-f', T + '/apache.conf', '-D', 'FOREGROUND'], { stdio: 'ignore', detached: true });   // Apache tắt cả nhóm tiến trình khi nhận SIGTERM
     for (let i = 0; i < 60; i++) { try { sql('select 1'); break; } catch (e) { await cho(250); } }
     const curl = (...a) => execFileSync('curl', ['-sk', '--noproxy', '*', ...a], { encoding: 'utf8', maxBuffer: 1e8 });
+    for (let i = 0; i < 60 && spawnSync('curl', ['-sk', '--noproxy', '*', '-o', '/dev/null', U + '/']).status; i++) await cho(250);
     const cfg = (mk) => fs.writeFileSync(G + '/eduhub-cau-hinh.php', fs.readFileSync(G + '/eduhub-cau-hinh.mau.php', 'utf8').replace("=> 'localhost'", `=> '127.0.0.1:${DP}'`).replace(/'csdl'     => ''/, "'csdl' => 'eduhub'").replace(/'nguoi'    => ''/, "'nguoi' => 'eh'").replace(/'mat_khau' => ''/, `'mat_khau' => '${mk}'`));
 
     // cài từng bước, trang kiểm tra báo đúng chỗ thiếu
@@ -51,9 +53,13 @@ const xoa = () => sql('DELETE FROM gop_y; DELETE FROM gop_y_han_muc;', 'eduhub')
     check('http → https; www → không www', /301[\s\S]*Location: https:\/\/localhost/i.test(r1) && /301[\s\S]*Location: https:\/\/bitexeduhub\.com\/a\?b=1/i.test(r2), r1 + r2);
     fs.copyFileSync(G + '/eduhub-cau-hinh.php', G + '/public_html/api/eduhub-cau-hinh.php'); const lo = curl('-o', '/dev/null', '-w', '%{http_code}', U + '/api/eduhub-cau-hinh.php'); fs.rmSync(G + '/public_html/api/eduhub-cau-hinh.php');
     check('Lỡ đặt tệp cấu hình trong api/ vẫn không đọc được; api/ không liệt kê tệp', lo === '403' && curl('-o', '/dev/null', '-w', '%{http_code}', U + '/api/') === '403', lo);
-    const hd = curl('-I', U + '/emu/fx580vnx/engine.js'), ha = curl('-D', '-', '-o', '/dev/null', API);
+    const hd = curl('-I', U + '/emu/' + EMU[0] + '/index.html'), ha = curl('-D', '-', '-o', '/dev/null', API);
     check('Đệm: tệp kèm một ngày, api no-store', /max-age=86400/.test(hd) && /cache-control: no-store/i.test(ha), hd + ha);
     const gz = +curl('-o', '/dev/null', '-w', '%{size_download}', '-H', 'Accept-Encoding: gzip', U + '/'), raw = fs.statSync(G + '/public_html/index.html').size; check('Nén gzip trang chính', gz < raw / 2, `${gz}/${raw}`);
+
+    const E1 = (a) => (curl('-D', '-', '-o', '/dev/null', ...a, U + '/').match(/^etag: (.*?)\r?$/im) || [])[1], ma = (a) => curl('-o', '/dev/null', '-w', '%{http_code} %{size_download}', ...a, U + '/'); const eg = E1(['-H', 'Accept-Encoding: gzip']), et = E1([]);
+    const m1 = ma(['-H', 'Accept-Encoding: gzip', '-H', 'If-None-Match: ' + eg]), m2 = ma(['-H', 'If-None-Match: ' + et]); fs.utimesSync(G + '/public_html/index.html', 1, 1); const m3 = ma(['-H', 'Accept-Encoding: gzip', '-H', 'If-None-Match: ' + eg]);
+    check('Mở lại trang: chưa đổi thì 304 không tải lại (cả khi nén), tệp đổi thì tải bản mới', /-gzip/.test(eg) && m1 === '304 0' && m2 === '304 0' && m3.startsWith('200 '), [eg, m1, m2, m3].join(' | '));
 
     // góp ý: cùng kết quả kiểm phiếu với hàm trên Supabase
     const L = await import(path.resolve('../supabase/functions/feedback/logic.js')); const it = (o) => ({ items: [{ id: uid(), view: 'toan', stars: 5, type: 'khen', body: '', ...o }] }); const x = uid();
@@ -92,17 +98,19 @@ const xoa = () => sql('DELETE FROM gop_y; DELETE FROM gop_y_han_muc;', 'eduhub')
     p.on('pageerror', (e) => errs.push(e.message)); p.on('response', (r) => { if (r.url().startsWith(U) && r.status() >= 400) hong.push(r.status() + ' ' + r.url()); });
     await p.route('**/*', (r) => /^(data|blob):/.test(r.request().url()) || r.request().url().startsWith(U) ? r.continue() : r.abort());
     await p.goto(U + '/'); await p.waitForTimeout(1500);
+    const tc = await p.evaluate(() => ({ v: document.getElementById('v-trang-chu') && !document.getElementById('v-trang-chu').hidden, the: [...document.querySelectorAll('#v-trang-chu a.tc-c')].map((a) => a.dataset.m), chu: document.getElementById('v-trang-chu').innerText })); check('Trang chủ: 8 thẻ phân hệ, không có Video', tc.v && tc.the.length === 8 && !tc.the.includes('video') && !/video/i.test(tc.chu), JSON.stringify(tc).slice(0, 400));
+    await p.goto(U + '/#notemath'); await p.waitForTimeout(800);
     const i = await p.evaluate(() => ({ t: PHS_CONFIG.target, f: window.PHS_FRAMED, n: !!document.getElementById('webNotice'), d: document.body.innerHTML.includes('Bản minh họa</span>') }));
     check('Trang chính: đúng cấu hình, không còn chữ thử nghiệm / minh họa', i.t === 'congty' && !i.f && !i.n && !i.d, JSON.stringify(i));
     await p.evaluate(() => { const k = {}; for (const a of document.querySelectorAll('#side a[data-v]')) k[a.dataset.v] = 1; localStorage.setItem('phs.tour.seen', JSON.stringify(k)); });
-    const [ch] = await Promise.all([p.waitForEvent('filechooser', { timeout: 10000 }), p.click('[data-id="media.pdf-in"]')]); await ch.setFiles('tests/fixtures/pdf/vi_3trang.pdf');
+    const [ch] = await Promise.all([p.waitForEvent('filechooser', { timeout: 10000 }), p.evaluate(() => document.querySelector('[data-id="media.pdf-in"]').click())]); await ch.setFiles('tests/fixtures/pdf/vi_3trang.pdf');
     const pdf = await p.waitForFunction(() => NoteMath.store.getDoc().pages.filter((x) => x.background).length === 3, null, { timeout: 15000 }).then(() => p.evaluate(() => ({ v: NM_PDF.version, w: NM_PDF.worker }))).catch(() => null);
     check('NoteMath: nhập PDF 3 trang, bộ đọc nạp từ hosting, chạy worker riêng', pdf && pdf.v.startsWith('6.') && pdf.w === 'worker', JSON.stringify(pdf));
-    await p.click('#fbBtn'); await p.click('[data-role="hs"]'); await p.selectOption('#fbGrade', '8'); await p.click('.fb-item.open [data-star="4"]'); await p.click('.fb-item.open [data-type="loi"]'); await p.fill('.fb-item.open .fb-text', 'Gửi từ hộp góp ý'); await cho(1600); await p.click('#fbSend'); await p.waitForTimeout(1500);
-    const tu = sql("SELECT CONCAT_WS('|', role, grade, view, stars, type, body, app_version, ua_group) FROM gop_y", 'eduhub'); check('Gửi góp ý bằng hộp trên trang: phiếu nằm trong MySQL, máy không còn hàng đợi', tu === 'hs|8|notemath|4|loi|Gửi từ hộp góp ý|127|chrome-desktop' && !(await p.evaluate(() => JSON.parse(localStorage.getItem('phs.fb.batches') || '[]').length)), tu);
-    const vs = await p.$$eval('#side a[data-v]', (a) => a.filter((y) => y.offsetParent).map((y) => y.dataset.v)); let mo = 0;
+    await p.click('#fbBtn'); const ph0 = await p.$$eval('.fb-item.open select option', (a) => a.map((y) => y.value)); check('Góp ý: danh sách phân hệ không có Video', ph0.includes('notemath') && ph0.includes('khac') && !ph0.includes('video'), ph0.join()); await p.click('[data-role="hs"]'); await p.selectOption('#fbGrade', '8'); await p.click('.fb-item.open [data-star="4"]'); await p.click('.fb-item.open [data-type="loi"]'); await p.fill('.fb-item.open .fb-text', 'Gửi từ hộp góp ý'); await cho(1600); await p.click('#fbSend'); await p.waitForTimeout(1500);
+    const tu = sql("SELECT CONCAT_WS('|', role, grade, view, stars, type, body, app_version, ua_group) FROM gop_y", 'eduhub'); check('Gửi góp ý bằng hộp trên trang: phiếu nằm trong MySQL, máy không còn hàng đợi', tu === 'hs|8|notemath|4|loi|Gửi từ hộp góp ý|' + cj.version + '|chrome-desktop' && !(await p.evaluate(() => JSON.parse(localStorage.getItem('phs.fb.batches') || '[]').length)), tu);
+    const vs = await p.$$eval('#side a[data-v]', (a) => a.filter((y) => !y.hidden && y.getClientRects().length).map((y) => y.dataset.v)); let mo = 0;
     for (const v of vs) { await p.goto(U + '/#' + v); await p.waitForTimeout(500); if (await p.evaluate((y) => { const e = document.getElementById('v-' + y); return !!(e && e.offsetHeight > 100); }, v)) mo++; }
-    check(`Mở đủ ${vs.length} phân hệ`, vs.length === 9 && mo === 9, `${mo}/${vs.length}`);
+    check(`Mở đủ ${vs.length} phân hệ`, vs.length === 8 && mo === 8 && !vs.includes('video'), `${mo}/${vs.length}`);
     await p.goto(U + '/#may-tinh'); await p.waitForTimeout(2500);
     const hoi = await p.evaluate(() => new Promise((o) => { const f = document.querySelector('#emuFrame'); const h = (e) => { if (e.source === f.contentWindow && e.data && e.data.bitex === 'hello') { removeEventListener('message', h); o(true); } }; addEventListener('message', h); f.contentWindow.postMessage({ bitex: 'hello', id: 'a' }, location.origin); setTimeout(() => o(false), 2000); }));
     check('Cổng BITEX trả lời tên miền đã khai báo (Gửi sang ToánPad)', hoi);

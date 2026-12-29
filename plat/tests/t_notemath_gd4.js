@@ -55,6 +55,7 @@ const D = path.resolve('dist');
     // ===== mục 3: tab nhiều sổ =====
     check('Một sổ: chưa hiện thanh tab', await page.locator('#nm-bar-top').isHidden());
     await page.click('[data-id="notebook.new"]');
+    if (process.env.MOI) await page.click('dialog[open] button[value=ok]');   // giao diện mới hỏi mẫu trang trước
     await page.waitForTimeout(200);
     check('Sổ mới mở ở tab mới, sổ cũ vẫn còn', (await page.locator('#nm-bar-top [data-tab]').count()) === 2 && (await objs()).length === 0);
     await page.keyboard.press('p');
@@ -92,6 +93,7 @@ const D = path.resolve('dist');
     const inFolder = await ev(async (fd) => (await (await window.NoteMath.registry._context('library').state.libReady).list({ folderId: fd })).length, ids.fd);
     check('Sổ nằm trong thư mục (lưu ở chỉ mục thư viện)', inFolder === 1);
     await page.click('[data-id="notebook.new"]');
+    if (process.env.MOI) await page.click('dialog[open] button[value=ok]');   // giao diện mới hỏi mẫu trang trước
     await page.waitForTimeout(200);
     if (!(await page.locator('.lib-card').first().isVisible())) await page.click('[data-id="library.library"]');
     await page.waitForSelector('.lib-card');

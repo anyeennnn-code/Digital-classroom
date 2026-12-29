@@ -12,7 +12,7 @@ const DOCK=(function(){
   const themeNow=()=>window.THEME?THEME.get():(document.documentElement.getAttribute('data-theme')||'system');
   function tpLoad(){ const f=T(); if(!f||f.getAttribute('src')) return;
     f.addEventListener('load',()=>{ post({ toanpad:'lang', lang:window.I18N?I18N.lang():'vi' }); post({ toanpad:'theme', theme:themeNow() }); });
-    f.setAttribute('src','toanpad.html'); }
+    f.setAttribute('src',TPSRC); }
   function calcIn(){ const s=document.getElementById('v-may-tinh'); if(!s) return false;
     if(s.parentNode!==C()){ if(!home){ home=document.createComment('v-may-tinh'); s.parentNode.insertBefore(home,s); } C().appendChild(s); }
     s.hidden=false; if(ONSHOW['may-tinh']) try{ ONSHOW['may-tinh'](); }catch(e){ PHS.err('calc',e,'mở bên cạnh NoteMath'); } return true; }
@@ -72,6 +72,10 @@ function link(a){
   // bản dựng không có phân hệ Giả lập máy tính (build.py --bo calc) thì không thêm nút
   if(document.getElementById('v-may-tinh')) dockUI.addButton({ id:'dock-calc', icon:'🧮', label:'Máy tính', title:'Mở Giả lập máy tính ở khung bên phải, vẫn viết tiếp trong NoteMath', onClick:()=>DOCK.toggle('calc') });
   DOCK.resume();
+  // bài STEM: tìm theo tên bài dựng sẵn, rồi bài đã lưu cùng tên, rồi bài gốc của bài đã lưu
+  const moSTEM=src=>{ const ten=n=>n&&BENCH.tenMoi?BENCH.tenMoi('stem',n):n, co=n=>n&&window.STEMX&&STEMX.TPL.some(x=>x[0]===n), hoi=(b,f)=>{ if(window.STEM_DM&&STEM_DM.giuBai) STEM_DM.giuBai(b,'mo').then(ok=>{ if(ok) f(); }).catch(e=>PHS.err('notemath',e,'mở bài STEM')); else f(); }, mo=n=>hoi((STEMX.TPL.find(x=>x[0]===n)||[])[2],()=>{ if(window.STEMFLOW) STEMFLOW.cap(n); LabShell.openTpl('stem','tpl',n); });
+    const n=ten(src.title), g=ten(src.tpl), i=LabCore.savedList().findIndex(x=>x.subj==='stem'&&x.n===src.title);
+    if(co(n)) mo(n); else if(i>=0&&window.STEM_DM) hoi(LabCore.savedList()[i].d.bench,()=>STEM_DM.moLuu(i)); else if(co(g)) mo(g); else if(src.title) toast(a.i18n.t('Không tìm thấy bài thí nghiệm "{t}"',{ t:src.title })); };
   // "Mở lại ở nơi tạo": hình chụp từ ToánPad, bàn thí nghiệm… (nút trên thanh chọn của phân hệ Chỉnh sửa)
   a.bus.on('content:open-source',({ source })=>{
     if(!source) return;
@@ -86,7 +90,8 @@ function link(a){
     } else if(source.app==='lab'&&typeof BENCH!=='undefined'){   // BENCH khai báo bằng const ở mức trang (module thinghiem), không nằm trên window
       location.hash=source.subj==='stem'?'stem':'thi-nghiem';
       setTimeout(()=>{ try{ const b=$('#bdSubj [data-k="'+source.subj+'"]'); if(b&&b.getAttribute('aria-selected')!=='true') b.click();
-        const d=BENCH.def(source.subj), i=d?d.templates.findIndex(t=>t[0]===source.title):-1;
+        if(source.subj==='stem'){ moSTEM(source); return; } /* bài THPT mở được khi đang chọn THCS và ngược lại */
+        const d=BENCH.def(source.subj), i=d?d.templates.findIndex(t=>t[0]===(BENCH.tenMoi?BENCH.tenMoi(source.subj,source.title):source.title)):-1;
         if(source.sim&&window.LAB){ const k=(window.LAB.SIMS.find(x=>x.n===source.title)||{}).k; if(k) BENCH.enterSim(k); } else if(i>=0) BENCH.loadTpl(i); else if(source.title) toast(a.i18n.t('Không tìm thấy bài thí nghiệm "{t}"',{ t:source.title })); }catch(e){ PHS.err('notemath',e,'mở lại bàn thí nghiệm'); } },350);
     }
   },'core');

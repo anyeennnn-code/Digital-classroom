@@ -530,6 +530,13 @@ Tất cả tiêu chí F-B1…F-B5 đạt trên Chrome máy tính và trên iPad 
   Phần III (Câu – đáp số); sau đó là lời giải nếu chọn "kèm lời giải".
 - Tên file: `<tiêu đề không dấu>-GV.docx` / `-HS.docx`.
 
+### F-C5. Công thức MathType trong tệp Word (bổ sung, phiên bản 130)
+- Hộp Tải Word có mục **Công thức**: *MathType* (mặc định – An Yênnn quyết định 26/12/2026; nhấn đúp để sửa bằng MathType cài trên máy) hoặc *Equation của Word* (cho máy không có MathType; sửa bằng công cụ Phương trình có sẵn trong Word). Lựa chọn được nhớ trên từng máy. Trình duyệt không biết máy có cài MathType hay không, và Word không tự đổi đối tượng MathType thành Equation, nên người dùng chọn một lần.
+- Kiểu MathType: mỗi công thức là một đối tượng nhúng `Equation.DSMT4` (`word/embeddings/oleObjectN.bin`, bên trong là MTEF 5) kèm ảnh xem trước dạng nét EMF, đặt thẳng chân chữ. Máy không có MathType vẫn xem và in được, chỉ không sửa được.
+- Công thức có cấu trúc MathType chưa hỗ trợ (`\underbrace`, `\mathcal`) giữ dạng Equation; thông báo sau khi tải nêu câu nào.
+- Chưa tải được bộ vẽ công thức thì hỏi trước (Vẫn tải / Thử lại), không lặng lẽ xuất mã LaTeX.
+- Kiểm thử: `plat/tests/t_soande_mt.mjs`.
+
 ### F-C4. PDF chữ thật (nâng cấp F-A7)
 
 - PDF có chữ chọn và tìm được, công thức dạng vectơ (từ SVG của MathJax). Bố cục giống hệt bản ảnh của giai đoạn A.
@@ -637,6 +644,27 @@ Giáo viên báo ngày 10/12/2026: Soạn đề không chèn được bảng s�
 - Bảng nằm giữa vùng chữ, viền 1 px đen (không viền nếu tắt), trang không cắt giữa bảng (bảng trong câu đi cùng câu).
 - PDF (chữ thật và ảnh), Word: Word có bảng thật (`w:tbl`) với công thức OMML trong ô, hàng tiêu đề chữ đậm, căn theo cột, viền theo tùy chọn.
 
+## BỔ SUNG — Quy tắc gõ, dán, lưu sau lần kiểm tra ngày 26/12/2026 (phiên bản 130)
+
+Thay cho các quy tắc cũ trái với bảng này. Kiểm thử: `plat/tests/t_soande_sua.js` (mã lỗi L01 – L34).
+
+| Việc | Quy tắc |
+|---|---|
+| Nhận câu | “Câu 1.”, “Câu 1:”, “Câu 1)”, “Câu 1 (NB).”, “Câu 1 (0,5 điểm):”, “Câu 1.Chữ”, “Bài 1.”; phần: “PHẦN I.”, “PHẦN II - …”, “I. TRẮC NGHIỆM” |
+| Đáp án | “Đáp án: B”, “Đáp án B”, “Chọn B”, “Đáp án: ĐSĐS”; “Lời giải: …” |
+| Câu Đúng – Sai | Đủ bốn ý a) – d), hoặc câu nằm trong phần Đúng – Sai. Ít ý hơn thì là câu tự luận, các ý ở trong đề bài |
+| Phương án | Mỗi dòng một phương án, nhiều phương án một dòng (cách bằng khoảng trắng hoặc Tab), hoặc cùng dòng với đề bài khi đủ A, B, C, D theo thứ tự |
+| Dán vào một ô | Chữ ở lại đúng ô đang đứng (đề bài, lời giải, đầu đề, ô bảng); phương án, đáp án dán ngay sau câu thì vào câu đó |
+| Dán từ Word | Giữ đậm, nghiêng, gạch chân, chỉ số trên, dưới, bảng. Equation và ảnh trong đoạn dán không lấy được, trang báo số lượng; ảnh sao chép riêng thì dán, thả được |
+| Enter trong đề bài | Câu đã có phương án: xuống dòng tại chỗ. Câu chưa có phương án: tách đoạn như trước |
+| Bàn phím | ↑ ↓ ← → đi qua các ô; Delete cuối đoạn nối đoạn sau; Ctrl+A lần hai chọn cả thân đề (chép, cắt, xóa) |
+| Sắp xếp câu | Thanh của câu: Lên, Xuống, Chèn câu bên dưới, Nhân bản, Xóa câu; cột Cấu trúc đề: kéo thả, Alt + ↑ / ↓ |
+| Hai thẻ cùng mở một đề | Báo ở cả hai thẻ; lưu chồng thì bản sau thành đề riêng, không mất bản nào |
+| Mở tệp trùng đề đã có | Hỏi: Mở bản sao hoặc Thay bản trên máy |
+| Khối dài hơn một trang | Chảy qua nhiều tờ A4, không vào lề; tiêu đề phần luôn đi cùng câu đầu của phần |
+| Công thức dài hơn dòng | Thu nhỏ cho vừa, Kiểm tra đề nêu câu |
+| Màn hẹp (≤ 600 px) | Chế độ Dòng chảy, chữ 16 px, nút khoảng 40 px; có nút xem trang A4 |
+
 ---
 
 ## 5. Yêu cầu chung cho mọi giai đoạn
@@ -696,3 +724,4 @@ Giai đoạn D có thể làm song song với B nếu có người làm riêng T
 - Giai đoạn E (F-E1…F-E3): xong (phiên bản 46, 11/11/2026), module `de_publish` và phần `rich` trong Phiếu học tập, kiểm thử `plat/tests/t_soande_e.mjs`, `t_soande_e.js` (giả lập db, assets, user của claude.ai; chưa thử với lớp học thật). Lưu ý: như các phiếu sẵn có, dữ liệu phiếu (cả đáp án) nằm trong `sheets` mà học sinh đọc được; giao diện chỉ hiện đáp án sau khi nộp.
 - F-C4 (PDF chữ thật): xong (phiên bản 47, 11/11/2026), `plat/modules/de_pdf/textpdf.js`, phông nhúng PHS Serif (bản cắt gọn, đổi tên của Liberation Serif, SIL OFL); kiểm thử `plat/tests/t_soande_f.mjs`, `t_soande_f.js` (đọc lại bằng poppler). Bản ảnh F-A7 giữ làm lựa chọn và làm đường lùi khi lỗi.
 - Bảng số liệu (F-T1…F-T4): xong (phiên bản 125, 10/12/2026), `de_core/logic.js`, `layout.js`, `de_editor/editor.js`, `de_docx/build.js`; kiểm thử `plat/tests/t_soande_bang.js`, `t_soande.mjs`, `t_soande_c.mjs`. Thanh của bảng đặt ở lề trái ngoài trang (lề phải đã có thanh của câu); màn hẹp thì nằm ngay dưới bảng.
+- F-C5 (MathType) và 34 lỗi L01 – L34: xong (phiên bản 130, 26/12/2026), kiểm thử `plat/tests/t_soande_mt.mjs`, `t_soande_sua.js`. Chưa thử trên Microsoft Word có cài MathType và với bộ gõ tiếng Việt trên máy thật (mới giả lập trong Chromium).

@@ -3,13 +3,13 @@
    Hàm thuần cho kiểm thử: MPS2.KM (tests/t_gd6c.js). */
 (function(){
 if(!window.MPS2||!window.MPK) return;
-const K=MPK, T=K.T, PI=Math.PI, sin=Math.sin, cos=Math.cos, sqrt=Math.sqrt, abs=Math.abs, exp=Math.exp;
+const vn=MPS2.vn, K=MPK, T=K.T, PI=Math.PI, sin=Math.sin, cos=Math.cos, sqrt=Math.sqrt, abs=Math.abs, exp=Math.exp;
 const R=o=>MPS2.reg(o);
 const KM={};
 
 /* ================= 1. Chất khí và áp suất ================= */
 const RG=8.314;
-const GAS={N2:{l:'Nitơ (N₂)',M:0.028},He:{l:'Heli (He)',M:0.004},CO2:{l:'Cacbon đioxit (CO₂)',M:0.044}};
+const GAS={N2:{l:'Nitơ (N₂)',M:0.028},He:{l:'Helium (He)',M:0.004},CO2:{l:'Carbon dioxide (CO₂)',M:0.044}};
 KM.gasP=(n,Tk,V)=>n*RG*Tk/V;                    // kPa khi V tính bằng lít
 KM.vrms=(Tk,M)=>sqrt(3*RG*Tk/M);                // m/s
 function gasParts(p,seed){ const r=K.rng(seed||7), N=Math.max(6,Math.min(80,Math.round(p.n*400))), L=[]; for(let i=0;i<N;i++){ const a=2*PI*r(), u=sqrt(-2*Math.log(1-r()*0.999))*0.75; L.push({x:0.05+0.9*r(),y:0.05+0.9*r(),ux:u*cos(a),uy:u*sin(a)}); } return L; }
@@ -25,7 +25,7 @@ R({ id:'ly.nhiet.khi-ap-suat', time:'cont', tscale:1,
   model:{ init(p,seed){ return {t:0,seed:seed||7,pt:gasParts(p,seed),hl:[]}; },
     step(st,p,dt){ const f=gasF(p), w=p.V/4; st.t+=dt; st.pt.forEach(q=>{ q.x+=q.ux*f*dt/w; q.y+=q.uy*f*dt; if(q.x<0){ q.x=-q.x; q.ux=-q.ux; } if(q.x>1){ q.x=2-q.x; q.ux=-q.ux; st.hl.push(st.t); } if(q.y<0){ q.y=-q.y; q.uy=-q.uy; } if(q.y>1){ q.y=2-q.y; q.uy=-q.uy; } }); while(st.hl.length&&st.hl[0]<st.t-2) st.hl.shift(); },
     derived(st,p){ const P=KM.gasP(p.n,p.T,p.V); return {valid:true,p:P,vr:KM.vrms(p.T,GAS[p.g].M),pV:P*p.V,hit:st.t>0.5?st.hl.length/Math.min(2,st.t):null}; } },
-  views:{ secondName:'Phân bố tốc độ phân tử',
+  views:{ secondName:'Phân bố tốc độ phân tử (mở rộng)',
     macro(c,W,H,st,p,d,ctx){ const x0=26, y0=34, BH=H-70, BW=(W-90)*p.V/4; const hot=(p.T-200)/300;
       c.fillStyle='rgba('+Math.round(90+150*hot)+',140,'+Math.round(230-170*hot)+',.10)'; c.fillRect(x0,y0,BW,BH);
       c.strokeStyle=K.ink(); c.lineWidth=2; c.beginPath(); c.moveTo(x0+BW,y0); c.lineTo(x0,y0); c.lineTo(x0,y0+BH); c.lineTo(x0+BW,y0+BH); c.stroke();
@@ -43,7 +43,7 @@ R({ id:'ly.nhiet.khi-ap-suat', time:'cont', tscale:1,
     if(p.T>=330) L.push({t:T('Nhiệt độ cao: phân tử chuyển động nhanh, va chạm vào thành bình nhiều hơn và mạnh hơn nên áp suất lớn.')}); else if(p.T<=260) L.push({t:T('Nhiệt độ thấp: phân tử chuyển động chậm, va chạm ít và yếu nên áp suất giảm – vì vậy bóng bay để trong tủ lạnh bị xẹp bớt.')}); else L.push({t:T('Ở nhiệt độ phòng, phân tử nitơ chuyển động với tốc độ cỡ vài trăm mét mỗi giây.')});
     if(p.V<=1.8) L.push({t:T('Thể tích nhỏ: các phân tử ở gần nhau hơn, mỗi giây có nhiều va chạm hơn lên một đơn vị diện tích thành bình nên áp suất lớn.')});
     L.push({t:T('Giữ nhiệt độ không đổi, áp suất tỉ lệ nghịch với thể tích (định luật Boyle): pV = {pv} không đổi.',{pv:ctx.f('pV',d.pV)})});
-    if(p.g!=='N2') L.push({t:T(p.g==='He'?'Phân tử heli nhẹ nên chuyển động nhanh hơn nitơ ở cùng nhiệt độ, nhưng áp suất chỉ phụ thuộc số mol, nhiệt độ và thể tích.':'Phân tử CO₂ nặng nên chuyển động chậm hơn nitơ ở cùng nhiệt độ, nhưng áp suất chỉ phụ thuộc số mol, nhiệt độ và thể tích.')});
+    if(p.g!=='N2') L.push({t:T(p.g==='He'?'Phân tử helium nhẹ nên chuyển động nhanh hơn nitơ ở cùng nhiệt độ, nhưng áp suất chỉ phụ thuộc số mol, nhiệt độ và thể tích.':'Phân tử CO₂ nặng nên chuyển động chậm hơn nitơ ở cùng nhiệt độ, nhưng áp suất chỉ phụ thuộc số mol, nhiệt độ và thể tích.')});
     return L; },
   poe:[{q:'Đưa một quả bóng bay đã bơm căng vào tủ lạnh. Sau một lúc quả bóng thế nào?',opts:[['nho','Nhỏ lại'],['to','To ra'],['same','Không đổi']],ans:'nho',need:2,why:'Nhiệt độ giảm làm phân tử khí chuyển động chậm, va chạm lên vỏ bóng yếu và ít hơn nên áp suất bên trong giảm, vỏ bóng co lại.',mis:'Không khí lạnh “co lại” vì các phân tử nhỏ đi: thực ra kích thước phân tử không đổi, chỉ tốc độ chuyển động giảm.'}],
   apply:{t:'Lốp xe được bơm tới 200 kPa lúc sáng sớm (27 °C). Bảng dưới là áp suất khí trong lốp theo mô hình (thể tích lốp coi như không đổi) khi lốp nóng lên.',table:{cols:['Nhiệt độ khí trong lốp (°C)','Áp suất (kPa)'],rows:[27,37,47,57,67].map(t=>[t,vn(200*(t+273)/300,1)])},
@@ -61,6 +61,10 @@ KM.heat=(m,T0,Q)=>{ const q1=WAT.ci*m*(0-T0), q2=q1+WAT.lf*m, q3=q2+WAT.cw*m*100
   if(Q<=q3) return {T:(Q-q2)/(WAT.cw*m),ph:'l',fr:1,mark:[q1,q2,q3,q4]};
   if(Q<q4) return {T:100,ph:'s',fr:(Q-q3)/(WAT.lv*m),mark:[q1,q2,q3,q4]};
   return {T:100,ph:'k',fr:1,mark:[q1,q2,q3,q4]}; };
+/* kí hiệu thế năng, động năng có chỉ số dưới, theo ngôn ngữ đang chọn */
+const wS=k=>T(k).replace(/^W(.+)$/,'W<sub>$1</sub>');
+/* phần rắn, lỏng, khí (0 – 1) để vẽ; d.fr của số đo tính bằng % */
+KM.phan=d=>{ const f=(d.fr||0)/100; return {ran:d.ph==='r'?1:d.ph==='nc'?1-f:0, long:d.ph==='l'?1:d.ph==='nc'?f:d.ph==='s'?1-f:0, khi:d.ph==='k'?1:d.ph==='s'?f:0}; };
 const PHN={r:'Thể rắn (nước đá đang nóng lên)',nc:'Đang nóng chảy',l:'Thể lỏng (nước đang nóng lên)',s:'Đang sôi',k:'Đã hóa hơi hết'};
 R({ id:'ly.nhiet.chuyen-the', time:'cont', tscale:20,
   q:'Khi nước đá đang tan, ta vẫn tiếp tục đun nóng mà sao nhiệt độ không tăng?',
@@ -74,23 +78,23 @@ R({ id:'ly.nhiet.chuyen-the', time:'cont', tscale:20,
     derived(st,p){ const h=KM.heat(p.m,p.T0,st.Q); return {valid:true,t:st.t,Tc:h.T,Q:st.Q/1000,fr:h.ph==='nc'||h.ph==='s'?h.fr*100:h.ph==='k'?100:0,ph:h.ph,tm:WAT.lf*p.m/p.P,ts:WAT.lv*p.m/p.P,mark:h.mark}; },
     done(st,p){ return KM.heat(p.m,p.T0,st.Q).ph==='k'; } },
   views:{ secondName:'Sắp xếp phân tử (vi mô)',
-    macro(c,W,H,st,p,d,ctx){ const cx=W*0.42, by=H-40, bw=Math.min(170,W*0.38), bh=Math.min(130,H*0.5);
+    macro(c,W,H,st,p,d,ctx){ const Z=KM.phan(d), cx=W*0.42, by=H-40, bw=Math.min(170,W*0.38), bh=Math.min(130,H*0.5);
       const fl=Math.min(1,p.P/2000); for(let i=0;i<5;i++){ const x=cx-30+i*15, hh=10+fl*18*(0.7+0.3*sin(st.t*9+i)); c.fillStyle='rgba(28,126,214,.75)'; c.beginPath(); c.moveTo(x-5,by+28); c.quadraticCurveTo(x,by+28-hh*2,x+5,by+28); c.fill(); }
       c.fillStyle=K.mut(); c.fillRect(cx-bw/2-12,by+26,bw+24,6);
       c.strokeStyle=K.ink(); c.lineWidth=2; c.beginPath(); c.moveTo(cx-bw/2,by-bh); c.lineTo(cx-bw/2,by); c.lineTo(cx+bw/2,by); c.lineTo(cx+bw/2,by-bh); c.stroke();
-      const lv=d.ph==='k'?0:d.ph==='s'?(1-d.fr):1, wh=bh*0.55*lv; if(wh>0){ c.fillStyle='rgba(116,192,252,.45)'; c.fillRect(cx-bw/2+2,by-wh,bw-4,wh-2); }
-      const ice=d.ph==='r'?1:d.ph==='nc'?1-d.fr:0, r=K.rng(3); for(let i=0;i<Math.round(9*ice);i++){ const x=cx-bw/2+14+r()*(bw-40), y=by-12-r()*Math.max(10,wh-20), s=14+r()*8; c.fillStyle='rgba(235,245,255,.95)'; c.strokeStyle='#74C0FC'; c.lineWidth=1.2; K.rr(c,x,y-s,s,s,3); c.fill(); c.stroke(); }
+      const wh=bh*0.55*Z.long; if(wh>0){ c.fillStyle='rgba(116,192,252,.45)'; c.fillRect(cx-bw/2+2,by-wh,bw-4,wh-2); }
+      const ice=Z.ran, r=K.rng(3); for(let i=0;i<Math.round(9*ice);i++){ const x=cx-bw/2+14+r()*(bw-40), y=by-12-r()*Math.max(10,wh-20), s=14+r()*8; c.fillStyle='rgba(235,245,255,.95)'; c.strokeStyle='#74C0FC'; c.lineWidth=1.2; K.rr(c,x,y-s,s,s,3); c.fill(); c.stroke(); }
       if(d.ph==='s'||(d.ph==='l'&&d.Tc>85)) for(let i=0;i<14;i++){ const x=cx-bw/2+10+((i*37+st.t*60)%(bw-20)), y=by-((st.t*80+i*23)%Math.max(10,wh)); K.dot(c,x,y,2.5,'rgba(255,255,255,.9)','#74C0FC'); }
       if(d.ph==='s'||d.ph==='k') for(let i=0;i<6;i++){ c.strokeStyle='rgba(134,142,150,.5)'; c.lineWidth=3; c.beginPath(); const x=cx-40+i*16, y=by-bh-6; c.moveTo(x,y); c.bezierCurveTo(x+10*sin(st.t*3+i),y-20,x-10,y-40,x+6*sin(st.t*2+i),y-60); c.stroke(); }
       const tx=W*0.8, ty=26, th=H-80, tl=(d.Tc+30)/140; c.strokeStyle=K.ink(); c.lineWidth=1.5; K.rr(c,tx-6,ty,12,th,6); c.stroke(); c.fillStyle='#E03131'; c.fillRect(tx-3,ty+th*(1-tl),6,th*tl); K.dot(c,tx,ty+th+8,9,'#E03131');
       [-20,0,50,100].forEach(v=>{ const y=ty+th*(1-(v+30)/140); K.seg(c,tx+7,y,tx+14,y,K.mut(),1); K.txt(c,vn(v,0)+' °C',tx+17,y,{s:10,c:K.mut()}); });
       K.txt(c,T(PHN[d.ph]),12,16,{s:13,w:700,c:K.col(2)}); if(!ctx.lv.thcs) K.txt(c,ctx.f('Tc',d.Tc),tx,ty-12,{a:'center',s:12,w:700}); },
-    second(c,W,H,st,p,d){ const N=36, r=K.rng(5), cols=6, cw=Math.min(28,(W-40)/cols), x0=W/2-cw*cols/2, y0=H/2-cw*3+10, gas=d.ph==='k'?1:d.ph==='s'?d.fr:0, liq=d.ph==='l'?1:d.ph==='nc'?d.fr:d.ph==='s'?1-d.fr:0, sol=1-gas-liq, tt=st.t*6;
+    second(c,W,H,st,p,d){ const Z=KM.phan(d), N=36, r=K.rng(5), cols=6, cw=Math.min(28,(W-40)/cols), x0=W/2-cw*cols/2, y0=H/2-cw*3+10, gas=Z.khi, liq=Z.long, sol=Z.ran, tt=st.t*6;
       for(let i=0;i<N;i++){ const gx=x0+(i%cols)*cw+cw/2, gy=y0+Math.floor(i/cols)*cw+cw/2, u=i/N; let x=gx, y=gy;
         if(u<sol){ x+=2*sin(tt+i); y+=2*cos(tt*1.3+i); } else if(u<sol+liq){ x+=(r()-0.5)*cw*1.2+5*sin(tt*0.4+i); y+=(r()-0.5)*cw*0.6+H*0.12; } else { x=14+r()*(W-28)+20*sin(tt*0.2+i); y=26+r()*(H*0.35)+10*cos(tt*0.3+i); }
         K.dot(c,x,y,6,u<sol?'#4DABF7':u<sol+liq?'#1C7ED6':'#ADB5BD'); }
-      K.txt(c,T('Rắn: dao động quanh vị trí cố định · Lỏng: trượt lên nhau · Khí: chuyển động tự do'),12,12,{s:10,c:K.mut()}); } },
-  card:(p,d,lv,ctx)=>K.card(['Q = m · c · Δt ('+esc(T('nóng lên'))+'); c<sub>đá</sub> = 2 100, c<sub>nước</sub> = 4 200 J/(kg·K)','Q = λ · m ('+esc(T('nóng chảy'))+', λ = 3,34 · 10⁵ J/kg); Q = L · m ('+esc(T('hóa hơi'))+', L = 2,26 · 10⁶ J/kg)',esc(T('Thời gian nóng chảy'))+' = λm / P = '+ctx.f('tm',d.tm)]),
+      K.wtxt(c,T('Rắn: dao động quanh vị trí cố định · Lỏng: trượt lên nhau · Khí: chuyển động tự do'),12,12,W-24,{s:10,c:K.mut()}); } },
+  card:(p,d,lv,ctx)=>K.card(['Q = m · c · Δt ('+esc(T('nóng lên'))+'); c<sub>'+esc(T('đá'))+'</sub> = 2100, c<sub>'+esc(T('nước'))+'</sub> = 4200 J/(kg·K)','Q = λ · m ('+esc(T('nóng chảy'))+', λ = 3,34 · 10⁵ J/kg); Q = L · m ('+esc(T('hóa hơi'))+', L = 2,26 · 10⁶ J/kg)',esc(T('Thời gian nóng chảy'))+' = λm / P = '+ctx.f('tm',d.tm)]),
   graph(st,p){ const mk=KM.heat(p.m,p.T0,0).mark; return {x0:0,x1:mk[3]/1000*1.03,y0:p.T0-10,y1:115,series:[{pts:st.hist,w:2.4}],xlab:T('Nhiệt lượng cung cấp Q (kJ)'),ylab:T('Nhiệt độ (°C)'),vlines:[{x:mk[0]/1000,t:T('bắt đầu nóng chảy')},{x:mk[2]/1000,t:T('bắt đầu sôi')}]}; },
   explain(st,p,d,lv,ctx){ const L=[];
     if(d.ph==='r') L.push({t:T('Nước đá nhận nhiệt nên nhiệt độ tăng dần; các phân tử dao động mạnh hơn quanh vị trí cố định.')});
@@ -136,7 +140,7 @@ R({ id:'ly.song.song-am', time:'cont', tscale:1,
   explain(st,p,d,lv,ctx){ const L=[];
     L.push({t:d.kind==='ha'?T('Tần số {f} nhỏ hơn 20 Hz: đó là hạ âm, tai người không nghe được (voi, động đất phát ra hạ âm).',{f:ctx.f('f',p.f)}):d.kind==='sieu'?T('Tần số {f} lớn hơn 20 000 Hz: đó là siêu âm, tai người không nghe được (dơi, cá heo dùng siêu âm).',{f:ctx.f('f',p.f)}):p.f>=1000?T('Tần số {f} lớn: nguồn âm dao động nhanh, âm phát ra cao (thanh), như tiếng sáo, tiếng chim hót.',{f:ctx.f('f',p.f)}):p.f<=100?T('Tần số {f} nhỏ: nguồn âm dao động chậm, âm phát ra thấp (trầm), như tiếng trống, tiếng còi tàu.',{f:ctx.f('f',p.f)}):T('Tần số {f}: âm ở khoảng giọng nói, tiếng hát. Tần số càng lớn âm càng cao (thanh), tần số càng nhỏ âm càng thấp (trầm).',{f:ctx.f('f',p.f)})});
     L.push({t:p.A>=0.6?T('Biên độ lớn: nguồn âm dao động mạnh nên âm to.'):p.A<=0.3?T('Biên độ nhỏ: nguồn âm dao động yếu nên âm nhỏ.'):T('Biên độ vừa phải: âm to vừa. Độ to phụ thuộc biên độ, không phụ thuộc tần số.')});
-    if(!lv.thcs) L.push({t:T('Trong {m} âm truyền với tốc độ {v}, nên bước sóng λ = v / f = {l}.',{m:T(MED[p.md].l).toLowerCase(),v:ctx.f('v',d.v),l:ctx.f('lam',d.lam)})});
+    if(!lv.thcs) L.push({t:T('Trong {m} âm truyền với tốc độ {v}, nên bước sóng λ = v / f = {l}.',{m:lc(T(MED[p.md].l)),v:ctx.f('v',d.v),l:ctx.f('lam',d.lam)})});
     if(p.md!=='kk') L.push({t:T('Âm truyền trong chất lỏng, chất rắn nhanh hơn trong chất khí; tần số do nguồn quyết định nên không đổi, chỉ bước sóng thay đổi.')});
     return L; },
   poe:[{q:'Gảy dây đàn mạnh hơn (giữ nguyên dây, cùng vị trí bấm) thì âm phát ra thế nào?',opts:[['to','To hơn, độ cao không đổi'],['cao','Cao hơn'],['ca','Vừa to hơn vừa cao hơn']],ans:'to',need:2,why:'Gảy mạnh làm dây dao động với biên độ lớn hơn nên âm to hơn; tần số dao động của dây không đổi nên độ cao không đổi.',mis:'Âm to hơn thì cũng cao hơn: thực ra độ to do biên độ, độ cao do tần số.'}],
@@ -149,7 +153,8 @@ R({ id:'ly.song.song-am', time:'cont', tscale:1,
 /* ================= 4. Chuyển hóa động năng – thế năng, ma sát ================= */
 const G9=9.8, TL=4;
 KM.track=(h,x)=>h*(x/TL)*(x/TL);
-function nlStep(st,p,dt){ const h=p.h, sl=2*h*st.x/(TL*TL), th=Math.atan(sl), cs=cos(th), sn=sin(th);
+/* điểm giữa: độ dốc lấy ở vị trí giữa bước, sai số cơ năng dưới 0,01 J (trước đây lấy ở đầu bước nên cơ năng tăng dần tới 0,3 %) */
+function nlStep(st,p,dt){ const h=p.h, x1=st.x+st.v*cos(Math.atan(2*h*st.x/(TL*TL)))*dt/2, th=Math.atan(2*h*x1/(TL*TL)), cs=cos(th), sn=sin(th);
   let a=-G9*sn; if(p.mu>0){ if(abs(st.v)>1e-4) a-=p.mu*G9*cs*Math.sign(st.v); else if(abs(G9*sn)<=p.mu*G9*cs){ st.v=0; st.rest=true; return; } else a-=p.mu*G9*cs*Math.sign(-sn); }
   const v0=st.v; st.v+=a*dt; if(p.mu>0&&v0!==0&&Math.sign(st.v)!==Math.sign(v0)) st.v=0; st.x+=(v0+st.v)/2*cs*dt; if(st.x<-TL){ st.x=-TL; st.v=0; } if(st.x>TL){ st.x=TL; st.v=0; }
   st.Q+=p.mu*p.m*G9*cs*abs((v0+st.v)/2)*dt; st.t+=dt; }
@@ -172,7 +177,7 @@ R({ id:'ly.co.nang-luong', time:'cont', tscale:1,
       if(!ctx.lv.thcs) K.txt(c,'v = '+ctx.f('v',d.v)+' · h = '+ctx.f('hh',d.hh),12,16,{s:12,w:700}); else K.txt(c,T(d.v<0.05&&d.hh>0.05?'Vật dừng lại ở điểm cao':'Vật đang chuyển động'),12,16,{s:12,w:700}); },
     second(c,W,H,st,p,d,ctx){ const E0=p.m*G9*p.h, cols=[K.col(1),K.col(3),K.col(2)], labs=[T('Thế năng'),T('Động năng'),T('Nhiệt (ma sát)')], vals=[d.Wt,d.Wd,d.Q];
       K.bars(c,W,H,vals,labs,{max:E0,cols:cols,fmt:ctx.lv.thcs?null:v=>vn(v,1)+' J',title:T('Năng lượng ban đầu = 100 % chiều cao cột')}); } },
-  card:(p,d,lv,ctx)=>K.card(['W<sub>t</sub> = m · g · h; W<sub>đ</sub> = ½ · m · v²','W = W<sub>t</sub> + W<sub>đ</sub> = '+ctx.f('W',d.W),esc(T('Không ma sát: W không đổi. Có ma sát: W giảm, phần giảm bằng nhiệt tỏa ra Q'))]),
+  card:(p,d,lv,ctx)=>K.card([wS('Wt')+' = m · g · h; '+wS('Wđ')+' = ½ · m · v²','W = '+wS('Wt')+' + '+wS('Wđ')+' = '+ctx.f('W',d.W),esc(T('Không ma sát: W không đổi. Có ma sát: W giảm, phần giảm bằng nhiệt tỏa ra Q'))]),
   graph(st){ const H=st.hist; return {x0:0,x1:Math.max(3,H[H.length-1][0]),series:[{pts:H.map(q=>[q[0],q[1]]),color:K.col(1)},{pts:H.map(q=>[q[0],q[2]]),color:K.col(3)},{pts:H.map(q=>[q[0],q[3]]),color:K.col(2)},{pts:H.map(q=>[q[0],q[1]+q[2]]),color:K.ink(),dash:true,w:1.5}],xlab:T('Thời gian t (s)'),ylab:T('Năng lượng (J)'),legend:[[T('Thế năng'),K.col(1)],[T('Động năng'),K.col(3)],[T('Nhiệt'),K.col(2)],[T('Cơ năng'),K.ink()]]}; },
   explain(st,p,d,lv,ctx){ const L=[]; const down=st.v*st.x<0;
     L.push({t:d.hh<0.02?T('Ở đáy máng thế năng nhỏ nhất, động năng lớn nhất: vật chạy nhanh nhất.'):down?T('Vật đang đi xuống: thế năng giảm dần, chuyển hóa thành động năng nên vật chạy nhanh dần.'):abs(st.v)<0.05?T('Vật dừng tức thời ở điểm cao: động năng bằng 0, năng lượng nằm ở dạng thế năng.'):T('Vật đang đi lên: động năng giảm dần, chuyển hóa ngược lại thành thế năng.')});
@@ -187,19 +192,19 @@ R({ id:'ly.co.nang-luong', time:'cont', tscale:1,
 });
 
 /* ================= 5. Định luật Ohm, điện trở của dây dẫn ================= */
-const MAT={cu:{l:'Đồng',rho:1.7e-8,n:8.5e28,col:'#C8783C'},al:{l:'Nhôm',rho:2.8e-8,n:1.81e29,col:'#ADB5BD'},nicr:{l:'Nicrom',rho:1.1e-6,n:9e28,col:'#868E96'}};
+const MAT={cu:{l:'Đồng',rho:1.7e-8,n:8.5e28,col:'#C8783C'},al:{l:'Nhôm',rho:2.8e-8,n:1.81e29,col:'#ADB5BD'},nicr:{l:'Nichrome',rho:1.1e-6,n:9e28,col:'#868E96'}};
 KM.vd=(mat,I,S)=>I/(MAT[mat].n*1.602e-19*S*1e-6)*1000;   // tốc độ trôi (mm/s), I = Snve
 KM.Rw=(mat,l,S)=>MAT[mat].rho*l/(S*1e-6);    // S tính bằng mm²
 R({ id:'ly.dien.dinh-luat-ohm', time:'cont', tscale:1,
-  q:'Vì sao dây đốt nóng của bàn là làm bằng nicrom mà dây điện trong nhà lại làm bằng đồng?',
+  q:'Vì sao dây đốt nóng của bàn là làm bằng nichrome mà dây điện trong nhà lại làm bằng đồng?',
   levels:[{k:'K8',l:'KHTN 8',thcs:true},{k:'K9',l:'KHTN 9'},{k:'VL11',l:'Vật lí 11'}],
   params:[{k:'U',l:'Hiệu điện thế',u:'V',min:0,max:12,step:0.5,def:6,dec:1},{k:'mat',l:'Vật liệu dây',opts:Object.keys(MAT).map(k=>[k,MAT[k].l]),def:'nicr'},{k:'l',l:'Chiều dài dây',u:'m',min:0.5,max:5,step:0.5,def:1,dec:1},{k:'S',l:'Tiết diện dây',u:'mm²',min:0.1,max:1,step:0.1,def:0.5,dec:1}],
-  qty:{U:{l:'Hiệu điện thế U',u:'V',dec:1},Rw:{l:'Điện trở R',u:'Ω',dec:3},I:{l:'Cường độ dòng điện I',u:'A',dec:2},P:{l:'Công suất tỏa nhiệt P',u:'W',dec:1},vd:{l:'Tốc độ trôi của êlectron',u:'mm/s',dec:3},l:{l:'Chiều dài',u:'m',dec:1},S:{l:'Tiết diện',u:'mm²',dec:1}},
+  qty:{U:{l:'Hiệu điện thế U',u:'V',dec:1},Rw:{l:'Điện trở R',u:'Ω',dec:3},I:{l:'Cường độ dòng điện I',u:'A',dec:2},P:{l:'Công suất tỏa nhiệt P',u:'W',dec:1},vd:{l:'Tốc độ trôi của electron',u:'mm/s',dec:3},l:{l:'Chiều dài',u:'m',dec:1},S:{l:'Tiết diện',u:'mm²',dec:1}},
   show:['U','Rw','I','P','vd'], rec:{cols:['U','l','S','Rw','I']}, sweep:{k:'U',vals:[0,2,4,6,8,10,12],l:'Quét hiệu điện thế 0 – 12 V'},
   keepState(){ },
   model:{ init(){ return {t:0}; }, step(st,p,dt){ st.t+=dt; },
     derived(st,p){ const Rw=KM.Rw(p.mat,p.l,p.S), I=p.U/Rw; return {valid:true,Rw:Rw,I:I,P:p.U*I,vd:KM.vd(p.mat,I,p.S),hot:I>20}; } },
-  views:{ secondName:'Êlectron tự do trong dây (vi mô)',
+  views:{ secondName:'Electron tự do trong dây (vi mô)',
     macro(c,W,H,st,p,d,ctx){ const y=H*0.52, x0=40, x1=W-40, th=6+p.S*12, glow=Math.min(1,d.P/80);
       c.strokeStyle=K.ink(); c.lineWidth=2; c.beginPath(); c.moveTo(x0,y); c.lineTo(x0,30); c.lineTo(W/2-20,30); c.moveTo(W/2+20,30); c.lineTo(x1,30); c.lineTo(x1,y); c.stroke();
       c.lineWidth=3; K.seg(c,W/2-20,18,W/2-20,42,K.ink(),3); K.seg(c,W/2+20,22,W/2+20,38,K.ink(),5); K.txt(c,'+',W/2-32,14,{s:13,w:700,c:'#E03131'}); K.txt(c,'−',W/2+26,14,{s:13,w:700}); K.txt(c,ctx.f('U',p.U),W/2,54,{a:'center',s:11,w:600});
@@ -208,24 +213,24 @@ R({ id:'ly.dien.dinh-luat-ohm', time:'cont', tscale:1,
       K.txt(c,T(MAT[p.mat].l)+' · '+ctx.f('l',p.l)+' · '+ctx.f('S',p.S),(x0+x1)/2,y+th/2+16,{a:'center',s:11,c:K.mut()});
       c.fillStyle=K.panel(); K.rr(c,W/2-52,H-46,104,30,6); c.fill(); c.strokeStyle=K.line(); c.stroke(); K.txt(c,'I = '+ctx.f('I',d.I),W/2,H-31,{a:'center',s:13,w:700,c:K.col(1)});
       if(d.hot) K.txt(c,T('Dòng điện rất lớn: dây nóng đỏ, nguồn có thể hỏng'),W/2,y-th/2-14,{a:'center',s:11,w:700,c:K.col(2)}); },
-    second(c,W,H,st,p,d){ const rows=4, cols=11, gx=(W-30)/cols, gy=(H-50)/rows, r=K.rng(4), vd=Math.min(60,d.I*12/p.S)*0.6, sh=(st.t*vd)%gx;
-      for(let j=0;j<rows;j++) for(let i=0;i<cols;i++){ const x=20+i*gx+gx/2, y=36+j*gy+gy/2; K.dot(c,x+1.5*sin(st.t*20+i+j),y+1.5*cos(st.t*17+i*j),8,'rgba(173,181,189,.7)'); K.txt(c,'+',x,y,{a:'center',s:10,w:700,c:K.ink()}); }
-      for(let i=0;i<30;i++){ const bx=r()*(W-30), by=30+r()*(H-44), x=20+((bx-sh+(W-30)*4+3*sin(st.t*13+i))%(W-30)); K.dot(c,x,by+2*cos(st.t*11+i),3.2,K.col(1)); }
-      K.txt(c,T('Ion dương ở nút mạng dao động; êlectron tự do trôi ngược chiều dòng điện, va chạm với ion nên bị cản trở'),12,14,{s:10,c:K.mut()}); } },
+    second(c,W,H,st,p,d){ const rows=4, cols=11, gx=(W-30)/cols, y0=W<430?58:36, gy=(H-y0-14)/rows, r=K.rng(4), vd=Math.min(60,d.I*12/p.S)*0.6, sh=(st.t*vd)%gx;
+      for(let j=0;j<rows;j++) for(let i=0;i<cols;i++){ const x=20+i*gx+gx/2, y=y0+j*gy+gy/2; K.dot(c,x+1.5*sin(st.t*20+i+j),y+1.5*cos(st.t*17+i*j),8,'rgba(173,181,189,.7)'); K.txt(c,'+',x,y,{a:'center',s:10,w:700,c:K.ink()}); }
+      for(let i=0;i<30;i++){ const bx=r()*(W-30), by=y0-4+r()*(H-y0-12), x=20+((bx-sh+(W-30)*4+3*sin(st.t*13+i))%(W-30)); K.dot(c,x,by+2*cos(st.t*11+i),3.2,K.col(1)); }
+      K.wtxt(c,T('Ion dương ở nút mạng dao động; electron tự do trôi ngược chiều dòng điện, va chạm với ion nên bị cản trở'),12,12,W-24,{s:10,c:K.mut()}); } },
   card:(p,d,lv,ctx)=>K.card(['I = U / R; I = S · n · v · e','R = ρ · l / S; ρ<sub>'+esc(T(MAT[p.mat].l).toLowerCase())+'</sub> = '+vn(MAT[p.mat].rho*1e8,1)+' · 10⁻⁸ Ω·m','R = '+ctx.f('Rw',d.Rw)+'; P = U · I = '+ctx.f('P',d.P)]),
   graph(st,p,recs){ const Rw=KM.Rw(p.mat,p.l,p.S), mx=12/Rw, pts=recs.filter(r=>r.U!=null&&r.I!=null).map(r=>[r.U,r.I]); return {x0:0,x1:12,y0:0,y1:Math.max(mx,...pts.map(q=>q[1]),0.1)*1.05,series:[{pts:[[0,0],[12,mx]],w:2},{pts:pts,type:'dot',r:4,color:K.col(2)}],xlab:T('Hiệu điện thế U (V)'),ylab:T('Cường độ dòng điện I (A)'),legend:[[T('Đường đặc trưng I – U'),K.col(1)],[T('Các lần ghi'),K.col(2)]]}; },
   explain(st,p,d,lv,ctx){ const L=[];
-    if(lv.thcs) return [{t:p.U===0?T('Chưa có hiệu điện thế: các êlectron tự do trong dây kim loại chuyển động hỗn loạn, chưa có dòng điện.'):T('Có hiệu điện thế: các êlectron tự do dịch chuyển có hướng dọc theo dây – đó là dòng điện.')},{t:T('Dòng điện là dòng chuyển dời có hướng của các hạt mang điện; trong kim loại, hạt mang điện là êlectron tự do.')}];
-    L.push({t:p.U===0?T('Chưa có hiệu điện thế: êlectron tự do chuyển động hỗn loạn, không có dòng điện.'):T('Cường độ dòng điện tỉ lệ thuận với hiệu điện thế (định luật Ohm): I = U / R = {I}. Đường đặc trưng I – U là đường thẳng qua gốc tọa độ.',{I:ctx.f('I',d.I)})});
-    L.push({t:T('Điện trở R = {R} tỉ lệ thuận với chiều dài, tỉ lệ nghịch với tiết diện dây và phụ thuộc vật liệu: êlectron va chạm với các ion của mạng tinh thể kim loại nên bị cản trở.',{R:ctx.f('Rw',d.Rw)})});
-    L.push({t:T({cu:'Đồng có điện trở suất rất nhỏ nên dây đồng dẫn điện tốt, ít tỏa nhiệt: dùng làm dây dẫn điện.',al:'Nhôm có điện trở suất nhỏ, nhẹ và rẻ: dùng làm dây tải điện đường dài.',nicr:'Nicrom có điện trở suất lớn gấp khoảng 65 lần đồng nên dây nicrom tỏa nhiều nhiệt: dùng làm dây đốt nóng của bàn là, bếp điện.'}[p.mat])});
-    if(lv.k==='VL11'&&p.U>0) L.push({t:T('Từ I = Snve: tốc độ trôi của êlectron chỉ khoảng {v} – rất chậm; đèn vẫn sáng ngay khi đóng mạch vì điện trường lan truyền dọc dây gần như tức thời, mọi êlectron trong dây cùng bắt đầu dịch chuyển.',{v:ctx.f('vd',d.vd)})});
+    if(lv.thcs) return [{t:p.U===0?T('Chưa có hiệu điện thế: các electron tự do trong dây kim loại chuyển động hỗn loạn, chưa có dòng điện.'):T('Có hiệu điện thế: các electron tự do dịch chuyển có hướng dọc theo dây – đó là dòng điện.')},{t:T('Dòng điện là dòng chuyển dời có hướng của các hạt mang điện; trong kim loại, hạt mang điện là electron tự do.')}];
+    L.push({t:p.U===0?T('Chưa có hiệu điện thế: electron tự do chuyển động hỗn loạn, không có dòng điện.'):T('Cường độ dòng điện tỉ lệ thuận với hiệu điện thế (định luật Ohm): I = U / R = {I}. Đường đặc trưng I – U là đường thẳng qua gốc tọa độ.',{I:ctx.f('I',d.I)})});
+    L.push({t:T('Điện trở R = {R} tỉ lệ thuận với chiều dài, tỉ lệ nghịch với tiết diện dây và phụ thuộc vật liệu: electron va chạm với các ion của mạng tinh thể kim loại nên bị cản trở.',{R:ctx.f('Rw',d.Rw)})});
+    L.push({t:T({cu:'Đồng có điện trở suất rất nhỏ nên dây đồng dẫn điện tốt, ít tỏa nhiệt: dùng làm dây dẫn điện.',al:'Nhôm có điện trở suất nhỏ, nhẹ và rẻ: dùng làm dây tải điện đường dài.',nicr:'Nichrome có điện trở suất lớn gấp khoảng 65 lần đồng nên dây nichrome tỏa nhiều nhiệt: dùng làm dây đốt nóng của bàn là, bếp điện.'}[p.mat])});
+    if(lv.k==='VL11'&&p.U>0) L.push({t:T('Từ I = Snve: tốc độ trôi của electron chỉ khoảng {v} – rất chậm; đèn vẫn sáng ngay khi đóng mạch vì điện trường lan truyền dọc dây gần như tức thời, mọi electron trong dây cùng bắt đầu dịch chuyển.',{v:ctx.f('vd',d.vd)})});
     return L; },
   poe:[{q:'Tăng hiệu điện thế giữa hai đầu dây dẫn lên gấp đôi thì cường độ dòng điện qua dây thế nào?',opts:[['x2','Tăng gấp đôi'],['same','Không đổi'],['x05','Giảm một nửa']],ans:'x2',need:2,why:'Điện trở của dây không đổi nên I = U / R tăng gấp đôi khi U tăng gấp đôi.',mis:'Hiệu điện thế lớn làm điện trở tăng theo nên dòng điện không đổi.'}],
   apply:{t:'Bảng dưới là điện trở của dây dài 10 m, tiết diện 1,5 mm² làm bằng các vật liệu khác nhau (tính theo mô hình).',table:{cols:['Vật liệu','Điện trở suất (Ω·m)','Điện trở dây (Ω)'],rows:Object.keys(MAT).map(k=>[MAT[k].l,vn(MAT[k].rho*1e8,1)+' · 10⁻⁸',vn(MAT[k].rho*10/1.5e-6,3)])},
-    q:'Muốn dây điện trong nhà ít nóng và ít hao phí điện năng, nên chọn dây thế nào?',opts:[['a','Dây đồng, tiết diện đủ lớn'],['b','Dây nicrom thật mảnh'],['c','Dây càng dài càng tốt']],ans:'a',
+    q:'Muốn dây điện trong nhà ít nóng và ít hao phí điện năng, nên chọn dây thế nào?',opts:[['a','Dây đồng, tiết diện đủ lớn'],['b','Dây nichrome thật mảnh'],['c','Dây càng dài càng tốt']],ans:'a',
     why:'Điện trở nhỏ thì nhiệt tỏa ra trên dây nhỏ: chọn vật liệu có điện trở suất nhỏ (đồng) và tiết diện lớn.'},
-  limits:['Nhiệt độ dây coi như không đổi (thực tế điện trở kim loại tăng khi nóng lên)','Nguồn lí tưởng, bỏ qua điện trở dây nối','Êlectron vẽ trôi đã phóng đại; tốc độ trôi thật cỡ vài phần mười milimét mỗi giây','Mật độ êlectron tự do của nicrom lấy gần đúng 9 · 10²⁸ m⁻³']
+  limits:['Nhiệt độ dây coi như không đổi (thực tế điện trở kim loại tăng khi nóng lên)','Nguồn lí tưởng, bỏ qua điện trở dây nối','Electron vẽ trôi đã phóng đại; tốc độ trôi thật cỡ vài phần mười milimét mỗi giây','Mật độ electron tự do của nichrome lấy gần đúng 9 · 10²⁸ m⁻³']
 });
 
 /* ================= 6. Tốc độ phản ứng ================= */
@@ -235,7 +240,7 @@ KM.kRx=(p)=>{ const r=RX[p.rx], Tk=p.T+273; let Ea=r.Ea, k=r.k298; if(p.rx==='h2
 KM.gasV=(C0,k,t)=>C0*(1-exp(-k*t))/2*0.05*24790;   // mL khí ở 25 °C, 50 mL dung dịch
 R({ id:'hoa.ts.toc-do-phan-ung', time:'cont', tscale:10,
   q:'Làm thế nào để phản ứng xảy ra nhanh hơn? Vì sao thức ăn để trong tủ lạnh lâu hỏng?',
-  levels:[{k:'K8',l:'KHTN 8',thcs:true},{k:'H10',l:'Hóa học 10'},{k:'CD101',l:'Chuyên đề 10.1'}],
+  levels:[{k:'K8',l:'KHTN 8',thcs:true},{k:'H10',l:'Hóa học 10'},{k:'CD101',l:'Chuyên đề Hóa học 10.1'}],
   params:[{k:'rx',l:'Phản ứng',opts:Object.keys(RX).map(k=>[k,RX[k].l]),def:'caco3'},{k:'C',l:'Nồng độ dung dịch',u:'mol/L',min:0.2,max:2,step:0.1,def:1,dec:1},{k:'T',l:'Nhiệt độ',u:'°C',min:10,max:60,step:5,def:25,dec:0},
     {k:'dg',l:'Dạng đá vôi',opts:[['vien','Viên'],['bot','Bột (cùng khối lượng)']],def:'vien',hide:p=>p.rx!=='caco3'},{k:'xt',l:'Chất xúc tác',opts:[['khong','Không'],['mno2','Có MnO₂']],def:'khong',hide:p=>p.rx!=='h2o2'}],
   qty:{t:{l:'Thời gian',u:'s',dec:0},Vg:{l:'Thể tích khí thu được',u:'mL',dec:1},v0:{l:'Tốc độ thoát khí ban đầu',u:'mL/s',dec:3},th:{l:'Thời gian phản ứng được một nửa',u:'s',dec:0},C:{l:'Nồng độ',u:'mol/L',dec:1},T:{l:'Nhiệt độ',u:'°C',dec:0},kr:{l:'So với 25 °C cùng điều kiện',u:'lần',dec:2},gam:{l:'Hệ số nhiệt độ Van’t Hoff γ',dec:2},vtb:{l:'Tốc độ trung bình từ lúc đầu',u:'mL/s',dec:3}},
@@ -262,15 +267,15 @@ R({ id:'hoa.ts.toc-do-phan-ung', time:'cont', tscale:10,
     if(th) L.push({t:T('Nồng độ dung dịch càng lớn, nhiệt độ càng cao, chất rắn càng được chia nhỏ thì phản ứng xảy ra càng nhanh: khí thoát ra nhanh hơn.')});
     else L.push({t:p.C>=1.5?T('Nồng độ lớn: trong cùng thể tích có nhiều hạt hơn nên số va chạm mỗi giây nhiều hơn, phản ứng nhanh hơn.'):p.C<=0.5?T('Nồng độ nhỏ: ít hạt trong cùng thể tích, ít va chạm nên phản ứng chậm.'):T('Tăng nồng độ dung dịch thì số va chạm giữa các hạt tăng nên phản ứng nhanh hơn.')});
     if(th) L.push({t:p.T>25?T('Nhiệt độ cao hơn: phản ứng nhanh hơn so với ở 25 °C.'):p.T<25?T('Nhiệt độ thấp hơn: phản ứng chậm lại – vì vậy thực phẩm để trong tủ lạnh lâu hỏng.'):T('Ở 25 °C. Đun nóng thì phản ứng nhanh hơn, làm lạnh thì chậm lại.')});
-    else L.push({t:T('Nhiệt độ {t}: tốc độ gấp {k} lần ở 25 °C. Hệ số nhiệt độ Van’t Hoff γ = {g}: cứ tăng 10 °C thì tốc độ tăng khoảng {g} lần.',{t:ctx.f('T',p.T),k:ctx.n('kr',d.kr),g:ctx.f('gam',d.gam)})});
+    else L.push({t:p.T===25?T('Nhiệt độ 25 °C: đây là mốc so sánh. Hệ số nhiệt độ Van’t Hoff γ = {g}: cứ tăng 10 °C thì tốc độ tăng khoảng {g} lần.',{g:ctx.f('gam',d.gam)}):T('Nhiệt độ {t}: tốc độ gấp {k} lần ở 25 °C. Hệ số nhiệt độ Van’t Hoff γ = {g}: cứ tăng 10 °C thì tốc độ tăng khoảng {g} lần.',{t:ctx.f('T',p.T),k:ctx.n('kr',d.kr),g:ctx.f('gam',d.gam)})});
     if(lv.k==='CD101') L.push({t:T('Năng lượng hoạt hóa là năng lượng tối thiểu để phản ứng xảy ra; tăng nhiệt độ làm tăng mạnh số hạt có đủ năng lượng này nên k tăng theo hàm mũ (phương trình Arrhenius).')});
-    if(p.rx==='caco3') L.push({t:p.dg==='bot'?T('Đá vôi dạng bột có diện tích bề mặt tiếp xúc lớn hơn nhiều so với dạng viên nên phản ứng nhanh hơn (khoảng 6 lần trong mô hình).'):T('Đá vôi dạng viên: chỉ phần bề mặt viên đá tiếp xúc với axit. Nghiền thành bột thì diện tích tiếp xúc tăng, phản ứng nhanh hơn.')});
+    if(p.rx==='caco3') L.push({t:p.dg==='bot'?T('Đá vôi dạng bột có diện tích bề mặt tiếp xúc lớn hơn nhiều so với dạng viên nên phản ứng nhanh hơn (khoảng 6 lần trong mô hình).'):T('Đá vôi dạng viên: chỉ phần bề mặt viên đá tiếp xúc với acid. Nghiền thành bột thì diện tích tiếp xúc tăng, phản ứng nhanh hơn.')});
     else L.push({t:p.xt==='mno2'?(lv.k==='CD101'?T('MnO₂ là chất xúc tác: làm giảm năng lượng hoạt hóa nên phản ứng nhanh hơn khoảng 1 000 lần; sau phản ứng MnO₂ vẫn còn nguyên.'):T('MnO₂ là chất xúc tác: làm phản ứng nhanh hơn khoảng 1 000 lần và sau phản ứng vẫn còn nguyên.')):T('Không có xúc tác, H₂O₂ phân hủy rất chậm (gần như không thấy bọt khí). Thêm MnO₂ để thấy tác dụng của chất xúc tác.')});
     return L; },
-  poe:[{q:'Dùng đá vôi dạng bột thay cho dạng viên (cùng khối lượng, cùng dung dịch HCl). Khí CO₂ thoát ra thế nào?',opts:[['nhanh','Nhanh hơn'],['cham','Chậm hơn'],['nhu','Như nhau']],ans:'nhanh',need:2,why:'Dạng bột có diện tích bề mặt tiếp xúc với axit lớn hơn nên phản ứng nhanh hơn; tổng lượng khí như nhau nếu axit hết trước.',mis:'Cùng khối lượng đá vôi thì tốc độ như nhau.'}],
+  poe:[{q:'Dùng đá vôi dạng bột thay cho dạng viên (cùng khối lượng, cùng dung dịch HCl). Khí CO₂ thoát ra thế nào?',opts:[['nhanh','Nhanh hơn'],['cham','Chậm hơn'],['nhu','Như nhau']],ans:'nhanh',need:2,why:'Dạng bột có diện tích bề mặt tiếp xúc với acid lớn hơn nên phản ứng nhanh hơn; tổng lượng khí như nhau nếu acid hết trước.',mis:'Cùng khối lượng đá vôi thì tốc độ như nhau.'}],
   apply:{t:'Tốc độ hỏng của thực phẩm (phản ứng có năng lượng hoạt hóa khoảng 50 kJ/mol) theo mô hình, so với ở 30 °C.',table:{cols:['Nhiệt độ (°C)','Tốc độ so với 30 °C'],rows:[30,20,10,4,-18].map(t=>[t,vn(exp(-50000/RG*(1/(t+273)-1/303)),3)])},
-    q:'Theo bảng, thực phẩm để ngăn mát tủ lạnh (4 °C) hỏng chậm hơn khoảng bao nhiêu lần so với để ngoài trời 30 °C?',opts:[['a','Khoảng 6 lần'],['b','Khoảng 2 lần'],['c','Khoảng 100 lần']],ans:'a',
-    why:'Ở 4 °C tốc độ chỉ bằng khoảng 0,17 lần ở 30 °C, tức là chậm hơn khoảng 6 lần.'},
+    q:'Theo bảng, thực phẩm để ngăn mát tủ lạnh (4 °C) hỏng chậm hơn khoảng bao nhiêu lần so với để ngoài trời 30 °C?',opts:[['a','Khoảng 6,5 lần'],['b','Khoảng 2 lần'],['c','Khoảng 100 lần']],ans:'a',
+    why:'Ở 4 °C tốc độ chỉ bằng khoảng 0,155 lần ở 30 °C, tức là chậm hơn khoảng 6,5 lần.'},
   limits:['Đá vôi coi là dư; khí đo ở 25 °C, 1 bar (24,79 L/mol)','Phản ứng coi là bậc một theo nồng độ dung dịch; hằng số tốc độ chọn để thấy rõ trong vài phút','Bỏ qua khí tan trong nước và nhiệt tỏa ra làm nóng dung dịch','Hình các hạt va chạm là mô hình dùng để giải thích, không phải nội dung yêu cầu cần đạt']
 });
 function d0(p){ return KM.gasV(p.C,1,1e9); }
@@ -278,13 +283,13 @@ function d0(p){ return KM.gasV(p.C,1,1e9); }
 /* ================= 7. Định luật bảo toàn khối lượng ================= */
 const BT={ ba:{l:'BaCl₂ + Na₂SO₄ → BaSO₄↓ + 2NaCl',x:'BaCl₂',mx:208.2,gas:0,pre:'Dung dịch BaCl₂ và dung dịch Na₂SO₄',el:['Ba','Cl','Na','S','O']},
   ca:{l:'CaCO₃ + 2HCl → CaCl₂ + CO₂↑ + H₂O',x:'CaCO₃',mx:100.09,gas:-44.01,pre:'Đá vôi và dung dịch HCl (dư)',el:['Ca','C','O','H','Cl']},
-  mg:{l:'2Mg + O₂ → 2MgO',x:'Mg',mx:24.31,gas:16.0,pre:'Dải magie đốt trong không khí',el:['Mg','O']} };
+  mg:{l:'2Mg + O₂ → 2MgO',x:'Mg',mx:24.31,gas:16.0,pre:'Dải magnesium đốt trong không khí',el:['Mg','O']} };
 /* khối lượng (g) trên cân theo tiến độ ξ (0 – 1); bình kín: không đổi */
 KM.btMass=(rx,x,kin,xi)=>{ const B=BT[rx], base=rx==='mg'?30+x:rx==='ba'?80+100+x*(1+142.04/208.2):80+60+x; return kin?base:base+xi*x/B.mx*B.gas; };
 KM.btProd=(rx,x)=>rx==='ba'?x/208.2*233.39:rx==='ca'?x/100.09*44.01:x/24.31*40.30;
 const ATOMS={ba:[['Ba',1],['Cl',2],['Na',2],['S',1],['O',4]],ca:[['Ca',1],['C',1],['O',3],['H',2],['Cl',2]],mg:[['Mg',2],['O',2]]};
 R({ id:'hoa.pu.bao-toan-khoi-luong', time:'cont', tscale:1,
-  q:'Đốt một dải magie trên đĩa cân thì số chỉ của cân tăng hay giảm? Khối lượng có “mất đi” trong phản ứng không?',
+  q:'Đốt một dải magnesium trên đĩa cân thì số chỉ của cân tăng hay giảm? Khối lượng có “mất đi” trong phản ứng không?',
   levels:[{k:'K8',l:'KHTN 8'}],
   params:[{k:'rx',l:'Phản ứng',opts:Object.keys(BT).map(k=>[k,BT[k].l]),def:'ca',reset:true},{k:'b',l:'Bình chứa',opts:[['ho','Để hở'],['kin','Bình kín (có bóng thu khí)']],def:'ho',reset:true},{k:'x',l:'Khối lượng chất đem phản ứng',u:'g',min:0.5,max:5,step:0.5,def:2,dec:1,reset:true}],
   qty:{m0:{l:'Số chỉ của cân lúc đầu',u:'g',dec:2},m:{l:'Số chỉ của cân lúc này',u:'g',dec:2},dm:{l:'Thay đổi số chỉ',u:'g',dec:2},xi:{l:'Mức độ phản ứng',u:'%',dec:0},pr:{l:'Khối lượng sản phẩm đáng chú ý',u:'g',dec:3}},
@@ -306,24 +311,25 @@ R({ id:'hoa.pu.bao-toan-khoi-luong', time:'cont', tscale:1,
           else if(xi>0&&xi<1) for(let i=0;i<6;i++){ c.strokeStyle='rgba(134,142,150,.5)'; c.lineWidth=2; c.beginPath(); const x=cx-15+i*6; c.moveTo(x,top); c.bezierCurveTo(x+8*sin(st.t*4+i),top-15,x-8,top-30,x,top-45); c.stroke(); } }
         if(kin&&p.rx==='ba'){ c.fillStyle=K.ink(); c.fillRect(bx-4,top-6,bw+8,6); } }
       K.txt(c,T(BT[p.rx].pre)+' · '+T(kin?'bình kín':'để hở'),12,16,{s:11,c:K.mut()}); K.txt(c,BT[p.rx].l,12,34,{s:12,w:700}); },
-    second(c,W,H,st,p){ const A=ATOMS[p.rx], cw=(W-30)/A.length, xi=st.xi; K.txt(c,T('Số nguyên tử mỗi nguyên tố (theo phương trình)'),12,12,{s:11,c:K.mut()});
+    second(c,W,H,st,p){ const A=ATOMS[p.rx], cw=(W-30)/A.length, xi=st.xi; K.wtxt(c,T('Số nguyên tử mỗi nguyên tố (theo phương trình)'),12,12,W-24,{s:11,c:K.mut()});
       A.forEach((a,i)=>{ const x=20+i*cw+cw/2; K.txt(c,a[0],x,34,{a:'center',s:13,w:700}); K.txt(c,T('trước')+': '+a[1],x,56,{a:'center',s:11}); K.txt(c,T('sau')+': '+a[1],x,74,{a:'center',s:11,c:K.col(3)});
         for(let j=0;j<a[1];j++) K.dot(c,x-12+(j%4)*8,96+Math.floor(j/4)*9+4*xi*(j%2),3.5,K.col(1+i%5)); });
-      K.txt(c,T('Liên kết giữa các nguyên tử thay đổi, số nguyên tử mỗi nguyên tố giữ nguyên'),12,H-12,{s:10,c:K.mut()}); } },
+      K.wtxt(c,T('Liên kết giữa các nguyên tử thay đổi, số nguyên tử mỗi nguyên tố giữ nguyên'),12,H-12,W-24,{s:10,c:K.mut(),up:true}); } },
   card:(p,d,lv,ctx)=>K.card([esc(T('Tổng khối lượng các chất phản ứng = tổng khối lượng các sản phẩm')),p.rx==='ca'?'m<sub>CaCO₃</sub> + m<sub>HCl</sub> = m<sub>CaCl₂</sub> + m<sub>CO₂</sub> + m<sub>H₂O</sub>':p.rx==='mg'?'m<sub>Mg</sub> + m<sub>O₂</sub> = m<sub>MgO</sub>':'m<sub>BaCl₂</sub> + m<sub>Na₂SO₄</sub> = m<sub>BaSO₄</sub> + m<sub>NaCl</sub>']),
   explain(st,p,d,lv,ctx){ const L=[], kin=p.b==='kin';
     if(st.xi<=0) return [{t:T('Chưa cho các chất phản ứng: số chỉ của cân là tổng khối lượng các chất ban đầu (kể cả dụng cụ). Bấm Chạy để phản ứng xảy ra.')},{t:T('Trong phản ứng hóa học chỉ có liên kết giữa các nguyên tử thay đổi; số nguyên tử của mỗi nguyên tố giữ nguyên nên tổng khối lượng các chất được bảo toàn.')}];
     if(p.rx==='ba') L.push({t:T('Kết tủa trắng BaSO₄ tạo thành nhưng không có chất khí thoát ra hay đi vào, nên dù để hở hay đậy kín số chỉ của cân vẫn không đổi.')});
     if(p.rx==='ca') L.push({t:kin?T('Bình kín: khí CO₂ sinh ra bị giữ lại trong bóng nên số chỉ của cân không đổi – khối lượng được bảo toàn.'):T('Để hở: khí CO₂ ({g}) bay ra ngoài nên số chỉ của cân giảm, nhưng khối lượng không mất đi – nó nằm trong khí đã thoát ra.',{g:ctx.f('pr',d.pr)})});
-    if(p.rx==='mg') L.push({t:kin?T('Trong bình kín chứa không khí, oxi phản ứng với magie đã có sẵn trong bình nên số chỉ của cân không đổi.'):T('Đốt ngoài không khí: magie kết hợp với oxi của không khí tạo MgO, nên khối lượng chất rắn tăng thêm đúng bằng khối lượng oxi đã phản ứng ({g}).',{g:ctx.f('dm',d.dm)})});
+    if(p.rx==='mg') L.push({t:kin?T('Trong bình kín chứa không khí, oxygen phản ứng với magnesium đã có sẵn trong bình nên số chỉ của cân không đổi.'):T('Đốt ngoài không khí: magnesium kết hợp với oxygen của không khí tạo MgO, nên khối lượng chất rắn tăng thêm đúng bằng khối lượng oxygen đã phản ứng ({g}).',{g:ctx.f('dm',d.dm)})});
     L.push({t:T('Trong phản ứng hóa học chỉ có liên kết giữa các nguyên tử thay đổi; số nguyên tử của mỗi nguyên tố giữ nguyên nên tổng khối lượng các chất được bảo toàn.')});
     return L; },
-  poe:[{q:'Đốt cháy hoàn toàn một dải magie đặt trên đĩa cân để hở. Số chỉ của cân sau phản ứng thế nào?',opts:[['tang','Tăng'],['giam','Giảm'],['same','Không đổi']],ans:'tang',need:1,why:'Magie kết hợp với oxi trong không khí tạo thành magie oxit; khối lượng MgO bằng khối lượng Mg cộng khối lượng oxi đã phản ứng nên số chỉ tăng.',mis:'Đốt cháy làm chất “cháy mất” nên khối lượng giảm.'}],
-  apply:{t:'Đốt 2,4 g magie ngoài không khí, thu được 4,0 g magie oxit.',table:{cols:['Chất','Khối lượng (g)'],rows:[['Mg','2,4'],['O₂','?'],['MgO','4,0']]},
-    q:'Khối lượng oxi đã phản ứng là bao nhiêu?',opts:[['a','1,6 g'],['b','6,4 g'],['c','4,0 g']],ans:'a',
+  poe:[{q:'Đốt cháy hoàn toàn một dải magnesium đặt trên đĩa cân để hở. Số chỉ của cân sau phản ứng thế nào?',opts:[['tang','Tăng'],['giam','Giảm'],['same','Không đổi']],ans:'tang',need:1,why:'Magnesium kết hợp với oxygen trong không khí tạo thành magnesium oxide; khối lượng MgO bằng khối lượng Mg cộng khối lượng oxygen đã phản ứng nên số chỉ tăng.',mis:'Đốt cháy làm chất “cháy mất” nên khối lượng giảm.'}],
+  apply:{t:'Đốt 2,4 g magnesium ngoài không khí, thu được 4,0 g magnesium oxide.',table:{cols:['Chất','Khối lượng (g)'],rows:[['Mg','2,4'],['O₂','?'],['MgO','4,0']]},
+    q:'Khối lượng oxygen đã phản ứng là bao nhiêu?',opts:[['a','1,6 g'],['b','6,4 g'],['c','4,0 g']],ans:'a',
     why:'Theo định luật bảo toàn khối lượng: m(O₂) = m(MgO) − m(Mg) = 4,0 − 2,4 = 1,6 g.'},
   limits:['Khối lượng cốc, dung dịch, chén nung là giá trị chọn sẵn','Bỏ qua lượng nước bay hơi và lực đẩy của không khí lên bóng thu khí','Phản ứng coi là xảy ra hoàn toàn trong 4 giây']
 });
 
 MPS2.KM=KM;
+MPS2.X=Object.assign(MPS2.X||{},{PHN,TL,MAT,RX,BT});
 })();

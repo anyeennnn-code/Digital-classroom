@@ -69,15 +69,19 @@ const NEW = ['ly.nhiet.khi-ap-suat', 'ly.nhiet.chuyen-the', 'ly.song.song-am', '
   let r = await p.evaluate((ids) => ({ n: MOPHONG.items.length, has: ids.every((id) => MPS2.has(id) && MOPHONG.items.some((x) => x.id === id && x.t === 'new')), yc: ids.map((id) => { const it = MOPHONG.items.find((x) => x.id === id); return (MOPHONG.ycOf(it) || { y: [] }).y.length; }),
     khtn: ids.filter((id) => MOPHONG.grades(MOPHONG.items.find((x) => x.id === id)).some((x) => x <= 9)).length }), NEW);
   check('Danh mục có 91 mục; 12 mục đợt 2 đăng kí trên khung mới, mỗi mục có ≥ 2 yêu cầu cần đạt; 11 mục có lớp 6–9 (hiện cả ở KHTN)', r.n === 91 && r.has && r.yc.every((x) => x >= 2) && r.khtn === 11, JSON.stringify(r));
+  if (process.env.MOI) { // giao diện mới: danh mục dạng thẻ có bộ lọc môn
+    r = await p.evaluate((ids) => MP_DM.items.filter((x) => ids.includes(x.it.id) && x.f.g.some((g) => +g <= 9)).length, NEW);
+  } else {
   await p.click('#mpSubj [data-k=khtn]'); await p.waitForTimeout(300);
   r = await p.evaluate((ids) => { const L = Array.from(document.querySelectorAll('#v-mo-phong .litem[data-id]')).map((x) => x.dataset.id); return ids.filter((id) => L.includes(id)).length; }, NEW);
+  }
   check('KHTN: danh mục có 11 mục mới (trừ Thẩm thấu – Sinh học 10)', r === 11, String(r));
 
   // ---- Mở cả 12 mục ----
   const all = await p.evaluate(async (ids) => { const w = (t) => new Promise((o) => setTimeout(o, t)); const out = [];
     for (const id of ids) { MOPHONG.openItem(MOPHONG.items.find((x) => x.id === id)); await w(60);
       const z = [1, 2, 3, 4, 5, 6, 7, 9].every((i) => !!document.querySelector('#mpZ' + i)); document.querySelector('#mp2Scr [data-k=exp]').click(); await w(30);
-      const card = document.querySelector('#mpZ6').textContent.length > 10; document.querySelector('#mp2Scr [data-k=app]').click(); await w(30); const app = !!document.querySelector('#mpZ7 input[name=mpApp]') && !!document.querySelector('#mpZ5 table');
+      const card = document.querySelector('#mpZ6').textContent.length > 10; document.querySelector('#mp2Scr [data-k=app]')?.click(); await w(30); const app = !!document.querySelector('#mpZ7 input[name=mpApp]') && !!document.querySelector('#mpZ5 table');
       document.querySelector('#mp2Scr [data-k=obs]').click(); await w(20);
       out.push({ id, z, card, app, q: document.querySelector('#mpZ1 .mp2-q').textContent.trim().endsWith('?'), yc: !!document.querySelector('#mpZ1 .mp2-yc'), lim: document.querySelectorAll('#mpZ9 li').length, ex: document.querySelectorAll('#mpZ7 p').length, t3: !document.querySelector('#mpZ3').hidden, poe: (MPS2.REG[id].poe || []).length }); }
     return out; }, NEW);
@@ -118,7 +122,7 @@ const NEW = ['ly.nhiet.khi-ap-suat', 'ly.nhiet.chuyen-the', 'ly.song.song-am', '
     document.querySelector('#mp2Mode [data-k=pred]').click(); await w(40); const locked = document.querySelector('#mpZ4 input[type=range]').disabled; document.querySelector('#mpZ4 input[name=mpPred][value=sat]').click(); await w(40);
     const un = !document.querySelector('#mpZ4 input[type=range]').disabled; document.querySelector('#mp2Mode [data-k=free]').click(); await w(30);
     const s = document.querySelector('#mpZ4 input[data-k=I]'); s.value = 1200; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); await w(30);
-    document.querySelector('#mpRec').click(); await w(30); document.querySelector('#mp2Save').click(); await w(60); const sv = store.get('mophong.saved', []).find((x) => x.v2 && x.id === 'sinh.tdc.quang-hop');
+    document.querySelector('#mpRec').click(); await w(30); document.querySelector('#mp2Save').click(); document.querySelector('.mp-dlg .pri').click(); await w(60); const sv = store.get('mophong.saved', []).find((x) => x.v2 && x.id === 'sinh.tdc.quang-hop');
     MOPHONG.openItem(MOPHONG.items.find((x) => x.id === 'ly.song.song-am')); await w(40); MOPHONG.openItem(MOPHONG.items.find((x) => x.id === 'sinh.tdc.quang-hop'), sv && sv.cfg); await w(60);
     return { locked, un, saved: !!sv, I: MPS2.state.p.I, recs: MPS2.state.recs.length, lim: document.querySelector('#mpZ7').textContent }; });
   check('Quang hợp: Dự đoán trước khóa bảng điều khiển tới khi chọn; ghi trạng thái, lưu cấu hình, mở lại đúng tham số (I = 1 200) và bảng ghi; ánh sáng mạnh thì CO₂ là yếu tố giới hạn', r.locked && r.un && r.saved && r.I === 1200 && r.recs === 1 && /CO₂/.test(r.lim), JSON.stringify(r));
@@ -130,9 +134,9 @@ const NEW = ['ly.nhiet.khi-ap-suat', 'ly.nhiet.chuyen-the', 'ly.song.song-am', '
   r = await p.evaluate(async (ids) => { const w = (t) => new Promise((o) => setTimeout(o, t)); const left = [];
     for (const id of ids) { MOPHONG.openItem(MOPHONG.items.find((x) => x.id === id)); await w(80); const tx = [document.querySelector('#mpZ1 .mp2-q').textContent, document.querySelector('#mp2Title').textContent].concat(Array.from(document.querySelectorAll('#mpZ7 p,#mpZ9 li,#mpZ4 label > span')).map((x) => x.textContent));
       tx.forEach((t) => { if (/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(t)) left.push(id + ': ' + t.slice(0, 60)); }); }
-    return { left, bg: getComputedStyle(document.body).backgroundColor }; }, NEW);
+    return { left, bg: getComputedStyle(document.body).backgroundColor, moi: document.documentElement.classList.contains('gdm-d'), nen: css('--bg') }; }, NEW);
   check('English: câu hỏi, tên mục, giải thích, giả thiết, nhãn tham số của 12 mục đều có bản dịch', r.left.length === 0, r.left.slice(0, 5).join(' | '));
-  check('Giao diện tối', /rgb\((\d+), (\d+), (\d+)\)/.test(r.bg) && Number(r.bg.match(/\d+/)[0]) < 60, r.bg);
+  check('Giao diện tối', process.env.MOI ? r.moi && r.nen === '#0B1C2B' : /rgb\((\d+), (\d+), (\d+)\)/.test(r.bg) && Number(r.bg.match(/\d+/)[0]) < 60, r.bg);
   await p.close();
   p = await open({ width: 400, height: 860 });
   r = await p.evaluate(async (ids) => { const w = (t) => new Promise((o) => setTimeout(o, t)); const bad = []; for (const id of ids) { MOPHONG.openItem(MOPHONG.items.find((x) => x.id === id)); await w(60); if (document.documentElement.scrollWidth > 401) bad.push(id + ' ' + document.documentElement.scrollWidth); } return bad; }, NEW);

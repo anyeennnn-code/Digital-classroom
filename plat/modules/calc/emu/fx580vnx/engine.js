@@ -373,6 +373,18 @@ function formatSolveResult(value, scientificWidth = 8) {
   return text.length > 12 ? text.slice(0, 12).replace(/\.$/, '') : text;
 }
 
+// [GE] C108: màn kết quả Thống kê cắt số cho vừa dòng, cùng bề rộng với nghiệm
+// SOLVE ở trên: 12 ký tự, định trị khoa học 8 ký tự, cắt chứ không làm tròn
+// (ảnh C2b: 1.414213×10⁻¹²; B6: -0.891042111; B7: 0.6666666667).
+function clipStatResultText(text) {
+  if (text.includes('×')) {
+    const [coefficient, power] = text.split('×');
+    if (coefficient.length <= 8) return text;
+    return trimTrailingZeros(coefficient.slice(0, 8)) + '×' + power;
+  }
+  return text.length > 12 ? text.slice(0, 12).replace(/\.$/, '') : text;
+}
+
 // Rnd thay đổi giá trị dùng tiếp, khác với định dạng hiển thị Fix/Sci.
 // CASIO 2026-10-05: Norm 10 chữ số có nghĩa; Fix vẫn áp số lẻ với số lớn.
 // Dịch dấu thập phân bằng chuỗi để 1.005 ở Fix2 không rơi thành 1.00 do float.
@@ -1058,6 +1070,7 @@ const FUNCTION_KEYWORDS = [
 // "Neg(" + DEL → rỗng. (Các keyword này chỉ nhập được ở Base-N nên không đụng
 // hành vi DEL của mode Calculate — ở đó chữ thường không có phím nào tạo ra.)
 const FUNCTION_OPEN_TEXTS = [
+  '∫(', 'Σ(', 'Π(', 'd/dx(', // [GE] C108, C111: LineI, phím nhập cụm ký tự (ảnh TP2, R30–R32).
   '√(', // LineI: phím căn nhập nguyên cụm ký tự, không phải mẫu hai chiều.
   'sinh⁻¹(', 'cosh⁻¹(', 'tanh⁻¹(', 'sinh(', 'cosh(', 'tanh(',
   'sin⁻¹(', 'cos⁻¹(', 'tan⁻¹(', 'sin(', 'cos(', 'tan(', 'log(', 'ln(',
@@ -1512,8 +1525,49 @@ function solveProbeSum(a,b) {
     solveProbeRoundFraction(roundedNumberFraction(b),13,true)),13,true));
 }
 
-function solveProbeIntegerPower(base, exponent) {
+// [GE] S1: lũy thừa nguyên của SOLVE, làm tròn đúng IEEE-754 (gần nhất,
+// hòa về chẵn). Math.pow không được chuẩn JavaScript bảo đảm độ chính xác:
+// V8 của Node 18-22 lệch bit cuối ở khoảng 10% số lần tính x^3, V8 mới
+// khoảng 0,07%. Sai phân bước 10^-8 qua 40 vòng Newton khuếch đại bit đó
+// thành chữ số thứ 10 của điểm Continue, nên cùng một mã cho số khác nhau
+// tùy trình duyệt. Tính bằng BigInt để mọi máy cho cùng một số.
+// Ngoài miền dưới đây (số mũ lẻ, tràn, dưới chuẩn) giữ Math.pow.
+const SOLVE_POWER_VIEW = new DataView(new ArrayBuffer(8));
+function solveIntegerPower(base, exponent) {
   const ordinary = Math.pow(base, exponent);
+  const magnitude = Math.abs(ordinary), size = Math.abs(base), count = Math.abs(exponent);
+  if (!Number.isInteger(exponent) || count < 1 || count > 999 ||
+      !(size > 1e-280 && size < 1e280) || !(magnitude > 1e-280 && magnitude < 1e280)) return ordinary;
+  SOLVE_POWER_VIEW.setFloat64(0, size);
+  const bits = SOLVE_POWER_VIEW.getBigUint64(0);
+  const mantissa = (bits & 0xfffffffffffffn) | 0x10000000000000n;
+  let value = mantissa ** BigInt(count);
+  let scale = (Number(bits >> 52n) - 1075) * exponent;
+  let inexact = false;
+  if (exponent < 0) {
+    const shift = value.toString(2).length + 64;
+    const numerator = 1n << BigInt(shift);
+    inexact = numerator % value !== 0n;
+    value = numerator / value;
+    scale -= shift;
+  }
+  // Giữ 64 bit đầu, gộp phần bỏ vào bit cuối; Number(BigInt) làm tròn
+  // đúng một lần theo chuẩn, nhân lũy thừa của 2 sau đó không sai số.
+  const drop = value.toString(2).length - 64;
+  if (drop > 0) {
+    const cut = BigInt(drop);
+    inexact = inexact || (value & ((1n << cut) - 1n)) !== 0n;
+    value >>= cut;
+    scale += drop;
+  }
+  if (inexact) value |= 1n;
+  SOLVE_POWER_VIEW.setBigUint64(0, BigInt(scale + 1023) << 52n);
+  const result = Number(value) * SOLVE_POWER_VIEW.getFloat64(0);
+  return base < 0 && count % 2 === 1 ? -result : result;
+}
+
+function solveProbeIntegerPower(base, exponent) {
+  const ordinary = solveIntegerPower(base, exponent); // [GE] S1
   // Giữ đường căn/lũy thừa nhỏ và miền lỗi/underflow đã đối chiếu.
   if (!Number.isInteger(exponent) || Math.abs(exponent) <= 3 || !Number.isFinite(ordinary) || ordinary === 0) return ordinary;
   if (base < 0) return (Math.abs(exponent) % 2 ? -1 : 1) * solveProbeIntegerPower(-base, exponent);
@@ -1960,7 +2014,7 @@ function evaluateExpression(expr, ansValue, variables, angleUnit, minimumMagnitu
       if (t === 'SQUARE') { advance(); value = normalize(domainContext?.solveFiniteZeroProbe ? solveProbeSquare(value) : value*value); }
       // CASIO 2026-09-23: x³ và x^3 cho cùng phép tính trung gian; nhân ba
       // lần bằng JS lệch một bit ở x=1.23456789012345 và làm Solve lệch x.
-      else if (t === 'CUBE') { advance(); value = normalize(Math.pow(value, 3)); }
+      else if (t === 'CUBE') { advance(); value = normalize(domainContext?.solveIntegerPower ? solveIntegerPower(value, 3) : Math.pow(value, 3)); } // [GE] S1
       else if (t === 'FACTORIAL') { advance(); value = computeFactorial(value); }
       else if (t === 'PERCENT') { advance(); value = normalize(value / 100); }
       else if (t === 'RECIPROCAL') {
@@ -1997,7 +2051,8 @@ function evaluateExpression(expr, ansValue, variables, angleUnit, minimumMagnitu
     const inverse = base === 10 && inverseLogarithm(exponentStart, pos, 'LOG');
     if (inverse) return normalize(inverse.argument);
     const result = domainContext?.solveFiniteZeroProbe && exponent===2 ? solveProbeSquare(base)
-      : domainContext?.solveZeroProbe ? solveProbeIntegerPower(base, exponent) : Math.pow(base, exponent);
+      : domainContext?.solveZeroProbe ? solveProbeIntegerPower(base, exponent)
+        : domainContext?.solveIntegerPower ? solveIntegerPower(base, exponent) : Math.pow(base, exponent); // [GE] S1
     if (Number.isNaN(result)) {
       if (base >= 0) throw new EngineError('Math ERROR');
       return normalize(negativeBaseRationalPower(base, tokens.slice(exponentStart, pos), angleUnit));
@@ -3546,11 +3601,26 @@ function groupCalculationNodes(nodes) {
   return grouped;
 }
 
+// [GE] C111 (ảnh R33): ở Line I/O phím log▫ nhập `log(`; `log(a,b)` là log cơ số a của b, `log(b)` là
+// cơ số 10. Dạng hai số đối đổi sang tên hàm bộ đánh giá đã hiểu, không đụng dấu ngoặc.
+function lineLogBase(text, name = 'logbase(') {
+  if (!text.includes('log(') || !text.includes(',')) return text;
+  return text.replace(/log\(/g, (open, offset) => {
+    let depth = 1, commas = 0;
+    for (let i = offset + open.length; i < text.length && depth > 0; i++) {
+      if (text[i] === '(') depth++;
+      else if (text[i] === ')') depth--;
+      else if (text[i] === ',' && depth === 1) commas++;
+    }
+    return commas === 1 ? name : open;
+  });
+}
+
 // Dịch cây để tính, dùng lại ký hiệu bộ đánh giá hiểu sẵn. Ô mẫu còn rỗng
 // được giữ trong chuỗi để bộ đánh giá báo Syntax ERROR.
 function serializeForEval(nodes) {
   const grouped = groupCalculationNodes(nodes);
-  return grouped.map((node, index) => {
+  return lineLogBase(grouped.map((node, index) => { // [GE] C111
     // Phím (-) là dấu âm một ngôi, không phải phím trừ. Giữ cờ trong cây
     // để chỉ báo Syntax ERROR lúc tính, kể cả sau khi sửa/lưu biểu thức.
     // CASIO 2026-10-20: 3(-)5 lỗi; 3−5=-2 và 3×(-)5=-15.
@@ -3620,7 +3690,7 @@ function serializeForEval(nodes) {
         if (node.combinatoric) return COMBINATORIC_MARK + node.ch;
         return node.eng ? ENGSYM_MARK + node.ch : node.ch;
     }
-  }).join('');
+  }).join(''));
 }
 
 // Dịch cây thành chuỗi TRAO ĐỔI một dòng cho ứng dụng khác (cổng xuất dữ
@@ -3776,7 +3846,7 @@ function expressionNodePath(nodes, target) {
 
 function serializeForExchange(nodes) {
   try {
-    let text = exchangeSource(nodes);
+    let text = lineLogBase(exchangeSource(nodes), 'logb('); // [GE] C111
     for (const [from, to] of EXCHANGE_FUNCS) text = text.split(from).join(to);
     // Giữ kiểm tra dấu âm một ngôi giống máy, cả khi bản nháp chưa được tính.
     serializeForEval(nodes);
@@ -3874,6 +3944,7 @@ function serializeForDisplay(nodes) {
 // TEMPLATE_SLOT_FIELDS nên bắt được cả trường hợp lồng gián tiếp (vd Σ
 // nằm trong phân số nằm trong body của một Σ khác).
 function containsCalcNode(nodes) {
+  if (nodes.some((node, index) => lineCalcFormAt(nodes, index))) return true; // [GE] C108, C111
   return nodes.some((node) => {
     // CASIO 2026-10-05: ÷R nhập được trong mẫu calculus, nhưng = báo Syntax ERROR.
     if(node.type==='char' && node.ch==='÷R')return true;
@@ -4205,6 +4276,46 @@ function numericalDerivative(fn, point) {
   throw new EngineError(previousRow.length === 0 ? 'Math ERROR' : 'Time Out');
 }
 
+// [GE] C108, C111 (ảnh TP2, TP2_du_tham_so, TP2_ket_qua, R30–R33): ở Line I/O máy nhập các phép này
+// bằng ký tự: `∫(f(x),a,b)`, `Σ(f(x),a,b)`, `Π(f(x),a,b)`, `d/dx(f(x),a)`. Gộp cụm đó thành
+// node của khuôn MathI ngay trước khi rút gọn, để dùng chung một đường tính. Thiếu `)` ở cuối thì tự
+// đóng như các hàm khác; sai số đối là Syntax ERROR.
+const LINE_CALC_FORMS = [
+  ['∫(', 'integral', ['body', 'lower', 'upper']], ['Σ(', 'sum', ['body', 'lower', 'upper']],
+  ['Π(', 'product', ['body', 'lower', 'upper']], ['d/dx(', 'derivative', ['body', 'point']]
+];
+function lineCalcFormAt(nodes, index) {
+  return LINE_CALC_FORMS.find(([text]) => [...text].every((ch, k) => {
+    const node = nodes[index + k];
+    return node && node.type === 'char' && node.ch === ch;
+  }));
+}
+function foldLineCalculus(nodes) {
+  if (!nodes.some((node, index) => lineCalcFormAt(nodes, index))) return nodes;
+  const isChar = (node, ch) => node && node.type === 'char' && node.ch === ch;
+  const out = [];
+  for (let i = 0; i < nodes.length; i++) {
+    const form = lineCalcFormAt(nodes, i);
+    if (!form) { out.push(nodes[i]); continue; }
+    const [text, type, fields] = form;
+    const parts = [[]];
+    let depth = 1, end = i + text.length;
+    for (; end < nodes.length; end++) {
+      const node = nodes[end];
+      if (isChar(node, '(')) depth++;
+      else if (isChar(node, ')') && --depth === 0) break;
+      if (depth === 1 && isChar(node, ',')) parts.push([]);
+      else parts[parts.length - 1].push(node);
+    }
+    if (parts.length !== fields.length || parts.some((part) => part.length === 0)) throw new EngineError('Syntax ERROR');
+    const folded = { type };
+    fields.forEach((field, k) => { folded[field] = parts[k]; });
+    out.push(folded);
+    i = end;
+  }
+  return out;
+}
+
 // Duyệt cây, thay mọi node Σ/Π/d-dx/∫ bằng char node của kết quả đã tính.
 // Nhờ vậy serializeForEval/evaluateExpression phía sau không phải biết
 // Calculus.
@@ -4214,7 +4325,11 @@ function numericalDerivative(fn, point) {
 function reduceCalcNodes(nodes, ansValue, vars, angleUnit,
                          ansExactValue = null, varsExactValues = {}, numberFormat = DEFAULT_NUMBER_FORMAT) {
   const out = [];
-  for (const node of nodes) {
+  const folded = foldLineCalculus(nodes); // [GE] C108, C111
+  // [GE] C112: giá trị Σ, Π, d/dx, ∫ là MỘT toán hạng. Có ký tự đứng cạnh thì bọc ngoặc, để 2Σ(x,1,2) là
+  // 2×3 chứ không ghép thành 23, và số âm giữ dấu khi có lũy thừa phía sau.
+  const pushValue = (text) => out.push(...charNodes(folded.length > 1 ? '(' + text + ')' : text));
+  for (const node of folded) {
     if (node.type === 'sum') {
       if (containsCalcNode(node.lower) || containsCalcNode(node.upper) || containsCalcNode(node.body)) {
         throw new EngineError('Syntax ERROR');
@@ -4249,7 +4364,7 @@ function reduceCalcNodes(nodes, ansValue, vars, angleUnit,
       if (!Number.isFinite(total)) {
         throw new EngineError('Math ERROR');
       }
-      out.push(...charNodes(numberToEvalLiteral(total)));
+      pushValue(numberToEvalLiteral(total));
     } else if (node.type === 'product') {
       if (containsCalcNode(node.lower) || containsCalcNode(node.upper) || containsCalcNode(node.body)) {
         throw new EngineError('Syntax ERROR');
@@ -4306,9 +4421,9 @@ function reduceCalcNodes(nodes, ansValue, vars, angleUnit,
       }
       const exactUsable = hasExactProduct && fracDigitCount(exactProduct) <= 10 &&
         fracRoughlyEqualsFloat(exactProduct, product);
-      out.push(...charNodes(exactUsable
+      pushValue(exactUsable
         ? fractionToEvalLiteral(exactProduct)
-        : numberToEvalLiteral(product)));
+        : numberToEvalLiteral(product));
     } else if (node.type === 'derivative') {
       if (containsCalcNode(node.point) || containsCalcNode(node.body)) {
         throw new EngineError('Syntax ERROR');
@@ -4329,7 +4444,7 @@ function reduceCalcNodes(nodes, ansValue, vars, angleUnit,
         ),
         point
       );
-      out.push(...charNodes(numberToEvalLiteral(value)));
+      pushValue(numberToEvalLiteral(value));
     } else if (node.type === 'integral') {
       if (containsCalcNode(node.lower) || containsCalcNode(node.upper) || containsCalcNode(node.body)) {
         throw new EngineError('Syntax ERROR');
@@ -4359,7 +4474,7 @@ function reduceCalcNodes(nodes, ansValue, vars, angleUnit,
         1e-5,
         integralAbsBreakpoints(bodyExpr, { ...vars, ...varsExactValues }, ansExactValue || ansValue, lower, upper)
       ) : closedForm;
-      out.push(...charNodes(recognizeIntegralResult(value)));
+      pushValue(recognizeIntegralResult(value));
     } else {
       const fields = TEMPLATE_SLOT_FIELDS[node.type];
       if (!fields) {
@@ -6034,6 +6149,17 @@ function createEngine(options = {}) {
     }, ['int', 'num', 'den']);
   }
 
+  // [GE] C108, C110 (ảnh I5_them_3x3, I9, R27, R28): ô Ma trận, Vectơ chỉ hiện phân số khi nội dung gõ có phân số;
+  // `0.5` và `1÷2` đều hiện 0.5.
+  function isDecimalEntry(nodes) {
+    return Array.isArray(nodes) && !hasLineFractionInput(nodes);
+  }
+
+  // [GE] C118: biểu thức có gõ dấu thập phân.
+  function hasDecimalPoint(nodes) {
+    return Array.isArray(nodes) && serializeForDisplay(nodes).includes('.');
+  }
+
   // Bước đầu của chu trình S⇔D cho một kết quả mới.
   function hasLineFractionInput(nodes) {
     const text=serializeForDisplay(nodes);
@@ -6054,6 +6180,14 @@ function createEngine(options = {}) {
 
   function usesLineInput() {
     return inputOutput === 'lineio' || inputOutput === 'lineido';
+  }
+
+  // [GE] C131 (ảnh Z1–Z7): ô lưới Ma trận, Vectơ và hệ BPT luôn nhập trên một dòng (`1┘3`, `√(2`) dù SETUP là MathI.
+  function usesLineEntry() {
+    if (usesLineInput()) return true;
+    if (!handlerOwnsInput()) return false;
+    if (calcMode === 'matrix' || calcMode === 'vector') return modeHandler.getState().screen === 'editor';
+    return typeof modeHandler.lineEntry === 'function' && modeHandler.lineEntry();
   }
 
   let resultDisplayMode = initialResultDisplayMode();
@@ -6079,6 +6213,11 @@ function createEngine(options = {}) {
   // (45 hoặc 30), kể cả khi người dùng để biểu thức g(x) trống.
   // Manual tr.14 và tr.161-163.
   let tableFunctions = 'fg';
+  // [GE] f(x), g(x) của Bảng giá trị. Rời mode Bảng (kể cả qua RESET Setup, RESET All) thì xoá cả hai
+  // (An Yênnn, 26/12/2026; bản Graph giữ lại để dùng chung với Đồ thị). Còn ở trong Bảng thì giữ,
+  // kể cả khi đổi SETUP Table: f(x) chỉ dùng f, g không mất.
+  let fNodes = [];
+  let gNodes = [];
   // Cơ số hiện hành của mode Base-N ('dec'|'hex'|'bin'|'oct'). Mặc định 'dec'
   // mỗi lần vào mode — ĐÃ XÁC NHẬN 2026-08-28 (manual tr.94).
   let baseNRadix = 'dec';
@@ -6891,6 +7030,7 @@ function createEngine(options = {}) {
       let run = '';
       function flush() {
         if (!run) return;
+        run = run.replace(/∫|Σ|Π|d\/dx/g, ''); // [GE] C111: tên phép ở Line I/O không phải biến
         const tokens = calcMode === 'complex' ? tokenizeComplex(run) : tokenize(run);
         for (const token of tokens) {
           if (token.type === 'VARIABLE' && !names.includes(token.name)) names.push(token.name);
@@ -6936,7 +7076,7 @@ function createEngine(options = {}) {
   }
 
   function setRegisterValue(name, value) {
-    variablesImaginary[name] = 0;
+    variablesImaginary[name] = value.imaginary ?? 0;
     variables[name] = value.value;
     variablesExact[name] = value.memoryExact || value.exact;
     variablesExactSurd[name] = value.exactSurd;
@@ -6981,11 +7121,11 @@ function createEngine(options = {}) {
     try {
       const nodes = calcSession.nodes;
       const unsupported = (list) => list.some(node =>
-        ['sum', 'product'].includes(node.type) ||
+        ['sum', 'product'].includes(node.type) || ['Σ', 'Π'].includes(node.ch) || // [GE] C111
         (node.type === 'char' && node.ch === ':') ||
         templateSlots(node).some(unsupported));
       if (unsupported(nodes)) throw new EngineError('Syntax ERROR');
-      const containsIntegral=list=>list.some(node=>node.type==='integral' ||
+      const containsIntegral=list=>list.some(node=>node.type==='integral' || node.ch==='∫' || // [GE] C108
         templateSlots(node).some(containsIntegral));
       const integralBalance=containsIntegral(nodes);
       const equalsIndex = nodes.findIndex(node => node.type === 'char' && node.ch === '=');
@@ -7017,11 +7157,13 @@ function createEngine(options = {}) {
         // Ca log10 có nghiệm thật7.5: phép dò zero phải chốt tích hệ số
         // ở cùng15 chữ số với log, như đường dò hữu hạn bên dưới.
         const decimalLogProduct = /log(?:base)?\(/.test(expression);
-        return evaluateExpression(expression, ans, vars, angleUnit, 1e-99, numberFormat,
-          null, null, forFiniteZero ? {solveFiniteZeroProbe:true,solveDecimalLogProduct:decimalLogProduct} : forResidual ? residualContext
+        const context = forFiniteZero ? {solveFiniteZeroProbe:true,solveDecimalLogProduct:decimalLogProduct} : forResidual ? residualContext
             : forZeroProbe ? { solveZeroProbe:true,solveFiniteZeroProbe:finiteZeroProbeAllowed }
               : forDecimalProduct ? { solveDecimalLogProduct:true }
-                : elementaryRootBalance ? { solveDecimalFunction:true } : null);
+                : elementaryRootBalance ? { solveDecimalFunction:true } : null;
+        // [GE] S1: mọi mẫu của SOLVE dùng cùng lũy thừa nguyên làm tròn đúng.
+        return evaluateExpression(expression, ans, vars, angleUnit, 1e-99, numberFormat,
+          null, null, { ...context, solveIntegerPower: true });
       };
       // Cổng Int/Intg/Rnd là hàm gián đoạn: giữ đường lũy thừa đã đo,
       // không áp mô hình bình phương mượt vào gradient qua biên nguyên.
@@ -7622,11 +7764,20 @@ function createEngine(options = {}) {
         if (!solved || solved.kind !== 'roots') return null;
         const selected = solved.roots[rootIndex];
         if (!selected) return null;
-        const exact = selected.form === 'fraction' ? selected.fraction : null;
-        const exactSurd = selected.form === 'surd' ? selected.surd : exact ? surdFromFraction(exact) : null;
+        // CASIO 2026-12-09: STO on a complex root retains both components;
+        // switching Equation -> Complex must not turn the register into zero.
+        // Use the underlying root, never its S⇔D/Sci display string.
+        const complex = selected.form === 'complex';
+        const exact = selected.form === 'fraction' ? selected.fraction
+          : complex && selected.re.coeff.num === 0n ? selected.re.rational : null;
+        const exactSurd = complex ? selected.re
+          : selected.form === 'surd' ? selected.surd : exact ? surdFromFraction(exact) : null;
         const value = exact ? fracToNumber(exact) : exactSurd ? surdToNumber(exactSurd)
+          : selected.form === 'complexDecimal' ? selected.re
           : selected.form === 'decimal' ? selected.value : null;
-        return value === null ? null : { value, exact, exactSurd, exactPi: null };
+        const imaginary = complex ? surdToNumber(selected.im)
+          : selected.form === 'complexDecimal' ? selected.im : 0;
+        return value === null ? null : { value, imaginary, exact, exactSurd, exactPi: null };
       },
 
       // Nghiệm ĐANG XEM có dạng chính xác đáng đổi hay không. Nghiệm nguyên,
@@ -7972,7 +8123,6 @@ function createEngine(options = {}) {
     let resultFrom = 'editor';
     // Dòng đầu của cửa sổ cuộn ở màn hình 'stats'.
     let statsTop = 0;
-
     function columns() {
       return statColumns(type, statisticsFrequency);
     }
@@ -8061,7 +8211,8 @@ function createEngine(options = {}) {
       // Ở màn hình tính thì AC KHÔNG vào đây (xem handlerOwnsInput).
       clear() {
         if (screen === 'stats' || screen === 'regression') {
-          if (resultFrom === 'editor') backToEditor(); else screen = 'calc';
+          if (resultFrom === 'editor') backToEditor();
+          else screen = 'calc';
         } else {
           screen = 'calc';
         }
@@ -8183,7 +8334,7 @@ function createEngine(options = {}) {
               label: row.label,
               // null = máy bỏ trống phần giá trị (s²x/sx khi n=1, mọi dòng khi Σf=0).
               text: stats[row.key] === null || stats[row.key] === undefined
-                ? '' : displayNumber(stats[row.key])
+                ? '' : clipStatResultText(displayNumber(stats[row.key])) // [GE] C108
             }))
           };
         }
@@ -8198,7 +8349,7 @@ function createEngine(options = {}) {
               label: row.label,
               // r bỏ trống khi mọi y bằng nhau (Syy=0) — ĐÃ XÁC NHẬN 2026-08-27.
               text: stats[row.key] === null || stats[row.key] === undefined
-                ? '' : displayNumber(stats[row.key])
+                ? '' : clipStatResultText(displayNumber(stats[row.key])) // [GE] C108
             }))
           };
         }
@@ -8471,6 +8622,10 @@ function createEngine(options = {}) {
         state.typeLabel = type.label;
         state.unknownLabel = type.resultLabel;
         state.result = result === null ? null : probabilityText(result);
+        // [GE] K56 (C69): ô giá trị chữ menu rút gọn 6 chữ như máy (ảnh U3, U5; ĐT A.21).
+        editor.getValues().forEach((value, i) => {
+          if (state.cells[i] && Number.isFinite(value)) state.cells[i].compactText = compactCellText(value);
+        });
         return state;
       }
     };
@@ -8490,9 +8645,66 @@ function createEngine(options = {}) {
   // rút gọn các mẫu số học (xem reduceCalcNodes). Trần dòng + dãy x nằm ở
   // table.js. Mặc định có cả f,g (manual tr.16).
   const TABLE_ERROR = 'ERROR';
+
+  // [GE] Ngữ cảnh tính hiện tại của engine, truyền tường minh cho
+  // evaluateFunctionAt (K12, K21; BE 4.2, 4.3).
+  function currentContext() {
+    return { ans, variables: evalVariables(), angleUnit, numberFormat };
+  }
+
+  // [GE] Đường tính của Table (BE 4.3): tách
+  // nguyên văn từ evalAt của Table, chỉ đổi biến engine thành `context`.
+  // Ràng x của dòng trước khi rút gọn ∫/d/dx/Σ/Π. Không biến mẫu tính toán
+  // thành một hằng số theo x đang lưu trước khi sinh bảng.
+  // Trả số hữu hạn hoặc TABLE_ERROR; ném Syntax ERROR nếu hàm sai cú pháp.
+  function evaluateFunctionAt(nodes, xi, context = currentContext()) {
+    if (nodes.length === 0) return TABLE_ERROR;
+    try {
+      const vars = { ...context.variables, x: xi };
+      const expr = autoCloseParens(serializeForEval(
+        reduceCalcNodes(nodes, context.ans, vars, context.angleUnit, null, {}, context.numberFormat)
+      ));
+      // Giữ phép cộng/trừ thập phân khi thế x: tại x=.300000001,
+      // 1/(x−.3)=10^9; không ép các điểm gần cực thành chính cực.
+      const v = evaluateExpression(expr, context.ans, vars, context.angleUnit, 0, context.numberFormat,
+        null, remainderContextFor(expr), { exactArithmetic: true, sumForResidual: (a, b) => tableStepValue(a, b) });
+      return Number.isFinite(v) ? v : TABLE_ERROR;
+    } catch (e) {
+      // Cú pháp sai làm hỏng hàm, không chỉ một ô trong bảng.
+      if (e instanceof EngineError && e.message === 'Syntax ERROR') throw e;
+      return TABLE_ERROR;
+    }
+  }
+
+  // [GE] Kiểm hàm trước khi sinh bảng.
+  function validateFn(nodes) {
+    for (const node of nodes) {
+      // CASIO 2026-10-20: Table d/dx(cos(2x chưa đóng ngoặc báo
+      // Syntax ERROR khi sinh bảng. Ngoặc tường minh vẫn tính theo xi.
+      if (node.type === 'derivative') {
+        const body = serializeForEval(node.body);
+        if (autoCloseParens(body) !== body) throw new EngineError('Syntax ERROR');
+      }
+      for (const slot of templateSlots(node)) validateFn(slot);
+    }
+  }
+
+  // [GE] K56 (C59): ô rút gọn theo máy (ảnh I5, I5_them_3x3, I7, I9; FE 6.17): ô chứa 6 chữ; số thập phân
+  // dài cắt còn 6 chữ; số nguyên quá 6 chữ hoặc dạng ×10ⁿ thì cụm ×10 chiếm 2 chữ, số mũ mỗi chữ số 1 chữ,
+  // định trị lấy phần còn lại và bỏ số 0 cuối (1234567 → 1.2×10⁶, −100000 → −1×10⁵, 1×10¹⁰, 1×10⁻⁵).
+  // C69: dùng chung cho ô giá trị chữ menu của Table Range, nhập Phân phối (ảnh U4,
+  // U4_them_1, U4_them_2; ĐT A.21): 12345678901 → 1×10¹⁰, −1.2899 → −1.289.
+  function compactCellText(value) {
+    const text = formatNumber(value, { kind: 'norm', digits: 1 });
+    if (!text.includes('×10') && text.split('.')[0].length <= 6) {
+      const preview = text.slice(0, 6);
+      return preview.includes('.') ? trimTrailingZeros(preview) : preview;
+    }
+    const { mantissaStr, exponent } = scientificParts(value, 10);
+    return trimTrailingZeros(mantissaStr.slice(0, 4 - String(Math.abs(exponent)).length)) + '×10' + toSuperscript(exponent);
+  }
   function createTableHandler() {
-    let fNodes = [];
-    let gNodes = [];
+    // [GE] fNodes, gNodes nằm ở cấp engine để còn nguyên khi đổi SETUP Table.
     let editing = 'f';           // 'f' | 'g' khi ở màn 'func'
     let screen = 'func';         // 'func' | 'range' | 'table'
     let start = 1, end = 5, step = 1; // GIỮ giá trị giữa các lần sinh (đã bấm)
@@ -8504,7 +8716,9 @@ function createEngine(options = {}) {
     let cursorRow = 0;
     let cursorCol = 0;           // 0=x, 1=f, 2=g
 
-    const hasG = () => gNodes.length > 0;
+    // [GE] K35: g còn giữ khi SETUP Table = f(x), nên Bảng chỉ
+    // hiện cột g khi SETUP có g.
+    const hasG = () => setupHasG() && gNodes.length > 0;
     const setupHasG = () => tableFunctions === 'fg';
 
     // Số dòng ĐIỀU HƯỚNG được: các dòng dữ liệu + MỘT dòng trống "nới" ở đáy khi
@@ -8533,37 +8747,9 @@ function createEngine(options = {}) {
       cursorIndex = 0;
     }
 
-    // Ràng x của dòng trước khi rút gọn ∫/d/dx/Σ/Π. Không biến mẫu
-    // tính toán thành một hằng số theo x đang lưu trước khi sinh bảng.
+    // [GE] evalAt, validateFn tách lên cấp engine (evaluateFunctionAt).
     function evalAt(nodes, xi) {
-      if (nodes.length === 0) return TABLE_ERROR;
-      try {
-        const vars = { ...evalVariables(), x: xi };
-        const expr = autoCloseParens(serializeForEval(
-          reduceCalcNodes(nodes, ans, vars, angleUnit, null, {}, numberFormat)
-        ));
-        // Giữ phép cộng/trừ thập phân khi thế x: tại x=.300000001,
-        // 1/(x−.3)=10^9; không ép các điểm gần cực thành chính cực.
-        const v = evaluateExpression(expr, ans, vars, angleUnit, 0, numberFormat,
-          null, remainderContextFor(expr), { exactArithmetic: true, sumForResidual: (a, b) => tableStepValue(a, b) });
-        return Number.isFinite(v) ? v : TABLE_ERROR;
-      } catch (e) {
-        // Cú pháp sai làm hỏng hàm, không chỉ một ô trong bảng.
-        if (e instanceof EngineError && e.message === 'Syntax ERROR') throw e;
-        return TABLE_ERROR;
-      }
-    }
-
-    function validateFn(nodes) {
-      for (const node of nodes) {
-        // CASIO 2026-10-20: Table d/dx(cos(2x chưa đóng ngoặc báo
-        // Syntax ERROR khi sinh bảng. Ngoặc tường minh vẫn tính theo xi.
-        if (node.type === 'derivative') {
-          const body = serializeForEval(node.body);
-          if (autoCloseParens(body) !== body) throw new EngineError('Syntax ERROR');
-        }
-        for (const slot of templateSlots(node)) validateFn(slot);
-      }
+      return evaluateFunctionAt(nodes, xi, currentContext());
     }
 
     // Sinh bảng. Vượt TRẦN dòng → "Range ERROR" (mã lỗi RIÊNG của máy, KHÔNG
@@ -8617,6 +8803,10 @@ function createEngine(options = {}) {
       return value === TABLE_ERROR ? TABLE_ERROR : displayNumber(value);
     }
 
+    // [GE] Vào lại Table từ Table (hay đổi SETUP Table) mà đã có f thì màn nhập
+    // hiện sẵn f, như khi [AC] từ bảng quay về.
+    if (fNodes.length) loadEditor();
+
     return {
       // "=" ở màn 'func' CHỐT cây node (không tính) — engine gọi qua nhánh riêng.
       capturesExpression() {
@@ -8632,7 +8822,7 @@ function createEngine(options = {}) {
             editing = 'g';
             loadEditor();
           } else {
-            gNodes = [];
+            // [GE] K35: không xoá g; hasG() đã bỏ qua g.
             screen = 'range';
             rangeField = 0;
             resetDocument();
@@ -8782,9 +8972,9 @@ function createEngine(options = {}) {
             mode: 'table',
             screen: 'range',
             fields: [
-              { label: 'Start', text: displayNumber(start) },
-              { label: 'End', text: displayNumber(end) },
-              { label: 'Step', text: displayNumber(step) }
+              { label: 'Start', text: displayNumber(start), compactText: compactCellText(start) }, // [GE] K56 (C69):
+              { label: 'End', text: displayNumber(end), compactText: compactCellText(end) },       // rút gọn 6 chữ như
+              { label: 'Step', text: displayNumber(step), compactText: compactCellText(step) }     // máy (ảnh U1–U4)
             ],
             active: rangeField
           };
@@ -9258,7 +9448,7 @@ function createEngine(options = {}) {
     inputSqrt() {
       ensureFreshInputIfNeeded();
       // CASIO 2026-10-20: LineI dùng ngoặc thật; ▶ ở cuối không tự đóng căn.
-      if (usesLineInput()) { insertText('√('); return displayString(); }
+      if (usesLineEntry()) { insertText('√('); return displayString(); }
       return insertTemplate({ type: 'sqrt', arg: [] });
     },
 
@@ -9329,7 +9519,7 @@ function createEngine(options = {}) {
 
     // ALPHA+√ — ký hiệu chu kỳ có ô nhập riêng; chỉ có ở Calculate MathI.
     inputRecurringDecimal() {
-      if (calcMode !== 'calculate' || usesLineInput()) return displayString();
+      if (calcMode !== 'calculate' || usesLineEntry()) return displayString();
       ensureFreshInputIfNeeded();
       return insertTemplate({ type: 'recurring', digits: [] });
     },
@@ -9343,7 +9533,7 @@ function createEngine(options = {}) {
     // LỜI GỌI HÀM lên tử số, không chỉ dãy chữ số — xem absorbTrailingNumber.
     inputFraction() {
       // LineI là toán tử trên dòng; sau kết quả tự nối Ans như CASIO.
-      if (usesLineInput()) return this.inputOperator('┘');
+      if (usesLineEntry()) return this.inputOperator('┘');
       ensureFreshInputIfNeeded();
 
       const absorbed = absorbTrailingNumber();
@@ -9373,6 +9563,7 @@ function createEngine(options = {}) {
     // "5log▫(▫)", tức 5×log...). Con trỏ vào ô CƠ SỐ trước.
     inputLogN() {
       ensureFreshInputIfNeeded();
+      if (usesLineEntry()) { insertText('log('); return displayString(); } // [GE] C111 (ảnh R33)
       const node = { type: 'logn', base: [], arg: [] };
       insertNodes([node]);
       cursorList = node.base;
@@ -9387,7 +9578,7 @@ function createEngine(options = {}) {
     inputMixedNumber() {
       // [ĐÃ XÁC NHẬN 2026-11-06] BUG-068: phím hỗn số chỉ hoạt động
       // với MathI. Trong LineI phải bỏ qua trước cả bước xóa kết quả cũ.
-      if (usesLineInput()) return displayString();
+      if (usesLineEntry()) return displayString();
       ensureFreshInputIfNeeded();
 
       const absorbed = absorbTrailingNumber();
@@ -9405,6 +9596,7 @@ function createEngine(options = {}) {
     // Tính bằng Gauss-Kronrod thích nghi trong reduceCalcNodes().
     inputIntegral() {
       ensureFreshInputIfNeeded();
+      if (usesLineEntry()) { insertText('∫('); return displayString(); } // [GE] C108 (ảnh TP2)
       return insertTemplate({ type: 'integral', lower: [], upper: [], body: [] });
     },
 
@@ -9413,6 +9605,7 @@ function createEngine(options = {}) {
     // dùng sai phân trung tâm theo manual tr.64.
     inputDerivative() {
       ensureFreshInputIfNeeded();
+      if (usesLineEntry()) { insertText('d/dx('); return displayString(); } // [GE] C111 (ảnh R32)
       return insertTemplate({ type: 'derivative', body: [], point: [] });
     },
 
@@ -9425,6 +9618,7 @@ function createEngine(options = {}) {
     // nguyên, xem reduceCalcNodes gần đầu file) khi bấm "=".
     inputSum() {
       ensureFreshInputIfNeeded();
+      if (usesLineEntry()) { insertText('Σ('); return displayString(); } // [GE] C111 (ảnh R30)
       return insertTemplate({ type: 'sum', lower: [], upper: [], body: [] });
     },
 
@@ -9432,6 +9626,7 @@ function createEngine(options = {}) {
     // con trỏ vào thân trước, rồi lần lượt sang cận dưới và cận trên.
     inputProduct() {
       ensureFreshInputIfNeeded();
+      if (usesLineEntry()) { insertText('Π('); return displayString(); } // [GE] C111 (ảnh R31)
       return insertTemplate({ type: 'product', lower: [], upper: [], body: [] });
     },
 
@@ -9525,6 +9720,9 @@ function createEngine(options = {}) {
         resetDocument();
         return modeHandler.clearError();
       }
+      // [GE] C105 (An Yênnn thử máy 580 thật 23/12/2026; ngoại lệ của K7): lỗi lúc tính, không có biểu thức
+      // đang gõ, thì ◀▶ (Goto) thoát lỗi về màn nhập như [AC]; mã gốc giao phím cho handler nên màn lỗi đứng yên.
+      if (mode === 'error' && handlerOwnsInput() && !hasDraft() && (direction === 'left' || direction === 'right')) return api.clear();
       if (modeHandler && !(handlerIsEditing() && hasDraft())) {
         return modeHandler.moveCursor(direction);
       }
@@ -9688,6 +9886,11 @@ function createEngine(options = {}) {
       // CASIO 2026-10-05: rời Matrix xóa cả MatA-D và MatAns.
       if (calcMode === 'matrix' && name !== 'matrix') {
         Object.keys(matrixMemory).forEach(key => { matrixMemory[key] = null; });
+      }
+      // [GE] An Yênnn, 26/12/2026: rời Bảng giá trị thì không lưu f(x), g(x).
+      if (calcMode === 'table' && name !== 'table') {
+        fNodes = [];
+        gNodes = [];
       }
       if (calcMode === 'vector' && name !== 'vector') {
         Object.keys(vectorMemory).forEach(key => { vectorMemory[key] = null; });
@@ -10202,6 +10405,8 @@ function createEngine(options = {}) {
       return inputOutput;
     },
 
+    usesLineEntry, // [GE] C131: ui.js vẽ dòng đang gõ
+
     setRecurringDecimal(on) {
       recurringDecimalEnabled = !!on;
       // Nếu người dùng tắt trong lúc kết quả tuần hoàn đang hiện, CASIO
@@ -10296,6 +10501,13 @@ function createEngine(options = {}) {
 
     getTableFunctions() {
       return tableFunctions;
+    },
+
+    // [GE] Một đường tính (K12, K21; BE 4.3): test gọi với ngữ cảnh
+    // tường minh { ans, variables, angleUnit, numberFormat }; bỏ trống thì
+    // dùng ngữ cảnh hiện tại của engine.
+    evaluateFunctionAt(nodes, x, context) {
+      return evaluateFunctionAt(nodes, x, context || currentContext());
     },
 
     // Phím ENG (direction 'down') và SHIFT+ENG (direction 'up').
@@ -10620,6 +10832,7 @@ function createEngine(options = {}) {
           // Ô có thể TỪ CHỐI giá trị: cột Freq của Statistics báo Math ERROR
           // với số âm (ĐÃ XÁC NHẬN 2026-08-26).
           try {
+            cellValue.decimalLiteral = isDecimalEntry(cellValue.nodes); // [GE] C108, C110
             return modeHandler.commitValue(cellValue.value, cellValue);
           } catch (e) {
             mode = 'error';
@@ -10707,7 +10920,7 @@ function createEngine(options = {}) {
         if (isMatrixValue(matrixResult.value)) {
           resetDocument();
           mode = 'input';
-          modeHandler.showResult(matrixResult.value);
+          modeHandler.showResult(matrixResult.value, hasDecimalPoint(matrixResult.nodes)); // [GE] C118
         } else {
           showResult({
             value: matrixResult.value,
@@ -10728,7 +10941,7 @@ function createEngine(options = {}) {
         if (isVectorValue(vectorResult.value)) {
           resetDocument();
           mode = 'input';
-          modeHandler.showResult(vectorResult.value);
+          modeHandler.showResult(vectorResult.value, hasDecimalPoint(vectorResult.nodes)); // [GE] C118
         } else {
           showResult({
             value: vectorResult.value,
@@ -11047,16 +11260,12 @@ function createEngine(options = {}) {
           state.selectedText = displayNumber(value);
           // Compact cells show a preview; the selected value below keeps
           // the full 10 significant digits and a matching simple fraction.
-          const compact = value => {
-            const text = formatNumber(value, { kind: 'norm', digits: 1 });
-            if (text.includes('×10')) return formatNumber(value, { kind: 'sci', digits: 3 });
-            const preview = text.slice(0, 6);
-            return preview.includes('.') ? trimTrailingZeros(preview) : preview;
-          };
+          // [GE] K56 (C59): ô rút gọn theo máy, luật ở compactCellText.
           state.displayValues = state.values.map(row => Array.isArray(row)
-            ? row.map(compact) : compact(row));
+            ? row.map(compactCellText) : compactCellText(row));
           const rational = approximateComplexRational(value, 1000);
-          if (rational && rational.denominator !== 1 && inputOutput === 'mathio') {
+          // [GE] C108 (ảnh I5_them_3x3, I9): ô nhập bằng số thập phân thì hiện thập phân.
+          if (rational && rational.denominator !== 1 && inputOutput === 'mathio' && !state.decimalEntry) {
             state.selectedFraction = fractionResultForDisplay({ num: BigInt(rational.numerator), den: BigInt(rational.denominator) });
           }
         }

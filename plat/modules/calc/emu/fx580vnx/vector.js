@@ -41,6 +41,8 @@ function vectorMap(vector, mapper) {
 }
 
 function vectorCombine(left, right, mapper) {
+  // [GE] C118 (ảnh W94): cộng, trừ số với vectơ là Math ERROR như ma trận (C111); hai vectơ khác chiều mới là Dimension ERROR.
+  if (isVectorValue(left) !== isVectorValue(right)) throw new EngineError('Math ERROR');
   if (!isVectorValue(left) || !isVectorValue(right) || left.dimension !== right.dimension) {
     throw new EngineError('Dimension ERROR');
   }
@@ -304,6 +306,9 @@ function evaluateVectorExpression(expression, memory, ansValue, angleUnit, numbe
 }
 
 function createVectorHandler(memory) {
+  // [GE] C108 (ảnh I5_them_3x3, I9): ô nào của ma trận/vectơ được nhập bằng số thập phân,
+  // kèm giá trị lúc nhập; giá trị đã đổi ở nơi khác thì dấu này hết hiệu lực.
+  const decimalEntries = new WeakMap();
   const vectors = memory || createVectorMemory();
   let screen = 'select'; // select | dimension | edit-select | editor | calc | result
   let activeName = null;
@@ -354,12 +359,15 @@ function createVectorHandler(memory) {
   return {
     handleDigit,
 
-    commitValue(value) {
+    commitValue(value, entry) {
       const vector = selectedVector();
       if (screen !== 'editor' || !vector || !Number.isFinite(value)) {
         throw new EngineError('Math ERROR');
       }
       vector.values[cursor] = value;
+      // [GE] C108
+      if (!decimalEntries.has(vector)) decimalEntries.set(vector, new Map());
+      decimalEntries.get(vector).set(String(cursor), entry && entry.decimalLiteral ? value : null);
       if (cursor < vector.dimension - 1) cursor++;
     },
 
@@ -396,9 +404,10 @@ function createVectorHandler(memory) {
       return screen;
     },
 
-    showResult(value) {
+    showResult(value, decimal = false) {
       if (!isVectorValue(value)) throw new EngineError('Math ERROR');
       vectors.VctAns = cloneVectorValue(value);
+      if (decimal) decimalEntries.set(vectors.VctAns, new Map(value.values.map((v, i) => [String(i), v]))); // [GE] C118
       activeName = 'VctAns';
       cursor = 0;
       copyPending = false;
@@ -414,7 +423,9 @@ function createVectorHandler(memory) {
 
     copyTo(name) {
       if (!copyPending || !VECTOR_NAMES.includes(name) || !selectedVector()) return false;
-      vectors[name] = cloneVectorValue(selectedVector());
+      const source = selectedVector();
+      vectors[name] = cloneVectorValue(source);
+      decimalEntries.set(vectors[name], new Map(decimalEntries.get(source))); // [GE] C108
       openEditor(name);
       return true;
     },
@@ -468,6 +479,8 @@ function createVectorHandler(memory) {
           dimension: vector.dimension,
           values: vector.values.slice(),
           cursor,
+          // [GE] C108; C110 (ảnh R29): như matrix.js.
+          decimalEntry: (screen === 'editor' ? [vector] : Object.values(vectors)).some((v) => v && decimalEntries.get(v)?.get(String(cursor)) === vector.values[cursor]),
           selectedText: String(vector.values[cursor])
         };
       }

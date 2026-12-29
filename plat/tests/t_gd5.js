@@ -1,6 +1,7 @@
 // Giai đoạn 5, đợt 1 – vẽ lại dụng cụ đo dùng chung, ô Cận cảnh có thị sai, thẻ thông số trong kho dụng cụ, dây rủ đỏ / đen, hiệu năng.
 // Nghiệm thu (kế hoạch GĐ 5): đọc từ ô Cận cảnh lệch không quá ½ ĐCNN; 25 thiết bị trên bàn vẽ dưới 16 ms một khung; ảnh ở nền sáng và tối không lỗi.
 // Chạy trong plat: node tests/t_gd5.js
+const KHO = require('./_kho.js');
 const { chromium } = require('playwright'); const path = require('path'); const http = require('http'); const fs = require('fs');
 const results = []; const check = (n, ok, d = '') => { results.push(ok); console.log(`${ok ? '✔' : '✘'} ${n}${d && !ok ? ' — ' + d : ''}`); };
 const DIST = path.resolve('dist');
@@ -25,9 +26,8 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
 
   // ---- mạch điện: ampe kế, vôn kế ----
   await open(p, 'ly', 'Mạch nối tiếp: đo I và U'); await p.waitForTimeout(300);
-  await p.evaluate(() => BENCH.setLeft('cat')); await p.waitForTimeout(100);
-  r = await p.evaluate(() => { const b = document.querySelector('#bdCat .bitem[data-t=ammeter] .bspec'); return b ? b.textContent : null; });
-  check('Kho dụng cụ: thẻ Ampe kế có dòng thông số dưới tên (thang 1 A hiện số, 3 A kim)', /Thang 1 A hiện số/.test(r || ''), r);
+  r = (await KHO(p)).the.ammeter;
+  check('Kho dụng cụ: thẻ Ampe kế có dòng thông số dưới tên (thang 1 A hiện số, 3 A kim)', /Thang 1 A hiện số|0 – 1 A \(hiện số/.test(r || ''), r);
   await p.evaluate(() => { const s = BENCH.S(); s.items.forEach((o) => { if (o.t === 'ammeter') o.p.rng = '3'; }); BENCH.change(); }); await p.waitForTimeout(150);
   r = await p.evaluate(() => { const s = BENCH.S(), o = s.items.find((x) => x.t === 'ammeter'); return { terms: BENCH.def('ly').T.ammeter.terms(o), z: LABZOOM.value(o), tb: Array.from(document.querySelectorAll('#bdOut table tr')).map((tr) => tr.innerText).find((x) => /^Ampe kế/.test(x)) }; });
   const vTb = r.tb ? parseFloat(r.tb.split('\t').pop().replace(',', '.')) : NaN;
