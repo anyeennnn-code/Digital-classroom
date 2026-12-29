@@ -171,12 +171,21 @@ if(window.LABFLOW) LABFLOW.quyTrinh('ly',`
 = Cường độ dòng điện I (A): số chỉ ampe kế || Current I (A): ammeter reading
 = Lực từ F (mN): số chỉ lực kế điện tử || Magnetic force F (mN): electronic force meter reading
 = Chiều dài đoạn dây L (cm), góc θ (°) và cảm ứng từ B (T) tính được || Wire length L (cm), angle θ (°) and calculated field B (T)
+# Tạo dòng điện cảm ứng bằng nam châm và cuộn dây
+- Dừng dao động của nam châm; quan sát kim điện kế và số đường sức từ qua cuộn dây khi nam châm đứng yên || Stop the magnet's oscillation; watch the galvanometer needle and the number of field lines through the coil while the magnet is at rest || a:osc
+- Kéo nam châm lại gần cuộn dây, quan sát kim và số đường sức từ qua cuộn dây || Drag the magnet towards the coil and watch the needle and the number of field lines through the coil || m:magnet
+- Kéo nam châm ra xa cuộn dây, quan sát số đường sức từ qua cuộn dây, so sánh chiều lệch của kim || Drag the magnet away, watch the number of field lines through the coil and compare the deflections of the needle || m:magnet*2
+- Bấm {Cho dao động qua lại}, quan sát kim và số đường sức từ qua cuộn dây trong vài lần dao động || Press {Cho dao động qua lại} and watch the needle and the number of field lines through the coil over several oscillations || a:osc*2
+- Nêu khi nào có dòng điện cảm ứng và cách tạo ra dòng điện đổi chiều || State when there is an induced current and how to produce a current that changes direction
+= Kim điện kế lệch hay không, lệch về phía nào ở mỗi trường hợp || Whether the needle deflects, and in which direction, in each case
+= Số đường sức từ qua cuộn dây tăng, giảm hay không đổi ở mỗi trường hợp || Whether the number of field lines through the coil increases, decreases or stays the same in each case
+= Chuyển động của kim khi nam châm dao động qua lại || Motion of the needle while the magnet oscillates
 # Cảm ứng điện từ: nam châm và cuộn dây
 - Bấm vào nam châm, dừng dao động; đọc milivôn kế khi nam châm đứng yên || Select the magnet, stop its oscillation and read the millivoltmeter while it is at rest || a:osc
-- Kéo nam châm lại gần cuộn dây, quan sát chiều lệch của kim || Drag the magnet towards the coil and note which way the needle deflects || m:magnet
-- Kéo nam châm ra xa cuộn dây, so sánh chiều lệch || Drag it away from the coil and compare the deflection || m:magnet*2
+- Kéo nam châm lại gần rồi ra xa cuộn dây, so sánh chiều lệch || Drag the magnet towards the coil, then away from it, and compare the deflections || m:magnet*2
 - Kéo nhanh hơn, đổi {Độ mạnh} của nam châm hoặc {Số vòng} của cuộn dây rồi so sánh || Move faster, change the magnet's {Độ mạnh} or the coil's {Số vòng}, and compare || p:magnet.str,p:coil.N
-= Kim điện kế lệch hay không, lệch về phía nào ở mỗi trường hợp || Whether the needle deflects, and in which direction, in each case
+- Dùng định luật Lenz giải thích chiều dòng điện, định luật Faraday giải thích độ lớn || Use Lenz's law to explain the direction of the current and Faraday's law to explain its size
+= Chiều lệch của kim ở mỗi trường hợp || Direction of the needle deflection in each case
 = Suất điện động cảm ứng lớn nhất (mV): số chỉ milivôn kế || Largest induced EMF (mV): millivoltmeter reading
 = Các yếu tố làm suất điện động cảm ứng lớn hơn || Factors that make the induced EMF larger
 # Đo nhiệt dung riêng của nước
@@ -297,13 +306,24 @@ if(window.LABFLOW) LABFLOW.quyTrinh('ly',`
 - Đổi {Tiêu cự f} sang giá trị âm để có thấu kính phân kì, so sánh hai loại thấu kính || Set {Tiêu cự f} to a negative value for a diverging lens and compare the two types
 = Chùm tia ló hội tụ hay phân kì || Whether the emergent beam converges or diverges
 = Vị trí tiêu điểm F′ và tiêu cự f (cm) của mỗi thấu kính || Position of the focal point F′ and focal length f (cm) of each lens
-# Quy tắc momen lực (đòn bẩy cân bằng)
+# Tác dụng làm quay của lực lên thanh có trục quay
+- Bài mở sẵn thanh có trục quay ở giữa, chưa treo quả nặng || The bar is set up with its pivot in the middle and no weights hanging from it
+- Treo 1 quả nặng vào bên phải trục, quan sát chiều quay của thanh || Hang 1 weight to the right of the pivot and watch which way the bar turns || m:wt
+- Chuyển quả nặng sang bên trái trục, so sánh chiều quay || Move the weight to the left of the pivot and compare the direction of rotation || m:wt*2
+- Treo quả nặng ở cả hai bên sao cho thanh nằm ngang || Hang weights on both sides so that the bar is level || m:wt*3
+- Tăng số quả nặng ở một bên, rồi dời quả nặng lại gần hoặc ra xa trục tới khi thanh nằm ngang trở lại || Add weights on one side, then move them nearer to or farther from the pivot until the bar is level again || p:wt.n&m:wt*4
+- Nêu các yếu tố làm tác dụng làm quay của lực mạnh hơn; ghi nhớ: đại lượng đặc trưng cho tác dụng làm quay của lực là moment lực (chưa cần công thức) || State what makes the turning effect of a force stronger; remember: the quantity that describes the turning effect of a force is the moment of the force (no formula needed yet)
+= Chiều quay của thanh khi treo quả nặng ở mỗi bên trục || Direction in which the bar turns with a weight on each side of the pivot
+= Số quả nặng và khoảng cách tới trục ở mỗi bên khi thanh nằm ngang || Number of weights and distance to the pivot on each side when the bar is level
+= Các yếu tố ảnh hưởng đến tác dụng làm quay của lực || Factors that affect the turning effect of a force
+= Tên đại lượng đặc trưng cho tác dụng làm quay của lực || Name of the quantity that describes the turning effect of a force
+# Quy tắc moment lực (đòn bẩy cân bằng)
 - Đọc độ lớn và cánh tay đòn của từng lực trong bảng || Read the size and lever arm of each force in the table
-- Tính momen M = F.d của từng lực, cộng riêng theo hai chiều quay || Calculate the moment M = F.d of each force and add them separately for each direction of rotation
+- Đổi d ra mét, tính moment M = F.d của từng lực, cộng riêng theo hai chiều quay || Convert d to metres, calculate the moment M = F.d of each force and add them separately for each direction of rotation
 - Bấm vào một nhóm quả nặng, đổi {Số quả} để thanh mất cân bằng || Select a set of weights and change {Số quả} so the bar is no longer balanced || p:wt.n
 - Kéo quả nặng sang lỗ khác tới khi thanh nằm ngang trở lại, đọc lại số liệu || Move weights to other holes until the bar is level again, then read the data || m:wt
 = Độ lớn lực F (N) và cánh tay đòn d (cm) của từng lực || Force F (N) and lever arm d (cm) for each force
-= Tổng momen theo chiều kim đồng hồ và ngược chiều kim đồng hồ (N.m) khi thanh cân bằng || Total clockwise and anticlockwise moments (N.m) when the bar is balanced
+= Tổng moment theo chiều kim đồng hồ và ngược chiều kim đồng hồ (N.m) khi thanh cân bằng || Total clockwise and anticlockwise moments (N.m) when the bar is balanced
 # Dùng lực kế giữ thanh cân bằng
 - Đọc số chỉ lực kế và khoảng cách d từ lực kế tới trục quay, bấm {Ghi d, F của lực kế} || Read the force meter and its distance d from the pivot, press {Ghi d, F của lực kế} || r>=1
 - Giữ nguyên quả nặng, kéo lực kế sang lỗ khác || Keep the weights in place and drag the force meter to another hole || m:sbal
@@ -343,10 +363,19 @@ if(window.LABFLOW) LABFLOW.quyTrinh('ly',`
 = Góc nghiêng α (°): thước đo góc || Angle α (°): protractor
 = Lực kéo F giữ vật đứng yên (N): số chỉ lực kế || Pull F holding the object at rest (N): force meter reading
 = Thành phần P.sinα của trọng lực (N) tính được || Calculated weight component P.sinα (N)
+# Độ giãn của lò xo và khối lượng vật treo
+- Quan sát lò xo khi chưa treo và khi treo 1 quả nặng 50 g || Observe the spring with nothing hanging and with one 50 g weight || p:hooke.n
+- Đọc độ giãn trên thước, bấm {Ghi lần đo} || Read the extension on the scale and press {Ghi lần đo} || r>=1
+- Tăng dần {Số quả nặng 50 g}, ghi ở ít nhất 5 giá trị || Increase {Số quả nặng 50 g} step by step and record at least 5 values || p:hooke.n&r>=5
+- So sánh: khối lượng vật treo tăng gấp 2, gấp 3 thì độ giãn thay đổi thế nào || Compare: how does the extension change when the hanging mass is doubled or tripled
+- Nêu kết luận || State your conclusion
+= Khối lượng vật treo (g) || Hanging mass (g)
+= Độ giãn của lò xo (cm): đọc trên thước || Spring extension (cm): read on the scale
+= Nhận xét quan hệ giữa độ giãn và khối lượng vật treo || Relationship between the extension and the hanging mass
 # Định luật Hooke: đo độ cứng lò xo
 - Đọc độ dãn Δl trên thước khi treo 2 quả nặng, bấm {Ghi lần đo} || Read the extension Δl on the scale with 2 weights, press {Ghi lần đo} || r>=1
 - Bấm vào giá treo, đổi {Số quả nặng 50 g} và ghi ở ít nhất 5 giá trị || Select the stand, change {Số quả nặng 50 g} and record at least 5 values || p:hooke.n&r>=5
-- Thêm cột tính lực F = m.g, vẽ đồ thị F theo Δl và khớp đường thẳng || Add a column for F = m.g, plot F against Δl and fit a straight line
+- Đổi g ra kg, cm ra m; thêm cột tính lực F = m.g, vẽ đồ thị F theo Δl và khớp đường thẳng || Convert g to kg and cm to m; add a column for F = m.g, plot F against Δl and fit a straight line
 - Đổi {Độ cứng lò xo} để so sánh hai lò xo khác nhau || Change {Độ cứng lò xo} to compare two different springs || p:hooke.k
 = Khối lượng treo m (g) || Hanging mass m (g)
 = Độ dãn của lò xo Δl (cm): đọc trên thước || Spring extension Δl (cm): read on the scale
@@ -368,17 +397,28 @@ if(window.LABFLOW) LABFLOW.quyTrinh('ly',`
 - Bấm vào bình, đổi {Độ sâu h} và ghi ở ít nhất 5 độ sâu || Select the vessel, change {Độ sâu h} and record at least 5 depths || p:press.h&r>=5
 - Giữ nguyên độ sâu, đổi {Chất lỏng} và đo lại || Keep the depth, change {Chất lỏng} and measure again || p:press.liq
 - Vẽ đồ thị áp suất theo độ sâu || Plot pressure against depth
+- Đổi kPa ra Pa, cm ra m; từ độ dốc của đồ thị và Δp = ρgΔh tính ρ, so sánh với khối lượng riêng của chất lỏng || Convert kPa to Pa and cm to m; from the slope of the graph and Δp = ρgΔh calculate ρ and compare it with the density of the liquid
 = Độ sâu đầu đo h (cm): thước trên bình || Probe depth h (cm): scale on the vessel
 = Áp suất p (kPa): số chỉ cảm biến; độ chênh so với áp suất khí quyển p₀ || Pressure p (kPa): sensor reading; difference from atmospheric pressure p₀
 = Khối lượng riêng của chất lỏng (kg/m³) ứng với mỗi loạt số đo || Liquid density (kg/m³) for each set of readings
+= Khối lượng riêng tính từ độ dốc của đồ thị (kg/m³) || Density calculated from the slope of the graph (kg/m³)
+# Độ cao, độ to của âm trên màn dao động kí
+- Quan sát sóng của âm thoa 440 Hz, bấm {Ghi lần đo} || Observe the wave of the 440 Hz tuning fork and press {Ghi lần đo} || r>=1
+- Đổi {Nguồn âm} sang âm thoa 256 Hz rồi 512 Hz, so sánh số dao động hiện trên màn || Change {Nguồn âm} to the 256 Hz fork, then the 512 Hz fork, and compare the number of oscillations on the screen || p:oscope.src
+- Giữ nguyên nguồn âm, đổi {Độ to (biên độ)} và quan sát chiều cao của sóng || Keep the same source, change {Độ to (biên độ)} and watch the height of the wave || p:oscope.A
+- Chọn một hình sóng: đọc biên độ (ô), đếm số ô của một hoặc vài dao động để tính thời gian một dao động và tần số || Choose one waveform: read its amplitude (div), count the divisions of one or several oscillations to find the time of one oscillation and the frequency
+- Nêu liên hệ giữa độ cao và tần số, giữa độ to và biên độ || State how pitch is related to frequency and loudness to amplitude
+= Dạng sóng khi âm cao hơn, khi âm to hơn || The waveform for a higher sound and for a louder sound
+= Biên độ (ô) và tần số (Hz) đọc được từ một hình sóng || Amplitude (div) and frequency (Hz) found from one waveform
+= Nhận xét về độ cao và tần số, độ to và biên độ || Remarks on pitch and frequency, loudness and amplitude
 # Đo tần số âm bằng dao động kí
-- Đếm số ô ngang ứng với một chu kì trên màn dao động kí, đọc hệ số thời gian, bấm {Ghi lần đo} || Count the horizontal divisions for one period on the screen, note the time base, press {Ghi lần đo} || r>=1
-- Bấm vào dao động kí, đổi {Nguồn âm} và đo với ít nhất 3 âm thoa || Select the oscilloscope, change {Nguồn âm} and measure at least 3 tuning forks || p:oscope.src&r>=3
-- Đổi {Độ to (biên độ)} và quan sát dạng sóng || Change {Độ to (biên độ)} and observe the waveform || p:oscope.A
-- Tính chu kì T = số ô × hệ số thời gian, tần số f = 1/T || Calculate the period T = divisions × time base and the frequency f = 1/T
+- Đếm số ô ngang ứng với một chu kì, đọc hệ số thời gian, bấm {Ghi lần đo} || Count the horizontal divisions for one period, note the time base and press {Ghi lần đo} || r>=1
+- Đổi {Nguồn âm} và đo với ít nhất 3 âm thoa || Change {Nguồn âm} and measure at least 3 tuning forks || p:oscope.src&r>=3
+- Đo lại một nguồn âm ở hệ số thời gian khác, so sánh hai kết quả || Measure one source again with a different time base and compare the two results || p:oscope.tb&r>=4
+- Tính chu kì T = số ô × hệ số thời gian, tần số f = 1/T; so sánh với tần số ghi trên âm thoa || Calculate the period T = divisions × time base and the frequency f = 1/T; compare with the frequency marked on the tuning fork
 = Số ô ứng với một chu kì và hệ số thời gian (ms/ô): đọc trên dao động kí || Divisions per period and time base (ms/div): read on the oscilloscope
 = Chu kì T (ms) và tần số f (Hz) tính được || Calculated period T (ms) and frequency f (Hz)
-= Thay đổi của dạng sóng khi âm cao hơn, khi âm to hơn || How the waveform changes for a higher or a louder sound
+= Chênh lệch so với tần số ghi trên âm thoa || Difference from the frequency marked on the tuning fork
 # Kí hiệu cảnh báo và quy định an toàn trong phòng thực hành
 = Ý nghĩa của 8 kí hiệu cảnh báo || Meaning of the 8 warning signs
 = Đúng hay Sai với từng câu trong 8 câu nội quy || True or False for each of the 8 lab rules

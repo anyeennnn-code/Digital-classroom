@@ -33,14 +33,22 @@ if(window.LABFLOW) LABFLOW.quyTrinh('sinh',`
 - Bấm vào nồi cách thủy, đổi {Nhiệt độ} và quan sát lại || Select the water bath, change {Nhiệt độ} and observe again || p:bath.temp
 = Lượng bọt khí ở ống khoai sống và ống khoai luộc: nhiều, ít hay không có || Bubbles in the raw and boiled potato tubes: many, few or none
 = Sự thay đổi lượng bọt khí khi đổi nhiệt độ || How the bubbling changes with temperature
+# Cành rong thải khí khi được chiếu sáng
+- Quan sát cành rong khi đèn đang bật, đọc số bọt khí mỗi phút, bấm {Ghi số liệu} || Watch the waterweed with the lamp on, read the bubbles per minute and press {Ghi số liệu} || b:bioRec
+- Bấm vào đèn, chọn {Tắt đèn}, ghi lại số bọt khí || Select the lamp, choose {Tắt đèn} and record the bubbles again || a:tog&b:bioRec*2
+- Bật đèn, kéo đèn lại gần rồi ra xa cốc, ghi số bọt khí mỗi lần || Turn the lamp on, move it nearer to and then farther from the beaker, recording the bubbles each time || a:tog*2&m:light&b:bioRec*4
+- So sánh các lần đo và nêu kết luận về điều kiện để cây quang hợp || Compare the readings and state the condition a plant needs for photosynthesis
+= Số bọt khí mỗi phút khi bật đèn và khi tắt đèn || Bubbles per minute with the lamp on and with the lamp off
+= Số bọt khí mỗi phút khi đèn ở gần và ở xa || Bubbles per minute with the lamp near and far
+= Kết luận về vai trò của ánh sáng || Conclusion about the role of light
 # Ảnh hưởng của ánh sáng đến quang hợp
 - Đọc khoảng cách từ đèn tới cốc và số bọt khí mỗi phút, bấm {Ghi số liệu} || Read the lamp distance and the bubbles per minute, press {Ghi số liệu} || b:bioRec
 - Kéo đèn lại gần rồi ra xa cốc, ghi số liệu ở ít nhất 5 khoảng cách || Move the lamp closer to and farther from the beaker, recording at least 5 distances || m:light&b:bioRec*5
 - Bấm vào đèn, chọn {Tắt đèn} và ghi số bọt khí || Select the lamp, choose {Tắt đèn} and record the bubbles || a:tog
-- Bật đèn, thả thêm {NaHCO₃} vào cốc và ghi lại || Turn the lamp on, add more {NaHCO₃} to the beaker and record again || d:nahco3
+- Bật đèn, đặt đèn ở một khoảng cách đã đo, thả thêm {NaHCO₃} vào cốc và ghi lại || Turn the lamp on, put it at a distance already measured, add {NaHCO₃} to the beaker and record again || d:nahco3
 - Vẽ đồ thị số bọt khí theo khoảng cách || Plot the bubble rate against distance
 = Khoảng cách từ đèn tới cốc (cm) || Distance from the lamp to the beaker (cm)
-= Tốc độ thải khí O₂ (bọt/phút) ở mỗi khoảng cách và khi tắt đèn || O₂ release rate (bubbles/min) at each distance and with the lamp off
+= Tốc độ thải khí (bọt/phút) ở mỗi khoảng cách và khi tắt đèn || Gas release rate (bubbles/min) at each distance and with the lamp off
 # Xác định thành phần hóa học của tế bào
 - Bốn bộ ống nghiệm chứa sữa tươi, nước cất, hồ tinh bột, dầu ăn; nước cất là mẫu đối chứng || The four tube sets hold milk, distilled water, starch and oil; distilled water is the control
 - Với từng mẫu, bấm {Biuret (CuSO₄ + NaOH)} để thử protein || For each sample press {Biuret (CuSO₄ + NaOH)} to test for protein || l:Biuret (CuSO₄ + NaOH)*4
@@ -145,7 +153,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('sinh',`
 = Hướng mọc của thân và rễ khi đặt cây nằm ngang || Growth direction of the stem and root when the plant is laid horizontally
 = Phản ứng của lá trinh nữ khi bị chạm và thời gian phản ứng || Response of the sensitive plant to touch and how long it takes
 # Đo huyết áp và nhịp tim
-- Người được đo ở trạng thái nghỉ ngơi: bấm {Đo}, chờ máy hiện kết quả || With the person at rest, press {Đo} and wait for the result || b:bpGo
+- (Lớp 8 làm bước này) Người được đo ngồi nghỉ, đặt tay ngang tim, quấn vòng bít; bấm {Đo}, chờ máy hiện kết quả rồi đọc huyết áp tâm thu, tâm trương và nhịp tim || (Grade 8 does this step) The person sits and rests with the arm at heart level and the cuff wrapped on; press {Đo}, wait for the result, then read the systolic and diastolic pressure and the heart rate || b:bpGo
 - Bấm {Đếm nhịp thở trong 1 phút} || Press {Đếm nhịp thở trong 1 phút} || b:bpBr
 - Bấm vào máy đo, đổi {Trạng thái} sang ngay sau khi chạy tại chỗ, đo lại || Select the monitor, change {Trạng thái} to just after running on the spot and measure again || p:bp.state&b:bpGo*2
 - Đổi {Trạng thái} sang sau khi nghỉ 5 phút, đo lần thứ ba || Change {Trạng thái} to after 5 minutes of rest and measure a third time || b:bpGo*3
@@ -220,6 +228,7 @@ if(window.LABFLOW) LABFLOW.quyTrinh('sinh',`
 - Bấm vào kính hiển vi, đổi {Biểu bì} sang mặt trên lá và ghi số đo || Select the microscope, change {Biểu bì} to the upper surface and record || p:stoma.side&b:kkRec*2
 - Đổi {Điều kiện} sang để trong tối hoặc nhỏ NaCl 5 %, quan sát khe khí khổng và ghi số đo || Change {Điều kiện} to darkness or 5 % NaCl, observe the stomatal pore and record || p:stoma.cond&b:kkRec*3
 - Đổi {Loại lá} và so sánh || Change {Loại lá} and compare || p:stoma.leaf
+- Tính mật độ khí khổng = số khí khổng / diện tích vi trường, so sánh hai mặt lá || Calculate the stomatal density = number of stomata / field area and compare the two leaf surfaces
 = Số khí khổng trong vi trường và diện tích vi trường (mm²) || Number of stomata in the field and field area (mm²)
 = Mật độ khí khổng (khí khổng/mm²) ở mặt trên, mặt dưới lá || Stomatal density (stomata/mm²) on the upper and lower surfaces
 = Trạng thái khí khổng (mở, đóng) ở mỗi điều kiện || State of the stomata (open or closed) under each condition

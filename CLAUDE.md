@@ -128,6 +128,7 @@ Không làm ngược các điều này khi chưa có quyết định mới.
 - Trang **không dùng AI** và không có đăng nhập.
 - NoteMath không làm lại tính năng phân hệ khác đã có (máy tính, dựng hình, đồ thị, thí nghiệm), chỉ liên kết. Không mở Thí nghiệm ảo trong khung bên cạnh, không nhập Word, không quay bài giảng có tiếng.
 - Bàn Toán không làm Oxyz và ô gõ hàm số riêng; dẫn sang ToánPad.
+- Thí nghiệm ảo: bộ lọc có môn KHTN (lớp 6 – 9), bài thuộc cả hai cấp hiện ở cả hai môn; bài lớp dưới tách riêng thì chỉ hiện đại lượng của lớp đó (thiết bị mang `p.lop`), không gộp lại với bài lớp trên.
 - Thí nghiệm ảo: không có nút Trình diễn, Kịch bản, Báo cáo, Xóa bàn; dây nối là đoạn thẳng hoặc gấp khúc vuông góc; bài dựng sẵn khóa lắp ráp, muốn thêm thiết bị thì bấm Lắp thêm.
 - STEM: bài dựng sẵn cho thêm bớt thiết bị ngay; không có nút Xóa bàn, Danh mục thiết bị TT86, Dự án mẫu (mã ở `plat/_luu_tru/stem_tt86_du_an/`). Kiểm tra trước khi chạy chỉ cảnh báo, không chỉ chỗ nối. Các mức chấm đã chốt: spec STEM mục 2.
 - Mô phỏng: không có khung Nhận định – Bằng chứng – Lập luận, không có nút Toàn màn hình; nguồn yêu cầu cần đạt không ghi số trang. Khung yêu cầu cần đạt giữ kiểu riêng, không theo Thí nghiệm ảo, STEM. Bài tách theo lớp không có ô chọn Mức, không có nút dẫn sang bài cùng chủ đề ở lớp khác.

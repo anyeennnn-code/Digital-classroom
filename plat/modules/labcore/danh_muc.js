@@ -1,6 +1,6 @@
 /* ===== DANH_MUC: ba màn hình của phân hệ thí nghiệm trong giao diện mới (docs/giao-dien/SPEC-GIAO-DIEN-MOI.md mục 6.1) =====
    1. Danh mục bài (lưới thẻ có bộ lọc, dùng THE) · 2. Bài dựng sẵn, khóa lắp ráp (KHO) · 3. Tự lắp: chọn môn, chủ đề rồi mở kho.
-   Phân hệ gọi DANH_MUC.gan({v phân hệ, ten tên phân hệ, mon:{môn:[nhãn, màu]}, anh tệp ảnh thẻ, khoa}) sau khi đã khai báo ONSHOW / ONHIDE của mình.
+   Phân hệ gọi DANH_MUC.gan({v phân hệ, ten tên phân hệ, mon:{môn:[nhãn, màu]}, khtn:[nhãn, màu] của lựa chọn môn KHTN, anh tệp ảnh thẻ, khoa}) sau khi đã khai báo ONSHOW / ONHIDE của mình.
    Tên bài, yêu cầu cần đạt, lớp đọc từ mẫu của môn và yc.js; tệp ảnh gọi DANH_MUC.anh(phân hệ, {'môn|tên bài': dữ liệu ảnh}), chỉ nạp khi mở danh mục.
    Các khối mượn của bàn (thẻ YCCĐ, thanh Quy trình, nút Kịch bản, Báo cáo, Kết thúc) trả về chỗ cũ khi rời phân hệ vì Thí nghiệm STEM dùng chung bàn. */
 if(window.KHO) window.DANH_MUC=(function(){
@@ -16,21 +16,35 @@ RE.type='button'; RE.className='btn sm'; RE.id='dmRedo'; RE.hidden=true; $('#bdC
 function gan(o){
 const V=$('#v-'+o.v), H=$q(V,'.vhead'), M=o.mon, OR=Object.keys(M).filter(m=>C.def(m)); if(!OR.length) return null; /* môn lỗi hết: để bàn tự báo */
 V.classList.add('dm'); KHO.bat(o.v,{khoa:o.khoa}); $('#bdSubj').hidden=true;
-const BAN=m=>(C.def(m).benches||[]).filter(b=>I.some(x=>x.f.t===m+'.'+b[0])), /* bàn không còn bài (đã chuyển hẳn sang Mô phỏng) thì không hiện */ tenBan=(m,b)=>((C.def(m).benches||[]).find(x=>x[0]===b)||[0,''])[1];
+const BAN=(m,mon)=>(C.def(m).benches||[]).filter(b=>I.some(x=>x.f.t===m+'.'+b[0]&&(!mon||x.f.m.includes(mon)))), /* bàn không còn bài (đã chuyển hẳn sang Mô phỏng) thì không hiện */ tenBan=(m,b)=>((C.def(m).benches||[]).find(x=>x[0]===b)||[0,''])[1];
 /* ---- đầu phân hệ ---- */
 const TL=document.createElement('div'); TL.className='gc-tools'; TL.innerHTML=nut('ve','Về bàn thí nghiệm')+nut('tu','Tự lắp thí nghiệm')+nut('them','Lắp thêm thiết bị','<path d="M12 5v14M5 12h14"/>'); H.appendChild(TL);
 H.insertAdjacentHTML('beforeend',nut('thoat','Thoát','<path d="M14 4h5v16h-5M4 12h11M11 8l4 4-4 4"/>','gm-x')); /* Thoát đứng riêng để luôn ở góc phải */
 const B=k=>$q(H,'[data-dm='+k+']'), keu=GD.GL.bind(TL);
 /* ---- danh sách bài ---- */
+/* từ khóa thêm cho ô tìm: tên thường gọi không có trong câu yêu cầu cần đạt nguyên văn */
+const TIM={'Xác định hàm lượng Fe²⁺ bằng thuốc tím':'chuẩn độ'};
 const I=[]; OR.forEach(m=>(C.def(m).templates||[]).forEach(t=>{ const y=C.ycOf(m,t[0])||{}, lop=String(y.c||'').split(';').map(x=>x.split(' – ')[0].trim()).filter(Boolean).sort((a,b)=>(+(a.match(/\d+/)||[99])[0])-(+(b.match(/\d+/)||[99])[0])).join(', '), g=[...new Set((lop.match(/\d+/g)||[]).map(Number))].sort((a,b)=>a-b);
-  if(C.isMP(m,{k:'tpl',n:t[0]})) return; I.push({m:m,n:t[0],cu:C.tenGoc(t[0]),y:y,f:{m:m,g:g,t:m+'.'+(t[2]||'')},tags:[[M[m][0],M[m][1]],[lop]]}); }));
-function chu(){ I.forEach(x=>{ const t=(x.y.y||[])[0]||x.y.m||''; if(en()){ x.yb=''; x.yc=I18N.t(t); } else { const p=U.tachYC(t); x.yb=p[0]; x.yc=p[1]; } }); } chu();
+  if(C.isMP(m,{k:'tpl',n:t[0]})) return;
+  /* môn để lọc: bài lớp 6 – 9 thuộc môn KHTN, lớp 10 – 12 thuộc Vật lí, Hóa học, Sinh học; bài giữ chung thuộc cả hai, mỗi nơi chỉ hiện lớp và câu của môn đó */
+  const K=o.khtn?g.filter(v=>v<=9):[], P=g.filter(v=>!K.includes(v)), lp=S=>S.m==='khtn'?K:S.m?P:g, x={m:m,n:t[0],cu:C.tenGoc(t[0])+' '+(TIM[t[0]]||''),y:y,f:{m:(K.length?['khtn']:[]).concat(P.length||!K.length?[m]:[]),g:g,t:m+'.'+(t[2]||'')}};
+  x.lop=S=>S.g?+S.g:lp(S)[0]; x.hop=S=>!S.g||lp(S).includes(+S.g);
+  x.nhan=S=>{ const L=S.g?[+S.g]:lp(S), k=L.some(v=>K.includes(v)), p=L.some(v=>P.includes(v))||!L.length; return (k?[o.khtn]:[]).concat(p?[M[m]]:[],[[lop.split(', ').filter(s=>!L.length||L.includes(+(s.match(/\d+/)||[0])[0])).join(', ')]]); };
+  x.tags=x.nhan({}); x.the=S=>({y:x.yl[x.lop(S)],tags:x.nhan(S)}); I.push(x); }));
+/* thẻ bài chỉ có ba dòng: bỏ phần ghi lớp ở cuối câu và lời mở đầu “Thảo luận để thiết kế phương án…, thực hiện phương án,” chung của nhiều bài; khung trong bài vẫn ghi đủ nguyên văn */
+const DAU=/^Thảo luận để thiết kế phương án.{0,40}?thực hiện phương án, (.)/, gon=t=>t.replace(/\s*\((?:KHTN \d+|(?:Vật lí|Hóa học|Sinh học) \d+|Chuyên đề [\d.]+)\)\.?$/,'');
+/* câu của đúng lớp đang lọc (chưa lọc thì theo nhóm lớp chứa thẻ); lớp không có câu riêng thì dùng câu đầu */
+const LOPC=/\((?:KHTN|Vật lí|Hóa học|Sinh học|Chuyên đề) (\d+)(?:\.\d+)?\)\.?$/, cau=(x,g)=>{ const Y=(x.y.y||[]).filter(Boolean); return Y.find(t=>(LOPC.exec(t)||[])[1]===String(g))||Y[0]||x.y.m||''; };
+function gonCau(x,g){ let t=gon(cau(x,g)); if(en()) return ['',I18N.t(t).replace(/^Discuss, design or choose a plan and carry it out to (.)/,(m,c)=>c.toUpperCase())]; return U.tachYC(t.replace(DAU,(m,c)=>c.toUpperCase())); }
+function chu(){ I.forEach(x=>{ x.yl={}; x.f.g.forEach(g=>{ x.yl[g]=gonCau(x,g); }); const p=x.yl[x.f.g[0]]||gonCau(x); x.yb=p[0]; x.yc=p[1]; }); } chu();
+/* môn của một bài đã lưu: theo bài gốc, bài tự lắp thì theo bàn */
+const bai=(m,n)=>I.find(x=>x.m===m&&x.n===n), cuaBai=it=>{ const d=it.d||{}, x=bai(it.subj,C.tenMoi(it.subj,((d.x||{})['tpl_'+(d.bench||'')])||'')); return x?x.f.m:[it.subj]; };
 const L=THE.luoi({id:o.v,host:$(o.host),items:I,unit:'bài',ql:'Tìm bài',qp:o.vd,
-  fl:[{k:'m',l:'Môn',all:'Tất cả các môn',opts:()=>OR.map(m=>({v:m,l:M[m][0],c:M[m][1]})),on:S=>{ if(S.t.split('.')[0]!==S.m) S.t=''; }},
+  fl:[{k:'m',l:'Môn',all:'Tất cả các môn',opts:()=>(I.some(x=>x.f.m.includes('khtn'))?[{v:'khtn',l:o.khtn[0],c:o.khtn[1]}]:[]).concat(OR.map(m=>({v:m,l:M[m][0],c:M[m][1]}))),on:S=>{ if(S.m&&S.t&&!I.some(x=>x.f.t===S.t&&x.f.m.includes(S.m))) S.t=''; }},
       {k:'g',l:'Lớp',all:'Tất cả các lớp',opts:()=>[6,7,8,9,10,11,12].map(g=>({v:g,l:'Lớp '+g}))},
-      {k:'t',l:'Chủ đề',all:'Tất cả chủ đề',hide:true,opts:S=>[].concat(...(S.m?[S.m]:OR).map(m=>(S.m?[]:[{h:M[m][0]}]).concat(BAN(m).map(b=>({v:m+'.'+b[0],l:b[1]}))))),on:S=>{ if(S.t) S.m=S.t.split('.')[0]; }}],
-  groups:S=>(S.g?[+S.g]:[6,7,8,9,10,11,12]).map(g=>['Lớp '+g,x=>S.g?true:x.f.g[0]===g]),
-  extra:S=>{ const sv=C.savedList().map((it,i)=>[it,i]).filter(x=>M[x[0].subj]&&(!S.m||S.m===x[0].subj)); return S.g||S.t?'':LUU_BAI.the(sv,it=>M[it.subj]); },
+      {k:'t',l:'Chủ đề',all:'Tất cả chủ đề',hide:true,opts:S=>[].concat(...(M[S.m]?[S.m]:OR).map(m=>(M[S.m]?[]:[{h:M[m][0]}]).concat(BAN(m,S.m).map(b=>({v:m+'.'+b[0],l:b[1]})))))}],
+  groups:S=>(S.g?[+S.g]:[6,7,8,9,10,11,12]).map(g=>['Lớp '+g,x=>S.g?true:x.lop(S)===g]),
+  extra:S=>{ const sv=C.savedList().map((it,i)=>[it,i]).filter(x=>M[x[0].subj]&&(!S.m||cuaBai(x[0]).includes(S.m))); return S.g||S.t?'':LUU_BAI.the(sv,it=>M[it.subj]); },
   open:x=>moTen(x.m,x.n)});
 L.el.hidden=true; LUU_BAI.on(()=>{ if(shown&&dang) L.draw(); });
 L.el.addEventListener('click',e=>{ const s=e.target.closest('[data-s]'), it=s&&C.loadSaved(+s.dataset.s); if(!it) return; KHO.none=false; mon(it.subj); $('#bdName').value=it.n; trai(dau()); chon(false); });
@@ -57,7 +71,7 @@ function dong(){ const s=C.S(), no=!dang&&KHO.none, lk=!dang&&!no&&KHO.lock(), t
   if(window.BENCH_STEPS) BENCH_STEPS.render(); tieuDe(); }
 /* tên màn hình viết hoa; tên bài giữ nguyên vì có công thức, đơn vị (pH, mL, NaOH) */
 function tieuDe(){ const s=C.S(), t=C.title(); if(dang||!s) GD.head(o.v,o.chon,o.ten+' · '+I.length+' bài',true); else if(KHO.none) GD.head(o.v,'Thí nghiệm tự lắp',o.ten,true);
-  else GD.head(o.v,t||'Thí nghiệm tự lắp',[o.ten,(M[C.cur]||[''])[0],tenBan(C.cur,s.bench),KHO.lock()?'Bài dựng sẵn':t?'Đang lắp thêm':''].filter(Boolean).join(' · '),!t); }
+  else GD.head(o.v,t||'Thí nghiệm tự lắp',[o.ten,((bai(C.cur,t)||{f:{m:[C.cur]}}).f.m.map(m=>(m==='khtn'?o.khtn:M[m]||[''])[0])).join(' · '),tenBan(C.cur,s.bench),KHO.lock()?'Bài dựng sẵn':t?'Đang lắp thêm':''].filter(Boolean).join(' · '),!t); }
 C.on('change',()=>{ if(!shown) return; muon(); if(!dang) dong(); });
 RE.addEventListener('click',()=>{ if(!shown) return; if(RE.dataset.sure!=='1'){ RE.dataset.sure='1'; RE.textContent='Bấm lần nữa để xóa số liệu'; setTimeout(()=>{ RE.dataset.sure=''; if(shown) dong(); },2500); return; } RE.dataset.sure=''; const s=C.S(); moTen(C.cur,s.x['tpl_'+s.bench]); });
 H.addEventListener('click',e=>{ const b=e.target.closest('[data-dm]'); if(!b) return; const k=b.dataset.dm; if(k==='thoat') chon(true); else if(k==='ve'){ trai(buoc()?'flow':'cat'); chon(false); } else if(k==='tu') tuLap();

@@ -84,8 +84,8 @@ const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURICom
 
   // ---- tĩnh học ----
   await open('ly', 'Dùng lực kế giữ thanh cân bằng'); await p.waitForTimeout(300);
-  t = await out(); check('Đòn bẩy: số chỉ lực kế theo ĐCNN 0,05 N, chưa có cột momen và tổng momen', !/M = F·d \(N·m\)/.test(t) && !/Tổng momen cùng chiều/.test(t), t.slice(0, 400));
-  await done(); t = await out(); check('Đòn bẩy: sau khi kết thúc có cột momen, tổng momen', /M = F·d/.test(t) && /Tổng momen cùng chiều/.test(t), t.slice(0, 400));
+  t = await out(); check('Đòn bẩy: số chỉ lực kế theo ĐCNN 0,05 N, chưa có cột moment và tổng moment', !/M = F·d \(N·m\)/.test(t) && !/Tổng moment cùng chiều/.test(t), t.slice(0, 400));
+  await done(); t = await out(); check('Đòn bẩy: sau khi kết thúc có cột moment, tổng moment', /M = F·d/.test(t) && /Tổng moment cùng chiều/.test(t), t.slice(0, 400));
   await open('ly', 'Phân tích lực trên mặt phẳng nghiêng'); await p.waitForTimeout(300);
   t = await out(); check('Mặt phẳng nghiêng: chưa có P₁, P₂ tính sẵn', !/Thành phần song song P₁ = P·sinα\s*[\d,]/.test(t), t.slice(0, 300));
   await p.click('#inRec'); await p.waitForTimeout(100); r = await st('in_tinh');

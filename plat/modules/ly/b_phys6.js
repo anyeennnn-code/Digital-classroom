@@ -43,9 +43,9 @@ Object.assign(T,{
    const y=top+20+o.p.h*sc; c.strokeStyle='#2B3A4A'; c.lineWidth=3; c.beginPath(); c.moveTo(40,top-30); c.lineTo(40,y); c.stroke(); c.fillStyle='#C0392B'; c.beginPath(); c.arc(40,y,7,0,7); c.fill();
    c.fillStyle='#10202A'; c.fillRect(20,top-70,120,34); c.fillStyle='#7CFC9A'; c.font='600 13px '+css('--f-mono'); c.textAlign='center'; if(!o.icon) c.fillText((RD6[o.id+'p']||vn(pressP(o)/1000,2)+' kPa'),80,top-48); }},
  /* ---------- Dao động kí ---------- */
- oscope:{n:'Dao động kí, micro và nguồn âm',kind:'equip',w:460,h:330,d:'Micro biến dao động âm thành tín hiệu điện hiển thị trên màn dao động kí (10 × 8 ô). Đếm số ô ứng với một chu kì rồi nhân với hệ số thời gian (ms/ô) để tính chu kì T và tần số f = 1/T.',p:{src:'tf440',f:440,A:2,tb:0.5,vd:1},
-  props:[{k:'src',l:'Nguồn âm',type:'select',o:[['tf256','Âm thoa 256 Hz'],['tf440','Âm thoa 440 Hz'],['tf512','Âm thoa 512 Hz'],['gen','Loa nối máy phát tần số']]},{k:'f',l:'Tần số máy phát',type:'range',min:100,max:1000,step:10,u:'Hz',dec:0},{k:'A',l:'Độ to (biên độ)',type:'range',min:0.5,max:3.5,step:0.5,u:'ô',dec:1},
-   {k:'tb',l:'Thời gian',type:'select',num:true,o:[[0.2,'0,2 ms/ô'],[0.5,'0,5 ms/ô'],[1,'1 ms/ô'],[2,'2 ms/ô']]}],
+ oscope:{n:'Dao động kí, micro và nguồn âm',kind:'equip',w:460,h:330,d:'Micro biến dao động âm thành tín hiệu điện hiển thị trên màn dao động kí (10 × 8 ô). Đếm số ô ứng với một chu kì rồi nhân với hệ số thời gian (ms/ô) để tính chu kì T và tần số f = 1/T.',dLop:'Micro biến dao động âm thành tín hiệu điện hiển thị trên màn dao động kí (10 × 8 ô). Mỗi ô ngang ứng với 1 ms.',p:{src:'tf440',f:440,A:2,tb:0.5,vd:1},
+  props:[{k:'src',l:'Nguồn âm',show:o=>!o.p.lop,type:'select',o:[['tf256','Âm thoa 256 Hz'],['tf440','Âm thoa 440 Hz'],['tf512','Âm thoa 512 Hz'],['gen','Loa nối máy phát tần số']]},{k:'src',l:'Nguồn âm',lop:true,show:o=>!!o.p.lop,type:'select',o:[['tf256','Âm thoa 256 Hz'],['tf440','Âm thoa 440 Hz'],['tf512','Âm thoa 512 Hz']]},{k:'f',l:'Tần số máy phát',show:o=>!o.p.lop,type:'range',min:100,max:1000,step:10,u:'Hz',dec:0},{k:'A',l:'Độ to (biên độ)',type:'range',min:0.5,max:3.5,step:0.5,u:'ô',dec:1},
+   {k:'tb',l:'Thời gian',show:o=>!o.p.lop,type:'select',num:true,o:[[0.2,'0,2 ms/ô'],[0.5,'0,5 ms/ô'],[1,'1 ms/ô'],[2,'2 ms/ô']]}],
   draw(c,o,s){ const W=270, Hh=216, x0=-220, y0=-120, gx=W/10, gy=Hh/8, f=oscF(o), ph=(s&&s.x.oph_am)||0;
    c.fillStyle='#2A3341'; c.fillRect(x0-14,y0-14,W+28+92,Hh+28); c.fillStyle='#0E1A14'; c.fillRect(x0,y0,W,Hh);
    c.strokeStyle='rgba(124,252,154,.18)'; c.lineWidth=1; for(let i=0;i<=10;i++){ c.beginPath(); c.moveTo(x0+i*gx,y0); c.lineTo(x0+i*gx,y0+Hh); c.stroke(); } for(let j=0;j<=8;j++){ c.beginPath(); c.moveTo(x0,y0+j*gy); c.lineTo(x0+W,y0+j*gy); c.stroke(); }
@@ -110,30 +110,36 @@ H.luu={tip:'Chỉnh thông số ở khung Thuộc tính (vật, phần vật ch�
 /* dao động kí (giai đoạn 3, đợt 2): đọc số ô tới 0,2 ô; chu kì, tần số học sinh tự tính, đáp số hiện sau khi kết thúc */
 const OSD={range:[0,10],unit:'ô',div:0.2,dec:1,noise:0.06,overrange:'pin',name:'Dao động kí'};
 const osRead=(s,o)=>MEAS.read(OSD,1000/oscF(o)/o.p.tb,{s:s,key:'osc'+its(s,'am','oscope').indexOf(o),kind:'osc'});
-const osCfg=s=>({cols:[{k:'n',l:'Số ô / chu kì',u:'ô',dec:1,err:0.1},{k:'tb',l:'Hệ số thời gian',u:'ms/ô',dec:1}],level:window.MEAS?MEAS.level('ly',s.x.title_am):'k79',repeat:false,x:'tb',y:'n',example:'n*tb',
+/* bài lớp 7: cố định 1 ms/ô, có cột biên độ và tần số ghi trên âm thoa */
+const osLop=s=>its(s,'am','oscope').some(o=>o.p.lop);
+const osCfg=s=>osLop(s)?{cols:[{k:'f0',l:'Âm thoa',u:'Hz',dec:0},{k:'A',l:'Biên độ',u:'ô',dec:1},{k:'n',l:'Số ô / dao động',u:'ô',dec:1,err:0.1}],level:'k79',repeat:false,x:'f0',y:'n',example:'1000/n',
+  hint:'Mỗi ô ngang ứng với 1 ms nên số ô của một dao động là thời gian một dao động tính bằng ms. Tần số f (Hz) = 1000 : thời gian một dao động (ms).'}:({cols:[{k:'n',l:'Số ô / chu kì',u:'ô',dec:1,err:0.1},{k:'tb',l:'Hệ số thời gian',u:'ms/ô',dec:1}],level:window.MEAS?MEAS.level('ly',s.x.title_am):'k79',repeat:false,x:'tb',y:'n',example:'n*tb',
   hint:'Thêm cột chu kì T (ms) = n*tb và tần số f (Hz) = 1000/(n*tb); so sánh với tần số ghi trên âm thoa.'});
 function amPanel(s,el){ let h=''; s._os=null;
  its(s,'am','oscope').forEach(o=>{ s._os=o; const f=oscF(o), nd=1000/f/o.p.tb, rd=osRead(s,o);
   const old=s.x.rows_os_am; if(old&&old.length&&window.NOTEBOOK){ const d=NOTEBOOK.state(s,'os_am'); if(!d.rows.length) old.forEach(q=>d.rows.push({n:q[1],tb:q[2]})); delete s.x.rows_os_am; }
-  h+='<h3>Đo tần số âm bằng dao động kí</h3><div class="kv"><div><span>Nguồn âm</span><b>'+(o.p.src==='gen'?'Máy phát âm tần':'Âm thoa '+o.p.src.slice(2)+' Hz')+'</b></div><div><span>Số ô ứng với một chu kì (đọc trên màn)</span><b>'+(nd>10?'> 10 ô (tăng ms/ô)':nd<0.6?'quá nhỏ (giảm ms/ô)':rd.text)+'</b></div><div><span>Hệ số thời gian</span><b>'+vn(o.p.tb,1)+' ms/ô</b></div><div><span>Biên độ tín hiệu</span><b>'+vn(o.p.A,1)+' ô</b></div></div>'
-   +'<div class="row"><button class="btn sm pri" id="osRec"'+(nd>10||nd<0.6?' disabled':'')+'>Ghi lần đo</button></div>';
+  h+=o.p.lop?'<h3>Hình sóng âm trên màn dao động kí</h3><div class="kv"><div><span>Tần số ghi trên âm thoa</span><b>'+o.p.src.slice(2)+' Hz</b></div><div><span>Biên độ</span><b>'+vn(o.p.A,1)+' ô</b></div><div><span>Số ô của một dao động (đọc trên màn)</span><b>'+rd.text+'</b></div><div><span>Mỗi ô ngang ứng với</span><b>'+vn(o.p.tb,0)+' ms</b></div></div>'
+   :'<h3>Đo tần số âm bằng dao động kí</h3><div class="kv"><div><span>Nguồn âm</span><b>'+(o.p.src==='gen'?'Máy phát âm tần':'Âm thoa '+o.p.src.slice(2)+' Hz')+'</b></div><div><span>Số ô ứng với một chu kì (đọc trên màn)</span><b>'+(nd>10?'> 10 ô (tăng ms/ô)':nd<0.6?'quá nhỏ (giảm ms/ô)':rd.text)+'</b></div><div><span>Hệ số thời gian</span><b>'+vn(o.p.tb,1)+' ms/ô</b></div><div><span>Biên độ tín hiệu</span><b>'+vn(o.p.A,1)+' ô</b></div></div>';
+  h+='<div class="row"><button class="btn sm pri" id="osRec"'+(nd>10||nd<0.6?' disabled':'')+'>Ghi lần đo</button></div>';
   if(window.NOTEBOOK) h+=NOTEBOOK.html(s,'os_am',osCfg(s));
-  h+=(BENCH.done(s)?'<p class="msg">Đáp án: T = '+vn(1000/f,2)+' ms, f = '+vn(f,0)+' Hz.</p>':'')+'<p class="hint">Âm càng cao thì tần số càng lớn (chu kì trên màn càng ngắn); âm càng to thì biên độ dao động càng lớn. Bấm Dừng ở thanh trên để giữ hình trên màn khi đếm số ô.</p>'; });
+  h+=(BENCH.done(s)?'<p class="msg">Đáp án: T = '+vn(1000/f,2)+' ms, f = '+vn(f,0)+' Hz.</p>'+(o.p.lop?'<p class="msg">Âm càng cao thì tần số càng lớn; âm càng to thì biên độ dao động càng lớn.</p>':''):'')+'<p class="hint">Bấm Dừng ở thanh trên để giữ hình trên màn khi đếm số ô.</p>'; });
  if(!h) h='<h3>Âm thanh, dao động kí</h3><p class="hint">Mở mẫu “Đo tần số âm bằng dao động kí”.</p>';
  el.innerHTML=h;
- const b=el.querySelector('#osRec'); if(b) b.onclick=()=>{ const o=s._os; NOTEBOOK.add(s,'os_am',{n:osRead(s,o).v,tb:o.p.tb}); BENCH.change(); };
+ const b=el.querySelector('#osRec'); if(b) b.onclick=()=>{ const o=s._os; NOTEBOOK.add(s,'os_am',o.p.lop?{f0:oscF(o),A:o.p.A,n:osRead(s,o).v}:{n:osRead(s,o).v,tb:o.p.tb}); BENCH.change(); };
  if(s._os&&window.NOTEBOOK) NOTEBOOK.bind(el,s,'os_am',osCfg(s)); }
 H.am={tip:'Chọn nguồn âm, chỉnh độ to và hệ số thời gian (ms/ô); đếm số ô của một chu kì trên màn.',
- panel(s,el){ amPanel(s,el); },
+ panel(s,el,light){ if(light) return; amPanel(s,el); }, /* vẽ lại ở mỗi khung hình thì không bấm được nút trong khung */
  tick(s,dt){ if(!its(s,'am','oscope').length) return false; s.x.oph_am=((s.x.oph_am||0)+dt*2.2)%(2*Math.PI); return true; }};
 
 D.cats=D.cats.concat([{n:'Khối lượng riêng, chất lỏng',bench:'luu',items:['dens','arch','press']},{n:'Âm thanh',bench:'am',items:['oscope']}]);
 const A=(s,t,x,y,p)=>BENCH.addItem(s,t,x,y,p);
 D.templates=D.templates.concat([
+ ['Độ giãn của lò xo và khối lượng vật treo',s=>{ s.bench='co'; A(s,'hooke',520,300,{k:40,n:0,lop:6}); },'co'],
  ['Định luật Hooke: đo độ cứng lò xo',s=>{ s.bench='co'; A(s,'hooke',520,300,{k:40,n:2}); },'co'],
  ['Đo khối lượng riêng bằng cân và bình chia độ',s=>{ s.bench='luu'; A(s,'dens',500,320,{mat:'al',V:20}); },'luu'],
  ['Lực đẩy Archimedes',s=>{ s.bench='luu'; A(s,'arch',500,300,{mat:'al',V:100,liq:1000,dep:0}); },'luu'],
  ['Áp suất chất lỏng theo độ sâu',s=>{ s.bench='luu'; A(s,'press',500,320,{liq:1000,h:10}); },'luu'],
+ ['Độ cao, độ to của âm trên màn dao động kí',s=>{ s.bench='am'; A(s,'oscope',500,300,{src:'tf440',A:2,tb:1,lop:7}); },'am'],
  ['Đo tần số âm bằng dao động kí',s=>{ s.bench='am'; A(s,'oscope',500,300,{src:'tf440',A:2,tb:0.5}); },'am']]);
 /* ----- vẽ sát thực tế (V3) ----- */
 if(window.V3){ const V=V3, A=ART, tx=V.txt, dz=(k,f)=>{ T[k].draw=f; T[k].ownShadow=true; }, MT={al:'zinc',fe:'iron',cu:'copper'};

@@ -377,7 +377,6 @@ I18N.add({
 "Tế bào hạt đậu trương nước, thành mỏng phía ngoài giãn nhiều hơn nên khí khổng mở. Mặt dưới lá có nhiều khí khổng hơn.": "The guard cells take up water; their thin outer walls stretch more, so the stoma opens. The lower surface of the leaf has more stomata.",
 "Tế bào nhân sơ": "Prokaryotic cells",
 "Tốc độ bọt khí (ước tính)": "Bubble rate (estimated)",
-"Tốc độ thải O₂:": "O₂ release rate:",
 "Tổng số NST": "Total chromosomes",
 "Tứ tử": "Tetrad",
 "Urê": "Urea",
@@ -571,7 +570,6 @@ I18N.add({'Rửa sạch':'Rinse clean'});
 I18N.add({
 "Thực hành: làm được thí nghiệm phân tích ảnh hưởng của một số yếu tố đến hoạt tính của enzyme.": "Practical work: carry out an experiment on how some factors affect enzyme activity.",
 "Phân tích được các yếu tố ảnh hưởng đến hoạt động xúc tác của enzyme.": "Analyse the factors that affect the catalytic activity of enzymes.",
-"Sinh học 11 – Quang hợp; KHTN 7": "Biology 11 – Photosynthesis; Science 7",
 "Trình bày được ý nghĩa của việc sử dụng kháng sinh để ức chế hoặc tiêu diệt vi sinh vật gây bệnh và tác hại của việc lạm dụng thuốc kháng sinh trong chữa bệnh cho con người và động vật.": "Explain the significance of using antibiotics to inhibit or kill disease-causing microorganisms and the harm of overusing antibiotics in treating humans and animals.",
 "Làm được một số sản phẩm lên men từ vi sinh vật (sữa chua, dưa chua, bánh mì,...).": "Make some products by microbial fermentation (yoghurt, pickled vegetables, bread…).",
 "Thực hành tính được kích thước của quần thể thực vật và các động vật ít di chuyển.": "Practical work: estimate the population size of plants and slow-moving animals.",
@@ -583,4 +581,14 @@ I18N.add({
 "Nêu được khái niệm, nguyên lí công nghệ và một số thành tựu của công nghệ tế bào thực vật. (Sinh học 10)": "State the concept, technological principle and some achievements of plant cell technology. (Biology 10)",
 "Trình bày được sự tương quan các hormone thực vật và nêu được ví dụ minh hoạ. (Sinh học 11)": "Explain the interplay of plant hormones and give examples. (Biology 11)",
 "Nêu được khái niệm, nguyên lí công nghệ và một số thành tựu của công nghệ tế bào thực vật.": "State the concept, technological principle and some achievements of plant cell technology."
+});
+/* bài tách theo lớp */
+I18N.add({
+"Cành rong thải khí khi được chiếu sáng": "A water plant releases gas when lit",
+"Cành rong trong cốc nước": "Water plant in a beaker",
+"Số bọt khí thoát ra:": "Bubbles released:",
+"Tốc độ thải khí:": "Gas release rate:",
+"Bật, tắt đèn, kéo đèn lại gần hoặc ra xa cốc để so sánh. Bấm Ghi số liệu sau mỗi lần thay đổi.": "Turn the lamp on and off, and drag it closer to or farther from the beaker to compare. Press Record data after each change.",
+"Khí thoát ra chưa được thử bằng que đóm nên chưa kết luận là oxygen từ quan sát này.": "The gas released has not been tested with a glowing splint, so this observation alone does not show that it is oxygen.",
+"Đáp án: khi có ánh sáng, cành rong thải khí; khi tắt đèn, bọt khí ngừng thoát ra. Đèn càng gần, ánh sáng càng mạnh thì số bọt khí mỗi phút càng nhiều. Cây cần ánh sáng để quang hợp.": "Answer: in light the water plant releases gas; when the lamp is off, bubbles stop. The closer the lamp, the stronger the light and the more bubbles per minute. Plants need light for photosynthesis."
 });

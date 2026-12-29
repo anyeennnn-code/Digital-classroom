@@ -25,12 +25,14 @@ python3 build.py                 # hoặc: powershell -File build.ps1
 python3 build.py --moi           # thêm trang cho kiểm thử: dist/moi.html, dist/w_moi.html (công tắc bật), dist/cu.html, dist/w_cu.html (công tắc tắt); PowerShell: build.ps1 -Moi. Kiểm thử Python chạy trên trang cu
 node tests/t_giaodien.js         # cần --moi. Giao diện mới đợt 1: tắt công tắc không để lại dấu vết, bộ màu, 18 thành phần (bàn phím, tương phản), khung trang 390 – 1920 px, Cài đặt, Góp ý, Hướng dẫn; thêm tên mục để chạy riêng
 node tests/t_trangchu.js         # cần --moi. Trang chủ: chữ theo bảng duyệt, bố cục 320 – 2560 px, thẻ lật, vùng bấm, sáng / tối, English, thiếu từng phân hệ
-node tests/t_thinghiem_moi.js     # cần --moi. Hình vẽ mới 3 môn: 120 bài mở và chạy không lỗi, từng thiết bị vẽ được khi đặt riêng, dưới 16 ms một khung; chạy riêng một mình vì có đo thời gian; ANH=thư mục để lưu ảnh từng bài
-node tests/t_danhmuc.js [mục]     # cần --moi. Danh mục 120 bài: ảnh, YCCĐ, bộ lọc, bài đã lưu, mở từ phân hệ khác, English, 390 – 1920 px, tắt cờ
-node tests/t_khoa.js [mục]        # cần --moi. Bài dựng sẵn khóa lắp ráp, Lắp thêm, Về bài gốc, bài lưu cũ, 120 bài và kho thẻ hai mặt không tràn chữ
+node tests/t_thinghiem_moi.js     # cần --moi. Hình vẽ mới 3 môn: 126 bài mở và chạy không lỗi, từng thiết bị vẽ được khi đặt riêng, dưới 16 ms một khung; chạy riêng một mình vì có đo thời gian; ANH=thư mục để lưu ảnh từng bài
+node tests/t_danhmuc.js [mục]     # cần --moi. Danh mục 126 bài: ảnh, YCCĐ, bộ lọc, bài đã lưu, mở từ phân hệ khác, English, 390 – 1920 px, tắt cờ
+node tests/t_khoa.js [mục]        # cần --moi. Bài dựng sẵn khóa lắp ráp, Lắp thêm, Về bài gốc, bài lưu cũ, 126 bài và kho thẻ hai mặt không tràn chữ
 node tests/t_tulap.js [mục]       # cần --moi. Tự lắp thí nghiệm: chọn môn – chủ đề, kho, giữ bàn, tải lại, bàn phím, điện thoại
 node tests/t_solieu.js [mục]      # cần --moi. Số liệu M1 – M14, bài đã lưu vượt giới hạn, màn số, sổ thẳng cột
-node tests/t_quytrinh.js [mục]   # cần --moi. Quy trình 120 bài: đủ bước, kết quả cần ghi, nhãn nút có thật trên bàn, bấm theo thì bước tự nhận, bài đã lưu có kịch bản / báo cáo cũ, English, 390 – 1920 px (mục ly hoa sinh mo kichbancu bo en co)
+node tests/t_yc_ct.js            # cần --moi. Thí nghiệm ảo: từng câu yêu cầu cần đạt khớp nguyên văn References, khung trình bày như Mô phỏng, English, 390 px; STEM giữ khung cũ
+node tests/t_tach_lop.js [mục]   # cần --moi. 6 bài tách theo lớp (đại lượng đúng lớp, đáp án chỉ sau khi kết thúc), môn KHTN trong bộ lọc, khung kết quả 126 bài không vẽ lại liên tục, English, 390 px (mục mon_khtn lo_xo thanh_quay am khung_dung_yen cam_ung ph quang_hop toi_en)
+node tests/t_quytrinh.js [mục]   # cần --moi. Quy trình 126 bài: đủ bước, kết quả cần ghi, nhãn nút có thật trên bàn, bấm theo thì bước tự nhận, bài đã lưu có kịch bản / báo cáo cũ, English, 390 – 1920 px (mục ly hoa sinh mo kichbancu bo en co)
 node tests/t_thietbi.js [mục]     # cần --moi. Nội dung thiết bị khớp bảng duyệt (mục đích, con số thông số, tên), không còn thuật ngữ cũ, đủ tiếng Anh
 node tests/t_mophong_moi.js [mục] # cần --moi. Mô phỏng giao diện mới: đủ thẻ (132, hoặc 91 khi tắt công tắc tách bài), bộ lọc, mục đã lưu, mọi mục chạy ở 3 cỡ màn hình và luôn thấy nút Chạy, hai lỗi hình cũ đã sửa, English, 390 – 1920 px, tắt cờ; mục toc (tốc độ vẽ) chạy một mình
 node tests/t_phantu_moi.js [mục]  # cần --moi. Cấu trúc phân tử giao diện mới: bố cục ba cột, 53 phân tử và 9 mẫu, chỉ số trong YCCĐ, English, 390 – 1920 px, tắt cờ; toc chạy một mình; thao tác từng chế độ: MOI=1 node tests/t_phantu.js

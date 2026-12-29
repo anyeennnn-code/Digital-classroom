@@ -31,7 +31,7 @@ let saveT=0;
 function props(){ const s=C.S(), box=$('#bdProps'), o=C.byId(s.sel);
   if(s.selW){ box.innerHTML='<h3>Dây nối</h3><p class="hint">Dây dẫn lý tưởng, điện trở bằng 0.</p><div class="row"><button class="btn sm" data-act="del">Xóa dây</button></div>'; return; }
   if(!o){ box.innerHTML='<h3>Thiết bị đang chọn</h3><p class="hint">Bấm vào một thiết bị trên bàn để xem và chỉnh thông số. '+(C.def(C.cur).tip||'')+'</p>'; return; }
-  const tp=C.T(o.t); let h='<h3>'+esc(tp.n)+'</h3>'+(tp.d?'<p class="hint">'+esc(tp.d)+'</p>':'');
+  const tp=C.T(o.t); let h='<h3>'+esc(tp.n)+'</h3>'+(tp.d?'<p class="hint">'+esc(o.p.lop&&tp.dLop||tp.d)+'</p>':'');
   let hm='', doi=false; const goc=h; h=''; /* pr.mr(o): thông số nằm trong Phần mở rộng, mở sẵn khi khác giá trị gốc (bài đã lưu) */
   (tp.props||[]).forEach(pr=>{ if(pr.show&&!pr.show(o)) return; const v=o.p[pr.k], id='bp_'+pr.k, h0=h;
     if(pr.type==='range') h+='<div class="ctl"><label for="'+id+'">'+esc(pr.l)+'</label><input type="range" id="'+id+'" data-pk="'+pr.k+'" min="'+pr.min+'" max="'+pr.max+'" step="'+pr.step+'" value="'+v+'"><output>'+vn(+v,pr.dec==null?2:pr.dec)+(pr.u?' '+pr.u:'')+'</output></div>';
@@ -75,7 +75,15 @@ function exitSim(){ if(!simK) return; simK=null; store.set('bench.simk.'+C.cur,n
 /* tách cụm động từ của câu yêu cầu cần đạt (“Thực hiện thí nghiệm, đo được”) để in đậm trong giao diện mới */
 function tachYC(x){ const m=/^(.{2,60}?\sđược(?: rằng)?:?)(?=\s)/.exec(x)||/^(Thực (?:hiện|hành)(?: thí nghiệm)?|Vận dụng)(?=\s)/.exec(x); return m?[m[1],x.slice(m[1].length).trim()]:['',x]; }
 const verb=x=>{ const m=window.GD&&GD.on&&I18N.lang()!=='en'?tachYC(x):['',x]; return (m[0]?'<b>'+esc(m[0])+'</b> ':'')+esc(m[1]); };
+/* Thí nghiệm ảo, giao diện mới: dòng đầu là Mục tiêu in đậm, dưới là yêu cầu cần đạt nguyên văn trong ngoặc kép như khung của Mô phỏng; “(KHTN 8)” ở cuối câu thành nhãn lớp đứng đầu câu */
+const LOP=/\s*\((KHTN \d+|(?:Vật lí|Hóa học|Sinh học) \d+|Chuyên đề [\d.]+)\)\.?$/;
+function ycNV(el,e,op){ const T=I18N.t, li=x=>{ const m=LOP.exec(x), t=String(T(m?x.slice(0,m.index):x)).replace(/([^.])\.$/,'$1').replace(/“/g,'‘').replace(/”/g,'’'); return '<li>'+(m?'<b>'+esc(T(m[1]))+'</b> ':'')+'“'+esc(t)+'”.</li>'; };
+  el.hidden=false; el.classList.remove('byc-st'); el.classList.add('byc-nv'); el.innerHTML='<p class="byc-q" data-noi18n>'+esc(T('Mục tiêu'))+': '+esc(T(e.m))+'</p>'
+   +'<details class="byc-d" data-noi18n'+(op?' open':'')+'><summary><b>'+esc(T('Yêu cầu cần đạt'))+'</b> · '+esc(T(e.c))+'</summary><ul>'+(e.y||[]).filter(Boolean).map(li).join('')+'</ul></details>';
+  el.querySelector('details').addEventListener('toggle',ev=>store.set('bench.ycopen',ev.target.open)); }
 function ycShow(el,e){ if(!el) return; if(!e){ el.hidden=true; el.innerHTML=''; return; } const op=e.k?store.get('stem.ycopen',true):store.get('bench.ycopen',true);
+  if(window.GD&&GD.on&&C.cur!=='stem'&&el.id==='bdYC'){ ycNV(el,e,op); return; }
+  el.classList.remove('byc-nv');
   /* e.k: các môn, kiến thức được dùng; e.x: ý mở rộng; e.yn: câu yêu cầu cần đạt tách sẵn nguồn, chủ đề (Thí nghiệm STEM). Bài không có các trường này thì khung như cũ.
      Khung STEM theo mẫu của Mô phỏng: tiêu đề kèm “môn lớp – chủ đề”, mỗi câu trong ngoặc kép; bài có nhiều nguồn thì ghi nguồn đầu câu. Mỗi phần một thẻ span để dịch riêng */
   const N=e.yn, sp=x=>'<span>'+esc(x)+'</span>', ng=N&&N.filter((a,i)=>N.findIndex(b=>b.s===a.s&&b.d===a.d)===i), nhieu=N&&new Set(N.map(a=>a.s)).size>1; el.classList.toggle('byc-st',!!N);
