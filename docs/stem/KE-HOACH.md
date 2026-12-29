@@ -53,13 +53,13 @@ L05 đã chốt ngưỡng ngày 28/12/2026 (không quá 1 000 ppm trong 12 giờ
 | L15 | Vừa | Đề tài Khoan | Mũi khoan nhỏ không có tốc độ nào đạt | Khi tốc độ cần vượt tối đa của máy thì chấp nhận tốc độ tối đa kèm lời giải thích, hoặc giới hạn đường kính mũi nhỏ nhất theo vật liệu. | Đã sửa (đợt 2) |
 | L16 | Vừa | Đề tài cơ khí | Bỏ điều kiện của đề bài vẫn được “Đạt” | Đưa điều kiện của đề bài vào câu chấm, hoặc đặt giá trị tối thiểu cho thông số đó. | Đã sửa (đợt 2) |
 | L17 | Vừa | Động cơ, bộ truyền | Xe nhiều động cơ nhưng dòng điện, thời gian pin chỉ tính cho một động cơ | Nhân dòng điện và công suất với số động cơ; ghi rõ “mỗi động cơ” hoặc “cả xe”. | Đã sửa (đợt 2) |
-| L18 | Vừa | Nền tảng IoT, phân tích dữ liệu | Màn hình vẽ trên bàn hiện số cố định, đồ thị không có tên trục | Vẽ màn hình theo số liệu đang chạy (chưa chạy thì để “--”); thêm tên trục. | Chưa sửa |
-| L19 | Vừa | Giao diện English | Sau khi chạy, phần kết quả còn tiếng Việt | Bổ sung bản dịch và mẫu câu có số cho các câu chỉ hiện sau khi chạy; thêm bước chạy đề tài vào kiểm thử tiếng Anh. | Một phần (đợt 2); dịch nốt sau khi nội dung 52 bài được duyệt |
-| L20 | Vừa | Bài đã lưu | Bài đã lưu không xóa, không đổi tên được; vượt 40 bài thì mất bài cũ không báo | Thêm nút xóa, đổi tên, ngày lưu; hỏi khi trùng tên; báo trước khi bỏ bài cũ. Áp dụng chung cho Thí nghiệm ảo. | Chưa sửa |
+| L18 | Vừa | Nền tảng IoT, phân tích dữ liệu | Màn hình vẽ trên bàn hiện số cố định, đồ thị không có tên trục | Vẽ màn hình theo số liệu đang chạy (chưa chạy thì để “--”); thêm tên trục. | Đã sửa (29/12/2026) |
+| L19 | Vừa | Giao diện English | Sau khi chạy, phần kết quả còn tiếng Việt | Bổ sung bản dịch và mẫu câu có số cho các câu chỉ hiện sau khi chạy; thêm bước chạy đề tài vào kiểm thử tiếng Anh. | Đã sửa (29/12/2026) |
+| L20 | Vừa | Bài đã lưu | Bài đã lưu không xóa, không đổi tên được; vượt 40 bài thì mất bài cũ không báo | Thêm nút xóa, đổi tên, ngày lưu; hỏi khi trùng tên; báo trước khi bỏ bài cũ. Áp dụng chung cho Thí nghiệm ảo. | Đã sửa (29/12/2026) |
 | L21 | Vừa | Dự án mẫu – bảng số liệu | “Điền số liệu mẫu”, “Xóa bảng” xóa số đo của học sinh mà không hỏi | Thêm hộp xác nhận khi bảng không trống và nút Hoàn tác trong thông báo. | Không còn (đã bỏ mục) |
 | L22 | Vừa | Dự án Tên lửa nước | Quỹ đạo bị cắt mất phần đỉnh | Chọn tỉ lệ vẽ theo cả tầm xa và độ cao lớn nhất; ghi thêm độ cao cực đại. | Không còn (đã bỏ mục) |
 | L23 | Vừa | Bản vẽ kĩ thuật – bộ truyền đai | Dây đai vẽ cắt vào trong bánh lớn, không tiếp xúc | Sửa dấu của góc nghiêng khi tính tiếp điểm. | Đã sửa (đợt 2) |
-| L24 | Vừa | Đề tài Bộ lọc nước | Trang viện dẫn quy chuẩn nước sạch đã được thay thế | Đổi tên quy chuẩn và đối chiếu lại ngưỡng độ đục, pH với văn bản gốc. Đợt kiểm tra này chưa đối chiếu được ngưỡng độ đục của bản 2024. | Chưa sửa |
+| L24 | Vừa | Đề tài Bộ lọc nước | Trang viện dẫn quy chuẩn nước sạch đã được thay thế | Đổi tên quy chuẩn và đối chiếu lại ngưỡng độ đục, pH với văn bản gốc. Đợt kiểm tra này chưa đối chiếu được ngưỡng độ đục của bản 2024. | Chờ văn bản quy chuẩn mới |
 | L25 | Vừa | Mục tiêu – yêu cầu cần đạt | Mục tiêu của 11 đề tài nêu việc mô phỏng chưa làm được | Chọn một trong hai cho từng đề tài: sửa câu Mục tiêu, hoặc bổ sung thông số, số đo còn thiếu. Cần An Yênnn quyết định vì nội dung này đã được duyệt trước đây. | Đã sửa (đợt 2) |
 | L26 | Vừa | Đề tài Cắt laser mộng ghép | Tên bài là “bù bề rộng đường cắt” nhưng không có chỗ để bù | Thêm thông số lượng bù và kết quả khe hở của mộng; thêm “Mica đục 3 mm” vào danh sách. | Đã sửa (đợt 2) |
 | L27 | Vừa | Dự án Pin trái cây | Vật liệu 4 – 6 quả chanh không đủ để đèn “sáng rõ” như mục tiêu | Đổi mục tiêu thành “đèn LED sáng thấy được” hoặc ghi số quả cần chuẩn bị theo mô phỏng. | Không còn (đã bỏ mục) |
@@ -70,17 +70,17 @@ L05 đã chốt ngưỡng ngày 28/12/2026 (không quá 1 000 ppm trong 12 giờ
 | L32 | Nhẹ | Câu nhận xét | Câu “Chưa đạt: …” đọc dễ hiểu ngược | Đổi thành “Chưa đạt tiêu chí: …” kèm giá trị hiện tại, ví dụ “hiện 51,3 °C sau 3 giờ”. | Đã sửa (đợt 2) |
 | L33 | Nhẹ | Thanh 4 bước | 7 đề tài không bao giờ tới bước 4 | Bổ sung tiêu chí Đạt / Chưa đạt cho 7 đề tài này, ví dụ độ lệch lớn nhất và thời gian một vòng của robot. | Đã sửa (đợt 2) |
 | L34 | Nhẹ | Thu nhận dữ liệu | Bấm Bắt đầu ghi khi cảm biến chưa nối: không có đồ thị, không có lời nhắc | Hiện thông báo khi bấm ghi mà chưa có cảm biến nào được nối. | Đã sửa (đợt 2) |
-| L35 | Nhẹ | Danh mục đề tài | Đổi bộ lọc khi đang cuộn: hàng thẻ đầu bị che | Cuộn về đầu danh sách mỗi khi đổi bộ lọc. | Chưa sửa |
-| L36 | Nhẹ | Nút Thoát | Thoát về đầu danh mục, mất chỗ đang xem và mất vị trí bàn phím | Nhớ vị trí cuộn và đặt lại tiêu điểm vào thẻ vừa mở. | Chưa sửa |
+| L35 | Nhẹ | Danh mục đề tài | Đổi bộ lọc khi đang cuộn: hàng thẻ đầu bị che | Cuộn về đầu danh sách mỗi khi đổi bộ lọc. | Đã sửa (29/12/2026) |
+| L36 | Nhẹ | Nút Thoát | Thoát về đầu danh mục, mất chỗ đang xem và mất vị trí bàn phím | Nhớ vị trí cuộn và đặt lại tiêu điểm vào thẻ vừa mở. | Đã sửa (29/12/2026) |
 | L37 | Nhẹ | Danh mục TT86 | Mở bàn từ danh mục TT86 rồi Thoát thì không về danh mục TT86 | Nhớ mục đã đi vào để Thoát quay lại đúng mục. | Không còn (đã bỏ mục) |
 | L38 | Nhẹ | Danh mục TT86 | Sao chép bảng bỏ qua bộ lọc đang chọn | Chép theo bộ lọc; hoặc đổi tên nút thành “Sao chép toàn bộ (25)”. | Không còn (đã bỏ mục) |
-| L39 | Nhẹ | Liên kết phân hệ | Sang ToánPad, Mô phỏng, Thí nghiệm ảo không có nút quay lại | Dùng lại nút Quay lại đang có ở Mô phỏng. | Chưa sửa |
-| L40 | Nhẹ | Chụp vào NoteMath | Thông báo ghi sai nguồn: “Đã chèn hình từ Thí nghiệm ảo” | Ghi tên phân hệ theo bàn đang mở. | Chưa sửa |
+| L39 | Nhẹ | Liên kết phân hệ | Sang ToánPad, Mô phỏng, Thí nghiệm ảo không có nút quay lại | Dùng lại nút Quay lại đang có ở Mô phỏng. | Đã sửa (29/12/2026) |
+| L40 | Nhẹ | Chụp vào NoteMath | Thông báo ghi sai nguồn: “Đã chèn hình từ Thí nghiệm ảo” | Ghi tên phân hệ theo bàn đang mở. | Đã sửa (29/12/2026) |
 | L41 | Nhẹ | Dự án mẫu – bảng số liệu | Ô số nhận cả chữ mà không báo | Kiểm tra khi rời ô. | Không còn (đã bỏ mục) |
 | L42 | Nhẹ | Dự án mẫu | “Vật lý” và “Vật lí” dùng lẫn trên cùng dự án | Đổi trong dữ liệu gốc của dự án và tệp Word tải về. | Không còn (đã bỏ mục) |
-| L43 | Nhẹ | Tìm kiếm | Gõ “tua bin” không ra “Tua-bin” | Bỏ dấu gạch nối khi so chữ. | Chưa sửa |
-| L44 | Nhẹ | Khung Thiết bị đang chọn | Lời hướng dẫn bị cắt bằng dấu “…” | Rút câu còn tối đa hai dòng hoặc cho xuống dòng đủ. | Chưa sửa |
-| L45 | Nhẹ | Điện thoại 390 px | Ba mục đầu trang bị cắt, lời hướng dẫn ghi “ở cột trái” | Đặt hàng ba mục xuống dòng riêng, rộng hết màn hình; đổi câu thành “Kéo thiết bị từ kho vào bàn”. | Chưa sửa |
-| L46 | Nhẹ | Hướng dẫn nhanh | Số bước nhảy 1/7 → 3/7 → 5/7 | Chỉ đếm các bước có trên màn hình. | Chưa sửa |
+| L43 | Nhẹ | Tìm kiếm | Gõ “tua bin” không ra “Tua-bin” | Bỏ dấu gạch nối khi so chữ. | Đã sửa (29/12/2026) |
+| L44 | Nhẹ | Khung Thiết bị đang chọn | Lời hướng dẫn bị cắt bằng dấu “…” | Rút câu còn tối đa hai dòng hoặc cho xuống dòng đủ. | Đã sửa (29/12/2026) |
+| L45 | Nhẹ | Điện thoại 390 px | Ba mục đầu trang bị cắt, lời hướng dẫn ghi “ở cột trái” | Đặt hàng ba mục xuống dòng riêng, rộng hết màn hình; đổi câu thành “Kéo thiết bị từ kho vào bàn”. | Đã sửa (29/12/2026) |
+| L46 | Nhẹ | Hướng dẫn nhanh | Số bước nhảy 1/7 → 3/7 → 5/7 | Chỉ đếm các bước có trên màn hình. | Đã sửa (29/12/2026) |
 | L47 | Nhẹ | Phiên bản trang | Trang vẫn ghi phiên bản 129 | Cập nhật số phiên bản mỗi lần phát hành. | Đã sửa (đợt 1) |
 | L48 | Vừa | 4 bài robot | Kd từ 0,2 đến 1,5 cho kết quả giống hệt nhau, tốc độ gần như không ảnh hưởng độ lệch (phát hiện ở đợt 2) | Thêm thời gian đáp ứng của động cơ (`RBT` 0,15 s) và lọc thành phần vi phân (`RBD` 0,05 s); hai số do Claude Code chọn để mô hình có tính chất đúng, không lấy từ tài liệu | Đã sửa (đợt 2) |
