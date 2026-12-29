@@ -13,6 +13,8 @@ Gặp kiểm thử chập chờn mới thì chạy lại ít nhất 3 lần, ch�
 | `t_thinghiem_yc.js` | Mục “Bấm Tiếp tục: chạy tiếp” hỏng khoảng 1/4 lần (ghi nhận 02/12/2026) |
 | `t_thinghiem_yc.js` | Mục “Dao động kí: âm thoa 440 Hz” hỏng khoảng 1/10 lần: số đọc có sai số đo nên đôi khi ra 4,2 ô, kiểm thử chỉ nhận 4,4 – 4,8 ô; phiên bản 143 cũng vậy (29/12/2026) |
 | `t_ve3d.js` | Mục R3 “bật lại thì chạy tiếp” hỏng khi chạy song song với bộ khác, chạy riêng thì đạt (29/12/2026) |
+| `t_nghiemthu.js` mục `bo-cuc` | “stem 1366 × 768: thấy trọn bàn và đầu phần thông số”: các thẻ Thử thay đổi, An toàn đứng trước nên khung thông số ở 870 px, phải cuộn cột phải; phiên bản 145 cũng vậy, chờ An Yênnn quyết định thứ tự (29/12/2026) |
+| `t_giaodien.js` (390 px không cuộn ngang ở `phan-tu`), `t_notemath_loi.js` (L28 Thả PDF) | Hỏng 1 lần khi chạy song song với bộ khác, chạy riêng thì đạt (29/12/2026) |
 | `t_tour.js` | Mục “Tải lại trang: NoteMath không hiện hướng dẫn nữa” chập chờn (30/11/2026) |
 | `t_notemath_gd6.js`, `t_subj.py toan` | Đã cũ, không còn khớp giao diện hiện tại (02/12/2026) |
 | `t_ui2.py`, `t_soande_e.mjs`, `t_soande_e.js` | Thuộc phân hệ Phiếu học tập đang tắt, không chạy |

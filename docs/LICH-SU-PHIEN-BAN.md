@@ -349,3 +349,4 @@ Nền tảng học tập cho giáo viên, học sinh Việt Nam theo Chương tr
   - Sửa lỗi: bàn Công nghệ số thiếu cảm biến, thiết bị hoặc luật vẫn chấm Đạt (`iotThieu`); mở bài đã lưu thay cả bốn nhóm bàn (`giuBan` trong `lab_core.js`); bài tự lắp trùng tên bài dựng sẵn hiện nhầm yêu cầu cần đạt (nay tra theo `s.x['tpl_<bàn>']`).
   - Bài lưu từ bản cũ chỉ có tên: `D.init` coi là bài dựng sẵn khi trùng cả tên và danh sách thiết bị.
   - Kiểm thử mới `t_stem_tulap.js`; mục `loi` hỏng trên phiên bản 145.
+  - Kiểm thử: chạy 109 bộ. `t_stem_tulap` 189, `t_stem_moi` 213, `t_stem_moc` giống mốc bản 145, `t_dich_vercel` 21, `t_trangchu` 70 đều đạt. Ba mục hỏng có từ trước: `t_nghiemthu` (stem 1366 × 768, thử lại trên 145 cũng hỏng), `t_toanpad_loi` T11, `t_soande_c` (LibreOffice).

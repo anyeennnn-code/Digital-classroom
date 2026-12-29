@@ -4,10 +4,10 @@ Bước 0 – 9 theo [SPEC-MON-LOP-MO-RONG.md](SPEC-MON-LOP-MO-RONG.md), An Yên
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 14:26 ngày 29/12/2026. Đã xong **69 / 73 việc**.
+Cập nhật 14:47 ngày 29/12/2026. Đã xong **71 / 73 việc**.
 
-- 🟨 **AI đang làm:** **15.2** Chạy toàn bộ kiểm thử
-- **Chờ An Yênnn:** không có
+- 🟨 **AI đang làm:** chưa có việc nào
+- **Chờ An Yênnn:** **16.2** Duyệt và cho phép phát hành
 - **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
 - 🟥 **Kẹt:** không có
 
@@ -28,8 +28,8 @@ Cập nhật 14:26 ngày 29/12/2026. Đã xong **69 / 73 việc**.
 | 12 | Đợt 3: Hoàn tác, Làm lại (5.4) | 0 | 0 | 1 | 0 | 0 | 🟩 |
 | 13 | Đợt 3: Kiểm tra trước khi chạy (5.3) | 0 | 0 | 1 | 0 | 0 | 🟩 |
 | 14 | Đợt 3: Khai báo và giữ bài (5.1, 5.2, 5.5) | 0 | 0 | 2 | 0 | 0 | 🟩🟩 |
-| 15 | Đợt 3: tiếng Anh, hướng dẫn, kiểm thử (5.6, 7) | 0 | 1 | 1 | 0 | 0 | 🟩🟨 |
-| 16 | Đợt 3: xem trước và phát hành | 3 | 0 | 0 | 0 | 0 | ⬜⬜⬜ |
+| 15 | Đợt 3: tiếng Anh, hướng dẫn, kiểm thử (5.6, 7) | 0 | 0 | 2 | 0 | 0 | 🟩🟩 |
+| 16 | Đợt 3: xem trước và phát hành | 2 | 0 | 1 | 0 | 0 | 🟩⬜⬜ |
 
 <!-- HET-TONG-HOP -->
 
@@ -191,13 +191,13 @@ Cập nhật 14:26 ngày 29/12/2026. Đã xong **69 / 73 việc**.
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
 | 🟩 | 15.1 | Bản tiếng Anh, cập nhật hướng dẫn sử dụng | Không sót chữ Việt ở phần mới | AI | 12.1, 13.1, 14.2 | 29/12/2026. Cập nhật docs/huong-dan, hướng dẫn lần đầu |
-| 🟨 | 15.2 | Chạy toàn bộ kiểm thử | Đạt 8 tiêu chí ở mục 7 của spec | AI | 15.1 |  |
+| 🟩 | 15.2 | Chạy toàn bộ kiểm thử | Đạt 8 tiêu chí ở mục 7 của spec | AI | 15.1 | 29/12/2026. 109 bộ. t_stem_tulap 189, t_stem_moi 213, t_stem_moc giống mốc; ba mục hỏng có từ trước, ghi ở docs/LICH-SU-PHIEN-BAN.md |
 
 ## Bước 16. Đợt 3: xem trước và phát hành
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| ⬜ | 16.1 | Gửi ảnh chụp bản thật cho An Yênnn xem | Có ảnh máy tính và điện thoại | AI | 15.2 |  |
+| 🟩 | 16.1 | Gửi ảnh chụp bản thật cho An Yênnn xem | Có ảnh máy tính và điện thoại | AI | 15.2 | 29/12/2026. Gửi trong phiên làm việc |
 | ⬜ | 16.2 | Duyệt và cho phép phát hành | An Yênnn đồng ý riêng cho việc này | An Yênnn | 16.1 |  |
 | ⬜ | 16.3 | Phát hành lên trang chính | Trang chính chạy đúng phiên bản mới | AI | 16.2 |  |
 
