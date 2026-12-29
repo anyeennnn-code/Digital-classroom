@@ -8,7 +8,7 @@ const MO = { // màn hình thứ hai trở đi của từng phân hệ
   'trang-chu': [1, 2, 3, 4].map((i) => ['cuộn ' + i, (p) => p.evaluate((i) => { const m = document.scrollingElement, H = document.querySelector('#main'); [m, H].forEach((x) => { x.scrollTop = i * innerHeight * 0.85; }); }, i)]),
   notemath: ['chen', 'trang', 'tep'].map((k) => ['thẻ ' + k, (p) => p.evaluate((k) => { NM_THE.chon(NM_THE.ds[{ chen: 1, trang: 2, tep: 3 }[k]]); }, k)]),
   'thi-nghiem': [['trong bài', (p) => p.click('#v-thi-nghiem .gc-cd')]],
-  stem: [['trong bài', (p) => p.click('#v-stem .gc-cd')]],
+  stem: [['trong bài', (p) => p.click('#v-stem .gc-cd')], ['mở yêu cầu cần đạt', (p) => p.evaluate(() => { document.querySelector('#bdYC details').open = true; })]],
   'mo-phong': [['trong mục', (p) => p.click('#v-mo-phong .gc-cd')]],
   'phan-tu': [1, 2].map((i) => ['chế độ ' + i, (p) => p.evaluate((i) => document.querySelectorAll('#ptMode button')[i].click(), i)]),
   toan: ['graph', 'geo', 'solid', 'nl', 'seq', 'stat', 'fin'].map(tp),
@@ -23,6 +23,7 @@ async function tuongPhan(p, vung = '') {
     const cv = document.createElement('canvas'); cv.width = cv.height = 1; const g = cv.getContext('2d', { willReadFrequently: true });
     const mau = (c) => { g.clearRect(0, 0, 1, 1); g.fillStyle = c; g.fillRect(0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
     while (w.nextNode()) { const n = w.currentNode, e = n.parentElement; if (vung && !(e && e.closest(vung))) continue; if (!n.data.trim() || !/[\p{L}\p{N}]/u.test(n.data) || !e || e.closest('script,style,noscript,option,svg,canvas,.de-page,[disabled],[aria-disabled=true],[hidden]')) continue;
+      if (e.checkVisibility && !e.checkVisibility()) continue; /* chữ trong khối <details> đang gập */
       const s = getComputedStyle(e); if (s.visibility !== 'visible' || +s.fontSize.slice(0, -2) < 6) continue; if (s.webkitBackgroundClip === 'text') continue;
       let op = 1; for (let x = e; x; x = x.parentElement) op *= +getComputedStyle(x).opacity; if (op < 0.2) continue;
       const r = document.createRange(); r.selectNodeContents(n); const b = [...r.getClientRects()].find((x) => x.width > 3 && x.height > 5 && x.top >= 0 && x.left >= 0 && x.bottom <= innerHeight && x.right <= innerWidth); if (!b) continue;

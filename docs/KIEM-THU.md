@@ -14,6 +14,8 @@ Gặp kiểm thử chập chờn mới thì chạy lại ít nhất 3 lần, ch�
 | `t_tour.js` | Mục “Tải lại trang: NoteMath không hiện hướng dẫn nữa” chập chờn (30/11/2026) |
 | `t_notemath_gd6.js`, `t_subj.py toan` | Đã cũ, không còn khớp giao diện hiện tại (02/12/2026) |
 | `t_ui2.py`, `t_soande_e.mjs`, `t_soande_e.js` | Thuộc phân hệ Phiếu học tập đang tắt, không chạy |
+| `t_phys.py`, `t_mathdyn.py`, `t_biodyn.py`, `t_chemdyn.py`, `t_subj.py toan` | Đã cũ: tìm nút, bài không còn trên trang; bản chính cũng hỏng như vậy (29/12/2026). `t_subj.py ly`, `hoa`, `sinh` vẫn chạy được |
+| `t_mophong_moi.js` mục khung hình | “Giao thoa sóng nước” 25 – 28 ms trên máy kiểm thử, vượt mức 16 ms; bản chính cũng vậy (29/12/2026) |
 | Mục có đo thời gian (`t_thinghiem_moi.js`, mục `toc` của `t_mophong_moi.js`, `t_phantu_moi.js`) | Phải chạy riêng một mình |
 
 ## Danh sách lệnh

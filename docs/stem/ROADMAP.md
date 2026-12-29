@@ -4,9 +4,9 @@ Theo [SPEC-MON-LOP-MO-RONG.md](SPEC-MON-LOP-MO-RONG.md), An Yênnn duyệt ngày
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 09:45 ngày 29/12/2026. Đã xong **54 / 60 việc**.
+Cập nhật 10:23 ngày 29/12/2026. Đã xong **55 / 60 việc**.
 
-- 🟨 **AI đang làm:** **7.3** Chạy kiểm thử Thí nghiệm STEM, Thí nghiệm ảo, Mô phỏng
+- 🟨 **AI đang làm:** **8.1** Gửi ảnh chụp cho An Yênnn xem
 - **Chờ An Yênnn:** không có
 - **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
 - 🟥 **Kẹt:** **9.1** L24: bài 6, quy chuẩn nước sạch
@@ -20,8 +20,8 @@ Cập nhật 09:45 ngày 29/12/2026. Đã xong **54 / 60 việc**.
 | 4 | Lỗi giao diện và thao tác (4.6) | 0 | 0 | 9 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | 5 | Lỗi nội dung, câu gợi ý, ô An toàn (4.7, 4.9, 4.10) | 0 | 0 | 13 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | 6 | Tiếng Anh (4.5) | 0 | 0 | 4 | 0 | 0 | 🟩🟩🟩🟩 |
-| 7 | Kiểm thử (6) | 0 | 1 | 2 | 0 | 0 | 🟩🟩🟨 |
-| 8 | Xem trước và phát hành | 4 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜ |
+| 7 | Kiểm thử (6) | 0 | 0 | 3 | 0 | 0 | 🟩🟩🟩 |
+| 8 | Xem trước và phát hành | 3 | 1 | 0 | 0 | 0 | 🟨⬜⬜⬜ |
 | 9 | Việc chờ thông tin (4.8), không chặn phát hành | 0 | 0 | 0 | 0 | 1 | 🟥 |
 
 <!-- HET-TONG-HOP -->
@@ -129,13 +129,13 @@ Cập nhật 09:45 ngày 29/12/2026. Đã xong **54 / 60 việc**.
 |---|---|---|---|---|---|---|
 | 🟩 | 7.1 | So lại kết luận 52 bài và 153 gợi ý với mốc ở 1.3 | Chỉ các bài ở mục 4.7 đổi; mỗi chỗ đổi có lí do | AI | 4.1, 5.13 | 29/12/2026. Kết luận chỉ đổi ở bài 7, 11, 32, 52, đúng mục 4.7 |
 | 🟩 | 7.2 | Kiểm tra hiển thị từ 390 đến 1 920 px, nền sáng, nền tối, giao diện cũ | Không cuộn ngang, không che chữ | AI | 6.1, 6.2, 6.3, 6.4 | 29/12/2026. 9 cấu hình (390 – 1 920 px, sáng, tối, giao diện mới, cũ), mỗi cấu hình 52 bài: không cuộn ngang, không tràn chữ |
-| 🟨 | 7.3 | Chạy kiểm thử Thí nghiệm STEM, Thí nghiệm ảo, Mô phỏng | Không có lỗi mới; mục hỏng từ trước báo riêng | AI | 7.1, 7.2 |  |
+| 🟩 | 7.3 | Chạy kiểm thử Thí nghiệm STEM, Thí nghiệm ảo, Mô phỏng | Không có lỗi mới; mục hỏng từ trước báo riêng | AI | 7.1, 7.2 | 29/12/2026. 105 bộ và các bộ riêng: không có lỗi mới. Mục hỏng từ trước (bản chính cũng vậy) ghi ở docs/KIEM-THU.md |
 
 ## Bước 8. Xem trước và phát hành
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| ⬜ | 8.1 | Gửi ảnh chụp cho An Yênnn xem | Có ảnh 5 bài THCS và một số bài THPT | AI | 7.3 |  |
+| 🟨 | 8.1 | Gửi ảnh chụp cho An Yênnn xem | Có ảnh 5 bài THCS và một số bài THPT | AI | 7.3 |  |
 | ⬜ | 8.2 | Duyệt bản xem trước | An Yênnn đồng ý | An Yênnn | 8.1 |  |
 | ⬜ | 8.3 | Cho phép phát hành | An Yênnn đồng ý riêng cho việc này | An Yênnn | 8.2 | Phát hành sẽ đưa cả đợt 1 và đợt 2 của STEM lên trang chính |
 | ⬜ | 8.4 | Phát hành lên trang chính | Trang chính chạy đúng phiên bản mới, bài đã lưu mở được | AI | 8.3 |  |
