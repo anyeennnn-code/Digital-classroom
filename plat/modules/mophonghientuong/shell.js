@@ -33,7 +33,7 @@ function deu(rows){ const R=rows.map(r=>r.map(String)), n=Math.max(0,...R.map(r=
   return R; }
 function fq(sim,k,v){ const q=(sim.qty||{})[k]||{}; if(typeof v==='string') return T(v); if(v==null||!isFinite(v)) return '—'; return num(v,q.dec!=null?q.dec:2)+(q.u?(q.u==='°'?'°':' '+T(q.u)):''); }
 function fnum(sim,k,v){ const q=(sim.qty||{})[k]||{}; if(typeof v==='string') return T(v); return v==null||!isFinite(v)?'—':num(v,q.dec!=null?q.dec:2); }
-const ql=(sim,k)=>{ const q=(sim.qty||{})[k]||{}; return T(q.l||k)+(q.u?' ('+T(q.u)+')':''); };
+const ql=(sim,k)=>{ const q=(sim.qty||{})[k]||(sim.params||[]).find(x=>x.k===k)||{}; /* cột là thông số thì lấy tên ở bảng điều khiển */ return T(q.l||k)+(q.u?' ('+T(q.u)+')':''); };
 
 function reg(sim){ REG[sim.id]=sim; }
 /* bài con cho một lớp (tach_lop.js): lấy mọi thứ của bài gốc g, trường nào có trong o thì thay (null: bỏ). o.bo: thông số khóa; o.params: sửa thông số có sẵn; o.them: thông số mới */
@@ -162,7 +162,7 @@ function z3(){ const sim=S.sim, el=$('#mpZ3'), lk=locked(), dis=lk?' disabled':'
   $('#mpStep').onclick=()=>{ if(sim.time==='stage'){ nextStage(); return; } stepOnce(sim.time==='gen'?1:(sim.stepDt||0.05)); };
   $('#mpReset').onclick=()=>{ reset(); renderAll(); };
   $$('#mpSpeed button').forEach(b=>b.onclick=()=>{ S.speed=+b.dataset.k; z3(); }); }
-function stamp(){ const sim=S.sim; if(sim.time==='stage') return T('Giai đoạn {i}/{n}',{i:Math.min((S.st.stage|0)+1,(sim.stages||[]).length),n:(sim.stages||[]).length}); if(sim.time==='gen') return T('Mỗi lượt: {n} lần',{n:batch()}); const k=(sim.tscale||1)*S.speed; if(sim.tunit) return T('1 giây ứng với {n} {u}',{n:num(k,k<1?2:k<10?1:0),u:T(sim.tunit)}); if(Math.abs(k-1)<1e-9) return T('Thời gian như thực tế'); return k<1?T('Chậm {n} lần so với thực tế',{n:num(1/k,k<0.1?0:1)}):T('Nhanh {n} lần so với thực tế',{n:num(k,k>10?0:1)}); }
+function stamp(){ const sim=S.sim; if(sim.dongho) return T(sim.dongho); if(sim.time==='stage') return T('Giai đoạn {i}/{n}',{i:Math.min((S.st.stage|0)+1,(sim.stages||[]).length),n:(sim.stages||[]).length}); if(sim.time==='gen') return T('Mỗi lượt: {n} lần',{n:batch()}); const k=(sim.tscale||1)*S.speed; if(sim.tunit) return T('1 giây ứng với {n} {u}',{n:num(k,k<1?2:k<10?1:0),u:T(sim.tunit)}); if(Math.abs(k-1)<1e-9) return T('Thời gian như thực tế'); return k<1?T('Chậm {n} lần so với thực tế',{n:num(1/k,k<0.1?0:1)}):T('Nhanh {n} lần so với thực tế',{n:num(k,k>10?0:1)}); }
 /* theo giai đoạn: chạy mô hình tới khi sang giai đoạn kế tiếp (hoặc kết thúc) */
 function nextStage(){ const sim=S.sim, st=S.st, s0=st.stage|0; stop(); S.ran=true; let n=0; while((st.stage|0)===s0&&!(sim.model.done&&sim.model.done(st,S.p))&&n<100000){ sim.model.step(st,S.p,0.01); n++; } after(); }
 function batch(){ return S.p.batch||S.sim.batch||1; }

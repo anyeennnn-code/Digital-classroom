@@ -640,7 +640,7 @@ Dữ liệu trên máy người dùng không bị ghi lại: trang chỉ chọn 
 
 - Mỗi mô hình tính toán giữ một bản. Bài mới khai báo theo bài gốc và chỉ ghi phần khác: tên, câu hỏi, yêu cầu cần đạt, thông số, hiển thị, lời giải thích, câu dự đoán. Sửa lỗi ở mô hình thì mọi lớp cùng được sửa.
 - Khung bài (shell.js) thêm một hàm tạo bài con từ bài gốc; bỏ ô chọn Mức.
-- Bảng nội dung mục 5 thành một tệp riêng (`tach_noi_dung.js`; phần hình vẽ, thông số ở `tach_lop.js`) để An Yênnn sửa câu chữ mà không chạm vào mô hình.
+- Bảng nội dung mục 5 thành một tệp riêng (`tach_noi_dung.js`; phần hình vẽ, thông số ở `tach_lop.js`, đợt 2 ở `tach_lop_2.js`) để An Yênnn sửa câu chữ mà không chạm vào mô hình.
 - Danh mục (catalog.js, danh_muc.js) thêm môn KHTN và bốn chủ đề; mp.js thêm quy tắc mở bài cũ ở mục 7.
 - Bản tiếng Anh đủ cho mọi câu mới.
 - Cờ mophong_tach_lop: tắt thì phân hệ như hiện nay. Gỡ cờ và mã cũ sau hai lần phát hành ổn định.

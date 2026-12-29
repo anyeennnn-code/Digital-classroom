@@ -4,18 +4,18 @@ Theo đặc tả [SPEC-TACH-LOP.md](SPEC-TACH-LOP.md). Số trong ngoặc là m�
 
 <!-- TONG-HOP: phần này do plat/tools/roadmap.py ghi, không sửa tay -->
 
-Cập nhật 09:00 ngày 29/12/2026. Đã xong **23 / 65 việc**.
+Cập nhật 09:27 ngày 29/12/2026. Đã xong **39 / 65 việc**.
 
-- 🟨 **AI đang làm:** **2.1** Bài 67. Chất khí và áp suất: mô hình động học phân tử → KHTN 8, Vật lí 12; **2.2** Bài 69. Sóng âm: độ cao, độ to và bước sóng → KHTN 7, Vật lí 11
-- **Chờ An Yênnn:** không có
-- **AI làm được tiếp ngay:** **2.3** Bài 71. Dòng điện trong dây kim loại, định luật Ohm → KHTN 8, KHTN 9, Vật lí 11; **2.4** Bài 82. Cảm ứng điện từ: từ thông, định luật Faraday và Lenz → KHTN 9, Vật lí 12; **2.5** Bài 83. Tốc độ, đồ thị chuyển động và khoảng cách phanh → KHTN 7, Vật lí 10
+- 🟨 **AI đang làm:** chưa có việc nào
+- **Chờ An Yênnn:** **2.17** Duyệt đợt 2
+- **AI làm được tiếp ngay:** chưa có, phải chờ việc ở dòng trên
 - 🟥 **Kẹt:** không có
 
 | Đợt | Nội dung | ⬜ Chưa làm | 🟨 Đang làm | 🟩 Xong | 🟦 Thiếu | 🟥 Kẹt | Tiến độ |
 |---|---|--:|--:|--:|--:|--:|---|
 | 0 | Duyệt đặc tả, sửa theo chương trình | 0 | 0 | 14 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
 | 1 | Khung tách bài và ba chủ đề mẫu | 0 | 0 | 9 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩 |
-| 2 | Mười lăm bài Vật lí, Hóa học, Sinh học | 15 | 2 | 0 | 0 | 0 | 🟨🟨⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
+| 2 | Mười lăm bài Vật lí, Hóa học, Sinh học | 1 | 0 | 16 | 0 | 0 | 🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜ |
 | 3 | Mendel, Bướm bạch dương và mười hai bài Toán | 16 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
 | 4 | Hoàn thiện, phát hành | 9 | 0 | 0 | 0 | 0 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
 
@@ -68,22 +68,22 @@ Cập nhật 09:00 ngày 29/12/2026. Đã xong **23 / 65 việc**.
 
 | Ô | Mã | Việc | Xong khi | Ai làm | Cần trước | Ghi chú |
 |---|---|---|---|---|---|---|
-| 🟨 | 2.1 | Bài 67. Chất khí và áp suất: mô hình động học phân tử → KHTN 8, Vật lí 12 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 8 – Lọc thông số, thêm câu về nội năng. |
-| 🟨 | 2.2 | Bài 69. Sóng âm: độ cao, độ to và bước sóng → KHTN 7, Vật lí 11 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 7 – Mở đồ thị dao động cho mức KHTN 7. |
-| ⬜ | 2.3 | Bài 71. Dòng điện trong dây kim loại, định luật Ohm → KHTN 8, KHTN 9, Vật lí 11 | 3 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 8 – Mở thẳng ở khung electron, đặt U ban đầu bằng 0. KHTN 9 – Ẩn số đo tốc độ trôi. |
-| ⬜ | 2.4 | Bài 82. Cảm ứng điện từ: từ thông, định luật Faraday và Lenz → KHTN 9, Vật lí 12 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 9 – Lọc thông số. |
-| ⬜ | 2.5 | Bài 83. Tốc độ, đồ thị chuyển động và khoảng cách phanh → KHTN 7, Vật lí 10 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 7 – Thêm lần ghi chồng hai đồ thị để so sánh. |
-| ⬜ | 2.6 | Bài 84. Tuần Trăng, nhật thực, nguyệt thực, thủy triều → KHTN 6, Chuyên đề Vật lí 10.2 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 6 – Lọc hiển thị; bỏ nhật thực, nguyệt thực. |
-| ⬜ | 2.7 | Bài 72. Các yếu tố ảnh hưởng đến tốc độ phản ứng → KHTN 8, Hóa học 10, Chuyên đề Hóa học 10.1 | 3 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 8 – Lọc hiển thị. Chuyên đề Hóa học 10.1 – Vẽ mới sơ đồ năng lượng hoạt hóa. |
-| ⬜ | 2.8 | Bài 89. Liên kết ion và liên kết cộng hóa trị → KHTN 7, Hóa học 10 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 7 – Thêm chất CO₂, lọc hiển thị. |
-| ⬜ | 2.9 | Bài 90. Acid, base, thang pH và sự điện li → KHTN 8, Hóa học 11 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 |  |
-| ⬜ | 2.10 | Bài 75. Nguyên phân → KHTN 9, Sinh học 10 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 9 – Lọc thông số. |
-| ⬜ | 2.11 | Bài 76. Giảm phân → KHTN 9, Sinh học 10, Sinh học 12 | 3 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 9 – Thêm bảng so sánh nguyên phân – giảm phân. |
-| ⬜ | 2.12 | Bài 77. Quang hợp và các yếu tố ảnh hưởng → KHTN 7, Sinh học 11 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 7 – Đổi thanh trượt thành ba mức. |
-| ⬜ | 2.13 | Bài 78. Tái bản DNA theo nguyên tắc bán bảo toàn → KHTN 9, Sinh học 12 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 9 – Vẽ hình tháo xoắn, ghép nucleotide từng bước. |
-| ⬜ | 2.14 | Bài 85. Trao đổi nước ở thực vật và khí khổng → KHTN 7, Sinh học 11 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 7 – Đổi thanh trượt thành mức. |
-| ⬜ | 2.15 | Bài 91. Phiên mã, dịch mã và đột biến gene → KHTN 9, Sinh học 12 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 9 – Lọc lựa chọn đột biến còn hai. |
-| ⬜ | 2.16 | Kiểm thử đợt 2, gửi bản xem thử | Các bài của đợt đạt ở sáng, tối, tiếng Anh, 390 – 1920 px; sổ lỗi trống | AI | 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 2.11, 2.12, 2.13, 2.14, 2.15 |  |
+| 🟩 | 2.1 | Bài 67. Chất khí và áp suất: mô hình động học phân tử → KHTN 8, Vật lí 12 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 8 – Lọc thông số, thêm câu về nội năng. 29/12: đạt. KHTN 8 chọn nhiệt độ theo °C, khóa thể tích và lượng khí |
+| 🟩 | 2.2 | Bài 69. Sóng âm: độ cao, độ to và bước sóng → KHTN 7, Vật lí 11 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 7 – Mở đồ thị dao động cho mức KHTN 7. 29/12: đạt. KHTN 7 có màn hình dao động kí với trục thời gian thật để đọc tần số |
+| 🟩 | 2.3 | Bài 71. Dòng điện trong dây kim loại, định luật Ohm → KHTN 8, KHTN 9, Vật lí 11 | 3 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 8 – Mở thẳng ở khung electron, đặt U ban đầu bằng 0. KHTN 9 – Ẩn số đo tốc độ trôi. 29/12: đạt. Vẽ mới khung electron cho KHTN 8; Vật lí 11 đưa tốc độ electron lên đầu |
+| 🟩 | 2.4 | Bài 82. Cảm ứng điện từ: từ thông, định luật Faraday và Lenz → KHTN 9, Vật lí 12 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 9 – Lọc thông số. 29/12: đạt. KHTN 9 thêm đường sức từ đi qua cuộn dây |
+| 🟩 | 2.5 | Bài 83. Tốc độ, đồ thị chuyển động và khoảng cách phanh → KHTN 7, Vật lí 10 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 7 – Thêm lần ghi chồng hai đồ thị để so sánh. 29/12: đạt. Sửa thêm: đồ thị vận tốc của Vật lí 10 trước đây vọt lên từ 0 |
+| 🟩 | 2.6 | Bài 84. Tuần Trăng, nhật thực, nguyệt thực, thủy triều → KHTN 6, Chuyên đề Vật lí 10.2 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 6 – Lọc hiển thị; bỏ nhật thực, nguyệt thực. 29/12: đạt |
+| 🟩 | 2.7 | Bài 72. Các yếu tố ảnh hưởng đến tốc độ phản ứng → KHTN 8, Hóa học 10, Chuyên đề Hóa học 10.1 | 3 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 8 – Lọc hiển thị. Chuyên đề Hóa học 10.1 – Vẽ mới sơ đồ năng lượng hoạt hóa. 29/12: đạt. Chuyên đề 10.1 ghi k, Eₐ; đồ thị k theo nhiệt độ |
+| 🟩 | 2.8 | Bài 89. Liên kết ion và liên kết cộng hóa trị → KHTN 7, Hóa học 10 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 7 – Thêm chất CO₂, lọc hiển thị. 29/12: đạt. Có CO₂ ở cả hai lớp |
+| 🟩 | 2.9 | Bài 90. Acid, base, thang pH và sự điện li → KHTN 8, Hóa học 11 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | 29/12: đạt. KHTN 8 bỏ mạch đèn, độ điện li |
+| 🟩 | 2.10 | Bài 75. Nguyên phân → KHTN 9, Sinh học 10 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 9 – Lọc thông số. 29/12: đạt |
+| 🟩 | 2.11 | Bài 76. Giảm phân → KHTN 9, Sinh học 10, Sinh học 12 | 3 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 9 – Thêm bảng so sánh nguyên phân – giảm phân. 29/12: đạt. Sinh học 10 cũng có bảng so sánh |
+| 🟩 | 2.12 | Bài 77. Quang hợp và các yếu tố ảnh hưởng → KHTN 7, Sinh học 11 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 7 – Đổi thanh trượt thành ba mức. 29/12: đạt |
+| 🟩 | 2.13 | Bài 78. Tái bản DNA theo nguyên tắc bán bảo toàn → KHTN 9, Sinh học 12 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 9 – Vẽ hình tháo xoắn, ghép nucleotide từng bước. 29/12: đạt |
+| 🟩 | 2.14 | Bài 85. Trao đổi nước ở thực vật và khí khổng → KHTN 7, Sinh học 11 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 7 – Đổi thanh trượt thành mức. 29/12: đạt |
+| 🟩 | 2.15 | Bài 91. Phiên mã, dịch mã và đột biến gene → KHTN 9, Sinh học 12 | 2 bài mở, chạy đúng nội dung mục 5 | AI | 1.9 | Làm thêm: KHTN 9 – Lọc lựa chọn đột biến còn hai. 29/12: đạt |
+| 🟩 | 2.16 | Kiểm thử đợt 2, gửi bản xem thử | Các bài của đợt đạt ở sáng, tối, tiếng Anh, 390 – 1920 px; sổ lỗi trống | AI | 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 2.11, 2.12, 2.13, 2.14, 2.15 | 29/12: t_mophong_tach.js đạt ở mọi mục; đã gửi bản xem thử |
 | ⬜ | 2.17 | Duyệt đợt 2 | An Yênnn đồng ý | An Yênnn | 2.16 |  |
 
 ## Đợt 3. Mendel, Bướm bạch dương và mười hai bài Toán

@@ -285,5 +285,5 @@ R({ id:'sinh.dt.tai-ban-dna', graphExt:'Tên gọi “bán bảo toàn” và th
 });
 
 MPS2.KM2=KM2;
-MPS2.X=Object.assign(MPS2.X||{},{CELL,OSK});
+MPS2.X=Object.assign(MPS2.X||{},{CELL,OSK,GLO});
 })();

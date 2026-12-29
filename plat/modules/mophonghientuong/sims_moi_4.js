@@ -194,13 +194,14 @@ R({ id:'hoa.td.acid-base-dien-li', q:'Vì sao giấm có vị chua và làm gi�
       const sx=W*0.62, sw=W*0.32, sy=H*0.3; for(let i=0;i<=14;i++){ c.fillStyle=pHcol(i); c.fillRect(sx+i*sw/15,sy,sw/15+0.5,22); if(i%2===0) K.txt(c,String(i),sx+i*sw/15+sw/30,sy+34,{a:'center',s:10}); }
       const px=sx+Math.max(0,Math.min(14,d.pH))/14*(sw*14/15)+sw/30; K.arrow(c,px,sy-22,px,sy-2,K.ink(),2,7); K.txt(c,'pH '+ctx.f('pH',d.pH),px,sy-30,{a:'center',s:12,w:700});
       c.fillStyle=pHcol(d.pH); K.rr(c,sx+sw*0.35,sy+56,sw*0.3,60,4); c.fill(); K.txt(c,T('Giấy chỉ thị vạn năng'),sx+sw/2,sy+128,{a:'center',s:10,c:K.mut()}); },
-    second(c,W,H,st,p,d){ const s=SOL[p.k], r=K.rng(5), N=30, ch=30, mol=(t,lab,col)=>{ const nho=lab.length<4, R=nho?9:7, x=14+r()*(W-28), y=30+r()*(H-30-ch); K.dot(c,x,y,R,col,'rgba(0,0,0,.35)'); if(nho) K.txt(c,lab,x,y,{a:'center',s:9,w:700,c:'#fff'}); };
+    second(c,W,H,st,p,d,ctx){ const s=SOL[p.k], r=K.rng(5), N=30, ch=30, mol=(t,lab,col)=>{ const nho=lab.length<4, R=nho?9:7, x=14+r()*(W-28), y=30+r()*(H-30-ch); K.dot(c,x,y,R,col,'rgba(0,0,0,.35)'); if(nho) K.txt(c,lab,x,y,{a:'center',s:9,w:700,c:'#fff'}); };
       /* N04: màu đậm đọc được trên nền sáng và nền tối; tên hạt dài ghi ở chú giải bên dưới */
       const a=d.alpha==null?0:d.alpha/100; const nI=Math.round(N*Math.max(a,s.t==='wa'||s.t==='wb'?0.08:a)), nM=N-nI;
       const P={sa:[['H⁺','#E03131'],['Cl⁻','#2B8A3E'],null],wa:[['H⁺','#E03131'],['CH₃COO⁻','#C2410C'],['CH₃COOH','#64748B']],sb:[['Na⁺','#4263EB'],['OH⁻','#1C7ED6'],null],wb:[['NH₄⁺','#9C36B5'],['OH⁻','#1C7ED6'],['NH₃','#64748B']],salt:[['Na⁺','#4263EB'],['Cl⁻','#2B8A3E'],null],non:[null,null,['C₁₂H₂₂O₁₁','#64748B']],water:[null,null,['H₂O','#4C7FA8']]}[s.t];
       if(P[0]) for(let i=0;i<nI;i++){ mol(0,...P[i%2]); }
       if(P[2]) for(let i=0;i<(P[0]?nM:N);i++) mol(0,...P[2]);
       let lx=12; P.filter(Boolean).forEach(q=>{ K.dot(c,lx+6,H-13,6,q[1],'rgba(0,0,0,.35)'); K.txt(c,q[0],lx+16,H-13,{s:12,w:700}); lx+=c.measureText(q[0]).width+30; });
+      if(ctx&&ctx.lv.gon){ const g=s.t==='sa'||s.t==='wa'?'Acid tạo ra ion H⁺ trong dung dịch':s.t==='sb'||s.t==='wb'?'Base tạo ra ion OH⁻ trong dung dịch':'Không tạo ra ion H⁺ hay OH⁻'; K.txt(c,T(g),12,12,{s:12,w:700}); return; }
       K.txt(c,T(s.t==='wa'||s.t==='wb'?'Chỉ một phần nhỏ phân tử phân li thành ion':s.t==='non'?'Phân tử không phân li: không có ion':s.t==='water'?'Nước phân li rất ít':'Phân li hoàn toàn thành ion'),12,12,{s:11,c:K.mut()}); } },
   card:(p,d,lv,ctx)=>K.card([esc(T('Acid tạo ra ion H⁺ trong nước; base tạo ra ion OH⁻'))+' · pH < 7: '+esc(T('acid'))+'; pH = 7: '+esc(T('trung tính'))+'; pH > 7: '+esc(T('base'))].concat(lv.k==='H11'?['pH = −lg[H⁺] = '+ctx.n('pH',d.pH),'α = '+esc(T('số phân tử phân li / tổng số phân tử'))+' = '+ctx.f('alpha',d.alpha)+K.mr()]:[])),
   explain(st,p,d,lv,ctx){ const s=SOL[p.k], L=[];
@@ -262,5 +263,5 @@ R({ id:'sinh.dt.phien-ma-dich-ma', time:'stage', stages:PMS, tscale:1,
 });
 
 MPS2.KM4=KM4;
-MPS2.X=Object.assign(MPS2.X||{},{heatCol,MATN,SAP,pHcol,PMS,SUB,VAL,LKS,ELN4:ELN,AAN});
+MPS2.X=Object.assign(MPS2.X||{},{heatCol,MATN,SAP,pHcol,PMS,SUB,SUBL,VAL,LKS,ELN4:ELN,AAN});
 })();

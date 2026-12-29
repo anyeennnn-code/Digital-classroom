@@ -66,7 +66,7 @@ const F=()=>{ const f=store.get('mophong.subj','ly'); return SUBJ.some(x=>x[0]==
 
 /* bài ứng với một mã và cấu hình đã lưu (đặc tả tách lớp mục 7): bài lưu trước khi tách ở mức lớp dưới thì mở bài của lớp đó, còn lại mở bài giữ mã cũ;
    mã của bài lớp dưới (đuôi -k6, -l8…) mà tính năng tách đang tắt thì mở bài gốc */
-function dung(id,cfg){ const it=ITEMS.find(x=>x.id===id&&avail(x)), lv=cfg&&cfg.lv; if(it) return it.goc===id&&lv&&ITEMS.find(x=>x.goc===id&&x.lvk===lv)||it; const m=/^(.+)-[kl]\d+$/.exec(id||''); return m&&ITEMS.find(x=>x.id===m[1]&&avail(x))||null; }
+function dung(id,cfg){ const it=ITEMS.find(x=>x.id===id&&avail(x)), lv=cfg&&cfg.lv; if(it) return it.goc===id&&lv&&ITEMS.find(x=>x.goc===id&&x.lvk===lv)||it; const m=/^(.+)-[klhs]\d+$/.exec(id||''); return m&&ITEMS.find(x=>x.id===m[1]&&avail(x))||null; }
 
 /* ---- cột trái: danh mục theo môn đang chọn, nhóm theo chủ đề (KHTN nhóm theo môn), bài đã lưu ở đầu ---- */
 function render(box,q,info){ const f=F(), T=I18N.t;

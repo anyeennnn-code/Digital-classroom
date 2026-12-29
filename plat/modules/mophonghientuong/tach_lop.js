@@ -84,7 +84,7 @@ function doThi(c,W,H,st,p){ nen(c,W,H); const s=12, P=cach(p.s)/36, h=st.hist, n
 
 /* ---- dựng bài con, đổi danh mục ---- */
 const NHOM=[['chat','Chất và sự biến đổi của chất'],['vs','Vật sống'],['nl','Năng lượng và sự biến đổi'],['td','Trái Đất và bầu trời']];
-C.groups=Object.assign({khtn:NHOM},C.groups);
+C.groups=Object.assign({khtn:NHOM},C.groups); Object.assign(KHAC,window.MP_KHAC); /* đợt 2: tach_lop_2.js */
 const CHUYEN={'ly.truong.tu-pho':'nl','hoa.cc.can-bang-phuong-trinh':'chat','hoa.pu.bao-toan-khoi-luong':'chat','ly.nhiet.dan-nhiet':'nl','ly.nhiet.doi-luu':'nl','ly.nhiet.buc-xa':'nl'};
 C.items.forEach(it=>{ if(CHUYEN[it.id]){ it.s0=it.s; it.s='khtn'; it.g=CHUYEN[it.id]; } }); /* s0: môn trước khi có KHTN, dùng cho bài đã lưu, hình chụp và Thí nghiệm ảo */
 Object.keys(MP_TACH).forEach(goc=>{ const g=REG[goc], i=C.items.findIndex(x=>x.id===goc), it=C.items[i], yc=MP_YC[goc]; if(!g||!it) return;
