@@ -28,7 +28,10 @@ const I=[]; OR.forEach(m=>(C.def(m).templates||[]).forEach(t=>{ const y=C.ycOf(m
   if(C.isMP(m,{k:'tpl',n:t[0]})) return; I.push({m:m,n:t[0],cu:C.tenGoc(t[0])+' '+(TIM[t[0]]||''),y:y,f:{m:m,g:g,t:m+'.'+(t[2]||'')},tags:[[M[m][0],M[m][1]],[lop]]}); }));
 /* thẻ bài chỉ có ba dòng: bỏ phần ghi lớp ở cuối câu và lời mở đầu “Thảo luận để thiết kế phương án…, thực hiện phương án,” chung của nhiều bài; khung trong bài vẫn ghi đủ nguyên văn */
 const DAU=/^Thảo luận để thiết kế phương án.{0,40}?thực hiện phương án, (.)/, gon=t=>t.replace(/\s*\((?:KHTN \d+|(?:Vật lí|Hóa học|Sinh học) \d+|Chuyên đề [\d.]+)\)\.?$/,'');
-function chu(){ I.forEach(x=>{ let t=gon((x.y.y||[])[0]||x.y.m||''); if(en()){ x.yb=''; x.yc=I18N.t(t).replace(/^Discuss, design or choose a plan and carry it out to (.)/,(m,c)=>c.toUpperCase()); } else if(DAU.test(t)){ t=t.replace(DAU,(m,c)=>c.toUpperCase()); const p=U.tachYC(t); x.yb=p[0]; x.yc=p[1]; } else { const p=U.tachYC(t); x.yb=p[0]; x.yc=p[1]; } }); } chu();
+/* câu của đúng lớp đang lọc (chưa lọc thì theo nhóm lớp chứa thẻ); lớp không có câu riêng thì dùng câu đầu */
+const LOPC=/\((?:KHTN|Vật lí|Hóa học|Sinh học|Chuyên đề) (\d+)(?:\.\d+)?\)\.?$/, cau=(x,g)=>{ const Y=(x.y.y||[]).filter(Boolean); return Y.find(t=>(LOPC.exec(t)||[])[1]===String(g))||Y[0]||x.y.m||''; };
+function gonCau(x,g){ let t=gon(cau(x,g)); if(en()) return ['',I18N.t(t).replace(/^Discuss, design or choose a plan and carry it out to (.)/,(m,c)=>c.toUpperCase())]; return U.tachYC(t.replace(DAU,(m,c)=>c.toUpperCase())); }
+function chu(){ I.forEach(x=>{ x.yl={}; x.f.g.forEach(g=>{ x.yl[g]=gonCau(x,g); }); const p=x.yl[x.f.g[0]]||gonCau(x); x.yb=p[0]; x.yc=p[1]; }); } chu();
 const L=THE.luoi({id:o.v,host:$(o.host),items:I,unit:'bài',ql:'Tìm bài',qp:o.vd,
   fl:[{k:'m',l:'Môn',all:'Tất cả các môn',opts:()=>OR.map(m=>({v:m,l:M[m][0],c:M[m][1]})),on:S=>{ if(S.t.split('.')[0]!==S.m) S.t=''; }},
       {k:'g',l:'Lớp',all:'Tất cả các lớp',opts:()=>[6,7,8,9,10,11,12].map(g=>({v:g,l:'Lớp '+g}))},
